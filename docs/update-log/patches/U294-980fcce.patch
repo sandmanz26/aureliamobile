@@ -1,0 +1,1799 @@
+From 980fcce192c18ffeb5868c8d63bc3c7255663619 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 15:20:16 +0000
+Subject: [PATCH] Simulation Board: the phone is the real Aurelia chat, with
+ real time and builds
+
+The board's phone is now an iframe of /__sim/chat.html that renders the
+consumer chat's own components (ChatHeader, ChatMessageItem, SessionProgressCardV2,
+SessionReasoningCard, ThinkingV13, ChatComposer) in design v14 at a true 402px
+viewport, fed by a pure toThread conversion through a read-only scripted
+ChatSessionContext. Every step gets a seeded time from an assumed daily routine
+per persona (timeline.ts): day separators, message times, missed-day gaps,
+reminder clashes and a clock above the phone. Build events are derived where
+certain: chapter 1 created, a tweak with a swap rebuilt, each next chapter
+prepared. Simulation data unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ .oxlintrc.json                               |   1 +
+ __sim/chat.html                              |  15 +
+ src/admin/data/simulation/autoplay.ts        |   4 +-
+ src/admin/data/simulation/timeline.test.ts   |  77 +++
+ src/admin/data/simulation/timeline.ts        | 157 +++++++
+ src/admin/data/simulation/toThread.test.ts   | 130 +++++
+ src/admin/data/simulation/toThread.ts        | 188 ++++++++
+ src/admin/pages/SimulationBoardPage.test.tsx |  13 +-
+ src/admin/pages/SimulationBoardPage.tsx      | 470 ++++++-------------
+ src/chat/ChatSessionContext.tsx              |   5 +-
+ src/sim/SimChatScreen.test.tsx               |  74 +++
+ src/sim/SimChatScreen.tsx                    | 166 +++++++
+ src/sim/SimChatSessionProvider.tsx           |  10 +
+ src/sim/SimFrame.tsx                         |  45 ++
+ src/sim/main.tsx                             |  27 ++
+ src/sim/protocol.ts                          |  17 +
+ src/sim/scriptedSession.ts                   |  41 ++
+ src/versions/versions.ts                     |   7 +
+ vite.config.ts                               |   4 +-
+ 19 files changed, 1114 insertions(+), 337 deletions(-)
+ create mode 100644 __sim/chat.html
+ create mode 100644 src/admin/data/simulation/timeline.test.ts
+ create mode 100644 src/admin/data/simulation/timeline.ts
+ create mode 100644 src/admin/data/simulation/toThread.test.ts
+ create mode 100644 src/admin/data/simulation/toThread.ts
+ create mode 100644 src/sim/SimChatScreen.test.tsx
+ create mode 100644 src/sim/SimChatScreen.tsx
+ create mode 100644 src/sim/SimChatSessionProvider.tsx
+ create mode 100644 src/sim/SimFrame.tsx
+ create mode 100644 src/sim/main.tsx
+ create mode 100644 src/sim/protocol.ts
+ create mode 100644 src/sim/scriptedSession.ts
+
+diff --git a/.oxlintrc.json b/.oxlintrc.json
+index b2f84c2..4771ddc 100644
+--- a/.oxlintrc.json
++++ b/.oxlintrc.json
+@@ -17,6 +17,7 @@
+           "useAdminData",
+           "useAudioPlayer",
+           "useChatSession",
++          "ChatSessionContext",
+           "useDetail",
+           "useFeatureFlags",
+           "usePullToRefresh",
+diff --git a/__sim/chat.html b/__sim/chat.html
+new file mode 100644
+index 0000000..9728136
+--- /dev/null
++++ b/__sim/chat.html
+@@ -0,0 +1,15 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <meta name="robots" content="noindex, nofollow" />
++    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
++    <link rel="preload" href="/fonts/mulish-variable.woff2" as="font" type="font/woff2" crossorigin />
++    <title>Aurelia chat · simulation</title>
++  </head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/src/sim/main.tsx"></script>
++  </body>
++</html>
+diff --git a/src/admin/data/simulation/autoplay.ts b/src/admin/data/simulation/autoplay.ts
+index 221c97a..91f8321 100644
+--- a/src/admin/data/simulation/autoplay.ts
++++ b/src/admin/data/simulation/autoplay.ts
+@@ -5,7 +5,7 @@
+  * journey. Nothing here reads or changes the simulation data; it only decides how much is shown.
+  */
+ import { useCallback, useEffect, useReducer } from 'react'
+-import type { Step } from './simulation'
++import type { SimStep as Step } from './toThread'
+ 
+ export type Speed = 1 | 2 | 4
+ export const SPEEDS: Speed[] = [1, 2, 4]
+@@ -102,6 +102,8 @@ export function delayFor(s: Step | undefined): number {
+     case 'user': return s.kind === 'typed' ? 1500 : 900
+     case 'player': return 1200
+     case 'reminder': return 900
++    // The build card shows its building state for this long before the next step makes it ready.
++    case 'build': return 1600
+     default: return 700
+   }
+ }
+diff --git a/src/admin/data/simulation/timeline.test.ts b/src/admin/data/simulation/timeline.test.ts
+new file mode 100644
+index 0000000..59fdb00
+--- /dev/null
++++ b/src/admin/data/simulation/timeline.test.ts
+@@ -0,0 +1,77 @@
++import { describe, expect, it } from 'vitest'
++import data from './iteration1.json'
++import type { Persona, SimData } from './simulation'
++import { thread } from './simulation'
++import { ROUTINES, clashes, dayLabel, gapDays, hhmm, jitter, routineOf, stampChapter, weekday } from './timeline'
++import { withBuilds } from './toThread'
++
++const d = data as unknown as SimData
++const by = (id: string) => d.personas.find((p) => p.id === id) as Persona
++
++describe('timeline', () => {
++  it('has a written routine for every persona', () => {
++    for (const p of d.personas) expect(ROUTINES[p.id]?.summary).toBeTruthy()
++    expect(routineOf({ id: 'nobody' }).summary).toBeTruthy()
++  })
++
++  it('formats clock, weekday and day labels', () => {
++    expect(hhmm(7 * 60 + 10)).toBe('07:10')
++    expect(hhmm(1440 + 5)).toBe('00:05')
++    expect(weekday(1)).toBe('Monday')
++    expect(weekday(8)).toBe('Monday')
++    expect(dayLabel(3)).toBe('Day 3 · Wed')
++    expect(gapDays(2, 5)).toEqual([3, 4])
++    expect(gapDays(null, 5)).toEqual([])
++  })
++
++  it('jitter is stable and small', () => {
++    expect(jitter('maya:1')).toBe(jitter('maya:1'))
++    expect(jitter('x')).toBeLessThan(7)
++  })
++
++  it('flags Siti’s 21:00 reminder during the kids’ bedtime, not Maya’s', () => {
++    expect(clashes(ROUTINES.siti, 21 * 60)).toBe(true)
++    expect(clashes(ROUTINES.maya, 21 * 60)).toBe(false)
++    expect(clashes(ROUTINES.lina, 3 * 60)).toBe(true) // wraps midnight
++  })
++
++  it('stamps every step: evening chat, chapter at the play slot on the day played, reminders on their day', () => {
++    const p = by('siti')
++    for (const c of p.chapters) {
++      const steps = withBuilds(c, thread(p, c))
++      const st = stampChapter(p, c, steps)
++      expect(st).toHaveLength(steps.length)
++      steps.forEach((s, i) => {
++        if (s.k === 'player') {
++          expect(st[i].day).toBe(c.play.attempts[c.play.attempts.length - 1]?.day ?? c.brain.day)
++          expect(st[i].at - ROUTINES.siti.play).toBeLessThan(7)
++        }
++        if (s.k === 'reminder') {
++          expect(st[i].at).toBe(21 * 60)
++          expect(st[i].clash).toBe('kids’ bedtime')
++        }
++      })
++      expect(st[0].day).toBe(c.brain.day)
++    }
++  })
++
++  it('puts the insight the next morning for an evening player', () => {
++    const p = by('tomas')
++    const c = p.chapters.find((x) => x.log.some((e) => e.ui === 'insight' && e.window === 'After'))!
++    const steps = withBuilds(c, thread(p, c))
++    const st = stampChapter(p, c, steps)
++    const i = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'insight')
++    expect(st[i].at - ROUTINES.tomas.wake).toBeLessThan(7)
++  })
++})
++
++describe('reminder text', () => {
++  it('reads the sent time and day the simulation states', async () => {
++    const { reminderBody, reminderDay, reminderTime } = await import('./timeline')
++    expect(reminderDay('Waiting. (sent at 21:00, day 3)')).toBe(3)
++    expect(reminderTime('Waiting. (sent at 21:00, day 3)')).toBe(21 * 60)
++    expect(reminderTime('Waiting. (day 3)')).toBeNull()
++    expect(reminderBody('Waiting. (sent at 21:00, day 3)')).toBe('Waiting.')
++    expect(reminderBody('Waiting. (day 3)')).toBe('Waiting.')
++  })
++})
+diff --git a/src/admin/data/simulation/timeline.ts b/src/admin/data/simulation/timeline.ts
+new file mode 100644
+index 0000000..0f22eb1
+--- /dev/null
++++ b/src/admin/data/simulation/timeline.ts
+@@ -0,0 +1,157 @@
++/**
++ * Admin → Simulation Board (U294): real time for the replay. The simulation only knows day numbers;
++ * the clock times here come from a written daily routine per persona, which is OUR ASSUMPTION (the
++ * business owner asked for the chat to read like real life: "Maya gets home around 19:30, then chats
++ * to Aurelia"). Nothing here changes a simulated outcome or number: it only places each step that
++ * already exists at a deterministic, seeded minute of the day it already has.
++ */
++import type { Chapter, Persona } from './simulation'
++import type { SimStep } from './toThread'
++
++/** Minutes after midnight. */
++export type Clock = number
++
++export interface Routine {
++  /** One line for the persona header, in plain words. */
++  summary: string
++  /** Before-chapter chat starts here (the persona's evening window, or their slot). */
++  chat: Clock
++  /** The chapter plays here (bedtime, or the routine's slot). */
++  play: Clock
++  /** Morning: when the phone is first picked up. */
++  wake: Clock
++  /** The reminder time when the simulation does not state one (it does on some: "sent at 21:00"). */
++  reminder: Clock
++  /** A window when the persona cannot attend to the phone; a reminder inside it is a clash. */
++  busy?: { from: Clock; to: Clock; label: string }
++}
++
++const t = (h: number, m = 0): Clock => h * 60 + m
++
++/** Our assumption, written for each of the 10 personas from their job and traits. */
++export const ROUTINES: Record<string, Routine> = {
++  maya: { summary: 'Home from work ~19:30, in bed ~23:30, phone at 07:10', chat: t(21, 10), play: t(23, 15), wake: t(7, 10), reminder: t(21) },
++  tomas: { summary: '16:00 slump at the office, so his chapter is a desk break; up at 06:30', chat: t(15, 45), play: t(16, 0), wake: t(6, 30), reminder: t(16) },
++  siti: { summary: 'Kids to bed 20:30–21:30, her own time after 22:00, up at 05:45', chat: t(22, 5), play: t(22, 40), wake: t(5, 45), reminder: t(21), busy: { from: t(20, 30), to: t(21, 30), label: 'kids’ bedtime' } },
++  ken: { summary: 'Retired; dinner by 18:30, quiet evenings, in bed ~21:30, up at 06:00', chat: t(19, 0), play: t(21, 30), wake: t(6, 0), reminder: t(21) },
++  lina: { summary: 'Rotating night shifts 19:00–07:30; sleeps after her shift, up ~15:00', chat: t(7, 55), play: t(8, 30), wake: t(15, 0), reminder: t(21), busy: { from: t(19), to: t(7, 30), label: 'night shift' } },
++  arjun: { summary: 'Codes late, winds down ~23:45, Oura says he wakes at 07:30', chat: t(22, 30), play: t(23, 45), wake: t(7, 30), reminder: t(21) },
++  sofia: { summary: 'Marks papers 20:00–21:30, in bed ~22:30, up at 06:15', chat: t(21, 40), play: t(22, 30), wake: t(6, 15), reminder: t(21), busy: { from: t(20), to: t(21, 30), label: 'marking' } },
++  budi: { summary: 'Investor calls 20:00–22:00, on the phone until midnight, up at 08:00', chat: t(23, 20), play: t(23, 50), wake: t(8, 0), reminder: t(21), busy: { from: t(20), to: t(22), label: 'investor calls' } },
++  grace: { summary: 'Low energy after work; sofa from 20:00, in bed ~21:30, up at 07:00', chat: t(20, 5), play: t(21, 30), wake: t(7, 0), reminder: t(21) },
++  hana: { summary: 'Library until 22:00, on her phone late, in bed ~23:50, up at 09:00', chat: t(23, 0), play: t(23, 50), wake: t(9, 0), reminder: t(21), busy: { from: t(18), to: t(22), label: 'library' } },
++}
++
++const FALLBACK: Routine = { summary: 'Evenings ~21:00, bed ~23:00, up at 07:00', chat: t(21), play: t(23), wake: t(7), reminder: t(21) }
++export const routineOf = (p: Pick<Persona, 'id'>): Routine => ROUTINES[p.id] ?? FALLBACK
++
++/** True when a reminder at `at` lands inside the persona's busy window (which may wrap midnight). */
++export function clashes(r: Routine, at: Clock): boolean {
++  if (!r.busy) return false
++  const { from, to } = r.busy
++  return from <= to ? at >= from && at < to : at >= from || at < to
++}
++
++/** A small, stable jitter (0–6 min) from a string, so times look lived-in but never change between loads. */
++export function jitter(seed: string): number {
++  let h = 2166136261
++  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
++  return (h >>> 0) % 7
++}
++
++export interface Stamp {
++  /** Journey day (1 = the day of chapter 1). */
++  day: number
++  at: Clock
++  /** Set on a reminder that landed in the busy window. */
++  clash?: string
++}
++
++/** The weekday a journey day falls on. Day 1 is a Monday: our assumption, so the separators read like a calendar. */
++export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
++export const weekday = (day: number) => WEEKDAYS[(((day - 1) % 7) + 7) % 7]
++export const hhmm = (at: Clock) => {
++  const m = ((Math.round(at) % 1440) + 1440) % 1440
++  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
++}
++/** "Day 3 · Wed". */
++export const dayLabel = (day: number) => `Day ${day} · ${weekday(day).slice(0, 3)}`
++
++/** The day a reminder says it fired on ("… (day 4)" or "… (sent at 21:00, day 4)"), else null. */
++export const reminderDay = (text: string) => {
++  const m = /day (\d+)\)/.exec(text)
++  return m ? Number(m[1]) : null
++}
++/** The time a reminder says it was sent at ("(sent at 21:00, day 4)"), from the simulation itself; else null. */
++export const reminderTime = (text: string): Clock | null => {
++  const m = /sent at (\d{1,2}):(\d{2})/.exec(text)
++  return m ? Number(m[1]) * 60 + Number(m[2]) : null
++}
++/** The reminder's words without the bracketed day and time. */
++export const reminderBody = (text: string) => text.replace(/\s*\((?:sent at [\d:]+, )?day \d+\)/, '')
++
++/**
++ * A time for every step of one chapter, in order. The rules (all our assumption):
++ * before-chapter chat from the routine's chat time, two minutes a message; the build just before the
++ * chapter is offered; reminders at the plan's reminder time on the day they say; the chapter at the
++ * routine's play slot on the day it was played; the check-in right after it; anything after that
++ * (insight, next, flip, a change of plan) the next morning at wake time.
++ */
++export function stampChapter(p: Persona, c: Chapter, steps: SimStep[]): Stamp[] {
++  const r = routineOf(p)
++  const lastTry = c.play.attempts[c.play.attempts.length - 1]
++  const playDay = lastTry?.day ?? c.brain.day
++  const seed = `${p.id}:${c.n}`
++  const out: Stamp[] = []
++  let day = c.brain.day
++  let at = r.chat + jitter(seed)
++  let phase: 'before' | 'after' | 'morning' = 'before'
++  steps.forEach((s) => {
++    switch (s.k) {
++      case 'reminder': {
++        const d = reminderDay(s.text) ?? day
++        const when = reminderTime(s.text) ?? r.reminder
++        out.push({ day: d, at: when, clash: clashes(r, when) ? r.busy!.label : undefined })
++        return
++      }
++      case 'player':
++        day = playDay
++        at = r.play + jitter(`${seed}:play`)
++        phase = 'after'
++        out.push({ day, at })
++        at += s.minutes + 1
++        return
++      case 'ai':
++        if (phase === 'after' && s.e.window === 'After' && s.e.ui !== 'rating' && s.e.ui !== 'say') {
++          phase = 'morning'
++          day = playDay + (r.wake < r.play ? 1 : 0)
++          at = r.wake + jitter(`${seed}:wake`)
++        }
++        out.push({ day, at })
++        at += 2
++        return
++      case 'steer':
++      case 'end':
++        if (phase !== 'morning') {
++          phase = 'morning'
++          day = playDay + (r.wake < r.play ? 1 : 0)
++          at = r.wake + jitter(`${seed}:wake`)
++        }
++        out.push({ day, at })
++        at += 1
++        return
++      default:
++        out.push({ day, at })
++        at += s.k === 'user' || s.k === 'build' ? 1 : 0
++    }
++  })
++  return out
++}
++
++/** Days between the end of one chapter and the start of the next with nothing played: shown as gaps. */
++export function gapDays(prevEnd: number | null, nextStart: number): number[] {
++  if (prevEnd == null) return []
++  const out: number[] = []
++  for (let d = prevEnd + 1; d < nextStart; d++) out.push(d)
++  return out
++}
+diff --git a/src/admin/data/simulation/toThread.test.ts b/src/admin/data/simulation/toThread.test.ts
+new file mode 100644
+index 0000000..db6156e
+--- /dev/null
++++ b/src/admin/data/simulation/toThread.test.ts
+@@ -0,0 +1,130 @@
++import { describe, expect, it } from 'vitest'
++import data from './iteration1.json'
++import type { Persona, SimData, Step } from './simulation'
++import { thread } from './simulation'
++import { clockAt, toAllScreen, toItems, toScreen, withBuilds, type SimItem } from './toThread'
++
++const d = data as unknown as SimData
++const by = (id: string) => d.personas.find((p) => p.id === id) as Persona
++const all = (p: Persona) => p.chapters.map((c) => ({ c, steps: withBuilds(c, thread(p, c)) }))
++
++describe('withBuilds', () => {
++  it('creates chapter 1, prepares every later chapter, and rebuilds after a swap', () => {
++    for (const p of d.personas) {
++      for (const { c, steps } of all(p)) {
++        const b = steps.filter((s) => s.k === 'build')
++        expect(b.filter((s) => s.k === 'build' && s.reason !== 'tweak')).toHaveLength(1)
++        expect(b.find((s) => s.k === 'build' && s.reason !== 'tweak')).toMatchObject({ reason: c.n === 1 ? 'create' : 'prepare' })
++        const swaps = thread(p, c).filter((s, i, a) => s.k === 'user' && a[i - 1]?.k === 'ai' && (a[i - 1] as Extract<Step, { k: 'ai' }>).e.swap).length
++        expect(b.filter((s) => s.k === 'build' && s.reason === 'tweak')).toHaveLength(swaps)
++      }
++    }
++  })
++
++  it('keeps every original step, in order', () => {
++    const p = by('maya')
++    const c = p.chapters[0]
++    expect(withBuilds(c, thread(p, c)).filter((s) => s.k !== 'build')).toEqual(thread(p, c))
++  })
++})
++
++describe('toItems: every action kind maps to the app’s own shapes', () => {
++  const kinds = new Map<string, SimItem[]>()
++  for (const p of d.personas) for (const { c, steps } of all(p)) {
++    const items = toItems(p, c, steps, steps.length, false)
++    steps.forEach((s) => {
++      const k = s.k === 'ai' ? `ai:${s.e.ui}` : s.k === 'steer' ? `steer:${s.change === 'referral' ? 'referral' : 'other'}` : s.k
++      if (!kinds.has(k)) kinds.set(k, items)
++    })
++  }
++
++  it('covers asks, typed, confirm, rating, insight/data, player, reminder, safety, end and build', () => {
++    for (const k of ['ai:typed', 'ai:chips', 'ai:confirm', 'ai:rating', 'ai:data', 'ai:insight', 'ai:change', 'ai:flip', 'user', 'silent', 'player', 'reminder', 'steer:referral', 'end', 'build']) {
++      expect(kinds.has(k), k).toBe(true)
++    }
++  })
++
++  it('asks carry their options as the chat’s tap-to-send prompts until answered', () => {
++    const p = by('maya')
++    for (const { c, steps } of all(p)) {
++      const i = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
++      if (i < 0) continue
++      const open = toItems(p, c, steps, i + 1, false).find((x) => x.type === 'message' && x.n === (steps[i] as Extract<Step, { k: 'ai' }>).n)
++      expect(open?.type === 'message' && open.message.prompts).toEqual(['Ready', 'Not now'])
++      return
++    }
++  })
++
++  it('a reply is a user message; a silence shows nothing; a card follows its message', () => {
++    const p = by('maya')
++    const { c, steps } = all(p).find(({ steps }) => steps.some((s) => s.k === 'user'))!
++    const items = toItems(p, c, steps, steps.length, false)
++    const u = steps.find((s) => s.k === 'user') as Extract<Step, { k: 'user' }>
++    expect(items.some((x) => x.type === 'message' && x.message.from === 'user' && x.message.text === u.text)).toBe(true)
++    const withCard = all(by('tomas')).find(({ steps }) => steps.some((s) => s.k === 'ai' && s.e.card))!
++    const ci = toItems(by('tomas'), withCard.c, withCard.steps, withCard.steps.length, false)
++    const k = ci.findIndex((x) => x.type === 'card')
++    expect(ci[k - 1].type).toBe('message')
++  })
++
++  it('safety offers the app’s own “Get help now”', () => {
++    const p = by('lina')
++    const c = p.chapters[p.end.ch - 1]
++    const steps = withBuilds(c, thread(p, c))
++    const items = toItems(p, c, steps, steps.length, false)
++    expect(items.some((x) => x.type === 'message' && x.message.prompts?.includes('Get help now'))).toBe(true)
++  })
++
++  it('a live build is building, then ready; day separators and times appear', () => {
++    const p = by('maya')
++    const c = p.chapters[0]
++    const steps = withBuilds(c, thread(p, c))
++    const b = steps.findIndex((s) => s.k === 'build')
++    const live = toItems(p, c, steps, b + 1, true)
++    expect(live.find((x) => x.type === 'build')).toMatchObject({ state: 'building' })
++    expect(toItems(p, c, steps, b + 2, true).find((x) => x.type === 'build')).toMatchObject({ state: 'ready' })
++    expect(live[0]).toMatchObject({ type: 'day', label: 'Day 1 · Mon' })
++    expect(live.some((x) => x.type === 'time' && /^Aurelia · 21:1\d$/.test(x.label))).toBe(true)
++  })
++
++  it('shows a missed day as a gap with no chapter', () => {
++    const p = by('siti')
++    const hit = all(p).find(({ c }) => c.play.attempts.length > 2)
++    if (!hit) return
++    const items = toItems(p, hit.c, hit.steps, hit.steps.length, false)
++    expect(items.some((x) => x.type === 'gap' && /no chapter/.test(x.label))).toBe(true)
++  })
++})
++
++describe('toScreen and toAllScreen', () => {
++  it('typing before Aurelia speaks, a banner on a fresh reminder, a typed reply in the composer', () => {
++    const p = by('siti')
++    for (const { c, steps } of all(p)) {
++      const r = steps.findIndex((s) => s.k === 'reminder')
++      if (r < 0) continue
++      const sc = toScreen(p, c, steps, r + 1, true)
++      expect(sc.banner?.clash).toBe('kids’ bedtime')
++      expect(toScreen(p, c, steps, r + 1, false).banner).toBeNull()
++      break
++    }
++    const maya = by('maya')
++    const c = maya.chapters[0]
++    const steps = withBuilds(c, thread(maya, c))
++    expect(toScreen(maya, c, steps, 0, true).typing).toBe(true)
++    expect(clockAt(maya, c, steps, 1)).toMatch(/^Day 1 · Mon · 21:1\d$/)
++  })
++
++  it('the all-chapters history has one marker per chapter', () => {
++    const p = by('tomas')
++    const sc = toAllScreen(p, all(p).map((x) => x.steps))
++    expect(sc.items.filter((x) => x.type === 'chapter')).toHaveLength(40)
++  })
++})
++
++describe('message ids', () => {
++  it('are unique across the whole all-chapters history', () => {
++    const p = by('maya')
++    const ids = toAllScreen(p, all(p).map((x) => x.steps)).items.flatMap((x) => (x.type === 'message' ? [x.message.id] : []))
++    expect(new Set(ids).size).toBe(ids.length)
++  })
++})
+diff --git a/src/admin/data/simulation/toThread.ts b/src/admin/data/simulation/toThread.ts
+new file mode 100644
+index 0000000..68f0664
+--- /dev/null
++++ b/src/admin/data/simulation/toThread.ts
+@@ -0,0 +1,188 @@
++/**
++ * Admin → Simulation Board (U294): a chapter's replay steps turned into the consumer chat's own
++ * shapes, so the phone can render the real Aurelia chat components (ChatMessageItem,
++ * SessionProgressCardV2, SessionReasoningCard, ThinkingV13, ChatComposer) instead of look-alikes.
++ * Pure: no React, no storage. Nothing here changes a simulated outcome; build events are derived
++ * only where they are certain (chapter 1 is created, every tweak with a `swap` rebuilds, every later
++ * chapter is prepared before it is offered).
++ */
++import type { Message } from '../../../chat/thread'
++import type { Akp, Card, Chapter, Dim, Persona, Step } from './simulation'
++import { dayLabel, gapDays, hhmm, reminderBody, stampChapter, type Stamp } from './timeline'
++
++export type BuildReason = 'create' | 'tweak' | 'prepare'
++export type SimStep =
++  | Step
++  | { k: 'build'; reason: BuildReason; title: string; minutes: number; akps: Akp[]; swap?: { id: string; name: string; dim: Dim } }
++
++/** Which agents a build involves, for Behind the scenes. */
++export const BUILD_AGENTS: Record<BuildReason, string[]> = {
++  create: ['AKP & Lego', 'Audio & Cache'],
++  prepare: ['AKP & Lego', 'Audio & Cache'],
++  tweak: ['AKP & Lego', 'Audio & Cache'],
++}
++export const BUILD_LABEL: Record<BuildReason, string> = { create: 'Creates chapter', prepare: 'Prepares chapter', tweak: 'Rebuilds with the tweak' }
++
++/** The replay steps plus the derived build events, in order. */
++export function withBuilds(c: Chapter, steps: Step[]): SimStep[] {
++  const out: SimStep[] = []
++  const lead = c.steered.lead ?? c.brain.lead
++  const minutes = c.play.minutes
++  const firstConfirm = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
++  const at = firstConfirm >= 0 ? firstConfirm : steps.findIndex((s) => s.k === 'player')
++  steps.forEach((s, i) => {
++    if (i === at) out.push({ k: 'build', reason: c.n === 1 ? 'create' : 'prepare', title: lead, minutes, akps: c.akps })
++    out.push(s)
++    const prev = steps[i - 1]
++    if (s.k === 'user' && prev?.k === 'ai' && prev.e.swap) out.push({ k: 'build', reason: 'tweak', title: lead, minutes, akps: [], swap: prev.e.swap })
++  })
++  return out
++}
++
++/** One thing in the phone. Every kind but `day`, `gap`, `notice` and `card` is a real chat component. */
++export type SimItem =
++  | { type: 'day'; key: string; label: string }
++  | { type: 'gap'; key: string; label: string }
++  | { type: 'chapter'; key: string; ch: number; label: string }
++  | { type: 'time'; key: string; label: string }
++  | { type: 'message'; key: string; message: Message; n?: number }
++  | { type: 'build'; key: string; state: 'building' | 'ready'; title: string; status: string }
++  | { type: 'card'; key: string; card: Card }
++  | { type: 'notice'; key: string; icon: 'play' | 'pause' | 'bell' | 'end'; text: string; tone?: 'clash' }
++
++/** What the phone shows at one moment of the replay; posted to the iframe as is. */
++export interface SimScreen {
++  title: string
++  items: SimItem[]
++  /** Aurelia is about to speak: the app's own thinking state. */
++  typing: boolean
++  /** The newest step is a typed reply being written: shown in the composer first. */
++  typedLive: string | null
++  /** A reminder that just fired: shown as a notification over the chat. */
++  banner: { text: string; time: string; clash?: string } | null
++  /** Keep the newest item in view. */
++  follow: boolean
++  /** Scroll to the message with this Behind-the-scenes number. */
++  focus: number | null
++}
++
++/** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
++const DAY1 = Date.UTC(2026, 0, 5)
++export const epoch = (s: Stamp) => DAY1 + (s.day - 1) * 86_400_000 + s.at * 60_000
++
++
++/**
++ * The visible part of a chapter as chat items. `shown` is how many steps are visible; `live` marks
++ * the newest step as happening now (a build still building, a typed reply still in the composer).
++ */
++export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number, live: boolean, stamps = stampChapter(p, c, steps), prefix = '', idBase = 0): SimItem[] {
++  const items: SimItem[] = []
++  let lastDay: number | null = null
++  let lastFrom: string | null = null
++  let lastAt = -1e9
++  const visible = steps.slice(0, shown)
++  visible.forEach((s, i) => {
++    const st = stamps[i]
++    const key = `${prefix}${c.n}-${i}`
++    if (st && st.day !== lastDay && s.k !== 'silent') {
++      for (const d of gapDays(lastDay, st.day)) items.push({ type: 'gap', key: `${key}-gap${d}`, label: `${dayLabel(d)} · no chapter` })
++      items.push({ type: 'day', key: `${key}-day`, label: dayLabel(st.day) })
++      lastDay = st.day
++      lastFrom = null
++    }
++    const from = s.k === 'user' ? 'You' : 'Aurelia'
++    const speaks = s.k === 'ai' || s.k === 'user' || s.k === 'steer' || s.k === 'build'
++    if (speaks && st && (from !== lastFrom || st.at - lastAt > 20)) {
++      items.push({ type: 'time', key: `${key}-t`, label: `${from} · ${hhmm(st.at)}` })
++      lastFrom = from
++    }
++    if (st) lastAt = st.at
++    const answered = (() => {
++      const nx = steps[i + 1]
++      return !!nx && (nx.k === 'user' || nx.k === 'silent') && shown > i + 1
++    })()
++    const msg = (text: string, prompts?: string[], from: Message['from'] = 'aurelia'): Message => ({
++      // Aurelia's numbered messages keep their Behind-the-scenes number, so a jump can find them.
++      id: idBase + (s.k === 'ai' ? s.n : 1000 + i),
++      from,
++      text,
++      at: st ? epoch(st) : DAY1,
++      ...(from === 'user' ? { status: 'read' as const } : {}),
++      ...(prompts && prompts.length ? { prompts } : {}),
++    })
++    switch (s.k) {
++      case 'ai': {
++        const e = s.e
++        const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
++        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered ? undefined : opts) })
++        if (e.card) items.push({ type: 'card', key: `${key}-card`, card: e.card })
++        return
++      }
++      case 'user':
++        if (live && i === visible.length - 1 && s.kind === 'typed') return
++        items.push({ type: 'message', key, message: msg(s.text, undefined, 'user') })
++        return
++      case 'silent':
++        return
++      case 'reminder':
++        items.push({ type: 'notice', key, icon: 'bell', text: `Reminder ${st ? hhmm(st.at) : ''} · ${reminderBody(s.text)}${st?.clash ? ` · during ${st.clash}` : ''}`, tone: st?.clash ? 'clash' : undefined })
++        return
++      case 'player':
++        items.push({
++          type: 'notice',
++          key,
++          icon: s.ok ? 'play' : 'pause',
++          text: s.ok ? `Played ${s.lead} · ${s.minutes} min${st ? ` · ${hhmm(st.at)}` : ''}` : `${s.lead} not played`,
++        })
++        return
++      case 'steer':
++        items.push({ type: 'message', key, message: msg(s.text, s.change === 'referral' ? ['Get help now'] : undefined) })
++        return
++      case 'end':
++        items.push({ type: 'notice', key, icon: 'end', text: s.text })
++        return
++      case 'build': {
++        const building = live && i === visible.length - 1
++        const status = s.reason === 'tweak' && s.swap ? `${s.minutes} min · ${s.swap.name}` : `${s.minutes} min · Chapter ${c.n}`
++        items.push({ type: 'build', key, state: building ? 'building' : 'ready', title: s.title, status })
++        return
++      }
++    }
++  })
++  return items
++}
++
++/** The phone for one chapter of the per-chapter replay. */
++export function toScreen(p: Persona, c: Chapter, steps: SimStep[], shown: number, playing: boolean, focus: number | null = null): SimScreen {
++  const stamps = stampChapter(p, c, steps)
++  const last = steps[shown - 1]
++  const next = steps[shown]
++  const lastStamp = stamps[shown - 1]
++  return {
++    title: `Chapter ${c.n} · ${c.steered.lead ?? c.brain.lead}`,
++    items: toItems(p, c, steps, shown, playing, stamps),
++    typing: playing && next?.k === 'ai',
++    typedLive: playing && last?.k === 'user' && last.kind === 'typed' ? last.text : null,
++    banner: playing && last?.k === 'reminder' && lastStamp ? { text: reminderBody(last.text), time: hhmm(lastStamp.at), clash: lastStamp.clash } : null,
++    follow: playing,
++    focus,
++  }
++}
++
++/** The clock above the phone: "Day 2 · 07:10", for the newest visible step. */
++export function clockAt(p: Persona, c: Chapter, steps: SimStep[], shown: number): string {
++  const st = stampChapter(p, c, steps)[Math.max(0, Math.min(shown, steps.length) - 1)]
++  return st ? `${dayLabel(st.day)} · ${hhmm(st.at)}` : dayLabel(c.brain.day)
++}
++
++/** The whole journey as one scrolled history: a chapter marker (tappable) before each chapter. */
++export function toAllScreen(p: Persona, chapters: SimStep[][]): SimScreen {
++  const items: SimItem[] = []
++  p.chapters.forEach((c, idx) => {
++    const steps = chapters[idx] ?? []
++    items.push({ type: 'chapter', key: `ch-${c.n}`, ch: c.n, label: `Chapter ${c.n} · ${dayLabel(c.brain.day)}` })
++    // Ids stay unique across chapters (Aurelia's numbers restart in each one).
++    items.push(...toItems(p, c, steps, steps.length, false, undefined, 'all-', (idx + 1) * 10_000))
++  })
++  return { title: `${p.name} · all ${p.chapters.length} chapters`, items, typing: false, typedLive: null, banner: null, follow: false, focus: null }
++}
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 9e21b31..5ab6c74 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -18,11 +18,15 @@ describe('SimulationBoardPage', () => {
+     expect(screen.getByText('Ch 2 of 40')).toBeTruthy()
+     fireEvent.click(screen.getByRole('button', { name: 'Chapter 40: StateFlip' }))
+     expect(screen.getByText('Ch 40 of 40')).toBeTruthy()
+-    expect(screen.getAllByText('StateFlip reached').length).toBeGreaterThan(0)
++    // The phone is the real chat in its own 402px frame, and the routine is labelled an assumption.
++    expect(document.querySelector('iframe[data-sim-frame]')?.getAttribute('src')).toBe('/__sim/chat.html')
++    expect(screen.getByText(/16:00 slump/)).toBeTruthy()
++    expect(screen.getByLabelText(/^Clock: Day \d+ · /)).toBeTruthy()
+ 
+     fireEvent.click(screen.getByRole('radio', { name: /All chapters/ }))
+-    expect(screen.getAllByRole('region', { name: /^Chapter \d+$/ }).length).toBe(40)
+-    fireEvent.click(within(screen.getByRole('region', { name: 'Chapter 12' })).getAllByRole('button')[0])
++    const nav = screen.getByRole('navigation', { name: 'Chapters' })
++    expect(within(nav).getAllByRole('button').length).toBe(40)
++    fireEvent.click(within(nav).getByRole('button', { name: 'Chapter 12' }))
+     expect(screen.getByText('Ch 12 of 40')).toBeTruthy()
+     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+   })
+@@ -34,6 +38,7 @@ describe('SimulationBoardPage', () => {
+     expect(screen.getByRole('switch', { name: 'Autoplay' })).toHaveProperty('checked', true)
+     fireEvent.click(screen.getByRole('button', { name: /Show all/ }))
+     expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy()
+-    expect(screen.getAllByText(/didn’t answer/).length).toBeGreaterThan(0)
++    expect(screen.getByText(/Behind the scenes/i)).toBeTruthy()
++    expect(screen.getAllByText(/Creates chapter|Prepares chapter/).length).toBeGreaterThan(0)
+   })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 8a4e534..1ea42b5 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -1,4 +1,7 @@
+ import {
++  Bell,
++  Clock,
++  Hammer,
+   Blocks,
+   ChevronDown,
+   ChevronLeft,
+@@ -12,7 +15,6 @@ import {
+   MessageCircleOff,
+   MessageCircleQuestionMark,
+   PenLine,
+-  SendHorizontal,
+   SlidersHorizontal,
+   CloudRain,
+   Compass,
+@@ -38,8 +40,7 @@ import {
+   Wind,
+   type LucideIcon,
+ } from 'lucide-react'
+-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+-import aureliaMark from '../../assets/aurelia-mark.png'
++import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { PageHeader } from '../components/ui'
+ import {
+   FLIP_CHAPTER,
+@@ -64,10 +65,12 @@ import {
+   type Outcome,
+   type Persona,
+   type SimData,
+-  type Step,
+   type StepState,
+ } from '../data/simulation/simulation'
+ import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
++import { dayLabel, routineOf } from '../data/simulation/timeline'
++import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
++import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
+ 
+ /**
+  * Admin → Simulation Board (U292, J398): the main place to read a simulation iteration.
+@@ -313,6 +316,10 @@ function PersonaHeader({ p }: { p: Persona }) {
+           <G size={14} className="mt-1 shrink-0" aria-hidden="true" />
+           <span><b className="font-semibold text-adm-ink">{p.plan.title}</b> · {p.start}</span>
+         </p>
++        <p className="mt-4 flex items-start gap-6 text-12 text-adm-ink-2">
++          <Clock size={14} className="mt-1 shrink-0" aria-hidden="true" />
++          <span>{routineOf(p).summary} <span className="rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink">assumed routine</span></span>
++        </p>
+         <p className="mt-4 flex flex-wrap gap-4">
+           {p.traits.map((t) => (
+             <span key={t} className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{t}</span>
+@@ -435,14 +442,13 @@ function ChapterLine({ p, c }: { p: Persona; c: Chapter }) {
+ 
+ /* -------------------------------------------------------------- the phone */
+ 
+-/* The phone copies the app's own chat (ChatMessageItem, ChatHeader): Aurelia's text flush left in
+-   body-small, the person's reply as the gold-gradient bubble with the pointed bottom-right corner.
+-   A tiny label above each Aurelia message names the action, so the type is readable at a glance. */
++/* The phone is the real consumer chat (U294): /__sim/chat.html renders the app's own ChatHeader,
++   ChatMessageItem, SessionProgressCardV2, SessionReasoningCard, ThinkingV13 and ChatComposer in a
++   true 402px viewport, in design v14, fed by `toScreen()`. The action labels stay outside it, here. */
+ 
+-const USER_BUBBLE = { background: 'linear-gradient(135deg, #FFE270, #FF993B)' }
+-const SIM_CSS = `@keyframes sim-drop{from{transform:translateY(-120%);opacity:0}}@keyframes sim-in{from{opacity:0;transform:translateY(6px)}}
+-.sim-in{animation:sim-in 260ms cubic-bezier(.22,1,.36,1)}.sim-drop{animation:sim-drop 380ms cubic-bezier(.22,1,.36,1)}
+-@media (prefers-reduced-motion: reduce){.sim-in,.sim-drop{animation:none}}`
++const SIM_CSS = `@keyframes sim-in{from{opacity:0;transform:translateY(6px)}}
++.sim-in{animation:sim-in 260ms cubic-bezier(.22,1,.36,1)}
++@media (prefers-reduced-motion: reduce){.sim-in{animation:none}}`
+ 
+ const ACTION: Record<string, { label: string; icon: LucideIcon }> = {
+   typed: { label: 'Asks · typed', icon: PenLine },
+@@ -457,273 +463,85 @@ const ACTION: Record<string, { label: string; icon: LucideIcon }> = {
+   flip: { label: 'StateFlip', icon: Sparkles },
+ }
+ 
+-function ActionTag({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+-  return (
+-    <span className="mb-2 inline-flex items-center gap-4 text-[12px] font-semibold leading-[16px] tracking-[0.02em] text-[#B86E00]">
+-      <Icon size={12} aria-hidden="true" /> {label}
+-    </span>
+-  )
+-}
+-
+-/** What the person did with an Aurelia message, once their reply is on screen. */
+-type ReplyState = { shown: boolean; text: string | null }
+-
+-function Bubble({ s, name, reply, active, live, speed }: { s: Step; name: string; reply: ReplyState; active: boolean; live: boolean; speed: number }) {
++/** The action a step is, for the label beside the phone. */
++function actionOf(s: SimStep | undefined, name: string): { label: string; icon: LucideIcon } | null {
++  if (!s) return null
+   switch (s.k) {
+-    case 'ai':
+-      return <AiMessage e={s.e} n={s.n} active={active} reply={reply} />
+-    case 'user':
+-      return s.kind === 'typed' && live ? <TypedReply text={s.text} speed={speed} /> : <UserBubble text={s.text} typed={s.kind === 'typed'} />
+-    case 'silent':
+-      return (
+-        <p className="sim-in flex items-center justify-center gap-6 py-2 text-[13px] text-text-secondary">
+-          <MessageCircleOff size={13} aria-hidden="true" /> {name} didn’t answer
+-        </p>
+-      )
+-    case 'reminder':
+-      return <Notification text={s.text} />
+-    case 'player':
+-      return <PlayerCard s={s} live={live} speed={speed} />
+-    case 'steer':
+-      return s.change === 'referral' ? (
+-        <div className="sim-in rounded-16 border border-[#F3D9B1] bg-[#FFF7EA] px-14 py-12 text-text-primary">
+-          <ActionTag icon={LifeBuoy} label="Safety" />
+-          <p className="text-[14px] leading-[20px]">{s.text}</p>
+-          <span className="mt-10 inline-flex h-36 items-center gap-6 rounded-full bg-text-primary px-16 text-[13px] font-semibold text-surface-default">
+-            <LifeBuoy size={14} aria-hidden="true" /> Get help
+-          </span>
+-        </div>
+-      ) : (
+-        <div className="sim-in">
+-          <ActionTag icon={Route} label="Adjusts the plan" />
+-          <p className="rounded-12 bg-background-elevated px-12 py-8 text-[13px] leading-[18px] text-text-primary">{s.text}</p>
+-        </div>
+-      )
+-    case 'end':
+-      return <EndCard outcome={s.outcome} text={s.text} />
++    case 'ai': return ACTION[s.e.ui] ?? ACTION.say
++    case 'user': return { label: s.kind === 'typed' ? `${name} types a reply` : `${name} taps a reply`, icon: s.kind === 'typed' ? Keyboard : MessageCircle }
++    case 'silent': return { label: `${name} didn’t answer`, icon: MessageCircleOff }
++    case 'reminder': return { label: 'Reminder', icon: Bell }
++    case 'player': return { label: s.ok ? 'Plays chapter' : 'Chapter not played', icon: s.ok ? Play : Pause }
++    case 'steer': return s.change === 'referral' ? { label: 'Safety', icon: LifeBuoy } : { label: 'Adjusts the plan', icon: Route }
++    case 'end': return { label: 'Journey ends', icon: OUTCOME_ICON[s.outcome] }
++    case 'build': return { label: BUILD_LABEL[s.reason], icon: Hammer }
+   }
+ }
+ 
+-function UserBubble({ text, typed }: { text: string; typed?: boolean }) {
+-  return (
+-    <div className="sim-in flex flex-col items-end">
+-      <p className="text-style-body-small max-w-[85%] rounded-tl-16 rounded-tr-16 rounded-bl-16 px-16 py-10 text-text-strong" style={USER_BUBBLE}>{text}</p>
+-      {typed && <span className="mt-2 inline-flex items-center gap-4 text-[12px] text-text-secondary"><Keyboard size={12} aria-hidden="true" /> typed</span>}
+-    </div>
+-  )
+-}
+-
+-/** A typed reply: the words appear in the composer, then it is sent as a bubble. */
+-function TypedReply({ text, speed }: { text: string; speed: number }) {
+-  const [sent, setSent] = useState(false)
+-  useEffect(() => {
+-    const id = window.setTimeout(() => setSent(true), 900 / speed)
+-    return () => window.clearTimeout(id)
+-  }, [speed])
+-  if (sent) return <UserBubble text={text} typed />
+-  return (
+-    <div className="sim-in flex items-center gap-8 rounded-full border border-border-subtle bg-surface-default py-6 pl-14 pr-6">
+-      <span className="min-w-0 flex-1 truncate text-[14px] text-text-primary">{text}<span className="ml-1 inline-block h-14 w-1 animate-pulse bg-text-primary align-middle" /></span>
+-      <span className="flex size-30 items-center justify-center rounded-full bg-text-primary text-surface-default"><SendHorizontal size={14} aria-hidden="true" /></span>
+-    </div>
+-  )
+-}
+-
+-function Notification({ text, floating }: { text: string; floating?: boolean }) {
+-  const day = /\(day (\d+)\)/.exec(text)?.[1]
+-  const body = text.replace(/\s*\(day \d+\)/, '')
+-  return (
+-    <div className={`${floating ? 'sim-drop shadow-lg' : 'sim-in'} flex items-start gap-10 rounded-16 border border-border-subtle bg-surface-default/95 px-12 py-10 backdrop-blur`}>
+-      <img src={aureliaMark} alt="" className="mt-2 size-24 rounded-8" />
+-      <span className="min-w-0 flex-1">
+-        <span className="flex items-center justify-between text-[12px] text-text-secondary">
+-          <b className="font-semibold text-text-primary">Aurelia · Reminder</b>
+-          {day && <span>Day {day}</span>}
+-        </span>
+-        <span className="block text-[13px] leading-[18px] text-text-primary">{body}</span>
+-      </span>
+-    </div>
+-  )
+-}
+-
+-function PlayerCard({ s, live, speed }: { s: Extract<Step, { k: 'player' }>; live: boolean; speed: number }) {
+-  const [fill, setFill] = useState(!live)
+-  useEffect(() => {
+-    if (!live) return
+-    const id = window.requestAnimationFrame(() => setFill(true))
+-    return () => window.cancelAnimationFrame(id)
+-  }, [live])
+-  const note = s.ok
+-    ? `Played on day ${s.day}${s.tries > 1 ? ` · after ${s.tries - 1} reminder${s.tries > 2 ? 's' : ''}` : ''}`
+-    : `Not played · ${s.tries} day${s.tries > 1 ? 's' : ''} waiting`
+-  return (
+-    <div className="sim-in">
+-      <ActionTag icon={Play} label="Plays chapter" />
+-      <div className={`rounded-16 p-12 ${s.ok ? 'bg-text-primary text-surface-default' : 'border border-dashed border-border-subtle text-text-secondary'}`}>
+-        <div className="flex items-center gap-10">
+-          <span className={`flex size-36 shrink-0 items-center justify-center rounded-full ${s.ok ? 'bg-[#FFE270] text-text-strong' : 'bg-background-elevated'}`}>
+-            {s.ok ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+-          </span>
+-          <span className="min-w-0 flex-1">
+-            <span className="block truncate text-[14px] font-semibold">{s.lead}</span>
+-            <span className="block text-[13px] opacity-80">{s.minutes} min · {note}</span>
+-          </span>
+-        </div>
+-        {s.ok && (
+-          <span className="mt-10 block h-4 overflow-hidden rounded-full bg-white/20">
+-            <span
+-              className="block h-full rounded-full bg-[#FFE270] transition-[width] ease-linear"
+-              style={{ width: fill ? '100%' : '0%', transitionDuration: live ? `${1100 / speed}ms` : '0ms' }}
+-            />
+-          </span>
+-        )}
+-      </div>
+-    </div>
+-  )
+-}
+-
+-function EndCard({ outcome, text }: { outcome: Outcome; text: string }) {
+-  const Icon = OUTCOME_ICON[outcome]
+-  const tone = outcome === 'flip' ? 'bg-[#FFF6D6] border-[#F5DC8A]' : outcome === 'care' ? 'bg-[#FFF7EA] border-[#F3D9B1]' : 'bg-background-elevated border-border-subtle'
+-  return (
+-    <div className={`sim-in rounded-16 border px-14 py-14 text-center ${tone}`}>
+-      <Icon size={22} className="mx-auto text-text-primary" aria-hidden="true" />
+-      <p className="mt-6 text-[15px] font-semibold text-text-primary">{outcome === 'flip' ? 'Journey complete' : outcome === 'care' ? 'Plan paused for safety' : 'Journey ended'}</p>
+-      <p className="mt-2 text-[13px] leading-[18px] text-text-secondary">{text}</p>
+-    </div>
+-  )
+-}
+-
+-function AiMessage({ e, n, active, reply }: { e: LogEntry; n: number; active: boolean; reply: ReplyState }) {
+-  const tag = ACTION[e.ui] ?? ACTION.say
+-  const chosen = reply.shown ? reply.text : null
+-  return (
+-    <div className={`sim-in -mx-6 rounded-12 px-6 py-4 pr-24 transition-colors ${active ? 'bg-[#FFF8E6]' : ''}`} data-step={n}>
+-      <ActionTag icon={tag.icon} label={tag.label} />
+-      <p className="text-style-body-small text-text-primary">
+-        <span className="mr-4 inline-flex size-16 items-center justify-center rounded-full bg-background-elevated align-[1px] text-[10px] font-bold text-text-secondary" title="Matches Behind the scenes">{n}</span>
+-        {e.text}
+-      </p>
+-      {e.ui === 'confirm' && (
+-        <div className="mt-8 flex gap-8">
+-          {(e.opts ?? ['Ready', 'Not now']).map((o, i) => {
+-            const on = chosen === o
+-            return (
+-              <span key={o} aria-pressed={on} className={`inline-flex h-36 flex-1 items-center justify-center rounded-full text-[14px] font-semibold transition-all ${on ? 'scale-[0.97] bg-text-primary text-surface-default shadow-inner' : i === 0 ? 'border border-text-primary text-text-primary' : 'border border-border-subtle text-text-secondary'}`}>
+-                {o}
+-              </span>
+-            )
+-          })}
+-        </div>
+-      )}
+-      {e.ui !== 'confirm' && (e.opts || e.offer) && (
+-        <div className="mt-8 flex flex-wrap gap-6">
+-          {(e.opts ?? [...(e.offer ?? []).map((o) => o.label), 'Keep as is']).map((o) => <Chipish key={o} label={o} on={chosen === o} />)}
+-        </div>
+-      )}
+-      {e.ui === 'chips' && !e.opts && chosen && <div className="mt-8"><Chipish label={chosen} on /></div>}
+-      {e.ui === 'typed' && !reply.shown && (
+-        <div className="mt-8 flex items-center gap-8 rounded-full border border-border-subtle px-14 py-8 text-[13px] text-text-secondary">
+-          <PenLine size={13} aria-hidden="true" /> Type your answer…
+-        </div>
+-      )}
+-      {e.ui === 'rating' && e.checkin && <RatingScale before={e.checkin.before} after={reply.shown && reply.text ? e.checkin.after : null} />}
+-      {e.card && (
+-        <div className="mt-8 rounded-16 border border-border-subtle bg-surface-default px-14 py-12 shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
+-          <span className="mb-6 flex items-center gap-6 text-[14px] font-semibold text-text-primary">
+-            {e.card.kind === 'data' ? <ChartColumn size={15} aria-hidden="true" /> : <Lightbulb size={15} aria-hidden="true" />}
+-            {e.card.kind === 'data' ? 'Your check-ins' : 'What helped'}
+-          </span>
+-          {e.card.rows?.map((r) => (
+-            <span key={r.id} className="flex justify-between border-t border-border-subtle py-4 text-[13px] text-text-primary">
+-              <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
+-            </span>
+-          ))}
+-          {e.card.lines.map((l) => <span key={l} className="block text-[13px] leading-[18px] text-text-secondary">{l}</span>)}
+-        </div>
+-      )}
+-      {e.ui === 'flip' && (
+-        <p className="mt-8 inline-flex items-center gap-4 rounded-full bg-[#FFE270] px-12 py-6 text-[13px] font-semibold text-text-strong"><CircleCheck size={13} aria-hidden="true" /> StateFlip reached</p>
+-      )}
+-    </div>
+-  )
+-}
+-
+-function RatingScale({ before, after }: { before: number; after: number | null }) {
+-  return (
+-    <div className="mt-8">
+-      <div className="grid grid-cols-11 gap-2" aria-label={after == null ? 'Mood scale 0–10, not answered' : `Mood ${before} before, ${after} after`}>
+-        {Array.from({ length: 11 }, (_, v) => (
+-          <span
+-            key={v}
+-            className={`flex h-26 items-center justify-center rounded-4 text-[12px] tabular-nums transition-colors ${after === v ? 'bg-text-primary font-bold text-surface-default' : after != null && before === v ? 'border border-text-primary text-text-primary' : 'bg-background-elevated text-text-secondary'}`}
+-          >
+-            {v}
+-          </span>
+-        ))}
+-      </div>
+-      {after != null && <p className="mt-4 text-[12px] text-text-secondary">Before <b className="text-text-primary">{before}</b> → after <b className="text-text-primary">{after}</b></p>}
+-    </div>
+-  )
+-}
+-
+-function Chipish({ label, on }: { label: string; on: boolean }) {
+-  return (
+-    <span className={`rounded-full border px-12 py-6 text-[13px] transition-colors ${on ? 'border-text-primary bg-text-primary font-semibold text-surface-default' : 'border-border-subtle bg-surface-default text-text-secondary'}`}>
+-      {label}
+-    </span>
+-  )
+-}
+-
+-function Typing() {
++function ActionTag({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+   return (
+-    <span className="inline-flex w-fit gap-4 rounded-full bg-background-elevated px-12 py-10" aria-label="Aurelia is typing">
+-      {[0, 1, 2].map((i) => <span key={i} className="size-5 animate-pulse rounded-full bg-text-secondary" style={{ animationDelay: `${i * 150}ms` }} />)}
++    <span className="inline-flex items-center gap-4 text-[12px] font-semibold leading-[16px] tracking-[0.02em] text-[#B86E00]">
++      <Icon size={12} aria-hidden="true" /> {label}
+     </span>
+   )
+ }
+ 
+-/** Steps for one chapter as the phone shows them: the thread, plus a closing card on a StateFlip. */
+-function stepsOf(p: Persona, c: Chapter): Step[] {
++/** Steps for one chapter as the phone shows them: the thread, the derived builds, and a closing card on a StateFlip. */
++function stepsOf(p: Persona, c: Chapter): SimStep[] {
+   const s = thread(p, c)
+   if (c.n === p.end.ch && p.end.outcome === 'flip') s.push({ k: 'end', outcome: 'flip', text: `${p.name} played all ${FLIP_CHAPTER} chapters and reached the StateFlip.` })
+-  return s
++  return withBuilds(c, s)
+ }
+ 
+-function replyFor(steps: Step[], i: number, shown: number): ReplyState {
+-  const nx = steps[i + 1]
+-  if (!nx || (nx.k !== 'user' && nx.k !== 'silent')) return { shown: false, text: null }
+-  return { shown: shown > i + 1, text: nx.k === 'user' ? nx.text : null }
+-}
+-
+-function PhoneHeader({ c }: { c: Chapter }) {
+-  return (
+-    <div className="flex items-center gap-10 border-b border-border-subtle bg-surface-default px-14 py-10">
+-      <img src={aureliaMark} alt="" className="size-32 rounded-full" />
+-      <span className="min-w-0 flex-1">
+-        <span className="block text-[15px] font-semibold leading-[18px] text-text-primary">Aurelia</span>
+-        <span className="block truncate text-[13px] leading-[16px] text-text-secondary">Chapter {c.n} · {c.steered.lead ?? c.brain.lead}</span>
+-      </span>
+-      <span className="shrink-0 rounded-full bg-background-elevated px-8 py-2 text-[12px] text-text-secondary">Day {c.brain.day}</span>
+-    </div>
+-  )
+-}
++/** Width of the consumer mobile frame: the iframe is always this wide, scaled down when the column is narrower. */
++const FRAME_W = 402
+ 
+-function Phone({ header, children, overlay, tall, scrollRef }: { header: ReactNode; children: ReactNode; overlay?: ReactNode; tall?: boolean; scrollRef?: Ref<HTMLDivElement> }) {
++/**
++ * The phone: a device bezel around an iframe of /__sim/chat.html. The screen is posted on every
++ * change; the frame says when it is ready, and posts back when a chapter marker is tapped.
++ */
++function SimPhone({ screen, height, onOpen, overlay, label }: { screen: SimScreen; height: number; onOpen?: (ch: number) => void; overlay?: ReactNode; label: string }) {
++  const frame = useRef<HTMLIFrameElement>(null)
++  const box = useRef<HTMLDivElement>(null)
++  const [ready, setReady] = useState(false)
++  const [scale, setScale] = useState(1)
++  const openRef = useRef(onOpen)
++  useEffect(() => { openRef.current = onOpen }, [onOpen])
++  useEffect(() => {
++    const onMessage = (e: MessageEvent) => {
++      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow || !isFromFrame(e.data)) return
++      if (e.data.type === SIM_READY) setReady(true)
++      else openRef.current?.(e.data.ch)
++    }
++    window.addEventListener('message', onMessage)
++    return () => window.removeEventListener('message', onMessage)
++  }, [])
++  useEffect(() => {
++    if (ready) frame.current?.contentWindow?.postMessage({ type: SIM_SCREEN, screen }, window.location.origin)
++  }, [ready, screen])
++  useEffect(() => {
++    const el = box.current
++    if (!el || typeof ResizeObserver === 'undefined') return
++    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / FRAME_W)))
++    ro.observe(el)
++    return () => ro.disconnect()
++  }, [])
+   return (
+-    <div className="mx-auto w-full max-w-[380px] rounded-[36px] border-[7px] border-adm-ink bg-adm-ink shadow-xl">
+-      <div className="relative overflow-hidden rounded-[29px] bg-surface-default" style={{ fontFamily: 'Mulish, sans-serif' }}>
+-        <div className="flex h-24 items-center justify-center bg-surface-default"><span className="h-5 w-64 rounded-full bg-adm-ink/80" /></div>
+-        {header}
+-        <div ref={scrollRef} aria-live="polite" className={`flex flex-col gap-10 overflow-y-auto px-16 pb-16 pt-12 ${tall ? 'h-[min(78vh,760px)]' : 'h-[min(64vh,540px)]'}`}>
+-          {children}
+-        </div>
++    <div className="mx-auto w-full max-w-[416px] rounded-[40px] border-[7px] border-[#1B1611] bg-[#1B1611] shadow-xl" style={{ colorScheme: 'light' }}>
++      <div ref={box} className="relative overflow-hidden rounded-[33px] bg-[#FFFDF8]" style={{ height: height * scale }}>
++        <iframe
++          ref={frame}
++          title={label}
++          src={SIM_FRAME_URL}
++          data-sim-frame=""
++          className="block origin-top-left border-0"
++          style={{ width: FRAME_W, height, transform: scale < 1 ? `scale(${scale})` : undefined }}
++        />
+         {overlay}
+       </div>
+     </div>
+   )
+ }
+-
+ /* ------------------------------------------------------- the replay player */
+ 
+ function Controls({ s, act, c, max, total, persona }: { s: AutoState; act: (a: AutoAction) => void; c: Chapter; max: number; total: number; persona: string }) {
+@@ -758,63 +576,49 @@ function Controls({ s, act, c, max, total, persona }: { s: AutoState; act: (a: A
+   )
+ }
+ 
+-function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter; s: AutoState; act: (a: AutoAction) => void; steps: Step[]; next?: Chapter; max: number }) {
++function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter; s: AutoState; act: (a: AutoAction) => void; steps: SimStep[]; next?: Chapter; max: number }) {
+   const visible = steps.slice(0, s.shown)
+   const lastAi = [...visible].reverse().find((x) => x.k === 'ai')
+   const activeN = lastAi && lastAi.k === 'ai' ? lastAi.n : 0
+-  const aiSteps = steps.filter((x): x is Extract<Step, { k: 'ai' }> => x.k === 'ai')
+-  const scroller = useRef<HTMLDivElement>(null)
+-  const latest = visible[visible.length - 1]
+-  const typing = s.playing && !s.countdown && steps[s.shown]?.k === 'ai'
+-  useEffect(() => {
+-    const el = scroller.current
+-    if (el && s.playing) el.scrollTop = el.scrollHeight
+-  }, [s.shown, s.playing, typing])
++  const aiSteps = steps.filter((x): x is Extract<SimStep, { k: 'ai' }> => x.k === 'ai')
++  const builds = steps.filter((x): x is Extract<SimStep, { k: 'build' }> => x.k === 'build')
++  const [focus, setFocus] = useState<number | null>(null)
++  const screen = useMemo(() => toScreen(p, c, steps, s.shown, s.playing && !s.countdown, s.playing ? null : focus), [p, c, steps, s.shown, s.playing, s.countdown, focus])
++  const clock = clockAt(p, c, steps, s.shown)
++  const now = actionOf(visible[visible.length - 1], p.name)
+   const jumpTo = (n: number) => {
+     const i = steps.findIndex((x) => x.k === 'ai' && x.n === n)
+-    if (i >= 0) act({ t: 'jump', shown: i + 1 })
++    if (i >= 0) { act({ t: 'jump', shown: i + 1 }); setFocus(n) }
+   }
+-  const overlay = (
+-    <>
+-      {s.playing && latest?.k === 'reminder' && (
+-        <div className="absolute inset-x-8 top-28 z-10"><Notification text={latest.text} floating /></div>
+-      )}
+-      {s.countdown > 0 && next && (
+-        <div className="absolute inset-x-12 bottom-12 z-10 flex items-center gap-10 rounded-16 bg-adm-ink/92 px-14 py-10 text-white shadow-lg sim-in">
+-          <span className="flex size-32 shrink-0 items-center justify-center rounded-full border-2 border-[#FFE270] text-[15px] font-bold tabular-nums">{s.countdown}</span>
+-          <span className="min-w-0 flex-1 text-[13px] leading-[17px]">
+-            <span className="block text-white/70">Next · Chapter {next.n} of {max}</span>
+-            <b className="block truncate">{next.steered.lead ?? next.brain.lead}</b>
++  const overlay = s.countdown > 0 && next ? (
++    <div className="sim-in absolute inset-x-12 bottom-12 z-10 flex items-center gap-10 rounded-16 bg-[#1B1611]/92 px-14 py-10 text-white shadow-lg">
++      <span className="flex size-32 shrink-0 items-center justify-center rounded-full border-2 border-[#FFE270] text-[15px] font-bold tabular-nums">{s.countdown}</span>
++      <span className="min-w-0 flex-1 text-[13px] leading-[17px]">
++        <span className="block text-white/70">Next · Chapter {next.n} of {max}</span>
++        <b className="block truncate">{next.steered.lead ?? next.brain.lead}</b>
++      </span>
++      <button type="button" onClick={() => act({ t: 'go', idx: s.idx + 1 })} className="rounded-full bg-white/15 px-10 py-4 text-[12px] font-semibold hover:bg-white/25">Go now</button>
++    </div>
++  ) : null
++  return (
++    <div className="grid gap-12 lg:grid-cols-[416px_minmax(0,1fr)]">
++      <div className="min-w-0">
++        <div className="mb-6 flex items-center justify-between gap-8 px-4">
++          <span key={clock} className="sim-in inline-flex items-center gap-4 rounded-full bg-adm-ink px-8 py-2 text-12 font-semibold tabular-nums text-adm-surface" aria-label={`Clock: ${clock}`}>
++            <Clock size={12} aria-hidden="true" /> {clock}
+           </span>
+-          <button type="button" onClick={() => act({ t: 'go', idx: s.idx + 1 })} className="rounded-full bg-white/15 px-10 py-4 text-[12px] font-semibold hover:bg-white/25">Go now</button>
++          <span aria-live="polite" className="min-w-0 truncate">{now && <ActionTag icon={now.icon} label={now.label} />}</span>
+         </div>
+-      )}
+-    </>
+-  )
+-  return (
+-    <div className="grid gap-12 lg:grid-cols-[380px_minmax(0,1fr)]">
+-      <Phone header={<PhoneHeader c={c} />} overlay={overlay} scrollRef={scroller}>
+-        {visible.map((x, i) => (
+-          <Bubble
+-            key={`${c.n}-${i}`}
+-            s={x}
+-            name={p.name}
+-            reply={replyFor(steps, i, s.shown)}
+-            active={s.playing && x.k === 'ai' && x.n === activeN}
+-            live={s.playing && i === visible.length - 1}
+-            speed={s.speed}
+-          />
+-        ))}
+-        {typing && <Typing />}
+-      </Phone>
+-      <BehindScenes items={aiSteps} upTo={s.shown >= steps.length ? Infinity : activeN} active={activeN} chapter={c} onJump={jumpTo} />
++        <SimPhone screen={screen} height={760} overlay={overlay} label={`${p.name}, chapter ${c.n}: the Aurelia chat`} />
++      </div>
++      <BehindScenes items={aiSteps} builds={builds} upTo={s.shown >= steps.length ? Infinity : activeN} active={activeN} chapter={c} onJump={jumpTo} />
+     </div>
+   )
+ }
+ 
+ /* ------------------------------------------------------ behind the scenes */
+ 
+-function BehindScenes({ items, upTo, active, chapter, onJump }: { items: { n: number; e: LogEntry }[]; upTo: number; active: number; chapter: Chapter; onJump: (n: number) => void }) {
++function BehindScenes({ items, builds, upTo, active, chapter, onJump }: { items: { n: number; e: LogEntry }[]; builds: Extract<SimStep, { k: 'build' }>[]; upTo: number; active: number; chapter: Chapter; onJump: (n: number) => void }) {
+   const akpName = useMemo(() => new Map(chapter.akps.map((a) => [a.id, a.name])), [chapter])
+   const [open, setOpen] = useState(false)
+   const list = useRef<HTMLOListElement>(null)
+@@ -839,6 +643,23 @@ function BehindScenes({ items, upTo, active, chapter, onJump }: { items: { n: nu
+         {items.map(({ n, e }) => (
+           <BtsItem key={n} n={n} e={e} dim={n > upTo} active={n === active} akpName={akpName} chapter={chapter} onJump={onJump} hideMobile={!open && n !== (cur?.n ?? items[0]?.n)} />
+         ))}
++        {builds.map((b, i) => (
++          <li key={`b${i}`} className={`items-start gap-8 px-10 py-6 text-12 text-adm-ink-2 ${open ? 'flex' : 'hidden lg:flex'}`}>
++            <Hammer size={13} className="mt-2 shrink-0" aria-hidden="true" />
++            <span>
++              <b className="text-adm-ink">{BUILD_LABEL[b.reason]}</b> · {BUILD_AGENTS[b.reason].join(' → ')}
++              {b.swap ? (
++                <span className="block">Swaps {b.swap.dim}: {b.swap.id} {b.swap.name}</span>
++              ) : (
++                <details className="block">
++                  <summary className="cursor-pointer">Assembles {b.akps.length} AKPs</summary>
++                  {b.akps.map((a) => `${a.id} ${a.name}`).join(' · ')}
++                </details>
++              )}
++              <span className="block text-[10px] text-adm-muted">Derived: {b.reason === 'tweak' ? 'a tweak with a swap rebuilds' : b.reason === 'create' ? 'chapter 1 is created from the first brief' : 'each next chapter is prepared before it is offered'}</span>
++            </span>
++          </li>
++        ))}
+         <li className={`items-start gap-8 px-10 py-6 text-12 text-adm-ink-2 ${open ? 'flex' : 'hidden lg:flex'}`}>
+           <Play size={13} className="mt-2 shrink-0" aria-hidden="true" />
+           <span><b className="text-adm-ink">Player</b> · play chance {chapter.play.p}, {chapter.play.attempts.map((a) => `day ${a.day}: roll ${a.roll} ${a.ok ? '✓' : '✗'}`).join(', ')}</span>
+@@ -859,7 +680,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: {
+   const Icon = AGENT_ICON[e.agent] ?? MessageCircle
+   const bo = useContext(BoContext).get(e.id)
+   return (
+-    <li data-bts={n} className={`px-10 py-6 transition-[opacity,background-color] ${hideMobile ? 'hidden lg:block' : ''} ${dim ? 'opacity-35' : ''} ${active ? 'bg-[#FFF8E6]' : ''}`}>
++    <li data-bts={n} className={`px-10 py-6 transition-[opacity,background-color] ${hideMobile ? 'hidden lg:block' : ''} ${dim ? 'opacity-35' : ''} ${active ? 'bg-adm-brand-soft' : ''}`}>
+       <div className="flex items-start gap-8">
+         <button type="button" onClick={() => onJump(n)} aria-label={`Replay to message ${n}`} title="Jump the replay to this message" className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[10px] font-bold text-adm-ink-2 hover:bg-adm-ink hover:text-adm-surface focus-visible:outline-2 focus-visible:outline-adm-s1">{n}</button>
+         <button type="button" onClick={() => onJump(n)} className="min-w-0 flex-1 text-left text-12 leading-[1.45] focus-visible:outline-2 focus-visible:outline-adm-s1">
+@@ -896,34 +717,24 @@ const BoContext = createContext<Map<string, SimData['coverage'][number]>>(new Ma
+ /** Every chapter's thread, fully expanded in one phone, like scrolling the real chat history. */
+ function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void }) {
+   const states = useMemo(() => timeline(p), [p])
++  const screen = useMemo(() => toAllScreen(p, p.chapters.map((c) => stepsOf(p, c))), [p])
+   return (
+-    <Phone
+-      tall
+-      header={
+-        <div className="flex items-center gap-10 border-b border-border-subtle bg-surface-default px-14 py-10">
+-          <img src={aureliaMark} alt="" className="size-32 rounded-full" />
+-          <span className="min-w-0 flex-1">
+-            <span className="block text-[15px] font-semibold leading-[18px] text-text-primary">Aurelia</span>
+-            <span className="block truncate text-[13px] leading-[16px] text-text-secondary">{p.name} · all {p.chapters.length} chapters</span>
+-          </span>
+-        </div>
+-      }
+-    >
+-      {p.chapters.map((c) => {
+-        const steps = stepsOf(p, c)
+-        return (
+-          <section key={c.n} id={`sim-ch-${c.n}`} aria-label={`Chapter ${c.n}`} className="flex flex-col gap-10">
+-            <button type="button" onClick={() => onOpen(c.n)} title="Open this chapter in the per-chapter replay" className="sticky top-0 z-[1] -mx-16 flex items-center gap-8 bg-surface-default/95 px-16 py-6 text-[13px] text-text-secondary backdrop-blur hover:text-text-primary">
+-              <span className="h-px flex-1 bg-border-subtle" />
+-              <span className={`size-8 shrink-0 rounded-2 ${STEP_BG[states[c.n - 1]]}`} aria-label={STEP_LABEL[states[c.n - 1]]} />
+-              <b className="font-semibold text-text-primary">Chapter {c.n}</b> · Day {c.brain.day}
+-              <span className="h-px flex-1 bg-border-subtle" />
+-            </button>
+-            {steps.map((x, i) => <Bubble key={i} s={x} name={p.name} reply={replyFor(steps, i, steps.length)} active={false} live={false} speed={1} />)}
+-          </section>
+-        )
+-      })}
+-    </Phone>
++    <div className="grid gap-12 lg:grid-cols-[416px_minmax(0,1fr)]">
++      <SimPhone screen={screen} height={820} onOpen={onOpen} label={`${p.name}: all chapters in the Aurelia chat`} />
++      <nav aria-label="Chapters" className="min-w-0">
++        <h3 className="mb-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted">Open a chapter</h3>
++        <ol className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-4">
++          {p.chapters.map((c) => (
++            <li key={c.n}>
++              <button type="button" onClick={() => onOpen(c.n)} aria-label={`Chapter ${c.n}`} className="flex w-full items-center gap-6 rounded-8 border border-adm-line px-8 py-4 text-left text-12 text-adm-ink hover:bg-adm-hover">
++                <span className={`size-8 shrink-0 rounded-2 ${STEP_BG[states[c.n - 1]]}`} aria-label={STEP_LABEL[states[c.n - 1]]} />
++                <b className="font-semibold">Ch {c.n}</b><span className="text-adm-muted">· {dayLabel(c.brain.day)}</span>
++              </button>
++            </li>
++          ))}
++        </ol>
++      </nav>
++    </div>
+   )
+ }
+ 
+@@ -943,6 +754,7 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
+             <li><b>Real:</b> the AI brain’s chapter plans, lead practices, AKP kits, steer() and the 2-day tolerance; the business owner’s 100 actions.</li>
+             <li><b>Simulated:</b> the 10 people, their replies, check-in scores and play days (seeded rolls, seed “iter1”).</li>
+             <li><b>Assumed:</b> talk, tap and play chances per person, and the message wording per action.</li>
++            <li><b>Assumed (U294):</b> each person’s daily routine and so every clock time in the phone (day 1 is a Monday; chat in their evening window, the chapter at bedtime or their slot, the check-in right after, insights next morning, reminders at the plan’s 21:00 unless moved). Build cards are derived only where certain: chapter 1 is created, every tweak with a swap rebuilds, each next chapter is prepared before it is offered.</li>
+           </ul>
+           <h4 className="mt-8 font-semibold text-adm-ink">20 → 40 chapters</h4>
+           <p>Each of the business owner’s stages (Mood 1–7, Habit 8–14, Skill 15–20) goes on the brain’s stage of the same name; extra brain chapters repeat the one before (deloads first). His chapter 20 always lands on 40. Strip for {GOALS[p.flip].toLowerCase()}:</p>
+diff --git a/src/chat/ChatSessionContext.tsx b/src/chat/ChatSessionContext.tsx
+index 9f2afcd..eee3178 100644
+--- a/src/chat/ChatSessionContext.tsx
++++ b/src/chat/ChatSessionContext.tsx
+@@ -11,7 +11,7 @@ import type { Draft, DraftVersion, Message, SessionState } from './thread'
+ 
+ const BACKDATED = 9 * 60_000
+ 
+-interface ChatSessionValue {
++export interface ChatSessionValue {
+   messages: Message[]
+   setMessages: Dispatch<SetStateAction<Message[]>>
+   applied: string[]
+@@ -73,7 +73,8 @@ interface ChatSessionValue {
+   reset: (opening?: Message[]) => void
+ }
+ 
+-const ChatSessionContext = createContext<ChatSessionValue | null>(null)
++/** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
++export const ChatSessionContext = createContext<ChatSessionValue | null>(null)
+ 
+ /**
+  * The version the demo thread opens with.
+diff --git a/src/sim/SimChatScreen.test.tsx b/src/sim/SimChatScreen.test.tsx
+new file mode 100644
+index 0000000..dbf9f95
+--- /dev/null
++++ b/src/sim/SimChatScreen.test.tsx
+@@ -0,0 +1,74 @@
++import { render, screen } from '@testing-library/react'
++import { MemoryRouter } from 'react-router-dom'
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++
++vi.hoisted(() => {
++  // CountUp (inside ChatHeader's CoinPill) reads this at import time; jsdom lacks it.
++  if (!window.matchMedia) window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as unknown as typeof window.matchMedia
++})
++import data from '../admin/data/simulation/iteration1.json'
++import type { Persona, SimData } from '../admin/data/simulation/simulation'
++import { thread } from '../admin/data/simulation/simulation'
++import { toScreen, withBuilds } from '../admin/data/simulation/toThread'
++import { useChatSession } from '../chat/ChatSessionContext'
++import { forceVersion, readVersion } from '../versions/versions'
++import { SimChatScreen } from './SimChatScreen'
++import { SimChatSessionProvider } from './SimChatSessionProvider'
++import { scriptedSession } from './scriptedSession'
++
++const maya = (data as unknown as SimData).personas[0] as Persona
++const c = maya.chapters[0]
++const steps = withBuilds(c, thread(maya, c))
++
++describe('scripted chat session', () => {
++  it('holds the given messages; every setter is a no-op', () => {
++    const m = [{ id: 1, from: 'aurelia' as const, text: 'Hi', at: 0 }]
++    const v = scriptedSession(m)
++    v.setMessages([])
++    v.reset()
++    expect(v.messages).toBe(m)
++    function Probe() {
++      return <p>{useChatSession().messages.length} messages</p>
++    }
++    render(<SimChatSessionProvider messages={m}><Probe /></SimChatSessionProvider>)
++    expect(screen.getByText('1 messages')).toBeTruthy()
++  })
++})
++
++describe('forceVersion', () => {
++  afterEach(() => forceVersion(null))
++  it('pins the design version without storage, and clears', () => {
++    forceVersion(14)
++    expect(readVersion()).toBe(14)
++    forceVersion(null)
++    expect(readVersion()).not.toBe(Number.NaN)
++  })
++})
++
++describe('SimChatScreen renders the real chat components', () => {
++  beforeEach(() => forceVersion(14))
++  afterEach(() => forceVersion(null))
++
++  it('header, Aurelia text, prompts, build card, thinking and composer', () => {
++    const b = steps.findIndex((s) => s.k === 'build')
++    const sc = toScreen(maya, c, steps, b + 1, true)
++    const { container } = render(<MemoryRouter><SimChatScreen screen={{ ...sc, typing: true }} /></MemoryRouter>)
++    // ChatMessageItem marks every bubble with data-message-id.
++    expect(container.querySelectorAll('[data-message-id]').length).toBeGreaterThan(0)
++    // ThinkingV13, the app's own "Aurelia is thinking".
++    expect(screen.getByRole('status', { name: 'Aurelia is thinking' })).toBeTruthy()
++    // ChatComposer and ChatHeader.
++    expect(container.querySelector('textarea, input')).toBeTruthy()
++    expect(screen.getByText('Day 1 · Mon')).toBeTruthy()
++    // The build is the live one: SessionProgressCardV2 (no "Here it is:" yet).
++    expect(screen.queryByText('Here it is:')).toBeNull()
++  })
++
++  it('a finished build is SessionReasoningCard; confirm shows Ready / Not now prompts', () => {
++    const conf = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
++    const sc = toScreen(maya, c, steps, conf + 1, false)
++    render(<MemoryRouter><SimChatScreen screen={sc} /></MemoryRouter>)
++    expect(screen.getByText('Here it is:')).toBeTruthy()
++    expect(screen.getByRole('button', { name: 'Ready' })).toBeTruthy()
++  })
++})
+diff --git a/src/sim/SimChatScreen.tsx b/src/sim/SimChatScreen.tsx
+new file mode 100644
+index 0000000..7389b68
+--- /dev/null
++++ b/src/sim/SimChatScreen.tsx
+@@ -0,0 +1,166 @@
++import { Bell, CircleCheck, Pause, Play } from 'lucide-react'
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import aureliaMark from '../assets/aurelia-mark.png'
++import type { SimItem, SimScreen } from '../admin/data/simulation/toThread'
++import { AuthProvider } from '../auth/AuthContext'
++import { useChatSession } from '../chat/ChatSessionContext'
++import type { Message } from '../chat/thread'
++import { ChatComposer } from '../components/chat/ChatComposer'
++import { ChatHeader } from '../components/chat/ChatHeader'
++import { ChatMessageItem } from '../components/chat/ChatMessageItem'
++import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
++import { SessionReasoningCard } from '../components/chat/SessionReasoningCard'
++import { CARD_SHADOW } from '../lib/shadows'
++import { ThinkingV13 } from '../v13/ThinkingV13'
++import { SimChatSessionProvider } from './SimChatSessionProvider'
++
++const noop = () => {}
++
++/**
++ * The consumer chat screen, rebuilt from the app's own parts for the admin Simulation Board (U294):
++ * ChatHeader, ChatMessageItem (bubbles and the tap-to-send prompts), SessionProgressCardV2 and
++ * SessionReasoningCard (the build flow), ThinkingV13 (Aurelia thinking) and ChatComposer, laid out
++ * with ChatPage's own shell classes. Read-only: every handler is a no-op.
++ * Only the day pill, the time line, the missed-day gap, the notices and the insight card are small
++ * additions, in the same tokens, because the app has no equivalent yet.
++ */
++export function SimChatScreen({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapter?: (ch: number) => void }) {
++  const messages = useMemo(() => screen.items.flatMap((x) => (x.type === 'message' ? [x.message] : [])), [screen.items])
++  return (
++    // AuthProvider is in memory only (the header's coin pill asks who is signed in).
++    <AuthProvider>
++      <SimChatSessionProvider messages={messages}>
++        <SimChatBody screen={screen} onOpenChapter={onOpenChapter} />
++      </SimChatSessionProvider>
++    </AuthProvider>
++  )
++}
++
++function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapter?: (ch: number) => void }) {
++  const { messages } = useChatSession()
++  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages])
++  const scrollRef = useRef<HTMLDivElement>(null)
++  const [typedSent, setTypedSent] = useState<string | null>(null)
++  const typed = screen.typedLive && typedSent !== screen.typedLive ? screen.typedLive : null
++
++  // A typed reply sits in the composer for a moment, then is sent, as a person would.
++  useEffect(() => {
++    if (!screen.typedLive) return
++    const text = screen.typedLive
++    const id = window.setTimeout(() => setTypedSent(text), 900)
++    return () => window.clearTimeout(id)
++  }, [screen.typedLive])
++
++  useLayoutEffect(() => {
++    const el = scrollRef.current
++    if (!el) return
++    if (screen.focus != null) {
++      el.querySelector<HTMLElement>(`[data-message-id="${screen.focus}"]`)?.scrollIntoView?.({ block: 'center' })
++    } else if (screen.follow) el.scrollTop = el.scrollHeight
++  }, [screen, typed, typedSent])
++
++  const items = typedSent && screen.typedLive === typedSent
++    ? [...screen.items, { type: 'message' as const, key: 'typed-sent', message: { id: 99_999, from: 'user' as const, text: typedSent, at: 0, status: 'read' as const } }]
++    : screen.items
++
++  return (
++    <div className="relative flex h-dvh flex-col bg-background-default">
++      <ChatHeader points="1,323" canPlay={false} onMenu={noop} onBack={noop} onSummary={noop} onPublish={noop} publishLabel={null} />
++      {screen.banner && (
++        <div data-sim-banner="" className="sim-drop absolute inset-x-8 top-8 z-20 flex items-start gap-10 rounded-16 border border-border-subtle bg-surface-default/95 px-12 py-10 shadow-lg backdrop-blur">
++          <img src={aureliaMark} alt="" className="mt-2 size-24 rounded-8" />
++          <span className="min-w-0 flex-1">
++            <span className="flex items-center justify-between text-[12px] text-text-secondary">
++              <b className="font-semibold text-text-primary">Aurelia</b>
++              <span>{screen.banner.time}</span>
++            </span>
++            <span className="block text-[13px] leading-[18px] text-text-primary">{screen.banner.text}</span>
++            {screen.banner.clash && <span className="mt-2 block text-[12px] font-semibold text-[#B86E00]">Lands during {screen.banner.clash}</span>}
++          </span>
++        </div>
++      )}
++      <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
++        <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16">
++          {items.map((x, i) => (
++            <Item key={x.key} x={x} prev={items[i - 1]} message={x.type === 'message' ? byId.get(x.message.id) ?? x.message : undefined} onOpenChapter={onOpenChapter} />
++          ))}
++          {screen.typing && <ThinkingV13 />}
++        </div>
++      </div>
++      <div className="flex flex-col gap-8 pb-20 pt-8">
++        <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">Aurelia AI can make mistakes. Check important info.</p>
++        <div className="px-20">
++          <div className="mx-auto max-w-[402px]">
++            <ChatComposer key={typed ?? 'idle'} initialValue={typed ?? undefined} onSend={noop} onVoice={noop} onAdd={noop} disabled={screen.typing} />
++          </div>
++        </div>
++      </div>
++    </div>
++  )
++}
++
++function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem; message?: Message; onOpenChapter?: (ch: number) => void }) {
++  switch (x.type) {
++    case 'day':
++      // The app's own "Today" pill, naming the day instead.
++      return <p className="text-style-caption mx-auto my-8 rounded-full bg-background-elevated px-12 py-4 text-text-secondary">{x.label}</p>
++    case 'gap':
++      return <p className="text-style-caption mx-auto my-4 rounded-full border border-dashed border-border-subtle px-12 py-4 text-text-secondary">{x.label}</p>
++    case 'chapter':
++      return (
++        <button type="button" data-sim-open={x.ch} onClick={() => onOpenChapter?.(x.ch)} className="sticky top-0 z-[1] -mx-20 mt-12 flex items-center gap-8 bg-background-default/95 px-20 py-6 text-[13px] text-text-secondary backdrop-blur">
++          <span className="h-px flex-1 bg-border-subtle" />
++          <b className="font-semibold text-text-primary">{x.label}</b>
++          <span className="h-px flex-1 bg-border-subtle" />
++        </button>
++      )
++    case 'time': {
++      const mine = x.label.startsWith('You')
++      return <p className={`mt-10 text-[12px] leading-[16px] text-text-secondary ${mine ? 'text-right' : ''}`}>{x.label}</p>
++    }
++    case 'message': {
++      const m = message ?? x.message
++      const startsRun = !prev || prev.type !== 'message' || prev.message.from !== m.from
++      return (
++        <ChatMessageItem
++          message={m}
++          startsRun={startsRun}
++          showRecommendations={false}
++          deckOpen={false}
++          canApply={false}
++          applied={[]}
++          recommendations={[]}
++          onToggleRecommendation={noop}
++          onOpenDeck={noop}
++          onSendPrompt={noop}
++        />
++      )
++    }
++    case 'build':
++      return (
++        <div className="u-message mt-12">
++          {x.state === 'building' ? <SessionProgressCardV2 title={x.title} /> : <SessionReasoningCard title={x.title} status={x.status} />}
++        </div>
++      )
++    case 'card':
++      return (
++        <div className={`u-message mt-8 rounded-16 bg-surface-default px-16 py-12 ${CARD_SHADOW}`}>
++          <p className="text-style-label mb-6 text-text-primary">{x.card.kind === 'data' ? 'Your check-ins' : 'What helped'}</p>
++          {x.card.rows?.map((r) => (
++            <span key={r.id} className="flex justify-between border-t border-border-subtle py-4 text-[13px] text-text-primary">
++              <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
++            </span>
++          ))}
++          {x.card.lines.map((l) => <span key={l} className="block text-[13px] leading-[18px] text-text-secondary">{l}</span>)}
++        </div>
++      )
++    case 'notice': {
++      const Icon = x.icon === 'play' ? Play : x.icon === 'pause' ? Pause : x.icon === 'bell' ? Bell : CircleCheck
++      return (
++        <p className={`text-style-caption mx-auto my-6 flex max-w-[330px] items-center gap-6 rounded-full px-12 py-4 text-center ${x.tone === 'clash' ? 'bg-[#FFF1DB] text-[#8A4B0F]' : 'bg-background-elevated text-text-secondary'}`}>
++          <Icon size={12} aria-hidden="true" className="shrink-0" /> <span>{x.text}</span>
++        </p>
++      )
++    }
++  }
++}
+diff --git a/src/sim/SimChatSessionProvider.tsx b/src/sim/SimChatSessionProvider.tsx
+new file mode 100644
+index 0000000..45f10d6
+--- /dev/null
++++ b/src/sim/SimChatSessionProvider.tsx
+@@ -0,0 +1,10 @@
++import { useMemo, type ReactNode } from 'react'
++import { ChatSessionContext } from '../chat/ChatSessionContext'
++import type { Message } from '../chat/thread'
++import { scriptedSession } from './scriptedSession'
++
++/** The real ChatSessionContext, with the scripted read-only value (see scriptedSession). */
++export function SimChatSessionProvider({ messages, children }: { messages: Message[]; children: ReactNode }) {
++  const value = useMemo(() => scriptedSession(messages), [messages])
++  return <ChatSessionContext.Provider value={value}>{children}</ChatSessionContext.Provider>
++}
+diff --git a/src/sim/SimFrame.tsx b/src/sim/SimFrame.tsx
+new file mode 100644
+index 0000000..7a86aa2
+--- /dev/null
++++ b/src/sim/SimFrame.tsx
+@@ -0,0 +1,45 @@
++import { useEffect, useState } from 'react'
++import type { SimScreen } from '../admin/data/simulation/toThread'
++import { SimChatScreen } from './SimChatScreen'
++import { SIM_OPEN, SIM_READY, isToFrame } from './protocol'
++
++const CSS = `@keyframes sim-drop{from{transform:translateY(-120%);opacity:0}}.sim-drop{animation:sim-drop 380ms cubic-bezier(.22,1,.36,1)}
++@media (prefers-reduced-motion: reduce){.sim-drop{animation:none}}html,body{background:var(--color-background-default);color-scheme:light}`
++
++const EMPTY: SimScreen = { title: '', items: [], typing: false, typedLive: null, banner: null, follow: false, focus: null }
++
++/** The frame page's root: takes screens from the board, renders the real chat, blocks taps. */
++export function SimFrame() {
++  const [screen, setScreen] = useState<SimScreen>(EMPTY)
++  useEffect(() => {
++    const onMessage = (e: MessageEvent) => {
++      if (e.origin !== window.location.origin || !isToFrame(e.data)) return
++      setScreen(e.data.screen)
++    }
++    window.addEventListener('message', onMessage)
++    // Read-only: a tap does nothing, except a chapter marker, which the board handles.
++    const block = (e: Event) => {
++      const open = (e.target as Element | null)?.closest?.('[data-sim-open]')
++      if (open) {
++        window.parent.postMessage({ type: SIM_OPEN, ch: Number(open.getAttribute('data-sim-open')) }, window.location.origin)
++      }
++      e.preventDefault()
++      e.stopPropagation()
++    }
++    document.addEventListener('click', block, true)
++    document.addEventListener('submit', block, true)
++    window.parent.postMessage({ type: SIM_READY }, window.location.origin)
++    return () => {
++      window.removeEventListener('message', onMessage)
++      document.removeEventListener('click', block, true)
++      document.removeEventListener('submit', block, true)
++    }
++  }, [])
++  return (
++    <>
++      <style>{CSS}</style>
++      <SimChatScreen screen={screen} />
++    </>
++  )
++}
++
+diff --git a/src/sim/main.tsx b/src/sim/main.tsx
+new file mode 100644
+index 0000000..66818a5
+--- /dev/null
++++ b/src/sim/main.tsx
+@@ -0,0 +1,27 @@
++import { StrictMode } from 'react'
++import { createRoot } from 'react-dom/client'
++import { MemoryRouter } from 'react-router-dom'
++import '../index.css'
++import { RELEASES } from '../versions/releases'
++import { applyVersion, forceVersion } from '../versions/versions'
++import { SimFrame } from './SimFrame'
++
++/**
++ * The phone frame of the admin Simulation Board (U294): a page of its own so the real chat lays
++ * out in a true 402px viewport (the consumer layout switches on viewport `lg:` media queries, which
++ * a 402px box inside a 1440px admin page would not trip). Always design v14, light, read-only.
++ * Not on production (RELEASES.simulationBoard) and outside the service worker's precache.
++ */
++forceVersion(14)
++applyVersion(14)
++
++const root = document.getElementById('root')
++if (root && RELEASES.simulationBoard) {
++  createRoot(root).render(
++    <StrictMode>
++      <MemoryRouter>
++        <SimFrame />
++      </MemoryRouter>
++    </StrictMode>,
++  )
++}
+diff --git a/src/sim/protocol.ts b/src/sim/protocol.ts
+new file mode 100644
+index 0000000..63914fd
+--- /dev/null
++++ b/src/sim/protocol.ts
+@@ -0,0 +1,17 @@
++/**
++ * Messages between the admin Simulation Board and its phone frame (/__sim/chat.html, U294).
++ * Same origin only: both sides check `event.origin` against their own.
++ */
++import type { SimScreen } from '../admin/data/simulation/toThread'
++
++export const SIM_SCREEN = 'aurelia-sim:screen'
++export const SIM_READY = 'aurelia-sim:ready'
++export const SIM_OPEN = 'aurelia-sim:open'
++export const SIM_FRAME_URL = '/__sim/chat.html'
++
++export type ToFrame = { type: typeof SIM_SCREEN; screen: SimScreen }
++export type FromFrame = { type: typeof SIM_READY } | { type: typeof SIM_OPEN; ch: number }
++
++export const isToFrame = (d: unknown): d is ToFrame => !!d && typeof d === 'object' && (d as ToFrame).type === SIM_SCREEN && !!(d as ToFrame).screen
++export const isFromFrame = (d: unknown): d is FromFrame =>
++  !!d && typeof d === 'object' && ((d as FromFrame).type === SIM_READY || (d as FromFrame).type === SIM_OPEN)
+diff --git a/src/sim/scriptedSession.ts b/src/sim/scriptedSession.ts
+new file mode 100644
+index 0000000..66a5b24
+--- /dev/null
++++ b/src/sim/scriptedSession.ts
+@@ -0,0 +1,41 @@
++import type { ChatSessionValue } from '../chat/ChatSessionContext'
++import { DEFAULT_DRAFT, RECOMMENDATIONS, type Message } from '../chat/thread'
++
++const noop = () => {}
++
++/**
++ * The real chat session context, fed from a script (U294). It holds the simulated thread's messages
++ * and nothing else: every setter is a no-op, so the replay owns the thread, and nothing here reads
++ * or writes storage, calls the network or navigates.
++ */
++export function scriptedSession(messages: Message[]): ChatSessionValue {
++  return {
++    messages,
++    setMessages: noop,
++    applied: [],
++    setApplied: noop,
++    deck: RECOMMENDATIONS,
++    replaceDeck: noop,
++    sessionState: 'idle',
++    setSessionState: noop,
++    progress: 0,
++    setProgress: noop,
++    deckOpen: false,
++    setDeckOpen: noop,
++    sessionSlug: null,
++    draft: DEFAULT_DRAFT,
++    setDraft: noop,
++    versions: [],
++    currentVersionId: null,
++    addVersion: () => ({ versionId: 'sim', label: 'sim', slug: DEFAULT_DRAFT.slug }),
++    publishedVersionId: null,
++    markPublished: noop,
++    markUnpublished: noop,
++    revertTo: noop,
++    pointAt: noop,
++    renameSession: noop,
++    openSession: noop,
++    nextMessageId: () => 0,
++    reset: noop,
++  }
++}
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index a5a4a1e..058a3fe 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -879,7 +879,14 @@ export const OFFERED_VERSIONS = IS_PRODUCTION ? PRODUCTION_VERSIONS : UI_VERSION
+ /** The version a browser that never picked one sees: v1 on staging, PRODUCTION_VERSION on production. */
+ export const DEFAULT_VERSION = IS_PRODUCTION ? PRODUCTION_VERSION : 1
+ 
++/** Set by the admin Simulation Board's phone frame (U294) so it renders one design version without touching storage. Null everywhere else. */
++let forcedVersion: number | null = null
++export function forceVersion(id: number | null) {
++  forcedVersion = id
++}
++
+ export function readVersion(): number {
++  if (forcedVersion != null) return forcedVersion
+   // Playground build (U288): the version is the page's ?ui=13|14, nothing else.
+   if (PLAYGROUND) return playgroundUi()
+   const raw = Number(readString(KEY))
+diff --git a/vite.config.ts b/vite.config.ts
+index 3a222a8..2d2677e 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -114,7 +114,7 @@ export default defineConfig({
+         // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
+         // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
+         // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
+-        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**'],
++        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js'],
+         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+         navigateFallback: '/index.html',
+         navigateFallbackDenylist: [/^\/api\//, /^\/__/],
+@@ -168,6 +168,8 @@ export default defineConfig({
+     // under. Raised so the warning stays meaningful for the rest.
+     chunkSizeWarningLimit: 600,
+     rolldownOptions: {
++      // The admin Simulation Board's phone frame (U294) is a second page; the playground has no admin.
++      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html' } }),
+       output: {
+         // Framework code changes far less often than the app, so it gets its
+         // own long-cached chunk: a deploy that only touches screens does not
+-- 
+2.43.0
+

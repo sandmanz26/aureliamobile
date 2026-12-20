@@ -1,0 +1,1217 @@
+diff --git a/src/admin/data/simulation/__snapshots__/uiNeeds.test.ts.snap b/src/admin/data/simulation/__snapshots__/uiNeeds.test.ts.snap
+new file mode 100644
+index 0000000..8841f15
+--- /dev/null
++++ b/src/admin/data/simulation/__snapshots__/uiNeeds.test.ts.snap
+@@ -0,0 +1,55 @@
++// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
++
++exports[`UI to work on (J428) > Iteration 4th: the issues it finds (a snapshot, so a change shows in review) 1`] = `
++[
++  [
++    "plan-vs-played",
++    67,
++    "High",
++    10,
++    37,
++  ],
++  [
++    "checkin-format",
++    53,
++    "High",
++    8,
++    50,
++  ],
++  [
++    "offer-no-button",
++    33,
++    "High",
++    5,
++    12,
++  ],
++  [
++    "practice-names",
++    33,
++    "High",
++    10,
++    109,
++  ],
++  [
++    "chips-fit",
++    27,
++    "Medium",
++    4,
++    4,
++  ],
++  [
++    "typed-first",
++    18,
++    "Medium",
++    9,
++    15,
++  ],
++  [
++    "reminder-same",
++    13,
++    "Low",
++    4,
++    23,
++  ],
++]
++`;
+diff --git a/src/admin/data/simulation/featureNeeds.ts b/src/admin/data/simulation/featureNeeds.ts
+index fe3f96d..4ff62db 100644
+--- a/src/admin/data/simulation/featureNeeds.ts
++++ b/src/admin/data/simulation/featureNeeds.ts
+@@ -59,6 +59,8 @@ export interface NeedEvidence {
+ interface NeedDef {
+   id: string
+   name: string
++  /** J428: why it matters, one plain line (no numbers: the counts come from the run). */
++  why: string
+   status: NeedStatus
+   statusNote: string
+   code: CodeRef[]
+@@ -107,6 +109,19 @@ export function confidenceOf(people: number, instances: number, basis: Basis): C
+ }
+ export const priorityOf = (reach: number, severity: Severity, c: Confidence) => Math.round(100 * reach * (severity / 3) * CONFIDENCE_WEIGHT[c])
+ 
++/**
++ * J428: the priority as a word on the Next iteration tab. Cut-offs from the formula's own anchors, not fitted to a list:
++ * High = 30 or more, as urgent as a severity-3 problem for 3 of 10 people at high confidence (100 × 0.3 × 3 ÷ 3 × 1);
++ * Medium = 15 to 29, half that; Low = under 15. The number stays behind the ⓘ.
++ */
++export type PriorityLevel = 'High' | 'Medium' | 'Low'
++export const PRIORITY_CUTS = { high: 30, medium: 15 } as const
++export const levelOf = (p: number): PriorityLevel => (p >= PRIORITY_CUTS.high ? 'High' : p >= PRIORITY_CUTS.medium ? 'Medium' : 'Low')
++export const LEVEL_TIP = `High = priority ${PRIORITY_CUTS.high} or more: as urgent as a safety problem for 3 of 10 people, with high confidence. Medium = ${PRIORITY_CUTS.medium} to ${PRIORITY_CUTS.high - 1}, half that. Low = under ${PRIORITY_CUTS.medium}.`
++/** J428: who picks it up first, from the need's next step and review. */
++export type Owner = 'Product' | 'Design' | 'Clinical lead'
++export const ownerOf = (n: { review?: string; step: NeedStep }): Owner => (n.review === 'Clinical lead' ? 'Clinical lead' : n.step === 'design' ? 'Design' : 'Product')
++
+ /* ------------------------------------------------------------ reading the run */
+ 
+ const nameOf = (d: SimData, id: string) => d.personas.find((p) => p.id === id)?.name ?? id
+@@ -151,6 +166,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'band-hides-drop',
+     name: 'See a drop in a face or word check-in',
++    why: 'Faces and words can make a mood drop look smaller.',
+     status: 'partial',
+     statusNote: 'The app’s check-in is five faces and the referral rule reads the number it gives. Nothing compares a face or a word with the size of a drop.',
+     code: [
+@@ -185,6 +201,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'referral-size',
+     name: 'Referral that weighs the size of a dip',
++    why: 'Safety pauses fire on tiny dips, not only real drops.',
+     status: 'partial',
+     statusNote: 'The referral rule pauses after three falling check-ins of any size; the AI’s own idea “referral on small dips” proposes weighing size, not built. Safety & Scope is on the roster but speaks only when a rule fires.',
+     code: [
+@@ -217,6 +234,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'chat-cost',
+     name: 'Price chat turns in the cost model',
++    why: 'Chat messages cost money, but the cost model leaves them out.',
+     status: 'missing',
+     statusNote: 'The cost model prices a chapter’s media (script, voice, music, image) at its minutes; no price for a chat turn.',
+     code: [{ path: 'src/admin/data/chapters.ts', has: 'export function mediaCostAt', lacks: 'chat', note: 'Cost model: media only' }],
+@@ -239,6 +257,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'event-span',
+     name: 'Keep a known life event in view for its whole span',
++    why: 'The coach reacts on the first day of an event, then forgets.',
+     status: 'partial',
+     statusNote: 'The app reads the calendar for late evenings only; the coach’s moments do not know about life events. In the simulation the Insight agent acts on the first day of a known event and not after.',
+     code: [
+@@ -276,6 +295,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'untold-event',
+     name: 'Notice a hard time nobody told us about',
++    why: 'Hard days nobody mentioned went unnoticed.',
+     status: 'missing',
+     statusNote: 'Nothing in the app picks up a hard day the person did not mention and the calendar does not show. Closest: the “welcome back” moment after two missed days.',
+     code: [{ path: 'src/v15/coach.ts', has: "kind: 'missed'", note: 'Closest: welcome back after 2+ days' }],
+@@ -308,6 +328,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'win-back',
+     name: 'A different way back after missed days',
++    why: 'People who missed days got the same reminder, then stopped.',
+     status: 'partial',
+     statusNote: 'The app’s “welcome back” moment fires after two missed days and offers the same chapter at the same length; in the run the same reminder line repeats each missed day until the journey ends.',
+     code: [{ path: 'src/v15/coach.ts', has: "kind: 'missed'", note: 'Welcome back: same length' }],
+@@ -339,6 +360,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'tap-first',
+     name: 'Tap to answer first, typing optional',
++    why: 'Typed questions go unanswered more often than taps.',
+     status: 'partial',
+     statusNote: 'The app already asks by taps in places (the kickstart’s two questions, chips in chat); the chapter playbook still opens with a typed question.',
+     code: [
+@@ -368,6 +390,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'answer-back',
+     name: 'Answer a question the person asks back',
++    why: 'Questions people ask back have no step that answers them.',
+     status: 'partial',
+     statusNote: 'People can type to Aurelia (the ask bar), but the chat is mock. Since J423 the simulation’s coach answers from a short written bank (simulation only); the product has no such step.',
+     code: [
+@@ -392,6 +415,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'pattern-persists',
+     name: 'Offer a change when the same pattern keeps showing',
++    why: 'The same pattern kept showing, and the plan stayed the same.',
+     status: 'partial',
+     statusNote: 'An insight shows once and is held while unchanged; the app’s “stall” moment proposes a change only for flat check-ins, not for a data pattern that keeps firing.',
+     code: [
+@@ -423,6 +447,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'unread-signals',
+     name: 'Use the signals people already connect',
++    why: 'Connected apps send signals we never read.',
+     status: 'partial',
+     statusNote: 'The source catalogue lists what each platform gives; several are marked “No rule yet” or “Not read yet”.',
+     code: [{ path: 'src/admin/data/sourceFeatures.ts', has: 'No rule yet', note: 'Features without a rule' }],
+@@ -447,6 +472,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'untested-rules',
+     name: 'Test the stress and energy rules on someone',
++    why: 'No one connects a source for the stress and energy rules.',
+     status: 'exists',
+     statusNote: 'The rules exist, but no person in the run connects a source that gives their signals, so they never fired.',
+     code: [{ path: 'src/admin/data/signalRules.ts', has: "'high-stress'", note: 'Rules exist' }],
+@@ -471,6 +497,7 @@ export const NEED_DEFS: NeedDef[] = [
+   {
+     id: 'thin-catalogue',
+     name: 'More practices where the catalogue is thin',
++    why: 'Some stages have too few practices to choose from.',
+     status: 'partial',
+     statusNote: 'The catalogue has Wellness practices for every StateFlip area and stage, but some stages have fewer than the learner’s shortlist.',
+     code: [{ path: 'docs/simulation/board/series-b/iteration4/simulate.mjs', has: 'POOL', note: 'Pool rule over the catalogue' }],
+@@ -517,6 +544,14 @@ export function featureNeeds(d: SimData): FeatureNeedsReport {
+   return { needs, checked, messages: { total: msgs.length, byIntent }, people }
+ }
+ 
++/** J428: Next iteration → Features to build: the needs that are missing or partial, in priority order. */
++export const toBuild = (needs: FeatureNeed[]) => needs.filter((n) => n.status !== 'exists')
++/**
++ * J428: how many cards of a priority-ordered list go on top of the Next tab: every High and Medium one; if there is
++ * none, the first 3 (up to the list's length). The rest sit behind See all. The tab's summary counts the same set.
++ */
++export const onTop = (levels: PriorityLevel[]) => { const n = levels.filter((l) => l !== 'Low').length; return n || Math.min(3, levels.length) }
++
+ /** One line: "3 missing, 5 partial — top need: …". */
+ export function needsSummary(r: FeatureNeedsReport): string {
+   const c = (s: NeedStatus) => r.needs.filter((n) => n.status === s).length
+diff --git a/src/admin/data/simulation/iterationRegistry.test.ts b/src/admin/data/simulation/iterationRegistry.test.ts
+index 1346c6d..1f60cb3 100644
+--- a/src/admin/data/simulation/iterationRegistry.test.ts
++++ b/src/admin/data/simulation/iterationRegistry.test.ts
+@@ -24,7 +24,7 @@ describe('the iteration registry (U309)', () => {
+     expect(ITERATIONS.some((x) => x.id === 'series-b-iteration-4-rerun')).toBe(false)
+     expect(iterationById('series-b-iteration-4-rerun')?.id).toBe('series-b-iteration-4')
+     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
+-    const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds']
++    const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds', 'uiNeeds']
+     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
+     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
+     expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
+@@ -68,5 +68,6 @@ describe('the iteration registry (U309)', () => {
+       for (const m of FROM_4_ON) expect(hasModule(it, m), `${it.id} ${m}`).toBe(i <= fourth)
+     })
+     expect(MODULES.featureNeeds.tab).toBe('results')
++    expect(MODULES.uiNeeds.tab).toBe('next')
+   })
+ })
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 0ca3752..8d2a38d 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -296,6 +296,7 @@ export const MODULES = {
+   improvement: { label: 'Improvement test', tab: 'results', since: 'U312' },
+   poolDiagnosis: { label: 'AKP pool and diagnosis', tab: 'results', since: 'U312' },
+   featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
++  uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
+ } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
+ export type ModuleId = keyof typeof MODULES
+ export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
+@@ -341,9 +342,10 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
+ /**
+  * U314 (J421, the product owner): from Iteration 4th on, every iteration says which features the run shows are needed
+  * (featureNeeds.ts, a pure analysis of the iteration's own file). Any later entry built as `MODULE_IDS.filter(...)` gets
+- * it; 1st to 3rd read "not measured" (tested in iterationRegistry.test.ts).
++ * it; 1st to 3rd read "not measured" (tested in iterationRegistry.test.ts). J428 (U321): the UI issues the run shows
++ * (uiNeeds.ts, on the Next iteration tab) join it on the same terms.
+  */
+-export const FROM_4_ON: ModuleId[] = ['featureNeeds']
++export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
+ /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
+ const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
+ const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+diff --git a/src/admin/data/simulation/uiNeeds.test.ts b/src/admin/data/simulation/uiNeeds.test.ts
+new file mode 100644
+index 0000000..7add20e
+--- /dev/null
++++ b/src/admin/data/simulation/uiNeeds.test.ts
+@@ -0,0 +1,103 @@
++import { existsSync, readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { PRIORITY_CUTS, confidenceOf, featureNeeds, levelOf, onTop, priorityOf, toBuild } from './featureNeeds'
++import type { LogEntry, SimData } from './simulation'
++import { NO_EVIDENCE, UI_DEFS, chipsFit, nextCounts, nextThen, questionOf, questionWord, scaleFits, uiNeeds } from './uiNeeds'
++
++const load = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
++const d4 = load('seriesB-iteration4.json')
++const ROOT = resolve(__dirname, '../../../..')
++
++/** A one-person run whose chapter 1 log is `log` (everything else from Iteration 4th's first persona). */
++function withLog(log: Partial<LogEntry>[]): SimData {
++  const p = structuredClone(d4.personas[0])
++  const base = { slot: 1, window: 'Before' as const, agent: 'x', akps: [], sys: '', reply: { t: null, kind: 'none' as const, rule: '' } }
++  p.chapters = [{ ...p.chapters[0], reminders: [], log: log.map((e, i) => ({ ...base, id: `t${i}`, ui: 'say', text: '', ...e })) as LogEntry[] }]
++  return { ...d4, personas: [p] }
++}
++const ids = (d: SimData) => uiNeeds(d).needs.map((n) => n.id)
++
++describe('UI to work on (J428)', () => {
++  const r = uiNeeds(d4)
++
++  it('every issue names real files that hold what it says', () => {
++    for (const def of UI_DEFS) {
++      expect(def.code.length).toBeGreaterThan(0)
++      for (const c of def.code) {
++        const p = resolve(ROOT, c.path)
++        expect(existsSync(p), c.path).toBe(true)
++        if (c.has) expect(readFileSync(p, 'utf8').includes(c.has), `${c.path} has ${c.has}`).toBe(true)
++      }
++      for (const t of [def.what, def.fix]) expect(t.split(/\s+/).length, t).toBeLessThanOrEqual(15)
++    }
++  })
++
++  it('reads the question a message asks, and whether its answer fits', () => {
++    expect(questionOf('Quick check, no effort: how are you now? Tap a face for before and now.')).toBe('how are you now')
++    expect(questionWord('Looking back over the whole arc, what do you notice')).toBe('what')
++    expect(scaleFits('How are you now, next to before')).toBe(true)
++    expect(scaleFits('Did the cue feel natural and easy to start')).toBe(false)
++    expect(scaleFits('What worked best when you took the lead')).toBe(false)
++    expect(chipsFit('Does worry about tomorrow keep pulling you back on', ['Clock', 'Tomorrow', 'Both', 'Neither'])).toBe(false)
++    expect(chipsFit('Does clock-watching or worry about tomorrow keep you awake', ['Clock', 'Tomorrow'])).toBe(true)
++    expect(chipsFit('Is today a hard one', ['Yes', 'No'])).toBe(true)
++    expect(chipsFit('Where do you notice it most', ['Jaw', 'Chest'])).toBe(true)
++  })
++
++  it('each detector fires on its own evidence and stays quiet without it', () => {
++    expect(ids(withLog([{ ui: 'rating', text: 'Did that help? Tap a face for before and now.' }]))).toContain('checkin-format')
++    expect(ids(withLog([{ ui: 'rating', text: 'How are you now? Tap a face for before and now.' }]))).not.toContain('checkin-format')
++    expect(ids(withLog([{ ui: 'chips', text: 'Does it keep you up?', opts: ['Clock', 'Tomorrow'] }]))).toContain('chips-fit')
++    expect(ids(withLog([{ ui: 'chips', text: 'Does it keep you up?', opts: ['Yes', 'No'] }]))).not.toContain('chips-fit')
++    expect(ids(withLog([{ ui: 'chips', text: 'All good. A lighter rhythm is yours to choose any time. Where else?', opts: ['Work', 'Home'] }]))).toContain('offer-no-button')
++    expect(ids(withLog([{ ui: 'chips', text: 'A lighter rhythm is yours to choose any time.', opts: ['Lighter rhythm', 'Keep going'] }]))).not.toContain('offer-no-button')
++    expect(ids(withLog([{ text: 'Your StateFlip is close.' }]))).toContain('internal-words')
++    expect(ids(withLog([{ text: 'Nice work tonight.' }]))).not.toContain('internal-words')
++  })
++
++  it('a run the detectors cannot measure says so instead of inventing an issue', () => {
++    const older = r.checked.find((c) => c.id === 'older-faces')
++    expect(older?.why).toMatch(/^Not measurable/)
++    for (const c of r.checked) expect(c.why === NO_EVIDENCE || c.why.startsWith('Not measurable')).toBe(true)
++  })
++
++  it('priority by the feature-needs formula; examples are verbatim from the run', () => {
++    const shown = new Set(d4.personas.flatMap((p) => p.chapters.flatMap((c) => [
++      ...c.log.flatMap((e) => [e.text, ...(e.text.split(/(?<=[.!?])\s+/)), ...(e.opts ? [`${questionOf(e.text)}? → ${e.opts.join(' / ')}`] : [])]),
++      ...c.reminders.map((x) => x.text.replace(/\s*\(.*\)\s*$/, '')),
++      ...c.akps.map((a) => a.name),
++    ])))
++    for (const n of r.needs) {
++      expect(n.confidence).toBe(confidenceOf(n.people.length, n.instances, n.basis))
++      expect(n.priority).toBe(priorityOf(n.reach, n.severity, n.confidence))
++      expect(n.level).toBe(levelOf(n.priority))
++      if (n.id !== 'plan-vs-played') for (const x of n.examples) expect(shown.has(x), x).toBe(true)
++    }
++    for (let i = 1; i < r.needs.length; i++) expect(r.needs[i - 1].priority).toBeGreaterThanOrEqual(r.needs[i].priority)
++    expect(r.needs.length + r.checked.length).toBe(UI_DEFS.length)
++  })
++
++  it('priority words and the summary: cut-offs 30 and 15; the summary counts the cards on top', () => {
++    expect(PRIORITY_CUTS).toEqual({ high: 30, medium: 15 })
++    expect([levelOf(30), levelOf(29), levelOf(15), levelOf(14)]).toEqual(['High', 'Medium', 'Medium', 'Low'])
++    expect(onTop(['High', 'Medium', 'Low'])).toBe(2)
++    expect(onTop(['Low', 'Low', 'Low', 'Low'])).toBe(3)
++    expect(onTop([])).toBe(0)
++    expect(nextThen({ features: 5, ui: 1 })).toBe('Then build 5 features and fix 1 UI issue.')
++    expect(nextThen({ features: null, ui: null })).toBe('')
++    const c = nextCounts(featureNeeds(d4), r)
++    expect(c.features).toBe(onTop(toBuild(featureNeeds(d4).needs).map((n) => levelOf(n.priority))))
++  })
++
++  it('Iteration 4th: the issues it finds (a snapshot, so a change shows in review)', () => {
++    expect(r.needs.map((n) => [n.id, n.priority, n.level, n.people.length, n.instances])).toMatchSnapshot()
++  })
++
++  it('generic: runs on every iteration’s file without throwing', () => {
++    for (const f of ['seriesB-iteration1.json', 'seriesB-iteration2.json', 'seriesB-iteration3.json']) {
++      const x = uiNeeds(load(f))
++      expect(x.needs.length + x.checked.length).toBe(UI_DEFS.length)
++    }
++  })
++})
+diff --git a/src/admin/data/simulation/uiNeeds.ts b/src/admin/data/simulation/uiNeeds.ts
+new file mode 100644
+index 0000000..a2e3b80
+--- /dev/null
++++ b/src/admin/data/simulation/uiNeeds.ts
+@@ -0,0 +1,369 @@
++import { confidenceOf, levelOf, onTop, priorityOf, toBuild, type FeatureNeedsReport, type Basis, type CodeRef, type Confidence, type PriorityLevel, type Severity } from './featureNeeds'
++import type { LogEntry, SimData } from './simulation'
++
++/**
++ * Simulation Board → Next iteration → UI to work on (J428). The product owner: "In Next iteration I want there to be
++ * features and UI that must be worked on, if there are any."
++ *
++ * A pure analyser over an iteration's own output, like featureNeeds.ts: it never re-runs or changes the run. Fixed
++ * detectors read what the phone showed the person (the coach's messages, chips, check-ins, cards, reminders) and what
++ * the person did. Each issue names the consumer screen and the files that draw it (`uiNeeds.test.ts` re-checks every file
++ * and token), what is wrong in one line, a one-line fix, the evidence (counts, people, verbatim lines from the run) and
++ * a priority by the same pre-written formula as feature needs. Nothing is invented: a detector with no evidence in the
++ * run lists the issue under "checked, nothing found", and one the run cannot measure says so.
++ *
++ * Severity for a screen (written with the detectors, before the ranking was computed):
++ *   3  the screen can change a safety reading or make a person stop (none of the detectors below claims this)
++ *   2  the person cannot answer as asked, or is told something that is not true
++ *   1  wording or polish: it reads oddly, but the person can still do the thing
++ * Basis caps confidence as in featureNeeds.ts: `system` = what the product showed (up to high); `rule` = rests on our own
++ * persona rules (low). Simulated people only: confirm with real users.
++ */
++
++export interface UiEvidence {
++  /** Persona ids who saw it (reach). */
++  people: string[]
++  /** Moments counted. */
++  instances: number
++  /** The counts behind the ⓘ, one line. */
++  line: string
++  /** More, behind the ⓘ. */
++  detail: string[]
++  /** What the phone showed, verbatim from the run (never invented). */
++  examples: string[]
++}
++
++interface UiDef {
++  id: string
++  /** What is wrong, one plain line. */
++  what: string
++  /** The consumer screen, in plain words. */
++  where: string
++  /** The suggested fix, one plain line. */
++  fix: string
++  code: CodeRef[]
++  severity: Severity
++  basis: Basis
++  /** A feature need on the same problem, if any (shown as “Also a feature”). */
++  feature?: string
++  /** Returns the evidence, null for none, or a string when the run cannot measure it (the reason). */
++  detect: (d: SimData) => UiEvidence | string | null
++}
++
++export interface UiNeed extends Omit<UiDef, 'detect'>, UiEvidence {
++  reach: number
++  confidence: Confidence
++  priority: number
++  level: PriorityLevel
++}
++
++export interface UiNeedsReport {
++  needs: UiNeed[]
++  /** Detectors that found nothing in this run, or that the run cannot measure, and why. */
++  checked: { id: string; what: string; why: string }[]
++  people: number
++}
++
++export const UI_SEVERITY_LABEL: Record<Severity, string> = { 3: 'can change a safety reading or make a person stop', 2: 'the person cannot answer as asked, or is told something untrue', 1: 'wording or polish' }
++export const NO_EVIDENCE = 'No evidence in this run'
++
++/* ------------------------------------------------------------ reading the phone */
++
++const aiRows = (d: SimData) => d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.map((e) => ({ p, c, e }))))
++const uniq = <T>(xs: T[]) => [...new Set(xs)]
++const nameOf = (d: SimData, id: string) => d.personas.find((p) => p.id === id)?.name ?? id
++const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
++const reach = (d: SimData, ids: string[]) => `${ids.length} of ${d.personas.length} people`
++
++/** The question a message asks: its last sentence ending in “?” (the clause after a lead-in such as “Quick check:”). */
++export function questionOf(text: string): string | null {
++  const parts = text.split('?')
++  if (parts.length < 2) return null
++  const before = parts[parts.length - 2]
++  const clause = before.split(/[:.!]\s+/).pop()!.trim()
++  return clause || null
++}
++const YES_NO = new Set(['did', 'does', 'do', 'is', 'are', 'was', 'were', 'any', 'anything', 'can', 'could', 'will', 'would', 'has', 'have', 'should'])
++const OPEN = new Set(['what', 'where', 'which', 'who', 'when', 'why'])
++/** The question's first question word, skipping a lead-in phrase before a comma (“Looking back over the arc, what …”). */
++export function questionWord(q: string): string | null {
++  const first = (s: string) => s.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, '') ?? ''
++  const w = first(q)
++  if (w === 'how' || YES_NO.has(w) || OPEN.has(w)) return w
++  const i = q.indexOf(', ')
++  if (i < 0) return null
++  const w2 = first(q.slice(i + 2))
++  return w2 === 'how' || YES_NO.has(w2) || OPEN.has(w2) ? w2 : null
++}
++/** A before / now scale answers a “how” question only: yes-no and open questions need another answer. */
++export const scaleFits = (q: string) => { const w = questionWord(q); return w === null || w === 'how' }
++const YES_NO_OPT = /^(yes|no|not really|sometimes|a bit|a little|kind of|maybe|not sure)\b/i
++/** Chips answer a yes-no question only if one says yes or no, or the question offers its own options (“A or B?”). */
++export const chipsFit = (q: string, opts: string[]) => {
++  const w = questionWord(q)
++  if (!w || !YES_NO.has(w) || / or /i.test(q)) return true
++  return opts.some((o) => YES_NO_OPT.test(o.trim()))
++}
++/** An offer made in words (“a lighter rhythm is yours to choose any time”): the button that takes it. */
++const OFFER = /(lighter rhythm|lighter version|maintenance)[^.;]*(any time|if you want it|yours to (pick|choose)|whenever you want)|(switch|choose|pick)[^.;]*(lighter rhythm|lighter version|maintenance)/i
++const TAKES_OFFER = /light|maintenance|switch/i
++const isPersonFacing = (e: LogEntry) => !e.quiet
++
++/* ------------------------------------------------------------ the detectors */
++
++export const UI_DEFS: UiDef[] = [
++  {
++    id: 'checkin-format',
++    what: 'Check-in questions that a before-and-now scale cannot answer',
++    where: 'Check-in after a chapter',
++    fix: 'Ask “How do you feel now?” on the scale. Ask other questions with chips.',
++    code: [
++      { path: 'src/components/wellness/ChapterCheckIn.tsx', has: 'FACES', note: 'The app’s check-in: five faces' },
++      { path: 'docs/simulation/board/v4/templates.mjs', has: "'rating'", note: 'The check-in questions (playbook copy)' },
++      { path: 'docs/simulation/board/series-b/iteration3/voices3.mjs', has: 'for before and now', note: 'The scale added to every check-in' },
++    ],
++    severity: 2, basis: 'system',
++    detect: (d) => {
++      const hits = aiRows(d).filter(({ e }) => e.ui === 'rating' && isPersonFacing(e) && (() => { const q = questionOf(e.text); return !!q && !scaleFits(q) })())
++      if (!hits.length) return null
++      const all = aiRows(d).filter(({ e }) => e.ui === 'rating' && isPersonFacing(e)).length
++      const people = uniq(hits.map((h) => h.p.id))
++      const texts = uniq(hits.map((h) => h.e.text))
++      return {
++        people, instances: hits.length,
++        line: `${hits.length} of ${all} check-ins ask a yes-no or open question, then a scale for before and now (${reach(d, people)}).`,
++        detail: [`${texts.length} different questions. The answer is read as mood, which the referral rule counts.`, ...texts.slice(0, 6).map((t) => `“${t}”`)],
++        examples: texts.slice(0, 2),
++      }
++    },
++  },
++  {
++    id: 'chips-fit',
++    what: 'Tap answers that don’t answer the question',
++    where: 'Chat · tap answers',
++    fix: 'Rewrite the question so the chips answer it, or add Yes and No.',
++    code: [
++      { path: 'src/components/chat/ChatMessageItem.tsx', has: 'prompts', note: 'The chat’s tap answers' },
++      { path: 'docs/simulation/board/v4/templates.mjs', has: "'chips'", note: 'The questions and their chips (playbook copy)' },
++    ],
++    severity: 2, basis: 'system',
++    detect: (d) => {
++      const hits = aiRows(d).filter(({ e }) => e.ui === 'chips' && isPersonFacing(e) && !!e.opts?.length && (() => { const q = questionOf(e.text); return !!q && !chipsFit(q, e.opts!) })())
++      if (!hits.length) return null
++      const people = uniq(hits.map((h) => h.p.id))
++      const shown = uniq(hits.map((h) => `${questionOf(h.e.text)}? → ${h.e.opts!.join(' / ')}`))
++      return {
++        people, instances: hits.length,
++        line: `${plural(hits.length, 'yes-no question')} offered chips with no yes or no (${reach(d, people)}).`,
++        detail: shown.slice(0, 6),
++        examples: shown.slice(0, 2),
++      }
++    },
++  },
++  {
++    id: 'offer-no-button',
++    what: 'An offer in words with no button to take it',
++    where: 'Chat · weekly check of the plan',
++    fix: 'Add a chip for the offer, like “Lighter rhythm”, or drop the offer.',
++    code: [
++      { path: 'src/components/chat/ChatMessageItem.tsx', has: 'prompts', note: 'The chat’s tap answers' },
++      { path: 'docs/simulation/board/series-b/iteration1/compose.mjs', has: 'maintenance', note: 'The “already ok” line, made a statement (J423)' },
++    ],
++    severity: 2, basis: 'system',
++    detect: (d) => {
++      const hits = aiRows(d).filter(({ e }) => isPersonFacing(e) && OFFER.test(e.text) && !(e.opts ?? []).some((o) => TAKES_OFFER.test(o)))
++      if (!hits.length) return null
++      const people = uniq(hits.map((h) => h.p.id))
++      const lines = uniq(hits.map((h) => h.e.text.split(/(?<=[.!?])\s+/).find((s) => OFFER.test(s)) ?? h.e.text))
++      return {
++        people, instances: hits.length,
++        line: `${plural(hits.length, 'message')} offered a lighter rhythm in words, with no button for it (${reach(d, people)}).`,
++        detail: [`With chips for another question: ${hits.filter((h) => h.e.opts?.length).length}.`, ...lines.slice(0, 4).map((t) => `“${t}”`)],
++        examples: lines.slice(0, 2),
++      }
++    },
++  },
++  {
++    id: 'plan-vs-played',
++    what: 'The plan card names a practice, then a different one plays',
++    where: 'Plan card',
++    fix: 'Show the plan’s stages, or update the card when the practice changes.',
++    code: [
++      { path: 'src/v10/FlipPlanCardV10.tsx', has: '{c.lead}', note: 'The app’s plan card lists each chapter’s practice' },
++      { path: 'src/sim/SimChatScreen.tsx', has: "card.kind === 'plan'", note: 'The plan card in the simulation phone' },
++    ],
++    severity: 2, basis: 'system',
++    detect: (d) => {
++      let listed = 0
++      const hits: { who: string; ch: number; plan: string; played: string }[] = []
++      for (const p of d.personas) {
++        const plan = p.chapters.flatMap((c) => c.log).find((e) => e.card?.kind === 'plan')?.card?.plan
++        if (!plan) continue
++        for (const c of p.chapters) {
++          const b = plan.blocks.find((x) => c.n >= x.from && c.n <= x.to)
++          if (!b) continue
++          listed++
++          const played = c.steered.lead ?? c.brain.lead
++          if (b.lead !== played) hits.push({ who: p.id, ch: c.n, plan: b.lead, played })
++        }
++      }
++      if (!hits.length) return null
++      const people = uniq(hits.map((h) => h.who))
++      return {
++        people, instances: hits.length,
++        line: `${hits.length} of ${listed} chapters on a plan card played another practice (${reach(d, people)}).`,
++        detail: hits.slice(0, 6).map((h) => `${nameOf(d, h.who)} ch ${h.ch}: card “${h.plan}”, played “${h.played}”`),
++        examples: hits.slice(0, 2).map((h) => `Card: ${h.plan} · played: ${h.played}`),
++      }
++    },
++  },
++  {
++    id: 'practice-names',
++    what: 'Catalogue practice names shown as chapter titles',
++    where: 'Plan card and chapter card',
++    fix: 'Give each chapter a plain name. Keep the catalogue name inside.',
++    code: [
++      { path: 'src/v10/FlipPlanCardV10.tsx', has: '{c.lead}', note: 'Plan card: the practice name' },
++      { path: 'src/components/chat/SessionProgressCardV2.tsx', has: '{title}', note: 'Chapter card: its title' },
++      { path: 'src/admin/data/simulation/toThread.ts', has: 'title: lead', note: 'The simulation phone titles a build with the practice' },
++    ],
++    severity: 1, basis: 'system',
++    detect: (d) => {
++      const shown = new Map<string, Set<string>>()
++      let n = 0
++      for (const p of d.personas) for (const c of p.chapters) {
++        const lead = c.steered.lead ?? c.brain.lead
++        if (!lead || !c.akps.some((a) => a.name === lead)) continue
++        n++
++        const s = shown.get(p.id) ?? new Set<string>()
++        s.add(lead)
++        shown.set(p.id, s)
++      }
++      if (!n) return null
++      const people = [...shown.keys()]
++      const names = uniq([...shown.values()].flatMap((s) => [...s]))
++      return {
++        people, instances: n,
++        line: `${n} chapter cards titled with a catalogue name, ${names.length} different names (${reach(d, people)}).`,
++        detail: [`Names shown: ${names.slice(0, 12).join(', ')}${names.length > 12 ? ', …' : ''}.`],
++        examples: names.slice(0, 3),
++      }
++    },
++  },
++  {
++    id: 'reminder-same',
++    what: 'The same reminder line, again and again',
++    where: 'Reminder notification',
++    fix: 'Vary the reminder. After two misses, offer a shorter chapter instead.',
++    code: [
++      { path: 'docs/simulation/board/series-b/iteration1/simulate.mjs', has: 'Your chapter is waiting whenever you are.', note: 'The reminder line' },
++      { path: 'src/v15/coach.ts', has: "kind: 'missed'", note: 'The app’s “welcome back” after missed days' },
++    ],
++    severity: 1, basis: 'system', feature: 'win-back',
++    detect: (d) => {
++      const rows: { who: string; text: string; n: number }[] = []
++      for (const p of d.personas) {
++        const by = new Map<string, number>()
++        for (const c of p.chapters) for (const r of c.reminders) { const t = r.text.replace(/\s*\(.*\)\s*$/, ''); by.set(t, (by.get(t) ?? 0) + 1) }
++        for (const [text, k] of by) if (k >= 3) rows.push({ who: p.id, text, n: k })
++      }
++      if (!rows.length) return null
++      const people = uniq(rows.map((r) => r.who))
++      return {
++        people, instances: rows.reduce((s, r) => s + r.n, 0),
++        line: `${reach(d, people)} got one reminder line 3 or more times (${rows.map((r) => `${nameOf(d, r.who)} ${r.n}×`).join(', ')}).`,
++        detail: uniq(rows.map((r) => `“${r.text}”`)),
++        examples: uniq(rows.map((r) => r.text)).slice(0, 1),
++      }
++    },
++  },
++  {
++    id: 'typed-first',
++    what: 'Typed questions where a tap would do',
++    where: 'Chat · question before a chapter',
++    fix: 'Offer chips first. Keep typing optional.',
++    code: [
++      { path: 'docs/simulation/board/v4/templates.mjs', has: "'typed'", note: 'Playbook questions asked as typing' },
++      { path: 'src/v15/KickstartV15.tsx', has: 'data-v15-kick-goal', note: 'Kickstart already asks by taps' },
++    ],
++    severity: 2, basis: 'rule', feature: 'tap-first',
++    detect: (d) => {
++      const rows = aiRows(d).filter(({ e }) => isPersonFacing(e))
++      const typed = rows.filter((r) => r.e.ui === 'typed'), taps = rows.filter((r) => r.e.ui === 'chips')
++      if (!typed.length || !taps.length) return null
++      const rate = (xs: typeof rows) => xs.filter((r) => !!r.e.reply?.t).length / xs.length
++      const open = typed.filter((r) => !r.e.reply?.t)
++      if (!open.length || rate(typed) >= rate(taps)) return null
++      const people = uniq(open.map((r) => r.p.id))
++      const pct = (x: number) => `${Math.round(x * 100)}%`
++      return {
++        people, instances: open.length,
++        line: `Typed questions answered ${pct(rate(typed))} (${typed.length - open.length} of ${typed.length}), tap questions ${pct(rate(taps))}; ${reach(d, people)} left a typed one unanswered.`,
++        detail: ['Rests on our persona rule: each person answers a typed question less often than a tap (talk vs tap).', ...uniq(open.map((r) => `“${r.e.text}”`)).slice(0, 3)],
++        examples: uniq(open.map((r) => r.e.text)).slice(0, 1),
++      }
++    },
++  },
++  {
++    id: 'internal-words',
++    what: 'Internal words like StateFlip or AKP in the chat',
++    where: 'Chat',
++    fix: 'Use the person’s own words, like “better sleep”.',
++    code: [{ path: 'src/v10/FlipPlanCardV10.tsx', has: 'No jargon on screen', note: 'The rule: no jargon on screen' }],
++    severity: 1, basis: 'system',
++    detect: (d) => {
++      const JARGON = /\b(StateFlip|AKP|lead practice|playbook)\b/
++      const hits = aiRows(d).filter(({ e }) => isPersonFacing(e) && [e.text, e.card?.title ?? '', ...(e.card?.lines ?? [])].some((t) => JARGON.test(t)))
++      if (!hits.length) return null
++      const people = uniq(hits.map((h) => h.p.id))
++      const lines = uniq(hits.map((h) => h.e.text))
++      return { people, instances: hits.length, line: `${plural(hits.length, 'message')} used an internal word (${reach(d, people)}).`, detail: lines.slice(0, 4).map((t) => `“${t}”`), examples: lines.slice(0, 2) }
++    },
++  },
++  {
++    id: 'older-faces',
++    what: 'Face scale hard to use for older people',
++    where: 'Check-in after a chapter',
++    fix: 'Test the faces with people over 55 in the pilot.',
++    code: [{ path: 'src/components/wellness/ChapterCheckIn.tsx', has: 'FACES', note: 'The app’s check-in: five faces' }],
++    severity: 2, basis: 'rule',
++    detect: (d) => {
++      const rules = aiRows(d).filter(({ e }) => e.ui === 'rating').map(({ e }) => e.reply?.rule ?? '')
++      // Measurable only if the run's answer rule reads the scale's format or the person's age.
++      if (!rules.some((r) => /\b(face|format|age)\b/.test(r))) return 'Not measurable: the run’s answer rule ignores the scale and age. Needs real check-ins.'
++      return null
++    },
++  },
++]
++
++/** The analysis: every detector over the run, then the pre-written priority. */
++export function uiNeeds(d: SimData): UiNeedsReport {
++  const people = d.personas.length
++  const needs: UiNeed[] = []
++  const checked: UiNeedsReport['checked'] = []
++  for (const def of UI_DEFS) {
++    const { detect, ...meta } = def
++    const ev = detect(d)
++    if (!ev || typeof ev === 'string') { checked.push({ id: def.id, what: def.what, why: ev || NO_EVIDENCE }); continue }
++    const r = people ? ev.people.length / people : 0
++    const confidence = confidenceOf(ev.people.length, ev.instances, def.basis)
++    const priority = priorityOf(r, def.severity, confidence)
++    needs.push({ ...meta, ...ev, reach: r, confidence, priority, level: levelOf(priority) })
++  }
++  needs.sort((a, b) => b.priority - a.priority || UI_DEFS.findIndex((x) => x.id === a.id) - UI_DEFS.findIndex((x) => x.id === b.id))
++  return { needs, checked, people }
++}
++
++/**
++ * The Next tab's one-line summary counts the cards on top of each list (`onTop`: every High and Medium one, else the
++ * first 3); `null` = not measured in this iteration. "Next: collect real check-ins. Then build 5 features and fix 4 UI issues."
++ */
++export function nextCounts(f: FeatureNeedsReport | null, u: UiNeedsReport | null): { features: number | null; ui: number | null } {
++  return { features: f ? onTop(toBuild(f.needs).map((n) => levelOf(n.priority))) : null, ui: u ? onTop(u.needs.map((n) => n.level)) : null }
++}
++
++/** The summary's second sentence, or '' when nothing is measured or nothing is urgent. */
++export function nextThen(c: { features: number | null; ui: number | null }): string {
++  const parts = [c.features ? `build ${c.features} feature${c.features === 1 ? '' : 's'}` : '', c.ui ? `fix ${c.ui} UI issue${c.ui === 1 ? '' : 's'}` : ''].filter(Boolean)
++  return parts.length ? `Then ${parts.join(' and ')}.` : ''
++}
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 3cfd7a6..d94d92a 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -294,6 +294,25 @@ describe('SimulationBoardPage', () => {
+     const top = document.querySelector('[data-sim-top-need]')!
+     expect(top.getAttribute('data-sim-top-need')).toBe(document.querySelector('[data-sim-need]')!.getAttribute('data-sim-need'))
+     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
+-    expect(document.querySelectorAll('[data-sim-next-need]').length).toBe(5)
++    expect(document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]').length).toBe(5)
++  })
++
++  it('Next iteration in 30 seconds: one line, features to build, UI to work on, before the next run, how we’ll know (J428)', { timeout: 20000 }, async () => {
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=next']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Features to build' }, { timeout: 5000 })
++    const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
++    expect(groups).toEqual(['next-features', 'next-ui', 'next-before', 'next-know'])
++    const top = [...document.querySelectorAll('ol[aria-label="Features to build"] [data-sim-next-feature]')]
++    const ui = [...document.querySelectorAll('ol[aria-label="UI to work on"] [data-sim-ui-need]')]
++    expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe(`Next: ${document.querySelector('[data-sim-pilot-next]') ? 'collect real check-ins' : 'stop changing the size of the practice list'}. Then build ${top.length} features and fix ${ui.length} UI issues.`)
++    for (const c of top) expect(c.querySelector('[data-sim-level]')?.getAttribute('data-sim-level')).toMatch(/High|Medium/)
++    for (const c of document.querySelectorAll('[data-sim-next-feature]')) if (c.querySelector('[data-sim-need-metric="Safety"]')) expect(c.querySelector('[data-sim-clinical]')?.textContent?.trim()).toBe('Needs clinical review')
++    expect(document.querySelector('[data-sim-ui-checked]')?.textContent).toMatch(/Not measurable/)
++    expect(document.querySelectorAll('[data-sim-group="next-before"] [data-sim-plan]').length).toBeLessThanOrEqual(3)
++    expect(document.querySelector('[data-sim-next-details] [data-sim-expect-none]')).toBeTruthy()
++    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
++    await screen.findByText(/Our guesses for Iteration 2nd/, {}, { timeout: 5000 })
++    expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe('Next: show every new insight on a card.')
++    expect([...document.querySelectorAll('[data-sim-not-measured]')].map((x) => x.textContent?.trim())).toEqual(['Feature needs · not measured in Iteration 1st', 'UI to work on · not measured in Iteration 1st'])
+   })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index b85558d..03c6429 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -60,7 +60,7 @@ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasure
+ import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
+ import { Disclosure, SimSection } from './SimulationSection'
+ import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
+-import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
++import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
+ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+ import { PilotNextStep } from './SimulationPilotStep'
+ import { RELEASES } from '../../versions/releases'
+@@ -1258,7 +1258,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
+     {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} life={<Mod id="lifeEvents"><LifeEvents d={d} /></Mod>} />}
+     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
+-    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id} lead={RELEASES.checkinPilot && it.id === DEFAULT_ITERATION.id ? <PilotNextStep /> : undefined}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
++    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} it={it} lead={RELEASES.checkinPilot && it.id === DEFAULT_ITERATION.id ? <PilotNextStep /> : undefined} extra={d.iteration && <IdeasVsBaseline d={d} />} />}
+     </div>
+     </IterationScope>
+     </BoContext.Provider>
+diff --git a/src/admin/pages/SimulationNeeds.tsx b/src/admin/pages/SimulationNeeds.tsx
+index 9e0bfb6..64a6cf7 100644
+--- a/src/admin/pages/SimulationNeeds.tsx
++++ b/src/admin/pages/SimulationNeeds.tsx
+@@ -1,13 +1,14 @@
+ import {
+-  ArrowRight, BellRing, Bot, Calendar, CircleDashed, Coins, Database, FlaskConical, Hand, HeartPulse, Layers, Library, ListChecks,
+-  MessageCircleQuestionMark, PenTool, Hammer, Repeat, Search, ShieldAlert, Stethoscope, Users, Watch, type LucideIcon,
++  ArrowRight, BadgeCheck, BellRing, Bot, Calendar, CircleDashed, Coins, Database, FlaskConical, Hand, HeartPulse, Layers, Library, ListChecks,
++  MapPin, MessageCircleQuestionMark, PenTool, Hammer, Repeat, Search, ShieldAlert, Smile, Stethoscope, Tag, Type, User, Users, Watch, Wrench, type LucideIcon,
+ } from 'lucide-react'
+ import { useMemo } from 'react'
+-import { FROM_SIMULATION, PRIORITY_TIP, SEVERITY_LABEL, featureNeeds, needsSummary, type FeatureNeed, type FeatureNeedsReport, type NeedMetric, type NeedStatus, type NeedStep } from '../data/simulation/featureNeeds'
++import { FROM_SIMULATION, LEVEL_TIP, PRIORITY_TIP, SEVERITY_LABEL, featureNeeds, levelOf, needsSummary, onTop, ownerOf, toBuild, type FeatureNeed, type FeatureNeedsReport, type NeedMetric, type NeedStatus, type NeedStep, type PriorityLevel } from '../data/simulation/featureNeeds'
+ import type { SimData } from '../data/simulation/simulation'
++import { UI_SEVERITY_LABEL, uiNeeds, type UiNeed } from '../data/simulation/uiNeeds'
+ import { InfoTip } from './SimulationInfoTip'
+ import { Disclosure } from './SimulationSection'
+-import { SIM_H3, SIM_H4 } from './simulationUi'
++import { SIM_H4 } from './simulationUi'
+ 
+ /**
+  * Simulation Board → Results → Feature needs (U314, J421): what the run shows is needed or must be built, from
+@@ -129,36 +130,142 @@ export function TopNeedLine({ d }: { d: SimData }) {
+   )
+ }
+ 
+-/** Next iteration → the top needs as proposals for the plan (nothing auto-built). */
+-export function NeedProposals({ d }: { d: SimData }) {
++/* ------------------------------------------------------------ Next iteration (J428): features to build, UI to work on */
++
++const LEVEL_CLS: Record<PriorityLevel, string> = {
++  High: 'bg-adm-critical/12 text-adm-critical-ink',
++  Medium: 'bg-adm-warning/20 text-adm-ink',
++  Low: 'bg-adm-hover text-adm-ink-2',
++}
++function LevelPill({ level, priority }: { level: PriorityLevel; priority: number }) {
++  return <span className={`inline-flex shrink-0 items-center rounded-full px-8 py-1 text-11 font-semibold ${LEVEL_CLS[level]}`} data-sim-level={level} title={`Priority ${priority}`}>{level}</span>
++}
++const OWNER_ICON: Record<string, LucideIcon> = { Product: User, Design: PenTool, 'Clinical lead': Stethoscope }
++const UI_ICON: Record<string, LucideIcon> = {
++  'checkin-format': Smile, 'chips-fit': MessageCircleQuestionMark, 'offer-no-button': Hand, 'plan-vs-played': ListChecks,
++  'practice-names': Tag, 'reminder-same': BellRing, 'typed-first': Type, 'internal-words': Tag, 'older-faces': Smile,
++}
++const CARD_LI = 'flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface px-16 py-14'
++const GRID = 'grid min-w-0 gap-16 md:grid-cols-2 xl:grid-cols-3'
++
++function FeatureCard({ n, people, lead }: { n: FeatureNeed; people: number; lead: boolean }) {
++  const I = NEED_ICON[n.id] ?? ListChecks
++  const owner = ownerOf(n)
++  const O = OWNER_ICON[owner]
++  const safety = n.metrics.includes('Safety')
++  return (
++    <li className={CARD_LI} data-sim-next-feature={n.id}>
++      <div className="flex min-w-0 items-start gap-10">
++        <span className={`inline-flex size-28 shrink-0 items-center justify-center rounded-full ${lead ? 'bg-adm-brand-soft text-adm-brand-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={14} aria-hidden="true" /></span>
++        <h3 className={`min-w-0 flex-1 ${SIM_H4} pt-4`}>{n.name}</h3>
++        <NeedTip n={n} />
++      </div>
++      <p className="text-13 leading-[1.5] text-adm-ink-2">{n.why} <span className="whitespace-nowrap text-adm-muted">{n.people.length} of {people} people.</span></p>
++      <div className="mt-auto flex flex-wrap items-center gap-6 text-11">
++        <LevelPill level={levelOf(n.priority)} priority={n.priority} />
++        <StatusPill s={n.status} />
++        {n.metrics.map((m) => { const M = METRIC_ICON[m]; return <span key={m} className="inline-flex items-center gap-4 rounded-full border border-adm-line px-6 py-1 text-adm-ink-2" data-sim-need-metric={m}><M size={11} aria-hidden="true" /> {m}</span> })}
++        <span className="inline-flex items-center gap-4 text-adm-muted" data-sim-owner={owner}><O size={11} aria-hidden="true" /> {owner}</span>
++      </div>
++      {safety && <p className="inline-flex items-center gap-4 self-start rounded-full bg-adm-critical/12 px-8 py-1 text-11 font-medium text-adm-critical-ink" data-sim-clinical><Stethoscope size={11} aria-hidden="true" /> Needs clinical review</p>}
++    </li>
++  )
++}
++
++/** Next iteration → Features to build: the High and Medium ones on top (or the first 3), the rest behind See all. */
++export function NextFeatures({ d }: { d: SimData }) {
+   const r = useFeatureNeeds(d)
+-  const top = r.needs.slice(0, 5)
+-  if (!top.length) return null
++  const all = toBuild(r.needs)
++  const n = onTop(all.map((x) => levelOf(x.priority)))
++  const top = all.slice(0, n), rest = all.slice(n)
++  if (!all.length) return <p className="rounded-8 bg-adm-hover px-14 py-12 text-13 text-adm-ink-2" data-sim-next-features="0">No features needed in this run.</p>
+   return (
+-    <section aria-label="Feature needs as proposals" className="flex min-w-0 flex-col gap-12" data-sim-next-needs>
+-      <h3 className={SIM_H3}><Layers size={15} aria-hidden="true" /> What the product needs · top {top.length}
+-        <InfoTip label="Feature needs as proposals">The top needs from this iteration’s Results, by the pre-written priority. Proposals only: a person decides what is built and when; safety needs go to the clinical lead first. {FROM_SIMULATION}.</InfoTip>
+-      </h3>
+-      <ol className="grid gap-16 lg:grid-cols-2">
+-        {top.map((n, i) => {
+-          const I = NEED_ICON[n.id] ?? ListChecks
+-          const S = STEP_ICON[n.step]
+-          return (
+-            <li key={n.id} className="flex min-w-0 items-start gap-12 rounded-12 border border-adm-line bg-adm-surface px-16 py-14" data-sim-next-need={n.id}>
+-              <span className={`inline-flex size-28 shrink-0 items-center justify-center rounded-full ${i === 0 ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={14} aria-hidden="true" /></span>
+-              <span className="min-w-0 flex-1">
+-                <h4 className={SIM_H4}>{n.name}<NeedTip n={n} /></h4>
+-                <span className="mt-4 block text-12 leading-[1.5] text-adm-ink-2">{n.line}</span>
+-                <span className="mt-8 flex items-center gap-8 sm:hidden"><StatusPill s={n.status} /><span className="inline-flex items-center gap-4 text-11 text-adm-muted"><S size={11} aria-hidden="true" /> {n.step}</span></span>
+-              </span>
+-              <span className="hidden shrink-0 flex-col items-end gap-4 sm:flex">
+-                <StatusPill s={n.status} />
+-                <span className="inline-flex items-center gap-4 text-11 text-adm-muted"><S size={11} aria-hidden="true" /> {n.step}</span>
+-              </span>
+-            </li>
+-          )
+-        })}
++    <div className="flex min-w-0 flex-col gap-16" data-sim-next-features={all.length}>
++      <ol className={GRID} aria-label="Features to build">
++        {top.map((n, i) => <FeatureCard key={n.id} n={n} people={r.people} lead={i === 0} />)}
+       </ol>
+-    </section>
++      {rest.length > 0 && (
++        <Disclosure label={`See all · ${rest.length} more`} data={{ 'data-sim-next-features-all': '' }} inner="flex min-w-0 flex-col gap-16">
++          <ol className={GRID}>{rest.map((n) => <FeatureCard key={n.id} n={n} people={r.people} lead={false} />)}</ol>
++        </Disclosure>
++      )}
++    </div>
++  )
++}
++
++function UiTip({ n }: { n: UiNeed }) {
++  return (
++    <InfoTip label={n.what}>
++      <span className="block font-semibold">Evidence</span>
++      <span className="mt-2 block">{n.line}</span>
++      {n.detail.map((x, i) => <span key={i} className="mt-2 block">{x}</span>)}
++      {n.examples.length > 0 && <span className="mt-6 block font-semibold">What the phone showed</span>}
++      {n.examples.map((x, i) => <span key={i} className="mt-2 block italic text-adm-ink-2">“{x}”</span>)}
++      <span className="mt-6 block font-semibold">Where in the code</span>
++      {n.code.map((c) => <span key={c.path} className="mt-2 block break-all font-mono text-11 text-adm-ink-2">{c.path}<span className="font-sans text-adm-muted"> · {c.note}</span></span>)}
++      <span className="mt-6 block font-semibold">Priority {n.priority} · {n.level}</span>
++      <span className="mt-2 block">Reach {Math.round(n.reach * 100)}% ({n.people.length} people) × severity {n.severity} ({UI_SEVERITY_LABEL[n.severity]}) ÷ 3 × confidence {n.confidence}.</span>
++      <span className="mt-2 block text-adm-muted">{n.basis === 'rule' ? 'Rests on our own persona rules, so confidence is capped at low. ' : ''}{FROM_SIMULATION}.</span>
++    </InfoTip>
++  )
++}
++
++function UiCard({ n, people, alsoFeature }: { n: UiNeed; people: number; alsoFeature: boolean }) {
++  const I = UI_ICON[n.id] ?? PenTool
++  return (
++    <li className={CARD_LI} data-sim-ui-need={n.id}>
++      <div className="flex min-w-0 items-start gap-10">
++        <span className="inline-flex size-28 shrink-0 items-center justify-center rounded-full bg-adm-hover text-adm-ink-2"><I size={14} aria-hidden="true" /></span>
++        <h3 className={`min-w-0 flex-1 ${SIM_H4} pt-4`}>{n.what}</h3>
++        <UiTip n={n} />
++      </div>
++      <p className="flex items-start gap-6 text-13 leading-[1.5] text-adm-ink-2"><MapPin size={13} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span><span className="sr-only">Where: </span>{n.where}</span></p>
++      <p className="flex items-start gap-6 text-13 leading-[1.5] text-adm-ink"><Wrench size={13} aria-hidden="true" className="mt-3 shrink-0 text-adm-info-ink" /><span><span className="sr-only">Fix: </span>{n.fix}</span></p>
++      <div className="mt-auto flex flex-wrap items-center gap-6 text-11">
++        <LevelPill level={n.level} priority={n.priority} />
++        <span className="text-adm-muted">{n.people.length} of {people} people</span>
++        {alsoFeature && <span className="inline-flex items-center gap-4 rounded-full border border-adm-line px-6 py-1 text-adm-ink-2" data-sim-ui-feature={n.feature}><Layers size={11} aria-hidden="true" /> Also a feature</span>}
++      </div>
++    </li>
++  )
++}
++
++/** Next iteration → UI to work on: screen issues the run shows, by priority; "none found" when there are none. */
++export function NextUiNeeds({ d }: { d: SimData }) {
++  const r = useMemo(() => uiNeeds(d), [d])
++  const f = useFeatureNeeds(d)
++  const features = new Set(toBuild(f.needs).map((n) => n.id))
++  const n = onTop(r.needs.map((x) => x.level))
++  const top = r.needs.slice(0, n), rest = r.needs.slice(n)
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-sim-next-ui={r.needs.length}>
++      {r.needs.length === 0 ? (
++        <p className="flex items-center gap-8 rounded-8 bg-adm-hover px-14 py-12 text-13 text-adm-ink-2" data-sim-ui-none><BadgeCheck size={14} aria-hidden="true" className="text-adm-good-ink" /> No UI issues found in this run.</p>
++      ) : (
++        <ol className={GRID} aria-label="UI to work on">
++          {top.map((n) => <UiCard key={n.id} n={n} people={r.people} alsoFeature={!!n.feature && features.has(n.feature)} />)}
++        </ol>
++      )}
++      {(rest.length > 0 || r.checked.length > 0) && (
++        <Disclosure label={rest.length ? `See all · ${rest.length} more, ${r.checked.length} checked` : `Checked · ${r.checked.length} with nothing found`} data={{ 'data-sim-next-ui-all': '' }} inner="flex min-w-0 flex-col gap-16">
++          {rest.length > 0 && <ol className={GRID}>{rest.map((n) => <UiCard key={n.id} n={n} people={r.people} alsoFeature={!!n.feature && features.has(n.feature)} />)}</ol>}
++          <ul className="flex flex-col gap-6 text-12 text-adm-muted" data-sim-ui-checked>
++            {r.checked.map((c) => <li key={c.id} className="flex items-start gap-6"><CircleDashed size={12} aria-hidden="true" className="mt-2 shrink-0" /> <span>{c.what} · {c.why}</span></li>)}
++          </ul>
++        </Disclosure>
++      )}
++    </div>
++  )
++}
++
++/** The ⓘ for both lists: how priority and its word are set. */
++export function PriorityTip({ label }: { label: string }) {
++  return (
++    <InfoTip label={label}>
++      <span className="block">{PRIORITY_TIP}</span>
++      <span className="mt-6 block font-semibold">High, Medium, Low</span>
++      <span className="mt-2 block">{LEVEL_TIP}</span>
++      <span className="mt-6 block text-adm-muted">{FROM_SIMULATION}. Proposals only: a person decides what is built. Safety items go to the clinical lead first.</span>
++    </InfoTip>
+   )
+ }
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+index b36d79d..7072100 100644
+--- a/src/admin/pages/SimulationScore.tsx
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -3,14 +3,18 @@ import {
+   ArrowUpRight,
+   Beaker,
+   Bug,
++  ChevronDown,
+   CircleCheck,
+   CircleDollarSign,
+   CircleX,
+   Coins,
+-  FlaskConical,
++  Compass,
++  Hammer,
+   Lightbulb,
++  ListChecks,
+   Map as MapIcon,
+   MessageCircle,
++  PenTool,
+   Ruler,
+   Sparkles,
+   Target,
+@@ -19,7 +23,6 @@ import {
+   type LucideIcon,
+   Route,
+   Scale,
+-  Users,
+ } from 'lucide-react'
+ import { useMemo, type ReactNode } from 'react'
+ import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
+@@ -27,15 +30,18 @@ import { reasoningPlan, type Idea } from '../../brain/ideas'
+ import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
+ import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
+ import { PROVENANCE_TEXT } from '../data/healingMap'
+-import { nextFor, nextNow, type Expect } from '../data/simulation/nextIteration'
++import { featureNeeds } from '../data/simulation/featureNeeds'
++import { nextFor, nextNow, type Expect, type PlanItem } from '../data/simulation/nextIteration'
+ import type { LoopResult } from '../data/simulation/predictionLoop'
+ import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
+-import type { Persona, SimData } from '../data/simulation/simulation'
++import { hasModule, type IterationEntry, type Persona, type SimData } from '../data/simulation/simulation'
++import { nextCounts, nextThen, uiNeeds } from '../data/simulation/uiNeeds'
+ import { RULE } from '../data/simulation/verdict'
+ import { InfoTip } from './SimulationInfoTip'
+-import { MetricMark } from './SimulationRegistry'
++import { NextFeatures, NextUiNeeds, PriorityTip } from './SimulationNeeds'
++import { MetricMark, Mod } from './SimulationRegistry'
+ import { SimSection } from './SimulationSection'
+-import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
++import { SIM_H3, SIM_H4, SIM_LABEL, SIM_SUB, SIM_SUMMARY, SIM_TAB, SIM_TILE } from './simulationUi'
+ 
+ /**
+  * Simulation Board (U307, J413): the goal score chart and the AI cost ticker (in the real-time log), the per-session
+@@ -299,7 +305,6 @@ export function PersonaVoices({ d }: { d: SimData }) {
+ /* ------------------------------------------------------------ Next iteration tab */
+ 
+ const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same: Target, down: ArrowDownRight }
+-const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
+ 
+ /** U317 (J424): the plan's `when` in plain words (the stored value is kept; the old word stays in the tooltip). */
+ const WHEN_PLAIN: Record<string, string> = {
+@@ -316,79 +321,114 @@ const WHEN_PLAIN: Record<string, string> = {
+ }
+ 
+ /**
+- * U310: the tab reads the open iteration's own proposal (nextFor(id)). U317 (J424, the product owner: "the language on
+- * Next iteration is not easy to understand"): four plain sections in reading order, What we'll change next, Why, What
+- * we expect, How we'll know. The technical words stay behind each ⓘ.
++ * U310: the tab reads the open iteration's own proposal (nextFor(id)). U318 (J425): plain words. J428 (U321, the product
++ * owner: "Next iteration is still complicated and hard to understand; I want the features and UI that must be worked on")
++ * : readable in about 30 seconds. One line on top, then Features to build, UI to work on, Before the next run and How
++ * we'll know. Everything else (the rest of the plan, our guesses, the AI's ideas) sits behind one Details disclosure.
+  */
+-export function NextIteration({ d, r, id, children, lead }: { d: SimData; r: LoopResult; id: string; children?: ReactNode; lead?: ReactNode }) {
++export function NextIteration({ d, r, it, lead, extra }: { d: SimData; r: LoopResult; it: IterationEntry; lead?: ReactNode; extra?: ReactNode }) {
+   const now = useMemo(() => nextNow(d, r), [d, r])
+   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
+-  const spec = nextFor(id)
++  const spec = nextFor(it.id)
+   const after = spec.target.startsWith('After')
++  const measured = { features: hasModule(it, 'featureNeeds'), ui: hasModule(it, 'uiNeeds') }
++  const counts = useMemo(() => nextCounts(measured.features ? featureNeeds(d) : null, measured.ui ? uiNeeds(d) : null), [d, measured.features, measured.ui])
++  const pilot = !!lead
++  const first = pilot ? 'Collect real check-ins' : (spec.plan[0]?.title ?? '')
++  const then = nextThen(counts)
++  const steps = spec.plan.filter((x) => !(pilot && x.id === 'pilot'))
++  const shown = steps.slice(0, 3), later = steps.slice(3)
++  const guesses = after ? `what comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}` : spec.target
+   return (
+     <div className={SIM_TAB} data-sim-next={spec.target}>
+-      <SimSection id="next-change" icon={Wrench} label="What we plan"
+-        title={<span className="inline-flex flex-wrap items-center gap-6">What we’ll change next<InfoTip label="What we plan">{spec.planTip}</InfoTip></span>}
+-        sub={after ? `What comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}. One change at a time, so we can see what it did.` : `The plan for ${spec.target}. One change at a time, so we can see what it did.`}>
++      <p className="flex min-w-0 items-start gap-12 rounded-12 bg-adm-brand-soft px-16 py-14 text-[16px] leading-[1.45] text-adm-ink" data-sim-next-summary>
++        <Compass size={18} aria-hidden="true" className="mt-2 shrink-0 text-adm-brand-ink" />
++        <span className="min-w-0"><b className="font-semibold">Next: {first.charAt(0).toLowerCase()}{first.slice(1)}.</b>{then && <> {then}</>}</span>
++      </p>
++
++      <SimSection id="next-features" icon={Hammer} title={<span className="inline-flex flex-wrap items-center gap-6">Features to build<PriorityTip label="How features are ranked" /></span>} label="Features to build"
++        sub="What this run shows the product needs. Most urgent first.">
++        <Mod id="featureNeeds"><NextFeatures d={d} /></Mod>
++      </SimSection>
++
++      <SimSection id="next-ui" icon={PenTool} title={<span className="inline-flex flex-wrap items-center gap-6">UI to work on<PriorityTip label="How UI issues are ranked" /></span>} label="UI to work on"
++        sub="Screens that tripped people up in this run.">
++        <Mod id="uiNeeds"><NextUiNeeds d={d} /></Mod>
++      </SimSection>
++
++      <SimSection id="next-before" icon={ListChecks} title={<span className="inline-flex flex-wrap items-center gap-6">Before the next run<InfoTip label="Before the next run">{spec.planTip}</InfoTip></span>} label="Before the next run"
++        sub={after ? 'Do these first. One change at a time.' : `The plan for ${spec.target}. One change at a time.`}>
+         {lead}
+-        <ol className="grid gap-16 lg:grid-cols-2">
+-          {spec.plan.map((x, i) => {
+-            const I = PLAN_ICON[x.kind] ?? Lightbulb
+-            const lead = i === 0
+-            return (
+-              <li key={x.id} className={`flex min-w-0 items-start gap-12 rounded-12 border px-16 py-14 ${lead ? 'border-adm-s1/40 bg-adm-s1/5 lg:col-span-2' : 'border-adm-line bg-adm-surface'}`} data-sim-plan>
+-                <span className={`inline-flex size-32 shrink-0 items-center justify-center rounded-full ${lead ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={15} aria-hidden="true" /></span>
+-                <span className="flex min-w-0 flex-1 flex-col gap-4">
+-                  <h3 className={`${SIM_H4} ${lead ? 'text-[15px]' : ''}`}>{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></h3>
+-                  <span className="text-13 leading-[1.5] text-adm-ink-2">{x.short}</span>
+-                  <span title={x.when} className={`mt-4 self-start rounded-full px-10 py-2 text-11 font-medium sm:hidden ${x.when === spec.target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{WHEN_PLAIN[x.when] ?? x.when}</span>
+-                </span>
+-                <span title={x.when} className={`hidden shrink-0 sm:inline-flex rounded-full px-10 py-2 text-11 font-medium ${x.when === spec.target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{WHEN_PLAIN[x.when] ?? x.when}</span>
+-              </li>
+-            )
+-          })}
++        <ol className="flex min-w-0 flex-col gap-12">
++          {shown.map((x, i) => <PlanStep key={x.id} x={x} n={i + 1} target={spec.target} />)}
+         </ol>
+       </SimSection>
+-      <SimSection id="next-why" icon={Lightbulb} title="Why" sub="What the AI and this run found, and what the product needs.">
+-        <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
+-        {children}
++
++      <SimSection id="next-know" icon={CircleCheck} title="How we’ll know" label="How we’ll know">
++        <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink-2"><Scale size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" />
++          <span>Same 10 people and 20 seeds, compared with the iteration before. <InfoTip label="The verdict rule">Same 10 made-up people, the same 20 seeds, plans and rules; the previous iteration is the control, so only the change differs. The verdict says better, worse, mixed or the same: {RULE.text} “Worse” needs the same evidence as “better”. See Results → Verdict vs previous.</InfoTip></span>
++        </p>
++        <p className="flex min-w-0 items-start gap-10 text-13 leading-[1.5] text-adm-ink" data-sim-next-status><CircleCheck size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /> <span>{spec.ran ?? 'Not run yet.'}</span></p>
+       </SimSection>
+-      <SimSection id="next-expect" icon={Beaker} label="What we expect"
+-        title={<span className="inline-flex flex-wrap items-center gap-6">What we expect<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; {spec.target} will be scored against them, and a miss is reported as a miss.</InfoTip></span>}
+-        sub={`Our guesses for ${after ? `what comes ${spec.target.charAt(0).toLowerCase()}${spec.target.slice(1)}` : spec.target}, written before the run. Not results.`}>
+-        {spec.expect.length === 0 ? (
+-          <p className="rounded-8 bg-adm-hover px-14 py-12 text-13 text-adm-ink-2" data-sim-expect-none>No guesses written yet: the next run is not set up.</p>
+-        ) : (
+-          <ul className="grid gap-16 sm:grid-cols-2 xl:grid-cols-4">
+-            {spec.expect.map((x) => {
+-              const I = EXPECT_ICON[x.dir]
+-              return (
+-                <li key={x.id} className={`${CARD} flex min-w-0 flex-col gap-8`} data-sim-expect>
+-                  <p className={HEAD}><I size={12} aria-hidden="true" className={x.dir === 'up' ? 'text-adm-good-ink' : x.dir === 'down' ? 'text-adm-critical-ink' : ''} /> {x.metric}<InfoTip label={x.metric}>{x.why}</InfoTip></p>
+-                  <p className="flex flex-wrap items-baseline gap-x-8 gap-y-2 tabular-nums">
+-                    <span className="flex flex-col"><span className="text-11 text-adm-muted">now</span><span className="text-[20px] font-semibold leading-none text-adm-muted">{now[x.id] ?? '–'}</span></span>
+-                    <span className="text-adm-muted" aria-hidden="true">→</span>
+-                    <span className="flex flex-col"><span className="text-11 text-adm-muted">expected</span><span className="text-[24px] font-semibold leading-none text-adm-ink">{x.expect}</span></span>
+-                  </p>
+-                  <p className="text-12 leading-[1.45] text-adm-ink-2">{x.short}</p>
+-                </li>
+-              )
+-            })}
+-          </ul>
++
++      <details className="group min-w-0" data-sim-next-details="">
++        <summary className={SIM_SUMMARY}>
++          <ChevronDown size={14} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" />
++          <h2 className="text-13 font-semibold">Details · the rest of the plan, our guesses, the AI’s ideas</h2>
++        </summary>
++        <div className="mt-16 flex min-w-0 flex-col gap-32">
++        {later.length > 0 && (
++          <section aria-label="The rest of the plan" className="flex min-w-0 flex-col gap-12">
++            <h3 className={SIM_H3}><ListChecks size={15} aria-hidden="true" /> The rest of the plan</h3>
++            <ol className="flex min-w-0 flex-col gap-12">{later.map((x, i) => <PlanStep key={x.id} x={x} n={shown.length + i + 1} target={spec.target} />)}</ol>
++          </section>
+         )}
+-      </SimSection>
+-      <SimSection id="next-know" icon={CircleCheck} title="How we’ll know" sub="The same people and seeds, judged by a rule written before the run.">
+-        <ul className="grid gap-12 text-13 leading-[1.5] text-adm-ink-2 md:grid-cols-3">
+-          <li className="flex items-start gap-10 rounded-8 bg-adm-hover px-14 py-12"><Users size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span>Same 10 made-up people and the same 20 seeds.</span></li>
+-          <li className="flex items-start gap-10 rounded-8 bg-adm-hover px-14 py-12"><Scale size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span>Compared with the iteration before it. <InfoTip label="Control">The previous iteration is the control: same people, seeds, plans and rules, so only the change differs.</InfoTip></span></li>
+-          <li className="flex items-start gap-10 rounded-8 bg-adm-hover px-14 py-12"><Ruler size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /><span>The verdict says better, worse, mixed or the same. <InfoTip label="The verdict rule">{RULE.text} “Worse” needs the same evidence as “better”. See Results → Verdict vs previous.</InfoTip></span></li>
+-        </ul>
+-        <p className="flex items-start gap-8 text-13 text-adm-ink" data-sim-next-status><CircleCheck size={14} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" /> <span>{spec.ran ?? 'Not run yet. When it runs: the same 10 personas and 20 seeds, with the previous iteration as the control.'}</span></p>
+-      </SimSection>
++        <section aria-label="What we expect" className="flex min-w-0 flex-col gap-12">
++          <h3 className={SIM_H3}><Beaker size={15} aria-hidden="true" /> What we expect<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; {spec.target} will be scored against them, and a miss is reported as a miss.</InfoTip></h3>
++          <p className={SIM_SUB}>Our guesses for {guesses}, written before the run. Not results.</p>
++          {spec.expect.length === 0 ? (
++            <p className="rounded-8 bg-adm-hover px-14 py-12 text-13 text-adm-ink-2" data-sim-expect-none>No guesses written yet: the next run is not set up.</p>
++          ) : (
++            <ul className="grid gap-16 sm:grid-cols-2 xl:grid-cols-4">
++              {spec.expect.map((x) => {
++                const I = EXPECT_ICON[x.dir]
++                return (
++                  <li key={x.id} className={`${CARD} flex min-w-0 flex-col gap-8`} data-sim-expect>
++                    <p className={HEAD}><I size={12} aria-hidden="true" className={x.dir === 'up' ? 'text-adm-good-ink' : x.dir === 'down' ? 'text-adm-critical-ink' : ''} /> {x.metric}<InfoTip label={x.metric}>{x.why}</InfoTip></p>
++                    <p className="flex flex-wrap items-baseline gap-x-8 gap-y-2 tabular-nums">
++                      <span className="flex flex-col"><span className="text-11 text-adm-muted">now</span><span className="text-[20px] font-semibold leading-none text-adm-muted">{now[x.id] ?? '–'}</span></span>
++                      <span className="text-adm-muted" aria-hidden="true">→</span>
++                      <span className="flex flex-col"><span className="text-11 text-adm-muted">expected</span><span className="text-[24px] font-semibold leading-none text-adm-ink">{x.expect}</span></span>
++                    </p>
++                    <p className="text-12 leading-[1.45] text-adm-ink-2">{x.short}</p>
++                  </li>
++                )
++              })}
++            </ul>
++          )}
++        </section>
++        <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
++        {extra}
++        </div>
++      </details>
+     </div>
+   )
+ }
+ 
++function PlanStep({ x, n, target }: { x: PlanItem; n: number; target: string }) {
++  const tag = WHEN_PLAIN[x.when] ?? x.when
++  return (
++    <li className="flex min-w-0 items-start gap-12 rounded-12 border border-adm-line bg-adm-surface px-16 py-12" data-sim-plan={x.id}>
++      <span className="inline-flex size-28 shrink-0 items-center justify-center rounded-full bg-adm-hover text-12 font-semibold tabular-nums text-adm-ink-2" aria-hidden="true">{n}</span>
++      <span className="flex min-w-0 flex-1 flex-col gap-2">
++        <h3 className={SIM_H4}>{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></h3>
++        <span className="text-13 leading-[1.5] text-adm-ink-2">{x.short}</span>
++      </span>
++      <span title={x.when} className={`hidden shrink-0 rounded-full px-10 py-2 text-11 font-medium sm:inline-flex ${x.when === target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{tag}</span>
++    </li>
++  )
++}
++
+ /* ------------------------------------------------------------ the AI's own ideas (Stage B) */
+ 
+ const IDEAS_TIP = 'The brain’s Analysis reads repeated red scores and gaps and writes up to three proposals: the gap, the evidence, a change to the plan or the coach’s reasoning, and the expected effect (an expectation, not a result). Fixed rules, generated from the data, not hand-written. The AI proposes, it never decides: anything touching the practice, the dose or safety needs a person to review it. Next (Stage C, not built): test one proposal per iteration against a control.'

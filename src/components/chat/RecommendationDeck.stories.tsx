@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { RECOMMENDATIONS } from '../../chat/ChatSessionContext'
+import { RECOMMENDATIONS } from '../../chat/thread'
 import { RecommendationDeck } from './RecommendationDeck'
 
 /**

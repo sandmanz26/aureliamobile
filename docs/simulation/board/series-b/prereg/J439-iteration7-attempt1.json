@@ -1,0 +1,80 @@
+{
+ "id": "J439",
+ "iteration": "7th, attempt 1",
+ "written": "20 Dec 2026, before any discovery or confirmation run of this attempt and before its power check ran; committed and pushed alone",
+ "request": "The product owner (20 Dec 2026, translated): go on to iteration 7; check first, if the result is bad repeat with different parameters until it is good; the same up to 10. Read by the lead: good = Better under rule v3.1 against the current best product (5th attempt 2) on fresh discovery seeds AND on fresh confirmation seeds; each attempt a new pre-registered product change (a different hypothesis); at most three attempts for the 7th.",
+ "engine": "37ddcf2, re-frozen J439 (step 0: words, rendering and display timing only, outcome-identical)",
+ "rule": {
+  "version": 3,
+  "amendment": "3.1",
+  "careGuard": "rate",
+  "alpha": 0.05,
+  "moodMargin": 0.05,
+  "coPrimaries": [
+   "mood",
+   "played"
+  ],
+  "guards": [
+   "end",
+   "care"
+  ],
+  "source": "src/admin/data/simulation/verdict.ts RULE3_1 / judge31"
+ },
+ "baseline": "5th attempt 2 (J438): Iteration 3rd's product with the 5th's way back, pace by routine and one chapter a day, learner L-v2 among the plan's own leads (iteration5b/attempt2.mjs ARM_HOOKS.attempt2)",
+ "hypothesis": "Mood has not moved in any step (0 of 6). As our rules are, nothing the product does can move it: a check-in's change is the person's own lift plus noise, and only A-resp lets the practice that leads a chapter matter. Under A-resp the board's learner (L-v2) picks the lead close to chance (the lead's hidden response 0.06 to 0.08 on average; the best of the plan's own leads would give 0.37): it draws a Thompson sample and keeps the previous lead for two chapters of a stage whatever it showed. Keeping the practice that does best for the person, from the same evidence, should lift mood per person and, through A-resp's play term, keep retention.",
+ "treatment": {
+  "change": "learner L-v3 instead of L-v2 in the arm; nothing else",
+  "learner": {
+   "id": "L-v3",
+   "file": "src/admin/data/simulation/personLearner3.ts",
+   "OPTIMISM": 0.25,
+   "stay": "none",
+   "estimate": "L-v2's (personLearner.ts: the same reward, model, priors, SIGMA, TAU_SHARED, TAU_PERSON)",
+   "choice": "the highest posterior mean + OPTIMISM x sd; ties broken by the caller's Thompson uniforms (the same ts2 keys, no new roll)"
+  },
+  "hooks": "the baseline's, unchanged (way back, pace by routine, one chapter a day)"
+ },
+ "development": "The choice rule and OPTIMISM were chosen on development seeds dev7-001 ... dev7-040 (A-resp, attempt 2's product), never used for a verdict, before this file: L-v2 mood per person 0.724; greedy (OPTIMISM 0) 0.806, 0.25 0.800, 0.5 0.795, 1 0.791; with L-v2's stay rule kept 0.783 (2 chapters) and 0.741 (3); an oracle that knows A-resp (not a product) 1.188 on dev7-001 ... 020 against 0.663. The discovery and confirmation seeds below are fresh, so the choice made on dev seeds cannot flatter them.",
+ "assumptions": [],
+ "assumptionsNote": "No new modelled effect: the change is how the coach chooses among practices it already has. A-resp (registered 18 Dec 2026 for U308, untouched) is the only reality where the lead practice matters.",
+ "reality": {
+  "judged": "assumed",
+  "why": "As J430 did for the 4th re-run (an AKP-selection change) and rule v3 allows (one reality, the iteration's default): as our rules are no rule reads which practice leads a chapter, so the two arms end identically by construction; that is checked on every seed and reported (asIs: Same)",
+  "asIs": "reported beside it as the null check: every play, check-in value and end equal to the baseline on every seed, or the run stops"
+ },
+ "arms": [
+  "base (5th attempt 2)",
+  "attempt1 (5th attempt 2 + L-v3)"
+ ],
+ "power": {
+  "script": "iteration7/power.mjs --attempt 1",
+  "seeds": "pw7a1-001 ... pw7a1-200 (fresh)",
+  "arms": {
+   "t": "attempt 1 vs base, A-resp",
+   "null": "A/A: base vs base with an independent stream of Thompson draws (salt ~aa), A-resp"
+  },
+  "resamples": 2000,
+  "ns": [
+   20,
+   30,
+   40,
+   50,
+   60,
+   80,
+   100
+  ],
+  "bars": "attempt 1 called Better by rule v3.1 in >= 80% of resamples; the A/A null Better in <= 5%",
+  "adopt": "the smallest N of 20, 30, 40, 50, 60, 80, 100 where both bars hold; else 100, labelled underpowered",
+  "out": "src/admin/data/simulation/seriesB-power7a1.json"
+ },
+ "seeds": {
+  "discovery": "it7a1d-001 ... it7a1d-N",
+  "confirmation": "it7a1c-001 ... it7a1c-N",
+  "N": "the power check's adopted count (both sets the same size), every seed fresh (never run before)"
+ },
+ "good": "Better by rule v3.1 (A-resp) on the discovery seeds AND, run after, on the confirmation seeds. Anything else is reported as not good; the confirmation runs whatever discovery shows, and both verdicts are shown.",
+ "luckyPass": "An attempt passes only when two independent fresh sets each call it Better at alpha 0.05 (Holm), so a change with no effect passes with probability about 0.05 x 0.05 per attempt (less, since Better needs the right direction); three attempts at most keep it under about 1%. Seeds, analysis, assumed effects and the rule are fixed here; no seed or person is dropped and nothing is re-run on other seeds.",
+ "expected": "discovery: Better (mood per person better in about 70% of seeds, median about +0.08; retention held, about +2 chapters a run; guards held, pause rate a little lower); as our rules are: Same (identical by construction). Confirmation: Better with about the power check's probability.",
+ "next": "If attempt 1 is not good: attempt 2 is pre-registered as a different hypothesis (more informative check-ins or another product change), never L-v3 re-run on other seeds or with another OPTIMISM.",
+ "reported": "mood per person, retention (chapters played per person), end outcome, pause rate and count, cost (never judged), the lead's hidden response (A-resp, diagnostic), feature and UI needs over the discovery seeds (as our rules are, the board's convention)"
+}

@@ -1,0 +1,158 @@
+From 40bfe53665057a7babeb87cd9149e9933c1eeae9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 15:59:51 +0000
+Subject: [PATCH] Hide approval and decision sections on proposal and
+ before/after pages (U188)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/pages/V6BeforeAfterPage.tsx    | 3 +++
+ src/admin/pages/V7BeforeAfterPage.tsx    | 3 +++
+ src/admin/pages/lab/AkpProposal2Page.tsx | 5 +++++
+ src/admin/pages/lab/AkpProposalPage.tsx  | 3 +++
+ src/versions/releases.ts                 | 2 ++
+ 5 files changed, 16 insertions(+)
+
+diff --git a/src/admin/pages/V6BeforeAfterPage.tsx b/src/admin/pages/V6BeforeAfterPage.tsx
+index 4d08dac..a8cf81f 100644
+--- a/src/admin/pages/V6BeforeAfterPage.tsx
++++ b/src/admin/pages/V6BeforeAfterPage.tsx
+@@ -1,6 +1,7 @@
+ import { ArrowDown, ArrowRight, ShieldCheck, Square } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Badge, PageHeader } from '../components/ui'
++import { RELEASES } from '../../versions/releases'
+ 
+ /*
+  * Admin → Reports → v6 before / after (U178, J237). The business owner's
+@@ -139,6 +140,7 @@ export function V6BeforeAfterPage() {
+         <span><strong className="font-semibold">What stays:</strong> versions 1–5 are unchanged; v6 is picked from the Design menu on staging and is not offered on production.</span>
+       </p>
+ 
++      {RELEASES.approvalSections && (
+       <section id="v6-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
+         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
+         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
+@@ -154,6 +156,7 @@ export function V6BeforeAfterPage() {
+           ))}
+         </ul>
+       </section>
++      )}
+     </div>
+   )
+ }
+diff --git a/src/admin/pages/V7BeforeAfterPage.tsx b/src/admin/pages/V7BeforeAfterPage.tsx
+index f7c2b11..80552fd 100644
+--- a/src/admin/pages/V7BeforeAfterPage.tsx
++++ b/src/admin/pages/V7BeforeAfterPage.tsx
+@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
+ import { Badge, PageHeader } from '../components/ui'
+ import { ACTUALS_RULE, LISTENS_RULE, flipTime, sleepTime } from '../data/chapters'
+ import { flipNumbers, stateFlipById } from '../data/stateFlips'
++import { RELEASES } from '../../versions/releases'
+ 
+ /*
+  * Admin → Reports → v7 before / after (U182, J241). The business owner's
+@@ -139,6 +140,7 @@ export function V7BeforeAfterPage() {
+         </span>
+       </p>
+ 
++      {RELEASES.approvalSections && (
+       <section id="v7-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
+         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
+         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
+@@ -154,6 +156,7 @@ export function V7BeforeAfterPage() {
+           ))}
+         </ul>
+       </section>
++      )}
+     </div>
+   )
+ }
+diff --git a/src/admin/pages/lab/AkpProposal2Page.tsx b/src/admin/pages/lab/AkpProposal2Page.tsx
+index b4f6ee4..d197853 100644
+--- a/src/admin/pages/lab/AkpProposal2Page.tsx
++++ b/src/admin/pages/lab/AkpProposal2Page.tsx
+@@ -26,6 +26,7 @@ import {
+   type Tree,
+ } from '../../data/akpProposal2'
+ import { CASCADE } from '../../data/sessionBuilder'
++import { RELEASES } from '../../../versions/releases'
+ 
+ /*
+  * Admin → AI brain → AKP proposal 2.0 (U179, J238). BEFORE · 1.0 is exactly
+@@ -109,6 +110,7 @@ export function AkpProposal2Page() {
+         actions={<Badge tone="warning">Proposal 2.0 · not built</Badge>}
+       />
+ 
++      {RELEASES.approvalSections && (
+       <section id="p2-approval" aria-label="Ready for your approval" className="flex min-w-0 flex-col gap-12" data-testid="p2-approval">
+         <h2 className="text-19 font-semibold text-adm-ink">Ready for your approval</h2>
+         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
+@@ -124,6 +126,7 @@ export function AkpProposal2Page() {
+         </ul>
+         <p className="text-13 text-adm-ink-2">{APPROVAL.filter((a) => a.status === 'done').length} done, {APPROVAL.filter((a) => a.status === 'partly').length} partly, {APPROVAL.filter((a) => a.status === 'open').length} open, {APPROVAL.filter((a) => a.status === 'next').length} next. Then tick D1–D11 under <a className={link} href="#p2-decisions">Your decisions</a>.</p>
+       </section>
++      )}
+ 
+       <p className="rounded-12 border border-adm-line bg-adm-surface p-16 text-13 text-adm-ink-2">
+         <strong className="font-semibold text-adm-ink">How to read the numbers.</strong> Before · 1.0 counts the catalogue proposal 1.0 was written on: <span className="tabular-nums" data-testid="p2-snapshot">{n(t.total)}</span> AKPs, the same blocks as <Link className={link} to="/admin/akp-proposal">AKP proposal</Link>. After · 2.0 counts today’s catalogue: <span className="tabular-nums" data-testid="p2-today">{n(all.length)}</span> AKPs, the {n(all.length - SNAPSHOT_1_0_TOTAL)} more being the AKP update’s {n(imported)} imported rows (PathAtlas and your Brand & Marketing workbook).
+@@ -244,6 +247,7 @@ export function AkpProposal2Page() {
+         </ul>
+       </section>
+ 
++      {RELEASES.approvalSections && (
+       <section id="p2-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
+         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
+         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
+@@ -265,6 +269,7 @@ export function AkpProposal2Page() {
+           D11 starts here: this page is the first before/after sign-off (<Link className={link} to="/admin/akp-proposal-2">/admin/akp-proposal-2</Link>), and the next version page (<span className="font-mono text-12">/admin/versions/v6</span>) follows the same pattern. Proposal 1.0 stays at <Link className={link} to="/admin/akp-proposal">AKP proposal</Link>.
+         </p>
+       </section>
++      )}
+ 
+       <details className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
+         <summary className="flex cursor-pointer list-none items-center gap-8 p-16 text-14 font-semibold text-adm-ink">
+diff --git a/src/admin/pages/lab/AkpProposalPage.tsx b/src/admin/pages/lab/AkpProposalPage.tsx
+index 07de085..54ed003 100644
+--- a/src/admin/pages/lab/AkpProposalPage.tsx
++++ b/src/admin/pages/lab/AkpProposalPage.tsx
+@@ -20,6 +20,7 @@ import {
+ } from '../../data/akpProposal'
+ import { baseAkpById } from '../../data/akps'
+ import { CASCADE, STATE_TEXT } from '../../data/sessionBuilder'
++import { RELEASES } from '../../../versions/releases'
+ 
+ /*
+  * Admin → AI brain → AKP proposal (U174, J232). A proposal for the business
+@@ -182,6 +183,7 @@ export function AkpProposalPage() {
+         <span><strong className="font-semibold">What stays:</strong> nothing is deleted. Every AKP keeps its old id, and today’s <Link className={link} to="/admin/akps">AKPs</Link> and <Link className={link} to="/admin/session-builder">How a session is built</Link> pages stay until you approve.</span>
+       </p>
+ 
++      {RELEASES.approvalSections && (
+       <section id="pr-decisions" aria-label="Decisions" className="flex min-w-0 flex-col gap-12">
+         <h2 className="text-19 font-semibold text-adm-ink">Your decisions</h2>
+         <ul className="flex flex-col divide-y divide-adm-line rounded-12 border border-adm-line bg-adm-surface">
+@@ -198,6 +200,7 @@ export function AkpProposalPage() {
+         </ul>
+         <p className="text-13 text-adm-ink-2">After your yes: about 10–12 Claude hours in six steps (mapping, the new AKP view, the 8-step view, the API contract, Brand and Marketing). Nothing starts before.</p>
+       </section>
++      )}
+ 
+       <details className="group min-w-0 rounded-12 border border-adm-line bg-adm-surface">
+         <summary className="flex cursor-pointer list-none items-center gap-8 p-16 text-14 font-semibold text-adm-ink">
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 9e5748e..0e6492b 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -82,4 +82,6 @@ export const RELEASES = {
+   akpUpdate: BUILD.environment !== 'production',
+   /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
+   mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
++  /** "Ready for your approval" and "Your decisions" on the proposal and before/after pages (U188, J249): hidden on both sites; the business owner answers in chat. */
++  approvalSections: false,
+ } as const
+-- 
+2.43.0
+

@@ -1,8 +1,16 @@
-import { CloudOff, CloudUpload, ExternalLink, Lock, RotateCcw, Undo2, Unlock } from 'lucide-react'
+import { Box, CloudOff, CloudUpload, ExternalLink, Lock, MousePointerClick, PencilLine, RotateCcw, Undo2, Unlock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useFeatureFlags } from '../demo/FeatureFlags'
 import type { ModuleKind } from '../demo/modules'
-import { DEMO_MODULES, SITE_LOCK_FLAG } from '../demo/modules'
+import {
+  ANNOTATIONS_FLAG,
+  CLICKS_FLAG,
+  DEMO_MODULES,
+  MOBILE_WEB_BREAKPOINT,
+  NETWORK3D_FLAG,
+  NETWORK3D_MOTION_FLAG,
+  SITE_LOCK_FLAG,
+} from '../demo/modules'
 import { SITE_PASSWORD, forgetUnlock, rememberUnlock } from '../demo/siteLock'
 import { BuildBadge } from '../components/ui/BuildBadge'
 import { BuildStamp } from '../components/ui/BuildStamp'
@@ -183,6 +191,11 @@ export function DemoControlPage() {
 
         <SiteLockCard />
 
+        <AnnotationsCard />
+
+        <InsightsCard />
+        <Network3DCard />
+
         {(['consumer', 'admin'] as ModuleKind[]).map((kind) => (
         <section key={kind} className="mt-24 flex flex-col gap-12">
           <div className="flex items-baseline gap-8">
@@ -327,6 +340,142 @@ function SiteLockCard() {
       >
         Forget this browser
       </button>
+    </section>
+  )
+}
+
+/**
+ * The review overlay (src/demo/annotations/). A tool for whoever is giving or
+ * reviewing the demo, like the lock — so its own card, not a module row, and
+ * Enable all / Disable all leave it alone.
+ */
+function AnnotationsCard() {
+  const { flags, setFlag, dirty } = useFeatureFlags()
+  const on = flags[ANNOTATIONS_FLAG] === true
+
+  return (
+    <section className="mt-16 rounded-16 border border-border-subtle bg-surface-default p-16">
+      <div className="flex flex-wrap items-start justify-between gap-16">
+        <div className="flex min-w-0 gap-12">
+          <span
+            className={`flex size-36 shrink-0 items-center justify-center rounded-full ${
+              on ? 'bg-brand-default text-text-strong' : 'bg-background-elevated text-icon-default'
+            }`}
+          >
+            <PencilLine size={17} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-style-body font-semibold text-text-primary">Review annotations</h2>
+            <p className="text-style-body-small mt-2 text-text-secondary">
+              {on
+                ? `On the mobile web layout — any window narrower than ${MOBILE_WEB_BREAKPOINT}px — a small pen button floats over every screen. Pin numbered notes anywhere, drag them, save them to a .txt and open one back; a note in the list takes you to its screen.`
+                : 'Off — nobody sees the annotation button.'}
+            </p>
+          </div>
+        </div>
+
+        <Toggle
+          checked={on}
+          onChange={(next) => setFlag(ANNOTATIONS_FLAG, next)}
+          label="Review annotations"
+        />
+      </div>
+
+      <p className="text-style-caption mt-12 text-text-secondary">
+        {dirty
+          ? 'Changed here but not published — only this browser sees it. Press Publish for everyone above.'
+          : `Never shown at ${MOBILE_WEB_BREAKPOINT}px and wider, nor on this console. Notes stay in each reviewer’s browser; the .txt is how they travel.`}
+      </p>
+    </section>
+  )
+}
+
+function InsightsCard() {
+  const { flags, setFlag, dirty } = useFeatureFlags()
+  const on = flags[CLICKS_FLAG] !== false
+
+  return (
+    <section className="mt-16 rounded-16 border border-border-subtle bg-surface-default p-16">
+      <div className="flex flex-wrap items-start justify-between gap-16">
+        <div className="flex min-w-0 gap-12">
+          <span
+            className={`flex size-36 shrink-0 items-center justify-center rounded-full ${
+              on ? 'bg-brand-default text-text-strong' : 'bg-background-elevated text-icon-default'
+            }`}
+          >
+            <MousePointerClick size={17} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-style-body font-semibold text-text-primary">Click insights</h2>
+            <p className="text-style-body-small mt-2 text-text-secondary">
+              {on
+                ? 'Recording anonymous taps and screen-to-screen moves on this deployment — no typed text, no names. Read them back as top taps, paths and a heatmap over the real screen.'
+                : 'Off — nothing is recorded.'}
+            </p>
+            <Link to="/__demo/insights" className="text-style-body-small mt-8 inline-flex items-center gap-6 font-medium text-text-brand">
+              Open click insights <ExternalLink size={13} />
+            </Link>
+          </div>
+        </div>
+        <Toggle checked={on} onChange={(next) => setFlag(CLICKS_FLAG, next)} label="Click insights" />
+      </div>
+      {dirty && (
+        <p className="text-style-caption mt-12 text-text-secondary">
+          Changed here but not published — only this browser follows it. Press Publish for everyone above.
+        </p>
+      )}
+    </section>
+  )
+}
+
+function Network3DCard() {
+  const { flags, setFlag, dirty } = useFeatureFlags()
+  const on = flags[NETWORK3D_FLAG] === true
+  const motion = flags[NETWORK3D_MOTION_FLAG] !== false
+
+  return (
+    <section className="mt-16 rounded-16 border border-border-subtle bg-surface-default p-16">
+      <div className="flex flex-wrap items-start justify-between gap-16">
+        <div className="flex min-w-0 gap-12">
+          <span
+            className={`flex size-36 shrink-0 items-center justify-center rounded-full ${
+              on ? 'bg-brand-default text-text-strong' : 'bg-background-elevated text-icon-default'
+            }`}
+          >
+            <Box size={17} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-style-body font-semibold text-text-primary">3D network</h2>
+            <p className="text-style-body-small mt-2 text-text-secondary">
+              {on
+                ? 'Home’s closing artwork (the figure among the orange nodes) is a live Three.js scene instead of the PNG — same positions, same colours, now with depth.'
+                : 'Hidden — Home shows the original PNG. Switch on to see the Three.js version in its place.'}
+            </p>
+            <Link to="/home" className="text-style-body-small mt-8 inline-flex items-center gap-6 font-medium text-text-brand">
+              Open Home (bottom of the page) <ExternalLink size={13} />
+            </Link>
+          </div>
+        </div>
+        <Toggle checked={on} onChange={(next) => setFlag(NETWORK3D_FLAG, next)} label="3D network" />
+      </div>
+      {on && (
+        <div className="mt-12 flex items-center justify-between gap-16 rounded-12 bg-background-elevated px-12 py-10">
+          <div className="min-w-0">
+            <p className="text-style-body-small font-medium text-text-primary">Motion</p>
+            <p className="text-style-caption text-text-secondary">
+              {motion
+                ? 'Slow orbit that follows the pointer, dashes flowing to the figure, halos breathing. Pauses off-screen and for reduced-motion users.'
+                : 'Held still at its rest pose — looks exactly like the PNG.'}
+            </p>
+          </div>
+          <Toggle checked={motion} onChange={(next) => setFlag(NETWORK3D_MOTION_FLAG, next)} label="3D network motion" />
+        </div>
+      )}
+      {dirty && (
+        <p className="text-style-caption mt-12 text-text-secondary">
+          Changed here but not published — only this browser follows it. Press Publish for everyone above.
+        </p>
+      )}
     </section>
   )
 }

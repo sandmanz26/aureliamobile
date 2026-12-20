@@ -29,7 +29,7 @@ export function RolesPage() {
         description="What each role can do. Super Admin is fixed at full access; every other role is edited here and takes effect at the next sign-in."
         actions={
           <div className="flex items-center gap-8">
-            {dirty && <span className="text-12 text-adm-serious">Unsaved changes</span>}
+            {dirty && <span className="text-12 text-adm-serious-ink">Unsaved changes</span>}
             <button
               type="button"
               disabled={!dirty}
@@ -116,7 +116,7 @@ export function RolesPage() {
                               aria-label={`${granted ? 'Revoke' : 'Grant'} ${permission.label} for ${role.name}`}
                               aria-pressed={granted}
                               className={`inline-flex size-22 items-center justify-center rounded-8 transition-colors ${
-                                granted ? 'bg-adm-good/15 text-adm-good' : 'bg-adm-hover text-adm-muted'
+                                granted ? 'bg-adm-good/15 text-adm-good-ink' : 'bg-adm-hover text-adm-muted'
                               } ${locked ? 'cursor-not-allowed opacity-60' : 'hover:ring-1 hover:ring-adm-line'}`}
                             >
                               {granted ? <Check size={13} /> : <Minus size={13} />}

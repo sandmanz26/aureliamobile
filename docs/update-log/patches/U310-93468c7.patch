@@ -1,0 +1,1713 @@
+From 93468c7ae1f12e8e1f89edb02f79b93e00b8e140 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 17:47:20 +0000
+Subject: [PATCH] Simulation: Iteration 2nd, every new insight on a card, vs
+ Iteration 1st; Changes block (U310, J416, J417)
+
+One change against Iteration 1st: when the brain has insights in a chapter and no
+playbook card carries them, the chapter's After window opens with an insight card
+(shared engine switch MODE.every; Iteration 1st byte-identical with it off).
+No persona rule reads a card, so the run is reported as our rules are (outcomes
+cannot move; insights seen 5 -> 42 of 44) and under a labelled assumption set
+before looking (A-card: +0.04 next play after a new insight, -0.02 after a
+repeat), where it did slightly worse (2/4/4 -> 2/3/5). 20 seeds, attribution vs
+Iteration 1st under the same reality, expected vs actual, the AI's ideas against
+the baseline, and a Next iteration tab proposing Iteration 3rd (Stage C plus the
+product owner's recorded plan: real replies, AI reply variety, more AKPs, life
+events, an Insight agent).
+Registry: Iteration 2nd default, Iteration 1st selectable; new modules changes,
+vsBaseline, expectedActual; values mood-uplift, typed-answered, prediction.
+Standing rule (J417): every iteration from 2nd on declares its Changes (changed,
+added, same); the first reads Baseline.
+Brain readiness v13 recorded, no score change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index 4c06cc9..8d29b8b 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -75,10 +75,45 @@ rewriting the board:
+    plus its id in the iteration's `values`. A new metric = one entry in `METRICS` plus its id in `metrics`. A new
+    section = one key in `MODULES` (label, tab, since), its component wrapped in `<Mod id="…">` where it belongs, and the
+    id in `modules`. A new tab = one id in `SimTab` / `TAB_ORDER` and its label and icon in the page's `TAB_META`.
++   Iteration 2nd (U310) is the first iteration added this way: one entry, two new modules (`vsBaseline`,
++   `expectedActual`, which Iteration 1st does not declare), three new values (`mood-uplift`, `typed-answered`,
++   `prediction`, readable from any iteration's data, so both list them), and `SimData.iteration` for the comparison
++   (`iterationCompare.ts`). Its Next iteration tab reads `nextFor(id)` (`nextIteration.ts NEXT_BY_ITERATION`).
+ 4. **Older iterations need no change:** a value, metric, section or tab they do not declare shows "not measured in this
+    iteration" (values and sections), a "not measured" mark (metrics), or "not measured in Iteration 1st" (a whole tab).
+ 5. Tests: `iterationRegistry.test.ts` checks every declared id exists; the page test plugs in a probe iteration.
+ 
++## Iteration 2nd (J416 / U310)
++
++**Ran 18 Dec 2026, now the board's default; Iteration 1st stays selectable as the baseline.** Folder
++[`series-b/iteration2/`](series-b/iteration2/README.md), id `series-b-iteration-2`, data `seriesB-iteration2.json`.
++One change: every new insight on an insight card after the chapter it fires in. The engine is shared
++(`series-b/iteration1/simulate.mjs` with `MODE.every` / `MODE.cardEffect`, both off for Iteration 1st, whose files stay
++byte-identical). No persona rule reads a card, so the run is reported twice: as our rules are (outcomes cannot move:
++2/4/4 → 2/4/4, insights seen 5 → 42 of 44) and under **assumption A-card** (labelled, set before looking, hidden from the
++brain: +0.04 next play chance after a new insight, −0.02 after a repeat), where it did slightly worse (2/4/4 → 2/3/5;
++Maya stops earlier after seeing the same insight in most chapters). Attribution = Iteration 2nd − control (Iteration 1st
++under the same reality), with 20 seeds. Results shows Iteration 2nd vs 1st and expected vs actual; Next iteration proposes
++Iteration 3rd (Stage C: one reviewed AI idea against Iteration 2nd as control).
++
++**Standing rule: Changes (product owner, J417 / U310).** Every iteration from 2nd on declares `changes` in its
++registry entry: what changed against the previous iteration (one line each, icon, details behind ⓘ), what was added to
++the board (modules, values, metrics) and what stayed the same. It renders as the **Changes** block at the top of
++Results (module `changes`). The first run declares `{ baseline: true }` and reads "Baseline". `iterationRegistry.test.ts`
++fails if an iteration after the first has no changed, added or same lines.
++
++**Iteration 3rd plan (product owner, J417; recorded, not built):** replies the way real people chat (not "4 → 5" on
++every mood card; improve how personas answer); AI replies as varied as the app's chat (insight cards, "what helps you
++most" ranking bars, weekly data-source summary with sparklines and an "Example readings" label, plan cards, Apply /
++Review changes chips), all correct and safe; many more AKPs (Iteration 2nd uses 52 of 4,058); the business owner's ideas:
++real-world life events and an Insight agent that owns insights (scored, kept only if the ± rises). On the Next
++iteration tab with Stage C; sequenced against the one-change rule when Iteration 3rd is scoped.
++
++**Rule for any iteration whose change no persona rule reads** (from U310): say so plainly; report the as-is result
++(the generator must prove nothing else moved, per seed); add a persona-side reaction only as a labelled assumption, set
++before the first run, hidden from the brain, applied to the control as well; never tune it after looking; report worse
++results as they land.
++
+ ## Persona voice (standing rule, J411 / U305)
+ 
+ **From the product owner, for every simulation and every planned iteration: persona communication must be as
+diff --git a/docs/simulation/board/series-b/iteration1/README.md b/docs/simulation/board/series-b/iteration1/README.md
+index 9f0a52f..ecd7b2c 100644
+--- a/docs/simulation/board/series-b/iteration1/README.md
++++ b/docs/simulation/board/series-b/iteration1/README.md
+@@ -96,6 +96,8 @@ play, answer and count below is unchanged. Lint: `src/admin/data/simulation/pers
+ **Proposed for Series B · Iteration 2 (one change):** when the brain has a new insight, the next After window shows it
+ on an insight card, in every chapter it fires, instead of only in the playbook's few insight-card chapters.
+ 
++**Ran on 18 Dec 2026 as Iteration 2nd (J416 / U310):** see [`../iteration2/README.md`](../iteration2/README.md). Since U310 this file's `simulate.mjs` is also the shared engine: two switches (`MODE.every`, `MODE.cardEffect`), both off here, so every file it writes is byte-identical; imported by Iteration 2nd it writes nothing and re-checks this run.
++
+ ## What is not grounded in data
+ 
+ - The sources table, Lina's sync gap and Sofia's pause are ours.
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index 1e542bc..7404d81 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -82,6 +82,17 @@ await server.close()
+ // U309: the seed is a variable so the learned-weights variant can be re-run under other seeds (multi-seed). Every
+ // committed file is written with SEED = 'iter1'; only the multi-seed block at the end sets another and puts it back.
+ let SEED = 'iter1'
++// Iteration 2nd (J416 / U310): this engine is shared with ../iteration2/simulate.mjs, which imports it. Two switches, both
++// off for Iteration 1st (so every file it writes stays byte-identical):
++//   MODE.every       the one change of Iteration 2nd: when the brain has insights in a chapter and no playbook card
++//                    carries them, that chapter's After window opens with an insight card that does.
++//   MODE.cardEffect  ASSUMPTION A-card (set on 18 Dec 2026 before Iteration 2nd was ever run, hidden from the brain, never
++//                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
++//                    After a played chapter whose cards showed an insight the person had not seen before, the next
++//                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
++let MODE = { every: false, cardEffect: false }
++export const CARD_NEW = 0.04
++export const CARD_REPEAT = -0.02
+ function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+ function roll(key) { let t = (hash(SEED + '|' + key) + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return Math.round((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1000) / 1000 }
+ const r2 = (x) => Math.round(x * 100) / 100
+@@ -217,7 +228,7 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
+ // Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
+ function run(P, plan, playbook, data = null, lab = null) {
+   const map = mapPlan(plan)
+-  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null }
++  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0 }
+   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
+   // control keeps Series A's two-line bank so it still equals iteration 2's control byte for byte. Same roll values,
+   // so only words change; the note after a mood chip has its own roll key and changes no other roll.
+@@ -269,6 +280,8 @@ function run(P, plan, playbook, data = null, lab = null) {
+       let p = P.play - 0.1 * unansweredBefore - (minutes > P.maxMin ? 0.12 : 0) + (c.kind === 'deload' ? 0.05 : 0)
+       const respPlay = lab && st.lastLeadId ? r2(lab.RESP_PLAY * lab.resp(P, st.lastLeadId)) : 0
+       p += respPlay
++      const cardP = MODE.cardEffect ? st.cardBoost : 0
++      p += cardP
+       const shiftWeek = P.shifts && Math.floor((c.day - 1) / 7) % 2 === 1
+       if (shiftWeek) p -= 0.15
+       p = r2(clamp(p, 0.05, 0.97))
+@@ -287,6 +300,7 @@ function run(P, plan, playbook, data = null, lab = null) {
+       if (c.kind === 'deload') parts.push('+0.05 deload')
+       if (shiftWeek) parts.push('−0.15 night-shift week')
+       if (respPlay) parts.push(`${respPlay > 0 ? '+' : '−'}${Math.abs(respPlay).toFixed(2)} assumed response to the last chapter’s practice`)
++      if (cardP) parts.push(`${cardP > 0 ? '+' : '−'}${Math.abs(cardP).toFixed(2)} assumed (A-card): ${cardP > 0 ? 'saw a new insight on a card' : 'saw only insights already seen'} last chapter`)
+       return { p, attempts, ok, rule: parts.join(', ') + ` = ${p}; after a miss, a reminder next day at p ${clash ? '+0.05 −0.10 (reminder at kids’ bedtime)' : '+0.05'}${bd && P.clash && !clash ? ` (the brain moved the reminder to ${hhmm(remAt)}, outside the kids’ bedtime, so no clash)` : ''}; more than ${TOLERANCE_DAYS} missed days in a row (brain TOLERANCE_DAYS) ends the journey` }
+     }
+     if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+@@ -396,6 +410,17 @@ function run(P, plan, playbook, data = null, lab = null) {
+       if (!ok && slot <= 2) unansweredBefore++
+       log.push(e)
+     }
++    // Iteration 2nd (MODE.every): the brain's insights reach a card in the chapter they fire in, after the chapter.
++    if (MODE.every && pl.ok && bd?.insights.length && !log.some((e) => e.card?.brain)) {
++      const e = { id: 'DS-insight', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
++      e.card = { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })) }
++      const at = log.findIndex((x) => x.window === 'After')
++      if (at < 0) log.push(e); else log.splice(at, 0, e)
++    }
++    // ASSUMPTION A-card (MODE.cardEffect only): what the person saw this chapter sets next chapter's nudge.
++    const seenNow = [...new Set(log.flatMap((e) => e.card?.brain?.map((b) => b.rule) ?? []))]
++    st.cardBoost = seenNow.some((r) => !st.seen.has(r)) ? CARD_NEW : seenNow.length ? CARD_REPEAT : 0
++    for (const r of seenNow) st.seen.add(r)
+     const play = { attempts: pl.attempts, ok: pl.ok, rule: pl.rule, p: pl.p, minutes }
+     let steerOut = null
+     if (pl.ok) {
+@@ -423,7 +448,11 @@ function run(P, plan, playbook, data = null, lab = null) {
+     const answered = asked.filter((x) => x.reply.kind !== 'none')
+     const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
+     const dataOut = bd ? { day: bd.day, date: bd.date, used: bd.used, ignored: bd.ignored, decisions: bd.decisions.map((x) => {
+-      if (x.type === 'insight') { const shown = log.some((e) => e.card?.brain?.some((b) => b.rule === x.rule)); return { ...x, shown, effect: shown ? 'Shown on this chapter’s insight card' : 'Not shown: the playbook has no insight card in this chapter' } }
++      if (x.type === 'insight') {
++        const shown = log.some((e) => e.card?.brain?.some((b) => b.rule === x.rule))
++        const viaNew = log.some((e) => e.id === 'DS-insight' && e.card.brain.some((b) => b.rule === x.rule))
++        return { ...x, shown, effect: shown ? (viaNew ? 'Shown on an insight card after the chapter (Iteration 2nd)' : 'Shown on this chapter’s insight card') : MODE.every ? 'Not shown: the chapter was not played' : 'Not shown: the playbook has no insight card in this chapter' }
++      }
+       if (x.type === 'reminder') return { ...x, shown: reminders.length > 0, effect: `${x.effect}${reminders.length ? ` (${reminders.length} reminder${reminders.length === 1 ? '' : 's'} sent)` : ' (no reminder needed this chapter)'}` }
+       return { ...x, shown: true }
+     }) } : undefined
+@@ -579,10 +608,15 @@ const runArm = (opts) => {
+   })
+   return { L, ps }
+ }
++// J416 / U310: everything from here to variantOut is one function of the run it checks against (`ref`), so Iteration
++// 2nd can rebuild the variant under its own MODE and show it is the same. Called once below for Iteration 1st.
++// U309: the seeds (iter1 = the committed seed, first). Iteration 2nd uses the same list.
++const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
++function buildVariant(ref) {
+ // The null check first: under the committed reality the variant must end exactly where Series B · Iteration 1 ended.
+ const nul = runArm({ choose: true, reality: false })
+-for (let i = 0; i < main.length; i++) {
+-  const a = main[i], b = nul.ps[i].r
++for (let i = 0; i < ref.length; i++) {
++  const a = ref[i], b = nul.ps[i].r
+   if (JSON.stringify(a.end) !== JSON.stringify(b.end) || JSON.stringify(a.chapters.map((c) => c.play.ok)) !== JSON.stringify(b.chapters.map((c) => c.play.ok))) throw new Error(`variant null check failed for ${a.id}`)
+ }
+ const nulDiffLeads = nul.ps.reduce((s, x) => s + x.r.chapters.filter((c) => c.choice && c.choice.pick !== c.choice.playbook).length, 0)
+@@ -628,7 +662,6 @@ const leadIds = [...new Set(Object.values(PLANS).flatMap((pl) => Object.values(p
+  * Thompson draws) is re-drawn per seed; personas, plans, playbook, data sources and every rule stay the same. Per seed:
+  * the run as committed (no lab), the null check (must end identically, or the generator refuses), the control, the
+  * variant with lead-only credit and the variant with U308's equal split. 'iter1' is the committed seed and comes first. */
+-const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
+ function multiSeed() {
+   const rows = []
+   for (const seed of SEEDS) {
+@@ -666,18 +699,33 @@ const variantOut = {
+   variantEqual: measure(vatEq, tableOf()),
+   seeds: multiSeed(),
+ }
++for (const [k, arm] of [['ctrl', ctl], ['var ', vat]]) console.log(k, arm.ps.map(({ P, r }) => `${P.id} ${r.end.outcome} ${r.end.ch}`).join(' · '))
++return variantOut
++}
++const variantOut = buildVariant(main)
+ const vjson = JSON.stringify(variantOut)
+ const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-variant.json')
+-for (const [k, arm] of [['ctrl', ctl], ['var ', vat]]) console.log(k, arm.ps.map(({ P, r }) => `${P.id} ${r.end.outcome} ${r.end.ch}`).join(' · '))
+ 
+-if (process.argv.includes('--check')) {
++/* ---------- J416 / U310: the engine as a library for Iteration 2nd (../iteration2/simulate.mjs) ----------
++ * When imported with globalThis.__SIM_ENGINE_ONLY__ set, nothing is written and nothing exits: Iteration 1st is only
++ * re-checked byte for byte (proof that the shared engine change is inert with both switches off), and ENGINE is handed
++ * to the caller. */
++const ENGINE_ONLY = globalThis.__SIM_ENGINE_ONLY__ === true
++export const ENGINE = {
++  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, SEEDS, out, main, variantOut,
++  setSeed: (s) => { SEED = s }, setMode: (m) => { MODE = { ...MODE, ...m } }, mode: () => ({ ...MODE }),
++}
++if (ENGINE_ONLY) {
++  if (readFileSync(target, 'utf8') !== json || readFileSync(vtarget, 'utf8') !== vjson) throw new Error('Iteration 1st is no longer byte-identical through the shared engine')
++  console.log('engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off')
++} else if (process.argv.includes('--check')) {
+   // Same-seed determinism: a rerun must give byte-identical output to the committed data.
+   const same = readFileSync(target, 'utf8') === json
+   console.log(same ? 'check: identical to seriesB-iteration1.json' : 'check: DIFFERS from seriesB-iteration1.json')
+   const vsame = readFileSync(vtarget, 'utf8') === vjson
+   console.log(vsame ? 'check: identical to seriesB-iteration1-variant.json' : 'check: DIFFERS from seriesB-iteration1-variant.json')
+   process.exit(same && vsame ? 0 : 1)
+-}
++} else {
+ writeFileSync(resolve(here, 'variant.json'), vjson)
+ writeFileSync(vtarget, vjson)
+ writeFileSync(resolve(here, 'sim.json'), json)
+@@ -687,3 +735,4 @@ const types = {}
+ for (const p of main) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) types[x.type] = (types[x.type] ?? 0) + 1
+ for (let i = 0; i < main.length; i++) { const p = main[i], q = control[i]; console.log(p.id.padEnd(6), p.plan.key.padEnd(30), '| ctrl', q.end.outcome, q.end.ch, '| B1', p.end.outcome, p.end.ch) }
+ console.log('decisions', JSON.stringify(types), 'byUi', JSON.stringify(out.byUi), 'ctrl', JSON.stringify(out.control.byUi), 'bytes', json.length)
++}
+diff --git a/docs/simulation/board/series-b/iteration2/README.md b/docs/simulation/board/series-b/iteration2/README.md
+new file mode 100644
+index 0000000..5421177
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration2/README.md
+@@ -0,0 +1,104 @@
++# Iteration 2nd: every new insight on a card (J416, U310)
++
++Simulated, not real users. Every number below is in `sim.json` (copied to
++`src/admin/data/simulation/seriesB-iteration2.json`, which the board reads); none is typed in.
++
++## The one change
++
++Iteration 1st's Next iteration tab proposed it: **when the brain has a new insight, the chapter's After window shows it on
++an insight card, in every chapter it fires, instead of only in the playbook's few insight-card chapters.**
++
++Built as one switch in the shared engine (`MODE.every` in `../iteration1/simulate.mjs`): when `decideFromSignals` gives
++insights in a chapter, the chapter was played, and no playbook card already carries them, the After window opens with a
++card (`DS-insight`, Flip Evaluator, "Something your data shows:") holding the brain's insight text, the bad-state trigger
++it points at and its sources. In the phone it is the same coach card the playbook's insight cards use.
++
++Everything else is Iteration 1st's: the 10 personas, voices and answer banks, sources and consent, signals, plans
++(`planForBadState`), the playbook, every persona rule, scoring, the cost model, the prediction loop, the learning loop and
++the learned-weights variant, and the seeds (`iter1` plus `seed-02` … `seed-20`). Nothing was tuned.
++
++## No persona rule reads a card
++
++Plays, replies and check-ins are rolled on each persona's traits; none reads what a card says. So, honestly:
++
++- **As our rules are**, the change can only change what is seen. The generator checks that every person's end and every
++  play is the same as Iteration 1st, under all 20 seeds, and refuses to write otherwise.
++- **With a labelled assumption** (`A-card`, set on 18 Dec 2026 before this iteration was first run, hidden from the brain,
++  never tuned): after a played chapter whose cards showed an insight the person had not seen before, the next chapter's
++  play chance is **+0.04**; if every insight shown had been seen before, **−0.02** (repetition). No effect on mood: a card
++  is not a practice. `CARD_NEW` / `CARD_REPEAT` in `../iteration1/simulate.mjs`.
++- **Control:** Iteration 1st under the same reality. As our rules are, that is Iteration 1st itself; under A-card it is
++  Iteration 1st with the same assumption switched on (it sees 5 cards, so the assumption touches it too). Attribution =
++  Iteration 2nd − control.
++
++## Results (seed iter1)
++
++| Measure | 1st | 2nd as our rules are | 1st with A-card (control) | 2nd with A-card |
++| --- | --- | --- | --- | --- |
++| Goal / safety / stopped | 2/4/4 | 2/4/4 | 2/4/4 | **2/3/5** |
++| Chapters played | 97 | 97 | 98 | 88 |
++| Insights seen | 5 of 44 | **42 of 44** | 5 of 45 | 33 of 36 |
++| Typed answered | 13 of 42 | 13 of 42 | 13 of 42 | 12 of 36 |
++| Feels better | 59% | 59% | 58% | 61% |
++| Goal score | −24.53 | −24.53 | −25.07 | −20.58 |
++| Mood uplift (pts) | 57 | 57 | 57 | 55 |
++| AI cost (estimate) | $38.48 | $38.48 | $39.04 | $35.27 |
++| Uplift per $ | 1.48 | 1.48 | 1.46 | 1.56 |
++| Prediction error (Brier) | 0.197 | 0.197 | 0.199 | 0.201 |
++
++- **Insights seen 5 → 42 of 44.** The 2 not seen fired in the chapter the person never played (Budi ch 1, Hana ch 3:
++  the chapter their journey stopped on), so there was no After window. 37 new cards: Maya 26, Siti 5, Lina 5, Hana 1.
++- **As our rules are, nothing else moved** (0 of 10 outcomes, every play, reply and check-in identical; 20 of 20 seeds).
++- **Under A-card, Iteration 2nd did worse, not better.** Maya saw the same "tasks still open at 23:00" insight in almost
++  every chapter, so the repetition rule lowered her play chance and she stopped at chapter 21 instead of being paused for
++  safety at 29; Hana stopped one chapter earlier (3 instead of 4). Goal score (+4.49) and uplift per $ (+0.10) look
++  better at seed iter1, with fewer chapters played and built; across 20 seeds the goal score is worse in 10 and better
++  in 4, so one seed is not the answer.
++
++## 20 seeds (with A-card, Iteration 2nd − control)
++
++Insights seen higher in 20 of 20. StateFlips 0 more / 1 fewer / 19 same; stopped more in 3; chapters played more in 1,
++fewer in 4; goal score better in 4, worse in 10 (p 0.18); mood uplift better in 1, worse in 3; AI cost lower in 4, higher
++in 1; prediction error worse in 11, better in 1 (p 0.006: the brain does not know about the nudge, so its forecasts drift).
++As our rules are: every measure but insights seen is the same in 20 of 20.
++
++**Honest read:** showing every insight works (the person sees it), but in this simulation it changes nothing unless we
++assume a reaction, and under the reaction we assumed (a little more for something new, a little less for a repeat) it
++does slightly worse, because the brain repeats the same insight. That is our assumption, not a finding about people.
++
++## Expected (written before, on Iteration 1st's Next iteration tab) vs actual
++
++| Expected | Actual | |
++| --- | --- | --- |
++| Insights seen: all | 42 of 44 | Partly: all in chapters played |
++| Outcomes: same | 2/4/4 → 2/4/4 | As expected (under A-card 2/4/4 → 2/3/5) |
++| Feels better: same | 59% → 59% | As expected |
++| Goal score: ≈ same | −24.53 → −24.53 | As expected |
++
++## Learning variant, cost, ideas
++
++- The learned-weights variant re-run under Iteration 2nd (null check, control, variant, 20 seeds) is **identical** to
++  Iteration 1st's (checked byte for byte), so the board shows that file for both.
++- AI cost: a card adds no build, so $38.48 as our rules are.
++- The AI's own ideas: "Insights never reach the person" is gone; mood falling after several chapters (wellness
++  reviewer), referral on small dips (clinical lead) and typed questions unanswered remain.
++
++## Next: Iteration 3rd (proposed, not run)
++
++Stage C: a person reviews the AI's own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd
++as the control, same 20 seeds. First candidate with no clinical review: "typed questions go unanswered → chips with an
++optional say more" for the people it fires for. A repeat-aware card (show an insight once, then only when it changes)
++only makes sense if real people react the way A-card assumes; it waits for evidence.
++
++## Files and rebuild
++
++| File | What it is |
++| --- | --- |
++| `simulate.mjs` | Imports the shared engine from `../iteration1/simulate.mjs` (which, imported this way, writes nothing and re-checks Iteration 1st byte for byte), runs the four arms (1st, 2nd, 1st + A-card, 2nd + A-card) under 20 seeds, the null check per seed and the variant check. |
++| `sim.json` | The run, with `iteration` (the change, the assumption, both arms, per-person ends, 20 seed rows, the variant check). |
++
++```bash
++node docs/simulation/board/series-b/iteration2/simulate.mjs           # writes sim.json and the src copy
++node docs/simulation/board/series-b/iteration2/simulate.mjs --check   # reruns and compares byte for byte; writes nothing
++node docs/simulation/board/series-b/iteration1/simulate.mjs --check   # Iteration 1st unchanged
++```
+diff --git a/docs/simulation/board/series-b/iteration2/simulate.mjs b/docs/simulation/board/series-b/iteration2/simulate.mjs
+new file mode 100644
+index 0000000..1db5ffb
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration2/simulate.mjs
+@@ -0,0 +1,119 @@
++// Simulation board, Iteration 2nd (J416 / U310). ONE change against Iteration 1st (../iteration1/): when the brain has
++// insights in a chapter and no playbook card carries them, that chapter's After window opens with an insight card that
++// does (`MODE.every` in the shared engine). Everything else is Iteration 1st's: the same 10 personas, voices, sources,
++// signals, plans, playbook, rules, scoring, cost model, learning loop and variant, and the same seeds (iter1 + 19).
++//
++// No persona rule reads a card, so the honest expectation is that outcomes cannot move. This generator reports two arms:
++//   as-is     the committed reality. It must end exactly like Iteration 1st for every person under every seed (it throws
++//             otherwise): the card is seen, nothing else changes.
++//   assumed   ASSUMPTION A-card (CARD_NEW / CARD_REPEAT in ../iteration1/simulate.mjs, set on 18 Dec 2026 before this
++//             file was first run, hidden from the brain, never tuned): after a played chapter whose cards showed an
++//             insight the person had not seen, the next chapter's play chance is +0.04; if every insight shown was one
++//             already seen, −0.02. Iteration 1st under the same assumption is the control (same reality, only the change
++//             differs), so the difference is the attribution of the change under our assumption, nothing more.
++// Deterministic. Run from the repo root:
++//   node docs/simulation/board/series-b/iteration2/simulate.mjs           (writes sim.json and the src copy)
++//   node docs/simulation/board/series-b/iteration2/simulate.mjs --check   (reruns and compares byte for byte; writes nothing)
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++
++globalThis.__SIM_ENGINE_ONLY__ = true
++const { ENGINE: E, CARD_NEW, CARD_REPEAT } = await import('../iteration1/simulate.mjs')
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration2.json')
++
++const r3 = (x) => Math.round(x * 1000) / 1000
++const ARMS = {
++  first: { every: false, cardEffect: false },
++  second: { every: true, cardEffect: false },
++  firstA: { every: false, cardEffect: true },
++  secondA: { every: true, cardEffect: true },
++}
++const runAll = (mode) => { E.setMode(mode); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode({ every: false, cardEffect: false }); return ps }
++
++/** The measures the board compares, from a run's full chapters (the same selectors the board uses). */
++function measure(ps) {
++  const s = E.LM.runStats({ personas: ps, trace: [] })
++  let fired = 0, seen = 0, tAsk = 0, tOk = 0, checks = 0, better = 0
++  for (const p of ps) for (const c of p.chapters) {
++    for (const x of c.data?.decisions ?? []) if (x.type === 'insight') { fired++; if (x.shown) seen++ }
++    for (const e of c.log) {
++      if (e.ui === 'typed' && e.reply && e.reply.kind !== 'n/a') { tAsk++; if (e.reply.kind !== 'none') tOk++ }
++      if (e.ui === 'rating' && e.checkin && !e.reply?.rule.startsWith('merged')) { checks++; if (e.checkin.after > e.checkin.before) better++ }
++    }
++  }
++  return {
++    flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played,
++    insightsFired: fired, insightsSeen: seen, typedAsked: tAsk, typedAnswered: tOk, checkins: checks, felt: checks ? r3(better / checks) : null,
++    goal: s.goal, uplift: s.uplift, usd: s.usd, perDollar: s.density.perDollar === null ? null : r3(s.density.perDollar), brier: s.brier, velocity: s.velocity.goal,
++  }
++}
++const people = (a, b) => a.map((p, i) => {
++  const q = b[i]
++  const one = (x) => ({ outcome: x.end.outcome, ch: x.end.ch, played: x.chapters.filter((c) => c.play.ok).length, seen: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight' && d.shown).length, 0), fired: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight').length, 0) })
++  return { id: p.id, name: p.name, first: one(p), second: one(q) }
++})
++const sameEnds = (a, b) => a.every((p, i) => JSON.stringify(p.end) === JSON.stringify(b[i].end) && JSON.stringify(p.chapters.map((c) => [c.play.ok, c.play.attempts.length])) === JSON.stringify(b[i].chapters.map((c) => [c.play.ok, c.play.attempts.length])))
++
++/* ---------- seed iter1: the committed run (as-is) and the assumed arms ---------- */
++E.setSeed('iter1')
++const runs = Object.fromEntries(Object.entries(ARMS).map(([k, m]) => [k, runAll(m)]))
++if (JSON.stringify(runs.first) !== JSON.stringify(E.main)) throw new Error('Iteration 1st arm differs from the committed Iteration 1st')
++if (!sameEnds(runs.first, runs.second)) throw new Error('as-is: Iteration 2nd moved an outcome or a play, but no persona rule reads a card')
++console.log('as-is: Iteration 2nd ends exactly like Iteration 1st for all 10 people (every play the same)')
++
++/* ---------- 20 seeds: the same four arms; the as-is null check must hold under every seed ---------- */
++const rows = []
++for (const seed of E.SEEDS) {
++  E.setSeed(seed)
++  const r = Object.fromEntries(Object.entries(ARMS).map(([k, m]) => [k, runAll(m)]))
++  if (!sameEnds(r.first, r.second)) throw new Error(`as-is null check failed under seed ${seed}`)
++  rows.push({ seed, asIs: { first: measure(r.first), second: measure(r.second) }, assumed: { first: measure(r.firstA), second: measure(r.secondA) } })
++}
++E.setSeed('iter1')
++
++/* ---------- the learned-weights variant under Iteration 2nd's MODE: must equal Iteration 1st's ---------- */
++E.setMode(ARMS.second)
++const v2 = E.buildVariant(runs.second)
++E.setMode(ARMS.first)
++const variantSame = JSON.stringify(v2) === JSON.stringify(E.variantOut)
++if (!variantSame) throw new Error('the learned-weights variant differs under Iteration 2nd, but it reads no card')
++console.log('variant: re-run under Iteration 2nd, identical to Iteration 1st’s (null check, control, variant, 20 seeds)')
++
++/* ---------- the file the board reads ---------- */
++const main = runs.second
++const CHANGE = 'When the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.'
++const out = {
++  ...E.out,
++  generated: 'Series B · Iteration 2 (one change: every new insight on a card), seed "iter1", deterministic',
++  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => e.id === c.id))).map((p) => p.id) })),
++  byUi: E.tally(main),
++  personas: main,
++  iteration: {
++    n: 2,
++    baseline: 'series-b-iteration-1',
++    change: CHANGE,
++    assumption: {
++      id: 'A-card', CARD_NEW, CARD_REPEAT,
++      set: '18 Dec 2026, before Iteration 2nd was first run; not tuned after',
++      note: 'ASSUMPTION, hidden from the brain: no persona rule reads a card, so this is the only way a card can matter here. After a played chapter whose cards showed an insight the person had not seen before, the next chapter’s play chance is +0.04; if every insight shown had been seen before, −0.02 (repetition). No effect on mood: a card is not a practice. Iteration 1st under the same assumption is the control.',
++    },
++    asIs: { first: measure(runs.first), second: measure(runs.second), people: people(runs.first, runs.second), note: 'The committed reality: no persona rule reads a card, so every outcome and every play is the same as Iteration 1st (checked under all 20 seeds).' },
++    assumed: { first: measure(runs.firstA), second: measure(runs.secondA), people: people(runs.firstA, runs.secondA), note: 'Under ASSUMPTION A-card for both: Iteration 1st (control) and Iteration 2nd differ only in where insights are shown.' },
++    seeds: { seeds: E.SEEDS, note: 'Each seed re-draws every roll; people, plans, playbook, data sources, rules and the assumption are the same. The as-is null check passed under every seed.', rows },
++    variant: { same: variantSame, note: 'The learned-weights variant (null check, control, variant, 20 seeds) re-run under Iteration 2nd is identical to Iteration 1st’s: it reads no card. The board shows that file for both.' },
++  },
++}
++const json = JSON.stringify(out)
++if (process.argv.includes('--check')) {
++  const same = readFileSync(target, 'utf8') === json
++  console.log(same ? 'check: identical to seriesB-iteration2.json' : 'check: DIFFERS from seriesB-iteration2.json')
++  process.exit(same ? 0 : 1)
++}
++writeFileSync(resolve(here, 'sim.json'), json)
++writeFileSync(target, json)
++const show = (m) => `${m.flip}/${m.care}/${m.drop} played ${m.played} seen ${m.insightsSeen}/${m.insightsFired} typed ${m.typedAnswered}/${m.typedAsked} goal ${m.goal} uplift ${m.uplift} $${m.usd} per$ ${m.perDollar} brier ${m.brier}`
++for (const k of ['asIs', 'assumed']) for (const a of ['first', 'second']) console.log(k.padEnd(8), a.padEnd(7), show(out.iteration[k][a]))
++console.log('bytes', json.length)
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index ff6549b..abaa363 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -453,7 +453,7 @@ export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
+  * registry, goal score and own ideas. Nothing in the judgements changed (they measure simulated runs, they are not a
+  * readiness fact), so the scores are v9's; the review is recorded so the history says the AI change was looked at.
+  */
+-export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v12', lastReviewed: '2026-12-18' }
++export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v13', lastReviewed: '2026-12-18' }
+ // v11 (U308, J414), reviewed the same day: the brain now learns a weight for every AKP and agent (minus heavy, plus
+ // light) and can choose AKPs by rank with Thompson sampling in one pipelined loop. That is a design-side fact for the
+ // learning dimension, but the first run of it (the learned-weights variant) picked the better practice no more often
+@@ -473,6 +473,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v10', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U307): the brain gained a metric registry (src/brain/metrics.ts), a goal score per moment against its own forecast (goalScore.ts) and its own improvement ideas (ideas.ts). All three measure or propose on simulated runs; none is a readiness fact (no new plan, AKP, persona, judge, recommendation or real-world use), so thinking, production and quality are unchanged. The first real change would be a pilot measuring these metrics on real check-ins.' },
+   { version: 'v11', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U308): every AKP and agent now has a learned weight from the ± goal score of its moments (minus × 2, plus × 1, a Beta posterior with uncertainty, src/brain/akpWeights.ts), agents can choose the lead AKP by rank with Thompson sampling, velocity and density are defined in the metric registry, and a causal network reads the weights. The learning dimension’s design side could rise, but its first run (Series B · Iteration 1, learned-weights variant, under an assumed per-person AKP response) picked the best AKP 30% of the time against 33% for random and reached 2 StateFlips against the control’s 4, so the judgement stays at 94 until a run shows the weights find the better practice. Production stays 2: nothing real.' },
+   { version: 'v12', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U309): AKP weights now credit only the lead AKP with the outcomes that follow it (the mood change after it and whether the next chapter is played; supporting AKPs a labelled 0.25 share), and the learned-weights variant is run under 20 seeds with a median and a 10–90% band. Across the seeds its picks beat random in 17 of 20 and its mood uplift beat the control in 15 of 20, but the response it finds is our own assumption, hidden from the brain, and the credit change itself did not beat the old equal split (10 better, 10 worse). U308 kept the learning judgement at 94 “until a run shows the weights find the better practice”: across seeds they now do, but only a practice response we planted ourselves, so the judgement stays 94 until the product owner decides whether a planted signal counts (open). Thinking, production and quality are unchanged.' },
++  { version: 'v13', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U310): Iteration 2nd shows every new insight the brain makes from data on a card after the chapter it fires in (5 → 42 of 44 seen). No persona rule reads a card, so as our rules are no outcome moved; under a labelled assumption set before looking (a new insight +0.04 on the next play chance, a repeat −0.02) it did slightly worse (2/4/4 → 2/3/5), because the brain repeats one insight. The brain itself is unchanged (same rules, same insights); only where they are shown changed, and the learned-weights variant re-run under it is identical. No real-user evidence, so the learning judgement stays 94 and thinking, production and quality are unchanged.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/simulation/iteration2.test.ts b/src/admin/data/simulation/iteration2.test.ts
+new file mode 100644
+index 0000000..ac7347a
+--- /dev/null
++++ b/src/admin/data/simulation/iteration2.test.ts
+@@ -0,0 +1,110 @@
++import { execFileSync } from 'node:child_process'
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { COMPARE_ROWS, attribution, changedPeople, seedDiff } from './iterationCompare'
++import { NEXT_EXPECT, expectedVsActual, nextFor } from './nextIteration'
++import { decisionTally, findingsB, typedRate } from './seriesB'
++import { overallIdeas } from './sessionScore'
++import { runLoop } from './predictionLoop'
++import type { SimData } from './simulation'
++
++// Iteration 2nd (J416 / U310): one change against Iteration 1st (every new insight on a card after the chapter it fires
++// in), everything else the same. These pin the honest reading: as our rules are nothing but the cards can differ.
++const read = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
++const d1 = read('seriesB-iteration1.json')
++const d2 = read('seriesB-iteration2.json')
++const run = d2.iteration!
++
++describe('Iteration 2nd (U310)', () => {
++  it('changes only the cards: same personas, plays, replies, check-ins and ends as Iteration 1st', () => {
++    expect(d2.personas.map((p) => p.id)).toEqual(d1.personas.map((p) => p.id))
++    const asks = (c: SimData['personas'][number]['chapters'][number]) => c.log.filter((e) => e.reply && e.reply.kind !== 'n/a').map((e) => [e.id, e.reply!.t, e.reply!.kind, e.checkin ?? null])
++    const strip = (d: SimData) => JSON.stringify(d.personas.map((p) => ({ end: p.end, ch: p.chapters.map((c) => ({ play: c.play, steer: c.steer, asks: asks(c) })) })))
++    expect(strip(d2)).toBe(strip(d1))
++    expect(typedRate(d2)).toEqual(typedRate(d1))
++    // The only added messages are the brain's insight cards, after the chapter, in played chapters, carrying its insights.
++    for (let i = 0; i < d2.personas.length; i++) for (let k = 0; k < d2.personas[i].chapters.length; k++) {
++      const c2 = d2.personas[i].chapters[k], c1 = d1.personas[i].chapters[k]
++      const extra = c2.log.filter((e) => !c1.log.some((x) => x.id === e.id))
++      for (const e of extra) {
++        expect(e.id).toBe('DS-insight')
++        expect(e.window).toBe('After')
++        expect(e.brain).toBe('insight')
++        expect(c2.play.ok).toBe(true)
++        expect(e.card?.brain?.map((b) => b.rule)).toEqual(c2.data!.decisions.filter((x) => x.type === 'insight').map((x) => x.rule))
++      }
++    }
++  })
++
++  it('shows every insight made in a played chapter: 42 of 44 (5 of 44 in Iteration 1st)', () => {
++    const t1 = decisionTally(d1).find((x) => x.type === 'insight')!, t2 = decisionTally(d2).find((x) => x.type === 'insight')!
++    expect([t1.shown, t1.fired]).toEqual([5, 44])
++    expect([t2.shown, t2.fired]).toEqual([42, 44])
++    for (const p of d2.personas) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) if (x.type === 'insight') expect(x.shown).toBe(c.play.ok)
++  })
++
++  it('reports both realities: as-is identical, the assumption labelled with its two numbers', () => {
++    expect(run.baseline).toBe('series-b-iteration-1')
++    expect([run.assumption.CARD_NEW, run.assumption.CARD_REPEAT]).toEqual([0.04, -0.02])
++    expect(run.assumption.note).toMatch(/ASSUMPTION, hidden from the brain/)
++    expect(changedPeople(run, 'asIs')).toEqual([])
++    const a = attribution(run, 'asIs')
++    expect(a.filter((r) => r.diff !== 0).map((r) => r.row.id)).toEqual(['seen'])
++    expect(run.asIs.first.goal).toBe(-24.53)
++    expect(run.asIs.first.usd).toBe(38.48)
++    // Under the assumption, the honest result (not tuned): fewer chapters played, Maya stops earlier.
++    expect([run.assumed.first.flip, run.assumed.first.care, run.assumed.first.drop]).toEqual([2, 4, 4])
++    expect([run.assumed.second.flip, run.assumed.second.care, run.assumed.second.drop]).toEqual([2, 3, 5])
++    expect(changedPeople(run, 'assumed').map((p) => p.id)).toContain('maya')
++    expect(run.variant.same).toBe(true)
++  })
++
++  it('has 20 seeds; as-is nothing but the cards differs under any seed', () => {
++    expect(run.seeds.rows.map((r) => r.seed)).toEqual(['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)])
++    for (const row of COMPARE_ROWS) {
++      const s = seedDiff(run, 'asIs', row)
++      if (row.id === 'seen') expect(s.better).toBe(20)
++      else expect([s.better, s.worse, s.same]).toEqual([0, 0, 20])
++    }
++    expect(seedDiff(run, 'assumed', COMPARE_ROWS.find((r) => r.id === 'seen')!).better).toBe(20)
++  })
++
++  it('checks Iteration 1st’s expectations against what happened, without rewriting them', () => {
++    const c = expectedVsActual(run)
++    expect(c.map((x) => x.id)).toEqual(NEXT_EXPECT.map((x) => x.id))
++    expect(c.map((x) => x.verdict)).toEqual(['partly', 'met', 'met', 'met'])
++    expect(c[0].actual).toBe('42 of 44')
++    expect(c[1].assumed).toMatch(/2\/4\/4 → 2\/3\/5/)
++  })
++
++  it('finds what changed and proposes Iteration 3rd: one reviewed AI idea against Iteration 2nd', () => {
++    const f = findingsB(d2)
++    expect(f.findings[0].value).toBe('0 of 10')
++    expect(f.findings[1].value).toBe('42 of 44')
++    for (const x of f.findings) for (const c of x.cites) expect(d2.personas.find((p) => p.id === c.persona)!.chapters.some((ch) => ch.n === c.ch)).toBe(true)
++    expect(f.next).toMatch(/Iteration 3rd/)
++    const n = nextFor('series-b-iteration-2')
++    expect(n.target).toBe('Iteration 3rd')
++    expect(n.plan.find((x) => x.id === 'stage-c')?.when).toBe('Iteration 3rd')
++    // The product owner's plan for Iteration 3rd is recorded first (J417): real replies, AI reply variety, more AKPs,
++    // life events, an Insight agent.
++    expect(n.plan.slice(0, 5).map((x) => x.id)).toEqual(['real-replies', 'ai-variety', 'more-akps', 'life-events', 'insight-agent'])
++    const akpIds = new Set(d2.personas.flatMap((p) => p.chapters.flatMap((c) => [...c.akps.flatMap((a) => (a.id ? [a.id] : [])), ...c.log.flatMap((e) => e.akps)])))
++    expect(akpIds.size).toBe(52)
++    expect(n.ran).toBeNull()
++    expect(nextFor('series-b-iteration-1').ran).toMatch(/Iteration 2nd/)
++    // The AI's own ideas: "insights never reach the person" closes; the rest stay.
++    const rules = (d: SimData) => overallIdeas(d, runLoop(d)).map((x) => x.rule)
++    expect(rules(d1)).toContain('insights-unseen')
++    expect(rules(d2)).not.toContain('insights-unseen')
++  })
++
++  it('reruns to byte-identical output, and keeps Iteration 1st byte-identical through the shared engine', () => {
++    const root = resolve(__dirname, '../../../..')
++    const out = execFileSync('node', ['docs/simulation/board/series-b/iteration2/simulate.mjs', '--check'], { cwd: root, encoding: 'utf8', timeout: 180_000 })
++    expect(out).toContain('engine: Iteration 1st (sim + variant) still byte-identical')
++    expect(out).toContain('as-is: Iteration 2nd ends exactly like Iteration 1st for all 10 people')
++    expect(out).toContain('check: identical to seriesB-iteration2.json')
++  }, 200_000)
++})
+diff --git a/src/admin/data/simulation/iterationCompare.ts b/src/admin/data/simulation/iterationCompare.ts
+new file mode 100644
+index 0000000..fadb629
+--- /dev/null
++++ b/src/admin/data/simulation/iterationCompare.ts
+@@ -0,0 +1,95 @@
++import { median, quantile, signTest } from './learning'
++
++/**
++ * Simulation Board (U310, J416): an iteration against its baseline. Iteration 2nd's file carries both arms the generator
++ * ran (docs/simulation/board/series-b/iteration2/simulate.mjs): "as-is" (our persona rules, where no rule reads a card)
++ * and "assumed" (ASSUMPTION A-card, set before looking, hidden from the brain), each with the baseline and the new
++ * iteration, and the same four runs under 20 seeds. Attribution = new iteration − control, where the control is the
++ * baseline under the same reality: only the one change differs. Pure; tested in iteration2.test.ts.
++ */
++
++export interface CompareMeasures {
++  flip: number; care: number; drop: number; played: number
++  insightsFired: number; insightsSeen: number; typedAsked: number; typedAnswered: number
++  checkins: number; felt: number | null
++  goal: number; uplift: number; usd: number; perDollar: number | null; brier: number; velocity: number
++}
++export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
++export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
++export interface CompareArm { first: CompareMeasures; second: CompareMeasures; people: ComparePerson[]; note: string }
++export interface CompareSeedRow { seed: string; asIs: { first: CompareMeasures; second: CompareMeasures }; assumed: { first: CompareMeasures; second: CompareMeasures } }
++export interface IterationRun {
++  n: number
++  /** Registry id of the iteration this one is compared with. */
++  baseline: string
++  change: string
++  assumption: { id: string; CARD_NEW: number; CARD_REPEAT: number; set: string; note: string }
++  asIs: CompareArm
++  assumed: CompareArm
++  seeds: { seeds: string[]; note: string; rows: CompareSeedRow[] }
++  variant: { same: boolean; note: string }
++}
++
++export type Reality = 'asIs' | 'assumed'
++export const REALITY_LABEL: Record<Reality, string> = { asIs: 'As our rules are', assumed: 'With assumption A-card' }
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++const r3 = (x: number) => Math.round(x * 1000) / 1000
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const sgn = (x: number, f: (v: number) => string = (v) => `${v}`) => (x > 0 ? `+${f(x)}` : x < 0 ? `−${f(-x)}` : '0')
++
++export type CompareIcon = 'flip' | 'care' | 'drop' | 'play' | 'insight' | 'typed' | 'felt' | 'score' | 'uplift' | 'cost' | 'dollar' | 'brier'
++export interface CompareRow {
++  id: string
++  label: string
++  icon: CompareIcon
++  get: (m: CompareMeasures) => number | null
++  show: (x: number) => string
++  /** The difference, formatted. */
++  delta: (x: number) => string
++  up: boolean
++  /** No better or worse: a move here is reported, not judged (U310: a safety pause turning into a stop is not “better”). */
++  neutral?: boolean
++  tip: string
++}
++
++export const COMPARE_ROWS: CompareRow[] = [
++  { id: 'flip', label: 'Reached the StateFlip', icon: 'flip', get: (m) => m.flip, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'People of 10 who played every chapter of their plan.' },
++  { id: 'care', label: 'Paused for safety', icon: 'care', get: (m) => m.care, show: (x) => `${x}`, delta: (x) => sgn(x), up: false, neutral: true, tip: 'Not judged better or worse: fewer pauses can mean people stopped first. People the brain’s referral rule paused (three falling check-ins, or two very low).' },
++  { id: 'drop', label: 'Stopped', icon: 'drop', get: (m) => m.drop, show: (x) => `${x}`, delta: (x) => sgn(x), up: false, tip: 'People who missed more than the tolerated days in a row.' },
++  { id: 'played', label: 'Chapters played', icon: 'play', get: (m) => m.played, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Chapters played, all people together.' },
++  { id: 'seen', label: 'Insights seen', icon: 'insight', get: (m) => m.insightsSeen, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Insights the brain made from data sources that reached a card the person saw.' },
++  { id: 'typed', label: 'Typed answered', icon: 'typed', get: (m) => m.typedAnswered, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Typed questions answered (the playbook’s and the brain’s data asks).' },
++  { id: 'felt', label: 'Feels better', icon: 'felt', get: (m) => m.felt, show: pct, delta: (x) => sgn(Math.round(x * 100), (v) => `${v} pts`), up: true, tip: 'Share of answered check-ins where mood after was higher than before.' },
++  { id: 'goal', label: 'Goal score', icon: 'score', get: (m) => m.goal, show: (x) => sgn(r2(x)), delta: (x) => sgn(r2(x)), up: true, tip: 'Sum of every moment’s ± points against the brain’s forecast. A card is not a moment, so it scores nothing itself.' },
++  { id: 'uplift', label: 'Mood uplift', icon: 'uplift', get: (m) => m.uplift, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Mood points gained on answered check-ins (after − before).' },
++  { id: 'usd', label: 'AI cost', icon: 'cost', get: (m) => m.usd, show: (x) => `$${x.toFixed(2)}`, delta: (x) => sgn(r2(x), (v) => `$${v.toFixed(2)}`), up: false, tip: 'The cost model’s estimate for the chapters built (chat turns not priced, so a floor). A card adds no build.' },
++  { id: 'perDollar', label: 'Uplift per $', icon: 'dollar', get: (m) => m.perDollar, show: (x) => x.toFixed(2), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'Mood uplift for each dollar of AI compute.' },
++  { id: 'brier', label: 'Prediction error', icon: 'brier', get: (m) => m.brier, show: (x) => x.toFixed(3), delta: (x) => sgn(r3(x), (v) => v.toFixed(3)), up: false, tip: 'Brier score of the brain’s forecasts (lower is better). The brain does not know about the cards.' },
++]
++
++export interface RowCompare { row: CompareRow; first: number | null; second: number | null; diff: number | null; good: boolean | null }
++/** One reality, seed iter1: baseline (the control) against the new iteration, row by row. */
++export function attribution(it: IterationRun, reality: Reality): RowCompare[] {
++  const a = it[reality]
++  return COMPARE_ROWS.map((row) => {
++    const x = row.get(a.first), y = row.get(a.second)
++    const diff = x === null || y === null ? null : r3(y - x)
++    return { row, first: x, second: y, diff, good: diff === null || diff === 0 || row.neutral ? null : row.up ? diff > 0 : diff < 0 }
++  })
++}
++
++export interface SeedDiff { better: number; worse: number; same: number; median: number; lo: number; hi: number; p: number; values: number[] }
++/** Per seed, new iteration − control in one reality; better = in the row's good direction; two-sided sign test. */
++export function seedDiff(it: IterationRun, reality: Reality, row: CompareRow): SeedDiff {
++  const values = it.seeds.rows.map((r) => { const x = row.get(r[reality].first), y = row.get(r[reality].second); return x === null || y === null ? null : r3(y - x) }).filter((x): x is number => x !== null)
++  const better = values.filter((d) => (row.up ? d > 0 : d < 0)).length
++  const worse = values.filter((d) => (row.up ? d < 0 : d > 0)).length
++  return { better, worse, same: values.length - better - worse, median: median(values), lo: quantile(values, 0.1), hi: quantile(values, 0.9), p: signTest(better, worse), values }
++}
++
++/** People whose end differs between the control and the new iteration in one reality (seed iter1). */
++export const changedPeople = (it: IterationRun, reality: Reality) => it[reality].people.filter((p) => p.first.outcome !== p.second.outcome || p.first.ch !== p.second.ch)
++
++/** Outcome counts as goal/safety/stopped, e.g. 2/4/4. */
++export const outcomeText = (m: CompareMeasures) => `${m.flip}/${m.care}/${m.drop}`
+diff --git a/src/admin/data/simulation/iterationRegistry.test.ts b/src/admin/data/simulation/iterationRegistry.test.ts
+index 26423e8..943fd77 100644
+--- a/src/admin/data/simulation/iterationRegistry.test.ts
++++ b/src/admin/data/simulation/iterationRegistry.test.ts
+@@ -13,10 +13,15 @@ describe('the iteration registry (U309)', () => {
+     for (const m of MODULE_IDS) expect(TAB_ORDER).toContain(MODULES[m].tab)
+   })
+ 
+-  it('Iteration 1st has every module today, and its old name maps to the new one', () => {
+-    expect(ITERATIONS[0].label).toBe('Iteration 1st')
+-    expect(ITERATIONS[0].id).toBe('series-b-iteration-1')
++  it('Iteration 2nd has every module; Iteration 1st every one but the baseline comparison; old names map to new ones', () => {
++    expect(ITERATIONS[0].label).toBe('Iteration 2nd')
++    expect(ITERATIONS[0].id).toBe('series-b-iteration-2')
++    expect(ITERATIONS[0].modules).toEqual(MODULE_IDS)
++    expect(ITERATIONS[1].label).toBe('Iteration 1st')
++    expect(ITERATIONS[1].id).toBe('series-b-iteration-1')
++    expect(MODULE_IDS.filter((m) => !hasModule(ITERATIONS[1], m))).toEqual(['vsBaseline', 'expectedActual'])
+     expect(boardTabs()).toEqual(TAB_ORDER)
++    expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
+     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
+   })
+ 
+@@ -30,4 +35,19 @@ describe('the iteration registry (U309)', () => {
+     expect(boardTabs([older, later])).toEqual(TAB_ORDER)
+     expect(valuesOnBoard([older.values, later.values]).map((v) => v.id)).toEqual(VALUES.map((v) => v.id))
+   })
++
++  it('every iteration from 2nd on says what changed, what was added and what stayed; the first is the baseline (J417)', () => {
++    const oldest = ITERATIONS[ITERATIONS.length - 1]
++    expect(oldest.changes.baseline).toBe(true)
++    for (const it of ITERATIONS.slice(0, -1)) {
++      const c = it.changes
++      if (c.baseline) throw new Error(`${it.id} has no changes`)
++      expect(ITERATIONS.some((x) => x.id === c.against)).toBe(true)
++      expect(c.changed.length).toBeGreaterThan(0)
++      expect(c.added.length).toBeGreaterThan(0)
++      expect(c.same.length).toBeGreaterThan(0)
++      for (const l of [...c.changed, ...c.added]) expect(l.tip.length).toBeGreaterThan(l.text.length)
++    }
++    for (const it of ITERATIONS) expect(hasModule(it, 'changes')).toBe(true)
++  })
+ })
+diff --git a/src/admin/data/simulation/iterationValues.ts b/src/admin/data/simulation/iterationValues.ts
+index 56c1b0a..1e1ee38 100644
+--- a/src/admin/data/simulation/iterationValues.ts
++++ b/src/admin/data/simulation/iterationValues.ts
+@@ -1,6 +1,6 @@
+ import { committedRun, runStats } from './learning'
+ import { runLoop } from './predictionLoop'
+-import { decisionTally } from './seriesB'
++import { decisionTally, typedRate } from './seriesB'
+ import { costSummary } from './sessionScore'
+ import { goalSummary } from '../../../brain/goalScore'
+ import type { SimData } from './simulation'
+@@ -42,6 +42,16 @@ export const VALUES: IterationValue[] = [
+     tip: 'Sum of every moment’s ± points against the brain’s forecast. Above 0 = ahead of forecast.',
+     read: (d) => { const g = goalSummary(runLoop(d).loop); return { value: `${g.score > 0 ? '+' : g.score < 0 ? '−' : ''}${Math.abs(g.score)}`, sub: `${g.up} up · ${g.down} down` } },
+   },
++  {
++    id: 'mood-uplift', label: 'Mood uplift', icon: 'uplift', better: 'up', since: 'U310',
++    tip: 'Mood points gained on answered check-ins (after − before), all people together.',
++    read: (d) => { const s = runStats(committedRun(d)); return { value: `${s.uplift > 0 ? '+' : ''}${s.uplift}`, sub: `${s.played} chapters played` } },
++  },
++  {
++    id: 'typed-answered', label: 'Typed answered', icon: 'other', better: 'up', since: 'U310',
++    tip: 'Typed questions the person answered, of those asked (the playbook’s and the brain’s data asks).',
++    read: (d) => { const t = typedRate(d); return t.all ? { value: `${t.ok} of ${t.all}`, sub: `${Math.round((t.ok / t.all) * 100)}%` } : null },
++  },
+   {
+     id: 'cost-chapter', label: 'AI cost a chapter', icon: 'cost', better: 'down', since: 'U307',
+     tip: 'The cost model’s estimate per chapter built (chat turns not priced, so a floor).',
+@@ -52,6 +62,11 @@ export const VALUES: IterationValue[] = [
+     tip: 'Mood points gained on answered check-ins for each dollar of AI compute.',
+     read: (d) => { const s = runStats(committedRun(d)); return s.density.perDollar === null ? null : { value: `${r2(s.density.perDollar)}`, sub: `${s.uplift} pts ÷ $${s.usd.toFixed(2)}` } },
+   },
++  {
++    id: 'prediction', label: 'Prediction error', icon: 'other', better: 'down', since: 'U310',
++    tip: 'Brier score of the brain’s forecasts before each moment (0 = perfect, 0.25 = a coin flip). Lower is better.',
++    read: (d) => { const r = runLoop(d).overall; return { value: r.loop.brier.toFixed(3), sub: `${Math.round(r.loop.hit * 100)}% right calls` } },
++  },
+   {
+     id: 'insights-seen', label: 'Insights seen', icon: 'insight', better: 'up', since: 'U300',
+     tip: 'Insights the brain made from data sources that reached a card the person saw (the next iteration’s hypothesis is to show them all).',
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+index cabe4c2..8a1a004 100644
+--- a/src/admin/data/simulation/nextIteration.ts
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -1,7 +1,8 @@
+ import { goalSummary } from '../../../brain/goalScore'
+ import type { LoopResult } from './predictionLoop'
+-import { decisionTally, fmtCounts } from './seriesB'
++import { decisionTally, fmtCounts, typedRate } from './seriesB'
+ import { outcomeCounts, type SimData } from './simulation'
++import { changedPeople, outcomeText, type IterationRun } from './iterationCompare'
+ 
+ /**
+  * Simulation Board → Next iteration (U307, J413): what we expect Iteration 2nd to show, and what we plan.
+@@ -63,7 +64,105 @@ export const NEXT_PLAN: PlanItem[] = [
+   },
+ ]
+ 
+-/** Iteration 1's value of each expectation, for “now → expected”. */
++/* ------------------------------------------------------------ U310 (J416): Iteration 3rd, proposed after Iteration 2nd */
++
++/**
++ * What we expect Iteration 3rd to show. Written after Iteration 2nd ran and BEFORE Iteration 3rd exists, from how the
++ * engine works today; expectations, not results. Stage C: one of the AI's own ideas, reviewed by a person, tested
++ * against a control (Iteration 2nd, same seeds).
++ */
++export const NEXT_EXPECT_3: Expect[] = [
++  {
++    id: 'typed', metric: 'Typed answered', expect: 'up', dir: 'up', short: 'Chips + optional say more',
++    why: 'The AI’s idea “typed questions go unanswered” proposes answer chips with an optional say more for the people it fires for. Chips are answered when a roll is under the person’s tap rate, which is higher than their talk rate for these people, so more of those questions get an answer. Typed words may get fewer (say more is optional).',
++  },
++  {
++    id: 'outcomes', metric: 'Outcomes', expect: 'small move', dir: 'same', short: 'Goal / safety / stopped',
++    why: 'An unanswered question before a chapter costs −0.10 on the play chance. More answers means fewer of those costs, so a few plays can change, and with them where a journey ends. Expect at most a small move, in either direction; a move is reported as it lands.',
++  },
++  {
++    id: 'goal', metric: 'Goal score, all', expect: '± small', dir: 'same', short: 'Moments vs forecast',
++    why: 'A chip moment is forecast at the chip prior (70%) instead of the typed one (50%), so a chip answer earns fewer points than a typed one did, and a miss costs more. The total can go either way; we do not tune the forecast to make it look better.',
++  },
++  {
++    id: 'control', metric: 'Control', expect: '2nd', dir: 'same', short: 'Same seeds, same reality',
++    why: 'Iteration 2nd is the control: same personas, voices, sources, plans, rules and 20 seeds; only the reviewed idea differs. Reported as our rules are and under any assumption it needs, labelled and set before looking.',
++  },
++]
++
++/**
++ * The product owner's plan for Iteration 3rd (J417, recorded 18 Dec 2026, not built), with the business owner's ideas
++ * (A163 to A166). Several changes: they are sequenced against the one-change rule when Iteration 3rd is scoped.
++ */
++export const OWNER_PLAN_3: PlanItem[] = [
++  {
++    id: 'real-replies', kind: 'change', title: 'Replies the way real people chat', short: 'Not “4 → 5” every chapter.', when: 'Owner plan · 3rd',
++    detail: 'The product owner: far more real exchanges between the person and the AI. Today a persona answers the mood card with the chip every chapter (“Mood 0–10, before and after” → “4 → 5”), which nobody would do. Improve the personas, above all in how they answer: skip, answer late, answer in words, answer part of it, ask back. The persona voice rule stays and gets stricter.',
++  },
++  {
++    id: 'ai-variety', kind: 'change', title: 'AI replies as varied as the real chat', short: 'Cards, rankings, weekly data, plans, Apply chips.', when: 'Owner plan · 3rd',
++    detail: 'The business owner’s screenshots: the AI answers like the app’s own chat: insight cards (“Less coffee, better sleep”), a “what helps you most” ranking with bars (for example slow breathing, rain, body scan), a weekly data-source summary (watch and calendar: sleep, HRV, late nights, with sparklines and an “Example readings” label), a plan card (“Your plan: from feeling anxious to security, 42 chapters, chapters 1–3 …”) and Apply / Review changes chips. Every one correct and safe: numbers only from the run, example data labelled, nothing that reads as a diagnosis.',
++  },
++  {
++    id: 'more-akps', kind: 'change', title: 'Many more AKPs in use', short: '52 AKPs used of 4,058 in the catalogue.', when: 'Owner plan · 3rd',
++    detail: 'Iteration 2nd uses 52 distinct AKPs (counted from its data) of the 4,058 in the catalogue. Draw the plan’s practices, voices, music and images from far more of the catalogue, still through the brain’s plan and the safety filters.',
++  },
++  {
++    id: 'life-events', kind: 'change', title: 'Real-world life scenarios and events', short: 'The business owner’s idea.', when: 'Owner plan · 3rd',
++    detail: 'The business owner: give the personas more of real life (a deadline week, a sick child, travel, a late shift, a good weekend) as events in the run, so the brain has to react to them. Each event and its effect is labelled as our assumption.',
++  },
++  {
++    id: 'insight-agent', kind: 'variant', title: 'An Insight agent that owns insights', short: 'Scored; kept only if the ± rises.', when: 'Owner plan · 3rd',
++    detail: 'The business owner’s idea: one agent owns the insights, is scored on what follows them, and keeps an insight type only if the ± score rises. Iteration 2nd shows why it matters: one insight repeated in most chapters scored worse under our assumption.',
++  },
++]
++
++export const NEXT_PLAN_3: PlanItem[] = [
++  {
++    id: 'stage-c', kind: 'change', title: 'Stage C: one reviewed AI idea vs a control', short: 'The one change in Iteration 3rd.', when: 'Iteration 3rd',
++    detail: 'The AI proposes, a person decides: a person reviews the AI’s own ideas from Iteration 2nd (above) and picks one. The first candidate that needs no clinical review is “typed questions go unanswered → chips with an optional say more”, only for the people it fired for. Ideas that touch the practice (mood falling: wellness reviewer) or safety (referral on small dips: clinical lead) wait for their reviewer. Control: Iteration 2nd, same 20 seeds.',
++  },
++  {
++    id: 'repeat-cards', kind: 'variant', title: 'Show an insight once, then only when it changes', short: 'From Iteration 2nd under A-card.', when: 'Only with evidence',
++    detail: 'Under assumption A-card a repeated insight card lowers the next play chance, and Iteration 2nd showed Maya the same insight in most chapters. A repeat-aware card would only help if real people react that way: our assumption, not a finding. Needs real-user evidence before it becomes an iteration.',
++  },
++  {
++    id: 'card-rule', kind: 'gap', title: 'A card feeds no persona rule', short: 'Outcomes move only under an assumption.', when: 'Pilot',
++    detail: 'Iteration 2nd showed every insight but no outcome could move: no persona rule reads what a card says. How a real person reacts to seeing their own data is unknown here; a pilot with real check-ins, or a harness with real agents and people, is the only way to learn it.',
++  },
++  {
++    id: 'ablations', kind: 'gap', title: 'Ablations', short: 'Remove one input at a time.', when: 'Later',
++    detail: 'Run without one source, one agent or one rule at a time to see which part carries the result. Not built.',
++  },
++  {
++    id: 'garmin', kind: 'gap', title: 'Stress rules never fire', short: 'Nobody has a source with stress or energy.', when: 'Later',
++    detail: 'No persona has Garmin (or another source with a stress or body-battery signal), so the stress and energy rules cannot fire. Give one persona Garmin, where their story allows it, as its own labelled run.',
++  },
++  {
++    id: 'referral', kind: 'gap', title: 'Referral fires on noise', short: '“Falling three check-ins” pauses people on small dips.', when: 'Clinical lead',
++    detail: 'The brain’s rule refers someone after three falling check-ins; on simulated noise it pauses four of ten people. The threshold is the clinical lead’s decision, not ours to tune.',
++  },
++  {
++    id: 'chat-cost', kind: 'gap', title: 'Chat turns not priced', short: 'Cost counts chapters only.', when: 'Later',
++    detail: 'The cost model prices a chapter (script, voice, music, image). The chat agents’ own turns have no price in it yet, so cost per chapter here is a floor.',
++  },
++]
++
++export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
++/** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
++export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
++  'series-b-iteration-1': {
++    target: 'Iteration 2nd', expect: NEXT_EXPECT, plan: NEXT_PLAN, ran: 'Ran on 18 Dec 2026 as Iteration 2nd: its Results tab checks each expectation against what happened.',
++    planTip: 'One change at a time keeps the effect readable: Iteration 2nd tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.',
++  },
++  'series-b-iteration-2': {
++    target: 'Iteration 3rd', expect: NEXT_EXPECT_3, plan: [...OWNER_PLAN_3, ...NEXT_PLAN_3], ran: null,
++    planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
++  },
++}
++export const nextFor = (id: string): NextSpec => NEXT_BY_ITERATION[id] ?? NEXT_BY_ITERATION['series-b-iteration-1']
++
++/** The current value of each expectation, for “now → expected” (any iteration's data). */
+ export function nextNow(d: SimData, r: LoopResult): Record<string, string> {
+   const ins = decisionTally(d).find((x) => x.type === 'insight')
+   const checks = d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((e) => e.ui === 'rating' && e.checkin && !e.reply?.rule.startsWith('merged')).map((e) => e.checkin!)))
+@@ -74,5 +173,51 @@ export function nextNow(d: SimData, r: LoopResult): Record<string, string> {
+     outcomes: fmtCounts(outcomeCounts(d)),
+     felt: checks.length ? `${Math.round((better / checks.length) * 100)}%` : '–',
+     goal: `${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(g)}`,
++    typed: (() => { const t = typedRate(d); return `${t.ok}/${t.all}` })(),
++    control: '1st',
+   }
+ }
++
++/* ------------------------------------------------------------ U310: expected (written before) vs actual */
++
++export type Verdict = 'met' | 'partly' | 'missed'
++export interface ExpectCheck { id: string; metric: string; expected: string; actual: string; verdict: Verdict; why: string; assumed: string }
++
++/**
++ * Iteration 1st's expectations for Iteration 2nd (NEXT_EXPECT, written before the run) against what Iteration 2nd's
++ * file says happened, as our rules are, with the same numbers under assumption A-card beside them. Never rewritten
++ * after the run: a miss is shown as a miss.
++ */
++export function expectedVsActual(it: IterationRun): ExpectCheck[] {
++  const a = it.asIs, s = it.assumed
++  const f = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
++  const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`
++  const unseen = a.second.insightsFired - a.second.insightsSeen
++  const moved = changedPeople(it, 'assumed')
++  return NEXT_EXPECT.map((x): ExpectCheck => {
++    if (x.id === 'insights') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.second.insightsSeen} of ${a.second.insightsFired}`,
++      verdict: unseen === 0 ? 'met' : 'partly',
++      why: unseen === 0 ? 'Every insight the brain made reached a card.' : `Up from ${a.first.insightsSeen} of ${a.first.insightsFired}. ${unseen} fired in a chapter the person never played (the one their journey stopped on), so there was no After window to show it in. “All” was too strong: all in chapters played.`,
++      assumed: `${s.second.insightsSeen} of ${s.second.insightsFired}`,
++    }
++    if (x.id === 'outcomes') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${outcomeText(a.first)} → ${outcomeText(a.second)}`,
++      verdict: outcomeText(a.first) === outcomeText(a.second) && changedPeople(it, 'asIs').length === 0 ? 'met' : 'missed',
++      why: 'No persona rule reads a card, so every play, reply and check-in is the same, under all 20 seeds (the generator refuses otherwise).',
++      assumed: `${outcomeText(s.first)} → ${outcomeText(s.second)}${moved.length ? ` (${moved.map((p) => p.name).join(', ')})` : ''}`,
++    }
++    if (x.id === 'felt') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${f(a.first.felt)} → ${f(a.second.felt)}`,
++      verdict: a.first.felt === a.second.felt ? 'met' : 'missed',
++      why: 'Check-ins come from the persona’s own lift and dice, which no card reads.',
++      assumed: `${f(s.first.felt)} → ${f(s.second.felt)}`,
++    }
++    return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${g(a.first.goal)} → ${g(a.second.goal)}`,
++      verdict: a.first.goal === a.second.goal ? 'met' : 'missed',
++      why: 'A card is a statement, not a moment, so it adds no points; the forecasts are the same.',
++      assumed: `${g(s.first.goal)} → ${g(s.second.goal)}`,
++    }
++  })
++}
+diff --git a/src/admin/data/simulation/personaVoice.test.ts b/src/admin/data/simulation/personaVoice.test.ts
+index 7e634e4..b279a8b 100644
+--- a/src/admin/data/simulation/personaVoice.test.ts
++++ b/src/admin/data/simulation/personaVoice.test.ts
+@@ -11,7 +11,8 @@ import type { SimData } from './simulation'
+ type Bank = Record<'pos' | 'neu' | 'neg', string[]>
+ type Voice = { line: string; profile: Record<string, string>; noteRate: number; typed: Bank; note: Bank }
+ 
+-const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
++// U310: every run on the board is linted, Iteration 1st and Iteration 2nd.
++const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
+ const voicesPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/voices.mjs')).href
+ type Mod = { VOICES: Record<string, Voice>; ANSWERS: Record<string, Record<string, Bank>>; INTENT_OF: Record<string, string>; REALISM: Record<string, { never: string[]; quiet: string }> }
+ const loadMod = async () => (await import(/* @vite-ignore */ voicesPath)) as Mod
+@@ -32,7 +33,7 @@ const MAX_CHARS = 60
+ const MAX_REPEAT = 2
+ 
+ /** Every free text a persona sent in the run: typed answers, and the words after a mood chip. */
+-function personaTexts() {
++function personaTexts(d: SimData) {
+   const out: { id: string; text: string }[] = []
+   for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
+     const t = e.reply?.t
+@@ -45,14 +46,6 @@ function personaTexts() {
+ const hasWord = (text: string, w: string) => new RegExp(`(^|[^a-z])${w.replace(/[-]/g, '\\-')}`, 'i').test(text)
+ 
+ describe('persona voice (standing rule J411)', () => {
+-  it('has a voice profile with a one-line summary for every persona on the board', async () => {
+-    const V = await loadVoices()
+-    for (const p of d.personas) {
+-      expect(p.voice?.line).toBe(V[p.id].line)
+-      expect(p.voice!.line.length).toBeLessThanOrEqual(40)
+-    }
+-  })
+-
+   it('keeps every bank line short, digit-free, neutral and jargon-free, with no AKP name', async () => {
+     const m = await loadMod()
+     const names = akps().map((a) => a.name.toLowerCase()).filter((n) => n.length > 5)
+@@ -78,9 +71,19 @@ describe('persona voice (standing rule J411)', () => {
+       }
+     }
+   })
++})
++
++describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
++  it('has a voice profile with a one-line summary for every persona on the board', async () => {
++    const V = await loadVoices()
++    for (const p of d.personas) {
++      expect(p.voice?.line).toBe(V[p.id].line)
++      expect(p.voice!.line.length).toBeLessThanOrEqual(40)
++    }
++  })
+ 
+   it('in the run, no persona text over the cap, banned or repeated more than twice by one persona', () => {
+-    const texts = personaTexts()
++    const texts = personaTexts(d)
+     expect(texts.length).toBeGreaterThan(40)
+     const count = new Map<string, number>()
+     for (const { id, text } of texts) {
+diff --git a/src/admin/data/simulation/seriesB.test.ts b/src/admin/data/simulation/seriesB.test.ts
+index c849449..ec381c8 100644
+--- a/src/admin/data/simulation/seriesB.test.ts
++++ b/src/admin/data/simulation/seriesB.test.ts
+@@ -44,9 +44,9 @@ describe('Series B · Iteration 1', () => {
+     expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT1'])
+   })
+ 
+-  it('keeps only Series B · Iteration 1 (Series A deleted) and opens on it', async () => {
+-    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 1st'])
+-    expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-1')
++  it('keeps Series B only (Series A deleted) and opens on Iteration 2nd, with Iteration 1st selectable (U310)', async () => {
++    expect(ITERATIONS.map((x) => x.label)).toEqual(['Iteration 2nd', 'Iteration 1st'])
++    expect(DEFAULT_ITERATION.id).toBe('series-b-iteration-2')
+     const loaded = await DEFAULT_ITERATION.load()
+     expect(loaded.series).toBe('B')
+   })
+diff --git a/src/admin/data/simulation/seriesB.ts b/src/admin/data/simulation/seriesB.ts
+index e107100..3c1105e 100644
+--- a/src/admin/data/simulation/seriesB.ts
++++ b/src/admin/data/simulation/seriesB.ts
+@@ -5,6 +5,7 @@
+  * (same everything, no data sources) and the three findings with the one change proposed next.
+  */
+ import { OUTCOME_ORDER, isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
++import { changedPeople, outcomeText } from './iterationCompare'
+ 
+ export const DECISION_LABEL: Record<BrainDecisionType, string> = {
+   insight: 'Insight',
+@@ -97,6 +98,36 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
+   const asks = d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((x) => x.brain === 'missing').map((x) => ({ p, c, x }))))
+   const asksOk = asks.filter((a) => a.x.reply?.kind !== 'none')
+   const onEnd = e.chapters.filter((x) => d.personas.some((p) => p.id === x.id && p.end.outcome !== 'flip' && p.end.ch === x.ch))
++  // U310: Iteration 2nd reports its one change against Iteration 1st instead of the data-source effect (unchanged).
++  const it = d.iteration
++  if (it) {
++    const moved = changedPeople(it, 'assumed')
++    const unseen = insChapters.filter(({ c }) => !c.play.ok)
++    return {
++      findings: [
++        {
++          value: `${changedPeople(it, 'asIs').length} of ${d.personas.length}`,
++          short: 'outcomes changed by the cards',
++          line: `outcomes changed by showing every insight (goal/safety/stopped ${outcomeText(it.asIs.first)} in Iteration 1st, ${outcomeText(it.asIs.second)} now): no persona rule reads a card. Under assumption A-card (labelled, set before looking): ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`,
++          cites: moved.slice(0, 3).map((p) => ({ persona: p.id, name: p.name, ch: Math.min(p.first.ch, p.second.ch) })),
++        },
++        {
++          value: `${ins.shown} of ${ins.fired}`,
++          short: 'insights the person saw',
++          line: `insights reached a card (${it.asIs.first.insightsSeen} of ${it.asIs.first.insightsFired} in Iteration 1st): each now shows after the chapter it fires in; ${ins.fired - ins.shown} fired in a chapter the person never played`,
++          cites: [...unseen, ...insShown].slice(0, 3).map((x) => ({ persona: x.p.id, name: x.p.name, ch: x.c.n })),
++        },
++        {
++          value: `${noSource.length} of ${d.personas.length}`,
++          short: 'people shared no data',
++          line: `people gave the brain nothing (no source, or paused: ${noSource.map((p) => p.name).join(', ')}), so no insight could reach them; unchanged from Iteration 1st`,
++          cites: asks.slice(0, 3).map((a) => ({ persona: a.p.id, name: a.p.name, ch: a.c.n })),
++        },
++      ],
++      nextShort: 'Next: test one reviewed AI idea against a control.',
++      next: 'Proposed for Iteration 3rd (Stage C): a person reviews the AI’s own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd as the control, same 20 seeds.',
++    }
++  }
+   return {
+     findings: [
+       {
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 518140e..60e2ca1 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -1,4 +1,5 @@
+ import type { VariantFile } from './learning'
++import type { IterationRun } from './iterationCompare'
+ import type { Reading } from '../signals'
+ /**
+  * Admin → Simulation Board (U292, J398): the typed shape of a simulation iteration's output and
+@@ -46,8 +47,8 @@ export interface LogEntry {
+   /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
+   sayMore?: boolean
+   more?: SayMore
+-  /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check). */
+-  brain?: 'missing' | 'already-ok'
++  /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check; U310 Iteration 2nd: `insight`, a card after the chapter). */
++  brain?: 'missing' | 'already-ok' | 'insight'
+   /** J408: the change sheet this message opens, filled from the chapter's context. */
+   sheet?: ChangeSheet
+   /** J408: experiments the person added, tried in this build only. */
+@@ -199,6 +200,8 @@ export interface SimData {
+   /** Series B on: which series the run belongs to, and the data-source assumption table. */
+   series?: 'B'
+   dataSources?: { note: string; table: Record<string, { sources: string[]; consent: Record<string, string>; why: string; syncGap?: string }> }
++  /** U310 on: the one change against the baseline iteration, its assumption, both arms and 20 seeds (iterationCompare.ts). */
++  iteration?: IterationRun
+ }
+ 
+ /* ------------------------------------------------------------ the iteration registry (U309, J415) */
+@@ -214,6 +217,7 @@ export const TAB_ORDER: SimTab[] = ['results', 'simulation', 'learning', 'data',
+ 
+ /** Every section the board knows how to draw, the tab it lives on and the update that added it. */
+ export const MODULES = {
++  changes: { label: 'Changes', tab: 'results', since: 'U310' },
+   outcomes: { label: 'Outcome and what we learnt', tab: 'results', since: 'U292' },
+   values: { label: 'Iteration values', tab: 'results', since: 'U309' },
+   goals: { label: 'Goals vs simulated', tab: 'results', since: 'U306' },
+@@ -234,6 +238,8 @@ export const MODULES = {
+   personaVoice: { label: 'Persona voice', tab: 'data', since: 'U307' },
+   metricRegistry: { label: 'Metrics in the AI brain', tab: 'data', since: 'U307' },
+   nextPlan: { label: 'What we expect and plan', tab: 'next', since: 'U307' },
++  vsBaseline: { label: 'Against the previous iteration', tab: 'results', since: 'U310' },
++  expectedActual: { label: 'Expected vs actual', tab: 'results', since: 'U310' },
+   loopMath: { label: 'Loop & math', tab: 'math', since: 'U308' },
+ } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
+ export type ModuleId = keyof typeof MODULES
+@@ -262,20 +268,63 @@ export interface IterationEntry {
+   load: () => Promise<SimData>
+   /** The learned-weights variant file, if the iteration ran one (lazy). */
+   variant?: () => Promise<VariantFile>
++  /**
++   * Standing rule (product owner, J417 / U310): every iteration from 2nd on says what changed against the previous one,
++   * what was added to the board (modules, values, metrics) and what stayed the same. The first run says `baseline`.
++   */
++  changes: IterationChanges
+ }
++export type ChangeIcon = 'change' | 'module' | 'value' | 'metric' | 'assumption' | 'engine' | 'same'
++export interface ChangeLine { icon: ChangeIcon; text: string; tip: string }
++export type IterationChanges = { baseline: true; note: string } | { baseline?: false; against: string; changed: ChangeLine[]; added: ChangeLine[]; same: string[] }
++
++/** Sections only an iteration run against a baseline has (U310): Iteration 1st was the baseline, so it reads "not measured". */
++const AGAINST_BASELINE: ModuleId[] = ['vsBaseline', 'expectedActual']
++const ALL_METRICS = ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']
++const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered', 'cost-chapter', 'uplift-dollar', 'prediction', 'insights-seen']
++const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+ 
+ export const ITERATIONS: IterationEntry[] = [
++  {
++    id: 'series-b-iteration-2',
++    label: 'Iteration 2nd',
++    ran: '18 Dec 2026 · 20 seeds',
++    model: 'One change: every new insight on a card.',
++    detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
++    modules: MODULE_IDS,
++    metrics: ALL_METRICS,
++    values: ALL_VALUES,
++    load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
++    variant: variant1,
++    changes: {
++      against: 'series-b-iteration-1',
++      changed: [
++        { icon: 'change', text: 'Every new insight on a card', tip: 'The one change: when the brain has insights in a chapter and no playbook card carries them, the chapter’s After window opens with an insight card that does, in every chapter it fires. 37 new cards; insights seen 5 → 42 of 44.' },
++        { icon: 'assumption', text: 'A second reality: assumption A-card', tip: 'No persona rule reads a card, so the run is also shown under a labelled assumption set before looking and hidden from the brain: +0.04 next play chance after a new insight, −0.02 after a repeat. The control (Iteration 1st) gets it too.' },
++        { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
++      ],
++      added: [
++        { icon: 'module', text: 'Iteration 2nd vs 1st', tip: 'Results: reality switch, big tiles, attribution table against the control, a 20-seed dot strip with a sign test per row, who moved, the learning-variant check.' },
++        { icon: 'module', text: 'Expected vs actual', tip: 'Results: Iteration 1st’s expectations, written before, against what happened.' },
++        { icon: 'module', text: 'Changes (this block)', tip: 'Standing rule from the product owner: every iteration from 2nd on lists what changed, what was added and what stayed.' },
++        { icon: 'module', text: 'The AI’s ideas vs Iteration 1st', tip: 'Next iteration: ideas gone, kept and new against the previous run.' },
++        { icon: 'value', text: 'Mood uplift · Typed answered · Prediction error', tip: 'Three new headline values. They read any run’s data, so Iteration 1st shows them too.' },
++      ],
++      same: ['10 personas, voices and answer banks', 'Data sources and signals', 'Plans and playbook', 'Persona rules', 'Scoring and cost model', 'Learning loop and variant', 'Seeds: iter1 + 19'],
++    },
++  },
+   {
+     id: 'series-b-iteration-1',
+     label: 'Iteration 1st',
+     ran: '18 Dec 2026 · seed “iter1”',
+     model: 'First run with data sources (watch, calendar, to-dos).',
+     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
+-    modules: MODULE_IDS,
+-    metrics: ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar'],
+-    values: ['stateflips', 'goal-score', 'cost-chapter', 'uplift-dollar', 'insights-seen'],
++    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m)),
++    metrics: ALL_METRICS,
++    values: ALL_VALUES,
+     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+-    variant: () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
++    variant: variant1,
++    changes: { baseline: true, note: 'The first run with data sources: the baseline every later iteration is compared with.' },
+   },
+ ]
+ 
+@@ -285,6 +334,7 @@ export const hasModule = (it: IterationEntry, m: ModuleId) => it.modules.include
+ export const tabMeasured = (it: IterationEntry, t: SimTab) => it.modules.some((m) => MODULES[m].tab === t)
+ 
+ export const loadIteration = (id: string) => (ITERATIONS.find((x) => x.id === id) ?? ITERATIONS[0]).load()
++export const iterationById = (id: string) => ITERATIONS.find((x) => x.id === id)
+ /** The default when the board opens. */
+ export const DEFAULT_ITERATION = ITERATIONS[0]
+ 
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index f08a68d..d9df9c1 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -5,12 +5,12 @@ import { SimulationBoardPage } from './SimulationBoardPage'
+ import { ITERATIONS } from '../data/simulation/simulation'
+ 
+ describe('SimulationBoardPage', () => {
+-  it('opens on Series B · Iteration 1 with the data-source summary and sources per persona', async () => {
++  it('opens on Iteration 2nd with the data-source summary and sources per persona; Iteration 1st stays selectable', async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
+-    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-1')
+-    // Series A is deleted (U301): the picker offers the one run.
+-    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Iteration 1st · 18 Dec 2026 · seed “iter1”'])
++    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-2')
++    // Series A is deleted (U301); U310: Iteration 2nd is the default and Iteration 1st is the baseline beside it.
++    expect([...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)).toEqual(['Iteration 2nd · 18 Dec 2026 · 20 seeds', 'Iteration 1st · 18 Dec 2026 · seed “iter1”'])
+     expect(screen.getByText('Data-source effect')).toBeTruthy()
+     fireEvent.click(screen.getByRole('tab', { name: /Simulation/ }))
+     await screen.findByRole('list', { name: 'Personas' })
+@@ -61,6 +61,10 @@ describe('SimulationBoardPage', () => {
+   it('keeps each summary card short, with the full sentence behind the ⓘ', { timeout: 15000 }, async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
++    expect(screen.getByText('outcomes changed by the cards')).toBeTruthy()
++    expect(document.querySelector('[data-sim-next]')?.textContent).toBe('Next: test one reviewed AI idea against a control.')
++    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
++    await screen.findByText('outcomes changed by data', {}, { timeout: 5000 })
+     const cards = [...document.querySelectorAll('[data-sim-finding]')]
+     expect(cards).toHaveLength(3)
+     expect(screen.getByText('outcomes changed by data')).toBeTruthy()
+@@ -164,15 +168,42 @@ describe('SimulationBoardPage', () => {
+     try {
+       render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+       await screen.findByRole('region', { name: 'Iteration values' }, { timeout: 5000 })
+-      expect(document.querySelectorAll('[data-sim-value]').length).toBe(5)
++      expect(document.querySelectorAll('[data-sim-value]').length).toBe(8)
+       fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'probe' } })
+       await screen.findByText(/Goals vs simulated/, {}, { timeout: 5000 })
+       expect(document.querySelectorAll('[data-sim-not-measured]').length).toBeGreaterThan(3)
+-      expect(screen.getAllByText(/not measured in this iteration/).length).toBe(4)
++      expect(screen.getAllByText(/not measured in this iteration/).length).toBe(7)
+       fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
+       expect(screen.getByText(/not measured in Iteration probe/)).toBeTruthy()
+     } finally {
+       ITERATIONS.pop()
+     }
+   })
++
++  it('Results: Iteration 2nd vs 1st with attribution, 20 seeds and expected vs actual; Next proposes Iteration 3rd (U310)', { timeout: 20000 }, async () => {
++    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    const sec = await screen.findByRole('region', { name: 'Against the previous iteration' }, { timeout: 5000 })
++    expect(sec.textContent).toMatch(/Iteration 2nd vs 1st/)
++    expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/Changed vs Iteration 1st/)
++    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(8)
++    expect(sec.textContent).toMatch(/5 → 42/)
++    expect(document.querySelectorAll('[data-sim-vs-row]').length).toBe(12)
++    expect(screen.getByText(/Nobody: every journey ends where it did/)).toBeTruthy()
++    fireEvent.click(screen.getByRole('radio', { name: /With assumption A-card/ }))
++    expect(document.querySelector('[data-sim-assumption-banner]')?.textContent).toMatch(/not a result/)
++    expect(document.querySelector('[data-sim-moved]')?.textContent).toMatch(/Maya/)
++    expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
++    expect(document.querySelector('[data-sim-check="partly"]')?.textContent).toMatch(/42 of 44/)
++    fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
++    expect(document.querySelector('[data-sim-next="Iteration 3rd"]')).toBeTruthy()
++    expect(screen.getByText(/What we expect in Iteration 3rd/)).toBeTruthy()
++    expect(screen.getByText('Replies the way real people chat')).toBeTruthy()
++    await screen.findByText(/Insights never reach the person/, {}, { timeout: 8000 })
++    expect(document.querySelector('[data-sim-idea-gone="insights-unseen"]')).toBeTruthy()
++    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
++    await screen.findByText(/What we expect in Iteration 2nd/, {}, { timeout: 5000 })
++    fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
++    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(2)
++    expect(document.querySelector('[data-sim-changes="baseline"]')?.textContent).toMatch(/Baseline/)
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 01dabaa..d8273a5 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -52,7 +52,8 @@ import { useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+-import { IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
++import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
++import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+ import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+ import { runLoop } from '../data/simulation/predictionLoop'
+ import {
+@@ -900,7 +901,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: {
+           <span className="inline-flex items-center gap-4 font-semibold text-adm-ink"><Icon size={13} aria-hidden="true" />{e.agent}</span>
+           <code className="ml-6 rounded-4 bg-adm-hover px-4 text-[10px] text-adm-ink-2">{e.brain ? `Brain · rule ${e.brain}` : `BO ${e.id}`}</code>
+           {e.akps.length > 0 && <span className="ml-6 text-[10px] text-adm-muted">{e.akps.length} AKP</span>}
+-          <span className="block truncate text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Brain asks: no data for 3 days' : 'Brain checks the “I’m ok”') : bo?.action ?? ''}</span>
++          <span className="block truncate text-adm-ink-2">{e.brain ? (e.brain === 'missing' ? 'Brain asks: no data for 3 days' : e.brain === 'insight' ? 'Brain shows a new insight on a card' : 'Brain checks the “I’m ok”') : bo?.action ?? ''}</span>
+         </button>
+         <button type="button" aria-expanded={open} aria-label={`Details for message ${n}`} onClick={() => setOpen((o) => !o)} className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-4 text-adm-muted hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
+           <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+@@ -910,7 +911,7 @@ function BtsItem({ n, e, dim, active, akpName, chapter, onJump, hideMobile }: {
+       {open && (
+         <dl className="ml-28 mt-4 grid grid-cols-[84px_minmax(0,1fr)] gap-x-8 gap-y-2 text-11 leading-[1.45] text-adm-ink-2">
+           <dt className="text-adm-muted">Action</dt><dd className="text-adm-ink">{bo?.action ?? '—'}</dd>
+-          <dt className="text-adm-muted">Why</dt><dd>{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? '—'}</dd>
++          <dt className="text-adm-muted">Why</dt><dd>{e.brain ? (e.brain === 'missing' ? 'Added by the brain: no usable reading for 3 days, so it asks instead of assuming.' : e.brain === 'insight' ? 'Iteration 2nd’s one change: the brain made an insight from the person’s data in this chapter and no playbook card carried it, so it opens the After window on its own card.' : 'Added by the brain: the person’s own “ok” compared with their signals.') : bo?.rationale ?? '—'}</dd>
+           <dt className="text-adm-muted">UI element</dt><dd>{e.ui}{bo?.uiux ? ` · ${bo.uiux}` : ''}</dd>
+           <dt className="text-adm-muted">AKPs used</dt>
+           <dd>{e.akps.length ? e.akps.map((id) => `${id} ${akpName.get(id) ?? ''}`.trim()).join(' · ') : 'none'}</dd>
+@@ -1149,7 +1150,10 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+     {!tabMeasured(it, tab) && <NotMeasured className="mt-16" label={TAB_META[tab].label} />}
+     {tab === 'results' && tabMeasured(it, tab) && (
+       <div className="mt-16 space-y-24">
++        <Mod id="changes"><IterationChangesBlock /></Mod>
+         <Mod id="values"><IterationValues d={d} /></Mod>
++        <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
++        <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
+         <Mod id="outcomes">
+         <section aria-label="Iteration summary" className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+           <div>
+@@ -1191,7 +1195,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
+     {tab === 'data' && tabMeasured(it, tab) && <DataUsed d={d} />}
+     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
+-    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} />}
++    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}</NextIteration>}
+     </div>
+     </IterationScope>
+     </BoContext.Provider>
+diff --git a/src/admin/pages/SimulationCompare.tsx b/src/admin/pages/SimulationCompare.tsx
+new file mode 100644
+index 0000000..f4632c2
+--- /dev/null
++++ b/src/admin/pages/SimulationCompare.tsx
+@@ -0,0 +1,202 @@
++import { CircleCheck, CircleDot, CircleX, Coins, Crosshair, DollarSign, FlaskConical, GitCompareArrows, Heart, Keyboard, Lightbulb, Play, ShieldAlert, TrendingUp, Trophy, UserX, Zap, type LucideIcon } from 'lucide-react'
++import { useEffect, useMemo, useState } from 'react'
++import { overallIdeas } from '../data/simulation/sessionScore'
++import { runLoop } from '../data/simulation/predictionLoop'
++import { REALITY_LABEL, attribution, changedPeople, outcomeText, seedDiff, type CompareIcon, type CompareRow, type IterationRun, type Reality } from '../data/simulation/iterationCompare'
++import { expectedVsActual, type Verdict } from '../data/simulation/nextIteration'
++import { OUTCOMES, iterationById, type SimData } from '../data/simulation/simulation'
++import { Big } from './SimulationScore'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Simulation Board (U310, J416): an iteration against the one before it. Reads the comparison its generator wrote
++ * (SimData.iteration): the baseline as control, the new iteration, as our rules are and under the labelled assumption,
++ * seed iter1 and 20 seeds. Computes nothing that changes it.
++ */
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++const ICON: Record<CompareIcon, LucideIcon> = { flip: Trophy, care: ShieldAlert, drop: UserX, play: Play, insight: Lightbulb, typed: Keyboard, felt: Heart, score: TrendingUp, uplift: Zap, cost: Coins, dollar: DollarSign, brier: Crosshair }
++const tone = (good: boolean | null) => (good === null ? 'text-adm-ink-2' : good ? 'text-adm-good-ink' : 'text-adm-critical-ink')
++const labelOf = (id: string) => iterationById(id)?.label ?? id
++const pText = (p: number) => (p < 0.001 ? '< 0.001' : `${p}`)
++/** A tile's big number: the difference, or “same”. */
++const diffText = (r: { row: CompareRow; diff: number | null }) => (r.diff === null ? '–' : r.diff === 0 ? 'same' : r.row.delta(r.diff))
++
++/** The reality switch: as our rules are, or with the labelled assumption. */
++function RealitySwitch({ value, onChange, it }: { value: Reality; onChange: (r: Reality) => void; it: IterationRun }) {
++  return (
++    <div role="radiogroup" aria-label="Reality" className="inline-flex rounded-8 border border-adm-line bg-adm-surface p-2 text-12">
++      {(['asIs', 'assumed'] as Reality[]).map((r) => (
++        <button key={r} type="button" role="radio" aria-checked={value === r} onClick={() => onChange(r)} data-sim-reality={r}
++          className={`inline-flex items-center gap-4 rounded-4 px-10 py-4 font-medium focus-visible:outline-2 focus-visible:outline-adm-s1 ${value === r ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
++          {r === 'assumed' && <FlaskConical size={12} aria-hidden="true" />}{REALITY_LABEL[r]}
++        </button>
++      ))}
++      <InfoTip label="Assumption A-card">{it.assumption.note} Set {it.assumption.set}. As our rules are, no persona rule reads a card, so nothing but the cards can differ.</InfoTip>
++    </div>
++  )
++}
++
++/** One dot per seed of (new − control), the 10–90% band and a zero line, on a small axis. */
++function SeedStrip({ it, reality, row }: { it: IterationRun; reality: Reality; row: CompareRow }) {
++  const s = seedDiff(it, reality, row)
++  const lo = Math.min(0, ...s.values), hi = Math.max(0, ...s.values)
++  const pad = (hi - lo) * 0.08 || 1
++  const W = 180, H = 18
++  const x = (v: number) => 4 + ((v - (lo - pad)) / (hi - lo + 2 * pad)) * (W - 8)
++  return (
++    <span className="flex items-center gap-8">
++      <svg viewBox={`0 0 ${W} ${H}`} className="block h-18 w-[180px] shrink-0" role="img" aria-label={`${row.label}, ${s.values.length} seeds: median ${row.delta(s.median)}, better in ${s.better}, worse in ${s.worse}`}>
++        <line x1={x(0)} x2={x(0)} y1={0} y2={H} className="stroke-adm-axis" strokeDasharray="2 2" />
++        <rect x={x(s.lo)} y={H / 2 - 4} width={Math.max(2, x(s.hi) - x(s.lo))} height={8} rx={4} className="fill-adm-s1/20" />
++        {s.values.map((v, k) => <circle key={k} cx={x(v)} cy={H / 2} r={2.2} className={v === 0 || row.neutral ? 'fill-adm-axis' : (row.up ? v > 0 : v < 0) ? 'fill-adm-good' : 'fill-adm-critical'} opacity={0.8}><title>{`${it.seeds.rows[k]?.seed ?? ''}: ${row.delta(v)}`}</title></circle>)}
++        <line x1={x(s.median)} x2={x(s.median)} y1={2} y2={H - 2} className="stroke-adm-ink" strokeWidth={2} />
++      </svg>
++      <span className="whitespace-nowrap text-11 tabular-nums">
++        {s.better === 0 && s.worse === 0
++          ? <span className="text-adm-muted">same in {s.same} of {s.values.length}</span>
++          : <span className={s.p <= 0.05 && !row.neutral ? tone(s.better > s.worse) : 'text-adm-ink-2'}><b>{s.better}</b> better · <b>{s.worse}</b> worse · {s.same} same<span className="block text-adm-muted">median {row.delta(s.median)} · p {pText(s.p)}</span></span>}
++      </span>
++    </span>
++  )
++}
++
++/** Results → the new iteration against its baseline: big numbers, the attribution table, 20 seeds and who moved. */
++export function VsBaseline({ d }: { d: SimData }) {
++  const it = d.iteration
++  const [reality, setReality] = useState<Reality>('asIs')
++  const rows = useMemo(() => (it ? attribution(it, reality) : []), [it, reality])
++  if (!it) return null
++  const base = labelOf(it.baseline)
++  const a = it[reality]
++  const moved = changedPeople(it, reality)
++  const cell = (id: string) => rows.find((r) => r.row.id === id)!
++  return (
++    <section aria-label="Against the previous iteration" className="space-y-12" data-sim-compare>
++      <div className="flex flex-wrap items-center gap-8">
++        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {it.n === 2 ? '2nd' : it.n} vs {base.replace('Iteration ', '')} · one change<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
++        <span className="ml-auto"><RealitySwitch value={reality} onChange={setReality} it={it} /></span>
++      </div>
++      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
++        <Big icon={Lightbulb} label="Insights seen" value={`${a.first.insightsSeen} → ${a.second.insightsSeen}`} cls="text-adm-good-ink" sub={`of ${a.first.insightsFired === a.second.insightsFired ? a.second.insightsFired : `${a.first.insightsFired} → ${a.second.insightsFired}`} made · ${base.replace('Iteration ', '')} → now`} tip="Insights the brain made from data sources that reached a card the person saw: the change itself. Under the assumption fewer are made when journeys end sooner." />
++        <Big icon={Trophy} label="Outcomes" value={`${outcomeText(a.first)} → ${outcomeText(a.second)}`} cls={moved.length ? 'text-adm-critical-ink' : 'text-adm-ink'} sub={moved.length ? `${moved.length} ${moved.length === 1 ? 'person' : 'people'} moved` : 'goal / safety / stopped · nobody moved'} tip="Reached the StateFlip / paused for safety / stopped, control → this iteration." />
++        <Big icon={TrendingUp} label="Goal score" value={diffText(cell('goal'))} cls={tone(cell('goal').good)} sub={`${cell('goal').row.show(cell('goal').first ?? 0)} → ${cell('goal').row.show(cell('goal').second ?? 0)}`} />
++        <Big icon={Zap} label="Mood uplift" value={diffText(cell('uplift'))} cls={tone(cell('uplift').good)} sub={`${cell('uplift').first} → ${cell('uplift').second} pts`} />
++        <Big icon={Coins} label="AI cost" value={diffText(cell('usd'))} cls={tone(cell('usd').good)} est sub={`${cell('usd').row.show(cell('usd').first ?? 0)} → ${cell('usd').row.show(cell('usd').second ?? 0)}`} />
++      </div>
++      {reality === 'assumed' && (
++        <p className="flex items-center gap-6 rounded-8 bg-adm-warning/15 px-12 py-6 text-12 text-adm-ink" data-sim-assumption-banner>
++          <FlaskConical size={13} aria-hidden="true" /> Our assumption, not a result: +{it.assumption.CARD_NEW} play chance after a new insight, {it.assumption.CARD_REPEAT} after a repeat. Hidden from the brain, set before looking, not tuned.
++        </p>
++      )}
++      <div className={`${CARD} overflow-x-auto`}>
++        <table className="w-full text-13" aria-label={`${base} and this iteration, ${REALITY_LABEL[reality]}`}>
++          <thead>
++            <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
++              <th className="py-4 font-semibold">Measure</th>
++              <th className="font-semibold">{base} · control</th>
++              <th className="font-semibold">This iteration</th>
++              <th className="font-semibold">Attribution<InfoTip label="Attribution">This iteration − control, seed iter1. Green = better in the measure’s own direction, red = worse.</InfoTip></th>
++              <th className="font-semibold">{it.seeds.rows.length} seeds · this − control<InfoTip label="Seeds">{it.seeds.note} Dots = one seed each (green better, red worse, grey same); band = middle 80%; black tick = median; dashed line = no difference. p = two-sided sign test.</InfoTip></th>
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map((r) => {
++              const I = ICON[r.row.icon]
++              return (
++                <tr key={r.row.id} className="border-t border-adm-line" data-sim-vs-row={r.row.id}>
++                  <td className="py-5 pr-8"><span className="inline-flex items-center gap-6 text-adm-ink"><I size={13} className="text-adm-muted" aria-hidden="true" />{r.row.label}<InfoTip label={r.row.label}>{r.row.tip}</InfoTip></span></td>
++                  <td className="tabular-nums text-adm-ink-2">{r.first === null ? '–' : r.row.show(r.first)}</td>
++                  <td className="tabular-nums font-semibold text-adm-ink">{r.second === null ? '–' : r.row.show(r.second)}</td>
++                  <td className={`tabular-nums font-semibold ${tone(r.good)}`}>{r.diff === null ? '–' : r.diff === 0 ? 'same' : r.row.delta(r.diff)}</td>
++                  <td className="py-4"><SeedStrip it={it} reality={reality} row={r.row} /></td>
++                </tr>
++              )
++            })}
++          </tbody>
++        </table>
++      </div>
++      <div className="grid gap-8 lg:grid-cols-2">
++        <div className={CARD} data-sim-moved>
++          <p className={HEAD}><UserX size={12} aria-hidden="true" /> Who moved · seed iter1<InfoTip label="Who moved">People whose journey ended differently in this iteration than in the control, in the reality chosen above.</InfoTip></p>
++          {moved.length === 0
++            ? <p className="mt-6 text-13 text-adm-ink-2">Nobody: every journey ends where it did in {base}.</p>
++            : <ul className="mt-6 space-y-4">{moved.map((p) => (
++              <li key={p.id} className="flex items-center gap-8 text-13 text-adm-ink"><b className="w-60 font-semibold">{p.name}</b><span className="text-adm-muted">{OUTCOMES[p.first.outcome].label} ch {p.first.ch}</span><span className="text-adm-muted">→</span><span className="font-semibold">{OUTCOMES[p.second.outcome].label} ch {p.second.ch}</span><span className="ml-auto text-11 text-adm-muted">saw {p.second.seen} of {p.second.fired} insights</span></li>
++            ))}</ul>}
++        </div>
++        <div className={CARD} data-sim-variant-same>
++          <p className={HEAD}><CircleDot size={12} aria-hidden="true" /> Learning variant<InfoTip label="Learning variant">{it.variant.note}</InfoTip></p>
++          <p className="mt-6 text-13 text-adm-ink-2">{it.variant.same ? `Re-run under this iteration: identical to ${base}’s. It reads no card.` : 'Differs from the baseline’s: see the Learning tab.'}</p>
++        </div>
++      </div>
++    </section>
++  )
++}
++
++const VERDICT: Record<Verdict, { icon: LucideIcon; cls: string; label: string }> = {
++  met: { icon: CircleCheck, cls: 'text-adm-good-ink', label: 'As expected' },
++  partly: { icon: CircleDot, cls: 'text-adm-serious-ink', label: 'Partly' },
++  missed: { icon: CircleX, cls: 'text-adm-critical-ink', label: 'Missed' },
++}
++
++/** Results → the baseline's expectations for this iteration (written before it ran) against what happened. */
++export function ExpectedActual({ d }: { d: SimData }) {
++  const it = d.iteration
++  const checks = useMemo(() => (it ? expectedVsActual(it) : []), [it])
++  if (!it) return null
++  return (
++    <section aria-label="Expected vs actual" className="space-y-8" data-sim-expected-actual>
++      <h2 className={HEAD}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">What {labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are. The expectations are not rewritten after the run. The small line is the same measure under assumption A-card.</InfoTip></h2>
++      <ul className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++        {checks.map((c) => {
++          const V = VERDICT[c.verdict]
++          return (
++            <li key={c.id} className={`${CARD} min-w-0`} data-sim-check={c.verdict}>
++              <p className={HEAD}><V.icon size={12} aria-hidden="true" className={V.cls} /> {c.metric}<InfoTip label={c.metric}>{c.why}</InfoTip><span className={`ml-auto normal-case tracking-normal ${V.cls}`}>{V.label}</span></p>
++              <p className="mt-6 flex items-baseline gap-6 tabular-nums">
++                <span className="text-12 text-adm-muted">expected</span><span className="text-[16px] font-semibold text-adm-ink-2">{c.expected}</span>
++              </p>
++              <p className="mt-2 text-[22px] font-semibold leading-tight tabular-nums text-adm-ink">{c.actual}</p>
++              <p className="mt-4 flex items-center gap-4 text-11 text-adm-muted"><FlaskConical size={11} aria-hidden="true" /> A-card: {c.assumed}</p>
++            </li>
++          )
++        })}
++      </ul>
++    </section>
++  )
++}
++
++/** Next iteration → the AI's own ideas now against the baseline's: gone, still there, new. Loads the baseline lazily. */
++export function IdeasVsBaseline({ d }: { d: SimData }) {
++  const it = d.iteration
++  const [base, setBase] = useState<SimData | null>(null)
++  useEffect(() => {
++    let live = true
++    const entry = it ? iterationById(it.baseline) : undefined
++    entry?.load().then((x) => { if (live) setBase(x) }, () => {})
++    return () => { live = false }
++  }, [it])
++  const diff = useMemo(() => {
++    if (!base) return null
++    const now = overallIdeas(d, runLoop(d)), before = overallIdeas(base, runLoop(base))
++    const has = (xs: typeof now, r: string) => xs.some((x) => x.rule === r)
++    return { gone: before.filter((x) => !has(now, x.rule)), kept: now.filter((x) => has(before, x.rule)), fresh: now.filter((x) => !has(before, x.rule)) }
++  }, [d, base])
++  if (!it) return null
++  const chip = (cls: string) => `inline-flex items-center gap-4 rounded-full px-8 py-2 text-12 ${cls}`
++  return (
++    <section aria-label="The AI’s ideas against the previous iteration" className={CARD} data-sim-ideas-diff>
++      <p className={HEAD}><Lightbulb size={12} aria-hidden="true" /> The AI’s ideas · now vs {labelOf(it.baseline)}<InfoTip label="Ideas against the previous iteration">The same fixed rules (src/brain/ideas.ts) run on both iterations’ data. An idea is gone when its gap closed; new when a gap opened.</InfoTip></p>
++      {!diff ? <p className="mt-6 text-12 text-adm-muted">Loading {labelOf(it.baseline)}…</p> : (
++        <div className="mt-6 flex flex-wrap gap-6">
++          {diff.gone.map((x) => <span key={`g-${x.rule}`} className={chip('bg-adm-good/15 text-adm-good-ink line-through decoration-adm-good-ink/40')} data-sim-idea-gone={x.rule}><CircleCheck size={12} aria-hidden="true" />{x.gap}</span>)}
++          {diff.kept.map((x) => <span key={`k-${x.rule}`} className={chip('bg-adm-hover text-adm-ink-2')} data-sim-idea-kept={x.rule}>{x.gap}</span>)}
++          {diff.fresh.map((x) => <span key={`n-${x.rule}`} className={chip('bg-adm-critical/12 text-adm-critical-ink')} data-sim-idea-new={x.rule}>new · {x.gap}</span>)}
++          {!diff.gone.length && !diff.fresh.length && <span className="text-12 text-adm-muted">Same ideas as before.</span>}
++        </div>
++      )}
++    </section>
++  )
++}
+diff --git a/src/admin/pages/SimulationLearning.tsx b/src/admin/pages/SimulationLearning.tsx
+index 237611b..f661a69 100644
+--- a/src/admin/pages/SimulationLearning.tsx
++++ b/src/admin/pages/SimulationLearning.tsx
+@@ -180,7 +180,7 @@ export function VelocityDensity({ d }: { d: SimData }) {
+ type RunId = 'run' | 'control' | 'variant'
+ const RUN_LABEL: Record<RunId, string> = { run: 'As run', control: 'Control', variant: 'Variant' }
+ const RUN_TIP: Record<RunId, string> = {
+-  run: 'Iteration 1st as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
++  run: 'The open iteration as committed: no reaction depends on which AKP leads a chapter. Weights are learned over it but read by nothing.',
+   control: 'The playbook’s own lead AKPs (plan + check-in swaps), with the assumed response per person and AKP switched on. Weights are learned, read by nothing.',
+   variant: 'Same people, seed and assumed response; at every chapter the lead AKP is chosen by Thompson sampling from the learned weights.',
+ }
+@@ -196,7 +196,12 @@ export function LearningTab({ d, load }: { d: SimData; load?: () => Promise<Vari
+   if (!load) return <NotMeasured className="mt-16" label="Learned-weights variant" />
+   if (err) return <p className="mt-16 text-13 text-adm-critical-ink">The variant could not be loaded.</p>
+   if (!v) return <p className="mt-16 text-13 text-adm-muted">Loading the learned-weights variant…</p>
+-  return <Learning d={d} v={v} />
++  return (
++    <>
++      {d.iteration && <p className="mt-16 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-variant-note>{d.iteration.variant.note}</p>}
++      <Learning d={d} v={v} />
++    </>
++  )
+ }
+ 
+ function Learning({ d, v }: { d: SimData; v: VariantFile }) {
+diff --git a/src/admin/pages/SimulationRegistry.tsx b/src/admin/pages/SimulationRegistry.tsx
+index 6c2fd9d..e797eda 100644
+--- a/src/admin/pages/SimulationRegistry.tsx
++++ b/src/admin/pages/SimulationRegistry.tsx
+@@ -1,7 +1,7 @@
+-import { CircleDashed, Coins, Lightbulb, Sparkles, TrendingUp, Trophy, type LucideIcon } from 'lucide-react'
++import { Anchor, CircleDashed, Coins, Cog, Equal, FlaskConical, LayoutGrid, Lightbulb, Plus, Ruler, Sparkles, SquarePen, TrendingUp, Trophy, type LucideIcon } from 'lucide-react'
+ import { createContext, useContext, useMemo, type ReactNode } from 'react'
+ import { valuesOnBoard, type ValueIcon } from '../data/simulation/iterationValues'
+-import { DEFAULT_ITERATION, ITERATIONS, MODULES, hasModule, type IterationEntry, type ModuleId, type SimData } from '../data/simulation/simulation'
++import { DEFAULT_ITERATION, ITERATIONS, MODULES, hasModule, iterationById, type ChangeIcon, type IterationEntry, type ModuleId, type SimData } from '../data/simulation/simulation'
+ import { InfoTip } from './SimulationInfoTip'
+ 
+ /**
+@@ -41,7 +41,7 @@ export function IterationValues({ d }: { d: SimData }) {
+   const vals = useMemo(() => valuesOnBoard(ITERATIONS.map((x) => x.values)), [])
+   const read = useMemo(() => new Map(vals.filter((v) => it.values.includes(v.id)).map((v) => [v.id, v.read(d)])), [vals, it, d])
+   return (
+-    <section aria-label="Iteration values" className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5" data-sim-values>
++    <section aria-label="Iteration values" className="grid gap-8 sm:grid-cols-2 xl:grid-cols-4" data-sim-values>
+       {vals.map((v) => {
+         const Icon = VALUE_ICON[v.icon]
+         const r = read.get(v.id)
+@@ -69,3 +69,39 @@ export function MetricMark({ id }: { id: string }) {
+   if (it.metrics.includes(id)) return null
+   return <span className="shrink-0 rounded-full border border-dashed border-adm-line px-6 text-10 text-adm-muted" title={`Not measured in ${it.label}`} data-sim-metric-not-measured>not measured</span>
+ }
++
++const CHANGE_ICON: Record<ChangeIcon, LucideIcon> = { change: SquarePen, module: LayoutGrid, value: Sparkles, metric: Ruler, assumption: FlaskConical, engine: Cog, same: Equal }
++
++/** Standing rule (J417 / U310): what this iteration changed, added and kept against the previous one; the first says Baseline. */
++export function IterationChangesBlock() {
++  const it = useIteration()
++  const c = it.changes
++  const head = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.06em] text-adm-muted'
++  if (c.baseline) {
++    return (
++      <section aria-label="Changes" className="flex items-center gap-8 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-changes="baseline">
++        <Anchor size={13} aria-hidden="true" className="text-adm-muted" /><b className="font-semibold text-adm-ink">Baseline</b> {c.note}
++      </section>
++    )
++  }
++  const Line = ({ l }: { l: { icon: ChangeIcon; text: string; tip: string } }) => {
++    const I = CHANGE_ICON[l.icon]
++    return <li className="flex items-center gap-6 text-13 text-adm-ink" data-sim-change-line><I size={13} aria-hidden="true" className="shrink-0 text-adm-muted" />{l.text}<InfoTip label={l.text}>{l.tip}</InfoTip></li>
++  }
++  return (
++    <section aria-label="Changes" className="grid gap-12 rounded-8 border border-adm-line bg-adm-surface px-12 py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1fr)]" data-sim-changes>
++      <div>
++        <p className={head}><SquarePen size={12} aria-hidden="true" /> Changed vs {iterationById(c.against)?.label ?? c.against}</p>
++        <ul className="mt-6 space-y-4">{c.changed.map((l) => <Line key={l.text} l={l} />)}</ul>
++      </div>
++      <div>
++        <p className={head}><Plus size={12} aria-hidden="true" /> Added to the board</p>
++        <ul className="mt-6 space-y-4">{c.added.map((l) => <Line key={l.text} l={l} />)}</ul>
++      </div>
++      <div>
++        <p className={head}><Equal size={12} aria-hidden="true" /> Same</p>
++        <p className="mt-6 flex flex-wrap gap-4">{c.same.map((x) => <span key={x} className="rounded-full bg-adm-hover px-8 py-1 text-11 text-adm-ink-2">{x}</span>)}</p>
++      </div>
++    </section>
++  )
++}
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+index 5febdb2..88c6aa0 100644
+--- a/src/admin/pages/SimulationScore.tsx
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -19,13 +19,13 @@ import {
+   type LucideIcon,
+   Route,
+ } from 'lucide-react'
+-import { useMemo } from 'react'
++import { useMemo, type ReactNode } from 'react'
+ import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
+ import { reasoningPlan, type Idea } from '../../brain/ideas'
+ import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
+ import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
+ import { PROVENANCE_TEXT } from '../data/healingMap'
+-import { NEXT_EXPECT, NEXT_PLAN, nextNow, type Expect } from '../data/simulation/nextIteration'
++import { nextFor, nextNow, type Expect } from '../data/simulation/nextIteration'
+ import type { LoopResult } from '../data/simulation/predictionLoop'
+ import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
+ import type { Persona, SimData } from '../data/simulation/simulation'
+@@ -287,16 +287,19 @@ export function PersonaVoices({ d }: { d: SimData }) {
+ const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same: Target, down: ArrowDownRight }
+ const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
+ 
+-export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
++/** U310: the tab reads the open iteration's own proposal (nextFor(id)): Iteration 1st → 2nd (ran), Iteration 2nd → 3rd. */
++export function NextIteration({ d, r, id, children }: { d: SimData; r: LoopResult; id: string; children?: ReactNode }) {
+   const now = useMemo(() => nextNow(d, r), [d, r])
+   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
++  const spec = nextFor(id)
+   return (
+-    <div className="mt-16 space-y-20" data-sim-next>
++    <div className="mt-16 space-y-20" data-sim-next={spec.target}>
+       <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
++      {children}
+       <section aria-label="What we expect" className="min-w-0">
+-        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in Iteration 2nd<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; Iteration 2 will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
++        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in {spec.target}<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; {spec.target} will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
+         <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+-          {NEXT_EXPECT.map((x) => {
++          {spec.expect.map((x) => {
+             const I = EXPECT_ICON[x.dir]
+             return (
+               <li key={x.id} className={`${CARD} min-w-0`} data-sim-expect>
+@@ -313,9 +316,9 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+         </ul>
+       </section>
+       <section aria-label="What we plan" className="min-w-0">
+-        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">One change at a time keeps the effect readable: Iteration 2nd tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.</InfoTip></h2>
++        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">{spec.planTip}</InfoTip></h2>
+         <ol className="mt-8 grid gap-8 lg:grid-cols-2">
+-          {NEXT_PLAN.map((x, i) => {
++          {spec.plan.map((x, i) => {
+             const I = PLAN_ICON[x.kind] ?? Lightbulb
+             return (
+               <li key={x.id} className={`${CARD} flex items-start gap-10`} data-sim-plan>
+@@ -324,13 +327,13 @@ export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
+                   <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></span>
+                   <span className="mt-2 block text-12 text-adm-ink-2">{x.short}</span>
+                 </span>
+-                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === 'Iteration 2nd' ? 'bg-adm-good/20 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
++                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === spec.target ? 'bg-adm-good/20 text-adm-good-ink' : x.when.startsWith('Owner plan') ? 'bg-adm-warning/18 text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
+               </li>
+             )
+           })}
+         </ol>
+       </section>
+-      <p className="flex items-center gap-6 text-12 text-adm-muted"><CircleCheck size={13} aria-hidden="true" /> Same 10 personas, same seed, same control. Not run yet.</p>
++      <p className="flex items-center gap-6 text-12 text-adm-muted" data-sim-next-status><CircleCheck size={13} aria-hidden="true" /> {spec.ran ?? 'Same 10 personas, same 20 seeds, the previous iteration as control. Not run yet.'}</p>
+     </div>
+   )
+ }

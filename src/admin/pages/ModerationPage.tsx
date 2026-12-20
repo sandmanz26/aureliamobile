@@ -20,7 +20,7 @@ export function ModerationPage() {
         row.status === 'resolved' || row.status === 'dismissed' ? (
           <span className="text-adm-muted">—</span>
         ) : (
-          <span className={row.slaHoursLeft < 0 ? 'font-medium text-adm-critical' : 'text-adm-ink'}>
+          <span className={row.slaHoursLeft < 0 ? 'font-medium text-adm-critical-ink' : 'text-adm-ink'}>
             {row.slaHoursLeft < 0 ? `${Math.abs(row.slaHoursLeft).toFixed(1)}h over` : `${row.slaHoursLeft.toFixed(1)}h left`}
           </span>
         ),

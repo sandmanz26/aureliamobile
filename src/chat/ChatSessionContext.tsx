@@ -1,234 +1,28 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
-import orb432hz from '../assets/orb-432hz.png'
-import orbIncreaseYellow from '../assets/orb-increase-yellow.png'
-import orbLessMovement from '../assets/orb-less-movement.png'
-import type { Recommendation } from '../components/chat/RecommendationCard'
 import type { SessionRecord } from '../lib/sessions'
-import { isPublished, totalMinutes } from '../lib/sessions'
+import { isPublished } from '../lib/sessions'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
 
 /** Delivery state, as a messaging app shows it: one tick sent, two ticks read. */
-export type Status = 'sending' | 'sent' | 'read'
+import type { Recommendation } from '../components/chat/RecommendationCard'
+import { DEFAULT_DRAFT, OPENING_MESSAGES, RECOMMENDATIONS, messagesForSession, nextVersionLabel, sessionNameOf } from './thread'
+import type { Draft, DraftVersion, Message, SessionState } from './thread'
 
-export interface Message {
-  id: number
-  from: 'aurelia' | 'user'
-  text: string
-  /** Epoch ms — drives the timestamps and the grouping windows. */
-  at: number
-  /** Voice notes render as a player with the transcript under it. */
-  voice?: { durationMs: number }
-  status?: Status
-  /**
-   * Something that came with this message rather than after it. It belongs to
-   * the message, not to the end of the thread, so everything said afterwards
-   * comes after it.
-   *
-   * `recommendations` is Aurelia's deck. A `{ session }` is the original a
-   * fork is being made from — attached by the profile's Recreate, so the
-   * cockpit opens showing the thing it is about instead of only naming it.
-   */
-  attachment?: 'recommendations' | { session: string }
-  /**
-   * Questions offered under this message, each a tap away from being sent.
-   *
-   * Separate from `attachment` because it is not one thing but a list, and
-   * because tapping one sends it as your next message rather than opening
-   * anything.
-   */
-  prompts?: string[]
-}
-
-/** The thread opens mid-conversation, so the first messages are backdated. */
-const START = Date.now() - 9 * 60_000
-
-export const OPENING_MESSAGES: Message[] = [
-  {
-    id: 1,
-    from: 'aurelia',
-    at: START,
-    text: 'Good morning, Adam.\n\nLooks like you had a good sleep last night, score improved by 7% due to increased REM sleep.',
-  },
-  { id: 2, from: 'aurelia', at: START + 4_000, text: 'How did you find the sleep meditation we created?' },
-  {
-    id: 3,
-    from: 'user',
-    at: START + 96_000,
-    text: 'It was good, but it was to short, I had to repeat it multiple times.',
-    status: 'read',
-  },
-  {
-    id: 4,
-    from: 'aurelia',
-    at: START + 104_000,
-    text: 'Based on the diagnosis and your feedback, this is what I’d would recommend:',
-    attachment: 'recommendations',
-  },
-]
-
-export const RECOMMENDATIONS: Recommendation[] = [
-  {
-    id: 'yellow',
-    title: 'Increase yellow',
-    description: 'Helps bring joy, aligned with your goal',
-    improveScore: '12%',
-    orb: orbIncreaseYellow,
-    preview: 'dolphins-frequency',
-  },
-  {
-    id: 'movement',
-    title: 'Less movement',
-    description: 'Reduced movement helps your nervous system to calm down',
-    improveScore: '12%',
-    orb: orbLessMovement,
-    preview: 'deep-grounding',
-  },
-  {
-    id: 'frequency',
-    title: '432Hz',
-    description: 'Your body responds positively to this frequency.',
-    improveScore: '12%',
-    orb: orb432hz,
-    preview: '528-hz-reset',
-  },
-]
-
-/**
- * The thread for a session that has already been made.
- *
- * A row in Sessions is not a prompt, it is a finished thing: opening one has
- * to land you in the conversation that produced it, about that session, with
- * its changes already on the table.
- *
- * There are three ways into the cockpit and they are not the same room:
- *
- * - **A new session** — `/chat` with no slug. An empty thread; the prompts do
- *   the talking. `reset()` puts it here.
- * - **A session you have made and not published** — a draft. It exists, you
- *   can play it, and nobody else can. There are no figures to report because
- *   nobody has played it, so Aurelia talks about what is still wrong with it
- *   instead, and publishing is the obvious next move.
- * - **A session that is out** — published. Now there are figures, and the
- *   conversation is about changing something that people are already using.
- *
- * Only Aurelia's lines carry the session; the rest of the exchange is the
- * demo's own texture and stays put.
- */
-export function messagesForSession(session: SessionRecord): Message[] {
-  const start = Date.now() - 9 * 60_000
-  const outcome = session.outcome[0]
-  const draft = session.published === false
-
-  const opening = draft
-    ? `Good morning, Adam.\n\n“${session.title}” is built — ${totalMinutes(session)} minutes, ` +
-      `${session.layers.length} layers — and still yours only. Nobody has played it, ` +
-      `so there is nothing to report back yet.`
-    : `Good morning, Adam.\n\n“${session.title}” is built and running — ` +
-      `${totalMinutes(session)} minutes, by ${session.author}` +
-      (outcome ? `, and people report ${outcome.label.toLowerCase()} ${outcome.value}.` : '.')
-
-  return [
-    { id: 1, from: 'aurelia', at: start, text: opening },
-    {
-      id: 2,
-      from: 'aurelia',
-      at: start + 4_000,
-      text: draft
-        ? 'Anything you want to change before it goes out?'
-        : `How did you find ${session.title}?`,
-    },
-    {
-      id: 3,
-      from: 'user',
-      at: start + 96_000,
-      text: draft
-        ? 'The ending is still too bright. Everything before it is right.'
-        : 'It was good, but it was to short, I had to repeat it multiple times.',
-      status: 'read',
-    },
-    {
-      id: 4,
-      from: 'aurelia',
-      at: start + 104_000,
-      text: 'Based on the diagnosis and your feedback, this is what I’d would recommend:',
-      attachment: 'recommendations',
-    },
-  ]
-}
-
-export type SessionState = 'idle' | 'updating' | 'generating' | 'ready'
-
-/**
- * What this thread is building.
- *
- * The cockpit used to name one session in three places regardless of what you
- * had asked for — the progress card said "Sleep meditation v1.2", Ready to
- * play opened dolphins-frequency, and Publish viewed it. So every entry point
- * led to the same session: you tapped Affirmations and got a sleep meditation.
- * Whatever puts you in the thread sets this instead.
- */
-export interface Draft {
-  /** As the progress card names it while it is being built. */
-  title: string
-  /**
-   * The catalogue session it stands in for. Nothing is really generated, so
-   * "Ready to play" has to open *something* — and it has to be something of
-   * the same kind, or the mismatch just moves one screen later.
-   */
-  slug: string
-}
-
-/**
- * The blank cockpit's draft. It matches [OPENING_MESSAGES], which are about a
- * sleep meditation — those two have to agree, and they are the only pair here
- * that is allowed to be a literal.
- */
-export const DEFAULT_DRAFT: Draft = {
-  title: 'Sleep meditation v1.2',
-  slug: 'dolphins-frequency',
-}
-
-/**
- * One cut of the draft, and what produced it.
- *
- * Generating is not a state the session passes through on its way back to the
- * same thing: every build is a new version of it, and the one before still
- * exists. Without somewhere to keep them, asking for a female voice and then
- * regretting it left nothing to go back to — and the thread, which is the only
- * record, does not play.
- */
-export interface DraftVersion {
-  id: string
-  /** As the progress card and the history name it. */
-  label: string
-  /** What produced it, in the user's own words. */
-  change: string
-  at: number
-  /** The catalogue session this cut stands in for. */
-  slug: string
-}
-
-/** The label the next build takes. Bumps the minor where there is one —
- *  v1.2 to v1.3 — the major where there is not, and starts a v2 where the
- *  name carries no version at all, which is what a published session's does. */
-export function nextVersionLabel(label: string) {
-  const match = /\s+v(\d+)(?:\.(\d+))?$/i.exec(label)
-  if (!match) return `${label} v2`
-  const base = label.slice(0, match.index)
-  const major = Number(match[1])
-  if (match[2] === undefined) return `${base} v${major + 1}`
-  return `${base} v${major}.${Number(match[2]) + 1}`
-}
-
-/** How far back the thread's opening exchange is backdated. */
 const BACKDATED = 9 * 60_000
 
-interface ChatSessionValue {
+export interface ChatSessionValue {
   messages: Message[]
   setMessages: Dispatch<SetStateAction<Message[]>>
   applied: string[]
   setApplied: Dispatch<SetStateAction<string[]>>
+  /**
+   * The changes Aurelia proposes in this thread. The demo deck everywhere,
+   * except a v4 first session, which proposes changes for the person's own
+   * goal (U050). Swapping it re-selects all of it, as a new deck arrives.
+   */
+  deck: Recommendation[]
+  replaceDeck: (deck: Recommendation[]) => void
   sessionState: SessionState
   setSessionState: Dispatch<SetStateAction<SessionState>>
   progress: number
@@ -247,7 +41,7 @@ interface ChatSessionValue {
   currentVersionId: string | null
   /** Start a new cut. Called when a build starts rather than when it finishes,
    *  so the history can show the one being made. */
-  addVersion: (change: string) => void
+  addVersion: (change: string) => { versionId: string; label: string; slug: string }
   /**
    * The cut that is live, or null if this thread has never published.
    *
@@ -268,6 +62,8 @@ interface ChatSessionValue {
    * their own ids, so it cannot go through `revertTo`.
    */
   pointAt: (cut: { id: string; label: string; slug: string }) => void
+  /** Rename the session: every cut keeps its own version, under the new name. */
+  renameSession: (name: string) => void
   /** Open an existing session's conversation, already made. */
   openSession: (session: SessionRecord) => void
   /** Next message id. A function rather than the ref itself: handing out a
@@ -277,7 +73,8 @@ interface ChatSessionValue {
   reset: (opening?: Message[]) => void
 }
 
-const ChatSessionContext = createContext<ChatSessionValue | null>(null)
+/** Exported for the admin Simulation Board's read-only scripted provider (U294); the app uses ChatSessionProvider. */
+export const ChatSessionContext = createContext<ChatSessionValue | null>(null)
 
 /**
  * The version the demo thread opens with.
@@ -316,6 +113,11 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
   // in the world opens on the cut people can hear, a draft on nothing.
   const [publishedVersionId, setPublishedVersionId] = useState<string | null>(null)
   const [applied, setApplied] = useState<string[]>(RECOMMENDATIONS.map((item) => item.id))
+  const [deck, setDeck] = useState<Recommendation[]>(RECOMMENDATIONS)
+  const replaceDeck = useCallback((next: Recommendation[]) => {
+    setDeck(next)
+    setApplied(next.map((item) => item.id))
+  }, [])
   const [sessionState, setSessionState] = useState<SessionState>('idle')
   const [progress, setProgress] = useState(0)
   const [deckOpen, setDeckOpen] = useState(false)
@@ -345,9 +147,16 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
       setVersions((list) => [...list, { id, label, change, at: Date.now(), slug: draft.slug }])
       setCurrentVersionId(id)
       setDraft((current) => ({ ...current, title: label }))
+      return { versionId: id, label, slug: draft.slug }
     },
     [versions, draft],
   )
+
+  const renameSession = useCallback((name: string) => {
+    const renamed = (label: string) => name + label.slice(sessionNameOf(label).length)
+    setVersions((list) => list.map((v) => ({ ...v, label: renamed(v.label) })))
+    setDraft((current) => ({ ...current, title: renamed(current.title) }))
+  }, [])
 
   const markPublished = useCallback(() => {
     setPublishedVersionId((current) => currentVersionId ?? current)
@@ -389,6 +198,7 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
       setPublishedVersionId(isPublished(session) ? 'v0' : null)
       const opening = messagesForSession(session)
       setMessages(opening)
+      setDeck(RECOMMENDATIONS)
       setApplied(RECOMMENDATIONS.map((item) => item.id))
       setSessionState('idle')
       setProgress(0)
@@ -440,6 +250,7 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     stop()
     setPublishedVersionId(null)
     setMessages(opening)
+    setDeck(RECOMMENDATIONS)
     setApplied(RECOMMENDATIONS.map((item) => item.id))
     setSessionState('idle')
     setProgress(0)
@@ -460,18 +271,19 @@ export function ChatSessionProvider({ children }: { children: ReactNode }) {
     () => ({
       messages, setMessages,
       applied, setApplied,
+      deck, replaceDeck,
       sessionState, setSessionState,
       progress, setProgress,
       deckOpen, setDeckOpen,
       sessionSlug, openSession,
       draft, setDraft,
-      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt,
+      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession,
       nextMessageId,
       reset,
     }),
     [
-      messages, applied, sessionState, progress, deckOpen, sessionSlug, openSession, draft,
-      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, nextMessageId, reset,
+      messages, applied, deck, replaceDeck, sessionState, progress, deckOpen, sessionSlug, openSession, draft,
+      versions, currentVersionId, publishedVersionId, markPublished, markUnpublished, addVersion, revertTo, pointAt, renameSession, nextMessageId, reset,
     ],
   )
 

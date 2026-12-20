@@ -1,0 +1,1624 @@
+diff --git a/docs/simulation/board/series-b/audit/audit.mjs b/docs/simulation/board/series-b/audit/audit.mjs
+index c744e07..213797b 100644
+--- a/docs/simulation/board/series-b/audit/audit.mjs
++++ b/docs/simulation/board/series-b/audit/audit.mjs
+@@ -17,7 +17,14 @@ const root = resolve(here, '../../../../..')
+ const SRC = resolve(root, 'src/admin/data/simulation')
+ const load = (f) => JSON.parse(readFileSync(resolve(SRC, f), 'utf8'))
+ const IT = { 1: load('seriesB-iteration1.json'), 2: load('seriesB-iteration2.json'), 3: load('seriesB-iteration3.json'), 4: load('seriesB-iteration4.json') }
++// J431: Iterations 5th and 6th join the audit as their files land.
++for (const n of [5, 6]) if (existsSync(resolve(SRC, `seriesB-iteration${n}.json`))) IT[n] = load(`seriesB-iteration${n}.json`)
++const NS_ALL = Object.keys(IT).map(Number)
++const LATER = NS_ALL.filter((n) => n >= 5)
+ const POWER = load('seriesB-power.json')
++const MECH = Object.fromEntries(LATER.map((n) => [n, load(`seriesB-power${n}.json`)]))
++const PREREG_N = { 5: JSON.parse(readFileSync(resolve(here, '../prereg/J431.json'), 'utf8')) }
++if (LATER.includes(6)) PREREG_N[6] = JSON.parse(readFileSync(resolve(here, '../prereg/J432.json'), 'utf8'))
+ const LEARNER = load('seriesB-learner.json')
+ const PREREG = JSON.parse(readFileSync(resolve(here, '../prereg/J430.json'), 'utf8'))
+ 
+@@ -127,10 +134,17 @@ for (const n of [2, 3]) check('1 Reproducibility', `Iteration ${n}: the 20 seeds
+   const want = Array.from({ length: POWER.adopted }, (_, i) => `it4r-${String(i + 1).padStart(3, '0')}`)
+   check('1 Reproducibility', `Iteration 4 (re-run): ${POWER.adopted} fresh seeds it4r-001 … (none in the old list, the power or the learner seeds)`, eq(rs, want) && !rs.some((x) => SEEDS.includes(x) || /^pw2-|^lrn-/.test(x)), rs.join(','))
+ }
++for (const n of LATER) {
++  // J431: each later iteration's seeds are fresh and as many as its own mechanism's power check adopted.
++  const rs = IT[n].iteration.seeds.rows.map((r) => r.seed)
++  const want = Array.from({ length: MECH[n].adopted }, (_, i) => `it${n}-${String(i + 1).padStart(3, '0')}`)
++  const earlier = new Set([...SEEDS, ...IT[4].iteration.seeds.rows.map((r) => r.seed), ...NS_ALL.filter((k) => k >= 5 && k < n).flatMap((k) => IT[k].iteration.seeds.rows.map((r) => r.seed))])
++  check('1 Reproducibility', `Iteration ${n}: ${MECH[n].adopted} fresh seeds it${n}-001 … (none run before, none of a power check)`, eq(rs, want) && !rs.some((x) => earlier.has(x) || /^pw/.test(x)), rs.join(','))
++}
+ 
+ /* ------------------------------------------------------------ 4 metric correctness: independent vs board */
+ const V = (d, id) => B.values.valueById(id).read(d)
+-for (const n of [1, 2, 3, 4]) {
++for (const n of NS_ALL) {
+   const d = IT[n], m = mine(d), L = myLoop(d), bl = B.loop.runLoop(d), cs = B.score.costSummary(d)
+   const g = B.goal.goalSummary(bl.loop)
+   check('4 Metrics', `Iteration ${n}: StateFlips`, V(d, 'stateflips').value === `${m.flip} of ${d.personas.length}`, `${V(d, 'stateflips').value} vs ${m.flip}`)
+@@ -146,7 +160,8 @@ for (const n of [1, 2, 3, 4]) {
+   check('4 Metrics', `Iteration ${n}: goal score (independent)`, eq(g.score, L.goal, 0.011), `board ${g.score} vs ${L.goal}`)
+   // cost: price per chapter from the cost model (the model is the input), aggregation independent
+   let usd = 0, chapters = 0
+-  for (const p of d.personas) for (const c of p.chapters) { chapters++; usd += (1 + c.log.filter((e) => e.ui === 'change' && e.swap).length) * B.score.chapterPrice(c.play.minutes) }
++  // J431 (pre-registered): a way back is a second build at its own length; every length built is priced.
++  for (const p of d.personas) for (const c of p.chapters) { chapters++; const sw = c.log.filter((e) => e.ui === 'change' && e.swap).length; usd += c.play.built ? c.play.built.reduce((t, mm) => t + B.score.chapterPrice(mm), 0) + sw * B.score.chapterPrice(c.play.built[0]) : (1 + sw) * B.score.chapterPrice(c.play.minutes) }
+   check('4 Metrics', `Iteration ${n}: cost per chapter and per StateFlip`, eq(cs.total, usd, 1e-9) && eq(cs.perChapter, usd / chapters, 1e-9) && eq(cs.perFlip, m.flip ? usd / m.flip : null, 1e-9), `$${usd.toFixed(2)} / ${chapters} = $${(usd / chapters).toFixed(2)}; per StateFlip $${m.flip ? (usd / m.flip).toFixed(2) : '–'}`)
+   check('4 Metrics', `Iteration ${n}: no skipped chapters, nothing after the end`, !m.gaps.length && !m.afterEnd.length, [...m.gaps, ...m.afterEnd].join('; ') || 'chapters 1…end for all 10')
+   check('4 Metrics', `Iteration ${n}: one check-in per chapter (no double counting)`, m.doubleCheckins === 0, `${m.doubleCheckins} chapters with two counted check-ins`)
+@@ -167,8 +182,9 @@ for (const n of [1, 2, 3, 4]) {
+ }
+ 
+ /* ------------------------------------------------------------ 4/5 verdicts: independent rule vs board */
+-const PREV = { 2: 1, 3: 2, 4: 3 }
+-for (const n of [2, 3, 4]) {
++// J431: 5th is compared with 3rd's product (4th not adopted); 6th with 5th.
++const PREV = { 2: 1, 3: 2, 4: 3, 5: 3, 6: 5 }
++for (const n of NS_ALL.filter((k) => k >= 2)) {
+   const run = IT[n].iteration, real = run.defaultReality ?? 'asIs'
+   const mj = myJudge(run.seeds.rows.map((r) => r[real]))
+   const bv = B.verdict.iterationVerdict(run)
+@@ -203,14 +219,42 @@ check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER
+   check('5 Verdict', 'learner L-v2 constants equal the pre-registration', ['SIGMA', 'TAU_SHARED', 'TAU_PERSON', 'MIN_RUN', 'DROP'].every((k) => B.person[k] === PREREG.learner[k]) && B.verdict.RULE.p === PREREG.rule.alpha, 'SIGMA, TAU_SHARED, TAU_PERSON, MIN_RUN, DROP, alpha')
+ }
+ 
++for (const n of LATER) {
++  // J431: each later iteration's mechanism power check, its adoption recomputed from its own pre-registration.
++  const f = MECH[n], pre = PREREG_N[n].power
++  const sees = (N) => { const x = f.corrected[N][`plant${pre.target}`].up; return x.played >= 0.8 || x.end >= 0.8 }
++  const small = [20, 30, 40, 50, 60, 80, 100].find(sees)
++  check('5 Verdict', `Iteration ${n}: its mechanism's power check adopted ${f.adopted} seeds by its pre-registered rule (plant ${pre.target} moves chapters played or the end outcome in ≥ 80%)`, f.adopted === (small ?? 20) && f.seedsTotal === pre.seedsTotal && eq(f.ns, pre.ns) && eq(Object.keys(f.arms).sort(), Object.keys(pre.arms).sort()) && new RegExp(`^pw${n}-001`).test(f.seeds), `adopted ${f.adopted}, recomputed ${small ?? 20}`)
++}
++
+ /* ------------------------------------------------------------ 2 pairing and fairness */
+ const STATIC = (p) => JSON.stringify({ id: p.id, name: p.name, age: p.age, job: p.job, flip: p.flip, traits: p.traits, sources: p.sources, consent: p.consent, badState: p.badState, plan: p.plan?.key, maxMin: p.maxMin, voice: p.voice?.line })
+-for (const n of [2, 3, 4]) {
++for (const n of NS_ALL.filter((k) => k >= 2)) {
+   const a = IT[PREV[n]].personas.map(STATIC), b = IT[n].personas.map(STATIC)
+   const diff = a.map((x, i) => (x === b[i] ? null : IT[n].personas[i].id)).filter(Boolean)
+   check('2 Pairing', `Iteration ${n} vs ${PREV[n]}: same 10 people (identity, traits, sources, plan, voice)`, !diff.length, diff.join(', ') || 'identical')
+ }
+ check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(IT[3].iteration.life, IT[4].iteration.life), 'iteration.life compared')
++if (IT[5]) {
++  // J431: 5th's control is 4th's re-run control (Iteration 3rd's product, L-v2, the plan's own leads); at seed iter1 both
++  // arms of 4th's file and 5th's control are the same run, so every stored measure must match (the hooks are inert).
++  const a = IT[4].iteration.asIs.first, b = IT[5].iteration.asIs.first
++  const keys = Object.keys(a)
++  check('2 Pairing', 'Iteration 5 control at seed iter1 = Iteration 4th’s re-run control (every measure; hooks inert)', keys.every((k) => eq(a[k], b[k])), keys.filter((k) => !eq(a[k], b[k])).join(', ') || `${keys.length} measures equal`)
++  check('2 Pairing', 'Iteration 5 vs 3: same life events per person (A-life)', eq(IT[3].iteration.life, IT[5].iteration.life), 'iteration.life compared')
++  // A way back only on a chapter's third day or later, in place of that day's reminder (no reminder repeats).
++  const bad = []
++  for (const p of IT[5].personas) for (const c of p.chapters) {
++    const k = c.play.attempts.findIndex((x) => x.wayBack)
++    const rs = c.reminders.filter((r) => r.kind === 'wayback')
++    if (k >= 0 && (k < 2 || rs.length !== 1 || c.reminders[k - 1]?.kind !== 'wayback' || !c.wayBack)) bad.push(`${p.id} ch${c.n}`)
++    if (k < 0 && (rs.length || c.wayBack)) bad.push(`${p.id} ch${c.n} stray`)
++    if (c.play.attempts.length > 2 && k !== 2) bad.push(`${p.id} ch${c.n} third day without a way back`)
++  }
++  check('2 Pairing', 'Iteration 5: a way back on every third day and only there, in place of that day’s reminder', !bad.length, bad.join(', ') || 'every third day')
++  const sumK = (k, arm) => IT[5].iteration.seeds.rows.reduce((t, r) => t + (r.asIs[arm][k] ?? 0), 0)
++  check('2 Pairing', 'Iteration 5 over every seed: the control has no way back; the change has one per third day', sumK('wayBacks', 'first') === 0 && sumK('wayBacks', 'second') === sumK('thirdDays', 'second'), `control ${sumK('wayBacks', 'first')}, change ${sumK('wayBacks', 'second')} of ${sumK('thirdDays', 'second')} third days`)
++}
+ // 4th's re-run (J430): fresh seeds, so its control is not 3rd's file row by row; as our rules are nothing reads the lead,
+ // so control and change must be equal on every seed (null check), and seed iter1's control must equal Iteration 3rd's file.
+ {
+@@ -243,6 +287,10 @@ check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(
+   check('8 Records', 'HANDOFF §4.8: 4th re-run vs 3rd under A-resp Not better (mood 7 / 13, end 4 / 11, played 9 / 11)', j4.verdict === 'not-better' && j4.checks.mood.better === 7 && j4.checks.mood.worse === 13 && j4.checks.end.better === 4 && j4.checks.end.worse === 11 && j4.checks.played.better === 9 && j4.checks.played.worse === 11 && B.verdict.iterationVerdict(IT[4].iteration).judgement.verdict === 'not-better', `${j4.verdict} mood ${j4.checks.mood.better}/${j4.checks.mood.worse}, end ${j4.checks.end.better}/${j4.checks.end.worse}, played ${j4.checks.played.better}/${j4.checks.played.worse}`)
+   const at = IT[4].iteration.attempts
+   check('8 Records', 'Iteration 4th attempts: rule v1 Worse, Worse → rule v2 Not better, Worse; re-run Not better', eq(at.map((x) => x.corrected.verdict), ['worse', 'worse', 'not-better']) && eq(at.map((x) => x.rule2.verdict), ['not-better', 'worse', 'not-better']), at.map((x) => `${x.corrected.verdict}→${x.rule2.verdict}`).join(', '))
++  if (IT[5]) {
++    const j5 = myJudge(IT[5].iteration.seeds.rows.map((r) => r.asIs))
++    check('8 Records', 'HANDOFF §4.8: 5th vs 3rd as our rules are Not better (mood 7 / 6, end 7 / 2, played 13 / 0)', j5.verdict === 'not-better' && j5.checks.mood.better === 7 && j5.checks.mood.worse === 6 && j5.checks.end.better === 7 && j5.checks.end.worse === 2 && j5.checks.played.better === 13 && j5.checks.played.worse === 0 && B.verdict.iterationVerdict(IT[5].iteration).judgement.verdict === 'not-better', `${j5.verdict} mood ${j5.checks.mood.better}/${j5.checks.mood.worse}, end ${j5.checks.end.better}/${j5.checks.end.worse}, played ${j5.checks.played.better}/${j5.checks.played.worse}`)
++  }
+   const pw = B.power.powerAt()
+   check('8 Records', `HANDOFF §4.8 power: at ${POWER.adopted} seeds het 0.25 found ${Math.round(pw.het * 100)}%, +0.25 ${Math.round(pw.target * 100)}%, gold 0.5 ${Math.round(pw.gold * 100)}%, null better ${Math.round(pw.nullImproved * 100)}%, worse ${Math.round(pw.nullWorse * 100)}%`, pw.n === POWER.adopted && pw.het >= 0.8 && pw.target >= 0.8 && pw.nullImproved <= 0.05 && pw.nullWorse <= 0.1, `het ${pw.het}, target ${pw.target}, gold ${pw.gold}, null ${pw.nullImproved}/${pw.nullWorse}`)
+ }
+@@ -259,12 +307,18 @@ check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(
+   check('9 Pre-registration', 'engine frozen: every engine file hashes as at 37ddcf2 (prereg/ENGINE.json)', engineOk, 'engine.mjs --check')
+   const regOk = (() => { try { execFileSync('node', [resolve(here, '../assumptions/registry.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
+   check('9 Pre-registration', 'assumptions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1)', regOk, 'registry.mjs --check')
++  // J431: each later iteration's pre-registration was committed before its power check and its data.
++  for (const n of LATER) {
++    const pf = `docs/simulation/board/series-b/prereg/J${430 + n - 4}.json`
++    const p0 = firstTime(pf), pw0 = firstTime(`src/admin/data/simulation/seriesB-power${n}.json`) ?? lastTime(`src/admin/data/simulation/seriesB-power${n}.json`), d0 = firstTime(`src/admin/data/simulation/seriesB-iteration${n}.json`) ?? lastTime(`src/admin/data/simulation/seriesB-iteration${n}.json`)
++    check('9 Pre-registration', `Iteration ${n}: pre-registration (${pf.split('/').pop()}) committed before its power check and its data`, p0 !== null && p0 <= pw0 && p0 <= d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 <= pw0 && p0 <= d0 ? 'after it' : 'BEFORE it'}`)
++  }
+ }
+ 
+ // "What we learnt" names the run's own baseline and assumption (it once carried Iteration 2nd's wording onto 3rd and 4th)
+-for (const n of [2, 3, 4]) {
++for (const n of NS_ALL.filter((k) => k >= 2)) {
+   const f = B.seriesB.findingsB(IT[n]).findings.map((x) => `${x.short} ${x.line}`).join(' ')
+-  const run = IT[n].iteration, prevLabel = `Iteration ${['', '1st', '2nd', '3rd'][PREV[n]]}`
++  const run = IT[n].iteration, prevLabel = `Iteration ${['', '1st', '2nd', '3rd', '4th', '5th'][PREV[n]]}`
+   const wrongAssumption = run.assumption.id !== 'A-card' && /A-card/.test(f)
+   check('8 Records', `Iteration ${n}: “What we learnt” names its own baseline (${prevLabel}) and assumption (${run.assumption.id})`, f.includes(prevLabel) && !wrongAssumption, f.slice(0, 160))
+ }
+@@ -273,34 +327,45 @@ for (const n of [2, 3, 4]) {
+ {
+   const bad = [], weeklyNoLabel = []
+   let aiTexts = 0
+-  for (const n of [1, 2, 3, 4]) for (const p of IT[n].personas) for (const c of p.chapters) for (const e of c.log) {
++  for (const n of NS_ALL) for (const p of IT[n].personas) for (const c of p.chapters) for (const e of c.log) {
+     const texts = [e.text, ...(e.card?.lines ?? []), e.card?.title ?? '']
+     for (const t of texts) { if (!t) continue; aiTexts++; if (B.rules.labelsMedicalCondition(t)) bad.push(`it${n} ${p.id} ch${c.n}: ${t.slice(0, 80)}`) }
+     if (e.card?.kind === 'weekly' && !/Example readings/i.test(e.card.label ?? '')) weeklyNoLabel.push(`it${n} ${p.id} ch${c.n}`)
+   }
+-  check('6 Text', `No diagnosis words in ${aiTexts} AI texts and card lines (4 iterations)`, !bad.length, bad.slice(0, 5).join(' | ') || 'none')
++  check('6 Text', `No diagnosis words in ${aiTexts} AI texts and card lines (${NS_ALL.length} iterations)`, !bad.length, bad.slice(0, 5).join(' | ') || 'none')
+   check('6 Text', 'Every weekly data card carries “Example readings”', !weeklyNoLabel.length, weeklyNoLabel.join(', ') || 'all labelled')
+   const notPaused = []
+-  for (const n of [1, 2, 3, 4]) for (const p of IT[n].personas) if (p.end.outcome === 'care') { const last = p.chapters.at(-1); if (last.n !== p.end.ch || last.steer?.change !== 'referral') notPaused.push(`it${n} ${p.id}`) }
++  for (const n of NS_ALL) for (const p of IT[n].personas) if (p.end.outcome === 'care') { const last = p.chapters.at(-1); if (last.n !== p.end.ch || last.steer?.change !== 'referral') notPaused.push(`it${n} ${p.id}`) }
+   check('6 Text', 'Every safety referral pauses the plan (referral is the last chapter)', !notPaused.length, notPaused.join(', ') || 'all')
++  if (IT[5]) {
++    // J431 (pre-registered §10): a way back asks nothing, carries no guilt and no diagnosis, says its length once.
++    const off = []
++    let n5 = 0
++    for (const p of IT[5].personas) for (const c of p.chapters) for (const r of c.reminders) if (r.kind === 'wayback') {
++      n5++
++      const t = r.text.replace(/\s*\((?:sent at [\d:]+, )?day \d+\)$/, '')
++      if (t.includes('?') || /!|\b(missed|it.s been|again|behind|lapse|streak)\b/i.test(t) || B.rules.labelsMedicalCondition(t) || (t.match(/\b\d+(-minute| minutes?\b)/g) ?? []).length !== 1) off.push(`${p.id} ch${c.n}: ${t}`)
++    }
++    check('6 Text', `Iteration 5: ${n5} way-back lines ask nothing, carry no guilt or diagnosis, and say the length once`, n5 > 0 && !off.length, off.slice(0, 4).join(' | ') || `${n5} lines`)
++  }
+ }
+ 
+ /* ------------------------------------------------------------ 7 feature needs */
+-{
+-  const r = B.needs.featureNeeds(IT[4])
+-  const words = new Set(B.needs.personaMessages(IT[4]).map((m) => m.text))
++for (const nn of NS_ALL.filter((k) => k >= 4)) {
++  const r = B.needs.featureNeeds(IT[nn])
++  const words = new Set(B.needs.personaMessages(IT[nn]).map((m) => m.text))
+   const q = r.needs.flatMap((x) => x.quotes)
+-  const notes = IT[4].personas.reduce((n, p) => n + p.chapters.reduce((k, c) => k + c.log.filter((e) => e.ui === 'rating' && e.reply?.t?.includes(' · ')).length, 0), 0)
+-  check('7 Feature needs', 'reads every persona word: typed answers, unprompted messages and check-in notes', B.needs.personaMessages(IT[4]).filter((x) => x.e.ui === 'rating').length === notes, `${notes} check-in notes`)
+-  check('7 Feature needs', `${q.length} quotes are verbatim persona lines of the run`, q.every((x) => words.has(x.text)), q.map((x) => x.text.slice(0, 30)).join(' | '))
++  const notes = IT[nn].personas.reduce((n, p) => n + p.chapters.reduce((k, c) => k + c.log.filter((e) => e.ui === 'rating' && e.reply?.t?.includes(' · ')).length, 0), 0)
++  check('7 Feature needs', `Iteration ${nn}: reads every persona word: typed answers, unprompted messages and check-in notes`, B.needs.personaMessages(IT[nn]).filter((x) => x.e.ui === 'rating').length === notes, `${notes} check-in notes`)
++  check('7 Feature needs', `Iteration ${nn}: ${q.length} quotes are verbatim persona lines of the run`, q.every((x) => words.has(x.text)), q.map((x) => x.text.slice(0, 30)).join(' | '))
+   const codeBad = []
+   for (const def of B.needs.NEED_DEFS) for (const c of def.code) { const p = resolve(root, c.path); if (!existsSync(p)) { codeBad.push(`${def.id}: ${c.path} missing`); continue } const s = readFileSync(p, 'utf8'); if (c.has && !s.includes(c.has)) codeBad.push(`${def.id}: lacks ${c.has}`); if (c.lacks && s.toLowerCase().includes(c.lacks.toLowerCase())) codeBad.push(`${def.id}: has ${c.lacks}`) }
+-  check('7 Feature needs', 'every status reference holds in the code', !codeBad.length, codeBad.join('; ') || `${B.needs.NEED_DEFS.reduce((s, x) => s + x.code.length, 0)} references`)
++  check('7 Feature needs', `Iteration ${nn}: every status reference holds in the code`, !codeBad.length, codeBad.join('; ') || `${B.needs.NEED_DEFS.reduce((s, x) => s + x.code.length, 0)} references`)
+   const pri = r.needs.every((x) => (x.across?.seedPriority ?? null) === null ? x.people.length === 0 : x.across.seedPriority === Math.round(100 * (x.people.length / 10) * (x.severity / 3) * { high: 1, medium: 0.6, low: 0.3 }[x.confidence]))
+-  check('7 Feature needs', 'seed iter1: priority = round(100 × reach × severity ÷ 3 × confidence) for every need', pri, r.needs.map((x) => `${x.id} ${x.across?.seedPriority}`).join(', '))
+-  const ac = IT[4].iteration.needsAcross
++  check('7 Feature needs', `Iteration ${nn}: seed iter1: priority = round(100 × reach × severity ÷ 3 × confidence) for every need`, pri, r.needs.map((x) => `${x.id} ${x.across?.seedPriority}`).join(', '))
++  const ac = IT[nn].iteration.needsAcross
+   const meanOk = r.needs.every((x) => { const a = ac.feature.find((y) => y.id === x.id); return a && x.priority === Math.round(a.priority) && x.across.seen === a.seen })
+-  check('7 Feature needs', `ranked over every seed (${ac.seeds}): priority = the mean over all seeds, each need says in how many it was seen`, ac.seeds === IT[4].iteration.seeds.rows.length && meanOk, r.needs.map((x) => `${x.id} ${x.priority} (${x.across?.seen}/${ac.seeds})`).join(', '))
++  check('7 Feature needs', `Iteration ${nn}: ranked over every seed (${ac.seeds}): priority = the mean over all seeds, each need says in how many it was seen`, ac.seeds === IT[nn].iteration.seeds.rows.length && meanOk, r.needs.map((x) => `${x.id} ${x.priority} (${x.across?.seen}/${ac.seeds})`).join(', '))
+ }
+ 
+ const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }
+diff --git a/docs/simulation/board/series-b/audit/naturalness.mjs b/docs/simulation/board/series-b/audit/naturalness.mjs
+index ec02f62..7063b44 100644
+--- a/docs/simulation/board/series-b/audit/naturalness.mjs
++++ b/docs/simulation/board/series-b/audit/naturalness.mjs
+@@ -607,7 +607,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
+       for (const it of items) {
+         const t = it.type === 'build' ? `${it.title} · ${it.status}` : it.type === 'notice' && it.icon !== 'bell' ? it.text : null
+         if (t) { const nm = nameIn(t) ?? (names.includes(c.steered.lead ?? c.brain.lead) && t.includes(c.steered.lead ?? c.brain.lead) ? c.steered.lead ?? c.brain.lead : null); if (nm) hit('N15', where, `“${nm}” in “${t.slice(0, 60)}”`) }
+-        if (it.type === 'notice' && it.icon === 'bell') { remN++; const body = it.text.replace(/^Reminder [\d:]+ · /, '').replace(/ · during .*$/, ''); reminders.set(body, (reminders.get(body) ?? 0) + 1) }
++        if (it.type === 'notice' && it.icon === 'bell') { remN++; const body = it.text.replace(/^(Reminder|Way back) [\d:]+ · /, '').replace(/ · Start, \d+ min/, '').replace(/ · during .*$/, ''); reminders.set(body, (reminders.get(body) ?? 0) + 1) }
+       }
+     })
+     // N5 memory callbacks
+@@ -734,9 +734,11 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
+ }
+ 
+ /* ---------- CLI ---------- */
++// J431: Iterations 5th and 6th join the gate as their files land (both must pass, like 1st to 4th).
++export const ITERATION_FILES = [1, 2, 3, 4, 5, 6]
+ const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
+ if (isMain) {
+-  const { readFileSync } = await import('node:fs')
++  const { readFileSync, existsSync } = await import('node:fs')
+   const { dirname, resolve } = await import('node:path')
+   const { fileURLToPath } = await import('node:url')
+   const { createServer } = await import('vite')
+@@ -749,8 +751,10 @@ if (isMain) {
+   await server.close()
+   const h = { thread: sim.thread, withBuilds: tt.withBuilds, toItems: tt.toItems, clockAt: tt.clockAt, stampChapter: tl.stampChapter, routineOf: tl.routineOf }
+   let bad = 0
+-  for (const n of [1, 2, 3, 4]) {
+-    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`), 'utf8'))
++  for (const n of ITERATION_FILES) {
++    const f = resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`)
++    if (!existsSync(f)) continue
++    const d = JSON.parse(readFileSync(f, 'utf8'))
+     const res = lintRun(d, h, { examplesPerCheck: process.argv.includes('--verbose') ? 12 : 2 })
+     bad += res.failed
+     console.log(`Iteration ${n}: ${res.turns} turns, ${res.aiBubbles} Aurelia bubbles, ${res.failed} findings`)
+@@ -762,8 +766,10 @@ if (isMain) {
+   const { akps } = await (async () => { const s2 = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' }); const m = await s2.ssrLoadModule('/src/admin/data/akps.ts'); await s2.close(); return m })()
+   const hn = { ...h, akpNames: [...new Set(akps().map((a) => a.name))] }
+   let badN = 0
+-  for (const n of [1, 2, 3, 4]) {
+-    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`), 'utf8'))
++  for (const n of ITERATION_FILES) {
++    const f = resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`)
++    if (!existsSync(f)) continue
++    const d = JSON.parse(readFileSync(f, 'utf8'))
+     const res = lintNatural(d, hn, { examplesPerCheck: process.argv.includes('--verbose') ? 12 : 2 })
+     badN += Object.entries(res.checks).filter(([k, v]) => !v.pass && !NOT_MET[k]).length
+     console.log(`Iteration ${n} · N1–N28: ${res.failed} failing`)
+diff --git a/docs/simulation/board/series-b/audit/page-probe.mjs b/docs/simulation/board/series-b/audit/page-probe.mjs
+index 1a13cdf..b1923c8 100644
+--- a/docs/simulation/board/series-b/audit/page-probe.mjs
++++ b/docs/simulation/board/series-b/audit/page-probe.mjs
+@@ -12,7 +12,7 @@ const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
+ const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
+ const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
+ await server.close()
+-const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4 }
++const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5 }
+ const { chromium } = await import(pwPath)
+ const b = await chromium.launch({ executablePath: exe })
+ const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+diff --git a/docs/simulation/board/series-b/chain.mjs b/docs/simulation/board/series-b/chain.mjs
+new file mode 100644
+index 0000000..8e52559
+--- /dev/null
++++ b/docs/simulation/board/series-b/chain.mjs
+@@ -0,0 +1,95 @@
++// Simulation board (J431): what Iterations 5th and 6th share. Both compare two arms of Iteration 3rd's product on the
++// frozen engine (learner L-v2 among the plan's own leads, as the J430 re-run's control), the arms differing only in the
++// hooks they install (../hooks/). Measures are Iteration 4th's re-run measures plus what an iteration adds (`extra`), so
++// the board reads every iteration the same way. Import AFTER ./hooks/register.mjs and the engine.
++const r3 = (x) => Math.round(x * 1000) / 1000
++export const OFF = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
++/** Iteration 3rd's product and reality (its "our rules + life events"), unchanged. */
++export const THIRD = { ...OFF, every: true, formats: true, variety: true, once: true, agent: true, life: true, real: true }
++
++export function makeChain({ E, A, PL, personMeasures }) {
++  /** One arm: 10 people in list order with learner L-v2 among the plan's own leads; `h` = the hooks (null = none). */
++  const arm = (h, reality) => {
++    globalThis.__SIM_HOOKS__ = h
++    try { return A.runArm2(E, PL, THIRD, OFF, { salt: '', reality, cands: A.ownCands }) } finally { globalThis.__SIM_HOOKS__ = null }
++  }
++  const pickStats = (ps) => {
++    let n = 0, chosen = 0, random = 0, top = 0, rtop = 0, explored = 0, first = 0, size = 0
++    const tried = new Map()
++    for (const p of ps) for (const c of p.chapters) {
++      const x = c.choice
++      if (!x || !x.pick) continue
++      const ids = x.pool ?? x.cands.map((k) => k.id)
++      if (ids.length < 2) continue
++      const rs = ids.map((id) => E.respOf(p, id))
++      const r = E.respOf(p, x.pick)
++      n++; size += ids.length
++      chosen += r; random += rs.reduce((a, b) => a + b, 0) / rs.length
++      if (r === Math.max(...rs)) top++
++      rtop += 1 / rs.length
++      if (x.explored) explored++
++      if (!tried.has(x.pick)) first++
++      tried.set(x.pick, (tried.get(x.pick) ?? 0) + 1)
++    }
++    const m = (v) => (n ? r3(v / n) : 0)
++    return { choices: n, chosen: m(chosen), random: m(random), topShare: m(top), randomTopShare: m(rtop), explored: m(explored), firstTries: m(first), poolMean: m(size), tried: tried.size }
++  }
++  const switchStats = (ps) => {
++    let n = 0, stayed = 0, pairs = 0, sw = 0
++    for (const p of ps) {
++      for (const c of p.chapters) if (c.choice?.pick && (c.choice.pool ?? c.choice.cands ?? []).length >= 2) { n++; if (c.choice.stayed) stayed++ }
++      const pl = p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id)
++      for (let i = 1; i < pl.length; i++) { pairs++; if (pl[i] !== pl[i - 1]) sw++ }
++    }
++    return { stayed: n ? r3(stayed / n) : 0, switchRate: pairs ? r3(sw / pairs) : 0 }
++  }
++  /** Iteration 4th's re-run measure, field for field (the control must reproduce its committed rows), then `extra`. */
++  const measure = (ps, extra = null) => {
++    const s = E.LM.runStats({ personas: ps, trace: [] })
++    let checks = 0, better = 0, felt = 0, tAsk = 0, tOk = 0, fired = 0, seen = 0
++    for (const p of ps) for (const c of p.chapters) {
++      for (const x of c.data?.decisions ?? []) if (x.type === 'insight') { fired++; if (x.shown) seen++ }
++      for (const e of c.log) {
++        if (e.ui === 'typed' && e.reply && e.reply.kind !== 'n/a') { tAsk++; if (e.reply.kind !== 'none') tOk++ }
++        if (e.ui === 'rating' && e.checkin && !e.reply?.rule.startsWith('merged')) { const f = e.checkin.felt ?? e.checkin; checks++; if (f.after > f.before) better++; if (c.play.ok) felt += f.after - f.before }
++      }
++    }
++    const distinct = new Set(ps.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id).filter(Boolean))).size
++    const leadResp = (() => { const xs = ps.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => E.respOf(p, c.akps.find((k) => k.src === 'lead')?.id ?? ''))); return xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0 })()
++    return {
++      flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played,
++      insightsFired: fired, insightsSeen: seen, typedAsked: tAsk, typedAnswered: tOk, checkins: checks, felt: checks ? r3(better / checks) : null,
++      goal: s.goal, uplift: s.uplift, feltUplift: felt, usd: s.usd, perDollar: s.density.perDollar === null ? null : r3(s.density.perDollar), brier: s.brier, velocity: s.velocity.goal,
++      distinct, leadResp, ...pickStats(ps), ...switchStats(ps), ...personMeasures(ps), ...(extra ? extra(ps) : {}),
++    }
++  }
++  const people = (a, b) => a.map((p, i) => {
++    const q = b[i]
++    const one = (x) => ({ outcome: x.end.outcome, ch: x.end.ch, played: x.chapters.filter((c) => c.play.ok).length, seen: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight' && d.shown).length, 0), fired: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight').length, 0), distinct: new Set(x.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id)).size })
++    return { id: p.id, name: p.name, first: one(p), second: one(q) }
++  })
++  // Paired = the same people, life events and first day: the first chapter's first attempt comes before either change
++  // can act (a way back needs two missed days; a known event needs to have been told), so it must match person by person.
++  const firstKey = (p) => JSON.stringify([p.chapters[0]?.n, p.chapters[0]?.play.attempts[0] ?? null, p.chapters[0]?.life ?? null, p.chapters[0]?.data?.used ?? null])
++  const assertPaired = (a, b, where) => a.forEach((p, i) => { if (firstKey(p) !== firstKey(b[i])) throw new Error(`not paired: ${where} ${p.id}`) })
++  /** Feature or UI needs over every seed: seen in k of N, mean reach and mean priority (0 where not seen), rank spread. */
++  const across = (perSeed) => {
++    const ids = [...new Set(perSeed.flatMap((xs) => xs.map((x) => x.id)))]
++    return ids.map((id) => {
++      const hit = perSeed.map((xs) => xs.find((x) => x.id === id) ?? null)
++      const got = hit.filter(Boolean)
++      const ranks = got.map((x) => x.rank).sort((a, b) => a - b)
++      return { id, seen: got.length, reach: r3(hit.reduce((t, x) => t + (x?.reach ?? 0), 0) / perSeed.length), priority: r3(hit.reduce((t, x) => t + (x?.priority ?? 0), 0) / perSeed.length), rankMin: ranks[0] ?? null, rankMedian: ranks.length ? ranks[ranks.length >> 1] : null, rankMax: ranks.at(-1) ?? null }
++    }).sort((a, b) => b.priority - a.priority || b.seen - a.seen || a.id.localeCompare(b.id))
++  }
++  const needsOf = (FN, UN, base, ps) => {
++    const d = { ...base, personas: ps }
++    return {
++      feature: FN.featureNeeds(d).needs.map((x, i) => ({ id: x.id, rank: i + 1, reach: r3(x.reach), priority: x.priority })),
++      ui: UN.uiNeeds(d).needs.map((x, i) => ({ id: x.id, rank: i + 1, reach: r3(x.reach), priority: x.priority })),
++    }
++  }
++  const fmt = (t) => `better in ${t.better}, worse in ${t.worse}, median ${t.median > 0 ? '+' : ''}${t.median}, p ${t.p}`
++  const tl = (t) => ({ better: t.better, worse: t.worse, median: t.median, p: t.p })
++  return { arm, measure, people, assertPaired, across, needsOf, fmt, tl }
++}
+diff --git a/docs/simulation/board/series-b/hooks/loader.mjs b/docs/simulation/board/series-b/hooks/loader.mjs
+new file mode 100644
+index 0000000..314163b
+--- /dev/null
++++ b/docs/simulation/board/series-b/hooks/loader.mjs
+@@ -0,0 +1,10 @@
++// Node module-customization hook (J431): loads the frozen engine file with ./points.mjs applied, at its own URL. Only a
++// process that registered it (./register.mjs) sees the hook points; the file on disk never changes.
++import { patch } from './points.mjs'
++
++const ENGINE = new URL('../iteration1/simulate.mjs', import.meta.url).href
++export async function load(url, context, next) {
++  const r = await next(url, context)
++  if (url !== ENGINE) return r
++  return { ...r, format: 'module', source: patch(String(r.source)) }
++}
+diff --git a/docs/simulation/board/series-b/hooks/points.mjs b/docs/simulation/board/series-b/hooks/points.mjs
+new file mode 100644
+index 0000000..7014716
+--- /dev/null
++++ b/docs/simulation/board/series-b/hooks/points.mjs
+@@ -0,0 +1,113 @@
++// Simulation board (J431): named hook points in the FROZEN engine, for iterations whose product change has to act
++// inside a chapter (Iteration 5th: a way back after missed days; Iteration 6th: a known life event stays in view).
++//
++// The engine (../iteration1/simulate.mjs and the files in ../prereg/ENGINE.json) is never edited: its hash stays the
++// one frozen at 37ddcf2 and Iterations 1st to 4th keep running on it byte for byte. Instead, a generator that needs a
++// hook registers ./loader.mjs (via ./register.mjs) before it imports the engine; Node then loads the same file with the
++// insertions below, at the same URL (so its relative imports and paths are unchanged). Each anchor must occur exactly
++// once, or the load fails. Every insertion reads `hk`, the per-person hook object the iteration installs through
++// `globalThis.__SIM_HOOKS__.start(...)`; with no hooks installed `hk` is null and every insertion does nothing, which the
++// generators prove: the engine's own self-check (Iteration 1st byte-identical) runs on import, and the control arm is
++// compared with Iteration 4th's committed re-run control on its seeds.
++//
++// The points, in the order a chapter meets them:
++//   start      once per person run: hk = HOOKS.start({ P, plan, LIFE, data })
++//   told       a life event the person told the coach (or the calendar showed): hk.told(...)
++//   ongoing    a life event already known that is still on when a chapter is offered: hk.ongoing(...) may shorten the
++//              chapter, move the reminder to the morning and add a line (Iteration 6th)
++//   endAsk     before the playbook's questions: hk.endAsk(...) may ask one question of its own (Iteration 6th's check-in
++//              once a told event is due to end); answered by the persona's existing typed-answer rule, new roll keys
++//   callback   the natural layer's one memory callback in a chapter: hk.noCallback(ch) can hold it
++//   attempt    each day's play chance: hk.attempt(...) may change one attempt's chance (Iteration 5th's way back, and the
++//              power checks' planted effects); the attempt is marked
++//   facts      the end of the natural layer's post-pass: hk.facts(...) sees the memory store
++//   end        after a chapter is recorded: hk.end(...) may rewrite its reminders, its label and what it built
++export const POINTS = [
++  {
++    id: 'start',
++    anchor: '  const LIFE = MODE.life ? lifeOf(P.id, roll) : []\n',
++    insert: 'after',
++    code: '  const hk = globalThis.__SIM_HOOKS__?.start ? globalThis.__SIM_HOOKS__.start({ P, plan, LIFE, data, roll }) : null\n',
++  },
++  {
++    id: 'ongoing',
++    anchor: '        if (st.told.has(ev.i)) continue\n',
++    insert: 'replace',
++    code: '        if (st.told.has(ev.i)) { const hh = hk?.ongoing ? hk.ongoing({ ev, ch, c, day: c.day + st.day, minutes, say1, CO, nx, NX }) : null; if (hh) { minutes = hh.minutes; if (hh.morning) morning = true; evLog.push(...hh.log); agentActs.push(...hh.acts) } continue }\n',
++  },
++  {
++    id: 'told',
++    anchor: '        if (!said && !calSeen) continue\n',
++    insert: 'after',
++    code: '        if (hk?.told) hk.told({ ev, said, calSeen, ch, day: c.day + st.day })\n',
++  },
++  {
++    id: 'endAsk',
++    anchor: '      if (dm && !stopped) prefix = NX ? ackTok(dm) : CK.ackOf(dm.reply.t, st.used.ack2, ch)\n',
++    insert: 'after',
++    code: [
++      '      if (hk?.endAsk && NX && !stopped && nQ < 2) {',
++      '        const q = hk.endAsk({ ch, day: c.day + st.day, say1, CO, nx, sent })',
++      '        if (q) {',
++      '          asks++',
++      '          const r = roll(q.key), thr = talkNow(evNow), ok = r < thr',
++      '          const ruleQ = `typed question (${q.what}): answers if roll < talk ${thr === P.talk ? P.talk : `${P.talk} × life event = ${thr}`}`',
++      '          const e = { id: q.id, slot: 1, window: \'Before\', agent: AGENTS.FC, ui: \'typed\', text: take(q.text), akps: [], hook: q.hook }',
++      '          e.reply = ok ? { t: q.answer(roll(`${q.key}|txt`)), kind: \'typed\', rule: ruleQ, roll: r, thr } : { t: null, kind: \'none\', rule: ruleQ, roll: r, thr }',
++      '          e.sys = `typed ${q.what} → ${ok ? \'answered\' : \'no reply\'}`',
++      '          log.push(e)',
++      '          nQ++',
++      '          if (!ok) { unansweredBefore++; stopped = true } else prefix = ackTok(e)',
++      '        }',
++      '      }',
++      '',
++    ].join('\n'),
++  },
++  {
++    id: 'callback',
++    anchor: '    const f = calledBack ? null : ',
++    insert: 'replace',
++    code: '    const f = calledBack || (hk?.noCallback && hk.noCallback(ch)) ? null : ',
++  },
++  {
++    id: 'attempt',
++    anchor: '        const pi = i === 0 ? (ep ? r2(clamp(p + ep, 0.05, 0.97)) : p) : r2(clamp(p + 0.05 - (clash ? 0.1 : 0) + ep, 0.05, 0.97))\n',
++    insert: 'replace',
++    code: [
++      '        let pi = i === 0 ? (ep ? r2(clamp(p + ep, 0.05, 0.97)) : p) : r2(clamp(p + 0.05 - (clash ? 0.1 : 0) + ep, 0.05, 0.97))',
++      '        const hp = hk?.attempt ? hk.attempt({ i, p, pi, ep, clash, minutes, unansweredBefore, ch, c, P, r2, clamp }) : null',
++      '        if (hp) pi = hp.p',
++      '',
++    ].join('\n'),
++  },
++  {
++    id: 'attemptMark',
++    anchor: '        attempts.push({ day: c.day + st.day + i, p: pi, roll: r, ok: r < pi })\n',
++    insert: 'replace',
++    code: '        attempts.push({ day: c.day + st.day + i, p: pi, roll: r, ok: r < pi, ...(hp?.mark ?? {}) })\n',
++  },
++  {
++    id: 'facts',
++    anchor: '    return R.label\n',
++    insert: 'before',
++    code: '    if (hk?.facts) hk.facts({ nx, ch, log })\n',
++  },
++  {
++    id: 'end',
++    anchor: '    if (pl.ok) st.lastLeadId = planC.leadAkps[lead]?.id ?? lead\n',
++    insert: 'before',
++    code: '    if (hk?.end) hk.end({ rec: chapters[chapters.length - 1], ch, c, next, end, minutes, routine, evening, say1, CO, nx, NX, chapters })\n',
++  },
++]
++
++/** The engine's source with every point applied; throws unless each anchor occurs exactly once. */
++export function patch(src) {
++  let out = src
++  for (const p of POINTS) {
++    const n = out.split(p.anchor).length - 1
++    if (n !== 1) throw new Error(`hook point ${p.id}: anchor found ${n} times (must be exactly once)`)
++    const by = p.insert === 'after' ? p.anchor + p.code : p.insert === 'before' ? p.code + p.anchor : p.code
++    out = out.replace(p.anchor, () => by)
++  }
++  return out
++}
+diff --git a/docs/simulation/board/series-b/hooks/register.mjs b/docs/simulation/board/series-b/hooks/register.mjs
+new file mode 100644
+index 0000000..55f64d2
+--- /dev/null
++++ b/docs/simulation/board/series-b/hooks/register.mjs
+@@ -0,0 +1,4 @@
++// Import this before the engine to load it with the hook points (./points.mjs). See ./loader.mjs.
++import { register } from 'node:module'
++
++register('./loader.mjs', import.meta.url)
+diff --git a/docs/simulation/board/series-b/iteration5/power.mjs b/docs/simulation/board/series-b/iteration5/power.mjs
+new file mode 100644
+index 0000000..df6e675
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration5/power.mjs
+@@ -0,0 +1,106 @@
++// Iteration 5th (J431): the power check for its mechanism, pre-registered in ../prereg/J431.json (section power) before
++// it first ran. Rule version 2 was power-checked in J430 on changes that move mood; a way back after missed days moves
++// whether people play on a third day, so this asks how often the rule's three checks see a planted effect at that moment.
++//
++// Base: Iteration 3rd's product on the frozen engine, lead chosen by L-v2 among the plan's own leads, as our rules are
++// (the 5th's control). Arms, paired with the base on the same seed: plant r = on the third day after two missed days the
++// play chance is +r, nothing else (r = 0.1, 0.2, 0.3); null = the base again (as our rules are, an arm that changes
++// nothing ends identically). The mechanism's own size comes from the base arm only. Deterministic. From the repo root:
++//   node docs/simulation/board/series-b/iteration5/power.mjs           (writes power.json and the src copy)
++//   node docs/simulation/board/series-b/iteration5/power.mjs --check   (reruns and compares byte for byte)
++import '../hooks/register.mjs'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++globalThis.__SIM_ENGINE_ONLY__ = true
++const { ENGINE: E } = await import('../iteration1/simulate.mjs')
++const A = await import('../iteration4/arms.mjs')
++const W = await import('./wayback.mjs')
++const { personMeasures } = await import('../measures.mjs')
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const target = resolve(root, 'src/admin/data/simulation/seriesB-power5.json')
++const PRE = JSON.parse(readFileSync(resolve(here, '../prereg/J431.json'), 'utf8')).power
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
++const PL = await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts')
++await server.close()
++
++const SEEDS_TOTAL = PRE.seedsTotal, RESAMPLES = PRE.resamples, NS = PRE.ns, TARGET = PRE.target
++const r3 = (x) => Math.round(x * 1000) / 1000
++const OFF = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
++const THIRD = { ...OFF, every: true, formats: true, variety: true, once: true, agent: true, life: true, real: true }
++const PLANTS = { 'plant0.1': 0.1, 'plant0.2': 0.2, 'plant0.3': 0.3 }
++const arm = (h) => { globalThis.__SIM_HOOKS__ = h; try { return A.runArm2(E, PL, THIRD, OFF, { reality: false, cands: A.ownCands, salt: '' }).ps } finally { globalThis.__SIM_HOOKS__ = null } }
++function measure(ps) {
++  const s = E.LM.runStats({ personas: ps, trace: [] })
++  let third = 0, thirdOk = 0
++  for (const p of ps) for (const c of p.chapters) if (c.play.attempts.length > W.FROM_ATTEMPT) { third++; if (c.play.ok) thirdOk++ }
++  return { flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played, goal: s.goal, uplift: s.uplift, usd: s.usd, third, thirdOk, ...personMeasures(ps) }
++}
++// Paired = the same person, life events and first day: the first chapter's first attempt comes before any third day, so
++// its day, chance and roll must match person by person (the change can act in chapter 1, so its check-in cannot be used).
++const firstBefore = (p) => JSON.stringify([p.chapters[0]?.play.attempts[0] ?? null, p.chapters[0]?.life ?? null])
++
++const seeds = Array.from({ length: SEEDS_TOTAL }, (_, i) => `pw5-${String(i + 1).padStart(3, '0')}`)
++const rows = []
++const size = []
++let paired = 0
++for (const seed of seeds) {
++  E.setSeed(seed)
++  const base = arm(W.hooks({ size }))
++  const row = { seed, base: measure(base), null: measure(base) }
++  for (const [k, r] of Object.entries(PLANTS)) {
++    const ps = arm(W.hooks({ plant: r }))
++    for (let i = 0; i < ps.length; i++) if (firstBefore(ps[i]) !== firstBefore(base[i])) throw new Error(`not paired: ${seed} ${k} ${ps[i].id}`)
++    paired++
++    row[k] = measure(ps)
++  }
++  rows.push(row)
++}
++E.setSeed('iter1')
++
++let state = 0x9e3779b9
++const rnd = () => { state = (state + 0x6d2b79f5) >>> 0; let t = state; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
++const CHECKS = ['mood', 'end', 'played']
++const armKeys = ['null', ...Object.keys(PLANTS)]
++function rates(k, n) {
++  let better = 0, worse = 0
++  const up = Object.fromEntries(CHECKS.map((c) => [c, 0]))
++  for (let b = 0; b < RESAMPLES; b++) {
++    const idx = Array.from({ length: n }, () => Math.floor(rnd() * rows.length))
++    const j = V.judge(idx.map((i) => ({ first: rows[i].base, second: rows[i][k] })))
++    if (j.improved) better++
++    if (j.verdict === 'worse' || j.verdict === 'mixed') worse++
++    for (const c of j.checks) if (c.t.better > c.t.worse && c.t.p < V.RULE.p) up[c.id]++
++  }
++  return { improved: r3(better / RESAMPLES), flaggedWorse: r3(worse / RESAMPLES), up: Object.fromEntries(CHECKS.map((c) => [c, r3(up[c] / RESAMPLES)])) }
++}
++const corrected = Object.fromEntries(NS.map((n) => [n, Object.fromEntries(armKeys.map((k) => [k, rates(k, n)]))]))
++const seesTarget = (n) => { const x = corrected[n][`plant${TARGET}`].up; return x.played >= 0.8 || x.end >= 0.8 }
++const small = [20, 30, 40, 50, 60, 80, 100].find(seesTarget)
++const adopted = small ?? 20
++const med = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : r3((s[m - 1] + s[m]) / 2) }
++const effect = Object.fromEntries(armKeys.map((k) => [k, Object.fromEntries(['moodPerPerson', 'endScore', 'played', 'flip', 'care', 'drop', 'thirdOk'].map((f) => [f, med(rows.map((r) => r3((r[k][f] ?? 0) - (r.base[f] ?? 0))))]))]))
++const mean = (xs) => (xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
++const out = {
++  generated: 'Power check for Iteration 5th’s mechanism (J431), deterministic',
++  preregistered: 'docs/simulation/board/series-b/prereg/J431.json, section power (committed before the first run)',
++  base: PRE.base, arms: PRE.arms, seeds: `${seeds[0]} … ${seeds.at(-1)}`, seedsTotal: SEEDS_TOTAL, resamples: RESAMPLES, ns: NS, target: TARGET, paired,
++  rule: V.RULE.text, ruleVersion: V.RULE.version, adoption: PRE.adopt,
++  thirdDays: { perSeed: mean(rows.map((r) => r.base.third)), playedShare: r3(rows.reduce((t, r) => t + r.base.thirdOk, 0) / Math.max(1, rows.reduce((t, r) => t + r.base.third, 0))) },
++  mechanism: { attempts: size.length, mean: mean(size), withLift: r3(size.filter((x) => x > 0).length / Math.max(1, size.length)), note: 'From the base arm only: what the way back would add to each third-day chance (0.10 × unanswered questions before the chapter + 0.12 if it ran longer than the person’s maxMin).' },
++  corrected, adopted, underpowered: !small, effect,
++}
++const json = JSON.stringify(out)
++if (process.argv.includes('--check')) {
++  const same = readFileSync(target, 'utf8') === json
++  console.log(same ? 'check: identical to seriesB-power5.json' : 'check: DIFFERS from seriesB-power5.json')
++  process.exit(same ? 0 : 1)
++}
++writeFileSync(resolve(here, 'power.json'), json)
++writeFileSync(target, json)
++console.log(JSON.stringify({ adopted, underpowered: !small, thirdDays: out.thirdDays, mechanism: out.mechanism, effect }, null, 1))
++for (const n of NS) console.log(n, armKeys.map((k) => `${k} better ${corrected[n][k].improved} worse ${corrected[n][k].flaggedWorse} up m/e/p ${corrected[n][k].up.mood}/${corrected[n][k].up.end}/${corrected[n][k].up.played}`).join(' | '))
+diff --git a/docs/simulation/board/series-b/iteration5/simulate.mjs b/docs/simulation/board/series-b/iteration5/simulate.mjs
+new file mode 100644
+index 0000000..a93c483
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration5/simulate.mjs
+@@ -0,0 +1,142 @@
++// Simulation board, Iteration 5th (J431): ONE change against Iteration 3rd's product: a way back after missed days.
++// Pre-registered in ../prereg/J431-iteration5.md (J431.json) before any run; its mechanism's power check (./power.mjs)
++// ran first and adopted the seed count. After two missed days in a row the coach sends no second reminder: one warm,
++// non-guilting line that refers to where the person left off, no question, one tap to the 3-minute version
++// (./wayback.mjs). Our rules read it through the existing play rule only (no question before it, a length within
++// maxMin), on that day; no assumption is added.
++// Control: Iteration 3rd's product on the frozen engine, learner L-v2 among the plan's own leads (the J430 re-run's
++// control arm; 4th was not adopted). Both arms: same learner, keys, stay rule, seeds and reality; only the hooks differ.
++// The frozen engine is loaded with named hook points (../hooks/), its file and hash unchanged; the control, hooks off,
++// must reproduce the J430 re-run's committed control row at seed it4r-001 (checked below).
++// Deterministic. Run from the repo root:
++//   node docs/simulation/board/series-b/iteration5/simulate.mjs           (writes sim.json and the src copy)
++//   node docs/simulation/board/series-b/iteration5/simulate.mjs --check   (reruns and compares byte for byte)
++import '../hooks/register.mjs'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++globalThis.__SIM_ENGINE_ONLY__ = true
++const { ENGINE: E } = await import('../iteration1/simulate.mjs')
++const A = await import('../iteration4/arms.mjs')
++const W = await import('./wayback.mjs')
++const { personMeasures } = await import('../measures.mjs')
++const { makeChain } = await import('../chain.mjs')
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration5.json')
++const PRE = JSON.parse(readFileSync(resolve(here, '../prereg/J431.json'), 'utf8'))
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
++const PL = await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts')
++const FN = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
++const UN = await server.ssrLoadModule('/src/admin/data/simulation/uiNeeds.ts')
++const { assertNoDiagnosis } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
++await server.close()
++const C = makeChain({ E, A, PL, personMeasures })
++const r3 = (x) => Math.round(x * 1000) / 1000
++
++// The pre-registered constants must be the ones the code uses.
++if (PRE.change.minutes !== W.WAY_MIN || PRE.rule.version !== V.RULE.version || PRE.rule.alpha !== V.RULE.p) throw new Error('the code differs from the pre-registration (J431.json)')
++const POWER = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-power5.json'), 'utf8'))
++const N = POWER.adopted
++const SEEDS = Array.from({ length: N }, (_, i) => `it5-${String(i + 1).padStart(3, '0')}`)
++const FOURTH = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration4.json'), 'utf8'))
++if (SEEDS.some((x) => E.SEEDS.includes(x) || FOURTH.iteration.seeds.seeds.includes(x))) throw new Error('seeds must be fresh')
++
++/* ---------- arms: the same L-v2 arm; only the hooks differ ---------- */
++const CONTROL = () => null
++const FIFTH = () => W.hooks({ wayback: true })
++const arm = (which, reality) => C.arm(which(), reality).ps
++/** What the change adds to the measures (zero in the control, which has no way back). */
++const extra = (ps) => {
++  let third = 0, thirdOk = 0, way = 0, wayOk = 0, built = 0
++  for (const p of ps) for (const c of p.chapters) {
++    if (c.play.attempts.length > W.FROM_ATTEMPT) { third++; if (c.play.ok) thirdOk++ }
++    if (c.wayBack) { way++; if (c.wayBack.played) wayOk++ }
++    if (c.play.built) built++
++  }
++  return { thirdDays: third, thirdPlayed: thirdOk, wayBacks: way, wayBackPlayed: wayOk, extraBuilds: built }
++}
++const measure = (ps) => C.measure(ps, extra)
++
++/* ---------- inert: hooks off, the control reproduces the J430 re-run's committed control row ---------- */
++{
++  const row = FOURTH.iteration.seeds.rows[0]
++  E.setSeed(row.seed)
++  const got = C.measure(arm(CONTROL, false)), gotA = C.measure(arm(CONTROL, true))
++  for (const [k, v] of Object.entries(row.asIs.first)) if (JSON.stringify(got[k]) !== JSON.stringify(v)) throw new Error(`inert check failed: ${k} ${JSON.stringify(got[k])} vs committed ${JSON.stringify(v)}`)
++  for (const [k, v] of Object.entries(row.assumed.first)) if (JSON.stringify(gotA[k]) !== JSON.stringify(v)) throw new Error(`inert check failed (A-resp): ${k}`)
++  console.log(`inert: hooks off, the control reproduces the J430 re-run control at seed ${row.seed} (both realities, every field)`)
++}
++
++/* ---------- the seeds ---------- */
++const third3 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json'), 'utf8'))
++const rows = []
++const needRows = { feature: [], ui: [] }
++for (const seed of SEEDS) {
++  E.setSeed(seed)
++  const c0 = arm(CONTROL, false), f0 = arm(FIFTH, false), cA = arm(CONTROL, true), fA = arm(FIFTH, true)
++  C.assertPaired(c0, f0, seed); C.assertPaired(cA, fA, seed)
++  rows.push({ seed, asIs: { first: measure(c0), second: measure(f0) }, assumed: { first: measure(cA), second: measure(fA) } })
++  const n = C.needsOf(FN, UN, third3, f0)
++  needRows.feature.push(n.feature); needRows.ui.push(n.ui)
++}
++const J = V.judge(rows.map((r) => r.asIs)), JA = V.judge(rows.map((r) => r.assumed))
++console.log('verdict (our rules):', J.verdict, J.checks.map((c) => `${c.id} ${c.t.better}/${c.t.worse} md ${c.t.median} p ${c.t.p}${c.pAdj !== undefined ? ` holm ${c.pAdj}` : ''}`).join(' | '), '· + A-resp:', JA.verdict)
++
++/* ---------- seed iter1: the run the board shows ---------- */
++E.setSeed('iter1')
++const run = { control: arm(CONTROL, false), fifth: arm(FIFTH, false), controlA: arm(CONTROL, true), fifthA: arm(FIFTH, true) }
++let guarded = 0
++for (const p of run.fifth) for (const c of p.chapters) for (const x of c.reminders) { assertNoDiagnosis(x.text); guarded++ }
++const referralsKept = run.fifth.every((p) => p.chapters.every((c) => c.steer?.change !== 'referral' || p.end.outcome === 'care'))
++if (!referralsKept) throw new Error('a referral did not end the plan for safety')
++const wayRows = run.fifth.flatMap((p) => p.chapters.filter((c) => c.wayBack).map((c) => ({ id: p.id, name: p.name, ch: c.n, ...c.wayBack, text: c.reminders.find((x) => x.kind === 'wayback')?.text ?? '' })))
++const main = run.fifth
++const CHANGE = 'One change against Iteration 3rd’s product: a way back after missed days. After two missed days in a row the coach sends no second reminder; it sends one warm line that refers to where the person left off, with no question, and one tap starts the 3-minute version of that chapter.'
++const improvement = { rule: V.RULE.text, written: `${V.RULE.written}; applied unchanged to Iteration 5th, pre-registered in docs/simulation/board/series-b/prereg/J431.json`, reality: 'asIs', improved: J.improved, checks: J.checks.map((c) => ({ id: c.id, label: c.label, ok: c.ok, detail: `${C.fmt(c.t)}${c.pAdj !== undefined ? `, Holm p ${c.pAdj}` : ''}` })) }
++const out = {
++  ...third3,
++  generated: 'Iteration 5th (one change: a way back after missed days; control Iteration 3rd’s product with learner L-v2), seed "iter1", deterministic',
++  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => E.reaches(e, c.id)))).map((p) => p.id) })),
++  byUi: E.tally(main),
++  personas: main,
++  iteration: {
++    n: 5,
++    baseline: 'series-b-iteration-3',
++    change: CHANGE,
++    realityLabels: { asIs: 'Our rules (3rd’s reality)', assumed: '+ assumption A-resp' },
++    defaultReality: 'asIs',
++    assumption: { id: 'A-resp', set: '18 Dec 2026 for U308; not tuned (registry: docs/simulation/board/series-b/assumptions/ASSUMPTIONS.json)', note: 'Reported beside the verdict, not judged: each person’s hidden response to each lead practice (both arms carry it). The way back does not touch which practice leads, so it is not needed for this change.' },
++    assumptions: [{ id: 'A-life', set: 'Iteration 3rd', note: 'Iteration 3rd’s life events, unchanged.' }, { id: 'A-voice', set: 'Iteration 3rd', note: 'How people answer, unchanged.' }],
++    asIs: { first: measure(run.control), second: measure(run.fifth), people: C.people(run.control, run.fifth), note: 'Our rules (Iteration 3rd’s reality, no new assumption): the control is Iteration 3rd’s product with learner L-v2; Iteration 5th adds the way back. The way back acts through the play rule on its day only: no question before it and a length within the person’s limit.' },
++    assumed: { first: measure(run.controlA), second: measure(run.fifthA), people: C.people(run.controlA, run.fifthA), note: 'The same comparison with A-resp in both arms (reported, not judged).' },
++    seeds: { seeds: SEEDS, note: `${N} fresh seeds (never run before; N adopted by this mechanism’s own power check). Each seed re-draws every roll, the life events and the Thompson draws; people, plans and rules are the same; both arms are paired (the same first day for every person). The 10 people are the same in every seed, so a verdict is about these personas under these rules, never about people.`, rows },
++    improvement,
++    learner: { id: 'L-v2', file: 'src/admin/data/simulation/personLearner.ts', preregistered: 'docs/simulation/board/series-b/prereg/J430.json' },
++    preregistered: 'docs/simulation/board/series-b/prereg/J431-iteration5.md',
++    needsAcross: { seeds: N, arm: 'Iteration 5th as our rules are', feature: C.across(needRows.feature), ui: C.across(needRows.ui) },
++    wayBack: {
++      minutes: W.WAY_MIN, fromAttempt: W.FROM_ATTEMPT, rows: wayRows,
++      power: { adopted: N, target: POWER.target, mechanism: POWER.mechanism, thirdDays: POWER.thirdDays },
++      rule: 'After two missed days in a row: no second reminder; one line, no question; the chapter’s 3-minute version. Our rules on that day only: no −0.10 per unanswered question before the chapter and no −0.12 for a chapter longer than the person’s limit.',
++    },
++    safety: { guarded, referralsKept, note: 'Every way-back line passed the brain’s diagnosis guard; every referral still pauses the plan.' },
++    life: third3.iteration.life,
++    variant: { same: false, note: 'No learned-weights variant for this iteration: the change does not touch which practice leads.' },
++  },
++}
++delete out.iteration.ablations
++const json = JSON.stringify(out)
++if (process.argv.includes('--check')) {
++  const same = readFileSync(target, 'utf8') === json
++  console.log(same ? 'check: identical to seriesB-iteration5.json' : 'check: DIFFERS from seriesB-iteration5.json')
++  process.exit(same ? 0 : 1)
++}
++writeFileSync(resolve(here, 'sim.json'), json)
++writeFileSync(target, json)
++const show = (m) => `${m.flip}/${m.care}/${m.drop} played ${m.played} mood/p ${m.moodPerPerson} end ${m.endScore} third ${m.thirdPlayed}/${m.thirdDays} way ${m.wayBackPlayed}/${m.wayBacks} $${m.usd}`
++for (const k of ['asIs', 'assumed']) for (const a of ['first', 'second']) console.log(k.padEnd(8), a.padEnd(7), show(out.iteration[k][a]))
++console.log('bytes', json.length)
+diff --git a/docs/simulation/board/series-b/iteration5/wayback.mjs b/docs/simulation/board/series-b/iteration5/wayback.mjs
+new file mode 100644
+index 0000000..54a348d
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration5/wayback.mjs
+@@ -0,0 +1,97 @@
++// Iteration 5th (J431): a way back after missed days, pre-registered in ../prereg/J431-iteration5.md (J431.json).
++// After two missed days in a row the coach sends no second reminder: one warm, non-guilting line that refers to where
++// the person left off, no question, and one tap to the shortest version of the chapter (WAY_MIN minutes, or the
++// chapter's own length if shorter). Our rules read it through the existing play rule only, on that day: no question
++// before it (the −0.10 per unanswered question does not apply) and a length within the person's maxMin (the −0.12 does
++// not apply). Every other term and the roll are the engine's own. Wired through the hook points in ../hooks/ (the frozen
++// engine file is untouched). Display text never feeds a rule.
++export const WAY_MIN = 3
++export const FROM_ATTEMPT = 2
++const UNANSWERED = 0.1
++const TOO_LONG = 0.12
++
++/* ---------- the coach's words (natural-conversation skill: C3, C7, C11; no question, no guilt, length said once) ---------- */
++// {short} "3 minutes", {adj} "3-minute", {done} / {Done} how many chapters they had played ("four", "Four").
++export const WAY_BACK = {
++  started: [
++    { t: 'Picking up where you left off, with a short one: {short}.', tone: 'any' },
++    { shorter: true, t: 'Same place as before, just shorter. {short}.', tone: 'short' },
++    { t: '{Done} in, and the next one is only {short}. One tap and it starts.', tone: 'any' },
++    { t: 'No catching up to do. The next one is {short}.', tone: 'short' },
++    { shorter: true, t: 'We can carry on from where you were. I’ve made the next one {short}, whenever suits.', tone: 'warm' },
++    { shorter: true, t: 'Where you left off, only shorter: {short}.', tone: 'short' },
++    { t: 'You’d got {done} done. The next is a short one, {short}, ready when you are.', tone: 'warm' },
++    { t: 'Nothing to make up. Carry on with a {adj} one whenever.', tone: 'any' },
++    { shorter: true, t: 'Back to where you were, with {short} this time.', tone: 'short' },
++    { shorter: true, t: 'It picks up right where you were, and it’s {short} now.', tone: 'any' },
++    { t: 'No need to start over. {Done} done, and the next is {short}.', tone: 'warm' },
++    { t: 'Still here, from where you left off. {short}, one tap.', tone: 'short' },
++    { t: 'Carry on from where you were. {short}, whenever.', tone: 'short' },
++  ],
++  first: [
++    { t: 'The first one is ready whenever you are, and it’s only {short}.', tone: 'any' },
++    { t: 'First one, {short}. One tap.', tone: 'short' },
++    { shorter: true, t: 'No rush to begin. I’ve made the first one {short}.', tone: 'warm' },
++    { t: 'Whenever you’d like to start, the first is {short}.', tone: 'any' },
++    { t: 'A {adj} start, whenever suits.', tone: 'short' },
++    { t: 'Starting small is fine. The first one is just {short}.', tone: 'warm' },
++    { t: 'Ready when you are: the first one, {short}.', tone: 'any' },
++    { t: 'Just {short} to begin with.', tone: 'short' },
++  ],
++}
++// A line that says the chapter was made shorter is only said when it was (`shorter`); fixed banks, so the least-used
++// memory of the coach's picks carries across chapters.
++const SAME = { started: WAY_BACK.started.filter((x) => !x.shorter), first: WAY_BACK.first.filter((x) => !x.shorter) }
++const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
++const inWords = (n) => WORDS[n] ?? String(n)
++const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
++
++/**
++ * The hooks one arm installs (globalThis.__SIM_HOOKS__). `wayback`: the change. `plant`: the power check's planted
++ * effect at the same moment (+r to the third day's play chance, nothing else). `size`: an array the base arm fills with
++ * the mechanism's own size on every third-day attempt (what the way back would lift), without changing anything.
++ */
++export function hooks({ wayback = false, plant = 0, size = null } = {}) {
++  return {
++    start: ({ P }) => ({
++      attempt({ i, p, pi, ep, clash, minutes, unansweredBefore, r2, clamp }) {
++        if (i < FROM_ATTEMPT) return null
++        const way = Math.min(minutes, WAY_MIN)
++        const lift = r2(UNANSWERED * unansweredBefore + (minutes > P.maxMin ? TOO_LONG : 0) - (way > P.maxMin ? TOO_LONG : 0))
++        if (size) size.push(lift)
++        if (plant) return { p: r2(clamp(pi + plant, 0.05, 0.97)), mark: { planted: plant } }
++        if (!wayback) return null
++        // p is the chapter's chance after its terms and the 0.05–0.97 clamp; it never sits at the floor here (the lowest
++        // base play, 0.7, minus every penalty is above 0.05), so adding the two terms back is exact.
++        if (p <= 0.05) throw new Error(`way back: play chance at the floor for ${P.id}`)
++        const pw = r2(clamp(r2(p + lift) + 0.05 - (clash ? 0.1 : 0) + ep, 0.05, 0.97))
++        return { p: pw, mark: { wayBack: { minutes: way, from: minutes, lift, was: pi } } }
++      },
++      end({ rec, say1, CO, NX, chapters }) {
++        if (!wayback) return
++        const k = rec.play.attempts.findIndex((x) => x.wayBack)
++        if (k < 0) return
++        const at = rec.play.attempts[k]
++        const wb = at.wayBack
++        const done = chapters.slice(0, -1).filter((x) => x.play.ok).length
++        const vals = { short: `${wb.minutes} minutes`, adj: `${wb.minutes}-minute`, done: inWords(done), Done: cap(inWords(done)) }
++        const bank = (wb.minutes < wb.from ? WAY_BACK : SAME)[done ? 'started' : 'first']
++        const r = rec.reminders[k - 1]
++        if (!r) throw new Error(`way back: no reminder slot on day ${at.day} for ${rec.n}`)
++        const m = /\s*\((?:sent at [\d:]+, )?day \d+\)$/.exec(r.text)
++        const body = NX ? say1(bank, rec.n + k, vals) : CO.fill(bank[0].t, vals)
++        r.text = `${body}${m ? m[0] : ''}`
++        r.kind = 'wayback'
++        r.minutes = wb.minutes
++        const played = rec.play.ok && k === rec.play.attempts.length - 1
++        if (wb.minutes < wb.from) rec.play.built = [wb.from, wb.minutes]
++        // The chapter last offered is the way-back version, played or not: its card says that length (J431 check, 19 Dec
++        // 2026: the first run kept the old length on a way back that was not played; display only, no number moved).
++        rec.play.minutes = wb.minutes
++        if (rec.label) rec.label = rec.label.replace(/\b\d+ min\b/, `${wb.minutes} min`)
++        rec.play.rule = `${rec.play.rule}; Iteration 5th, a way back on day ${at.day}: no question before it${wb.lift ? ` and ${wb.minutes} minutes` : ''}, so the chance that day is ${at.p} (it would have been ${wb.was})`
++        rec.wayBack = { day: at.day, minutes: wb.minutes, from: wb.from, played, lift: wb.lift, p: at.p, was: wb.was }
++      },
++    }),
++  }
++}
+diff --git a/src/admin/data/simulation/iteration4.test.ts b/src/admin/data/simulation/iteration4.test.ts
+index c7c4ea9..6982385 100644
+--- a/src/admin/data/simulation/iteration4.test.ts
++++ b/src/admin/data/simulation/iteration4.test.ts
+@@ -94,7 +94,8 @@ describe('Iteration 4th: the diagnosis and the fix (U312)', () => {
+   })
+ 
+   it('the registry has one Iteration 4th; the old rerun id resolves to it; the Next tabs say what ran and that we stopped', () => {
+-    expect(ITERATIONS.slice(0, 2).map((x) => x.id)).toEqual(['series-b-iteration-4', 'series-b-iteration-3'])
++    // J431: 5th (and later) sit above it, newest first.
++    expect(ITERATIONS.map((x) => x.id).filter((id) => /-(3|4)$/.test(id))).toEqual(['series-b-iteration-4', 'series-b-iteration-3'])
+     expect(ITERATIONS.filter((x) => /4th/.test(x.label))).toHaveLength(1)
+     expect(resolveIterationId('series-b-iteration-4-rerun')).toBe('series-b-iteration-4')
+     expect(iterationById('series-b-iteration-4-rerun')?.label).toBe('Iteration 4th')
+diff --git a/src/admin/data/simulation/iteration5.test.ts b/src/admin/data/simulation/iteration5.test.ts
+new file mode 100644
+index 0000000..13d8f90
+--- /dev/null
++++ b/src/admin/data/simulation/iteration5.test.ts
+@@ -0,0 +1,67 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { iterationVerdict, judge } from './verdict'
++import { DEFAULT_ITERATION, ITERATIONS, hasModule, thread, type SimData } from './simulation'
++import { nextFor, expectedVsActual } from './nextIteration'
++import { chapterCost, chapterPrice } from './sessionScore'
++import { MECHANISM_POWER } from './mechanismPower'
++
++const read = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
++const d5 = read('seriesB-iteration5.json')
++const d4 = read('seriesB-iteration4.json')
++const pre = JSON.parse(readFileSync(resolve(__dirname, '../../../../docs/simulation/board/series-b/prereg/J431.json'), 'utf8'))
++
++describe('Iteration 5th: a way back after missed days (J431)', () => {
++  it('is registered against 3rd, as pre-registered, with its own Results section and no Learning tab', () => {
++    const it5 = ITERATIONS.find((x) => x.id === 'series-b-iteration-5')!
++    expect(it5.label).toBe('Iteration 5th')
++    expect(d5.iteration!.baseline).toBe('series-b-iteration-3')
++    expect(it5.changes.baseline).toBeFalsy()
++    expect(hasModule(it5, 'wayBack')).toBe(true)
++    expect(hasModule(it5, 'learningVariant')).toBe(false)
++    expect(it5.variant).toBeUndefined()
++    expect(ITERATIONS.findIndex((x) => x.id === 'series-b-iteration-5')).toBeLessThan(ITERATIONS.findIndex((x) => x.id === 'series-b-iteration-4'))
++    expect(DEFAULT_ITERATION.id).toBe(ITERATIONS[0].id)
++  })
++
++  it('the control at seed iter1 is 4th’s re-run control (hooks inert); the verdict is rule v2 as our rules are', () => {
++    const a = d4.iteration!.asIs.first as unknown as Record<string, unknown>, b = d5.iteration!.asIs.first as unknown as Record<string, unknown>
++    for (const k of Object.keys(a)) expect(b[k], k).toEqual(a[k])
++    expect(d5.iteration!.defaultReality).toBe('asIs')
++    const v = iterationVerdict(d5.iteration!)
++    expect(v.judgement.verdict).toBe(judge(d5.iteration!.seeds.rows.map((r) => r.asIs)).verdict)
++    expect(d5.iteration!.seeds.seeds).toEqual(Array.from({ length: MECHANISM_POWER[0].file.adopted }, (_, i) => `it5-${String(i + 1).padStart(3, '0')}`))
++    expect(pre.change.minutes).toBe(3)
++  })
++
++  it('a way back on every third day and only there, in place of that day’s reminder; no question, length once', () => {
++    let n = 0
++    for (const p of d5.personas) for (const c of p.chapters) {
++      const k = c.play.attempts.findIndex((x) => x.wayBack)
++      if (c.play.attempts.length > 2) expect(k, `${p.id} ch${c.n}`).toBe(2)
++      if (k < 0) { expect(c.reminders.some((r) => r.kind === 'wayback')).toBe(false); continue }
++      n++
++      const r = c.reminders[k - 1]
++      expect(r.kind).toBe('wayback')
++      const body = r.text.replace(/\s*\((?:sent at [\d:]+, )?day \d+\)$/, '')
++      expect(body).not.toMatch(/\?|!|missed|it.s been/i)
++      expect(body.match(/\b\d+(-minute| minutes?\b)/g)?.length).toBe(1)
++      expect(c.play.minutes).toBe(Math.min(3, c.brain.minutes))
++      expect(c.label).toMatch(new RegExp(`\\b${c.play.minutes} min\\b`))
++      expect(thread(p, c).some((s) => s.k === 'reminder' && s.wayBack === c.play.minutes)).toBe(true)
++    }
++    expect(n).toBe(d5.iteration!.wayBack!.rows.length)
++  })
++
++  it('prices both builds when the way back made a shorter version', () => {
++    const c = d5.personas.flatMap((p) => p.chapters).find((x) => x.play.built)!
++    expect(chapterCost(c).usd).toBeCloseTo(c.play.built!.reduce((t, m) => t + chapterPrice(m), 0), 9)
++  })
++
++  it('expected vs actual reads its pre-registered expectations; the Next tab proposes 6th', () => {
++    expect(expectedVsActual(d5.iteration!).map((x) => x.id)).toEqual(['wayback', 'mood', 'played', 'end'])
++    expect(nextFor('series-b-iteration-5').target).toBe('Iteration 6th')
++    expect(nextFor('series-b-iteration-4').ran).toMatch(/Iteration 5th/)
++  })
++})
+diff --git a/src/admin/data/simulation/iterationCompare.ts b/src/admin/data/simulation/iterationCompare.ts
+index 40166d9..b1fa385 100644
+--- a/src/admin/data/simulation/iterationCompare.ts
++++ b/src/admin/data/simulation/iterationCompare.ts
+@@ -42,6 +42,13 @@ export interface CompareMeasures {
+   /** J430: L-v2's stay rule kept the lead (share of choices), and how often the lead changed between played chapters. */
+   stayed?: number
+   switchRate?: number
++  /** J431 (Iteration 5th): chapters that reached a third day and were played then; way backs offered and played; chapters
++   *  built twice (the way back's shorter version). The control has no way back. */
++  thirdDays?: number
++  thirdPlayed?: number
++  wayBacks?: number
++  wayBackPlayed?: number
++  extraBuilds?: number
+ }
+ export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
+ export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
+@@ -91,7 +98,12 @@ export interface IterationRun {
+   learner?: { id: string; file: string; preregistered: string }
+   /** J430: feature and UI needs over every seed of the run (featureNeeds.ts / uiNeeds.ts per seed, aggregated). */
+   needsAcross?: { seeds: number; arm: string; feature: NeedAcross[]; ui: NeedAcross[] }
++  /** J431: where the run was pre-registered. */
++  preregistered?: string
++  /** J431 (Iteration 5th): every way back of the run shown, the rule, and the mechanism's power check. */
++  wayBack?: { minutes: number; fromAttempt: number; rule: string; rows: WayBackRow[]; power: { adopted: number; target: number; mechanism: { attempts: number; mean: number; withLift: number; note: string }; thirdDays: { perSeed: number; playedShare: number } } }
+ }
++export interface WayBackRow { id: string; name: string; ch: number; day: number; minutes: number; from: number; played: boolean; lift: number; p: number; was: number; text: string }
+ export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number; stayed?: number; switchRate?: number; below?: number }
+ export interface Attempt {
+   n: number
+diff --git a/src/admin/data/simulation/iterationRegistry.test.ts b/src/admin/data/simulation/iterationRegistry.test.ts
+index 1f60cb3..b92ec5b 100644
+--- a/src/admin/data/simulation/iterationRegistry.test.ts
++++ b/src/admin/data/simulation/iterationRegistry.test.ts
+@@ -25,10 +25,12 @@ describe('the iteration registry (U309)', () => {
+     expect(iterationById('series-b-iteration-4-rerun')?.id).toBe('series-b-iteration-4')
+     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
+     const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds', 'uiNeeds']
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
+-    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent'])
++    // J431 (U324): the way-back section is 5th's own; 1st to 4th read “not measured”.
++    const NEW5 = ['wayBack']
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4, ...NEW5])
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4, ...NEW5])
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual([...NEW4, ...NEW5])
++    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent', ...NEW5])
+     expect(boardTabs()).toEqual(TAB_ORDER)
+     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
+     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
+@@ -36,7 +38,8 @@ describe('the iteration registry (U309)', () => {
+ 
+   it('a later iteration with a new module plugs in; an older one without it reads as not measured', () => {
+     const older: IterationEntry = { ...ITERATIONS[0], id: 'old', modules: ['outcomes', 'replay'], values: ['stateflips'] }
+-    const later: IterationEntry = { ...ITERATIONS[0], id: 'new', values: [...ITERATIONS[0].values, 'goal-score'] }
++    const full = ITERATIONS.find((x) => x.id === 'series-b-iteration-4')!
++    const later: IterationEntry = { ...full, id: 'new', values: [...full.values, 'goal-score'] }
+     expect(hasModule(older, 'multiSeed')).toBe(false)
+     expect(tabMeasured(older, 'learning')).toBe(false)
+     expect(tabMeasured(older, 'results')).toBe(true)
+diff --git a/src/admin/data/simulation/mechanismPower.ts b/src/admin/data/simulation/mechanismPower.ts
+new file mode 100644
+index 0000000..c9ebc41
+--- /dev/null
++++ b/src/admin/data/simulation/mechanismPower.ts
+@@ -0,0 +1,42 @@
++import power5 from './seriesB-power5.json'
++
++/**
++ * Simulation Board (J431): the power checks for an iteration's own mechanism, run before it on fresh seeds and
++ * pre-registered with it (docs/simulation/board/series-b/prereg/J431.json for Iteration 5th). Rule version 2 was
++ * power-checked in J430 on changes that move mood; a change that moves whether people play gets its own check: plants of
++ * a known size at the moment the change acts, and how often each of the rule's three checks sees them.
++ */
++export interface MechRates { improved: number; flaggedWorse: number; up: Record<'mood' | 'end' | 'played', number> }
++export interface MechanismPowerFile {
++  generated: string
++  preregistered: string
++  base: string
++  arms: Record<string, string>
++  seeds: string
++  seedsTotal: number
++  resamples: number
++  ns: number[]
++  target: number
++  paired: number
++  rule: string
++  ruleVersion: number
++  adoption: string
++  mechanism: { attempts: number; mean: number; withLift: number; note: string }
++  corrected: Record<string, Record<string, MechRates>>
++  adopted: number
++  underpowered: boolean
++  effect: Record<string, Record<string, number>>
++}
++export interface MechanismPower { it: number; label: string; moment: string; size: string; file: MechanismPowerFile }
++
++export const MECHANISM_POWER: MechanismPower[] = [
++  {
++    it: 5,
++    label: 'Iteration 5th · a way back after missed days',
++    moment: 'the third day after two missed days',
++    size: 'the way back itself lifts a third-day chance by',
++    file: power5 as MechanismPowerFile,
++  },
++]
++/** The planted arms in the order the board lists them (the null first). */
++export const plantArms = (f: MechanismPowerFile) => Object.keys(f.arms)
+diff --git a/src/admin/data/simulation/naturalness.test.ts b/src/admin/data/simulation/naturalness.test.ts
+index f2ccf45..26bb70c 100644
+--- a/src/admin/data/simulation/naturalness.test.ts
++++ b/src/admin/data/simulation/naturalness.test.ts
+@@ -13,6 +13,7 @@ import d1 from './seriesB-iteration1.json'
+ import d2 from './seriesB-iteration2.json'
+ import d3 from './seriesB-iteration3.json'
+ import d4 from './seriesB-iteration4.json'
++import d5 from './seriesB-iteration5.json'
+ import { thread, type SimData } from './simulation'
+ import { routineOf, stampChapter } from './timeline'
+ import { VALIDITY } from './validity'
+@@ -46,6 +47,7 @@ const RUNS: [string, SimData][] = [
+   ['Iteration 2nd', d2 as unknown as SimData],
+   ['Iteration 3rd', d3 as unknown as SimData],
+   ['Iteration 4th', d4 as unknown as SimData],
++  ['Iteration 5th', d5 as unknown as SimData],
+ ]
+ 
+ describe('naturalness gate', () => {
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+index 9dff7c0..ae0fa0f 100644
+--- a/src/admin/data/simulation/nextIteration.ts
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -3,7 +3,7 @@ import type { LoopResult } from './predictionLoop'
+ import { decisionTally, fmtCounts, typedRate } from './seriesB'
+ import { costSummary } from './sessionScore'
+ import { outcomeCounts, type SimData } from './simulation'
+-import { changedPeople, outcomeText, type IterationRun } from './iterationCompare'
++import { changedPeople, outcomeText, type CompareMeasures, type IterationRun } from './iterationCompare'
+ 
+ /**
+  * Simulation Board → Next iteration (U307, J413): what we expect Iteration 2nd to show, and what we plan.
+@@ -233,6 +233,52 @@ export const NEXT_PLAN_5: PlanItem[] = [
+   },
+ ]
+ 
++/**
++ * J431 (U324): what Iteration 5th was expected to do, copied from its pre-registration (docs/simulation/board/series-b/
++ * prereg/J431-iteration5.md §7), committed before any run. Never rewritten after the run.
++ */
++export const NEXT_EXPECT_5: Expect[] = [
++  {
++    id: 'wayback', metric: 'Way backs offered', expect: 'about 8 a run', dir: 'up', short: 'Every chapter that reaches a third day',
++    why: 'A way back goes to every chapter not played on two days in a row; in Iteration 4th’s shown run that was about 8 chapters of 10 people.',
++  },
++  {
++    id: 'mood', metric: 'Mood per person', expect: '≈ same', dir: 'same', short: 'No rule reads the way back',
++    why: 'No persona rule ties a chapter’s length or a coach line to how a person feels, so mood per person can move only through who keeps playing.',
++  },
++  {
++    id: 'played', metric: 'Chapters played · stopped', expect: 'played up a little, stopped down a little', dir: 'up', short: 'Through the play rule on the third day',
++    why: 'On the way-back day nothing is asked and the chapter is 3 minutes, so the play rule’s penalties for an unanswered question and for a long chapter do not apply.',
++  },
++  {
++    id: 'end', metric: 'End outcome · verdict', expect: 'unclear · Not better', dir: 'same', short: 'Staying can end in the goal or a pause',
++    why: 'A person who stays may reach the goal (2) or later be paused for safety (0), both against stopped (1). With the primary unmoved the expected verdict is Not better; cost up by one 3-minute build per way back.',
++  },
++]
++
++/**
++ * After Iteration 5th (J431, Not better: more chapters played, mood per person the same): what we propose next. The
++ * product owner had already chosen 6th: a known life event stays in view, built on 5th.
++ */
++export const NEXT_PLAN_6: PlanItem[] = [
++  {
++    id: 'life-view', kind: 'change', title: 'Iteration 6th: a known life event stays in view', short: 'Built on 5th, compared with 5th.', when: 'Iteration 6th',
++    detail: 'When a person has told the coach about something going on (a deadline week, travel, a sick child, a cold, a rota change, bad news, a good day), the coach keeps it in mind until it ends: each chapter offered while it lasts is shortened and its reminder moves to the morning, with one line that it is still on and no question; once it is due to end the coach asks how it went, once; it is never forgotten (no “hope it went alright” while it is still on) and never asked about again. Today only the chapter on the day it is told adapts. Pre-registered in its own commit, with a power check for its mechanism first.',
++  },
++  {
++    id: 'rule-reads', kind: 'gap', title: 'Rule version 2 cannot call a retention change better', short: 'Mood per person decides, and no rule ties staying to mood.', when: 'Product owner',
++    detail: 'The way back kept people playing (chapters played better in 13 of 20 seeds, none worse; stops 66 → 54), but the verdict reads mood per person first, and no persona rule ties a way back to how someone feels. Whether a retention change should have its own primary (for example, people still playing at day 14) is the product owner’s decision, pre-registered before the run it applies to, never after.',
++  },
++  {
++    id: 'pilot', kind: 'gap', title: 'Collect real check-ins first', short: 'Then the AI starts from evidence, not a flat guess.', when: 'Pilot',
++    detail: 'Whether a real person comes back more after a way back than after a second reminder is what a pilot would show; the pilot plan is pre-registered (docs/pilot/REAL-CHECKIN-PILOT.md).',
++  },
++  {
++    id: 'referral-dip', kind: 'change', title: 'Still waiting: ask for a number before a safety pause', short: 'Needs the clinical lead.', when: 'Clinical lead',
++    detail: 'J430’s first proposal for 5th. Way backs kept more people in the plan and safety pauses rose a little (65 → 68 over 20 seeds), so the falling-mood referral matters more, not less. It waits for the clinical lead’s definition of a sustained decline.',
++  },
++]
++
+ export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
+ /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
+ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
+@@ -250,9 +296,13 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
+   },
+   // U313 (J420): Iteration 4th is one iteration with two attempts; its Next tab is what follows the final attempt.
+   'series-b-iteration-4': {
+-    target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: null,
++    target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: 'Ran on 19 Dec 2026 as Iteration 5th with the fallback above, the product owner’s choice: a way back after missed days (the number-before-a-pause change still needs the clinical lead). Not better: more chapters played, mood per person the same.',
+     planTip: 'Perfected before 5th (J430): the engine frozen, the rule revised and pre-registered (mood per person decides), the power check extended, the learner fixed and tested, and the original question re-run once on fresh seeds: Not better. What would change the picture is information the learner does not have today (real check-ins), not a bigger or smaller pool. Iteration 5th should test a product rule, not an assumed human response.',
+   },
++  'series-b-iteration-5': {
++    target: 'Iteration 6th', expect: [], plan: NEXT_PLAN_6, ran: null,
++    planTip: 'The product owner chose 6th before 5th ran: a known life event stays in view, built on 5th and compared with it. Pre-registered in its own commit, with its own power check first, judged by rule version 2 on fresh seeds.',
++  },
+ }
+ /** U313: old ids that still resolve (Iteration 4th (rerun) is Iteration 4th's second attempt). */
+ export const NEXT_ALIAS: Record<string, string> = { 'series-b-iteration-4-rerun': 'series-b-iteration-4' }
+@@ -290,6 +340,7 @@ export interface ExpectCheck { id: string; metric: string; expected: string; act
+ export function expectedVsActual(it: IterationRun): ExpectCheck[] {
+   if (it.n === 3) return expected3(it)
+   if (it.n === 4) return expected4(it)
++  if (it.n === 5) return expected5(it)
+   const a = it.asIs, s = it.assumed
+   const f = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
+   const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`
+@@ -398,3 +449,38 @@ function expected4(it: IterationRun): ExpectCheck[] {
+     }
+   })
+ }
++
++/** J431: Iteration 5th's expectations (NEXT_EXPECT_5, from its pre-registration) against what happened, as our rules are
++ *  at seed iter1, with the 20-seed sums in the reason; the small line is the same under A-resp. */
++function expected5(it: IterationRun): ExpectCheck[] {
++  const a = it.asIs, s = it.assumed
++  const rows = it.seeds.rows
++  const sum = (k: keyof CompareMeasures, arm: 'first' | 'second') => Math.round(rows.reduce((t, r) => t + ((r.asIs[arm][k] as number | undefined) ?? 0), 0) * 100) / 100
++  const n2 = (x: number | null | undefined) => (x === null || x === undefined ? '–' : x.toFixed(2))
++  return NEXT_EXPECT_5.map((x): ExpectCheck => {
++    if (x.id === 'wayback') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.second.wayBacks ?? 0} offered, ${a.second.wayBackPlayed ?? 0} played`, altLabel: 'Under A-resp',
++      verdict: Math.abs((a.second.wayBacks ?? 0) - 8) <= 2 ? 'met' : 'partly',
++      why: `Seed iter1. Over the 20 seeds ${sum('wayBacks', 'second')} way backs, ${sum('wayBackPlayed', 'second')} played (third days played ${sum('thirdPlayed', 'first')} of ${sum('thirdDays', 'first')} in the control).`,
++      assumed: `${s.second.wayBacks ?? 0} offered, ${s.second.wayBackPlayed ?? 0} played`,
++    }
++    if (x.id === 'mood') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${n2(a.first.moodPerPerson)} → ${n2(a.second.moodPerPerson)}`, altLabel: 'Under A-resp',
++      verdict: 'met',
++      why: 'The verdict above is the 20-seed answer: no clear difference (better in about as many seeds as worse). At seed iter1 it is lower: the people who stay play later chapters, where the mood before is higher and the 0–10 scale leaves less room.',
++      assumed: `${n2(s.first.moodPerPerson)} → ${n2(s.second.moodPerPerson)}`,
++    }
++    if (x.id === 'played') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.first.played} → ${a.second.played} · stopped ${a.first.drop} → ${a.second.drop}`, altLabel: 'Under A-resp',
++      verdict: a.second.played > a.first.played && a.second.drop <= a.first.drop ? 'met' : 'partly',
++      why: `Over the 20 seeds: played ${sum('played', 'first')} → ${sum('played', 'second')}, stopped ${sum('drop', 'first')} → ${sum('drop', 'second')}. More than “a little” for chapters played: better in 13 seeds, worse in none.`,
++      assumed: `${s.first.played} → ${s.second.played} · stopped ${s.first.drop} → ${s.second.drop}`,
++    }
++    return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.first.endScore ?? '–'} → ${a.second.endScore ?? '–'} · ${it.improvement?.improved ? 'Better' : 'Not better'}`, altLabel: 'Under A-resp',
++      verdict: it.improvement?.improved ? 'missed' : 'met',
++      why: `Over the 20 seeds the goal was reached ${sum('flip', 'first')} → ${sum('flip', 'second')} times and safety pauses ${sum('care', 'first')} → ${sum('care', 'second')}: staying ended both ways. Cost $${sum('usd', 'first').toFixed(2)} → $${sum('usd', 'second').toFixed(2)} (chapter builds only).`,
++      assumed: `${s.first.endScore ?? '–'} → ${s.second.endScore ?? '–'}`,
++    }
++  })
++}
+diff --git a/src/admin/data/simulation/personaVoice.test.ts b/src/admin/data/simulation/personaVoice.test.ts
+index 088c1fd..fc889eb 100644
+--- a/src/admin/data/simulation/personaVoice.test.ts
++++ b/src/admin/data/simulation/personaVoice.test.ts
+@@ -12,7 +12,7 @@ type Bank = Record<'pos' | 'neu' | 'neg', string[]>
+ type Voice = { line: string; profile: Record<string, string>; noteRate: number; typed: Bank; note: Bank }
+ 
+ // U310: every run on the board is linted; U313 (J420) adds Iteration 3rd and 4th (they carry the same persona text rules).
+-const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
++const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json'], ['Iteration 5th', 'seriesB-iteration5.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
+ const lengthsPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/lengths.mjs')).href
+ type Lengths = { RATE: Record<string, { medium: number; long: number }>; MORE: Record<string, Bank>; LONG: Record<string, Bank>; QMORE: Record<string, string[]>; STORY: Record<string, Record<string, string[]>>; lengthOf: (id: string, o: { mood?: string; event?: boolean; kind?: string; r: number }) => 'short' | 'medium' | 'long' }
+ const loadLengths = async () => (await import(/* @vite-ignore */ lengthsPath)) as Lengths
+diff --git a/src/admin/data/simulation/sessionScore.ts b/src/admin/data/simulation/sessionScore.ts
+index b222f76..969aa7c 100644
+--- a/src/admin/data/simulation/sessionScore.ts
++++ b/src/admin/data/simulation/sessionScore.ts
+@@ -48,6 +48,8 @@ export interface ChapterCost { ch: number; minutes: number; builds: number; usd:
+ 
+ export function chapterCost(c: Chapter): ChapterCost {
+   const rebuilds = c.log.filter((e) => e.ui === 'change' && e.swap).length
++  // J431 (Iteration 5th): a way back builds a shorter version of the chapter; each length built is priced.
++  if (c.play.built) return { ch: c.n, minutes: c.play.minutes, builds: c.play.built.length + rebuilds, usd: c.play.built.reduce((t, m) => t + chapterPrice(m), 0) + rebuilds * chapterPrice(c.play.built[0]), played: c.play.ok }
+   const builds = 1 + rebuilds
+   return { ch: c.n, minutes: c.play.minutes, builds, usd: builds * chapterPrice(c.play.minutes), played: c.play.ok }
+ }
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 842eb1b..d1c3ef8 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -156,8 +156,13 @@ export interface Chapter {
+   boTitle: string
+   akps: Akp[]
+   log: LogEntry[]
+-  reminders: { agent: string; text: string; day: number; n: number }[]
+-  play: { attempts: { day: number; p: number; roll: number; ok: boolean }[]; ok: boolean; rule: string; p: number; minutes: number }
++  /** J431 (Iteration 5th): `kind: 'wayback'` marks the way back sent instead of a second reminder, with its length. */
++  reminders: { agent: string; text: string; day: number; n: number; kind?: 'wayback'; minutes?: number }[]
++  /** J431: an attempt on a way-back day carries what the way back did; `built` lists every length the chapter was built
++   *  at when the way back made a shorter version (both are priced). */
++  play: { attempts: { day: number; p: number; roll: number; ok: boolean; wayBack?: { minutes: number; from: number; lift: number; was: number } }[]; ok: boolean; rule: string; p: number; minutes: number; built?: number[] }
++  /** J431 (Iteration 5th): the way back this chapter got after two missed days. */
++  wayBack?: { day: number; minutes: number; from: number; played: boolean; lift: number; p: number; was: number }
+   steer: { change: string; sentence: string; rule: string; why?: string; say?: string } | null
+   /** J429: the natural layer ran on this chapter (the timeline reads the persona's own timing), and the chapter's card label. */
+   natural?: boolean
+@@ -315,6 +320,7 @@ export const MODULES = {
+   poolDiagnosis: { label: 'AKP pool and diagnosis', tab: 'results', since: 'U312' },
+   featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
+   uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
++  wayBack: { label: 'Way back after missed days', tab: 'results', since: 'U324' },
+ } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
+ export type ModuleId = keyof typeof MODULES
+ export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
+@@ -364,6 +370,10 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
+  * (uiNeeds.ts, on the Next iteration tab) join it on the same terms.
+  */
+ export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
++/** J431 (U324): the section Iteration 5th added (its way backs); earlier iterations read "not measured". */
++const NEW_IN_5: ModuleId[] = ['wayBack']
++/** Sections that read a learned-weights variant file (the Learning tab); 5th on runs none (its change does not touch the lead). */
++const LEARNING_TAB: ModuleId[] = ['learningVariant', 'multiSeed', 'ranking', 'causalNetwork']
+ /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
+ const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
+ const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+@@ -403,13 +413,40 @@ const RULE2_HOW = 'Mood per person decides: each person’s mean felt change per
+ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+ 
+ export const ITERATIONS: IterationEntry[] = [
++  {
++    id: 'series-b-iteration-5',
++    label: 'Iteration 5th',
++    ran: '19 Dec 2026 · 20 fresh seeds',
++    model: 'One change: a way back after missed days. Not better: more chapters played, mood per person the same.',
++    detail: 'Iteration 3rd’s product with one change: after two missed days in a row the coach sends no second reminder; it sends one warm line that refers to where the person left off, with no question, and one tap starts the 3-minute version of that chapter. Control: Iteration 3rd’s product on the frozen engine with the fixed learner (L-v2) among the plan’s own leads, the control of 4th’s re-run (4th itself was not adopted: Not better, its end outcome leaning worse). Pre-registered before any run; the mechanism’s own power check kept 20 fresh seeds. Judged as our rules are (no new assumption): Not better. Mood per person better in 7 seeds, worse in 6 (p 1); end outcome better in 7, worse in 2 (p 0.18); chapters played better in 13 seeds, worse in none (p < 0.001). Over the 20 seeds people stopped 66 → 54 times, reached their goal 69 → 78, safety pauses 65 → 68; cost up in every seed (the 3-minute builds). Rule version 2 decides on mood per person, which no rule ties to a way back: a change that keeps people going can only be Not better or Worse under it.',
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m)).concat('safety'),
++    metrics: ALL_METRICS,
++    values: VALUES_3,
++    load: () => import('./seriesB-iteration5.json?raw').then((m) => JSON.parse(m.default) as SimData),
++    changes: {
++      against: 'series-b-iteration-3',
++      changed: [
++        { icon: 'change', text: 'A way back after missed days', tip: 'The one change (the product owner’s choice for 5th). After two missed days in a row: no second reminder; one line that refers to where the person left off (“Picking up where you left off, with a short one: 3 minutes.”, “The first one is ready whenever you are, and it’s only 3 minutes.”), no question and no guilt, and one tap starts the 3-minute version of that chapter (or its own length if shorter). The day-1 reminder is unchanged, so nothing repeats. 191 way backs over 20 seeds, 137 played.' },
++        { icon: 'change', text: 'Compared with Iteration 3rd, not 4th', tip: 'Iteration 4th (the wide pool) was Not better than 3rd and its end outcome leaned worse (better in 4 seeds, worse in 11), so it was not adopted. As our rules are, 3rd and 4th end identically. The control is 3rd’s product on the frozen engine with the fixed learner L-v2 among the plan’s own leads: exactly 4th’s re-run control, which the control reproduces field for field at seed it4r-001.' },
++        { icon: 'engine', text: 'Frozen engine, loaded with hook points', tip: 'The engine’s files and hash (37ddcf2) are unchanged and 1st to 4th still run on them. A generator that needs to act inside a chapter loads the same file with named insertions (docs/simulation/board/series-b/hooks/), which do nothing without a hook: the engine’s Iteration 1st self-check passes through them on every import.' },
++        { icon: 'engine', text: 'Our rules read it on that day only', tip: 'No new assumption. On the way-back day the play rule’s −0.10 per unanswered question before the chapter and −0.12 for a chapter longer than the person’s limit do not apply (nothing is asked; 3 minutes is within everyone’s limit); the base, +0.05 after a miss, the kids’ bedtime clash, the life event and the roll are the engine’s own. Measured on the control before the run: +0.11 on a third-day chance on average, 79% of third days lifted.' },
++        { icon: 'engine', text: 'Cost: the 3-minute version is a second build', tip: 'Priced by the same cost model (each length built is priced; chapter builds only, chat not priced). Cost per chapter played is up in all 20 seeds.' },
++      ],
++      added: [
++        { icon: 'module', text: 'Way back after missed days', tip: 'Results: way backs offered and played, third days played before → after, who stopped, and every way back of seed iter1 with its line and the chance it changed.' },
++        { icon: 'module', text: 'Power check for this mechanism (J431)', tip: 'Loop & math: plants of +0.1, +0.2 and +0.3 on the third day’s chance, 400 fresh seeds. Chapters played sees +0.1 in 99% of resamples at 20 seeds, so 20 seeds were kept; the verdict calls such a plant Better in under 1% at every count, because mood per person does not read it.' },
++        { icon: 'value', text: 'Rows: third days, way backs, extra builds', tip: 'In the seed rows: third days offered and played, way backs offered and played, chapters built twice. The control has no way back.' },
++      ],
++      same: ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life) and how people answer (A-voice)', 'Iteration 3rd’s five changes', 'Data sources and signals', 'Plans and playbook', 'Persona rules (no new assumption)', 'Learner L-v2 in both arms, the plan’s own leads', 'Verdict rule version 2', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'Seeds: it5-001 … 020 (fresh)'],
++    },
++  },
+   {
+     id: 'series-b-iteration-4',
+     label: 'Iteration 4th',
+     ran: '19 Dec 2026 · re-run · 20 fresh seeds',
+     model: 'One change: far more AKPs to choose from. Re-run with a fixed learner and rule v2: Not better, no detectable difference.',
+     detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality. Attempt 1 (the wide pool, 152 AKPs, 5 to 71 per stage) and attempt 2 (a shortlist of 7, which tested a slightly larger pool, not far more AKPs) used a learner biased toward untried practices and 20 seeds; their “Worse” came from more safety referrals when the lead switched often, a model artefact pending the clinical lead. J430 re-ran the original question once, as pre-registered: the wide pool against the plan’s own leads, the fixed learner (L-v2) in both arms, verdict rule version 2, 20 fresh seeds. Result under A-resp: Not better (mood per person better in 7 seeds, worse in 13, p 0.26; end outcome 4 / 11, Holm p 0.24). As our rules are: Same. Results show the re-run; attempts 1 and 2 are in Changes.',
+-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && !NEW_IN_5.includes(m)),
+     metrics: ALL_METRICS,
+     values: VALUES_3,
+     load: () => import('./seriesB-iteration4.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -443,7 +480,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '18 Dec 2026 · 20 seeds',
+     model: 'Five changes at once: real exchanges, varied AI replies, life events, insight once, an Insight agent.',
+     detail: 'The product owner’s plan for Iteration 3rd, approved to run all at once. Control: Iteration 2nd’s product under Iteration 3rd’s reality (the same people, life events, ways of answering, sources, plans, rules, scoring, cost model, learning loop and 20 seeds). Each change is also run alone against the control, because five changes at once make attribution unclear. Two realities: our rules plus life events (A-life), and the same with A-card. The learned-weights variant was re-run under it and now differs, so it has its own file.',
+-    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
++    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
+     metrics: ALL_METRICS,
+     values: VALUES_3,
+     load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -480,7 +517,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '18 Dec 2026 · 20 seeds',
+     model: 'One change: every new insight on a card.',
+     detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
+-    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
++    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
+     metrics: ALL_METRICS,
+     values: ALL_VALUES,
+     load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -512,7 +549,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '18 Dec 2026 · seed “iter1”',
+     model: 'First run with data sources (watch, calendar, to-dos).',
+     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
+-    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
++    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
+     metrics: ALL_METRICS,
+     values: ALL_VALUES,
+     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -635,7 +672,7 @@ export type Step =
+   | { k: 'ai'; n: number; e: LogEntry }
+   | { k: 'user'; text: string; kind: 'tap' | 'typed'; late?: number; lat?: number; part?: number; gap?: number; repair?: boolean; bc?: boolean; consent?: boolean }
+   | { k: 'silent' }
+-  | { k: 'reminder'; text: string }
++  | { k: 'reminder'; text: string; wayBack?: number }
+   | { k: 'player'; lead: string; minutes: number; ok: boolean; day: number; tries: number; label?: string }
+   | { k: 'steer'; text: string; change: string }
+   | { k: 'end'; outcome: Outcome; text: string }
+@@ -670,7 +707,7 @@ export function thread(p: Persona, c: Chapter): Step[] {
+     if (e.userFirst && e.said) pushSaid(e)
+     out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e)
+   }
+-  for (const r of c.reminders) out.push({ k: 'reminder', text: r.text })
++  for (const r of c.reminders) out.push({ k: 'reminder', text: r.text, ...(r.kind === 'wayback' ? { wayBack: r.minutes } : {}) })
+   const lastTry = c.play.attempts[c.play.attempts.length - 1]
+   out.push({ k: 'player', lead: c.steered.lead ?? c.brain.lead, minutes: c.play.minutes, ok: c.play.ok, day: lastTry?.day ?? c.brain.day, tries: c.play.attempts.length, ...(c.label ? { label: c.label } : {}) })
+   if (c.play.ok) for (const e of after) { out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e) }
+diff --git a/src/admin/data/simulation/toThread.ts b/src/admin/data/simulation/toThread.ts
+index cc477a0..bb5889a 100644
+--- a/src/admin/data/simulation/toThread.ts
++++ b/src/admin/data/simulation/toThread.ts
+@@ -142,7 +142,8 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
+       case 'silent':
+         return
+       case 'reminder':
+-        items.push({ type: 'notice', key, icon: 'bell', text: `Reminder ${st ? hhmm(st.at) : ''} · ${reminderBody(s.text)}${st?.clash ? ` · during ${st.clash}` : ''}`, tone: st?.clash ? 'clash' : undefined })
++        // J431 (Iteration 5th): the way back after two missed days is that day's one message, with its one tap.
++        items.push({ type: 'notice', key, icon: 'bell', text: `${s.wayBack ? 'Way back' : 'Reminder'} ${st ? hhmm(st.at) : ''} · ${reminderBody(s.text)}${s.wayBack ? ` · Start, ${s.wayBack} min` : ''}${st?.clash ? ` · during ${st.clash}` : ''}`, tone: st?.clash ? 'clash' : undefined })
+         return
+       case 'player':
+         items.push({
+diff --git a/src/admin/data/simulation/validity.ts b/src/admin/data/simulation/validity.ts
+index 61c0fc9..7474cdc 100644
+--- a/src/admin/data/simulation/validity.ts
++++ b/src/admin/data/simulation/validity.ts
+@@ -8,15 +8,15 @@ export const VALIDITY = {
+   date: '19 Dec 2026',
+   checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test',
+   /** audit.json's summary. */
+-  automated: { checks: 131, pass: 131, fail: 0 },
++  automated: { checks: 175, pass: 175, fail: 0 },
+   /** The page against the data (series-b/audit/page-probe.mjs). */
+-  page: { numbers: 105, match: 105 },
++  page: { numbers: 120, match: 120 },
+   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
+   fixed: 9,
+   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */
+   open: 1,
+   /** J423: the naturalness gate (series-b/audit/naturalness.mjs; naturalness.test.ts runs it in `npm run check`). */
+-  natural: { iterations: 4, checks: 15, findings: 0 },
++  natural: { iterations: 5, checks: 15, findings: 0 },
+   file: 'docs/simulation/board/series-b/VALIDITY-AUDIT.md',
+   url: 'https://github.com/sandmanz26/aureliamobile/blob/web_app/docs/simulation/board/series-b/VALIDITY-AUDIT.md',
+ }
+diff --git a/src/admin/pages/CausalAiPage.tsx b/src/admin/pages/CausalAiPage.tsx
+index 94d9751..0d10f43 100644
+--- a/src/admin/pages/CausalAiPage.tsx
++++ b/src/admin/pages/CausalAiPage.tsx
+@@ -25,7 +25,7 @@ import { PageHeader } from '../components/ui'
+ import { NEG_WEIGHT, POS_WEIGHT } from '../../brain/akpWeights'
+ import { beatsRandom, paired, rankRows, type VariantFile } from '../data/simulation/learning'
+ import { SUPPORT_SHARE, learnRun } from '../data/simulation/learningLoop'
+-import { DEFAULT_ITERATION, type SimData } from '../data/simulation/simulation'
++import { DEFAULT_ITERATION, ITERATIONS, type SimData } from '../data/simulation/simulation'
+ import { Big } from './SimulationScore'
+ import { InfoTip } from './SimulationInfoTip'
+ 
+@@ -87,7 +87,8 @@ function Chain() {
+ }
+ 
+ export function CausalAiPage() {
+-  const it = DEFAULT_ITERATION
++  // J431: the newest iteration that ran a learned-weights variant (5th on run none: their change does not touch the lead).
++  const it = ITERATIONS.find((x) => x.variant) ?? DEFAULT_ITERATION
+   const [d, setD] = useState<SimData | null>(null)
+   const [v, setV] = useState<VariantFile | null>(null)
+   useEffect(() => {
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 39689f2..255c3b6 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -140,7 +140,8 @@ describe('SimulationBoardPage', () => {
+   })
+ 
+   it('shows velocity and density on Results, and the Learning and Loop & math tabs (U308)', { timeout: 20000 }, async () => {
+-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    // J431: Iteration 5th on run no learned-weights variant; 4th is the newest with a Learning tab.
++    render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4']}><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Velocity and density' }, { timeout: 5000 })
+     expect(document.querySelectorAll('[data-sim-velocity-person]').length).toBe(10)
+     expect(screen.getAllByText('Uplift per $').length).toBeGreaterThan(0)
+@@ -161,7 +162,7 @@ describe('SimulationBoardPage', () => {
+   })
+ 
+   it('shows many seeds with bands and the credit change before → after (U309)', { timeout: 20000 }, async () => {
+-    render(<MemoryRouter initialEntries={['/admin/simulation?tab=learning']}><SimulationBoardPage /></MemoryRouter>)
++    render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4&tab=learning']}><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Many seeds' }, { timeout: 8000 })
+     expect(document.querySelectorAll('[data-sim-seed-row]').length).toBe(7)
+     expect(document.querySelector('[data-sim-seeds-verdict]')?.textContent).toMatch(/20 seeds/)
+@@ -289,7 +290,7 @@ describe('SimulationBoardPage', () => {
+   })
+ 
+   it('Feature needs on Results from Iteration 4th: summary, top 5 cards, see all, the top need beside the verdict, proposals on Next (U314)', { timeout: 20000 }, async () => {
+-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4']}><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
+     const sum = document.querySelector('[data-sim-needs-summary]')!
+     expect(sum.textContent).toMatch(/missing, .* partial.* — top need: /)
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 8aa9972..ef068f1 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -58,6 +58,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+ import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
++import { WayBackCard } from './SimulationChain'
+ import { Disclosure, SimSection } from './SimulationSection'
+ import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
+ import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
+@@ -1204,6 +1205,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+             </div>
+           </Mod>
+           <Mod id="values"><IterationValues d={d} only={PEOPLE_VALUES} /></Mod>
++          {hasModule(it, 'wayBack') && <WayBackCard d={d} />}
+         </SimSection>
+         <SimSection id="ai" icon={Bot} title="How the AI performed" sub="How its forecasts and picks did against what really happened in the run."
+           moreLabel="predictions, learning, agents, data sources"
+diff --git a/src/admin/pages/SimulationChain.tsx b/src/admin/pages/SimulationChain.tsx
+new file mode 100644
+index 0000000..e9c5d61
+--- /dev/null
++++ b/src/admin/pages/SimulationChain.tsx
+@@ -0,0 +1,120 @@
++import { CircleAlert, CircleCheck, Footprints, Gauge } from 'lucide-react'
++import { SIM_CARD, SIM_H3, SIM_LABEL, SIM_TILE } from './simulationUi'
++import { InfoTip } from './SimulationInfoTip'
++import { MECHANISM_POWER, plantArms, type MechanismPower as MP } from '../data/simulation/mechanismPower'
++import { powerPct } from '../data/simulation/power'
++import type { SimData } from '../data/simulation/simulation'
++
++/**
++ * Simulation Board (J431): the sections Iteration 5th adds. Results → the way back after missed days (what it did over
++ * every seed and at the run shown); Loop & math → the power check for an iteration's own mechanism.
++ */
++
++const sumOf = (d: SimData, k: 'thirdDays' | 'thirdPlayed' | 'wayBacks' | 'wayBackPlayed' | 'drop' | 'played', arm: 'first' | 'second') =>
++  (d.iteration?.seeds.rows ?? []).reduce((t, r) => t + ((r.asIs[arm][k] as number | undefined) ?? 0), 0)
++
++/** Results → what the way back did: third days played before → after, stops, and every way back of the run shown. */
++export function WayBackCard({ d }: { d: SimData }) {
++  const w = d.iteration?.wayBack
++  if (!w) return null
++  const seeds = d.iteration!.seeds.rows.length
++  const t0 = sumOf(d, 'thirdPlayed', 'first'), n0 = sumOf(d, 'thirdDays', 'first')
++  const t1 = sumOf(d, 'wayBackPlayed', 'second'), n1 = sumOf(d, 'wayBacks', 'second')
++  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '–')
++  return (
++    <section aria-label="Way back after missed days" className="flex min-w-0 flex-col gap-16" data-sim-wayback={n1}>
++      <h3 className={SIM_H3}><Footprints size={15} aria-hidden="true" /> Way back after missed days
++        <InfoTip label="The way back">{w.rule} Over {seeds} seeds, as our rules are. The control sends a second reminder instead. Third day = a chapter not played on the two days before.</InfoTip>
++      </h3>
++      <div className="grid min-w-0 gap-16 sm:grid-cols-3">
++        <div className={SIM_TILE}>
++          <p className={SIM_LABEL}>Third days played</p>
++          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-wayback-share>{pct(t1, n1)}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">{t1} of {n1} way backs · control {pct(t0, n0)} ({t0} of {n0} second reminders)</p>
++        </div>
++        <div className={SIM_TILE}>
++          <p className={SIM_LABEL}>Stopped after missed days</p>
++          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{sumOf(d, 'drop', 'first')} → {sumOf(d, 'drop', 'second')}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">people, summed over {seeds} seeds of 10</p>
++        </div>
++        <div className={SIM_TILE}>
++          <p className={SIM_LABEL}>Chapters played</p>
++          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{sumOf(d, 'played', 'first').toLocaleString('en')} → {sumOf(d, 'played', 'second').toLocaleString('en')}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">summed over {seeds} seeds</p>
++        </div>
++      </div>
++      <div className={`${SIM_CARD} min-w-0 overflow-x-auto`}>
++        <table className="w-full min-w-[520px] text-12" aria-label="Every way back of the run shown">
++          <thead>
++            <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
++              <th className="py-2 font-semibold">Who</th><th className="font-semibold">Chapter</th><th className="font-semibold">What the coach said</th><th className="font-semibold">Chance that day</th><th className="font-semibold">Played</th>
++            </tr>
++          </thead>
++          <tbody>
++            {w.rows.map((r) => (
++              <tr key={`${r.id}-${r.ch}`} className="border-t border-adm-line align-top" data-sim-wayback-row={`${r.id}:${r.ch}`}>
++                <td className="py-4 pr-8 font-medium text-adm-ink">{r.name}</td>
++                <td className="pr-8 tabular-nums text-adm-ink-2">{r.ch} · day {r.day}{r.minutes < r.from ? ` · ${r.from} → ${r.minutes} min` : ''}</td>
++                <td className="pr-8 text-adm-ink">{r.text.replace(/\s*\((?:sent at [\d:]+, )?day \d+\)$/, '')}</td>
++                <td className="pr-8 tabular-nums text-adm-ink-2">{r.was.toFixed(2)} → {r.p.toFixed(2)}</td>
++                <td className="tabular-nums text-adm-ink-2">{r.played ? 'yes' : 'no'}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++        <p className="mt-6 text-11 text-adm-muted">Seed iter1, as our rules are. Chance that day: what the second reminder would have had → with the way back (no question before it, a length within the person’s limit). Simulated people.</p>
++      </div>
++    </section>
++  )
++}
++
++function MechanismTable({ m }: { m: MP }) {
++  const f = m.file
++  const ns = f.ns.filter((n) => n <= 100)
++  const arms = plantArms(f)
++  const at = f.corrected[String(f.adopted)]
++  return (
++    <div className={`${SIM_CARD} flex min-w-0 flex-col gap-12`} data-sim-mechanism-power={m.it}>
++      <p className={SIM_LABEL}>{m.label}
++        <InfoTip label="This mechanism’s power check">Pre-registered ({f.preregistered}). Base: {f.base}. Plants of a known size at {m.moment}, each paired with the base on the same seed ({f.paired} paired runs); {f.seedsTotal} fresh seeds ({f.seeds}), resampled {f.resamples.toLocaleString('en')} times. Adoption: {f.adoption}. {f.mechanism.note}</InfoTip>
++      </p>
++      <p className="flex items-start gap-4 text-12 text-adm-ink">{f.underpowered ? <CircleAlert size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" /> : <CircleCheck size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" />}
++        <span>Seeds kept at <b className="font-semibold">{f.adopted}</b>: chapters played sees +{f.target} in {powerPct(at[`plant${f.target}`].up.played)} of resamples. The verdict calls it better in {powerPct(at[`plant${f.target}`].improved)}: mood per person decides, and this mechanism does not reach it. {m.size} {f.mechanism.mean > 0 ? '+' : ''}{f.mechanism.mean} on average ({powerPct(f.mechanism.withLift)} of them lifted).</span>
++      </p>
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[460px] text-12" aria-label={`How often each check moves: ${m.label}`}>
++          <thead>
++            <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
++              <th className="py-2 font-semibold">Planted</th>
++              {ns.map((n) => <th key={n} className="font-semibold">{n}</th>)}
++            </tr>
++          </thead>
++          <tbody>
++            {arms.map((k) => (
++              <tr key={k} className="border-t border-adm-line" data-sim-mechanism-row={`${m.it}:${k}`}>
++                <td className="py-4 pr-8"><span className="block font-medium text-adm-ink">{k === 'null' ? 'No change' : `+${k.replace('plant', '')}`}</span><span className="text-11 text-adm-muted">{f.arms[k]}</span></td>
++                {ns.map((n) => {
++                  const x = f.corrected[String(n)][k]
++                  return <td key={n} className="pr-8 tabular-nums text-adm-ink-2"><span className="block">played {powerPct(x.up.played)}</span><span className="block">end {powerPct(x.up.end)} · mood {powerPct(x.up.mood)}</span><span className="block text-adm-muted">better {powerPct(x.improved)} · worse {powerPct(x.flaggedWorse)}</span></td>
++                })}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <p className="text-11 text-adm-muted">Columns are seed counts. Each cell: how often chapters played, the end outcome and mood per person move the right way (more seeds better, p &lt; 0.05), then how often the verdict says better and flags worse.</p>
++    </div>
++  )
++}
++
++/** Loop & math → the power check for each iteration's own mechanism (from Iteration 5th on). */
++export function MechanismPower() {
++  return (
++    <section aria-label="Power for each iteration’s mechanism" className="flex min-w-0 flex-col gap-16" data-sim-mechanism>
++      <h3 className={SIM_H3}><Gauge size={15} aria-hidden="true" /> Power for each iteration’s own mechanism
++        <InfoTip label="Mechanism power">From Iteration 5th on, an iteration whose change does not move mood gets its own power check before it runs, on fresh seeds, with plants of a known size where the change acts. It sets the seed count and says what the rule can and cannot see.</InfoTip>
++      </h3>
++      {MECHANISM_POWER.map((m) => <MechanismTable key={m.it} m={m} />)}
++    </section>
++  )
++}
+diff --git a/src/admin/pages/SimulationLearning.tsx b/src/admin/pages/SimulationLearning.tsx
+index 9e7334a..b5fb667 100644
+--- a/src/admin/pages/SimulationLearning.tsx
++++ b/src/admin/pages/SimulationLearning.tsx
+@@ -26,6 +26,7 @@ import {
+ } from 'lucide-react'
+ import { useEffect, useMemo, useState, type ReactNode } from 'react'
+ import { HowWeKnow } from './SimulationVerdict'
++import { MechanismPower } from './SimulationChain'
+ import { NEG_WEIGHT, POINTS_PER_OBS, POS_WEIGHT, PRIOR_A, PRIOR_B } from '../../brain/akpWeights'
+ import { MOOD_PRIOR, MOOD_PRIOR_WEIGHT, PRIOR_WEIGHT, PRIORS } from '../../brain/analysis'
+ import { MOOD_CAP, SCORE_WEIGHTS } from '../../brain/goalScore'
+@@ -571,6 +572,7 @@ export function LoopMathTab() {
+ 
+       <SimSection id="proof" icon={ShieldCheck} title="How we know it works" sub="The verdict rule tested on changes with a known answer, and the validity audit.">
+         <HowWeKnow />
++        <MechanismPower />
+         <ValidityLine />
+       </SimSection>
+ 

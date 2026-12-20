@@ -43,7 +43,7 @@ export function ExperimentsPage() {
         row.exposed === 0 ? (
           <span className="text-adm-muted">—</span>
         ) : (
-          <span className={`font-medium ${row.lift >= 0 ? 'text-adm-good' : 'text-adm-critical'}`}>
+          <span className={`font-medium ${row.lift >= 0 ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>
             {row.lift >= 0 ? '+' : ''}{row.lift.toFixed(1)}%
           </span>
         ),

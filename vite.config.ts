@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 /**
  * Which commit is live?
@@ -46,7 +47,12 @@ function buildBranch() {
  * the project deploys to its production domain, `preview` for every other.
  */
 function buildEnv() {
-  return process.env.VERCEL_ENV ?? 'local'
+  const env = process.env.VERCEL_ENV ?? 'local'
+  // The staging site is its own Vercel project whose *production* branch is
+  // `web_app`, so VERCEL_ENV alone calls it production. Only `web_prod` is.
+  const ref = process.env.VERCEL_GIT_COMMIT_REF
+  if (env === 'production' && ref && ref !== 'web_prod') return 'preview'
+  return env
 }
 
 /**
@@ -65,9 +71,129 @@ function appVersion() {
   }
 }
 
+/**
+ * Playground build (U288, J384): `npm run build:playground` → `dist-playground/`,
+ * every asset path relative so the bundle runs from any folder (the UI
+ * Playground artifact serves it under `app/`), and no service worker.
+ * See scripts/playground/publish-notes.md.
+ */
+const PLAYGROUND = process.env.VITE_PLAYGROUND === '1'
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  base: PLAYGROUND ? './' : '/',
+  // The playground copies only the public files its screens use (scripts/playground/build.mjs).
+  publicDir: PLAYGROUND ? false : 'public',
+  plugins: [
+    react(),
+    tailwindcss(),
+    // Offline (U049): a service worker precaches the app shell, every route's
+    // code, the fonts, the bundled images and the session audio, so after one
+    // visit the app opens and every screen works with no network — the data is
+    // bundled mock data. Unsplash covers are cached as they are seen (the token
+    // gradient underneath shows for any not yet seen). /api is never cached:
+    // flags, annotations and insights already fall back to this device.
+    //
+    // `prompt`, not auto-update: a new build waits until the user taps Reload
+    // in the update toast (UpdatePrompt), so a deploy can never restart a
+    // session someone is listening to. Registration lives in main.tsx.
+    VitePWA({
+      // Playground build: virtual modules only, no worker written or registered.
+      disable: PLAYGROUND,
+      registerType: 'prompt',
+      injectRegister: false,
+      // public/site.webmanifest is the manifest; the plugin must not write a second one.
+      manifest: false,
+      includeAssets: ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'site.webmanifest', 'fonts/*.woff2'],
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
+        // three.js behind the off-by-default 3D network, and the /wiki team
+        // documents (180 kB): fetched when first opened, not installed for everyone.
+        // Mermaid (the wiki's flow charts, U098) likewise.
+        // The retreat landing photographs (public/landing, ~1.9 MB, U171) are for
+        // /landing1–3 visitors only: cached as seen (route below), not installed for everyone.
+        // The version dialog's before/after screenshots (public/versions, U247) load when the dialog opens.
+        // The v13 Discover hero film and its poster (public/media, U270) stream on tap; never installed.
+        globIgnores: ['**/networkScene-*.js', '**/GuidePage-*', '**/mermaid-vendor-*', 'landing/**', 'versions/**', 'media/**', '__sim/**', '**/sim-*.js'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//, /^\/__/],
+        cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            // Session audio: not precached, because a media element asks for
+            // byte ranges and Safari will not play a plain 200 from a cache.
+            // This route answers ranges from the cached file; UpdatePrompt
+            // warms it with one full download once the worker is in control.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/audio/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'session-audio',
+              rangeRequests: true,
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.origin === 'https://images.unsplash.com',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'cover-photos',
+              expiration: { maxEntries: 300, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/landing/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'landing-photos',
+              expiration: { maxEntries: 40, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'lazy-assets', expiration: { maxEntries: 50 } },
+          },
+        ],
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
+  build: {
+    outDir: PLAYGROUND ? 'dist-playground' : 'dist',
+    // The one chunk over 500 kB is three.js behind the 3D network flag, which
+    // only loads when that flag is on; everything on the first load is well
+    // under. Raised so the warning stays meaningful for the rest.
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      // The admin Simulation Board's phone frame (U294) is a second page; the playground has no admin.
+      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html' } }),
+      output: {
+        // Framework code changes far less often than the app, so it gets its
+        // own long-cached chunk: a deploy that only touches screens does not
+        // make returning visitors download React again. three.js is not
+        // listed — it is already split out behind the lazy 3D network.
+        codeSplitting: {
+          groups: [
+            // Playground build: the admin, wiki and landing screens the phone never
+            // opens go in a few lazy chunks, so the bundle fits an artifact publish.
+            ...(PLAYGROUND
+              ? [
+                  { name: 'pg-admin', test: /src[\\/]admin[\\/]/ },
+                  { name: 'pg-docs', test: /src[\\/](guides|designsystem|landing|simulator|knowledge)[\\/]/ },
+                ]
+              : []),
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+            { name: 'query-vendor', test: /node_modules[\\/](@tanstack|zod)[\\/]/ },
+            // Mermaid and everything it pulls in, for the wiki's flow charts only (U098): one chunk, kept out of the precache below.
+            { name: 'mermaid-vendor', test: /node_modules[\\/](mermaid|@mermaid-js|cytoscape[^\\/]*|katex|d3[^\\/]*|dagre[^\\/]*|khroma|langium|chevrotain[^\\/]*|@chevrotain|roughjs|lodash-es|dayjs|elkjs|stylis|dompurify|internmap|delaunator|robust-predicates|vscode-[^\\/]*|ts-dedent|@iconify|@braintree|uuid|marked-[^\\/]*)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   define: {
     __BUILD_ID__: JSON.stringify(buildId()),
     __BUILD_BRANCH__: JSON.stringify(buildBranch()),

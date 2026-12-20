@@ -1,10 +1,14 @@
-import { ArrowLeft, Sparkles, Trophy } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowLeft, Podium, Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useUiVersion } from '../versions/useUiVersion'
+import { PageMeta } from '../components/PageMeta'
 import { Chip } from '../components/ui/Chip'
 import { CoinPill } from '../components/ui/CoinPill'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import type { NotificationBucket, NotificationRecord } from '../lib/notifications'
+import { markNotificationsSeen } from '../lib/notificationsSeen'
+import { RELEASES } from '../versions/releases'
 import { BUCKET_TITLES, FILTER_BUCKETS, NOTIFICATIONS, NOTIFICATION_FILTERS } from '../lib/notifications'
 
 /**
@@ -27,6 +31,11 @@ import { BUCKET_TITLES, FILTER_BUCKETS, NOTIFICATIONS, NOTIFICATION_FILTERS } fr
  *   the community notice had no data model to render from.
  */
 
+/** A notice that points at challenges, hidden while RELEASES.challenges is off (U169). */
+function isChallengeNotice(item: NotificationRecord) {
+  return item.kind === 'challenge' || /challenge/i.test(item.action)
+}
+
 /** The 40 disc at the head of a row. Which one depends on who is speaking. */
 function RowMark({ item }: { item: NotificationRecord }) {
   if (item.kind === 'account') {
@@ -43,7 +52,7 @@ function RowMark({ item }: { item: NotificationRecord }) {
   if (item.kind === 'challenge') {
     return (
       <span className="flex size-40 shrink-0 items-center justify-center rounded-full bg-interactive-primary">
-        <Trophy size={18} className="text-icon-inverse" />
+        <Podium size={18} className="text-icon-inverse" />
       </span>
     )
   }
@@ -77,16 +86,20 @@ function RowText({ item }: { item: NotificationRecord }) {
 export function NotificationsPage() {
   const navigate = useNavigate()
   const [filter, setFilter] = useState<'all' | NotificationBucket>('all')
+  const v4 = useUiVersion() >= 4
+  // Opening the feed reads it: the drawer bell drops its unread dot.
+  useEffect(() => markNotificationsSeen(), [])
 
   const buckets = FILTER_BUCKETS[filter]
   const groups = buckets
-    .map((bucket) => ({ bucket, items: NOTIFICATIONS.filter((item) => item.bucket === bucket) }))
+    .map((bucket) => ({ bucket, items: NOTIFICATIONS.filter((item) => item.bucket === bucket && (RELEASES.challenges || !isChallengeNotice(item))) }))
     .filter((group) => group.items.length > 0)
 
   return (
     /* White, not background-default. The frame's body is surface/default and
        the rows sit directly on it — there is no card and no tint. */
-    <div className="flex min-h-[calc(100vh-54px)] flex-col bg-surface-default lg:min-h-screen">
+    <div className="flex min-h-screen flex-col bg-surface-default">
+      <PageMeta title="Notifications" />
       {/* `.u-sticky-top` paints background-default and sits outside Tailwind's
           utility layer, so it beats bg-surface-default on class order alone —
           the `!` is what actually makes this header white. The frame's is
@@ -96,7 +109,7 @@ export function NotificationsPage() {
           type="button"
           aria-label="Back"
           onClick={() => navigate(-1)}
-          className="u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-surface-default text-icon-default shadow-sm"
+          className="u-press flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
         >
           <ArrowLeft size={20} />
         </button>
@@ -106,6 +119,9 @@ export function NotificationsPage() {
 
       {/* Full-bleed so the last chip runs off the edge as it does in the frame,
           which is what says the row scrolls. */}
+      {/* v4 (U051): no date filters. The list is already grouped under
+          exactly these headings, so a filter only hid the headings below it. */}
+      {!v4 && (
       <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:px-24">
         {NOTIFICATION_FILTERS.map((option) => (
           <Chip
@@ -116,8 +132,9 @@ export function NotificationsPage() {
           />
         ))}
       </div>
+      )}
 
-      <div className="w-full px-20 pb-40 lg:mx-auto lg:max-w-[720px] lg:px-24">
+      <div className="w-full px-20 pb-40 lg:mx-auto lg:max-w-[960px] lg:px-24">
         {groups.map((group) => (
           /* 24 above a heading, 16 under it, 12 between rows — the frame's
              rhythm is one group reading as a block, not evenly spaced rows. */

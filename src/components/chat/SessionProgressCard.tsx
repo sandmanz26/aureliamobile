@@ -30,16 +30,16 @@ export function SessionProgressCard({ title, status, progress, to, by }: Session
           aria-label={`Play ${title}`}
           className="u-press relative shrink-0"
         >
-          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
+          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
           <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
-            <Play size={22} fill="currentColor" />
+            <Play size={22} fill="currentColor" className="lg:-translate-x-[0.917px]" />
           </span>
         </Link>
       ) : (
         <div className="relative shrink-0">
-          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
+          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
           <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
-            <Play size={22} fill="currentColor" />
+            <Play size={22} fill="currentColor" className="lg:-translate-x-[0.917px]" />
           </span>
         </div>
       )}

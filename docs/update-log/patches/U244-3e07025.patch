@@ -1,0 +1,1092 @@
+commit 3e07025c6e7fdb0040749d0888e4a511956cb213
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 9 15:20:00 2026 +0000
+
+    Design v9: the app made simple, staging only (U244, A93)
+    
+    v9 = v8 + simplicity behind RELEASES.uiV9: onboarding in three questions,
+    no coins, one Progress view, sharing only from the journey story, and
+    about half the words on Create, Discover, Progress, Me, chat and
+    onboarding. v8 CSS and the tab-bar selector widened to v9; v1-v8 unchanged.
+    Admin -> v9 before / after.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 0e6b331..7256e09 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -110,6 +110,7 @@ const AkpProposalPage = lazy(() => import('./admin/pages/lab/AkpProposalPage').t
+ const V6BeforeAfterPage = lazy(() => import('./admin/pages/V6BeforeAfterPage').then((m) => ({ default: m.V6BeforeAfterPage })))
+ const V7BeforeAfterPage = lazy(() => import('./admin/pages/V7BeforeAfterPage').then((m) => ({ default: m.V7BeforeAfterPage })))
+ const V8BeforeAfterPage = lazy(() => import('./admin/pages/V8BeforeAfterPage').then((m) => ({ default: m.V8BeforeAfterPage })))
++const V9BeforeAfterPage = lazy(() => import('./admin/pages/V9BeforeAfterPage').then((m) => ({ default: m.V9BeforeAfterPage })))
+ const NextHubPage = lazy(() => import('./admin/next/pages/NextHubPage').then((m) => ({ default: m.NextHubPage })))
+ const NamingV2Page = lazy(() => import('./admin/next/pages/NamingV2Page').then((m) => ({ default: m.NamingV2Page })))
+ const ChaptersExplainedPage = lazy(() => import('./admin/next/pages/ChaptersExplainedPage').then((m) => ({ default: m.ChaptersExplainedPage })))
+@@ -350,6 +351,14 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* A93: design v9 (simplicity) before / after, for sign-off. Staging only (RELEASES). */}
++            {RELEASES.uiV9 && (
++              <Route path="versions/v9" element={
++                <ModuleGuard module="admin">
++                  <V9BeforeAfterPage />
++                </ModuleGuard>
++              } />
++            )}
+             {/* U174 (J232): the AKP simplification proposal. Staging only (RELEASES). */}
+             {RELEASES.akpProposal && (
+               <Route path="akp-proposal" element={RELEASES.akp3 ? <Navigate to="/admin/akp-3" replace /> : (
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 2ee19d0..538d484 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -284,6 +284,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/versions/v6': GitCompareArrows,
+   '/admin/versions/v7': GitCompareArrows,
+   '/admin/versions/v8': GitCompareArrows,
++  '/admin/versions/v9': GitCompareArrows,
+   '/admin/buyer-agent': ShoppingCart,
+   '/wiki/research': FlaskRound,
+   '/wiki/b2b2c': Handshake,
+@@ -410,6 +411,7 @@ const NAV2: NavGroup[] = [
+           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
+           ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
+           ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hidden: true, hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
++          ...(RELEASES.uiV9 ? [{ to: '/admin/versions/v9', label: 'v9 before / after', flag: 'admin', hidden: true, hint: 'Design version 9: the app made calm (three onboarding questions, no coins, one Progress view, half the words)' }] : []),
+           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
+         ]
+       : [],
+diff --git a/src/admin/data/v9Simplicity.ts b/src/admin/data/v9Simplicity.ts
+new file mode 100644
+index 0000000..c6b2c3a
+--- /dev/null
++++ b/src/admin/data/v9Simplicity.ts
+@@ -0,0 +1,22 @@
++// Design v9 (A93): visible words per main screen at 402px, v8 → v9, measured
++// in the browser on staging (9 Dec 2026). Documented in docs/research/v9-simplicity.md.
++
++export interface V9Screen {
++  id: string
++  name: string
++  before: number
++  after: number
++  /** A before/after screenshot exists in public/admin/versions/v9/. */
++  shot: boolean
++  change: string
++}
++
++export const V9_SCREENS: V9Screen[] = [
++  { id: 'onboarding', name: 'Onboarding', before: 63, after: 9, shot: true, change: 'Three questions (goal, feeling, wearable). The three-step explainer, hints and the first-message preview are gone.' },
++  { id: 'home', name: 'Create', before: 140, after: 26, shot: true, change: 'One headline, one field. The community shelf moves to Discover.' },
++  { id: 'discover', name: 'Discover', before: 344, after: 130, shot: true, change: 'Stories and one shelf for you. Live map, community, creators and biggest impact are gone.' },
++  { id: 'progress', name: 'Progress', before: 63, after: 13, shot: true, change: 'One view: your journey. Plan and Data sources behind More; no tab row, no coin.' },
++  { id: 'me', name: 'Me', before: 33, after: 17, shot: true, change: 'No coins, counters or share button. “Credits & plan” is “Plan”.' },
++  { id: 'chat', name: 'Chat', before: 27, after: 21, shot: true, change: '“Hi Adam. How are you feeling?” and a shorter caveat.' },
++  { id: 'player', name: 'Player', before: 8, after: 8, shot: false, change: 'No share button: sharing is only from the journey story.' },
++]
+diff --git a/src/admin/pages/V9BeforeAfterPage.tsx b/src/admin/pages/V9BeforeAfterPage.tsx
+new file mode 100644
+index 0000000..f1dac2a
+--- /dev/null
++++ b/src/admin/pages/V9BeforeAfterPage.tsx
+@@ -0,0 +1,80 @@
++import { ArrowDown, ArrowRight } from 'lucide-react'
++import { Badge, PageHeader } from '../components/ui'
++import { V9_SCREENS } from '../data/v9Simplicity'
++
++/*
++ * Admin → v9 before / after (A93). Design version 9 is v8 made simple:
++ * three onboarding questions, no coins, one Progress view, fewer share
++ * buttons and about half the words. Screens are staging at 402px in v8
++ * (before) and v9 (after), saved in public/admin/versions/v9/. Word counts
++ * are the visible words on each screen, measured in the browser.
++ * Staging only (RELEASES.uiV9).
++ */
++
++const IMG = '/admin/versions/v9'
++
++export function V9BeforeAfterPage() {
++  const before = V9_SCREENS.reduce((n, s) => n + s.before, 0)
++  const after = V9_SCREENS.reduce((n, s) => n + s.after, 0)
++  return (
++    <div className="flex flex-col gap-40">
++      <PageHeader
++        title="v9 before / after"
++        description="Design version 9 on staging: the app made calm. Fewer words, fewer cards and one thing to do on each screen."
++        actions={<Badge tone="warning">Staging only · for approval</Badge>}
++      />
++
++      <section aria-label="Words per screen" className="flex min-w-0 flex-col gap-12">
++        <h2 className="text-19 font-semibold text-adm-ink">Words on screen, v8 → v9</h2>
++        <div className="min-w-0 overflow-x-auto rounded-12 border border-adm-line bg-adm-surface">
++          <table className="w-full min-w-[520px] text-left text-13">
++            <thead className="border-b border-adm-line text-11 uppercase tracking-wider text-adm-muted">
++              <tr>
++                <th className="px-12 py-8 font-semibold">Screen</th>
++                <th className="px-12 py-8 font-semibold">v8</th>
++                <th className="px-12 py-8 font-semibold">v9</th>
++                <th className="px-12 py-8 font-semibold">Change</th>
++              </tr>
++            </thead>
++            <tbody className="divide-y divide-adm-line">
++              {V9_SCREENS.map((s) => (
++                <tr key={s.id}>
++                  <td className="px-12 py-10 font-medium text-adm-ink">{s.name}</td>
++                  <td className="px-12 py-10 tabular-nums text-adm-ink">{s.before}</td>
++                  <td className="px-12 py-10 tabular-nums text-adm-ink">{s.after}</td>
++                  <td className="px-12 py-10 tabular-nums text-adm-ink-2">{s.before ? `−${Math.round((1 - s.after / s.before) * 100)}%` : '—'}</td>
++                </tr>
++              ))}
++              <tr className="font-semibold">
++                <td className="px-12 py-10 text-adm-ink">All</td>
++                <td className="px-12 py-10 tabular-nums text-adm-ink">{before}</td>
++                <td className="px-12 py-10 tabular-nums text-adm-ink">{after}</td>
++                <td className="px-12 py-10 tabular-nums text-adm-ink">−{Math.round((1 - after / before) * 100)}%</td>
++              </tr>
++            </tbody>
++          </table>
++        </div>
++        <p className="text-12 text-adm-ink-2">Visible words at 402px, measured in the browser; the staging bar and the tab bar are not counted.</p>
++      </section>
++
++      {V9_SCREENS.filter((s) => s.shot).map((s) => (
++        <section key={s.id} aria-label={s.name} className="flex min-w-0 flex-col gap-12">
++          <h2 className="text-19 font-semibold text-adm-ink">{s.name}</h2>
++          <div className="grid min-w-0 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_32px_minmax(0,1fr)]">
++            <figure className="flex min-w-0 flex-col gap-8 rounded-16 border border-adm-line bg-adm-hover p-16">
++              <figcaption className="text-11 font-semibold uppercase tracking-wider text-adm-muted">Before · v8</figcaption>
++              <img src={`${IMG}/before-${s.id}.webp`} alt={`${s.name} in v8`} loading="lazy" width={402} height={874} className="mx-auto h-auto w-full max-w-[260px] rounded-16 border border-adm-line" />
++            </figure>
++            <ArrowRight className="mx-auto hidden self-center text-adm-muted lg:block" aria-hidden="true" />
++            <ArrowDown className="mx-auto text-adm-muted lg:hidden" size={20} aria-hidden="true" />
++            <figure className="flex min-w-0 flex-col gap-8 rounded-16 border border-adm-ink-2 bg-adm-surface p-16">
++              <figcaption className="text-11 font-semibold uppercase tracking-wider text-adm-muted">After · v9</figcaption>
++              <img src={`${IMG}/after-${s.id}.webp`} alt={`${s.name} in v9`} loading="lazy" width={402} height={874} className="mx-auto h-auto w-full max-w-[260px] rounded-16 border border-adm-line" />
++              <p className="text-13 text-adm-ink">{s.change}</p>
++            </figure>
++          </div>
++        </section>
++      ))}
++    </div>
++  )
++}
+diff --git a/src/components/chat/EmptyThread.tsx b/src/components/chat/EmptyThread.tsx
+index 5e8e05c..2edb82f 100644
+--- a/src/components/chat/EmptyThread.tsx
++++ b/src/components/chat/EmptyThread.tsx
+@@ -1,3 +1,5 @@
++import { RELEASES } from '../../versions/releases'
++import { useUiVersion } from '../../versions/useUiVersion'
+ interface EmptyThreadPromptsProps {
+   prompts: string[]
+   onPrompt: (prompt: string) => void
+@@ -13,6 +15,8 @@ interface EmptyThreadPromptsProps {
+  * because the hardest part of a blank chat is the first sentence.
+  */
+ export function EmptyThread({ name }: { name: string }) {
++  // v9 (A93): one short, calm question.
++  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+   return (
+     <div className="v2-empty flex flex-1 flex-col items-center pt-32">
+       {/* Version 2 only (hidden in v1 by versions.css): a soft warm field
+@@ -56,7 +60,7 @@ export function EmptyThread({ name }: { name: string }) {
+           scale's 32. 295 wide is what breaks it after "you", as the frame
+           does. */}
+       <h1 className="v2-greeting mt-32 max-w-[295px] text-center text-[24px] leading-[28px] text-text-primary">
+-        Hello {name}, What are you creating today?
++        {v9 ? `Hi ${name}. How are you feeling?` : `Hello ${name}, What are you creating today?`}
+       </h1>
+     </div>
+   )
+diff --git a/src/components/ui/CoinPill.tsx b/src/components/ui/CoinPill.tsx
+index d1d6db4..d4a1251 100644
+--- a/src/components/ui/CoinPill.tsx
++++ b/src/components/ui/CoinPill.tsx
+@@ -1,5 +1,6 @@
+ import { useSignInGate } from '../../auth/useSignInGate'
+ import coinIcon from '../../assets/coin-icon.png'
++import { RELEASES } from '../../versions/releases'
+ import { useUiVersion } from '../../versions/useUiVersion'
+ import { CountUp } from './CountUp'
+ 
+@@ -73,6 +74,8 @@ export function CoinPill({
+   )
+ 
+   if (version >= 4 && !always) return null
++  // v9 (A93): no coins anywhere, not even where they were earned.
++  if (version >= 9 && RELEASES.uiV9) return null
+ 
+   const shape = `flex h-44 shrink-0 items-center gap-8 rounded-12 bg-surface-default px-16 ${className}`
+ 
+diff --git a/src/components/wellness/JourneyV8.tsx b/src/components/wellness/JourneyV8.tsx
+index f162f52..f89e439 100644
+--- a/src/components/wellness/JourneyV8.tsx
++++ b/src/components/wellness/JourneyV8.tsx
+@@ -1,5 +1,5 @@
+ import { ChevronDown, Play } from 'lucide-react'
+-import { lazy, Suspense, useMemo, useState } from 'react'
++import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
+ import { readJourney } from '../../lib/journey'
+ import { recommendations, storyData } from '../../lib/journeyStory'
+ import { FeelingProgress } from './FeelingProgress'
+@@ -14,8 +14,11 @@ const ProgressAnalyticsV6 = lazy(() => import('./ProgressAnalyticsV6'))
+  * the "Your journey" story (tap the cover to watch it) and the deck of what
+  * to do next. The v6/v7 detail (trajectory chart, steps, layers, check-ins in
+  * words) is still here, behind More.
++ *
++ * v9 (A93) passes `links`: Plan and Data sources, shown at the top of More, so
++ * Progress is one view instead of three tabs.
+  */
+-export default function JourneyV8() {
++export default function JourneyV8({ links }: { links?: ReactNode } = {}) {
+   const d = useMemo(() => storyData(readJourney()?.checkIns ?? []), [])
+   const recs = useMemo(() => recommendations(d), [d])
+   const [open, setOpen] = useState(false)
+@@ -43,7 +46,8 @@ export default function JourneyV8() {
+         </span>
+       </button>
+ 
+-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
++      {/* v9 (A93) hides the deck: Progress is one card and one action. */}
++      <div data-v9-hide className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+         <RecommendDeckV8 items={recs} example={d.example} />
+       </div>
+ 
+@@ -58,6 +62,7 @@ export default function JourneyV8() {
+         </button>
+         {more && (
+           <div className="-mt-24 flex flex-col">
++            {links}
+             <Suspense fallback={<div className="mt-24 h-[420px] rounded-24 bg-surface-default" />}>
+               <ProgressAnalyticsV6 />
+             </Suspense>
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 7de2c16..01e626e 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -136,6 +136,7 @@ export function ChatPage() {
+   const [typing, setTyping] = useState(false)
+   const v3 = useUiVersion() >= 3
+   const v4 = useUiVersion() >= 4
++  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+   const v5 = useUiVersion() >= 5
+   // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
+   const proactiveOn = useUiVersion() >= 8 && RELEASES.proactiveChat
+@@ -1101,7 +1102,7 @@ export function ChatPage() {
+               text/secondary. A disclaimer set smaller than the smallest thing
+               around it reads as fine print somebody hopes you will skip. */}
+           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
+-            Aurelia AI can make mistakes. Check important info.
++            {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
+           </p>
+ 
+           <div className="px-20">
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index cd7698e..cb3e248 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -196,7 +196,10 @@ export function ExplorePage() {
+   // v4 (U051): Explore is the Discover tab — other people's work. Quick Start
+   // (starting your own) lives in Create, and Recently played (your history)
+   // in Me → Library.
+-  const v4 = useUiVersion() >= 4
++  const ui = useUiVersion()
++  const v4 = ui >= 4
++  // v9 (simplicity): one hero, real stories, one shelf. Fewer cards per screen.
++  const v9 = ui >= 9 && RELEASES.uiV9
+   const name = v4 ? 'Discover' : 'Explore'
+ 
+   // U056: the header follows the page down (Eugene: "This header has to
+@@ -372,7 +375,7 @@ export function ExplorePage() {
+ 
+         {RELEASES.personalJourneys && (
+           <section className="mt-32">
+-            <SectionHeader title="Personal Journeys" seeAllTo="/journeys" />
++            <SectionHeader title={v9 ? 'Stories' : 'Personal Journeys'} seeAllTo="/journeys" />
+             <div className="-mx-20 mt-16 flex gap-16 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+               {STORIES.map((story) => (
+                 <JourneyCard key={story.slug} story={story} />
+@@ -381,7 +384,7 @@ export function ExplorePage() {
+           </section>
+         )}
+ 
+-        {isEnabled('sessions.liveSessions') && (
++        {isEnabled('sessions.liveSessions') && !v9 && (
+           <section className="mt-32">
+             <SectionHeader title="Ongoing Live Sessions" />
+             {/* The asset's own gradient margin above and below the dot-map
+@@ -424,7 +427,7 @@ export function ExplorePage() {
+         </section>
+         )}
+ 
+-        {isEnabled('sessions.community') && (
++        {isEnabled('sessions.community') && !v9 && (
+           <section className="mt-32">
+             <SectionHeader
+               title="Recreate from Community"
+@@ -446,7 +449,7 @@ export function ExplorePage() {
+           </section>
+         )}
+ 
+-        {isEnabled('sessions.creators') && (
++        {isEnabled('sessions.creators') && !v9 && (
+           <section className="mt-32">
+             <SectionHeader title="Trusted Creators" />
+             <div className="-mx-20 mt-16 flex gap-20 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+@@ -523,12 +526,12 @@ export function ExplorePage() {
+ 
+         {isEnabled('sessions.picked') && (
+           <section className="mt-32">
+-            <SectionHeader title="Picked for You" seeAllTo="/see-all/picked" />
++            <SectionHeader title={v9 ? 'For you' : 'Picked for You'} seeAllTo="/see-all/picked" />
+             <SessionShelf shelf="picked" />
+           </section>
+         )}
+ 
+-        {isEnabled('sessions.impact') && (
++        {isEnabled('sessions.impact') && !v9 && (
+           <section className="mt-32">
+             <SectionHeader title="Sessions with Biggest Impact" seeAllTo="/see-all/impact" />
+             <SessionShelf shelf="impact" />
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index c995fe5..9e4b5f3 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -20,6 +20,7 @@ import { useSignInGate } from '../auth/useSignInGate'
+ import aureliaNetwork from '../assets/aurelia-network.png'
+ import liveSessionsMap from '../assets/live-sessions-map.png'
+ import { FEELINGS, MAX_FEELINGS, feelingSentence } from '../lib/feelings'
++import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
+ import { RotatingWord } from '../components/ui/RotatingWord'
+ import { useTypewriterPlaceholder } from '../versions/useTypewriterPlaceholder'
+@@ -141,6 +142,8 @@ export function HomePage() {
+   const v2 = useUiVersion() >= 2
+   const v4 = useUiVersion() >= 4
+   const v5 = useUiVersion() >= 5
++  // v9 (A93): one calm headline, one field, one shelf.
++  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+   // v4 (U050): once there is a first session, Home is about the next chapter
+   // of it rather than about selling the app to someone already inside it.
+   const [journey] = useState(() => readJourney())
+@@ -376,6 +379,9 @@ export function HomePage() {
+               500ms ease-in-out, in every version and at every width. It also
+               answers why v5 had dropped the line (Olivia read "space" as a
+               co-working space, U053): no word in the cycle is "space". */}
++          {v9 ? (
++            <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
++          ) : (
+           <h1 className="text-style-title-large relative mt-26 text-text-primary">
+             Create the{' '}
+             <em className="italic" style={{ color: '#E9A93A' }}>
+@@ -383,6 +389,7 @@ export function HomePage() {
+             </em>{' '}
+             you imagine.
+           </h1>
++          )}
+ 
+           {/* A composer, not a search field: it is sized for a sentence about
+               how you want to feel, and the actions sit under what you typed
+@@ -430,7 +437,7 @@ export function HomePage() {
+           {/* "How are you feeling?" (U036) — for when the words are the hard
+               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
+           <div className="relative mt-16 text-left lg:text-center">
+-            <p className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
++            <p data-v9-hide className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
+             <div
+               role="group"
+               aria-label="How are you feeling?"
+@@ -635,10 +642,11 @@ export function HomePage() {
+         {/* The live map is a community signal: Discover holds it in v4. */}
+         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
+         {/* Recreate from Community */}
+-        {isEnabled('home.community') && (
++        {/* v9 (A93): Create is one field; the community lives in Discover. */}
++        {isEnabled('home.community') && !v9 && (
+         <section className="mt-24">
+-          <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+-          <div className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
++          <h2 className="text-style-body text-text-primary">{v9 ? 'For you' : member ? 'For you, from the community' : 'Recreate from Community'}</h2>
++          <div data-v9-hide className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+             {CATEGORY_FILTERS.map((filter) => (
+               <Chip
+                 key={filter}
+diff --git a/src/pages/OnboardingPage.tsx b/src/pages/OnboardingPage.tsx
+index 6165848..a26b0f1 100644
+--- a/src/pages/OnboardingPage.tsx
++++ b/src/pages/OnboardingPage.tsx
+@@ -37,6 +37,7 @@ import { CURRENT_USER } from '../lib/people'
+ import { writeObjective } from '../lib/progress'
+ import { DEFAULT_DRAFT } from '../chat/thread'
+ import { inferFromWords } from '../chat/firstSession'
++import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
+ 
+ /**
+@@ -76,6 +77,8 @@ const GOAL_ICON: Record<string, LucideIcon> = {
+ 
+ type Step = 'welcome' | 'goal' | 'feeling' | 'style' | 'ready'
+ const STEPS: Step[] = ['welcome', 'goal', 'feeling', 'style', 'ready']
++/** v9 (A93): three questions at most (goal, feeling, wearable); sessions start from the defaults. */
++const STEPS_V9: Step[] = ['welcome', 'goal', 'feeling', 'ready']
+ 
+ interface From {
+   pathname: string
+@@ -86,6 +89,8 @@ interface From {
+ export function OnboardingPage() {
+   const v4 = useUiVersion() >= 4
+   const v5 = useUiVersion() >= 5
++  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
++  const steps = v9 ? STEPS_V9 : STEPS
+   const navigate = useNavigate()
+   const location = useLocation()
+   const from = (location.state as { from?: From } | null)?.from
+@@ -103,7 +108,7 @@ export function OnboardingPage() {
+     return { ...DEFAULTS, goal, feelings }
+   })
+   const [step, setStep] = useState<Step>('welcome')
+-  const index = STEPS.indexOf(step)
++  const index = steps.indexOf(step)
+   const firstName = CURRENT_USER.split(' ')[0]
+ 
+   if (!v4) return <Navigate to="/home" replace />
+@@ -112,8 +117,8 @@ export function OnboardingPage() {
+   // With their words in hand and a goal read off them, there is nothing left
+   // to ask: welcome goes straight to the summary, where each answer can still
+   // be changed.
+-  const next = () => setStep(step === 'welcome' && typed && answers.goal ? 'ready' : STEPS[Math.min(STEPS.length - 1, index + 1)])
+-  const back = () => setStep(STEPS[Math.max(0, index - 1)])
++  const next = () => setStep(step === 'welcome' && typed && answers.goal ? 'ready' : steps[Math.min(steps.length - 1, index + 1)])
++  const back = () => setStep(steps[Math.max(0, index - 1)])
+ 
+   function leave(to: From) {
+     navigate(`${to.pathname}${to.search ?? ''}`, { replace: true, state: to.state })
+@@ -174,14 +179,14 @@ export function OnboardingPage() {
+           )}
+           <div className="flex flex-1 items-center gap-4" aria-hidden={index === 0}>
+             {index > 0 &&
+-              STEPS.slice(1).map((s, i) => (
++              steps.slice(1).map((s, i) => (
+                 <span
+                   key={s}
+                   className={`h-4 flex-1 rounded-full transition-colors duration-300 ${i < index ? 'bg-[#331B04]' : 'bg-[#331B04]/12'}`}
+                 />
+               ))}
+           </div>
+-          {index > 0 && <span className="sr-only">Step {index} of {STEPS.length - 1}</span>}
++          {index > 0 && <span className="sr-only">Step {index} of {steps.length - 1}</span>}
+           {step !== 'ready' ? (
+             <button type="button" onClick={skip} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
+               Skip
+@@ -199,12 +204,14 @@ export function OnboardingPage() {
+                 <div className="flex flex-col gap-8">
+                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
+                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
+-                    {typed && answers.goal
++                    {v9
++                      ? 'Three quick questions.'
++                      : typed && answers.goal
+                       ? 'You’ve told Aurelia what’s on your mind. Check the summary and your first session is ready.'
+                       : 'Let’s shape Aurelia around you. Three quick questions — about a minute.'}
+                   </p>
+                 </div>
+-                <ol className="flex flex-col gap-16" aria-label="How Aurelia works">
++                <ol data-v9-hide className="flex flex-col gap-16" aria-label="How Aurelia works">
+                   {[
+                     { icon: MessageCircle, title: 'Tell Aurelia how you feel', body: 'In your own words, or with a tap.' },
+                     { icon: Sparkles, title: 'It composes a session for you', body: 'Sound, visuals and voice, built for that moment.' },
+@@ -231,7 +238,7 @@ export function OnboardingPage() {
+ 
+           {step === 'goal' && (
+             <>
+-              <Title title="What would you like help with?" sub="This becomes your objective — Aurelia measures your progress against it." />
++              <Title title="What would you like help with?" sub={v9 ? 'Pick one.' : 'This becomes your objective — Aurelia measures your progress against it.'} />
+               <div className="mt-24 grid grid-cols-2 gap-12" role="radiogroup" aria-label="Your goal">
+                 {GOALS.map((g) => {
+                   const Icon = GOAL_ICON[g.id] ?? Target
+@@ -252,7 +259,7 @@ export function OnboardingPage() {
+                       </span>
+                       <span className="flex flex-col gap-2">
+                         <span className="text-[15px] font-medium leading-[20px] text-text-primary">{g.label}</span>
+-                        <span className="text-[12px] font-light leading-[16px] text-text-secondary">{g.hint}</span>
++                        <span data-v9-hide className="text-[12px] font-light leading-[16px] text-text-secondary">{g.hint}</span>
+                       </span>
+                       {on && (
+                         <span className="absolute right-10 top-10 flex size-20 items-center justify-center rounded-full bg-[#331B04] text-white">
+@@ -272,7 +279,7 @@ export function OnboardingPage() {
+ 
+           {step === 'feeling' && (
+             <>
+-              <Title title="How are you feeling today?" sub={`Optional — pick up to ${MAX_FEELINGS}. Your first session starts from here.`} />
++              <Title title="How are you feeling today?" sub={v9 ? 'Optional.' : `Optional — pick up to ${MAX_FEELINGS}. Your first session starts from here.`} />
+               <div className="mt-24 flex flex-wrap gap-8">
+                 {FEELINGS.filter((f) => f.id !== 'unsure').map(({ id, label, icon: Icon }) => {
+                   const on = answers.feelings.includes(id)
+@@ -356,7 +363,7 @@ export function OnboardingPage() {
+             <>
+               <Title
+                 title={typed ? `Got it, ${firstName}.` : 'You’re all set.'}
+-                sub={typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
++                sub={v9 ? 'Tap to change.' : typed ? 'Read from what you wrote. Tap anything to change it.' : 'Here’s what Aurelia will start from. Tap anything to change it.'}
+               />
+               <div className="mt-24 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
+                 <SummaryRow label="Goal" value={goal?.label ?? 'Not set'} onEdit={() => setStep('goal')} />
+@@ -365,7 +372,7 @@ export function OnboardingPage() {
+                   value={answers.feelings.length ? feelingLabels(answers.feelings).join(', ') : 'Not shared'}
+                   onEdit={() => setStep('feeling')}
+                 />
+-                <SummaryRow
++                {!v9 && <SummaryRow
+                   label="Sessions"
+                   value={[
+                     `${answers.length} min`,
+@@ -375,7 +382,7 @@ export function OnboardingPage() {
+                     .filter(Boolean)
+                     .join(' · ')}
+                   onEdit={() => setStep('style')}
+-                />
++                />}
+               </div>
+               {v5 && (
+                 /* v5 (U053): all three interviewed users wear a watch or band
+@@ -384,7 +391,7 @@ export function OnboardingPage() {
+                    on behind their back (J039 F8) or buried in Data sources. */
+                 <div className="mt-16 rounded-16 border border-border-subtle p-14">
+                   <p className="text-[14px] font-medium leading-[20px] text-text-primary">Do you wear one of these?</p>
+-                  <p className="mt-2 text-[12px] font-light leading-[18px] text-text-secondary">
++                  <p data-v9-hide className="mt-2 text-[12px] font-light leading-[18px] text-text-secondary">
+                     Aurelia would read your heart rate during sessions and last night’s sleep. Nothing else, and you can disconnect it any time.
+                   </p>
+                   <div className="mt-10 flex flex-wrap gap-8" role="radiogroup" aria-label="Your wearable">
+@@ -408,13 +415,13 @@ export function OnboardingPage() {
+                   </div>
+                 </div>
+               )}
+-              <div className="mt-16 rounded-16 bg-[#FFF8EC] p-14">
++              <div data-v9-hide className="mt-16 rounded-16 bg-[#FFF8EC] p-14">
+                 <p className="flex items-center gap-6 text-[12px] font-medium leading-[16px] text-[#8A5A1E]">
+                   <Sparkles size={13} /> Your first message to Aurelia
+                 </p>
+                 <p className="mt-6 text-[14px] font-light leading-[21px] text-text-primary">“{firstSessionBrief(answers, typed ?? undefined)}”</p>
+               </div>
+-              <p className="mt-12 text-[12px] font-light leading-[18px] text-text-secondary">
++              <p data-v9-hide className="mt-12 text-[12px] font-light leading-[18px] text-text-secondary">
+                 {v5 ? 'Kept on this device for now.' : 'Kept on this device for now. Connect a wearable later in My Wellness for a sharper analysis.'}
+               </p>
+               <div className="flex-1" />
+diff --git a/src/pages/PlayerPage.tsx b/src/pages/PlayerPage.tsx
+index 85f7161..a0d09df 100644
+--- a/src/pages/PlayerPage.tsx
++++ b/src/pages/PlayerPage.tsx
+@@ -453,6 +453,7 @@ export function PlayerPage() {
+           <button
+             type="button"
+             aria-label="Share"
++            data-v9-hide
+             onClick={v2 || RELEASES.simplePlayer ? () => setShareOpen(true) : undefined}
+             className={`u-press flex size-44 shrink-0 items-center justify-center bg-surface-default text-icon-strong ${RELEASES.simplePlayer ? 'rounded-12 shadow-sm' : 'rounded-full'}`}
+           >
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index 3857c55..aa6f669 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -1,5 +1,5 @@
+ import { useState } from 'react'
+-import { ArrowLeft, ChevronRight, Menu, Settings, Share2, Shuffle, Sticker } from 'lucide-react'
++import { ArrowLeft, ChevronRight, Menu, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -7,6 +7,7 @@ import { CoinMark, CoinPill } from '../components/ui/CoinPill'
+ import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, PlaylistIcon, UserAddIcon } from '../components/ui/AureliaIcons'
+ import { useFeatureFlags } from '../demo/FeatureFlags'
+ import { useHasUnreadNotifications } from '../lib/notificationsSeen'
++import { RELEASES } from '../versions/releases'
+ import { useUiVersion } from '../versions/useUiVersion'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
+ import { BuildBadge } from '../components/ui/BuildBadge'
+@@ -58,6 +59,8 @@ export function ProfilePage() {
+   // in one list (D4: the coin balance lives here). Someone else's profile is
+   // unchanged: it is their public page, reached from Discover.
+   const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
++  // v9 (A93): no coins, no counters, no share on Me; one short line per row.
++  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+ 
+   if (!person) return <Navigate to="/profile" replace />
+   const own = person.isSelf
+@@ -119,6 +122,7 @@ export function ProfilePage() {
+           <button
+             type="button"
+             aria-label={own ? 'Share profile' : `Share ${person.name}`}
++            data-v9-hide
+             className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
+           >
+             <Share2 size={20} />
+@@ -156,7 +160,7 @@ export function ProfilePage() {
+             <p className="text-style-body text-text-strong">{person.name}</p>
+             <p className="text-style-label-regular text-text-secondary">{own ? 'Dubai, UAE' : person.role}</p>
+           </div>
+-          <div className="flex gap-20 divide-x divide-border-subtle">
++          <div data-v9-hide={me || undefined} className="flex gap-20 divide-x divide-border-subtle">
+             {shownStats.map((stat) => (
+               <div key={stat.label} className="flex flex-1 flex-col gap-4">
+                 <p className="text-style-body text-text-strong">{stat.value}</p>
+@@ -170,14 +174,14 @@ export function ProfilePage() {
+       {me ? (
+         <>
+         <nav aria-label="Your account" className="mt-32 flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default">
+-          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint="Sessions you made and played" />
+-          <MeRow to="/credits" icon={<CoinMark size={24} />} label="Credits & plan" value="1,323" />
++          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label="Library" hint={v9 ? undefined : 'Sessions you made and played'} />
++          <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+           {isEnabled('notifications') && (
+             <MeRow
+               to="/notifications"
+               icon={unread ? <NotificationActiveIcon size={24} /> : <NotificationIcon size={24} />}
+               label="Notifications"
+-              hint={unread ? 'New activity' : undefined}
++              hint={unread && !v9 ? 'New activity' : undefined}
+             />
+           )}
+           {isEnabled('invite') && <MeRow to="/invite" icon={<UserAddIcon size={24} />} label="Invite a friend" />}
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index a1e6fd1..e7952af 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -168,6 +168,8 @@ export function WellnessPage() {
+   const asked = (useLocation().state as { tab?: WellnessTab } | null)?.tab
+   // v8 (U222, staging only): a card-based, simple Progress. It opens on the story, not the planner.
+   const v8 = useUiVersion() >= 8 && RELEASES.uiV8
++  // v9 (A93): one Progress view. No tab row; Plan and Data sources sit behind More.
++  const v9 = useUiVersion() >= 9 && RELEASES.uiV9
+   const [tab, setTab] = useState<WellnessTab>(asked === 'Connect' && v6 ? 'Connect' : v7 && !v8 ? 'Plan' : 'Analytics')
+   const [requestSent, setRequestSent] = useState(false)
+   // v2+ (U039): Analytics is the Figma "My Wellness/Analytics" list — one
+@@ -212,7 +214,12 @@ export function WellnessPage() {
+       </header>
+ 
+       <div className="mx-auto w-full max-w-[402px] px-20 lg:max-w-[960px] lg:px-24">
+-        <div className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
++        {v9 && tab !== 'Analytics' && (
++          <button type="button" onClick={() => setTab('Analytics')} className="u-press text-style-body text-text-secondary">
++            ← Your journey
++          </button>
++        )}
++        <div data-v9-hide className={v7 ? '-mx-20 flex gap-8 overflow-x-auto px-20 lg:mx-0 lg:px-0' : 'flex gap-8'}>
+           {v8 && (
+             <WellnessTabButton
+               active={tab === 'Analytics'}
+@@ -254,7 +261,16 @@ export function WellnessPage() {
+         {/* v5 (U053): their own check-ins in words, not the sample analyses. */}
+         {tab === 'Analytics' && v8 && (
+           <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
+-            <JourneyV8 />
++            <JourneyV8
++              links={
++                v9 && (
++                  <div className="mt-24 flex gap-8">
++                    <WellnessTabButton active={false} icon={<CalendarDays size={16} />} label="Plan" onClick={() => setTab('Plan')} />
++                    <WellnessTabButton active={false} icon={<Link2 size={16} />} label="Data sources" onClick={() => setTab('Connect')} />
++                  </div>
++                )
++              }
++            />
+           </Suspense>
+         )}
+         {tab === 'Analytics' && v6 && !v8 && (
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index 6dc9c40..469d0fc 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -229,7 +229,7 @@
+    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
+    own number here (versions are cumulative, see the top of this file). The
+    chat keeps a way out of its own (ChatHeader, Back to Create). */
+-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8']) [aria-label='Open menu'] {
++:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9']) [aria-label='Open menu'] {
+   display: none !important;
+ }
+ @media (max-width: 1023.98px) {
+@@ -470,39 +470,39 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root[data-ui-version='8'] .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+ }
+-:root[data-ui-version='8'] .v8-paused .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-paused .v8-bar-fill {
+   animation-play-state: paused;
+ }
+-:root[data-ui-version='8'] .v8-card-in {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-card-in {
+   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+ }
+-:root[data-ui-version='8'] .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-big {
+   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+ }
+-:root[data-ui-version='8'] .v8-flip {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip {
+   perspective: 1200px;
+ }
+-:root[data-ui-version='8'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip-inner {
+   transform-style: preserve-3d;
+   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+ }
+-:root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+   transform: rotateY(180deg);
+ }
+-:root[data-ui-version='8'] .v8-face {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face {
+   backface-visibility: hidden;
+ }
+-:root[data-ui-version='8'] .v8-face-back {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face-back {
+   transform: rotateY(180deg);
+ }
+-:root[data-ui-version='8'] .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-swipe-card {
+   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+ }
+-:root[data-ui-version='8'] .v8-swipe-card[data-dragging='true'] {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+ /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+@@ -514,7 +514,7 @@
+    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+-:root[data-ui-version='8'] .v8-aur {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-aur {
+   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+@@ -523,7 +523,7 @@
+   isolation: isolate;
+ }
+ /* The constellation: a tiled SVG of thin gold lines between small nodes. */
+-:root[data-ui-version='8'] .v8-aur::after {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+@@ -538,59 +538,59 @@
+   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+ }
+ /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+-:root[data-ui-version='8'] .v8-sky-dawn {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-dawn {
+   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+   --v8-motif: 0.35;
+ }
+-:root[data-ui-version='8'] .v8-sky-amber {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-amber {
+   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+   --v8-motif: 0.3;
+ }
+-:root[data-ui-version='8'] .v8-sky-rose {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-rose {
+   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root[data-ui-version='8'] .v8-sky-night {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-night {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+   --v8-motif: 0.28;
+ }
+-:root[data-ui-version='8'] .v8-sky-dusk {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-dusk {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root[data-ui-version='8'] .v8-sky-gold {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-sky-gold {
+   /* the closing sunrise: night lifting into gold */
+   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+   --v8-motif: 0.3;
+ }
+ /* Light skies draw the constellation darker so it stays visible. */
+-:root[data-ui-version='8'] :is(.v8-sky-dawn, .v8-sky-amber)::after {
++:root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+   filter: brightness(0.45);
+ }
+ /* The face file declares weights up to 600 only (index.css), so the display
+    weight is asked of the variable axis directly. 850: heavy, never poster. */
+-:root[data-ui-version='8'] .v8-num {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-num {
+   font-weight: 800;
+   font-variation-settings: 'wght' 850;
+   letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
+ /* A soft glow behind the big numbers on the darker skies. */
+-:root[data-ui-version='8'] :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+ }
+-:root[data-ui-version='8'] .v8-soft {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-soft {
+   font-weight: 300;
+   font-variation-settings: 'wght' 300;
+ }
+ /* Small-caps labels in gold. */
+-:root[data-ui-version='8'] .v8-caps {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+   font-weight: 700;
+@@ -600,31 +600,31 @@
+   color: #FFD242;
+ }
+ /* The collectible card: espresso, rounded, a fine gold hairline. */
+-:root[data-ui-version='8'] .v8-card-body {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-card-body {
+   background:
+     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+     linear-gradient(180deg, #3C2405 0%, #241503 70%);
+   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
+ }
+ /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+-:root[data-ui-version='8'] .v8-foil {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-foil {
+   background:
+     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+ }
+-:root[data-ui-version='8'] .v8-gold-text {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-gold-text {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
+ /* The app's CTA: brand gradient, espresso ink. */
+-:root[data-ui-version='8'] .v8-cta {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-cta {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   color: #241503;
+   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+ }
+-:root[data-ui-version='8'] .v8-pill-quiet {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-pill-quiet {
+   background: rgba(255, 251, 235, 0.92);
+   color: #3C2405;
+   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
+@@ -644,27 +644,27 @@
+ /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+    flip card swaps faces without turning. */
+ @media (prefers-reduced-motion: reduce) {
+-  :root[data-ui-version='8'] :is(.v8-card-in, .v8-big) {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-card-in, .v8-big) {
+     animation: none;
+   }
+-  :root[data-ui-version='8'] .v8-bar-fill {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-bar-fill {
+     animation: none;
+     transform: none;
+   }
+-  :root[data-ui-version='8'] :is(.v8-flip-inner, .v8-swipe-card) {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) :is(.v8-flip-inner, .v8-swipe-card) {
+     transition: none;
+   }
+-  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-flip-inner {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+     transform: none;
+   }
+-  :root[data-ui-version='8'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-face-back {
+     transform: none;
+     opacity: 0;
+   }
+-  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-face-front {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-face-front {
+     opacity: 0;
+   }
+-  :root[data-ui-version='8'] .v8-flip[data-flipped='true'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-flip[data-flipped='true'] .v8-face-back {
+     opacity: 1;
+   }
+ }
+@@ -672,19 +672,35 @@
+    Each layer behind the top one casts a soft espresso shadow onto the next,
+    and moves forward with a transition when the top card leaves. Reduced
+    motion keeps the static offset and tilt, with no animation. */
+-:root[data-ui-version='8'] .v8-stack-layer {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer {
+   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+   transform-origin: 50% 40%;
+ }
+-:root[data-ui-version='8'] .v8-stack-layer:not([data-depth='0']) {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer:not([data-depth='0']) {
+   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+ }
+-:root[data-ui-version='8'] .v8-stack-layer .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer .v8-swipe-card {
+   border-radius: 32px;
+   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root[data-ui-version='8'] .v8-stack-layer {
++  :root:is([data-ui-version='8'], [data-ui-version='9']) .v8-stack-layer {
+     transition: none;
+   }
+ }
++
++/* ---- Version 9: simplicity (A93) ----------------------------------------- */
++/* v8's rules above are widened to v9 with :is(); these apply to v9 only.
++   Mobile only gets larger type and more air; desktop is unchanged. */
++@media (max-width: 1023.98px) {
++  :root[data-ui-version='9'] .v9-title {
++    font-size: 34px;
++    line-height: 40px;
++  }
++  :root[data-ui-version='9'] .u-page section + section {
++    margin-top: 48px;
++  }
++}
++:root[data-ui-version='9'] [data-v9-hide] {
++  display: none !important;
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 8ef193c..3492d53 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -78,6 +78,8 @@ export const RELEASES = {
+   uiV7: BUILD.environment !== 'production',
+   /** Design v8 (U222, J311): v7 + a card-based, simple consumer experience (the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources), and Admin → v8 before / after with each feature wired to an MVP metric target. Staging only until asked. */
+   uiV8: BUILD.environment !== 'production',
++  /** Design v9 (A93): v8 + simplicity. Onboarding in three questions, no coins, one Progress view, sharing only from the journey story, and about half the words on the main screens. Admin → v9 before / after. Staging only until asked. */
++  uiV9: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+   akpProposal2: true,
+   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
+diff --git a/src/versions/v8.test.ts b/src/versions/v8.test.ts
+index bc8b53c..1701a31 100644
+--- a/src/versions/v8.test.ts
++++ b/src/versions/v8.test.ts
+@@ -13,7 +13,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf
+ 
+ describe('design version 8', () => {
+   it('is offered on staging after v7, and not on production', () => {
+-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
++    expect(UI_VERSIONS.map((v) => v.id).slice(0, 8)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 8)).toBe(false)
+   })
+ 
+@@ -25,7 +25,7 @@ describe('design version 8', () => {
+     for (const line of wired.items) expect(line).toMatch(/\(assumed\)/)
+   })
+ 
+-  it('scopes every v8 rule to data-ui-version 8 only, so v1–v7 never match it', () => {
++  it('scopes every v8 rule to data-ui-version 8 and 9 only, so v1–v7 never match it', () => {
+     const rules = css.split('}').filter((r) => /\.v8-/.test(r.split('{')[0] ?? ''))
+     expect(rules.length).toBeGreaterThan(5)
+     for (const r of rules) {
+@@ -33,7 +33,8 @@ describe('design version 8', () => {
+       if (!/\.v8-/.test(selector) || selector.includes('@keyframes')) continue
+       for (const part of selector.split(/,(?![^(]*\))/)) {
+         if (!/\.v8-/.test(part)) continue
+-        expect(part).toContain(":root[data-ui-version='8']")
++        // v9 inherits v8 (A93): widened to :is('8', '9'), never to v1–v7.
++        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'])")
+       }
+     }
+   })
+diff --git a/src/versions/v9.test.ts b/src/versions/v9.test.ts
+new file mode 100644
+index 0000000..70280ad
+--- /dev/null
++++ b/src/versions/v9.test.ts
+@@ -0,0 +1,35 @@
++/// <reference types="node" />
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { PRODUCTION_VERSIONS, UI_VERSIONS } from './versions'
++
++// Design v9 (A93): v8 + simplicity. Staging only, cumulative, v1–v8 unchanged.
++const css = readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf8')
++
++describe('design version 9', () => {
++  it('is offered on staging after v8, and not on production', () => {
++    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
++    expect(PRODUCTION_VERSIONS.some((v) => v.ui === 9)).toBe(false)
++  })
++
++  it('has a short "what changes" dialog', () => {
++    const v9 = UI_VERSIONS.find((v) => v.id === 9)!
++    const items = v9.changes.flatMap((c) => c.items)
++    expect(items.length).toBeLessThanOrEqual(10)
++    expect(items.join(' ')).toMatch(/three questions/)
++  })
++
++  it('keeps the tab bar (inherits v4–v8) without widening it to v1–v3', () => {
++    const line = css.split('\n').find((l) => l.includes("[aria-label='Open menu']"))!
++    expect(line).toContain("[data-ui-version='9']")
++    for (const n of [1, 2, 3]) expect(line).not.toContain(`[data-ui-version='${n}']`)
++  })
++
++  it('scopes its own rules to v9 only', () => {
++    const own = css.slice(css.indexOf('Version 9: simplicity'))
++    const selectors = own.split('}').map((r) => r.split('{')[0]).filter((x) => /v9-|data-v9-hide/.test(x))
++    expect(selectors.length).toBeGreaterThan(0)
++    for (const s of selectors) expect(s).toContain(":root[data-ui-version='9']")
++  })
++})
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 3fc455d..34457ca 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -305,6 +305,36 @@ export const UI_VERSIONS: UiVersion[] = [
+         },
+       ]
+     : []),
++  // v9 (A93): v8 + simplicity. Staging only (RELEASES.uiV9); not in PRODUCTION_VERSIONS.
++  ...(RELEASES.uiV9
++    ? [
++        {
++          id: 9,
++          name: 'Version 9',
++          summary: 'Everything in v8, made calmer: fewer words, fewer cards, one thing to do on each screen.',
++          changes: [
++            {
++              group: 'Simpler',
++              items: [
++                'Onboarding asks three questions.',
++                'No coins anywhere.',
++                'Progress is one view: your journey, with Plan and Data sources behind More.',
++                'Discover shows stories and one shelf for you.',
++                'Share only from your journey story.',
++              ],
++            },
++            {
++              group: 'Fewer words',
++              items: ['About half the copy on Create, Discover, Progress, Me, chat, player and onboarding.', 'Larger type and more space on phones.'],
++            },
++            {
++              group: 'Good to know',
++              items: ['Includes everything in Version 8.', 'Staging only. Switching to v8 restores it exactly.'],
++            },
++          ],
++        },
++      ]
++    : []),
+ ]
+ 
+ const KEY = 'aurelia.ui.version'

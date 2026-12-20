@@ -1,6 +1,91 @@
 @import './styles/tokens.css';
 @import './styles/motion.css';
+@import './styles/versions.css';
 @import './admin/admin.css';
+
+/* Self-hosted rather than linked from fonts.googleapis.com: the Google
+   Fonts CSS has to be fetched and parsed before the browser even learns the
+   font file's URL, so first paint races that whole chain against whatever
+   happened to be cached already. Signed-out and signed-in opened the drawer
+   at different points in that race — same `display: swap`, same file,
+   different outcome depending on timing, which read as "the font is
+   different" when it was really "the font hadn't arrived yet." One local
+   file served from this origin removes the race entirely. It's a single
+   variable-font binary (the same one Google's own CSS points every weight
+   at); the four font-weight blocks below pick different static instances
+   out of it exactly the way Google's own @font-face rules do. */
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/mulish-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/mulish-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/mulish-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mulish';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/mulish-variable.woff2') format('woff2');
+}
+
+/* Reading font for the wiki and the admin (U139, J191): Mulish stays the
+   app's brand face, but its wide, light letters tired the eyes over long
+   admin tables and wiki pages. Source Sans 3 is built for long reading.
+   Scoped with :has() so drawers portalled to <body> follow it too; the
+   consumer app never renders .adm-root or .gd, so it is untouched. */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/source-sans-3-latin-wght-italic.woff2') format('woff2');
+}
+:root:has(.adm-root, .gd) {
+  --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+/* The admin type scale (U231, J320). Source Sans 3 stays the admin face:
+   it is narrower than Mulish at the same size, so a dense table fits more
+   per line, its figures have true tabular forms, and its x-height holds up
+   at 14px where Mulish's wide rounds start to blur. Mulish stays the brand
+   face of the consumer app.
+
+   The numbered utilities are remapped inside the admin so no readable text
+   can render below 13px: text-11 and text-12 both render 13px (12px is kept
+   only for small-caps labels, written as text-[12px] with tracking), text-13
+   is the 14px secondary line and text-15 the 16px body. */
+:root:has(.adm-root) {
+  --text-11: 13px;
+  --text-12: 13px;
+  --text-13: 14px;
+  --text-15: 16px;
+}
+:root:has(.adm-root, .gd) body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
 
 * {
   box-sizing: border-box;
@@ -25,6 +110,16 @@ html,
 body,
 #root {
   height: 100%;
+}
+
+html {
+  /* Stops iOS WebKit's rubber-band bounce at the document edges. Without
+     this, scrolling past the top/bottom (trivial on an in-app browser like
+     WhatsApp's) briefly exposes this element's own background above/below
+     the app, which otherwise fills the viewport exactly and never scrolls -
+     a flat #FAFAFA band appearing over a page's own hero image is this, not
+     a layout bug in that page. */
+  overscroll-behavior-y: none;
 }
 
 body {
@@ -161,6 +256,14 @@ body {
   border-radius: 999px;
   background: #fff;
 }
+/* v15's player (U336) puts the same scrubber on a solid panel in the cover's
+   dark tone, where the 40% black track would vanish: a light track there. */
+[data-v15-player] .u-scrubber::-webkit-slider-runnable-track {
+  background-color: rgb(255 255 255 / 0.22);
+}
+[data-v15-player] .u-scrubber::-moz-range-track {
+  background: rgb(255 255 255 / 0.22);
+}
 /* Over a photograph, so the ring is white rather than the browser's. */
 .u-scrubber:focus-visible {
   outline: 2px solid #fff;
@@ -169,31 +272,22 @@ body {
 }
 
 /* ---------------------------------------------------------- sticky top ---
-   The frame pins the whole 122px top band: the status bar at 54 and the
-   page's own header at 68 under it. `layoutPositioning: ABSOLUTE` on the
-   Top Header, with the body carrying a matching 122 of padding, in every
-   consumer frame.
+   The page's own header, pinned to the very top of the viewport. It used to
+   sit under a simulated phone status bar AppLayout stuck above it — this is
+   a web-first product now, so that band is gone and the header is the first
+   thing that sticks, at every width.
 
-   AppLayout already sticks the status bar; this is the half that belongs to
-   the page, which is why it is a class the page applies rather than a
-   wrapper the layout imposes — the headers differ too much per screen to
-   share a component without flattening them.
+   Still a class the page applies rather than a wrapper the layout imposes —
+   the headers differ too much per screen to share a component without
+   flattening them.
 
-   Translucent with a blur, for the same reason the status band is: pages top
-   out on different backgrounds (Home and Explore each open on their own
-   gradient) and one fixed colour would band against most of them. */
+   Translucent with a blur: pages top out on different backgrounds (Home and
+   Explore each open on their own gradient) and one fixed colour would band
+   against most of them. */
 .u-sticky-top {
   position: sticky;
-  top: 54px;
+  top: 0;
   z-index: 30;
   background: color-mix(in oklab, var(--color-background-default) 80%, transparent);
   backdrop-filter: blur(12px);
-}
-
-/* The simulated status bar is phone-only, so on a desktop window the page
-   header is the first thing that sticks. */
-@media (min-width: 1024px) {
-  .u-sticky-top {
-    top: 0;
-  }
 }

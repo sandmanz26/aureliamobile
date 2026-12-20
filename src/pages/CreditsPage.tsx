@@ -1,11 +1,13 @@
 import { Fragment, useState } from 'react'
 import { ArrowLeft, Check, Copy } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { PageMeta } from '../components/PageMeta'
 import { CoinMark } from '../components/ui/CoinPill'
+import { CountUp } from '../components/ui/CountUp'
+import { useUiVersion } from '../versions/useUiVersion'
 import { CREDIT_HISTORY, INVITE_LINK, INVITE_REWARD, TOTAL_CREDITS } from '../lib/credits'
+import { CARD_SHADOW } from '../lib/shadows'
 
-/** The card shadow every surface in this design shares (Figma effect 16520:822). */
-const CARD_SHADOW = 'shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]'
 
 /**
  * Figma "Profile/Credits" (16658:29260) — where the coin balance goes.
@@ -24,6 +26,8 @@ const CARD_SHADOW = 'shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]'
 export function CreditsPage() {
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
+  // Version 2: the balance counts up to its value, like every CoinPill.
+  const v2 = useUiVersion() >= 2
 
   async function copy() {
     try {
@@ -39,21 +43,22 @@ export function CreditsPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-54px)] flex-col bg-background-default lg:min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background-default">
+      <PageMeta title="Credits" description="Your coin balance and how you earned it." />
       {/* 20 across, 12 down, 20 between the back button and the title. */}
       <header className="u-sticky-top flex items-center gap-20 px-20 py-12 lg:px-24">
         <button
           type="button"
           aria-label="Back"
           onClick={() => navigate(-1)}
-          className={`u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-surface-default text-icon-default ${CARD_SHADOW}`}
+          className={`u-press flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-default ${CARD_SHADOW}`}
         >
           <ArrowLeft size={20} />
         </button>
         <h1 className="text-style-title-large-regular flex-1 truncate text-text-primary">Credits</h1>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[402px] flex-col gap-20 px-20 pb-24 pt-24 lg:max-w-[720px] lg:px-24">
+      <div className="mx-auto flex w-full max-w-[402px] flex-col gap-20 px-20 pb-24 pt-24 lg:max-w-[960px] lg:px-24">
         {/* Total — 64 tall, the label growing and the figure held right. */}
         <div className={`flex items-center gap-12 rounded-[20px] bg-surface-default p-16 ${CARD_SHADOW}`}>
           <p className="text-style-body flex-1 text-text-primary">Total Credits</p>
@@ -62,7 +67,17 @@ export function CreditsPage() {
             {/* 24 Medium in the frame. The library has no 24 Medium style — it
                 has Title Large at Semibold and Title Large Regular — so this is
                 written out rather than bent onto the nearest one. */}
-            <span className="text-[24px] font-medium leading-[28px] text-text-primary">{TOTAL_CREDITS}</span>
+            <span className={`text-[24px] font-medium leading-[28px] text-text-primary${v2 ? ' tabular-nums' : ''}`}>
+              {v2 ? (
+                <CountUp
+                  value={Number(TOTAL_CREDITS.replace(/[^0-9]/g, ''))}
+                  durationMs={1300}
+                  format={(n) => Math.round(n).toLocaleString('en-US')}
+                />
+              ) : (
+                TOTAL_CREDITS
+              )}
+            </span>
           </span>
         </div>
 

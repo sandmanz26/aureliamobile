@@ -1,0 +1,1084 @@
+diff --git a/docs/simulation/board/series-b/audit/audit.mjs b/docs/simulation/board/series-b/audit/audit.mjs
+index 213797b..525e58a 100644
+--- a/docs/simulation/board/series-b/audit/audit.mjs
++++ b/docs/simulation/board/series-b/audit/audit.mjs
+@@ -255,6 +255,35 @@ if (IT[5]) {
+   const sumK = (k, arm) => IT[5].iteration.seeds.rows.reduce((t, r) => t + (r.asIs[arm][k] ?? 0), 0)
+   check('2 Pairing', 'Iteration 5 over every seed: the control has no way back; the change has one per third day', sumK('wayBacks', 'first') === 0 && sumK('wayBacks', 'second') === sumK('thirdDays', 'second'), `control ${sumK('wayBacks', 'first')}, change ${sumK('wayBacks', 'second')} of ${sumK('thirdDays', 'second')} third days`)
+ }
++if (IT[6]) {
++  // J432: 6th's control is 5th as committed; it reproduces 5th's row at it5-001 in the generator. Here: same people and
++  // life events; the control keeps the way back on every third day; the change keeps told events in view, asks once.
++  check('2 Pairing', 'Iteration 6 vs 5: same life events per person (A-life)', eq(IT[5].iteration.life, IT[6].iteration.life), 'iteration.life compared')
++  const sumK = (k, arm) => IT[6].iteration.seeds.rows.reduce((t, r) => t + (r.asIs[arm][k] ?? 0), 0)
++  check('2 Pairing', 'Iteration 6 over every seed: both arms keep the way back on every third day (5th is the control)', sumK('wayBacks', 'first') === sumK('thirdDays', 'first') && sumK('wayBacks', 'second') === sumK('thirdDays', 'second') && sumK('wayBacks', 'first') > 0, `control ${sumK('wayBacks', 'first')} of ${sumK('thirdDays', 'first')}, change ${sumK('wayBacks', 'second')} of ${sumK('thirdDays', 'second')}`)
++  check('2 Pairing', 'Iteration 6 over every seed: only the change keeps events in view or asks how they went', sumK('keptChapters', 'first') === 0 && sumK('endAsked', 'first') === 0 && sumK('keptChapters', 'second') > 0 && sumK('endAsked', 'second') > 0, `kept ${sumK('keptChapters', 'first')} → ${sumK('keptChapters', 'second')}, asked ${sumK('endAsked', 'first')} → ${sumK('endAsked', 'second')}`)
++  // Independent from the file: an end question only after a told event ended, once per event, never while it is on.
++  const bad = []
++  for (const p of IT[6].personas) {
++    const told = []
++    const asked = new Map()
++    for (const c of p.chapters) {
++      const day = c.play.attempts[0]?.day ?? c.brain.day
++      for (const e of c.log) {
++        if (e.id === 'LV-ask') {
++          const t = told.find((x) => x.type === e.hook?.type && x.from === e.hook?.from)
++          if (!t || day <= t.to || t.ch >= c.n) bad.push(`${p.id} ch${c.n} asked too early or untold`)
++          const k = `${e.hook?.type}|${e.hook?.from}`; asked.set(k, (asked.get(k) ?? 0) + 1)
++          if (e.text.split('?').length - 1 !== 1) bad.push(`${p.id} ch${c.n} not one question`)
++        }
++        if (e.id === 'LV-on' && e.text.includes('?')) bad.push(`${p.id} ch${c.n} a while-on line asks`)
++      }
++      for (const e of c.log) if (e.id === 'EV' && e.said && e.event) told.push({ ...e.event, ch: c.n })
++    }
++    for (const [k, n] of asked) if (n > 1) bad.push(`${p.id} ${k} asked ${n} times`)
++  }
++  check('2 Pairing', 'Iteration 6: each told event asked about once, only after its last day, one question; while-on lines ask nothing', !bad.length, bad.slice(0, 4).join('; ') || 'all')
++}
+ // 4th's re-run (J430): fresh seeds, so its control is not 3rd's file row by row; as our rules are nothing reads the lead,
+ // so control and change must be equal on every seed (null check), and seed iter1's control must equal Iteration 3rd's file.
+ {
+@@ -291,6 +320,10 @@ if (IT[5]) {
+     const j5 = myJudge(IT[5].iteration.seeds.rows.map((r) => r.asIs))
+     check('8 Records', 'HANDOFF §4.8: 5th vs 3rd as our rules are Not better (mood 7 / 6, end 7 / 2, played 13 / 0)', j5.verdict === 'not-better' && j5.checks.mood.better === 7 && j5.checks.mood.worse === 6 && j5.checks.end.better === 7 && j5.checks.end.worse === 2 && j5.checks.played.better === 13 && j5.checks.played.worse === 0 && B.verdict.iterationVerdict(IT[5].iteration).judgement.verdict === 'not-better', `${j5.verdict} mood ${j5.checks.mood.better}/${j5.checks.mood.worse}, end ${j5.checks.end.better}/${j5.checks.end.worse}, played ${j5.checks.played.better}/${j5.checks.played.worse}`)
+   }
++  if (IT[6]) {
++    const j6 = myJudge(IT[6].iteration.seeds.rows.map((r) => r.asIs))
++    check('8 Records', 'HANDOFF §4.8: 6th vs 5th as our rules are Not better (mood 1 / 2, end 1 / 0, played 2 / 1)', j6.verdict === 'not-better' && j6.checks.mood.better === 1 && j6.checks.mood.worse === 2 && j6.checks.end.better === 1 && j6.checks.end.worse === 0 && j6.checks.played.better === 2 && j6.checks.played.worse === 1 && B.verdict.iterationVerdict(IT[6].iteration).judgement.verdict === 'not-better', `${j6.verdict} mood ${j6.checks.mood.better}/${j6.checks.mood.worse}, end ${j6.checks.end.better}/${j6.checks.end.worse}, played ${j6.checks.played.better}/${j6.checks.played.worse}`)
++  }
+   const pw = B.power.powerAt()
+   check('8 Records', `HANDOFF §4.8 power: at ${POWER.adopted} seeds het 0.25 found ${Math.round(pw.het * 100)}%, +0.25 ${Math.round(pw.target * 100)}%, gold 0.5 ${Math.round(pw.gold * 100)}%, null better ${Math.round(pw.nullImproved * 100)}%, worse ${Math.round(pw.nullWorse * 100)}%`, pw.n === POWER.adopted && pw.het >= 0.8 && pw.target >= 0.8 && pw.nullImproved <= 0.05 && pw.nullWorse <= 0.1, `het ${pw.het}, target ${pw.target}, gold ${pw.gold}, null ${pw.nullImproved}/${pw.nullWorse}`)
+ }
+diff --git a/docs/simulation/board/series-b/audit/page-probe.mjs b/docs/simulation/board/series-b/audit/page-probe.mjs
+index b1923c8..3db4d4b 100644
+--- a/docs/simulation/board/series-b/audit/page-probe.mjs
++++ b/docs/simulation/board/series-b/audit/page-probe.mjs
+@@ -12,7 +12,7 @@ const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
+ const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
+ const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
+ await server.close()
+-const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5 }
++const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6 }
+ const { chromium } = await import(pwPath)
+ const b = await chromium.launch({ executablePath: exe })
+ const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+diff --git a/docs/simulation/board/series-b/iteration6/lifeview.mjs b/docs/simulation/board/series-b/iteration6/lifeview.mjs
+new file mode 100644
+index 0000000..91fa504
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration6/lifeview.mjs
+@@ -0,0 +1,175 @@
++// Iteration 6th (J432): a known life event stays in view, pre-registered in ../prereg/J432-iteration6.md (J432.json).
++// When a person has TOLD the coach about a life event, the coach keeps it in mind until it ends: each later chapter
++// offered while it is still on adapts like the told day (a harder event: half the length, at least MIN_MIN minutes, and
++// except a deadline the reminder after a miss in the morning; a good day: nothing), with one line that it is still on
++// and no question; the first chapter after its last day asks how it went, once; the natural layer's own callback no
++// longer brings a told event up. Wired through ../hooks/ (the frozen engine file is untouched). Our rules read it through
++// the existing play rule (length, kids' bedtime clash) and the existing typed-question rule (the end question).
++import { EVENT_GIST } from '../iteration1/coach.mjs'
++
++export const MIN_MIN = 3
++const TOO_LONG = 0.12
++const CLASH = 0.1
++const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1)
++/** An answer that is not plain good news (the coach does not say "Good" after it). */
++const NOT_GOOD = /\b(still|bad|awful|raw|annoyed|tired|sniffly|quieter|hard|barely|mind|meh)\b/i
++const kindOf = (type) => (type === 'good' ? 'good' : ['bad-news', 'sick', 'sick-kid'].includes(type) ? 'hard' : 'busy')
++const shorter = (m) => Math.min(m, Math.max(MIN_MIN, Math.round(m / 2)))
++
++/* ---------- the coach's words (natural-conversation skill: C3, C5, C7; the event named as the coach already names it) ---------- */
++export const STILL_ON = {
++  busy: [
++    { t: '{Gist} is still on, so it’s a short one again.', tone: 'any' }, { t: 'Short again while {gist} lasts.', tone: 'short' },
++    { t: 'With {gist} still going, I’ve kept this one short.', tone: 'warm' }, { t: 'Still in the middle of {gist}, so a shorter one.', tone: 'any' },
++    { t: '{Gist} still. Short one.', tone: 'short' }, { t: 'I know {gist} isn’t over yet, so this one is shorter.', tone: 'warm' },
++  ],
++  hard: [
++    { t: 'Keeping it short while {gist} lasts.', tone: 'any' }, { t: 'Short again, with {gist}.', tone: 'short' },
++    { t: 'With {gist} still here, a shorter one, no pressure.', tone: 'warm' }, { t: 'Still {gist}, so a short one.', tone: 'any' },
++    { t: '{Gist}: short one again.', tone: 'short' }, { t: 'I haven’t forgotten {gist}. This one is shorter, whenever suits.', tone: 'warm' },
++  ],
++  good: [
++    { t: 'Enjoy {gist}. This one is here if you want it.', tone: 'any' }, { t: '{Gist} first. This can wait.', tone: 'short' },
++    { t: 'Hope {gist} is going well. No rush with this one.', tone: 'warm' },
++  ],
++}
++/** The same line without the event's name, for a chapter that already calls back another memory (C2: one a chapter;
++ *  J432 check, 20 Dec 2026: the first run named the event beside the person's cue in two chapters). */
++export const STILL_ON_PLAIN = {
++  busy: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept short again.'],
++  hard: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept short again.'],
++  good: ['This one can wait if it needs to.', 'No rush with this one.', 'Here whenever suits.'],
++}
++export const END_Q = {
++  busy: [
++    { t: 'How did {gist} go?', tone: 'any' }, { t: '{Gist}: how did it go?', tone: 'short' }, { t: 'How did you get on with {gist}?', tone: 'warm' },
++    { t: 'How was {gist} in the end?', tone: 'any' }, { t: 'All through {gist}?', tone: 'short' }, { t: 'Now that {gist} is over, how did it go?', tone: 'warm' },
++  ],
++  hard: [
++    { t: 'How are you after {gist}?', tone: 'any' }, { t: '{Gist}: how are you now?', tone: 'short' }, { t: 'How have you been since {gist}?', tone: 'warm' },
++    { t: 'How are things now, after {gist}?', tone: 'any' }, { t: 'How are you, since {gist}?', tone: 'short' }, { t: 'How are you feeling now, after {gist}?', tone: 'warm' },
++  ],
++  good: [
++    { t: 'How was {gist}?', tone: 'any' }, { t: 'Good, {gist}?', tone: 'short' }, { t: 'How did {gist} turn out?', tone: 'warm' },
++  ],
++}
++/** Each person's own answers to "how did it go", by the event's type where a person has two busy ones (J432 check, 20 Dec
++ *  2026: by kind alone, a conference could get an on-call answer), else by its kind: short, in their register, no digits. */
++export const AFTER = {
++  maya: { deadline: ['survived it', 'launched. finally', 'done finally'], travel: ['good to be home', 'it went fine i think', 'hotel bed was awful'], hard: ['still a bit raw', 'better than it was', 'meh. getting there'] },
++  tomas: { deadline: ['Closed. Finally.', 'Done. Tired.', 'Numbers in.'], travel: ['Went fine.', 'Over, thankfully.', 'Good meeting.'] },
++  siti: { hard: ['she’s better now', 'fever’s gone', 'still tired, both of us'], busy: ['filed. barely', 'done, thank god', 'got through it'] },
++  ken: { good: ['It was lovely having her here.', 'The house felt full for a while.', 'We had a good few days.'], hard: ['It was a hard day, as expected.', 'I got through it.', 'Quieter now.'] },
++  lina: { busy: ['back on days now', 'still adjusting', 'sorted mostly'], hard: ['cold’s gone', 'still sniffly', 'better ish'] },
++  arjun: { travel: ['Back, mostly adjusted.', 'Jet lag is fading.', 'Good talks, bad sleep.'], deadline: ['Survived on-call.', 'Quiet week in the end.', 'Two pages, both small.'] },
++  sofia: { busy: ['done', 'all marked', 'finished'], hard: ['better', 'over it', 'gone now'] },
++  budi: { deadline: ['shipped it lol', 'deadline met, barely', 'sent it at midnight'], travel: ['trip went ok', 'back home', 'pitch went fine'], hard: ['moving on', 'its fine. next one', 'still annoyed'] },
++  grace: { hard: ['A bit better now.', 'Still tired.', 'Over the worst.'], good: ['It was nice having her.', 'Quiet again now.'] },
++  hana: { busy: ['exams are done', 'survived exam week', 'done, waiting for marks'], hard: ['talked to mum, a bit better', 'still on my mind', 'better today'], good: ['it was really fun', 'needed that'] },
++}
++
++/**
++ * The hooks of one arm. `lifeView`: the change. `plant`: the power check's planted effect (+r to every day's chance of a
++ * chapter offered on a later day of a told event). `size`: an array the base arm fills with the mechanism's own size on
++ * those chapters (what the change would lift), without changing anything. Combine with 5th's hooks via `combine`.
++ */
++export function hooks({ lifeView = false, plant = 0, size = null } = {}) {
++  return {
++    start: ({ P }) => {
++      const told = new Map() // ev.i -> { ev, ch }
++      const asked = new Set()
++      const lined = new Set() // chapters with a while-on line or the end question (their one callback)
++      const lines = new Map() // chapter -> { text, kind } of its while-on line
++      let cur = null // { ch, minutes, from, lift, clash } for the chapter being offered, when a told event is still on
++      const gist = (ev) => EVENT_GIST[P.id]?.[ev.type] ?? ev.what.toLowerCase()
++      return {
++        told({ ev, said, ch }) { if (said && !told.has(ev.i)) told.set(ev.i, { ev, ch }) },
++        ongoing({ ev, ch, minutes, say1, NX }) {
++          const t = told.get(ev.i)
++          if (!t || t.ch >= ch) return null
++          if (!cur || cur.ch !== ch) cur = { ch, from: minutes, lift: 0, clash: false, recorded: false }
++          if (size && ev.type !== 'good' && minutes > P.maxMin && shorter(minutes) <= P.maxMin) cur.lift = TOO_LONG
++          if (!lifeView) return null
++          const hard = ev.type !== 'good'
++          const m = hard ? shorter(minutes) : minutes
++          const morning = hard && ev.type !== 'deadline'
++          const k = kindOf(ev.type)
++          const log = []
++          if (!lined.has(ch)) {
++            lined.add(ch)
++            const text = NX ? say1(STILL_ON[k], ch, { gist: gist(ev), Gist: gist(ev) }) : STILL_ON[k][0].t.replace(/\{gist\}/gi, gist(ev))
++            lines.set(ch, { text, kind: k })
++            log.push({ id: 'LV-on', slot: 1, window: 'Before', agent: 'Insight agent', ui: 'say', text, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach keeps a told event in view.' }, sys: `life event still on (told in ch ${t.ch}): ${ev.type}${hard ? ` → ${minutes} → ${m} min` : ''}`, lifeView: { type: ev.type, from: ev.from, to: ev.to, told: t.ch } })
++          }
++          const acts = [{ action: 'plan', event: ev.type, why: `still on, told in chapter ${t.ch}: ${ev.what}`, effect: hard ? (m === minutes ? `already ${m} min` : `${minutes} → ${m} min`) : 'nothing to change on a good day' }]
++          if (morning) acts.push({ action: 'reminder', event: ev.type, why: `still on: ${ev.what}`, effect: 'a reminder after a miss comes next morning, not in the evening' })
++          return { minutes: m, morning, log, acts }
++        },
++        endAsk({ ch, day, say1 }) {
++          if (!lifeView) return null
++          const due = [...told.values()].find(({ ev, ch: c0 }) => c0 < ch && day > ev.to && !asked.has(ev.i))
++          if (!due) return null
++          const { ev } = due
++          asked.add(ev.i)
++          lined.add(ch)
++          const k = kindOf(ev.type)
++          const bank = AFTER[P.id]?.[ev.type] ?? AFTER[P.id]?.[k] ?? AFTER[P.id]?.busy ?? ['ok']
++          return {
++            id: 'LV-ask', key: `${P.id}|${ch}|lvask|${ev.i}`, what: `how a told life event went: ${ev.type}`,
++            text: say1(END_Q[k], ch, { gist: gist(ev), Gist: gist(ev) }),
++            answer: (r) => bank[Math.floor(r * bank.length) % bank.length],
++            hook: { type: ev.type, from: ev.from, to: ev.to },
++          }
++        },
++        noCallback: (ch) => lifeView && lined.has(ch),
++        facts({ nx, ch, log }) {
++          if (!lifeView) return
++          for (const f of nx.facts) if (f.kind === 'event') f.done = f.done ?? -1
++          // C8 (J432 check, 20 Dec 2026): the natural layer's short echo can add "Good." or "That works." to a short
++          // answer; after an answer that is not good news ("still tired", "bad sleep") the echo stays neutral.
++          for (const [i, e] of log.entries()) {
++            if (e.id !== 'LV-ask' || !e.reply?.t || !NOT_GOOD.test(e.reply.t)) continue
++            const S = cap1(e.reply.t.replace(/[.!?]+$/, '').replace(/^\W+/, ''))
++            const nx1 = log.slice(i + 1).find((x) => x.text)
++            if (nx1) for (const v of [`${S}. Good.`, `“${S}”. That works.`]) if (nx1.text.startsWith(v)) nx1.text = `${S}, then.${nx1.text.slice(v.length)}`
++          }
++          // One memory a chapter (C2): when the chapter's other lines already name the person's cue or phrase, the
++          // while-on line keeps its point and drops the event's name. Words only.
++          const ln = lines.get(ch)
++          if (!ln) return
++          const others = log.map((e) => (e.text ?? '').replace(ln.text, '')).join(' ').toLowerCase()
++          const named = nx.facts.some((f) => f.kind !== 'event' && f.ch < ch && f.said && others.includes(f.said.toLowerCase()))
++          if (!named) return
++          const plain = STILL_ON_PLAIN[ln.kind][ch % STILL_ON_PLAIN[ln.kind].length]
++          for (const e of log) if (e.text?.includes(ln.text)) e.text = e.text.replace(ln.text, plain)
++        },
++        attempt({ i, ch, pi, clash, r2, clamp }) {
++          if (!cur || cur.ch !== ch) return null
++          if (size && i >= 1 && clash && !cur.clashed) { cur.clashed = true; cur.lift = r2(cur.lift + CLASH) }
++          if (size && i === 0 && !cur.recorded) { cur.recorded = true; size.push(cur) }
++          if (plant) return { p: r2(clamp(pi + plant, 0.05, 0.97)), mark: { planted: plant } }
++          return null
++        },
++      }
++    },
++  }
++}
++
++/** Several arms' hooks as one (5th's way back, then 6th's): each point calls each in turn; `attempt` chains the chance. */
++export function combine(...hs) {
++  return {
++    start: (ctx) => {
++      const ks = hs.filter(Boolean).map((h) => h.start(ctx))
++      const all = (name) => ks.filter((k) => k[name])
++      return {
++        told: (a) => { for (const k of all('told')) k.told(a) },
++        ongoing: (a) => { let out = null, m = a.minutes; for (const k of all('ongoing')) { const r = k.ongoing({ ...a, minutes: m }); if (r) { m = r.minutes; out = out ? { minutes: m, morning: out.morning || r.morning, log: [...out.log, ...r.log], acts: [...out.acts, ...r.acts] } : r } } return out },
++        endAsk: (a) => { for (const k of all('endAsk')) { const q = k.endAsk(a); if (q) return q } return null },
++        noCallback: (ch) => all('noCallback').some((k) => k.noCallback(ch)),
++        facts: (a) => { for (const k of all('facts')) k.facts(a) },
++        attempt: (a) => { let pi = a.pi, mark = null; for (const k of all('attempt')) { const r = k.attempt({ ...a, pi }); if (r) { pi = r.p; mark = { ...(mark ?? {}), ...(r.mark ?? {}) } } } return pi === a.pi && !mark ? null : { p: pi, mark: mark ?? {} } },
++        end: (a) => { for (const k of all('end')) k.end(a) },
++      }
++    },
++  }
++}
+diff --git a/docs/simulation/board/series-b/iteration6/power.mjs b/docs/simulation/board/series-b/iteration6/power.mjs
+new file mode 100644
+index 0000000..80769e3
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration6/power.mjs
+@@ -0,0 +1,105 @@
++// Iteration 6th (J432): the power check for its mechanism, pre-registered in ../prereg/J432.json (section power) before
++// it first ran. Keeping a told life event in view moves whether people play the chapters offered while it is still on,
++// so this asks how often the rule's three checks see a planted effect at that moment.
++//
++// Base: Iteration 5th (Iteration 3rd's product + the way back, L-v2 among the plan's own leads), as our rules are (6th's
++// control). Arms, paired with the base on the same seed: plant r = every chapter offered on a later day of an event the
++// person told has its play chance +r on each of its days (r = 0.1, 0.2, 0.3); null = the base again. The mechanism's own
++// size comes from the base arm only. Deterministic. From the repo root:
++//   node docs/simulation/board/series-b/iteration6/power.mjs           (writes power.json and the src copy)
++//   node docs/simulation/board/series-b/iteration6/power.mjs --check   (reruns and compares byte for byte)
++import '../hooks/register.mjs'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++globalThis.__SIM_ENGINE_ONLY__ = true
++const { ENGINE: E } = await import('../iteration1/simulate.mjs')
++const A = await import('../iteration4/arms.mjs')
++const W = await import('../iteration5/wayback.mjs')
++const LV = await import('./lifeview.mjs')
++const { personMeasures } = await import('../measures.mjs')
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const target = resolve(root, 'src/admin/data/simulation/seriesB-power6.json')
++const PRE = JSON.parse(readFileSync(resolve(here, '../prereg/J432.json'), 'utf8')).power
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
++const PL = await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts')
++await server.close()
++
++const SEEDS_TOTAL = PRE.seedsTotal, RESAMPLES = PRE.resamples, NS = PRE.ns, TARGET = PRE.target
++const r3 = (x) => Math.round(x * 1000) / 1000
++const OFF = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
++const THIRD = { ...OFF, every: true, formats: true, variety: true, once: true, agent: true, life: true, real: true }
++const PLANTS = { 'plant0.1': 0.1, 'plant0.2': 0.2, 'plant0.3': 0.3 }
++const arm = (h) => { globalThis.__SIM_HOOKS__ = h; try { return A.runArm2(E, PL, THIRD, OFF, { reality: false, cands: A.ownCands, salt: '' }).ps } finally { globalThis.__SIM_HOOKS__ = null } }
++function measure(ps) {
++  const s = E.LM.runStats({ personas: ps, trace: [] })
++  return { flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played, goal: s.goal, uplift: s.uplift, usd: s.usd, ...personMeasures(ps) }
++}
++// Paired = the same person, life events and first day: the first chapter's first attempt comes before any third day, so
++// its day, chance and roll must match person by person (the change can act in chapter 1, so its check-in cannot be used).
++const firstBefore = (p) => JSON.stringify([p.chapters[0]?.play.attempts[0] ?? null, p.chapters[0]?.life ?? null])
++
++const seeds = Array.from({ length: SEEDS_TOTAL }, (_, i) => `pw6-${String(i + 1).padStart(3, '0')}`)
++const rows = []
++const size = []
++let paired = 0
++for (const seed of seeds) {
++  E.setSeed(seed)
++  const base = arm(LV.combine(W.hooks({ wayback: true }), LV.hooks({ size })))
++  const row = { seed, base: measure(base), null: measure(base) }
++  for (const [k, r] of Object.entries(PLANTS)) {
++    const ps = arm(LV.combine(W.hooks({ wayback: true }), LV.hooks({ plant: r })))
++    for (let i = 0; i < ps.length; i++) if (firstBefore(ps[i]) !== firstBefore(base[i])) throw new Error(`not paired: ${seed} ${k} ${ps[i].id}`)
++    paired++
++    row[k] = measure(ps)
++  }
++  rows.push(row)
++}
++E.setSeed('iter1')
++
++let state = 0x9e3779b9
++const rnd = () => { state = (state + 0x6d2b79f5) >>> 0; let t = state; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
++const CHECKS = ['mood', 'end', 'played']
++const armKeys = ['null', ...Object.keys(PLANTS)]
++function rates(k, n) {
++  let better = 0, worse = 0
++  const up = Object.fromEntries(CHECKS.map((c) => [c, 0]))
++  for (let b = 0; b < RESAMPLES; b++) {
++    const idx = Array.from({ length: n }, () => Math.floor(rnd() * rows.length))
++    const j = V.judge(idx.map((i) => ({ first: rows[i].base, second: rows[i][k] })))
++    if (j.improved) better++
++    if (j.verdict === 'worse' || j.verdict === 'mixed') worse++
++    for (const c of j.checks) if (c.t.better > c.t.worse && c.t.p < V.RULE.p) up[c.id]++
++  }
++  return { improved: r3(better / RESAMPLES), flaggedWorse: r3(worse / RESAMPLES), up: Object.fromEntries(CHECKS.map((c) => [c, r3(up[c] / RESAMPLES)])) }
++}
++const corrected = Object.fromEntries(NS.map((n) => [n, Object.fromEntries(armKeys.map((k) => [k, rates(k, n)]))]))
++const seesTarget = (n) => { const x = corrected[n][`plant${TARGET}`].up; return x.played >= 0.8 || x.end >= 0.8 }
++const small = [20, 30, 40, 50, 60, 80, 100].find(seesTarget)
++const adopted = small ?? 20
++const med = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : r3((s[m - 1] + s[m]) / 2) }
++const effect = Object.fromEntries(armKeys.map((k) => [k, Object.fromEntries(['moodPerPerson', 'endScore', 'played', 'flip', 'care', 'drop'].map((f) => [f, med(rows.map((r) => r3((r[k][f] ?? 0) - (r.base[f] ?? 0))))]))]))
++const mean = (xs) => (xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0)
++const out = {
++  generated: 'Power check for Iteration 6th’s mechanism (J432), deterministic',
++  preregistered: 'docs/simulation/board/series-b/prereg/J432.json, section power (committed before the first run)',
++  base: PRE.base, arms: PRE.arms, seeds: `${seeds[0]} … ${seeds.at(-1)}`, seedsTotal: SEEDS_TOTAL, resamples: RESAMPLES, ns: NS, target: TARGET, paired,
++  rule: V.RULE.text, ruleVersion: V.RULE.version, adoption: PRE.adopt,
++  onTold: { perSeed: r3(size.length / SEEDS_TOTAL) },
++  mechanism: { attempts: size.length, mean: mean(size.map((x) => x.lift)), withLift: r3(size.filter((x) => x.lift > 0).length / Math.max(1, size.length)), note: 'From the base arm only: over chapters offered on a later day of an event the person told, what keeping it in view would add to the chance (0.12 when the length was over the person’s maxMin and half of it is within it, + 0.10 for a reminder in the kids’ bedtime that the morning would avoid).' },
++  corrected, adopted, underpowered: !small, effect,
++}
++const json = JSON.stringify(out)
++if (process.argv.includes('--check')) {
++  const same = readFileSync(target, 'utf8') === json
++  console.log(same ? 'check: identical to seriesB-power6.json' : 'check: DIFFERS from seriesB-power6.json')
++  process.exit(same ? 0 : 1)
++}
++writeFileSync(resolve(here, 'power.json'), json)
++writeFileSync(target, json)
++console.log(JSON.stringify({ adopted, underpowered: !small, onTold: out.onTold, mechanism: out.mechanism, effect }, null, 1))
++for (const n of NS) console.log(n, armKeys.map((k) => `${k} better ${corrected[n][k].improved} worse ${corrected[n][k].flaggedWorse} up m/e/p ${corrected[n][k].up.mood}/${corrected[n][k].up.end}/${corrected[n][k].up.played}`).join(' | '))
+diff --git a/docs/simulation/board/series-b/iteration6/simulate.mjs b/docs/simulation/board/series-b/iteration6/simulate.mjs
+new file mode 100644
+index 0000000..17a2544
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration6/simulate.mjs
+@@ -0,0 +1,160 @@
++// Simulation board, Iteration 6th (J432): ONE change against Iteration 5th: a known life event stays in view.
++// Pre-registered in ../prereg/J432-iteration6.md (J432.json) before any run; its mechanism's power check (./power.mjs)
++// ran first and adopted the seed count. When a person has told the coach about a life event, every later chapter offered
++// while it is still on adapts like the told day (shorter, a morning reminder after a miss), with one line that it is
++// still on and no question; the first chapter after its last day asks how it went, once; the natural layer no longer
++// brings a told event up on its own (./lifeview.mjs). Our rules read it through the existing play and typed-question
++// rules; no assumption is added.
++// Control: Iteration 5th as committed (3rd's product + the way back, learner L-v2 among the plan's own leads). Both arms:
++// same learner, keys, stay rule, seeds and reality; only the hooks differ. The control must reproduce 5th's committed row
++// at seed it5-001 (checked below). Deterministic. Run from the repo root:
++//   node docs/simulation/board/series-b/iteration6/simulate.mjs           (writes sim.json and the src copy)
++//   node docs/simulation/board/series-b/iteration6/simulate.mjs --check   (reruns and compares byte for byte)
++import '../hooks/register.mjs'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++globalThis.__SIM_ENGINE_ONLY__ = true
++const { ENGINE: E } = await import('../iteration1/simulate.mjs')
++const A = await import('../iteration4/arms.mjs')
++const W = await import('../iteration5/wayback.mjs')
++const LV = await import('./lifeview.mjs')
++const { personMeasures } = await import('../measures.mjs')
++const { makeChain } = await import('../chain.mjs')
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const target = resolve(root, 'src/admin/data/simulation/seriesB-iteration6.json')
++const PRE = JSON.parse(readFileSync(resolve(here, '../prereg/J432.json'), 'utf8'))
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
++const PL = await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts')
++const FN = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
++const UN = await server.ssrLoadModule('/src/admin/data/simulation/uiNeeds.ts')
++const { assertNoDiagnosis } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
++await server.close()
++const C = makeChain({ E, A, PL, personMeasures })
++const r3 = (x) => Math.round(x * 1000) / 1000
++
++// The pre-registered constants must be the ones the code uses.
++if (PRE.change.minMinutes !== LV.MIN_MIN || PRE.rule.version !== V.RULE.version || PRE.rule.alpha !== V.RULE.p) throw new Error('the code differs from the pre-registration (J432.json)')
++const POWER = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-power6.json'), 'utf8'))
++const N = POWER.adopted
++const SEEDS = Array.from({ length: N }, (_, i) => `it6-${String(i + 1).padStart(3, '0')}`)
++const FOURTH = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration4.json'), 'utf8'))
++const FIFTHF = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration5.json'), 'utf8'))
++if (SEEDS.some((x) => E.SEEDS.includes(x) || FOURTH.iteration.seeds.seeds.includes(x) || FIFTHF.iteration.seeds.seeds.includes(x))) throw new Error('seeds must be fresh')
++
++/* ---------- arms: the same L-v2 arm; only the hooks differ ---------- */
++const CONTROL = () => LV.combine(W.hooks({ wayback: true }))
++const SIXTH = () => LV.combine(W.hooks({ wayback: true }), LV.hooks({ lifeView: true }))
++const arm = (which, reality) => C.arm(which(), reality).ps
++/** 5th's measures, then what 6th adds: told events, chapters adapted while one is on, end-of-event questions. */
++const extra = (ps) => {
++  let third = 0, thirdOk = 0, way = 0, wayOk = 0, built = 0, told = 0, onCh = 0, onOk = 0, asked = 0, answered = 0
++  for (const p of ps) for (const c of p.chapters) {
++    if (c.play.attempts.length > W.FROM_ATTEMPT) { third++; if (c.play.ok) thirdOk++ }
++    if (c.wayBack) { way++; if (c.wayBack.played) wayOk++ }
++    if (c.play.built) built++
++    for (const e of c.log) {
++      if (e.id === 'EV' && e.said) told++
++      if (e.id === 'LV-ask') { asked++; if (e.reply?.kind !== 'none') answered++ }
++    }
++    if ((c.agent ?? []).some((a) => a.why?.startsWith('still on'))) { onCh++; if (c.play.ok) onOk++ }
++  }
++  return { thirdDays: third, thirdPlayed: thirdOk, wayBacks: way, wayBackPlayed: wayOk, extraBuilds: built, toldEvents: told, keptChapters: onCh, keptPlayed: onOk, endAsked: asked, endAnswered: answered }
++}
++const measure = (ps) => C.measure(ps, extra)
++
++/* ---------- inert: the control (5th through the combined hooks) reproduces 5th's committed row ---------- */
++{
++  const row = FIFTHF.iteration.seeds.rows[0]
++  const x5 = (ps) => { const m = C.measure(ps, extra); return Object.fromEntries(Object.keys(row.asIs.second).map((k) => [k, m[k]])) }
++  E.setSeed(row.seed)
++  const got = x5(arm(CONTROL, false)), gotA = x5(arm(CONTROL, true))
++  for (const [k, v] of Object.entries(row.asIs.second)) if (JSON.stringify(got[k]) !== JSON.stringify(v)) throw new Error(`inert check failed: ${k} ${JSON.stringify(got[k])} vs committed ${JSON.stringify(v)}`)
++  for (const [k, v] of Object.entries(row.assumed.second)) if (JSON.stringify(gotA[k]) !== JSON.stringify(v)) throw new Error(`inert check failed (A-resp): ${k}`)
++  console.log(`inert: the control reproduces Iteration 5th’s committed row at seed ${row.seed} (both realities, every field)`)
++}
++
++/* ---------- the seeds ---------- */
++const third3 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json'), 'utf8'))
++const rows = []
++const needRows = { feature: [], ui: [] }
++for (const seed of SEEDS) {
++  E.setSeed(seed)
++  const c0 = arm(CONTROL, false), f0 = arm(SIXTH, false), cA = arm(CONTROL, true), fA = arm(SIXTH, true)
++  C.assertPaired(c0, f0, seed); C.assertPaired(cA, fA, seed)
++  rows.push({ seed, asIs: { first: measure(c0), second: measure(f0) }, assumed: { first: measure(cA), second: measure(fA) } })
++  const n = C.needsOf(FN, UN, third3, f0)
++  needRows.feature.push(n.feature); needRows.ui.push(n.ui)
++}
++const J = V.judge(rows.map((r) => r.asIs)), JA = V.judge(rows.map((r) => r.assumed))
++console.log('verdict (our rules):', J.verdict, J.checks.map((c) => `${c.id} ${c.t.better}/${c.t.worse} md ${c.t.median} p ${c.t.p}${c.pAdj !== undefined ? ` holm ${c.pAdj}` : ''}`).join(' | '), '· + A-resp:', JA.verdict)
++
++/* ---------- seed iter1: the run the board shows ---------- */
++E.setSeed('iter1')
++const run = { control: arm(CONTROL, false), sixth: arm(SIXTH, false), controlA: arm(CONTROL, true), sixthA: arm(SIXTH, true) }
++let guarded = 0
++for (const p of run.sixth) for (const c of p.chapters) for (const e of c.log) if (e.id === 'LV-on' || e.id === 'LV-ask') { assertNoDiagnosis(e.text); guarded++ }
++const referralsKept = run.sixth.every((p) => p.chapters.every((c) => c.steer?.change !== 'referral' || p.end.outcome === 'care'))
++if (!referralsKept) throw new Error('a referral did not end the plan for safety')
++// Every told event of the run shown: what happened to it while it was on and when it ended (both arms).
++const lifeRows = (ps) => ps.flatMap((p) => {
++  const out = []
++  for (const c of p.chapters) for (const e of c.log) if (e.id === 'EV' && e.said && e.event) {
++    const ev = e.event
++    const on = p.chapters.filter((x) => x.n > c.n && (x.life ?? []).some((l) => l.type === ev.type && l.from === ev.from))
++    const ask = p.chapters.flatMap((x) => x.log.filter((y) => y.id === 'LV-ask' && y.hook?.type === ev.type && y.hook?.from === ev.from).map((y) => ({ ch: x.n, q: y.text, a: y.reply?.t ?? null })))[0] ?? null
++    out.push({ id: p.id, name: p.name, type: ev.type, label: ev.label, from: ev.from, to: ev.to, told: c.n, said: e.said, on: on.map((x) => ({ ch: x.n, kept: (x.agent ?? []).some((a) => a.why?.startsWith('still on')), minutes: x.play.minutes, played: x.play.ok, line: x.log.find((y) => y.id === 'LV-on')?.text ?? null })), ask })
++  }
++  return out
++})
++const main = run.sixth
++const CHANGE = 'One change against Iteration 5th: a known life event stays in view. When a person has told the coach about something going on, every later chapter offered while it lasts is shorter (unless it is a good day), its reminder after a miss moves to the morning, and the coach says it knows; once it is due to end the coach asks how it went, once; it is never brought up again.'
++const improvement = { rule: V.RULE.text, written: `${V.RULE.written}; applied unchanged to Iteration 6th, pre-registered in docs/simulation/board/series-b/prereg/J432.json`, reality: 'asIs', improved: J.improved, checks: J.checks.map((c) => ({ id: c.id, label: c.label, ok: c.ok, detail: `${C.fmt(c.t)}${c.pAdj !== undefined ? `, Holm p ${c.pAdj}` : ''}` })) }
++const out = {
++  ...third3,
++  generated: 'Iteration 6th (one change: a known life event stays in view; control Iteration 5th), seed "iter1", deterministic',
++  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => E.reaches(e, c.id)))).map((p) => p.id) })),
++  byUi: E.tally(main),
++  personas: main,
++  iteration: {
++    n: 6,
++    baseline: 'series-b-iteration-5',
++    change: CHANGE,
++    realityLabels: { asIs: 'Our rules (3rd’s reality)', assumed: '+ assumption A-resp' },
++    defaultReality: 'asIs',
++    assumption: { id: 'A-resp', set: '18 Dec 2026 for U308; not tuned (registry: docs/simulation/board/series-b/assumptions/ASSUMPTIONS.json)', note: 'Reported beside the verdict, not judged: each person’s hidden response to each lead practice (both arms carry it). Keeping an event in view does not touch which practice leads, so it is not needed for this change.' },
++    assumptions: [{ id: 'A-life', set: 'Iteration 3rd', note: 'Iteration 3rd’s life events, unchanged.' }, { id: 'A-voice', set: 'Iteration 3rd', note: 'How people answer, unchanged.' }],
++    asIs: { first: measure(run.control), second: measure(run.sixth), people: C.people(run.control, run.sixth), note: 'Our rules (Iteration 3rd’s reality, no new assumption): the control is Iteration 5th; Iteration 6th keeps a told life event in view. It acts through the play rule (a shorter chapter within the person’s limit, a reminder out of the kids’ bedtime) and the typed-question rule (the end-of-event question, which costs −0.10 when it goes unanswered).' },
++    assumed: { first: measure(run.controlA), second: measure(run.sixthA), people: C.people(run.controlA, run.sixthA), note: 'The same comparison with A-resp in both arms (reported, not judged).' },
++    seeds: { seeds: SEEDS, note: `${N} fresh seeds (never run before; N adopted by this mechanism’s own power check). Each seed re-draws every roll, the life events and the Thompson draws; people, plans and rules are the same; both arms are paired (the same first day for every person). The 10 people are the same in every seed, so a verdict is about these personas under these rules, never about people.`, rows },
++    improvement,
++    learner: { id: 'L-v2', file: 'src/admin/data/simulation/personLearner.ts', preregistered: 'docs/simulation/board/series-b/prereg/J430.json' },
++    preregistered: 'docs/simulation/board/series-b/prereg/J432-iteration6.md',
++    needsAcross: { seeds: N, arm: 'Iteration 6th as our rules are', feature: C.across(needRows.feature), ui: C.across(needRows.ui) },
++    lifeView: {
++      minMinutes: LV.MIN_MIN, rows: lifeRows(run.sixth), control: lifeRows(run.control),
++      power: { adopted: N, target: POWER.target, mechanism: POWER.mechanism, onTold: POWER.onTold },
++      rule: 'Told events only. While one is on: each later chapter shorter (half, at least 3 minutes) unless it is a good day, the reminder after a miss in the morning unless it is a deadline, one line that it is still on and no question. After it ends: one question, how it went, as the next chapter’s first question; never asked again. Our rules: the play rule (length, kids’ bedtime) and the typed-question rule (an unanswered question costs −0.10).',
++    },
++    safety: { guarded, referralsKept, note: 'Every line about a life event passed the brain’s diagnosis guard; every referral still pauses the plan.' },
++    life: third3.iteration.life,
++    variant: { same: false, note: 'No learned-weights variant for this iteration: the change does not touch which practice leads.' },
++    wayBack: FIFTHF.iteration.wayBack ? { ...FIFTHF.iteration.wayBack, rows: main.flatMap((p) => p.chapters.filter((c) => c.wayBack).map((c) => ({ id: p.id, name: p.name, ch: c.n, ...c.wayBack, text: c.reminders.find((x) => x.kind === 'wayback')?.text ?? '' }))) } : undefined,
++  },
++}
++delete out.iteration.ablations
++const json = JSON.stringify(out)
++if (process.argv.includes('--check')) {
++  const same = readFileSync(target, 'utf8') === json
++  console.log(same ? 'check: identical to seriesB-iteration6.json' : 'check: DIFFERS from seriesB-iteration6.json')
++  process.exit(same ? 0 : 1)
++}
++writeFileSync(resolve(here, 'sim.json'), json)
++writeFileSync(target, json)
++const show = (m) => `${m.flip}/${m.care}/${m.drop} played ${m.played} mood/p ${m.moodPerPerson} end ${m.endScore} told ${m.toldEvents} kept ${m.keptPlayed}/${m.keptChapters} asked ${m.endAnswered}/${m.endAsked} way ${m.wayBackPlayed}/${m.wayBacks} $${m.usd}`
++for (const k of ['asIs', 'assumed']) for (const a of ['first', 'second']) console.log(k.padEnd(8), a.padEnd(7), show(out.iteration[k][a]))
++console.log('bytes', json.length)
+diff --git a/src/admin/data/simulation/iteration6.test.ts b/src/admin/data/simulation/iteration6.test.ts
+new file mode 100644
+index 0000000..1440d42
+--- /dev/null
++++ b/src/admin/data/simulation/iteration6.test.ts
+@@ -0,0 +1,54 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { iterationVerdict, judge } from './verdict'
++import { ITERATIONS, hasModule, type SimData } from './simulation'
++import { expectedVsActual, nextFor } from './nextIteration'
++import { MECHANISM_POWER } from './mechanismPower'
++
++const read = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
++const d6 = read('seriesB-iteration6.json')
++const pre = JSON.parse(readFileSync(resolve(__dirname, '../../../../docs/simulation/board/series-b/prereg/J432.json'), 'utf8'))
++
++describe('Iteration 6th: a known life event stays in view (J432)', () => {
++  it('is registered against 5th, newest first, with its own Results section and not 5th’s way-back table', () => {
++    const it6 = ITERATIONS.find((x) => x.id === 'series-b-iteration-6')!
++    expect(ITERATIONS[0].id).toBe('series-b-iteration-6')
++    expect(d6.iteration!.baseline).toBe('series-b-iteration-5')
++    expect(hasModule(it6, 'lifeView')).toBe(true)
++    expect(hasModule(it6, 'wayBack')).toBe(false)
++    expect(hasModule(ITERATIONS.find((x) => x.id === 'series-b-iteration-5')!, 'lifeView')).toBe(false)
++  })
++
++  it('verdict is rule v2 as our rules are on fresh seeds; power and seeds as pre-registered', () => {
++    expect(iterationVerdict(d6.iteration!).judgement.verdict).toBe(judge(d6.iteration!.seeds.rows.map((r) => r.asIs)).verdict)
++    const f = MECHANISM_POWER.find((m) => m.it === 6)!.file
++    expect(f.adopted).toBe(20)
++    expect(d6.iteration!.seeds.seeds).toEqual(Array.from({ length: f.adopted }, (_, i) => `it6-${String(i + 1).padStart(3, '0')}`))
++    expect(pre.change.minMinutes).toBe(3)
++  })
++
++  it('keeps told events in view while they last, asks once after they end, and the while-on line asks nothing', () => {
++    let kept = 0, asked = 0
++    for (const p of d6.personas) {
++      const seen = new Set<string>()
++      for (const c of p.chapters) for (const e of c.log) {
++        if (e.id === 'LV-on') { kept++; expect(e.text).not.toContain('?') }
++        if (e.id === 'LV-ask') {
++          asked++
++          const k = JSON.stringify((e as unknown as { hook: unknown }).hook)
++          expect(seen.has(k), `${p.id} asked twice`).toBe(false)
++          seen.add(k)
++        }
++      }
++    }
++    expect(kept).toBeGreaterThan(0)
++    expect(asked).toBe(d6.iteration!.lifeView!.rows.filter((r) => r.ask).length)
++  })
++
++  it('expected vs actual reads its pre-registered expectations; 5th’s Next tab says 6th ran', () => {
++    expect(expectedVsActual(d6.iteration!).map((x) => x.id)).toEqual(['told', 'asked', 'mood', 'verdict'])
++    expect(nextFor('series-b-iteration-5').ran).toMatch(/Iteration 6th/)
++    expect(nextFor('series-b-iteration-6').target).toBe('After Iteration 6th')
++  })
++})
+diff --git a/src/admin/data/simulation/iterationCompare.ts b/src/admin/data/simulation/iterationCompare.ts
+index b1fa385..6cd8e0f 100644
+--- a/src/admin/data/simulation/iterationCompare.ts
++++ b/src/admin/data/simulation/iterationCompare.ts
+@@ -49,6 +49,13 @@ export interface CompareMeasures {
+   wayBacks?: number
+   wayBackPlayed?: number
+   extraBuilds?: number
++  /** J432 (Iteration 6th): life events the person told; chapters kept in view while one was still on (and played);
++   *  end-of-event questions asked and answered. */
++  toldEvents?: number
++  keptChapters?: number
++  keptPlayed?: number
++  endAsked?: number
++  endAnswered?: number
+ }
+ export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
+ export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
+@@ -102,7 +109,11 @@ export interface IterationRun {
+   preregistered?: string
+   /** J431 (Iteration 5th): every way back of the run shown, the rule, and the mechanism's power check. */
+   wayBack?: { minutes: number; fromAttempt: number; rule: string; rows: WayBackRow[]; power: { adopted: number; target: number; mechanism: { attempts: number; mean: number; withLift: number; note: string }; thirdDays: { perSeed: number; playedShare: number } } }
++  /** J432 (Iteration 6th): every told life event of the run shown (both arms), the rule and the mechanism's power. */
++  lifeView?: { minMinutes: number; rule: string; rows: LifeViewRow[]; control: LifeViewRow[]; power: { adopted: number; target: number; mechanism: { attempts: number; mean: number; withLift: number; note: string }; onTold: { perSeed: number } } }
+ }
++/** J432: one told life event of the run shown, what happened while it was on and the question once it ended. */
++export interface LifeViewRow { id: string; name: string; type: string; label: string; from: number; to: number; told: number; said: string; on: { ch: number; kept: boolean; minutes: number; played: boolean; line: string | null }[]; ask: { ch: number; q: string; a: string | null } | null }
+ export interface WayBackRow { id: string; name: string; ch: number; day: number; minutes: number; from: number; played: boolean; lift: number; p: number; was: number; text: string }
+ export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number; stayed?: number; switchRate?: number; below?: number }
+ export interface Attempt {
+diff --git a/src/admin/data/simulation/iterationRegistry.test.ts b/src/admin/data/simulation/iterationRegistry.test.ts
+index b92ec5b..88809a9 100644
+--- a/src/admin/data/simulation/iterationRegistry.test.ts
++++ b/src/admin/data/simulation/iterationRegistry.test.ts
+@@ -27,10 +27,12 @@ describe('the iteration registry (U309)', () => {
+     const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds', 'uiNeeds']
+     // J431 (U324): the way-back section is 5th's own; 1st to 4th read “not measured”.
+     const NEW5 = ['wayBack']
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4, ...NEW5])
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4, ...NEW5])
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual([...NEW4, ...NEW5])
+-    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent', ...NEW5])
++    // J432 (U325): the life-event section is 6th's own.
++    const NEW6 = ['lifeView']
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4, ...NEW5, ...NEW6])
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4, ...NEW5, ...NEW6])
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual([...NEW4, ...NEW5, ...NEW6])
++    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent', ...NEW5, ...NEW6])
+     expect(boardTabs()).toEqual(TAB_ORDER)
+     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
+     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
+diff --git a/src/admin/data/simulation/mechanismPower.ts b/src/admin/data/simulation/mechanismPower.ts
+index c9ebc41..2aa5c4c 100644
+--- a/src/admin/data/simulation/mechanismPower.ts
++++ b/src/admin/data/simulation/mechanismPower.ts
+@@ -1,4 +1,5 @@
+ import power5 from './seriesB-power5.json'
++import power6 from './seriesB-power6.json'
+ 
+ /**
+  * Simulation Board (J431): the power checks for an iteration's own mechanism, run before it on fresh seeds and
+@@ -37,6 +38,13 @@ export const MECHANISM_POWER: MechanismPower[] = [
+     size: 'the way back itself lifts a third-day chance by',
+     file: power5 as MechanismPowerFile,
+   },
++  {
++    it: 6,
++    label: 'Iteration 6th · a known life event in view',
++    moment: 'every chapter offered on a later day of a life event the person told',
++    size: 'keeping the event in view lifts such a chapter’s chance by',
++    file: power6 as MechanismPowerFile,
++  },
+ ]
+ /** The planted arms in the order the board lists them (the null first). */
+ export const plantArms = (f: MechanismPowerFile) => Object.keys(f.arms)
+diff --git a/src/admin/data/simulation/naturalness.test.ts b/src/admin/data/simulation/naturalness.test.ts
+index 26bb70c..81c565e 100644
+--- a/src/admin/data/simulation/naturalness.test.ts
++++ b/src/admin/data/simulation/naturalness.test.ts
+@@ -14,6 +14,7 @@ import d2 from './seriesB-iteration2.json'
+ import d3 from './seriesB-iteration3.json'
+ import d4 from './seriesB-iteration4.json'
+ import d5 from './seriesB-iteration5.json'
++import d6 from './seriesB-iteration6.json'
+ import { thread, type SimData } from './simulation'
+ import { routineOf, stampChapter } from './timeline'
+ import { VALIDITY } from './validity'
+@@ -48,6 +49,7 @@ const RUNS: [string, SimData][] = [
+   ['Iteration 3rd', d3 as unknown as SimData],
+   ['Iteration 4th', d4 as unknown as SimData],
+   ['Iteration 5th', d5 as unknown as SimData],
++  ['Iteration 6th', d6 as unknown as SimData],
+ ]
+ 
+ describe('naturalness gate', () => {
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+index ae0fa0f..6e68850 100644
+--- a/src/admin/data/simulation/nextIteration.ts
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -279,6 +279,51 @@ export const NEXT_PLAN_6: PlanItem[] = [
+   },
+ ]
+ 
++/**
++ * J432 (U325): what Iteration 6th was expected to do, copied from its pre-registration (docs/simulation/board/series-b/
++ * prereg/J432-iteration6.md §7), committed before any run. Never rewritten after the run.
++ */
++export const NEXT_EXPECT_6: Expect[] = [
++  {
++    id: 'told', metric: 'Told events · kept in view', expect: '10 to 15 told · a handful kept', dir: 'up', short: 'Only what the person told',
++    why: 'People tell the coach about an event at their talk rate plus 0.3 (A-life); only later chapters offered while it is still on are kept in view.',
++  },
++  {
++    id: 'asked', metric: 'Asked how it went', expect: 'about one per told event reached, a third to a half answered', dir: 'up', short: 'Once, after it ends',
++    why: 'One question the first chapter after an event’s last day, answered at the person’s talk rate like any typed question.',
++  },
++  {
++    id: 'mood', metric: 'Mood per person · played · end outcome', expect: '≈ same', dir: 'same', short: 'Small effects both ways',
++    why: 'Shorter chapters while an event is on help a little under the play rule; an unanswered end-of-event question costs a little; no rule ties either to how a person feels.',
++  },
++  {
++    id: 'verdict', metric: 'Verdict · feature need', expect: 'Not better · event-span lower', dir: 'same', short: 'The need it targets should fall',
++    why: 'With nothing clearly moving the expected verdict is Not better; the feature need “keep a known life event in view” should fall to calendar-only events.',
++  },
++]
++
++/**
++ * After Iteration 6th (J432, Not better: almost nothing moved, the event-span need gone): what we propose next.
++ */
++export const NEXT_PLAN_7: PlanItem[] = [
++  {
++    id: 'stop-sim', kind: 'fix', title: 'Stop adding retention changes to the simulator for now', short: 'Two in a row cannot be called better by rule v2.', when: 'Now',
++    detail: 'The way back (5th) kept people playing; keeping an event in view (6th) moved almost nothing, because the chapters it touches are mostly played anyway (its power check: a planted +0.3 found in under 20% of resamples even at 100 seeds). Neither can be called better while mood per person decides and no rule ties a product change to how a person feels. More simulated iterations of this kind add little.',
++  },
++  {
++    id: 'rule-reads', kind: 'gap', title: 'Decide what a retention change is judged on', short: 'The product owner’s call, pre-registered before the next run.', when: 'Product owner',
++    detail: 'If changes like 5th and 6th matter, judge them on what they aim at (for example people still playing at day 14, or stops after missed days) with mood per person as a guard, written down before the run it applies to. Never re-judge 5th or 6th after the fact.',
++  },
++  {
++    id: 'pilot', kind: 'gap', title: 'Collect real check-ins first', short: 'Real people answer what the simulator cannot.', when: 'Pilot',
++    detail: 'Whether a way back or a remembered life event makes a real person feel looked after, and come back, is what the pilot (docs/pilot/REAL-CHECKIN-PILOT.md) or interviews would show; the simulator only moves whether its people play.',
++  },
++  {
++    id: 'referral-dip', kind: 'change', title: 'Still waiting: ask for a number before a safety pause', short: 'Needs the clinical lead.', when: 'Clinical lead',
++    detail: 'J430’s first proposal for 5th, still the change that targets what moves the end outcome most (safety pauses). It waits for the clinical lead’s definition of a sustained decline.',
++  },
++]
++
+ export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
+ /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
+ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
+@@ -296,13 +341,17 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
+   },
+   // U313 (J420): Iteration 4th is one iteration with two attempts; its Next tab is what follows the final attempt.
+   'series-b-iteration-4': {
+-    target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: 'Ran on 19 Dec 2026 as Iteration 5th with the fallback above, the product owner’s choice: a way back after missed days (the number-before-a-pause change still needs the clinical lead). Not better: more chapters played, mood per person the same.',
++    target: 'After Iteration 4th', expect: NEXT_EXPECT_5, plan: NEXT_PLAN_5, ran: 'Ran on 19 Dec 2026 as Iteration 5th with the fallback above, the product owner’s choice: a way back after missed days (the number-before-a-pause change still needs the clinical lead). Not better: more chapters played, mood per person the same.',
+     planTip: 'Perfected before 5th (J430): the engine frozen, the rule revised and pre-registered (mood per person decides), the power check extended, the learner fixed and tested, and the original question re-run once on fresh seeds: Not better. What would change the picture is information the learner does not have today (real check-ins), not a bigger or smaller pool. Iteration 5th should test a product rule, not an assumed human response.',
+   },
+   'series-b-iteration-5': {
+-    target: 'Iteration 6th', expect: [], plan: NEXT_PLAN_6, ran: null,
++    target: 'Iteration 6th', expect: NEXT_EXPECT_6, plan: NEXT_PLAN_6, ran: 'Ran on 20 Dec 2026 as Iteration 6th, as pre-registered: Not better. Almost nothing moved (mood per person 1 / 2, end outcome 1 / 0, chapters played 2 / 1); the need to keep a known life event in view fell from 17.7 to 0.6. Its Results tab checks each guess.',
+     planTip: 'The product owner chose 6th before 5th ran: a known life event stays in view, built on 5th and compared with it. Pre-registered in its own commit, with its own power check first, judged by rule version 2 on fresh seeds.',
+   },
++  'series-b-iteration-6': {
++    target: 'After Iteration 6th', expect: [], plan: NEXT_PLAN_7, ran: null,
++    planTip: 'Two retention changes in a row (5th and 6th) ran as pre-registered and were Not better under rule version 2: the way back kept people playing, the remembered life event moved almost nothing. Before another simulated iteration, decide what such a change is judged on, and collect real check-ins.',
++  },
+ }
+ /** U313: old ids that still resolve (Iteration 4th (rerun) is Iteration 4th's second attempt). */
+ export const NEXT_ALIAS: Record<string, string> = { 'series-b-iteration-4-rerun': 'series-b-iteration-4' }
+@@ -341,6 +390,7 @@ export function expectedVsActual(it: IterationRun): ExpectCheck[] {
+   if (it.n === 3) return expected3(it)
+   if (it.n === 4) return expected4(it)
+   if (it.n === 5) return expected5(it)
++  if (it.n === 6) return expected6(it)
+   const a = it.asIs, s = it.assumed
+   const f = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
+   const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`
+@@ -484,3 +534,39 @@ function expected5(it: IterationRun): ExpectCheck[] {
+     }
+   })
+ }
++
++/** J432: Iteration 6th's expectations (NEXT_EXPECT_6, from its pre-registration) against what happened, as our rules are
++ *  at seed iter1, with the 20-seed sums in the reason; the small line is the same under A-resp. */
++function expected6(it: IterationRun): ExpectCheck[] {
++  const a = it.asIs, s = it.assumed
++  const rows = it.seeds.rows
++  const sum = (k: keyof CompareMeasures, arm: 'first' | 'second') => Math.round(rows.reduce((t, r) => t + ((r.asIs[arm][k] as number | undefined) ?? 0), 0) * 100) / 100
++  const n2 = (x: number | null | undefined) => (x === null || x === undefined ? '–' : x.toFixed(2))
++  const span = (r: IterationRun) => r.needsAcross?.feature.find((x) => x.id === 'event-span')?.priority ?? 0
++  return NEXT_EXPECT_6.map((x): ExpectCheck => {
++    if (x.id === 'told') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.second.toldEvents ?? 0} told · ${a.second.keptChapters ?? 0} kept`, altLabel: 'Under A-resp',
++      verdict: (a.second.toldEvents ?? 0) >= 10 && (a.second.toldEvents ?? 0) <= 15 ? 'met' : 'partly',
++      why: `Seed iter1. Over the 20 seeds ${sum('toldEvents', 'second')} told events (${(sum('toldEvents', 'second') / 20).toFixed(1)} a run) and ${sum('keptChapters', 'second')} chapters kept in view, ${sum('keptPlayed', 'second')} of them played. Fewer told than guessed: the guess counted events, not the share people mention.`,
++      assumed: `${s.second.toldEvents ?? 0} told · ${s.second.keptChapters ?? 0} kept`,
++    }
++    if (x.id === 'asked') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.second.endAsked ?? 0} asked, ${a.second.endAnswered ?? 0} answered`, altLabel: 'Under A-resp',
++      verdict: 'met',
++      why: `Over the 20 seeds ${sum('endAsked', 'second')} asked, ${sum('endAnswered', 'second')} answered (${Math.round((100 * sum('endAnswered', 'second')) / Math.max(1, sum('endAsked', 'second')))}%), each once.`,
++      assumed: `${s.second.endAsked ?? 0} asked, ${s.second.endAnswered ?? 0} answered`,
++    }
++    if (x.id === 'mood') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${n2(a.first.moodPerPerson)} → ${n2(a.second.moodPerPerson)} · ${a.first.played} → ${a.second.played} · ${a.first.endScore ?? '–'} → ${a.second.endScore ?? '–'}`, altLabel: 'Under A-resp',
++      verdict: 'met',
++      why: `Over the 20 seeds chapters played ${sum('played', 'first')} → ${sum('played', 'second')}, stopped ${sum('drop', 'first')} → ${sum('drop', 'second')}, goal reached ${sum('flip', 'first')} → ${sum('flip', 'second')}, safety pauses ${sum('care', 'first')} → ${sum('care', 'second')}.`,
++      assumed: `${n2(s.first.moodPerPerson)} → ${n2(s.second.moodPerPerson)} · ${s.first.played} → ${s.second.played}`,
++    }
++    return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${it.improvement?.improved ? 'Better' : 'Not better'} · event-span ${span(it)}`, altLabel: 'Cost, 20 seeds',
++      verdict: it.improvement?.improved ? 'missed' : span(it) < 5 ? 'met' : 'partly',
++      why: 'The feature need “keep a known life event in view” is now seen in a few seeds only (calendar-only events, as pre-registered); 5th had it in every seed.',
++      assumed: `$${sum('usd', 'first').toFixed(2)} → $${sum('usd', 'second').toFixed(2)}`,
++    }
++  })
++}
+diff --git a/src/admin/data/simulation/personaVoice.test.ts b/src/admin/data/simulation/personaVoice.test.ts
+index fc889eb..93c5966 100644
+--- a/src/admin/data/simulation/personaVoice.test.ts
++++ b/src/admin/data/simulation/personaVoice.test.ts
+@@ -12,7 +12,7 @@ type Bank = Record<'pos' | 'neu' | 'neg', string[]>
+ type Voice = { line: string; profile: Record<string, string>; noteRate: number; typed: Bank; note: Bank }
+ 
+ // U310: every run on the board is linted; U313 (J420) adds Iteration 3rd and 4th (they carry the same persona text rules).
+-const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json'], ['Iteration 5th', 'seriesB-iteration5.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
++const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json'], ['Iteration 5th', 'seriesB-iteration5.json'], ['Iteration 6th', 'seriesB-iteration6.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
+ const lengthsPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/lengths.mjs')).href
+ type Lengths = { RATE: Record<string, { medium: number; long: number }>; MORE: Record<string, Bank>; LONG: Record<string, Bank>; QMORE: Record<string, string[]>; STORY: Record<string, Record<string, string[]>>; lengthOf: (id: string, o: { mood?: string; event?: boolean; kind?: string; r: number }) => 'short' | 'medium' | 'long' }
+ const loadLengths = async () => (await import(/* @vite-ignore */ lengthsPath)) as Lengths
+@@ -124,6 +124,13 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
+       if (e.ui !== 'typed' || !e.reply?.t) continue
+       // Iteration 3rd's non-answers and asides are checked in iteration3.test.ts.
+       if (e.reply.style) continue
++      // J432: Iteration 6th's question once a told life event ends is answered from the person's own bank for it.
++      if (e.id === 'LV-ask') {
++        const lv = (await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration6/lifeview.mjs')).href)) as { AFTER: Record<string, Record<string, string[]>> }
++        expect(Object.values(lv.AFTER[p.id] ?? {}).flat(), `${p.id} answered LV-ask with “${e.reply.t}”`).toContain(e.reply.t)
++        n++
++        continue
++      }
+       const intent = m.INTENT_OF[e.id]
+       expect(intent, `${p.id} ${e.id} has no intent`).toBeTruthy()
+       // J429 (B3): chapter 1's "last time" is answered as a memory under the natural layer.
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index d1c3ef8..c2f95ce 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -321,6 +321,7 @@ export const MODULES = {
+   featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
+   uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
+   wayBack: { label: 'Way back after missed days', tab: 'results', since: 'U324' },
++  lifeView: { label: 'A known life event in view', tab: 'results', since: 'U325' },
+ } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
+ export type ModuleId = keyof typeof MODULES
+ export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
+@@ -372,6 +373,8 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
+ export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
+ /** J431 (U324): the section Iteration 5th added (its way backs); earlier iterations read "not measured". */
+ const NEW_IN_5: ModuleId[] = ['wayBack']
++/** J432 (U325): the section Iteration 6th added (told life events kept in view); earlier iterations read "not measured". */
++const NEW_IN_6: ModuleId[] = ['lifeView']
+ /** Sections that read a learned-weights variant file (the Learning tab); 5th on runs none (its change does not touch the lead). */
+ const LEARNING_TAB: ModuleId[] = ['learningVariant', 'multiSeed', 'ranking', 'causalNetwork']
+ /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
+@@ -413,13 +416,39 @@ const RULE2_HOW = 'Mood per person decides: each person’s mean felt change per
+ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+ 
+ export const ITERATIONS: IterationEntry[] = [
++  {
++    id: 'series-b-iteration-6',
++    label: 'Iteration 6th',
++    ran: '20 Dec 2026 · 20 fresh seeds',
++    model: 'One change on 5th: a known life event stays in view. Not better: almost nothing moved.',
++    detail: 'Iteration 5th with one change: when a person has told the coach about something going on (a deadline week, travel, a sick child, a cold, a rota change, bad news, a good day), every later chapter offered while it lasts is shorter (unless it is a good day), its reminder after a miss moves to the morning, and the coach says one line that it knows, with no question; once it is due to end the coach asks how it went, once; it is never brought up again. Control: Iteration 5th as committed. Pre-registered before any run; the mechanism’s own power check found it underpowered at every seed count (those chapters are mostly played anyway), so 20 fresh seeds, as the rule says. Judged as our rules are: Not better. Mood per person better in 1 seed, worse in 2; end outcome 1 / 0; chapters played 2 / 1 (p 1 each). Over 20 seeds: 176 told events, 105 chapters kept in view (all played), 146 end-of-event questions, 78 answered. Under A-resp: Same (no seed moved). The feature need “keep a known life event in view” falls from 17.7 to 0.6.',
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m) && m !== 'wayBack').concat('safety'),
++    metrics: ALL_METRICS,
++    values: VALUES_3,
++    load: () => import('./seriesB-iteration6.json?raw').then((m) => JSON.parse(m.default) as SimData),
++    changes: {
++      against: 'series-b-iteration-5',
++      changed: [
++        { icon: 'change', text: 'A known life event stays in view', tip: 'The one change (the product owner’s, built on 5th). Told events only (one only in a calendar keeps today’s behaviour). While it lasts, every later chapter is half as long (at least 3 minutes) unless it is a good day, the reminder after a miss comes in the morning unless it is a deadline, and one line says the coach knows (“With the quarter-end close still going, I’ve kept this one short.”), with no question. When it is due to end, the next chapter asks how it went, once (“How did the conference go?” “Good talks, bad sleep”). The natural layer no longer brings a told event up by itself (it once said “Hope the rota change went alright” while the rota change was still on).' },
++        { icon: 'engine', text: 'Our rules read it in two places', tip: 'No new assumption. While an event is on: the play rule (no −0.12 when the half-length chapter fits the person’s limit; no −0.10 kids’ bedtime clash with a morning reminder). When it ends: a typed question before the chapter, under the existing rules (answered at the person’s talk rate; unanswered, −0.10 on that chapter and nothing more asked). Measured before the run: +0.02 on those chapters’ chance on average, 18% of them lifted.' },
++        { icon: 'engine', text: 'Same frozen engine and hook points as 5th', tip: 'The engine’s files and hash (37ddcf2) are unchanged. 6th adds its own hooks (iteration6/lifeview.mjs) beside 5th’s way back through the same hook points; the control reproduces 5th’s committed row at seed it5-001 field for field.' },
++        { icon: 'engine', text: 'Three words fixed in the check (dated)', tip: 'J432 check, 20 Dec 2026, words only, every number unchanged: a while-on line named the event in a chapter that already named the person’s cue (two memories in one chapter, N5), so it drops the event’s name there; end-of-event answers are picked by the event’s type for people with two busy events (a conference no longer gets an on-call answer); after an answer that is not good news the echo is “X, then.”, never “X. Good.”.' },
++      ],
++      added: [
++        { icon: 'module', text: 'A known life event in view', tip: 'Results: told events, chapters kept in view and played, end-of-event questions asked and answered over every seed, and every told event of seed iter1 with what the coach said while it lasted and after.' },
++        { icon: 'module', text: 'Power check for this mechanism (J432)', tip: 'Loop & math: plants of +0.1 to +0.3 on chapters offered while a told event is on, 400 fresh seeds. Chapters played sees them in 1% to 17% of resamples up to 100 seeds: underpowered, so 20 seeds as pre-registered.' },
++        { icon: 'value', text: 'Rows: told events, kept chapters, end questions', tip: 'In the seed rows: life events told, chapters kept in view and played, end-of-event questions asked and answered. The control has none of the last three.' },
++      ],
++      same: ['Everything in Iteration 5th, the way back included', 'Life events (A-life) and how people answer (A-voice)', 'Calendar-only events (the told day only, as before)', 'Persona rules (no new assumption)', 'Learner L-v2 in both arms, the plan’s own leads', 'Verdict rule version 2', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'Seeds: it6-001 … 020 (fresh)'],
++    },
++  },
+   {
+     id: 'series-b-iteration-5',
+     label: 'Iteration 5th',
+     ran: '19 Dec 2026 · 20 fresh seeds',
+     model: 'One change: a way back after missed days. Not better: more chapters played, mood per person the same.',
+     detail: 'Iteration 3rd’s product with one change: after two missed days in a row the coach sends no second reminder; it sends one warm line that refers to where the person left off, with no question, and one tap starts the 3-minute version of that chapter. Control: Iteration 3rd’s product on the frozen engine with the fixed learner (L-v2) among the plan’s own leads, the control of 4th’s re-run (4th itself was not adopted: Not better, its end outcome leaning worse). Pre-registered before any run; the mechanism’s own power check kept 20 fresh seeds. Judged as our rules are (no new assumption): Not better. Mood per person better in 7 seeds, worse in 6 (p 1); end outcome better in 7, worse in 2 (p 0.18); chapters played better in 13 seeds, worse in none (p < 0.001). Over the 20 seeds people stopped 66 → 54 times, reached their goal 69 → 78, safety pauses 65 → 68; cost up in every seed (the 3-minute builds). Rule version 2 decides on mood per person, which no rule ties to a way back: a change that keeps people going can only be Not better or Worse under it.',
+-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m)).concat('safety'),
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m) && !NEW_IN_6.includes(m)).concat('safety'),
+     metrics: ALL_METRICS,
+     values: VALUES_3,
+     load: () => import('./seriesB-iteration5.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -446,7 +475,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '19 Dec 2026 · re-run · 20 fresh seeds',
+     model: 'One change: far more AKPs to choose from. Re-run with a fixed learner and rule v2: Not better, no detectable difference.',
+     detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality. Attempt 1 (the wide pool, 152 AKPs, 5 to 71 per stage) and attempt 2 (a shortlist of 7, which tested a slightly larger pool, not far more AKPs) used a learner biased toward untried practices and 20 seeds; their “Worse” came from more safety referrals when the lead switched often, a model artefact pending the clinical lead. J430 re-ran the original question once, as pre-registered: the wide pool against the plan’s own leads, the fixed learner (L-v2) in both arms, verdict rule version 2, 20 fresh seeds. Result under A-resp: Not better (mood per person better in 7 seeds, worse in 13, p 0.26; end outcome 4 / 11, Holm p 0.24). As our rules are: Same. Results show the re-run; attempts 1 and 2 are in Changes.',
+-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && !NEW_IN_5.includes(m)),
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
+     metrics: ALL_METRICS,
+     values: VALUES_3,
+     load: () => import('./seriesB-iteration4.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -480,7 +509,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '18 Dec 2026 · 20 seeds',
+     model: 'Five changes at once: real exchanges, varied AI replies, life events, insight once, an Insight agent.',
+     detail: 'The product owner’s plan for Iteration 3rd, approved to run all at once. Control: Iteration 2nd’s product under Iteration 3rd’s reality (the same people, life events, ways of answering, sources, plans, rules, scoring, cost model, learning loop and 20 seeds). Each change is also run alone against the control, because five changes at once make attribution unclear. Two realities: our rules plus life events (A-life), and the same with A-card. The learned-weights variant was re-run under it and now differs, so it has its own file.',
+-    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
++    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
+     metrics: ALL_METRICS,
+     values: VALUES_3,
+     load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -517,7 +546,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '18 Dec 2026 · 20 seeds',
+     model: 'One change: every new insight on a card.',
+     detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
+-    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
++    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
+     metrics: ALL_METRICS,
+     values: ALL_VALUES,
+     load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
+@@ -549,7 +578,7 @@ export const ITERATIONS: IterationEntry[] = [
+     ran: '18 Dec 2026 · seed “iter1”',
+     model: 'First run with data sources (watch, calendar, to-dos).',
+     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
+-    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
++    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
+     metrics: ALL_METRICS,
+     values: ALL_VALUES,
+     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+diff --git a/src/admin/data/simulation/validity.ts b/src/admin/data/simulation/validity.ts
+index 7474cdc..aaaa95b 100644
+--- a/src/admin/data/simulation/validity.ts
++++ b/src/admin/data/simulation/validity.ts
+@@ -8,15 +8,15 @@ export const VALIDITY = {
+   date: '19 Dec 2026',
+   checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test',
+   /** audit.json's summary. */
+-  automated: { checks: 175, pass: 175, fail: 0 },
++  automated: { checks: 218, pass: 218, fail: 0 },
+   /** The page against the data (series-b/audit/page-probe.mjs). */
+-  page: { numbers: 120, match: 120 },
++  page: { numbers: 135, match: 135 },
+   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
+   fixed: 9,
+   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */
+   open: 1,
+   /** J423: the naturalness gate (series-b/audit/naturalness.mjs; naturalness.test.ts runs it in `npm run check`). */
+-  natural: { iterations: 5, checks: 15, findings: 0 },
++  natural: { iterations: 6, checks: 15, findings: 0 },
+   file: 'docs/simulation/board/series-b/VALIDITY-AUDIT.md',
+   url: 'https://github.com/sandmanz26/aureliamobile/blob/web_app/docs/simulation/board/series-b/VALIDITY-AUDIT.md',
+ }
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 255c3b6..ee316d5 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -269,8 +269,9 @@ describe('SimulationBoardPage', () => {
+     expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
+     const v = document.querySelector('[data-sim-iteration-verdict]')!
+     // J423: Not better → Worse; J430 (re-run with the fixed learner, rule version 2 on 20 fresh seeds): Not better.
++    // J431 / J432: the default is now Iteration 6th, Not better than 5th (5th: Not better than 3rd).
+     expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-better')
+-    expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
++    expect(v.textContent).toMatch(/Not better than Iteration 5th/)
+     expect(v.textContent).toMatch(/20 seeds/)
+     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
+     for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/20 seeds/)
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index ef068f1..6494225 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -58,7 +58,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+ import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
+-import { WayBackCard } from './SimulationChain'
++import { LifeViewCard, WayBackCard } from './SimulationChain'
+ import { Disclosure, SimSection } from './SimulationSection'
+ import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
+ import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
+@@ -1206,6 +1206,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+           </Mod>
+           <Mod id="values"><IterationValues d={d} only={PEOPLE_VALUES} /></Mod>
+           {hasModule(it, 'wayBack') && <WayBackCard d={d} />}
++          {hasModule(it, 'lifeView') && <LifeViewCard d={d} />}
+         </SimSection>
+         <SimSection id="ai" icon={Bot} title="How the AI performed" sub="How its forecasts and picks did against what really happened in the run."
+           moreLabel="predictions, learning, agents, data sources"
+diff --git a/src/admin/pages/SimulationChain.tsx b/src/admin/pages/SimulationChain.tsx
+index e9c5d61..8cec44d 100644
+--- a/src/admin/pages/SimulationChain.tsx
++++ b/src/admin/pages/SimulationChain.tsx
+@@ -1,4 +1,4 @@
+-import { CircleAlert, CircleCheck, Footprints, Gauge } from 'lucide-react'
++import { CalendarClock, CircleAlert, CircleCheck, Footprints, Gauge } from 'lucide-react'
+ import { SIM_CARD, SIM_H3, SIM_LABEL, SIM_TILE } from './simulationUi'
+ import { InfoTip } from './SimulationInfoTip'
+ import { MECHANISM_POWER, plantArms, type MechanismPower as MP } from '../data/simulation/mechanismPower'
+@@ -10,7 +10,7 @@ import type { SimData } from '../data/simulation/simulation'
+  * every seed and at the run shown); Loop & math → the power check for an iteration's own mechanism.
+  */
+ 
+-const sumOf = (d: SimData, k: 'thirdDays' | 'thirdPlayed' | 'wayBacks' | 'wayBackPlayed' | 'drop' | 'played', arm: 'first' | 'second') =>
++const sumOf = (d: SimData, k: 'thirdDays' | 'thirdPlayed' | 'wayBacks' | 'wayBackPlayed' | 'drop' | 'played' | 'toldEvents' | 'keptChapters' | 'keptPlayed' | 'endAsked' | 'endAnswered', arm: 'first' | 'second') =>
+   (d.iteration?.seeds.rows ?? []).reduce((t, r) => t + ((r.asIs[arm][k] as number | undefined) ?? 0), 0)
+ 
+ /** Results → what the way back did: third days played before → after, stops, and every way back of the run shown. */
+@@ -68,6 +68,57 @@ export function WayBackCard({ d }: { d: SimData }) {
+   )
+ }
+ 
++/** Results → what keeping a told life event in view did: over every seed, and every told event of the run shown. */
++export function LifeViewCard({ d }: { d: SimData }) {
++  const l = d.iteration?.lifeView
++  if (!l) return null
++  const seeds = d.iteration!.seeds.rows.length
++  return (
++    <section aria-label="A known life event in view" className="flex min-w-0 flex-col gap-16" data-sim-lifeview={sumOf(d, 'keptChapters', 'second')}>
++      <h3 className={SIM_H3}><CalendarClock size={15} aria-hidden="true" /> A known life event in view
++        <InfoTip label="A known life event in view">{l.rule} Over {seeds} seeds, as our rules are. The control is Iteration 5th, which adapts only the chapter on the day an event is told.</InfoTip>
++      </h3>
++      <div className="grid min-w-0 gap-16 sm:grid-cols-3">
++        <div className={SIM_TILE}>
++          <p className={SIM_LABEL}>Told events</p>
++          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{sumOf(d, 'toldEvents', 'second')}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">over {seeds} seeds of 10 people · control {sumOf(d, 'toldEvents', 'first')}</p>
++        </div>
++        <div className={SIM_TILE}>
++          <p className={SIM_LABEL}>Chapters kept in view</p>
++          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-lifeview-kept>{sumOf(d, 'keptChapters', 'second')}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">{sumOf(d, 'keptPlayed', 'second')} played · offered while a told event was still on</p>
++        </div>
++        <div className={SIM_TILE}>
++          <p className={SIM_LABEL}>Asked how it went</p>
++          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{sumOf(d, 'endAsked', 'second')}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">{sumOf(d, 'endAnswered', 'second')} answered · once each, after it ended</p>
++        </div>
++      </div>
++      <div className={`${SIM_CARD} min-w-0 overflow-x-auto`}>
++        <table className="w-full min-w-[560px] text-12" aria-label="Every told life event of the run shown">
++          <thead>
++            <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
++              <th className="py-2 font-semibold">Who</th><th className="font-semibold">Event</th><th className="font-semibold">While it lasted</th><th className="font-semibold">After it ended</th>
++            </tr>
++          </thead>
++          <tbody>
++            {l.rows.map((r) => (
++              <tr key={`${r.id}-${r.type}-${r.from}`} className="border-t border-adm-line align-top" data-sim-lifeview-row={`${r.id}:${r.type}`}>
++                <td className="py-4 pr-8 font-medium text-adm-ink">{r.name}</td>
++                <td className="pr-8 text-adm-ink-2"><span className="block text-adm-ink">{r.label}, days {r.from}–{r.to}</span><span className="block">told in chapter {r.told}: “{r.said.length > 70 ? `${r.said.slice(0, 70)}…` : r.said}”</span></td>
++                <td className="pr-8 text-adm-ink-2">{r.on.length ? r.on.map((x) => <span key={x.ch} className="block">ch {x.ch} · {x.minutes} min{x.played ? '' : ' · not played'}{x.line ? ` · “${x.line}”` : ''}</span>) : 'no later chapter while it was on'}</td>
++                <td className="pr-8 text-adm-ink-2">{r.ask ? <><span className="block">ch {r.ask.ch} · “{r.ask.q.split(/(?<=[.!?])\s+/).filter((x) => x.includes('?')).at(-1) ?? r.ask.q}”</span><span className="block text-adm-ink">{r.ask.a ? `“${r.ask.a}”` : 'no reply'}</span></> : 'not reached'}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++        <p className="mt-6 text-11 text-adm-muted">Seed iter1, as our rules are. “While it lasted”: later chapters offered on a day the event was still on and the line the coach said (the chapter’s length after the change). Simulated people.</p>
++      </div>
++    </section>
++  )
++}
++
+ function MechanismTable({ m }: { m: MP }) {
+   const f = m.file
+   const ns = f.ns.filter((n) => n <= 100)
+@@ -79,7 +130,7 @@ function MechanismTable({ m }: { m: MP }) {
+         <InfoTip label="This mechanism’s power check">Pre-registered ({f.preregistered}). Base: {f.base}. Plants of a known size at {m.moment}, each paired with the base on the same seed ({f.paired} paired runs); {f.seedsTotal} fresh seeds ({f.seeds}), resampled {f.resamples.toLocaleString('en')} times. Adoption: {f.adoption}. {f.mechanism.note}</InfoTip>
+       </p>
+       <p className="flex items-start gap-4 text-12 text-adm-ink">{f.underpowered ? <CircleAlert size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" /> : <CircleCheck size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" />}
+-        <span>Seeds kept at <b className="font-semibold">{f.adopted}</b>: chapters played sees +{f.target} in {powerPct(at[`plant${f.target}`].up.played)} of resamples. The verdict calls it better in {powerPct(at[`plant${f.target}`].improved)}: mood per person decides, and this mechanism does not reach it. {m.size} {f.mechanism.mean > 0 ? '+' : ''}{f.mechanism.mean} on average ({powerPct(f.mechanism.withLift)} of them lifted).</span>
++        <span>Seeds kept at <b className="font-semibold">{f.adopted}</b>{f.underpowered ? ' (underpowered: no count up to 100 met the bar)' : ''}: chapters played sees +{f.target} in {powerPct(at[`plant${f.target}`].up.played)} of resamples. The verdict calls it better in {powerPct(at[`plant${f.target}`].improved)}: mood per person decides, and this mechanism does not reach it. {m.size} {f.mechanism.mean > 0 ? '+' : ''}{f.mechanism.mean} on average ({powerPct(f.mechanism.withLift)} of them lifted).</span>
+       </p>
+       <div className="min-w-0 overflow-x-auto">
+         <table className="w-full min-w-[460px] text-12" aria-label={`How often each check moves: ${m.label}`}>
+diff --git a/src/admin/pages/SimulationCompare.tsx b/src/admin/pages/SimulationCompare.tsx
+index 055da31..67ecfbc 100644
+--- a/src/admin/pages/SimulationCompare.tsx
++++ b/src/admin/pages/SimulationCompare.tsx
+@@ -150,7 +150,7 @@ export function ExpectedActual({ d }: { d: SimData }) {
+   if (!it) return null
+   return (
+     <section aria-label="Expected vs actual" className="flex min-w-0 flex-col gap-16" data-sim-expected-actual>
+-      <h3 className={SIM_H3}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">What {labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are. The expectations are not rewritten after the run. The small line is the same measure under assumption A-card.</InfoTip></h3>
++      <h3 className={SIM_H3}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">{it.preregistered ? `What the pre-registration expected (${it.preregistered.split('/').pop()}), written before this run, against what happened as our rules are.` : `What ${labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are.`} The expectations are not rewritten after the run. The small line is {it.preregistered ? 'named on each row' : 'the same measure under assumption A-card'}.</InfoTip></h3>
+       <ul className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
+         {checks.map((c) => {
+           const V = VERDICT[c.verdict]

@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, Coins, Menu, Repeat2, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { PageMeta } from '../components/PageMeta'
 import { CoverImage } from '../components/ui/CoverImage'
 import { briefFor } from '../chat/recreate'
 import { useFeatureFlags } from '../demo/FeatureFlags'
@@ -118,7 +119,8 @@ export function RecreatePage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-54px)] flex-col bg-background-default lg:min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background-default">
+      <PageMeta title={`Recreate — ${session.title}`} />
       <header className="flex h-54 shrink-0 items-center justify-between px-20">
         <button
           type="button"
@@ -140,7 +142,7 @@ export function RecreatePage() {
       </header>
 
       <div className="flex-1 px-20 pb-140">
-        <div className="mx-auto w-full max-w-[402px] lg:max-w-[720px]">
+        <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
           {/* The original, fixed — everything below is stated against it. */}
           <div className="flex items-center gap-14 rounded-16 border border-border-subtle bg-surface-default p-12">
             <span className="relative size-64 shrink-0 overflow-hidden rounded-12">
@@ -311,7 +313,7 @@ export function RecreatePage() {
 
       {/* The commit action stays reachable however far down the form you are. */}
       <div className="sticky bottom-0 border-t border-border-subtle bg-background-default/95 px-20 py-12 backdrop-blur">
-        <div className="mx-auto w-full max-w-[402px] lg:max-w-[720px]">
+        <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
           <button
             type="button"
             onClick={handOffToChat}

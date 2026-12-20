@@ -11,7 +11,12 @@
 // real users, replace these with licensed or generated artwork — hotlinking a
 // third party's CDN is fine for a demo, not for production.
 
+import { PLAYGROUND } from '../playground/mode'
+
 export function unsplash(id: string, width = 600, height = 600) {
+  // Playground build (U288): the artifact sandbox cannot reach the CDN, so the
+  // same crop is bundled beside the app by scripts/playground/fetch-images.mjs.
+  if (PLAYGROUND) return `./pg-img/${id}-${width}x${height}.jpg`
   return `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&h=${height}&q=75`
 }
 

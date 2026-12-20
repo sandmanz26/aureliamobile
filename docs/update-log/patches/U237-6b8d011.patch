@@ -1,0 +1,888 @@
+commit 6b8d011910f6a0c59f4a0542cab93e4404474e3c
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 9 05:21:56 2026 +0000
+
+    Admin: Feature review page (staging only); hide v8 before / after from the menu
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/research/feature-review-2026-12.md b/docs/research/feature-review-2026-12.md
+new file mode 100644
+index 0000000..19d3eb0
+--- /dev/null
++++ b/docs/research/feature-review-2026-12.md
+@@ -0,0 +1,68 @@
++# Feature review, December 2026
++
++A simulated, iterative review of the consumer app's features (staging, design
++v8) against persona set v5 and the AI brain's models. Admin → Overview →
++Feature review (staging only, `RELEASES.featureReview`). Data and every score:
++`src/admin/data/featureReview.ts` (tested in `featureReview.test.ts`).
++
++**Limits.** Simulated, not real users: personas are generated and every score is
++our judgement. The three v5 interviews are the only human input and likely
++tested an older build. Uplifts are assumptions in percentage points; effort
++ranges are estimates before the backend plan is reconciled.
++
++## How it ran
++
++Inputs → persona walkthroughs per feature → scoring rubric → synthesis →
++iterations (round 1 → round 2).
++
++- **Inputs (10):** persona set v5; AKP 3.0, StateFlips and chapters; the
++  readiness model; the Business funnel; the User journey; the therapeutic
++  funnel; the causal network and AI Judge; buyer agents v2 and v3; the v5 user
++  interviews; the v8 Wrapped direction.
++- **Personas (6), each placed in one of the business owner's audience types:**
++  the stretched professional (Work-Life Balance), the new parent (Parental
++  Status), the self-tracker (Self-Monitoring), the spiritual seeker (Spiritual
++  Practices), the app switcher (Brand Affinity), living with a health challenge
++  (Health Challenges).
++- **Rubric (1–5 each, weights ours):** need fit 35%, low friction 15%, value
++  20%, trust and safety 15%, retention impact 15%. A cell is the weighted sum
++  × 20, rounded to 5.
++- **Round 1:** each persona walked every feature from the screen alone.
++- **Round 2:** the same walkthroughs re-run against the models. Changes: safety
++  moved to the top (free text and the health persona exposed no safety screen);
++  onboarding and the Coach Planner lost friction points once minutes a day were
++  counted (chapter time model); persistence became a Must (the deck, story and
++  check-ins forget everything on reload); progress in words gained value, coins
++  lost it; every recommendation was tied to one funnel target.
++
++## What the matrix says
++
++Strongest: the simple player, progress in words, the chapter card and check-in,
++the Why? on suggestions. Weakest: coins and the free limit, sharing, Data
++sources (for everyone but the self-tracker), first-run onboarding. The new
++parent and the spiritual seeker are served least well.
++
++## Features needed and why
++
++| Priority | Feature | Kind | Evidence | Metric (target) | Effort | Backend |
++| --- | --- | --- | --- | --- | --- | --- |
++| Must | Safety screen and crisis route | Build | Health, parent, professional; readiness: no safety piece live; therapeutic funnel: no exit for states a session should not treat | Feels better (60%), +1 to 3 pts | 3–5 wk | Yes |
++| Must | Accounts that keep history | Build | Tracker, professional, switcher, parent; the AI Judge needs outcome history | Back after a week (15%), +2 to 4 | 2–4 wk | Yes |
++| Must | Real first chapter, with an honest wait | Build | Professional, switcher, parent; readiness: no session generated yet | Activation (70%), +3 to 6 | 4–8 wk | Yes |
++| Must | Onboarding in three questions | Improve | Parent, switcher, professional; the placement rule needs three answers | Activation (70%), +2 to 5 | 1–2 wk | No |
++| Should | Validated check-in scale | Build | Tracker, health, switcher; no validated scale live; buyer trust objection | Feels better, +1 to 3 | 2–3 wk | Yes |
++| Should | The Judge's reason on every card | Improve | Tracker, health, seeker; all three interviewees asked "why" | Feels better, +1 to 2 | 1–2 wk | No |
++| Should | Start the planner with one StateFlip | Improve | Parent, seeker, professional; chapter time model; time objection | Back after a week, +1 to 3 | 1–2 wk | No |
++| Should | A gentle reminder at the chosen time | Build | Professional, switcher, parent; D7 is furthest from target | Back after a week, +2 to 4 | 2–3 wk | Yes |
++| Should | Consent first in Data sources | Improve | Tracker, health; wearables wanted with consent | Back after a week, up to +1 | 1 wk | No |
++| Could | A clear Plus offer at the free limit | Build | Switcher, professional; price objection | Plus at the limit (15%), +2 to 5 | 2–4 wk | Yes |
++| Could | A monthly recap in the Wrapped style | Build | Switcher, tracker, professional; v8 direction; "a report every few weeks" | Still using after a month (5%), +1 to 2 | 2–3 wk | Yes |
++
++## Remove or simplify
++
++- **Remove coins** (Should): no persona can say what they buy; buyers object on
++  price and trust, never on rewards.
++- **Share only from the recap, with a privacy line** (Could): sharing needs a
++  reason and clear privacy.
++- **One progress surface** (Could): words first, details behind More, instead
++  of four ways to tell the same story.
+diff --git a/src/App.tsx b/src/App.tsx
+index 8bf4b43..cafec2a 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
+ const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
+ const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
+@@ -299,6 +300,7 @@ export default function App() {
+             {/* U198 (J271, A49): staging only (RELEASES). */}
+             {RELEASES.brainDashboard && <Route path="brain-dashboard" element={<BrainDashboardPage />} />}
+             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
++            {RELEASES.featureReview && <Route path="feature-review" element={<FeatureReviewPage />} />}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+             {RELEASES.bigPicture && <Route path="big-picture" element={<BigPicturePage />} />}
+             {/* U213 (J298): staging only (RELEASES). */}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index e68acac..5a94732 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -54,7 +54,7 @@ import {
+   X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target } from 'lucide-react'
++import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+@@ -272,6 +272,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/reports/cost': BadgeDollarSign,
+   '/admin/api-hub': Plug,
+   '/admin/roadmap': Milestone,
++  '/admin/feature-review': ClipboardCheck,
+   '/admin/command-center': Target,
+   '/admin/big-picture': Network,
+   '/admin/back-office': LayoutGrid,
+@@ -326,6 +327,7 @@ const NAV2: NavGroup[] = [
+     items: [
+       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
+       ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
++      ...(RELEASES.featureReview ? [{ to: '/admin/feature-review', label: 'Feature review', flag: 'admin', hint: 'The app’s features walked through by personas and the AI brain’s models: what to build, improve or remove' }] : []),
+       ...(RELEASES.commandCenter ? [{ to: '/admin/command-center', label: 'Command Center', flag: 'admin', hint: 'The smallest feature set that reaches the MVP targets, and the AKPs behind it' }] : []),
+       { to: '/admin/ai-brain', label: 'AI brain model', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
+       ...(RELEASES.bigPicture ? [{ to: '/admin/big-picture', label: 'Big picture', flag: 'admin', hint: 'The vocabulary as diagrams: AKP, chapter, StateFlip, tournament, score, layer, dimension' }] : []),
+@@ -405,7 +407,7 @@ const NAV2: NavGroup[] = [
+           // U178 (J237): every version update gets a before / after page to sign off. Staging only (RELEASES).
+           ...(RELEASES.uiV6 ? [{ to: '/admin/versions/v6', label: 'v6 before / after', flag: 'admin', hint: 'Design version 6: Data sources and Progress analytics, before → after, with your decisions' }] : []),
+           ...(RELEASES.uiV7 ? [{ to: '/admin/versions/v7', label: 'v7 before / after', flag: 'admin', hint: 'Design version 7: the Coach Planner (3 game plans in parallel, re-planned after check-ins), before → after, with your decisions' }] : []),
+-          ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
++          ...(RELEASES.uiV8 ? [{ to: '/admin/versions/v8', label: 'v8 before / after', flag: 'admin', hidden: true, hint: 'Design version 8: the app made simple (journey story, swipe cards, fewer words), each feature wired to an MVP metric target' }] : []),
+           ...(RELEASES.buyerAgent ? [{ to: '/admin/buyer-agent', label: 'Buyer agent runs (older version)', flag: 'adminBuyerAgent', hidden: true, hint: 'Every buyer agent run in full; the Buyer agent report summarises it' }] : []),
+         ]
+       : [],
+diff --git a/src/admin/data/featureReview.test.ts b/src/admin/data/featureReview.test.ts
+new file mode 100644
+index 0000000..71ea64f
+--- /dev/null
++++ b/src/admin/data/featureReview.test.ts
+@@ -0,0 +1,60 @@
++import { describe, expect, it } from 'vitest'
++import { FEATURES, INPUTS, PERSONAS, RECOMMENDATIONS, RUBRIC, ROUNDS, cellScore, featureScore, personaScore } from './featureReview'
++import { FUNNEL_TARGETS } from './roadmap'
++import { TYPE_PROFILES } from './personasV5'
++
++describe('feature review data', () => {
++  it('places every persona in an audience type of persona set v5', () => {
++    for (const p of PERSONAS) expect(Object.keys(TYPE_PROFILES)).toContain(p.audienceType)
++  })
++
++  it('weights the rubric to one', () => {
++    expect(RUBRIC.reduce((a, d) => a + d.weight, 0)).toBeCloseTo(1, 10)
++  })
++
++  it('scores every feature for every persona, on 0–100 in steps of 5', () => {
++    for (const f of FEATURES) {
++      for (const p of PERSONAS) {
++        const s = cellScore(f, p.id)
++        expect(s % 5).toBe(0)
++        expect(s).toBeGreaterThanOrEqual(20)
++        expect(s).toBeLessThanOrEqual(100)
++      }
++      expect(featureScore(f) % 5).toBe(0)
++    }
++    for (const p of PERSONAS) expect(personaScore(p.id) % 5).toBe(0)
++  })
++
++  it('explains every round-2 change and the round-1 score differs', () => {
++    for (const f of FEATURES.filter((x) => x.round1)) {
++      expect(f.round1!.why.length).toBeGreaterThan(20)
++      expect(Object.keys(f.round1!.rubric).length).toBeGreaterThan(0)
++    }
++    expect(ROUNDS.map((r) => r.id)).toEqual([1, 2])
++  })
++
++  it('gives every recommendation a reason, personas, model signals and a funnel metric', () => {
++    const models = new Set(INPUTS.map((i) => i.id))
++    const personas = new Set(PERSONAS.map((p) => p.id))
++    const features = new Set(FEATURES.map((f) => f.id))
++    for (const r of RECOMMENDATIONS) {
++      expect(r.problem.length, r.id).toBeGreaterThan(20)
++      expect(r.personas.length, r.id).toBeGreaterThan(0)
++      for (const p of r.personas) expect(personas.has(p)).toBe(true)
++      expect(r.signals.length, r.id).toBeGreaterThan(0)
++      for (const s of r.signals) expect(models.has(s.model)).toBe(true)
++      expect(FUNNEL_TARGETS[r.metric], r.id).toBeGreaterThan(0)
++      expect(r.uplift[0]).toBeLessThanOrEqual(r.uplift[1])
++      expect(r.effort[0]).toBeLessThanOrEqual(r.effort[1])
++      expect(r.dependency.length).toBeGreaterThan(0)
++      if (r.feature) expect(features.has(r.feature)).toBe(true)
++      if (r.kind !== 'build') expect(r.feature, r.id).toBeTruthy()
++    }
++  })
++
++  it('has items in all three groups and unique ids', () => {
++    for (const k of ['build', 'improve', 'remove']) expect(RECOMMENDATIONS.some((r) => r.kind === k)).toBe(true)
++    expect(new Set(RECOMMENDATIONS.map((r) => r.id)).size).toBe(RECOMMENDATIONS.length)
++    expect(new Set(FEATURES.map((f) => f.id)).size).toBe(FEATURES.length)
++  })
++})
+diff --git a/src/admin/data/featureReview.ts b/src/admin/data/featureReview.ts
+new file mode 100644
+index 0000000..f119d39
+--- /dev/null
++++ b/src/admin/data/featureReview.ts
+@@ -0,0 +1,320 @@
++// Feature review, December 2026: an iterative, simulated research review of
++// the consumer app's features against persona set v5 and the AI brain's
++// models. Admin → Overview → Feature review (staging only, RELEASES.featureReview).
++//
++// Everything here is OUR judgement from simulated persona walkthroughs, not a
++// measurement: no real user scored anything. The scores are whole numbers on a
++// 1–5 scale; the matrix figures are computed from them (never typed in), and
++// every metric target is the Business funnel's own (FUNNEL_TARGETS). Metric
++// uplifts are assumptions in percentage points, shown as ranges.
++// Long form: docs/research/feature-review-2026-12.md.
++
++import { FUNNEL_TARGETS, type FunnelTargetId } from './roadmap'
++
++/* ============================================================ Inputs */
++
++export type ModelId = 'akp3' | 'readiness' | 'funnel' | 'journey' | 'therapeutic' | 'judge' | 'buyers' | 'interviews' | 'wrapped' | 'personas'
++
++export interface ResearchInput {
++  id: ModelId
++  name: string
++  /** What the model contributed to the review, one line. */
++  used: string
++}
++
++export const INPUTS: ResearchInput[] = [
++  { id: 'personas', name: 'Persona set v5', used: 'Six archetypes drawn from the 1,000 generated people, each placed by the onboarding rule into one of the business owner’s audience types.' },
++  { id: 'akp3', name: 'AKP 3.0, StateFlips and chapters', used: 'What a feature has to deliver: a chapter that moves one StateFlip, built from core AKPs.' },
++  { id: 'readiness', name: 'Readiness model', used: 'Which real-world facts are still at zero (real users, sessions generated, safety pieces live, validated scales).' },
++  { id: 'funnel', name: 'Business funnel', used: 'The stage each feature serves and the target it is measured against.' },
++  { id: 'journey', name: 'User journey', used: 'Where in the first week each persona meets the feature, and where they drop.' },
++  { id: 'therapeutic', name: 'Therapeutic funnel', used: 'Whether a feature helps someone feel better after a session, or only looks busy.' },
++  { id: 'judge', name: 'Causal network and AI Judge', used: 'Which features feed the outcome signal the Judge needs to choose the next chapter.' },
++  { id: 'buyers', name: 'Buyer agents v2 and v3', used: 'Commercial signals: the price, trust and time objections at the paywall and for an employer seat.' },
++  { id: 'interviews', name: 'User interviews (v5)', used: 'Three real interviews: invented numbers are distrusted, a reason for each suggestion is wanted, competition is rejected, wearables are welcome with consent.' },
++  { id: 'wrapped', name: 'v8 Wrapped direction', used: 'The card-based, few-words experience: the journey story and the swipe deck.' },
++]
++
++/* ============================================================ Personas */
++
++export type PersonaId = 'stretched' | 'parent' | 'tracker' | 'seeker' | 'switcher' | 'health'
++
++export interface ReviewPersona {
++  id: PersonaId
++  name: string
++  /** The audience type from persona set v5 (a key of TYPE_PROFILES). */
++  audienceType: string
++  /** The StateFlip area they arrive for. */
++  needs: string
++  /** What they bring to every walkthrough, one line. */
++  lens: string
++}
++
++export const PERSONAS: ReviewPersona[] = [
++  { id: 'stretched', name: 'The stretched professional', audienceType: 'Work-Life Balance', needs: 'Sleep and stress', lens: 'Ten minutes at night, no patience for setup, judges on the first session.' },
++  { id: 'parent', name: 'The new parent', audienceType: 'Parental Status', needs: 'Sleep and calm', lens: 'Interrupted, one-handed, needs a session that can stop and resume.' },
++  { id: 'tracker', name: 'The self-tracker', audienceType: 'Self-Monitoring', needs: 'Energy and focus', lens: 'Wants data from the wearable and asks how every number is calculated.' },
++  { id: 'seeker', name: 'The spiritual seeker', audienceType: 'Spiritual Practices', needs: 'Meaning and calm', lens: 'Wants depth and reflection, put off by scores and charts.' },
++  { id: 'switcher', name: 'The app switcher', audienceType: 'Brand Affinity', needs: 'Stress relief', lens: 'Came from a meditation app, compares price and the first five minutes.' },
++  { id: 'health', name: 'Living with a health challenge', audienceType: 'Health Challenges', needs: 'Pain, sleep and mood', lens: 'Needs to trust the advice is safe and knows when to say “see someone”.' },
++]
++
++/* ============================================================ Rubric */
++
++export type Dimension = 'need' | 'ease' | 'value' | 'trust' | 'retention'
++
++/** The five rubric dimensions and their weights in a cell's score (ours). */
++export const RUBRIC: { id: Dimension; label: string; question: string; weight: number }[] = [
++  { id: 'need', label: 'Need fit', question: 'Does it answer what this persona came for?', weight: 0.35 },
++  { id: 'ease', label: 'Low friction', question: 'Can they use it without effort? (5 = effortless)', weight: 0.15 },
++  { id: 'value', label: 'Value', question: 'Does it move a StateFlip or make them feel better?', weight: 0.2 },
++  { id: 'trust', label: 'Trust and safety', question: 'Is it honest, private and safe for a vulnerable person?', weight: 0.15 },
++  { id: 'retention', label: 'Retention impact', question: 'Does it give a reason to come back tomorrow?', weight: 0.15 },
++]
++
++export type Score = 1 | 2 | 3 | 4 | 5
++type FeatureRubric = Record<Exclude<Dimension, 'need'>, Score>
++
++export interface ReviewedFeature {
++  id: string
++  name: string
++  /** Where it lives in the app, in plain words. */
++  where: string
++  /** The funnel stage it serves. */
++  metric: FunnelTargetId
++  /** Round 2 scores, the same for every persona. */
++  rubric: FeatureRubric
++  /** Need fit per persona, in PERSONAS order (round 2). */
++  need: Record<PersonaId, Score>
++  /** Round 1 scores that round 2 changed, and why. */
++  round1?: { rubric: Partial<FeatureRubric>; why: string }
++}
++
++const n = (stretched: Score, parent: Score, tracker: Score, seeker: Score, switcher: Score, health: Score): Record<PersonaId, Score> => ({ stretched, parent, tracker, seeker, switcher, health })
++
++export const FEATURES: ReviewedFeature[] = [
++  { id: 'brief', name: 'One-sentence brief', where: 'Create', metric: 'activation', rubric: { ease: 4, value: 5, trust: 3, retention: 3 }, need: n(5, 4, 3, 4, 5, 3), round1: { rubric: { trust: 4 }, why: 'Round 2 walked a person describing a crisis: free text reaches the session with no safety screen.' } },
++  { id: 'onboarding', name: 'First-run onboarding', where: 'After the first sign-in', metric: 'activation', rubric: { ease: 2, value: 3, trust: 3, retention: 3 }, need: n(3, 2, 4, 3, 3, 4), round1: { rubric: { ease: 3 }, why: 'Round 2 counted the full v5 question set; the new parent and the switcher gave up before the first chapter.' } },
++  { id: 'chapter', name: 'Chapter card and daily check-in', where: 'Create and Progress', metric: 'd7', rubric: { ease: 4, value: 4, trust: 4, retention: 4 }, need: n(4, 4, 5, 3, 4, 4) },
++  { id: 'player', name: 'Simple player', where: 'Every session', metric: 'felt', rubric: { ease: 5, value: 4, trust: 4, retention: 3 }, need: n(5, 5, 4, 5, 4, 4) },
++  { id: 'words', name: 'Progress in words', where: 'Progress', metric: 'd30', rubric: { ease: 4, value: 4, trust: 5, retention: 4 }, need: n(4, 4, 2, 5, 4, 4), round1: { rubric: { value: 3 }, why: 'Round 2 read it against the interviews: words from your own check-ins were the most trusted progress format.' } },
++  { id: 'why', name: 'Why? on each suggestion', where: 'Chat and For you', metric: 'felt', rubric: { ease: 4, value: 4, trust: 5, retention: 3 }, need: n(4, 3, 5, 4, 4, 5) },
++  { id: 'planner', name: 'Coach Planner', where: 'Progress → Plan', metric: 'd7', rubric: { ease: 2, value: 4, trust: 3, retention: 4 }, need: n(3, 1, 5, 2, 3, 3), round1: { rubric: { ease: 3 }, why: 'Round 2 applied the chapter time model: three StateFlips at once asks more minutes a day than the new parent has.' } },
++  { id: 'sources', name: 'Data sources and wearable', where: 'Progress → Data sources', metric: 'd7', rubric: { ease: 3, value: 3, trust: 2, retention: 3 }, need: n(2, 1, 5, 1, 3, 4), round1: { rubric: { trust: 3 }, why: 'Round 2 checked consent: example readings appear before anything is connected, with no line on what is stored.' } },
++  { id: 'story', name: '“Your journey” story', where: 'Progress → Journey', metric: 'd30', rubric: { ease: 4, value: 3, trust: 4, retention: 4 }, need: n(3, 3, 4, 3, 4, 3) },
++  { id: 'deck', name: '“For you” swipe deck', where: 'Progress → Journey', metric: 'activation', rubric: { ease: 4, value: 4, trust: 3, retention: 3 }, need: n(4, 4, 3, 3, 5, 3), round1: { rubric: { retention: 4 }, why: 'Round 2 noted sign-in does not persist: the deck forgets every swipe on reload, so it cannot learn.' } },
++  { id: 'journal', name: 'Journal', where: 'Progress', metric: 'd30', rubric: { ease: 3, value: 3, trust: 4, retention: 3 }, need: n(2, 2, 3, 5, 2, 4) },
++  { id: 'library', name: 'Library and Discover', where: 'Discover', metric: 'activation', rubric: { ease: 4, value: 3, trust: 4, retention: 2 }, need: n(3, 3, 2, 4, 4, 3) },
++  { id: 'share', name: 'Sharing a story', where: 'Journey and Player', metric: 'ellis', rubric: { ease: 4, value: 2, trust: 2, retention: 2 }, need: n(2, 2, 2, 3, 3, 1) },
++  { id: 'coins', name: 'Coins and the free limit', where: 'Me, Invite', metric: 'plus', rubric: { ease: 3, value: 2, trust: 2, retention: 2 }, need: n(2, 1, 2, 1, 2, 1), round1: { rubric: { value: 3 }, why: 'Round 2 found no persona could say what coins buy; the buyer agents object on price, never on rewards.' } },
++  { id: 'reminder', name: 'Calendar reminder', where: 'After a chapter', metric: 'd7', rubric: { ease: 4, value: 3, trust: 4, retention: 4 }, need: n(4, 3, 3, 3, 4, 3) },
++]
++
++/** A cell: the weighted rubric on a 0–100 scale, rounded to 5 (no false precision). */
++export function cellScore(f: ReviewedFeature, p: PersonaId, round: 1 | 2 = 2): number {
++  const r = round === 1 && f.round1 ? { ...f.rubric, ...f.round1.rubric } : f.rubric
++  const s: Record<Dimension, number> = { need: f.need[p], ...r }
++  const raw = RUBRIC.reduce((a, d) => a + d.weight * s[d.id], 0) * 20
++  return Math.round(raw / 5) * 5
++}
++
++const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
++const round5 = (x: number) => Math.round(x / 5) * 5
++
++/** A feature's score across all personas. */
++export const featureScore = (f: ReviewedFeature, round: 1 | 2 = 2) => round5(avg(PERSONAS.map((p) => cellScore(f, p.id, round))))
++
++/** A persona's mean over every feature: how well the app serves them today. */
++export const personaScore = (p: PersonaId) => round5(avg(FEATURES.map((f) => cellScore(f, p))))
++
++export type Band = 'strong' | 'mixed' | 'weak'
++export const band = (score: number): Band => (score >= 75 ? 'strong' : score >= 60 ? 'mixed' : 'weak')
++export const BAND_LABEL: Record<Band, string> = { strong: 'Strong (75+)', mixed: 'Mixed (60–74)', weak: 'Weak (under 60)' }
++
++/* ============================================================ Process and rounds */
++
++export const PROCESS: { id: string; title: string; line: string }[] = [
++  { id: 'inputs', title: 'Inputs', line: 'Ten models and research sources' },
++  { id: 'walk', title: 'Persona walkthroughs', line: 'Six personas through each of the features' },
++  { id: 'score', title: 'Scoring rubric', line: 'Need fit, friction, value, trust and safety, retention' },
++  { id: 'synth', title: 'Synthesis', line: 'Patterns across personas, tied to funnel targets' },
++  { id: 'iterate', title: 'Iterations', line: 'Round 1, then round 2 refinements' },
++]
++
++export interface Round {
++  id: 1 | 2
++  title: string
++  how: string
++  changes: string[]
++}
++
++export const ROUNDS: Round[] = [
++  {
++    id: 1,
++    title: 'Round 1: first pass',
++    how: 'Each persona walked every feature as built on staging (design v8), scored on the rubric from the screen alone.',
++    changes: ['Baseline scores for every feature and persona', 'First list of needed features, mostly interface fixes'],
++  },
++  {
++    id: 2,
++    title: 'Round 2: refinements',
++    how: 'The same walkthroughs re-run against the models: the chapter time model, the readiness model’s real-world facts, the therapeutic funnel, the buyer objections and the interviews.',
++    changes: [
++      'Safety moved to the top: free text and the health persona exposed no safety screen or crisis route',
++      'Onboarding and the Coach Planner lost points on friction once minutes a day were counted',
++      'Persistence became a Must: the deck, story and check-ins forget everything on reload',
++      'Progress in words gained value, coins lost it; sharing and coins moved to remove or simplify',
++      'Every recommendation was tied to one funnel target with an assumed uplift range',
++    ],
++  },
++]
++
++export const LIMITS: string[] = [
++  'Simulated, not real users: personas are generated and every score is our judgement.',
++  'Three real interviews are the only human input, and they likely tested an older build.',
++  'Uplifts are assumptions in percentage points, to be replaced by measured results in the pilot.',
++  'Effort ranges are estimates before the backend plan is reconciled.',
++]
++
++/* ============================================================ Recommendations */
++
++export type Priority = 'Must' | 'Should' | 'Could'
++export type Kind = 'build' | 'improve' | 'remove'
++export const KIND_LABEL: Record<Kind, string> = { improve: 'Improve existing', build: 'Build new', remove: 'Remove / simplify' }
++
++export interface Recommendation {
++  id: string
++  title: string
++  kind: Kind
++  priority: Priority
++  /** The existing feature it changes, if any. */
++  feature?: string
++  problem: string
++  /** Why we believe it: personas and model signals. */
++  personas: PersonaId[]
++  signals: { model: ModelId; signal: string }[]
++  /** The funnel target it should move, and the assumed uplift in points. */
++  metric: FunnelTargetId
++  uplift: [number, number]
++  /** Effort in weeks of one team, as a range. */
++  effort: [number, number]
++  backend: boolean
++  dependency: string
++}
++
++export const RECOMMENDATIONS: Recommendation[] = [
++  {
++    id: 'safety', title: 'Safety screen and crisis route', kind: 'build', priority: 'Must',
++    problem: 'A person in crisis can type it into the brief and get a relaxation session; nothing says when to see someone.',
++    personas: ['health', 'parent', 'stretched'],
++    signals: [{ model: 'readiness', signal: 'Safety pieces live: none of five' }, { model: 'therapeutic', signal: 'No exit for states a session should not treat' }],
++    metric: 'felt', uplift: [1, 3], effort: [3, 5], backend: true, dependency: 'Backend: screen the brief before generation, log the route; clinical review of the wording',
++  },
++  {
++    id: 'persist', title: 'Accounts that keep history', kind: 'build', priority: 'Must',
++    problem: 'Sign-in does not persist, so check-ins, the journey story and every swipe are lost on reload.',
++    personas: ['tracker', 'stretched', 'switcher', 'parent'],
++    signals: [{ model: 'judge', signal: 'The Judge needs outcome history to choose the next chapter' }, { model: 'journey', signal: 'Day 2 starts from zero' }],
++    metric: 'd7', uplift: [2, 4], effort: [2, 4], backend: true, dependency: 'Backend: accounts, sessions, check-in store',
++  },
++  {
++    id: 'generate', title: 'Real first chapter, with an honest wait', kind: 'build', priority: 'Must',
++    problem: 'The first session is a sample; a real one takes time to make, and nothing covers the wait.',
++    personas: ['stretched', 'switcher', 'parent'],
++    signals: [{ model: 'readiness', signal: 'Sessions generated: none yet' }, { model: 'funnel', signal: 'Activation is the first target and the first drop' }],
++    metric: 'activation', uplift: [3, 6], effort: [4, 8], backend: true, dependency: 'Backend: generation pipeline and suppliers; a ready-made first chapter as fallback',
++  },
++  {
++    id: 'onboarding', title: 'Onboarding in three questions', kind: 'improve', priority: 'Must', feature: 'onboarding',
++    problem: 'The full question set comes before any value; the busiest personas leave before the first chapter.',
++    personas: ['parent', 'switcher', 'stretched'],
++    signals: [{ model: 'personas', signal: 'The placement rule needs only three answers per audience type' }, { model: 'journey', signal: 'Drop before the first session' }],
++    metric: 'activation', uplift: [2, 5], effort: [1, 2], backend: false, dependency: 'None: ask the rest later, one question per check-in',
++  },
++  {
++    id: 'scale', title: 'Validated check-in scale', kind: 'build', priority: 'Should',
++    problem: '“How do you feel?” is not a measure, so “feels better” cannot be shown to a buyer or a clinician.',
++    personas: ['tracker', 'health', 'switcher'],
++    signals: [{ model: 'readiness', signal: 'Validated scales live: none' }, { model: 'buyers', signal: 'Trust objection from employer buyers' }],
++    metric: 'felt', uplift: [1, 3], effort: [2, 3], backend: true, dependency: 'Backend: store scores per chapter; licence check for the scale',
++  },
++  {
++    id: 'why', title: 'The Judge’s reason on every card', kind: 'improve', priority: 'Should', feature: 'why',
++    problem: 'The swipe deck shows a power figure without saying why this chapter is next.',
++    personas: ['tracker', 'health', 'seeker'],
++    signals: [{ model: 'interviews', signal: 'All three asked why a change is suggested' }, { model: 'judge', signal: 'The causal network already holds the reason' }],
++    metric: 'felt', uplift: [1, 2], effort: [1, 2], backend: false, dependency: 'None for the text; live reasons need the Judge on the backend',
++  },
++  {
++    id: 'planner', title: 'Start the planner with one StateFlip', kind: 'improve', priority: 'Should', feature: 'planner',
++    problem: 'Three plans at once asks more minutes than a new parent has; it looks like homework.',
++    personas: ['parent', 'seeker', 'stretched'],
++    signals: [{ model: 'akp3', signal: 'Chapter time model: minutes a day decide days to a flip' }, { model: 'buyers', signal: 'Time objection' }],
++    metric: 'd7', uplift: [1, 3], effort: [1, 2], backend: false, dependency: 'None: unlock a second StateFlip after the third chapter',
++  },
++  {
++    id: 'nudge', title: 'A gentle reminder at the chosen time', kind: 'build', priority: 'Should',
++    problem: 'Coming back depends on a calendar file; nothing reaches the person on day 2.',
++    personas: ['stretched', 'switcher', 'parent'],
++    signals: [{ model: 'funnel', signal: 'Back after a week is the stage furthest from target' }, { model: 'journey', signal: 'No touchpoint after the first session' }],
++    metric: 'd7', uplift: [2, 4], effort: [2, 3], backend: true, dependency: 'Backend: notifications and a schedule per person',
++  },
++  {
++    id: 'consent', title: 'Consent first in Data sources', kind: 'improve', priority: 'Should', feature: 'sources',
++    problem: 'Example readings show before anything is connected, with no line on what is stored.',
++    personas: ['tracker', 'health'],
++    signals: [{ model: 'interviews', signal: 'Wearables wanted, with consent' }, { model: 'readiness', signal: 'No supplier connected' }],
++    metric: 'd7', uplift: [0, 1], effort: [1, 1], backend: false, dependency: 'None for the screen; real connections need the backend',
++  },
++  {
++    id: 'paywall', title: 'A clear Plus offer at the free limit', kind: 'build', priority: 'Could',
++    problem: 'There is no way to pay; the limit only says stop.',
++    personas: ['switcher', 'stretched'],
++    signals: [{ model: 'buyers', signal: 'Price is the top objection after trust' }, { model: 'funnel', signal: 'Plus at the limit has no measured rate' }],
++    metric: 'plus', uplift: [2, 5], effort: [2, 4], backend: true, dependency: 'Backend: payments and entitlements',
++  },
++  {
++    id: 'recap', title: 'A monthly recap in the Wrapped style', kind: 'build', priority: 'Could',
++    problem: 'The journey story is always the same; a recap gives a reason to return after a month.',
++    personas: ['switcher', 'tracker', 'stretched'],
++    signals: [{ model: 'wrapped', signal: 'Story cards are the agreed direction' }, { model: 'interviews', signal: 'A report every few weeks, not a score every day' }],
++    metric: 'd30', uplift: [1, 2], effort: [2, 3], backend: true, dependency: 'Backend: a month of history (needs accounts)',
++  },
++  {
++    id: 'coins', title: 'Remove coins', kind: 'remove', priority: 'Should', feature: 'coins',
++    problem: 'No persona can say what coins buy; they compete with the one price that matters.',
++    personas: ['switcher', 'health', 'seeker'],
++    signals: [{ model: 'buyers', signal: 'Objections are price and trust, never rewards' }, { model: 'interviews', signal: 'Competition and points rejected' }],
++    metric: 'plus', uplift: [0, 1], effort: [1, 1], backend: false, dependency: 'None',
++  },
++  {
++    id: 'share', title: 'Share only from the recap, with a privacy line', kind: 'remove', priority: 'Could', feature: 'share',
++    problem: 'Share sits on every card; wellness is private and nobody had a reason to share daily.',
++    personas: ['health', 'seeker', 'parent'],
++    signals: [{ model: 'interviews', signal: 'Sharing needs clear privacy and a reason' }, { model: 'therapeutic', signal: 'No effect on feeling better' }],
++    metric: 'ellis', uplift: [0, 1], effort: [1, 1], backend: false, dependency: 'None',
++  },
++  {
++    id: 'progress', title: 'One progress surface', kind: 'remove', priority: 'Could', feature: 'story',
++    problem: 'Progress in words, analytics, the story and the journal tell the same story four ways.',
++    personas: ['seeker', 'parent', 'stretched'],
++    signals: [{ model: 'interviews', signal: 'Detail on demand, not on the first screen' }, { model: 'wrapped', signal: 'Fewer words, one card at a time' }],
++    metric: 'd30', uplift: [0, 2], effort: [1, 2], backend: false, dependency: 'None: words first, details behind More',
++  },
++]
++
++export const PRIORITY_ORDER: Priority[] = ['Must', 'Should', 'Could']
++
++export const sortedRecommendations = (kinds: Kind[] = ['build', 'improve', 'remove']) =>
++  RECOMMENDATIONS.filter((r) => kinds.includes(r.kind)).sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority))
++
++export const targetOf = (m: FunnelTargetId) => FUNNEL_TARGETS[m]
++
++export const METRIC_LABEL: Record<FunnelTargetId, string> = {
++  activation: 'Hears a session on the first visit',
++  felt: 'Feels better after a session',
++  plus: 'Chooses Plus at the limit',
++  d7: 'Back after a week',
++  d30: 'Still using after a month',
++  ellis: '“Very disappointed” without it',
++}
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index ecab299..cd51fec 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -68,6 +68,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     terms: [['Gate', 'A go / no-go decision at the end of a phase, with its rule set in advance.'], ['Branch', 'The contingency path we take if a gate’s worst case happens.'], ['Critical path', 'The chain of work where a week late is a week late at the gate.']],
+     note: 'Durations are ranges and the timeline draws their middle. Funnel targets are the Business funnel’s own; headcounts are assumptions, not hires.',
+   },
++  '/admin/feature-review': {
++    what: 'A simulated review of every consumer feature: six personas from persona set v5 walk each feature, a five-part rubric scores it, and two rounds turn the scores into what to build, improve or remove.',
++    how: ['Behind the scenes shows how the research ran and what changed between the two rounds.', 'The matrix scores each feature per persona from 0 to 100; tap a feature for its rubric and what round 2 changed. On a phone each feature is a card.', 'Features needed lists the recommendations, Must first; tap one for the evidence, the funnel target it should move, effort and dependency.'],
++    terms: [['Need fit', 'Whether the feature answers what the persona came for.'], ['Uplift', 'The assumed change to a funnel target, in percentage points.']],
++    note: 'Simulated, not real users. Scores are our judgement; funnel targets are the Business funnel’s own; uplifts and effort are assumptions.',
++  },
+   '/admin/brain-dashboard': {
+     what: 'The AI brain in one view. It leads with how ready the AI brain is for the real market, then shows what blocks it and the main counts behind it.',
+     how: ['The ring is real-market readiness: what works with real people or real data. The bar beside it is design maturity: what exists as a design, a model or a simulation.', 'Each of the ten tiles is one dimension. The big number is real and the faint bar is design. Tap a tile to see its indicators, how each is computed, our judgement where data cannot decide, and what would raise it.', '"What blocks the market" lists the work that would move real readiness most. The points come from rerunning the model with that work done.', 'The tiles under "Everything at a glance" open their pages. The "i" explains the method.'],
+diff --git a/src/admin/pages/FeatureReviewPage.tsx b/src/admin/pages/FeatureReviewPage.tsx
+new file mode 100644
+index 0000000..6067a6d
+--- /dev/null
++++ b/src/admin/pages/FeatureReviewPage.tsx
+@@ -0,0 +1,321 @@
++import { ArrowDown, ArrowRight, Hammer, RefreshCw, Scissors, Sparkles, Wrench } from 'lucide-react'
++import { useState, type ReactNode } from 'react'
++import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, Lead, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
++import { READ, type ChipTone } from '../components/read/type'
++import {
++  BAND_LABEL,
++  FEATURES,
++  INPUTS,
++  KIND_LABEL,
++  LIMITS,
++  METRIC_LABEL,
++  PERSONAS,
++  PROCESS,
++  RECOMMENDATIONS,
++  ROUNDS,
++  RUBRIC,
++  band,
++  cellScore,
++  featureScore,
++  personaScore,
++  sortedRecommendations,
++  targetOf,
++  type Band,
++  type Kind,
++  type Priority,
++  type Recommendation,
++  type ReviewedFeature,
++} from '../data/featureReview'
++
++/**
++ * Admin → Overview → Feature review (staging only, RELEASES.featureReview).
++ * A simulated, iterative review of the consumer app's features against
++ * persona set v5 and the AI brain's models. Data and scores in
++ * data/featureReview.ts; every figure on the page is computed there.
++ */
++
++const BAND_CELL: Record<Band, string> = {
++  strong: 'bg-adm-s3/25',
++  mixed: 'bg-adm-s4/20',
++  weak: 'bg-adm-s2/20',
++}
++const PRIORITY_TONE: Record<Priority, ChipTone> = { Must: 'accent', Should: 'warning', Could: 'neutral' }
++const KIND_ICON: Record<Kind, ReactNode> = { improve: <Wrench size={18} />, build: <Hammer size={18} />, remove: <Scissors size={18} /> }
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const pts = (r: [number, number]) => (r[0] === 0 ? `up to +${r[1]} pt${r[1] === 1 ? '' : 's'}` : r[0] === r[1] ? `+${r[0]} pts` : `+${r[0]} to ${r[1]} pts`)
++const weeks = (r: [number, number]) => (r[0] === r[1] ? `${r[0]} week${r[0] === 1 ? '' : 's'}` : `${r[0]}–${r[1]} weeks`)
++const personaName = (id: string) => PERSONAS.find((p) => p.id === id)!.name
++const modelName = (id: string) => INPUTS.find((i) => i.id === id)!.name
++
++function Cell({ score }: { score: number }) {
++  return (
++    <span className={`inline-flex h-32 w-full min-w-[48px] items-center justify-center rounded-8 text-[15px] font-semibold tabular-nums text-adm-ink ${BAND_CELL[band(score)]}`}>
++      {score}
++    </span>
++  )
++}
++
++function ProcessDiagram() {
++  return (
++    <figure aria-label="How the research ran" className="flex min-w-0 flex-col gap-8">
++      <ol className="flex min-w-0 flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-6">
++        {PROCESS.map((s, i) => (
++          <li key={s.id} className="flex min-w-0 flex-col items-stretch gap-4 lg:flex-1 lg:flex-row lg:items-center lg:gap-6">
++            <div className={`flex min-w-0 flex-1 items-start gap-10 rounded-12 border p-12 ${s.id === 'iterate' ? 'border-adm-s1/50 bg-adm-s1/10' : 'border-adm-line bg-adm-surface'}`}>
++              <span aria-hidden="true" className="flex size-28 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[14px] font-semibold text-adm-ink">{i + 1}</span>
++              <span className="flex min-w-0 flex-col gap-2">
++                <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{s.title}</span>
++                <span className="text-[14px] leading-[1.45] text-adm-ink-2">{s.line}</span>
++              </span>
++            </div>
++            {i < PROCESS.length - 1 && (
++              <span aria-hidden="true" className="flex justify-center text-adm-muted">
++                <ArrowDown size={18} className="lg:hidden" />
++                <ArrowRight size={18} className="hidden lg:block" />
++              </span>
++            )}
++          </li>
++        ))}
++      </ol>
++      <figcaption className="flex items-center gap-6 text-[14px] leading-[1.5] text-adm-muted">
++        <RefreshCw size={16} aria-hidden="true" className="shrink-0" />
++        Round 2 fed the iterations back into the walkthroughs and re-scored every feature.
++      </figcaption>
++    </figure>
++  )
++}
++
++function Legend() {
++  return (
++    <div className="flex flex-wrap items-center gap-x-12 gap-y-6 text-[14px] text-adm-ink-2">
++      {(['strong', 'mixed', 'weak'] as Band[]).map((b) => (
++        <span key={b} className="inline-flex items-center gap-6">
++          <span aria-hidden="true" className={`size-14 rounded-4 ${BAND_CELL[b]}`} />
++          {BAND_LABEL[b]}
++        </span>
++      ))}
++    </div>
++  )
++}
++
++function Matrix({ onOpen }: { onOpen: (id: string) => void }) {
++  return (
++    <>
++      {/* Desktop: the heatmap as a table. */}
++      <div className="hidden min-w-0 overflow-x-auto rounded-12 border border-adm-line bg-adm-surface lg:block">
++        <table className="w-full border-collapse text-left">
++          <caption className="sr-only">Each feature scored per persona, 0 to 100</caption>
++          <thead>
++            <tr className="border-b border-adm-line">
++              <th scope="col" className="px-12 py-10 text-[14px] font-semibold text-adm-ink-2">Feature</th>
++              {PERSONAS.map((p) => (
++                <th key={p.id} scope="col" className="px-6 py-10 text-center text-[13px] font-semibold leading-[1.3] text-adm-ink-2">{p.name}</th>
++              ))}
++              <th scope="col" className="px-12 py-10 text-center text-[14px] font-semibold text-adm-ink">All</th>
++            </tr>
++          </thead>
++          <tbody>
++            {FEATURES.map((f) => (
++              <tr key={f.id} data-matrix-row={f.id} className="border-b border-adm-line last:border-0">
++                <th scope="row" className="px-12 py-6 font-normal">
++                  <button type="button" onClick={() => onOpen(f.id)} className="flex flex-col text-left hover:underline focus-visible:outline-2 focus-visible:outline-adm-accent">
++                    <span className="text-[15px] font-semibold text-adm-ink">{f.name}</span>
++                    <span className="text-[13px] text-adm-muted">{f.where}</span>
++                  </button>
++                </th>
++                {PERSONAS.map((p) => (
++                  <td key={p.id} className="px-6 py-6"><Cell score={cellScore(f, p.id)} /></td>
++                ))}
++                <td className="px-12 py-6"><Cell score={featureScore(f)} /></td>
++              </tr>
++            ))}
++            <tr className="border-t-2 border-adm-line">
++              <th scope="row" className="px-12 py-8 text-[15px] font-semibold text-adm-ink">How well the app serves them</th>
++              {PERSONAS.map((p) => (
++                <td key={p.id} className="px-6 py-8"><Cell score={personaScore(p.id)} /></td>
++              ))}
++              <td />
++            </tr>
++          </tbody>
++        </table>
++      </div>
++      {/* Phone and tablet: one card per feature. */}
++      <ul aria-label="Feature scores per persona" className="flex min-w-0 flex-col gap-8 lg:hidden">
++        {FEATURES.map((f) => (
++          <li key={f.id} data-matrix-card={f.id}>
++            <button type="button" onClick={() => onOpen(f.id)} className={`${READ.card} flex w-full min-w-0 flex-col gap-10 p-12 text-left`}>
++              <span className="flex items-start justify-between gap-12">
++                <span className="flex min-w-0 flex-col">
++                  <span className="text-[16px] font-semibold text-adm-ink">{f.name}</span>
++                  <span className="text-[13px] text-adm-muted">{f.where}</span>
++                </span>
++                <span className="w-56 shrink-0"><Cell score={featureScore(f)} /></span>
++              </span>
++              <span className="grid grid-cols-2 gap-6 sm:grid-cols-3">
++                {PERSONAS.map((p) => (
++                  <span key={p.id} className="flex min-w-0 items-center gap-6">
++                    <span className="w-44 shrink-0"><Cell score={cellScore(f, p.id)} /></span>
++                    <span className="min-w-0 text-[13px] leading-[1.3] text-adm-ink-2">{p.name}</span>
++                  </span>
++                ))}
++              </span>
++            </button>
++          </li>
++        ))}
++      </ul>
++    </>
++  )
++}
++
++function FeatureDrawer({ f, onClose }: { f: ReviewedFeature | null; onClose: () => void }) {
++  const r1 = f?.round1 ? featureScore(f, 1) : null
++  return (
++    <DetailDrawer open={!!f} title={f?.name ?? ''} kicker="Feature" icon={<Sparkles size={20} />} meta={f ? <Chip tone="info">{METRIC_LABEL[f.metric]}</Chip> : undefined} onClose={onClose}>
++      {f && (
++        <div className="flex flex-col gap-16">
++          <DetailList
++            rows={[
++              { label: 'Where', value: f.where },
++              { label: 'Score across personas', value: r1 !== null && r1 !== featureScore(f) ? `${featureScore(f)} (round 1: ${r1})` : `${featureScore(f)}` },
++              ...RUBRIC.filter((d) => d.id !== 'need').map((d) => ({ label: d.label, value: `${f.rubric[d.id as Exclude<typeof d.id, 'need'>]} of 5 · ${d.question}` })),
++              { label: 'Need fit per persona', value: PERSONAS.map((p) => `${p.name} ${f.need[p.id]}`).join(' · ') },
++              ...(f.round1 ? [{ label: 'What round 2 changed', value: f.round1.why }] : []),
++            ]}
++          />
++        </div>
++      )}
++    </DetailDrawer>
++  )
++}
++
++function RecDrawer({ r, onClose }: { r: Recommendation | null; onClose: () => void }) {
++  return (
++    <DetailDrawer open={!!r} title={r?.title ?? ''} kicker={r ? KIND_LABEL[r.kind] : ''} icon={r ? KIND_ICON[r.kind] : undefined} meta={r ? <Chip tone={PRIORITY_TONE[r.priority]}>{r.priority}</Chip> : undefined} onClose={onClose}>
++      {r && (
++        <DetailList
++          rows={[
++            { label: 'Problem', value: r.problem },
++            { label: 'Personas', value: r.personas.map(personaName).join(', ') },
++            { label: 'Model signals', value: <ul className="flex flex-col gap-4">{r.signals.map((s) => <li key={s.model}><span className="font-semibold">{modelName(s.model)}:</span> {s.signal}</li>)}</ul> },
++            { label: 'Expected impact', value: `${METRIC_LABEL[r.metric]} (target ${pct(targetOf(r.metric))}): ${pts(r.uplift)}, an assumption` },
++            { label: 'Effort', value: weeks(r.effort) },
++            { label: 'Dependency', value: r.dependency },
++          ]}
++        />
++      )}
++    </DetailDrawer>
++  )
++}
++
++export function FeatureReviewPage() {
++  const [featureId, setFeatureId] = useState<string | null>(null)
++  const [recId, setRecId] = useState<string | null>(null)
++  const needed = sortedRecommendations(['build', 'improve'])
++  const must = RECOMMENDATIONS.filter((r) => r.priority === 'Must').length
++  const feature = FEATURES.find((f) => f.id === featureId) ?? null
++  const rec = RECOMMENDATIONS.find((r) => r.id === recId) ?? null
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="Feature review"
++        purpose="Every feature of the consumer app walked through by six personas from persona set v5, scored against the AI brain’s models in two rounds, and turned into what to build, improve or remove. Simulated: no real user scored anything."
++        meta={<Chip tone="warning">Simulated</Chip>}
++      />
++
++      <KeyFacts>
++        <KeyFact value={FEATURES.length} label="Features reviewed" />
++        <KeyFact value={PERSONAS.length} label="Personas from set v5" />
++        <KeyFact value={needed.length} label="Features needed" />
++        <KeyFact value={must} label="Must-haves" />
++      </KeyFacts>
++
++      <Section id="behind" eyebrow="Behind the scenes" title="How the research ran" summary="Ten inputs, six persona walkthroughs per feature, one rubric, two rounds.">
++        <ProcessDiagram />
++        <div className="grid min-w-0 gap-8 lg:grid-cols-2">
++          {ROUNDS.map((r) => (
++            <div key={r.id} className={`${READ.card} flex min-w-0 flex-col gap-8`}>
++              <h3 className={READ.h3}>{r.title}</h3>
++              <p className="text-[15px] leading-[1.55] text-adm-ink-2">{r.how}</p>
++              <ul className="flex list-disc flex-col gap-4 pl-20 text-[15px] leading-[1.5] text-adm-ink">
++                {r.changes.map((c) => <li key={c}>{c}</li>)}
++              </ul>
++            </div>
++          ))}
++        </div>
++        <Disclosure label="The inputs and the rubric" hint={`${INPUTS.length} inputs, ${RUBRIC.length} dimensions`}>
++          <ul className="flex flex-col gap-8">
++            {INPUTS.map((i) => (
++              <li key={i.id} className="flex flex-col gap-2">
++                <span className="text-[15px] font-semibold text-adm-ink">{i.name}</span>
++                <span className="text-[14px] leading-[1.5] text-adm-ink-2">{i.used}</span>
++              </li>
++            ))}
++          </ul>
++          <ul className="flex flex-col gap-6 border-t border-adm-line pt-12">
++            {RUBRIC.map((d) => (
++              <li key={d.id} className="text-[14px] leading-[1.5] text-adm-ink-2">
++                <span className="font-semibold text-adm-ink">{d.label}</span> ({pct(d.weight)} of a score): {d.question}
++              </li>
++            ))}
++          </ul>
++        </Disclosure>
++        <div className={`${READ.card} flex flex-col gap-6`}>
++          <h3 className={READ.h3}>Limits</h3>
++          <ul className="flex list-disc flex-col gap-4 pl-20 text-[15px] leading-[1.5] text-adm-ink-2">
++            {LIMITS.map((l) => <li key={l}>{l}</li>)}
++          </ul>
++        </div>
++      </Section>
++
++      <Section id="matrix" eyebrow="Feature matrix" title="Each feature, per persona" summary="0 to 100 from the weighted rubric. Tap a feature for its scores and what round 2 changed.">
++        <Legend />
++        <Matrix onOpen={setFeatureId} />
++      </Section>
++
++      <Section id="needed" eyebrow="Recommendations" title="Features needed and why" summary="Must first. Each with its evidence, the funnel target it should move, effort and whether it waits on the backend.">
++        <ScanList
++          label="Features needed"
++          onOpen={setRecId}
++          items={needed.map((r) => ({
++            id: r.id,
++            title: r.title,
++            lead: <Lead>{KIND_ICON[r.kind]}</Lead>,
++            line: r.problem,
++            chips: (
++              <>
++                <Chip tone={PRIORITY_TONE[r.priority]}>{r.priority}</Chip>
++                <Chip tone="info">{METRIC_LABEL[r.metric]} {pts(r.uplift)}</Chip>
++                <Chip>{weeks(r.effort)}</Chip>
++                <Chip tone={r.backend ? 'warning' : 'good'} dashed={!r.backend}>{r.backend ? 'Needs backend' : 'No backend'}</Chip>
++              </>
++            ),
++          }))}
++        />
++      </Section>
++
++      <Section id="groups" eyebrow="Decision" title="Improve, build or remove" summary="The same recommendations, grouped by what they do to the app.">
++        <div className="grid min-w-0 gap-8 lg:grid-cols-3">
++          {(['improve', 'build', 'remove'] as Kind[]).map((k) => (
++            <div key={k} className={`${READ.card} flex min-w-0 flex-col gap-10 p-12`}>
++              <h3 className={`${READ.h3} flex items-center gap-8`}>{KIND_ICON[k]} {KIND_LABEL[k]}</h3>
++              <ul className="flex flex-col gap-6">
++                {sortedRecommendations([k]).map((r) => (
++                  <li key={r.id}>
++                    <button type="button" onClick={() => setRecId(r.id)} className="flex w-full items-start justify-between gap-8 rounded-8 px-4 py-4 text-left hover:bg-adm-hover">
++                      <span className="text-[15px] leading-[1.45] text-adm-ink">{r.title}</span>
++                      <Chip tone={PRIORITY_TONE[r.priority]}>{r.priority}</Chip>
++                    </button>
++                  </li>
++                ))}
++              </ul>
++            </div>
++          ))}
++        </div>
++      </Section>
++
++      <FeatureDrawer f={feature} onClose={() => setFeatureId(null)} />
++      <RecDrawer r={rec} onClose={() => setRecId(null)} />
++    </ReadPage>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 01fb99a..e2f991b 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -122,4 +122,6 @@ export const RELEASES = {
+   brainDashboard: BUILD.environment !== 'production',
+   /** Admin → AI brain → Roadmap: the head-of-product roadmap proposal for the business owner (phases and gates, swimlane timeline with worst-case branches, marketing per phase, risks, decisions, next two weeks). Staging only until asked. */
+   roadmap: BUILD.environment !== 'production',
++  /** Admin → Overview → Feature review: a simulated, two-round review of the consumer app's features with persona set v5 and the AI brain's models, and what to build, improve or remove. Staging only until asked. */
++  featureReview: BUILD.environment !== 'production',
+ } as const

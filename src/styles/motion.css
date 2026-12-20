@@ -51,6 +51,15 @@
   }
 }
 
+@keyframes u-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
 /* A screen arriving. Keyed on the route, so it replays on every navigation. */
 .u-page {
   animation: u-rise var(--motion-base) var(--ease-out) both;
@@ -74,6 +83,24 @@
 
 /* A message arriving in the thread. */
 .u-message { animation: u-rise var(--motion-fast) var(--ease-out) both; }
+
+/* A skeleton block standing in for content that isn't here yet — a photo
+   still fetching, a route chunk still downloading. A soft sheen sweeping
+   through the elevated surface colour, not a bare flat block, so it reads
+   as "still coming" rather than "broken empty box." Reduced motion turns
+   this into a static tint via the blanket rule below, which is enough on
+   its own — no separate fallback needed. */
+.u-shimmer {
+  background-color: var(--color-background-elevated);
+  background-image: linear-gradient(
+    100deg,
+    transparent 35%,
+    color-mix(in oklab, var(--color-surface-default) 70%, white) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  animation: u-shimmer 1.8s var(--ease-in-out) infinite;
+}
 
 /* Press feedback. Applied to anything tappable that is not already a link
    inside a card, so a tap is acknowledged before the next screen arrives. */
@@ -105,6 +132,26 @@
   transform: scale(0.985);
 }
 
+/* A soft ambient drift for a background glow that should read as "alive,"
+   not "animating" — the promo banner's two warm ellipses. Parameterised on
+   `--glow-opacity` (each blob's own resting opacity) rather than a fixed
+   value, since the two differ and a shared keyframe can't otherwise serve
+   both without one of them jumping on the first frame. */
+@keyframes u-glow-drift {
+  0%,
+  100% {
+    opacity: var(--glow-opacity, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    opacity: calc(var(--glow-opacity, 0.4) + 0.12);
+    transform: scale(1.06);
+  }
+}
+.u-glow-drift {
+  animation: u-glow-drift 10s var(--ease-in-out) infinite;
+}
+
 /* Collapsible content, animated without measuring anything: the row is a grid
    whose single track goes 0fr -> 1fr, which the browser can interpolate. */
 .u-collapse {
@@ -119,6 +166,373 @@
   overflow: hidden;
 }
 
+/* Organic SVG trajectory draw (pathLength="1"), gentle live-point beacon, and
+   horizontal progress bar reveal — all governed by prefers-reduced-motion below. */
+@keyframes u-draw-curve {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.u-draw-curve {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: u-draw-curve 720ms var(--ease-out) both;
+}
+
+@keyframes u-beacon {
+  0%,
+  100% {
+    opacity: 0.24;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(1.28);
+  }
+}
+.u-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: u-beacon 3.6s var(--ease-in-out) infinite;
+}
+
+@keyframes u-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.u-bar-grow {
+  transform-origin: left center;
+  animation: u-bar-grow 540ms var(--ease-out) both;
+}
+
+@keyframes u-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+.u-ken-burns {
+  animation: u-ken-burns 7s ease-out forwards;
+}
+
+@keyframes u-story-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.u-story-fill {
+  transform-origin: left center;
+  animation: u-story-fill var(--story-dwell, 6500ms) linear forwards;
+}
+.u-story-paused .u-story-fill,
+.u-story-paused .u-ken-burns {
+  animation-play-state: paused;
+}
+
+/* Soft 3-bar audio wave indicator for Home ambient sound and Chat dummy preview. */
+@keyframes u-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.u-eq-bar {
+  transform-origin: center bottom;
+  animation: u-eq 1.15s var(--ease-in-out) infinite;
+}
+
+/* Aurelia thinking (U284): six petals of light opening and closing at the pace
+   of a slow breath, the whole turning almost too slowly to see. */
+@keyframes bloom-breathe {
+  0%, 100% { transform: rotate(var(--turn)) translateX(3px) scale(0.72); opacity: 0.75; }
+  50% { transform: rotate(var(--turn)) translateX(9px) scale(1); opacity: 0.5; }
+}
+@keyframes bloom-turn {
+  to { transform: rotate(360deg); }
+}
+.u-bloom {
+  animation: bloom-turn 18s linear infinite;
+}
+.u-bloom-petal {
+  position: absolute;
+  inset: 11px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffe682, #ffb03a 60%, #ff881b);
+  mix-blend-mode: multiply;
+  transform: rotate(var(--turn)) translateX(7px);
+  opacity: 0.55;
+  animation: bloom-breathe 3.6s ease-in-out infinite;
+}
+
+/* v14 Progress (U285): the line draws itself, then today begins to glow. */
+@keyframes v14-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes v14-now { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v14-glow { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.25); } }
+.u-v14-draw { stroke-dasharray: 1; animation: v14-draw 1400ms var(--ease-out) both; }
+.u-v14-now { animation: v14-now 400ms 1200ms var(--ease-out) both; }
+.u-v14-glow { transform-box: fill-box; transform-origin: center; animation: v14-glow 4s ease-in-out infinite; }
+
+/* v14 and v15 (AskDockV14): one ask bar on every menu, docked above the tab bar.
+   Sticky in the page's flow, so the room it needs is always at the end of the
+   page (nothing can sit under it) and it follows the content column on desktop. */
+.u-ask-dock {
+  position: sticky;
+  z-index: 35;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  padding: 8px 20px 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: opacity 260ms ease, transform 420ms var(--ease-out);
+}
+.u-ask-dock[data-on] {
+  opacity: 1;
+  transform: none;
+}
+:root[data-floating-player] .u-ask-dock {
+  bottom: calc(160px + env(safe-area-inset-bottom));
+}
+.u-ask-dock-pill {
+  display: flex;
+  width: 100%;
+  max-width: 362px;
+  height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px rgba(201, 138, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -14px rgba(51, 27, 4, 0.38);
+}
+.u-ask-dock[data-on] .u-ask-dock-pill {
+  pointer-events: auto;
+}
+.u-ask-dock-text {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 20px;
+  overflow: hidden;
+  border-radius: 9999px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.u-ask-dock-mic {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
+  color: #331b04;
+}
+@media (min-width: 1024px) {
+  .u-ask-dock,
+  :root[data-floating-player] .u-ask-dock {
+    bottom: 0;
+    margin-top: -84px;
+    padding: 8px 24px 24px;
+  }
+  /* No tab bar here: the bar floats over the page's own end, which makes room for it. */
+  .u-page:has(> [data-ask-dock]) > :first-child {
+    padding-bottom: 108px;
+  }
+  .u-ask-dock-pill {
+    max-width: 560px;
+  }
+  /* The floating player sits bottom-right here: the bar rises above it. */
+  :root[data-floating-player] .u-ask-dock {
+    padding-bottom: 104px;
+  }
+  :root[data-floating-player] .u-page:has(> [data-ask-dock]) > :first-child {
+    padding-bottom: 212px;
+  }
+}
+
+/* v15 (AskFabV15): the ask as a floating button that opens into the field.
+   Fixed through a portal (the page's transform would trap it), bottom-right
+   above the tab bar; above the floating player when one is out; lifted further
+   by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
+   to sit on the keyboard while open. Only rendered in v15. */
+:root[data-ui-version='15'] .u-ask-fab {
+  --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 45;
+  left: 20px;
+  right: 20px;
+  bottom: calc(var(--ask-fab-base) + var(--ask-fab-lift, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.92);
+  transform-origin: right center;
+  transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
+}
+:root[data-ui-version='15'][data-floating-player] .u-ask-fab {
+  --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
+}
+:root[data-ui-version='15'] .u-ask-fab[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
+}
+/* Open with the keyboard up: the field rides on top of it. */
+:root[data-ui-version='15'] .u-ask-fab[data-open][data-kb] {
+  bottom: calc(var(--ask-fab-kb) + 8px);
+}
+:root[data-ui-version='15'] .u-ask-fab-button {
+  position: relative;
+  display: flex;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ffe682 0%, #f2b705 55%, #ff881b 100%);
+  color: #331b04;
+  pointer-events: auto;
+  box-shadow:
+    0 0 0 4px rgba(255, 230, 130, 0.35),
+    0 12px 28px -10px rgba(51, 27, 4, 0.45);
+  transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
+}
+:root[data-ui-version='15'] .u-ask-fab-button:focus-visible {
+  outline: 2px solid #331b04;
+  outline-offset: 3px;
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-button {
+  box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
+}
+:root[data-ui-version='15'] .u-ask-fab-icon {
+  position: absolute;
+  transition: opacity 200ms ease, transform 360ms var(--ease-out);
+}
+:root[data-ui-version='15'] .u-ask-fab-x {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-spark {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-x {
+  opacity: 1;
+  transform: none;
+}
+/* The field: the v14 bar's pill, grown out of the button towards the left. */
+:root[data-ui-version='15'] .u-ask-fab-pill {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  max-width: 362px;
+  height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow:
+    0 0 0 1px rgba(201, 138, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 14px 32px -14px rgba(51, 27, 4, 0.38);
+  opacity: 0;
+  visibility: hidden;
+  transform: scaleX(0.2);
+  transform-origin: right center;
+  transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
+}
+:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-pill {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
+}
+:root[data-ui-version='15'] .u-ask-fab-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 20px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 16px; /* 16 or more: iOS would zoom the page on focus otherwise */
+  line-height: 20px;
+  outline: none;
+}
+:root[data-ui-version='15'] .u-ask-fab-input::placeholder {
+  color: var(--color-text-secondary);
+}
+:root[data-ui-version='15'] .u-ask-fab-action {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #331b04;
+  color: #fff;
+}
+@media (min-width: 1024px) {
+  :root[data-ui-version='15'] .u-ask-fab {
+    --ask-fab-base: 24px;
+    left: auto;
+    right: 24px;
+    width: 560px;
+  }
+  /* The floating player sits bottom-right here: the button rises above it. */
+  :root[data-ui-version='15'][data-floating-player] .u-ask-fab {
+    --ask-fab-base: 112px;
+  }
+  :root[data-ui-version='15'] .u-ask-fab-pill {
+    max-width: 480px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-version='15'] .u-ask-fab,
+  :root[data-ui-version='15'] .u-ask-fab-pill,
+  :root[data-ui-version='15'] .u-ask-fab-icon {
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -131,5 +545,11 @@
   .u-press:active,
   .u-lift:active {
     transform: none;
+  }
+  /* A loop at 1ms flickers; these rest open instead. */
+  .u-bloom,
+  .u-v14-glow,
+  .u-bloom-petal {
+    animation: none;
   }
 }

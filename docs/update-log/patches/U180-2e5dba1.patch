@@ -1,0 +1,27 @@
+From 2e5dba1fa4c9451573b18b9549e19ef2d340325a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 08:27:56 +0000
+Subject: [PATCH] AKP proposal 2.0 on production (U180)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/versions/releases.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 021bb06..1805628 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -72,6 +72,6 @@ export const RELEASES = {
+   akpProposal: true,
+   /** Design v6 (U178, J237): Data sources as one list with a connect flow, Progress analytics from the AI brain, and Admin → v6 before / after. Staging only until asked. */
+   uiV6: BUILD.environment !== 'production',
+-  /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). Staging only until asked. */
+-  akpProposal2: BUILD.environment !== 'production',
++  /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
++  akpProposal2: true,
+ } as const
+-- 
+2.43.0
+

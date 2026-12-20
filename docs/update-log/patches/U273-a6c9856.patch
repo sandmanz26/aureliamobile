@@ -1,0 +1,616 @@
+commit a6c98560496e94e6137e366e24376dd012bb7a51
+Author: Claude <noreply@anthropic.com>
+Date:   Tue Dec 15 17:43:31 2026 +0000
+
+    v13 Home and Progress: fixed-height hero, no feeling shelf, sample numbers, About as a caption (U273)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/admin/data/v13Brief.ts b/src/admin/data/v13Brief.ts
+index 1a7ac63..1bd8243 100644
+--- a/src/admin/data/v13Brief.ts
++++ b/src/admin/data/v13Brief.ts
+@@ -108,17 +108,17 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+     id: 'home-feelings',
+     number: '02',
+     area: 'Home · Signed-In',
+-    title: 'Feeling CTA + Cancel, 6 feeling cards & personal hint',
+-    reason: 'Chip picks needed clear confirmation; bright photos washed out white text.',
+-    uxImpact: 'Sticky Start Session Chat + Cancel, 6 dark-scrim cards, Identity AKP time hint.',
++    title: 'Feeling CTA + Cancel, fixed-height hero & personal hint',
++    reason: 'Chip picks needed clear confirmation; the hero moved whenever the personal line or the headline changed length.',
++    uxImpact: 'Sticky Start Session Chat + Cancel, a fixed-height hero (one-line hint, two-line headline), Identity AKP time hint.',
+     validationLift: 'Zero blank-page friction into first chat.',
+     liveLinks: [{ label: 'Open /home', to: '/home' }],
+     afterLabel: 'v13 UI States',
+     afterShots: [
+       {
+-        src: '/versions/v13/home-signedin.png',
+-        stateTag: 'State · Idle + 6 cards',
+-        caption: 'Personal hint, flush snap rail & dark scrim',
++        src: '/versions/v13/create.webp',
++        stateTag: 'State · Fixed hero',
++        caption: 'One-line personal hint, two-line headline, no photo shelf (U273)',
+       },
+       {
+         src: '/versions/v13/home-feeling-cta.png',
+@@ -133,7 +133,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+       {
+         src: '/versions/v13/home-numbers.webp',
+         stateTag: 'State · Page end',
+-        caption: 'Your numbers and Need someone now? close the page, as on v12.4 (U272)',
++        caption: 'Your numbers close the page; a labelled Example until the first check-in (U273)',
+       },
+     ],
+   },
+@@ -228,7 +228,7 @@ export const V13_COMPARISONS: readonly V13ScreenComparison[] = [
+       {
+         src: '/versions/v13/progress-overview-calm.webp',
+         stateTag: 'State · Steady',
+-        caption: 'Greeting in plain words, soft 4-week curve, “where you’re heading”',
++        caption: 'Soft 4-week curve, Watch your month, and where the picture comes from as a caption (U273)',
+       },
+       {
+         src: '/versions/v13/progress-overview-calm-next.webp',
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index ccdc44c..dc0a808 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -31,7 +31,6 @@ import { buildChatStateUrl } from '../v13/chatParams'
+ import { HomeAmbientToggleV13 } from '../v13/HomeAmbientAudioV13'
+ import { HOME_AMBIENT_SRC, useHomeAmbientAudio } from '../v13/useHomeAmbientAudio'
+ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
+-import { StartFromFeelingV13 } from '../v13/StartFromFeelingV13'
+ import { useV13 } from '../v13/useV13'
+ // v13 (U268): "Your numbers" for a signed-in person, in Aurelia's light tone.
+ const HomeNumbersV13 = lazy(() => import('../v13/HomeNumbersV13'))
+@@ -178,6 +177,9 @@ export function HomePage() {
+   const [journey] = useState(() => readJourney())
+   const member = v4 && signedIn
+   const identityHints = v13 && member ? resolveIdentityAkpHints({ journey }) : null
++  // v13 (U273): the hero's personal line is always there, signed in or out, so
++  // the hero has one fixed height. Signed out it is the same quiet line without a name.
++  const heroHint = v13 ? (identityHints ?? resolveIdentityAkpHints({ userName: '', journey })).heroHint : null
+   const { track, playing, load, toggle } = useAudioPlayer()
+   // Design v13: 20s calm sanctuary ambient soundtrack on signed-out /home; yields
+   // immediately if the visitor signs in or plays a Quick Start audio preview.
+@@ -473,14 +475,17 @@ export function HomePage() {
+               48px bitmap scaled up, which is what made the mark blurry. */}
+           <img src={logoHomepage} alt="Aurelia" width={64} height={64} className="relative mx-auto block size-64" />
+ 
+-          {identityHints && (
++          {heroHint !== null && (
++            /* v13 (U273): one line, always 18px tall, ellipsis when long, so a
++               long name or a longer hint never moves the headline. */
+             <p
+               data-v13-identity-hint=""
+-              data-identity-akp={identityHints.akpCodes.join(',')}
+-              className="relative mt-14 inline-flex items-center gap-6 text-[13px] font-medium leading-[18px] tracking-[-0.01em] text-text-secondary"
++              data-identity-akp={identityHints?.akpCodes.join(',') ?? ''}
++              title={heroHint}
++              className="relative mx-auto mt-14 flex h-18 w-fit max-w-full items-center gap-6 text-[13px] font-medium leading-[18px] tracking-[-0.01em] text-text-secondary"
+             >
+-              <span aria-hidden="true" className="size-6 rounded-full bg-[#E9A93A]" />
+-              <span>{identityHints.heroHint}</span>
++              <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-[#E9A93A]" />
++              <span className="min-w-0 truncate">{heroHint}</span>
+             </p>
+           )}
+ 
+@@ -492,11 +497,19 @@ export function HomePage() {
+           {v9 ? (
+             <h1 className="text-style-title-large v9-title relative mt-26 text-text-primary">How do you want to feel?</h1>
+           ) : (
+-          <h1 className={`text-style-title-large relative text-text-primary ${identityHints ? 'mt-10' : 'mt-26'}`}>
++          <h1
++            data-v13-hero-headline={v13 ? '' : undefined}
++            className={`text-style-title-large relative text-text-primary ${
++              v13 ? 'mt-10 line-clamp-2 min-h-[2lh]' : identityHints ? 'mt-10' : 'mt-26'
++            }`}
++          >
+             Create the{' '}
+             <em className="italic" style={{ color: '#E9A93A' }}>
+               <RotatingWord words={HEADLINE_WORDS} label="peace, mind, energy and state" />
+-            </em>{' '}
++            </em>
++            {/* v13 (U273): always two lines, the break after the cycling word,
++                so the headline's height never depends on the word or the width. */}
++            {v13 ? <br /> : ' '}
+             you imagine.
+           </h1>
+           )}
+@@ -622,20 +635,6 @@ export function HomePage() {
+           />
+         )}
+ 
+-        {v13 && (
+-          <StartFromFeelingV13
+-            onPick={(prompt, feelingId) =>
+-              gate(
+-                buildChatStateUrl({
+-                  state: 'empty',
+-                  from: 'feeling',
+-                  feelings: [feelingId],
+-                  ask: prompt,
+-                }),
+-              )
+-            }
+-          />
+-        )}
+ 
+         {v13 &&
+           feelings.length > 0 &&
+diff --git a/src/v13/CalmOverviewV13.tsx b/src/v13/CalmOverviewV13.tsx
+index 8486b81..fbb3384 100644
+--- a/src/v13/CalmOverviewV13.tsx
++++ b/src/v13/CalmOverviewV13.tsx
+@@ -1,5 +1,5 @@
+ import { ArrowRight, Play } from 'lucide-react'
+-import { useState, type ReactNode } from 'react'
++import type { ReactNode } from 'react'
+ import type { CalmOverview } from './calmOverview'
+ 
+ /**
+@@ -19,7 +19,6 @@ export function CalmOverviewV13({
+   onNext: () => void
+   onStory?: () => void
+ }) {
+-  const [aboutOpen, setAboutOpen] = useState(false)
+   const first = calm.demoState === 'first_time'
+   const rough = calm.demoState === 'rough'
+ 
+@@ -52,32 +51,22 @@ export function CalmOverviewV13({
+ 
+         <CalmCurve curve={calm.curve} goal={calm.goal} rough={rough} />
+ 
+-        {!first && (
++        {!first && onStory && (
+           <div className="mt-14 flex flex-wrap items-center gap-x-16 gap-y-6 text-[13px]">
+-            {onStory && (
+-              <button
+-                type="button"
+-                onClick={onStory}
+-                aria-label="Watch your journey"
+-                className="u-press inline-flex items-center gap-6 font-medium text-[#8A4B08]"
+-              >
+-                <Play size={10} fill="currentColor" aria-hidden="true" />
+-                Watch your month
+-              </button>
+-            )}
+             <button
+               type="button"
+-              aria-expanded={aboutOpen}
+-              data-v13-calm-about=""
+-              onClick={() => setAboutOpen((o) => !o)}
+-              className="u-press font-medium text-[#7A6B5C] underline decoration-[#D9CEBE] underline-offset-4"
++              onClick={onStory}
++              aria-label="Watch your journey"
++              className="u-press inline-flex items-center gap-6 font-medium text-[#8A4B08]"
+             >
+-              About this
++              <Play size={10} fill="currentColor" aria-hidden="true" />
++              Watch your month
+             </button>
+           </div>
+         )}
+-        {aboutOpen && (
+-          <p data-v13-calm-about-text="" className="mt-8 text-[13px] leading-[19px] text-[#6B5A49]">
++        {/* U273: the note is always visible, quiet caption text, no disclosure. */}
++        {!first && (
++          <p data-v13-calm-about-text="" className="mt-10 text-[12px] leading-[18px] text-[#8A7C6D]">
+             This picture comes from your check-ins and the words you use in chats. It’s a gentle guide, never a grade.
+           </p>
+         )}
+diff --git a/src/v13/HomeNumbersV13.tsx b/src/v13/HomeNumbersV13.tsx
+index 0a24485..d48a217 100644
+--- a/src/v13/HomeNumbersV13.tsx
++++ b/src/v13/HomeNumbersV13.tsx
+@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
+ import { ChevronRight } from 'lucide-react'
+ import { readJourney } from '../lib/journey'
+ import { V13_GOLD_TEXT } from './meCover'
+-import { v13NumberRows, type V13NumberRow } from './homeNumbers'
++import { v13HomeNumbers, type V13NumberRow } from './homeNumbers'
+ 
+ const GOLD = '#F2B705'
+ const GOLD_SOFT = '#FBE3A1'
+@@ -45,20 +45,29 @@ function Glyph({ row }: { row: V13NumberRow }) {
+  * tinted by the gold gradient), gold glyphs, then help and Discover.
+  */
+ export default function HomeNumbersV13() {
+-  const list = readJourney()?.checkIns ?? []
+-  const rows = v13NumberRows(list)
+-  const empty = list.length === 0
++  // U273: no check-ins yet → a fixed, labelled example (never dashes); the
++  // person's own figures replace it from the first check-in.
++  const { rows, example } = v13HomeNumbers(readJourney()?.checkIns ?? [])
+ 
+   return (
+     <section data-v13-numbers="" aria-labelledby="v13-numbers" className="mt-32 text-left">
+       <div className="flex items-baseline justify-between gap-12">
+-        <h2 id="v13-numbers" className="text-style-title-large text-text-primary">Your numbers</h2>
++        <h2 id="v13-numbers" className="flex items-center gap-8 text-style-title-large text-text-primary">
++          Your numbers
++          {example && (
++            <span data-v13-numbers-example="" className="rounded-full bg-[#F6EFE4] px-8 py-2 text-[11px] font-medium leading-[15px] tracking-normal text-[#7A6B5C]">
++              Example
++            </span>
++          )}
++        </h2>
+         <Link to="/wellness" className="u-tap text-style-label shrink-0 font-semibold text-[#C98A00]">
+           See all
+         </Link>
+       </div>
+       <p className="text-style-label-regular mt-4 text-text-secondary">
+-        {empty ? 'Your first check-in will show here, after your first chapter.' : 'From your own check-ins. Nothing here is a score to keep.'}
++        {example
++          ? 'What this looks like after a few chapters. Yours replaces it after your first check-in.'
++          : 'From your own check-ins. Nothing here is a score to keep.'}
+       </p>
+       <div className="mt-14 rounded-[20px] border border-border-subtle bg-surface-default px-16 shadow-[0_8px_24px_-18px_rgba(51,27,4,0.25)]">
+         {rows.map((r, i) => (
+@@ -71,8 +80,8 @@ export default function HomeNumbersV13() {
+               <p className="text-style-label-regular text-text-secondary">{r.label}</p>
+               <p className="mt-2 flex flex-wrap items-baseline gap-x-6">
+                 <span
+-                  className={`text-style-headline tabular-nums ${r.id === 'left' && !empty ? 'bg-clip-text text-transparent' : 'text-text-primary'}`}
+-                  style={r.id === 'left' && !empty ? { backgroundImage: V13_GOLD_TEXT } : undefined}
++                  className={`text-style-headline tabular-nums ${r.id === 'left' ? 'bg-clip-text text-transparent' : 'text-text-primary'}`}
++                  style={r.id === 'left' ? { backgroundImage: V13_GOLD_TEXT } : undefined}
+                 >
+                   {r.value}
+                 </span>
+diff --git a/src/v13/StartFromFeelingV13.tsx b/src/v13/StartFromFeelingV13.tsx
+deleted file mode 100644
+index 911f2c4..0000000
+--- a/src/v13/StartFromFeelingV13.tsx
++++ /dev/null
+@@ -1,74 +0,0 @@
+-import breatheImg from '../assets/v12/breathe.webp'
+-import calmImg from '../assets/v12/calm.webp'
+-import morningImg from '../assets/v12/morning.webp'
+-import progressImg from '../assets/v12/progress.webp'
+-import sanctuaryImg from '../assets/v12/sanctuary.webp'
+-import sleepImg from '../assets/v12/sleep.webp'
+-
+-interface FeelingCardV13 {
+-  id: string
+-  label: string
+-  line: string
+-  src: string
+-  ask: string
+-}
+-
+-/**
+- * Six "Start from a feeling" photo cards for Design Version 13 Homepage,
+- * reusing the clean people-free sanctuary photographs (Sleep, Breathe, Calm,
+- * Focus, Reset, Unwind) styled natively for Version 8's warm light surface.
+- */
+-const FEELING_CARDS_V13: readonly FeelingCardV13[] = [
+-  { id: 'sleep_card', label: 'Sleep', line: 'Let the day go', src: sleepImg, ask: 'Help me sleep better tonight' },
+-  { id: 'breathe', label: 'Breathe', line: 'Three slow minutes', src: breatheImg, ask: 'Three minutes to breathe' },
+-  { id: 'calm', label: 'Calm', line: 'Let your shoulders drop', src: calmImg, ask: 'Something to calm me down' },
+-  { id: 'focus_card', label: 'Focus', line: 'Stay with one thing', src: progressImg, ask: 'Help me stay focused without tension' },
+-  { id: 'reset', label: 'Reset', line: 'Clear the static', src: morningImg, ask: 'Help me reset and start fresh' },
+-  { id: 'unwind', label: 'Unwind', line: 'Step out of the noise', src: sanctuaryImg, ask: 'Help me unwind and quiet my mind' },
+-]
+-
+-export function StartFromFeelingV13({ onPick }: { onPick: (ask: string, feelingId: string) => void }) {
+-  return (
+-    <section className="mt-32" aria-labelledby="v13-start-feeling">
+-      <h2 id="v13-start-feeling" className="text-[20px] font-medium leading-[26px] tracking-[-0.018em] text-text-primary">
+-        Start from a feeling
+-      </h2>
+-      <div className="-mx-20 mt-14 flex snap-x scroll-px-20 gap-12 overflow-x-auto px-20 pb-4 [scrollbar-width:none] lg:-mx-24 lg:scroll-px-24 lg:px-24">
+-        {FEELING_CARDS_V13.map((card) => (
+-          <button
+-            key={card.label}
+-            type="button"
+-            onClick={() => onPick(card.ask, card.id)}
+-            className="u-press u-lift group relative h-[196px] w-[168px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-[#1E1712] text-left shadow-[0_8px_24px_-12px_rgba(27,16,6,0.22)] lg:h-[220px] lg:w-[196px]"
+-          >
+-            <img
+-              src={card.src}
+-              alt=""
+-              loading="lazy"
+-              className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+-            />
+-            <span
+-              aria-hidden="true"
+-              className="pointer-events-none absolute inset-0"
+-              style={{
+-                background: 'linear-gradient(180deg, rgba(12,9,6,0) 38%, rgba(12,9,6,0.42) 68%, rgba(12,9,6,0.84) 100%)',
+-              }}
+-            />
+-            <span className="absolute inset-x-0 bottom-0 z-10 block p-16 text-white">
+-              <span
+-                aria-hidden="true"
+-                className="pointer-events-none absolute inset-x-0 bottom-0 -top-20 -z-10 bg-gradient-to-t from-black/65 via-black/35 to-transparent backdrop-blur-sm"
+-                style={{
+-                  maskImage: 'linear-gradient(to top, black 62%, transparent 100%)',
+-                  WebkitMaskImage: 'linear-gradient(to top, black 62%, transparent 100%)',
+-                }}
+-              />
+-              <span className="block text-[18px] font-medium leading-[22px] tracking-[-0.018em]">{card.label}</span>
+-              <span className="mt-2 block text-[13px] font-normal leading-[17px] text-white/82">{card.line}</span>
+-            </span>
+-          </button>
+-        ))}
+-      </div>
+-    </section>
+-  )
+-}
+diff --git a/src/v13/homeNumbers.test.ts b/src/v13/homeNumbers.test.ts
+index 40c62b6..b33a22c 100644
+--- a/src/v13/homeNumbers.test.ts
++++ b/src/v13/homeNumbers.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest'
+-import { changeWord, v13NumberRows } from './homeNumbers'
++import { changeWord, v13HomeNumbers, v13NumberRows, v13SampleNumberRows } from './homeNumbers'
+ import { v13MonthTotals } from './meCover'
+ 
+ describe('v13 Home "Your numbers" (U268)', () => {
+@@ -31,4 +31,21 @@ describe('v13 Home "Your numbers" (U268)', () => {
+   it('never calls a dip alarming', () => {
+     expect([changeWord(1), changeWord(0), changeWord(-1)]).toEqual(['lifting', 'steady', 'a softer stretch'])
+   })
++
++  it('shows a fixed, labelled example until the first check-in (U273)', () => {
++    const rows = v13SampleNumberRows()
++    expect(rows.map((r) => `${r.value} ${r.unit}`)).toEqual(['4 of 5', '+0.5 average', '42 min', '6 this month'])
++    expect(rows[0].word).toBe('Pleasant')
++    expect(rows[1].word).toBe('lifting')
++    expect(rows.every((r) => r.points.length > 0 && r.points.every((p) => p >= 0 && p <= 1))).toBe(true)
++    expect(v13SampleNumberRows()).toEqual(rows)
++    expect(v13HomeNumbers([], now)).toEqual({ rows, example: true })
++  })
++
++  it('replaces the example with real rows as soon as one check-in exists', () => {
++    const list = [{ at: now.getTime() - 1000, mood: 3 }]
++    const got = v13HomeNumbers(list, now)
++    expect(got.example).toBe(false)
++    expect(got.rows).toEqual(v13NumberRows(list, now))
++  })
+ })
+diff --git a/src/v13/homeNumbers.ts b/src/v13/homeNumbers.ts
+index 95f29a7..d9c89c5 100644
+--- a/src/v13/homeNumbers.ts
++++ b/src/v13/homeNumbers.ts
+@@ -75,3 +75,56 @@ export function v13NumberRows(list: CheckIn[], now = new Date()): V13NumberRow[]
+     },
+   ]
+ }
++
++/**
++ * The "Example" set for v13 Home's Your numbers (U273). Shown while the person
++ * has no check-ins of their own, so a first visit sees what the card becomes
++ * instead of a column of dashes. Fixed, not random: seven sample chapters over
++ * four weeks, oldest first, read with the same formulas as the real rows.
++ * The last six fall in "this month".
++ */
++export const V13_SAMPLE_CHAPTERS: readonly { daysAgo: number; mood: number; minutes: number }[] = [
++  { daysAgo: 26, mood: 1, minutes: 3 },
++  { daysAgo: 22, mood: 2, minutes: 5 },
++  { daysAgo: 17, mood: 2, minutes: 8 },
++  { daysAgo: 12, mood: 3, minutes: 7 },
++  { daysAgo: 8, mood: 3, minutes: 6 },
++  { daysAgo: 4, mood: 4, minutes: 9 },
++  { daysAgo: 1, mood: 4, minutes: 7 },
++]
++
++export function v13SampleNumberRows(): V13NumberRow[] {
++  const all = V13_SAMPLE_CHAPTERS
++  const month = all.slice(1)
++  const last = all[all.length - 1]
++  const steps = all.slice(1).map((c, i) => c.mood - all[i].mood)
++  const avg = steps.reduce((a, b) => a + b, 0) / steps.length
++  const rounded = Math.round(avg * 10) / 10
++  const moods = all.map((c) => (c.mood - 1) / 4)
++  const weeks = [3, 2, 1, 0].map((w) => all.filter((c) => c.daysAgo >= w * 7 && c.daysAgo < (w + 1) * 7).length)
++  const maxWeek = Math.max(1, ...weeks)
++  const maxMin = Math.max(...month.map((c) => c.minutes))
++  return [
++    {
++      id: 'left', label: 'How you left', value: String(last.mood), unit: 'of 5', when: 'Yesterday',
++      word: MOOD_LABELS[last.mood - 1], chart: 'dots', points: moods,
++    },
++    {
++      id: 'change', label: 'Change per chapter', value: `${rounded > 0 ? '+' : rounded < 0 ? '−' : ''}${Math.abs(rounded)}`,
++      unit: 'average', when: `Last ${all.length}`, word: changeWord(avg), chart: 'line', points: moods,
++    },
++    {
++      id: 'minutes', label: 'Time for you', value: String(month.reduce((t, c) => t + c.minutes, 0)), unit: 'min',
++      when: 'This month', chart: 'bars', points: month.map((c) => c.minutes / maxMin),
++    },
++    {
++      id: 'chapters', label: 'Chapters', value: String(month.length), unit: 'this month', when: 'By week',
++      chart: 'bars', points: weeks.map((n) => n / maxWeek),
++    },
++  ]
++}
++
++/** Real rows once there is one check-in; until then the labelled example. */
++export function v13HomeNumbers(list: CheckIn[], now = new Date()): { rows: V13NumberRow[]; example: boolean } {
++  return list.length ? { rows: v13NumberRows(list, now), example: false } : { rows: v13SampleNumberRows(), example: true }
++}
+diff --git a/src/v13/v13.test.tsx b/src/v13/v13.test.tsx
+index 8acac96..51de5de 100644
+--- a/src/v13/v13.test.tsx
++++ b/src/v13/v13.test.tsx
+@@ -213,8 +213,8 @@ describe('v13 Identity AKP personalized hints', () => {
+   })
+ })
+ 
+-describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feeling', () => {
+-  it('renders Start from a feeling in v13 and shows Identity AKP hints ONLY when signed in', () => {
++describe('v13 HomePage: fixed-height hero (U273), no Start from a feeling shelf', () => {
++  it('keeps one personal line and a two-line headline signed out and signed in, with no photo shelf', () => {
+     storeVersion(13)
+     const { container } = renderWithProviders(
+       <>
+@@ -223,27 +223,33 @@ describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feelin
+       </>,
+     )
+ 
+-    // Signed out: Start from a feeling is present (6 feeling cards); Identity AKP signed-in hints are absent.
+-    expect(screen.getByRole('heading', { name: 'Start from a feeling' })).toBeTruthy()
+-    expect(screen.getByText('Sleep')).toBeTruthy()
+-    expect(screen.getByText('Breathe')).toBeTruthy()
+-    expect(screen.getByText('Calm')).toBeTruthy()
+-    expect(screen.getByText('Focus')).toBeTruthy()
+-    expect(screen.getByText('Reset')).toBeTruthy()
+-    expect(screen.getByText('Unwind')).toBeTruthy()
+-    expect(container.querySelector('[data-v13-identity-hint]')).toBeNull()
++    // The shelf is gone (U273); the feeling chips stay.
++    expect(screen.queryByRole('heading', { name: 'Start from a feeling' })).toBeNull()
++    expect(screen.queryByText('Let the day go')).toBeNull()
++    expect(screen.getByRole('button', { name: 'Hard to sleep' })).toBeTruthy()
++
++    // Signed out: the personal line is there without a name, so the hero keeps its height.
++    const hint = () => container.querySelector('[data-v13-identity-hint]')
++    expect(hint()).toBeTruthy()
++    expect(hint()?.textContent).not.toContain('Adam')
++    expect(hint()?.className).toContain('h-18')
++    expect(hint()?.querySelector('.truncate')).toBeTruthy()
++    const h1 = container.querySelector('[data-v13-hero-headline]')
++    expect(h1?.className).toContain('line-clamp-2')
++    expect(h1?.className).toContain('min-h-[2lh]')
++    expect(h1?.querySelector('br')).toBeTruthy()
+     expect(container.querySelector('[data-v13-suggestions-heading]')).toBeNull()
+ 
+-    // Sign in: subtle Identity AKP hints appear on Create, while v8 headline stays intact.
++    // Signed in: the same slot carries the name; suggestions get their heading.
+     act(() => fireEvent.click(screen.getByRole('button', { name: 'Test Sign In' })))
+-    expect(container.querySelector('[data-v13-identity-hint]')).toBeTruthy()
++    expect(hint()?.textContent).toContain('Adam')
+     expect(container.querySelector('[data-v13-suggestions-heading]')).toBeTruthy()
+     expect(screen.getByText(/Adam, your .* suggestions/)).toBeTruthy()
+     // v8 rotating headline is preserved (NOT v9's "How do you want to feel?").
+     expect(screen.queryByText('How do you want to feel?')).toBeNull()
+   })
+ 
+-  it('does not add Start from a feeling or v13 Identity AKP hints in v8', () => {
++  it('does not add the v13 hero line or the clamp in v8', () => {
+     storeVersion(8)
+     const { container } = renderWithProviders(
+       <>
+@@ -252,8 +258,8 @@ describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feelin
+       </>,
+     )
+     act(() => fireEvent.click(screen.getByRole('button', { name: 'Test Sign In' })))
+-    expect(screen.queryByRole('heading', { name: 'Start from a feeling' })).toBeNull()
+     expect(container.querySelector('[data-v13-identity-hint]')).toBeNull()
++    expect(container.querySelector('[data-v13-hero-headline]')).toBeNull()
+   })
+ 
+   it('shows selected feelings summary + Cancel option in Start Session Chat bar and navigates to /chat?state=empty', () => {
+@@ -318,45 +324,6 @@ describe('v13 HomePage: Identity AKP hint (signed-in only) + Start from a feelin
+     expect(parsed.ask).toContain('sleep')
+     expect(parsed.ask).toContain('stressed')
+   })
+-
+-  it('routes Start from a feeling cards to /chat?state=empty&from=feeling with feeling & ask params', () => {
+-    storeVersion(13)
+-    function LocationProbe() {
+-      const loc = useLocation()
+-      return <output data-testid="feeling-loc">{`${loc.pathname}${loc.search}`}</output>
+-    }
+-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+-    render(
+-      <QueryClientProvider client={client}>
+-        <FeatureFlagsProvider>
+-          <AuthProvider>
+-            <AudioPlayerProvider>
+-              <MemoryRouter initialEntries={['/home']}>
+-                <SignInTrigger />
+-                <LocationProbe />
+-                <Routes>
+-                  <Route path="/home" element={<HomePage />} />
+-                  <Route path="/chat" element={<div>Chat destination</div>} />
+-                </Routes>
+-              </MemoryRouter>
+-            </AudioPlayerProvider>
+-          </AuthProvider>
+-        </FeatureFlagsProvider>
+-      </QueryClientProvider>,
+-    )
+-
+-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Test Sign In' })))
+-    act(() => fireEvent.click(screen.getByRole('button', { name: /Sleep\s*Let the day go/i })))
+-    expect(screen.getByText('Chat destination')).toBeTruthy()
+-    const destination = screen.getByTestId('feeling-loc').textContent ?? ''
+-    const parsed = parseChatSearch(destination.slice('/chat'.length))
+-    expect(parsed).toEqual({
+-      state: 'empty',
+-      from: 'feeling',
+-      feelings: ['sleep_card'],
+-      ask: 'Help me sleep better tonight',
+-    })
+-  })
+ })
+ 
+ describe('v13 SessionDetailPage: sticky Recreate bar without TabBar or excess bottom gap', () => {
+@@ -951,8 +918,8 @@ describe('v13 Overview as one calm story (U269): greeting, soft curve, facts, on
+     expect(container.textContent).toContain('What helped most: slow evening breathing')
+     expect(screen.getAllByText('Example').length).toBeGreaterThan(0)
+ 
+-    // One small "About this" instead of the guide.
+-    act(() => fireEvent.click(screen.getByRole('button', { name: 'About this' })))
++    // U273: the note is shown directly as a caption, no "About this" disclosure.
++    expect(screen.queryByRole('button', { name: 'About this' })).toBeNull()
+     expect(container.querySelector('[data-v13-calm-about-text]')?.textContent).toContain('never a grade')
+ 
+     // Open cinematic StoryV13 modal from the small secondary link, and close cleanly.
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 7dad411..333f788 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -505,15 +505,15 @@ export const UI_VERSIONS: UiVersion[] = [
+           id: 13,
+           name: 'Version 13',
+           summary:
+-            'Built on Version 8 (without v9–v12 changes): adds subtle Identity AKP hints when signed in, a 6-card “Start from a feeling” shelf on Home, real-time Live Sessions & Trusted Creators on Discover, Spotify-style track numbers in Library, and a simplified Progress page with a v1–v4 style switcher.',
++            'Built on Version 8 (without v9–v12 changes): adds subtle Identity AKP hints in a fixed-height Home hero, real-time Live Sessions & Trusted Creators on Discover, Spotify-style track numbers in Library, and a simplified Progress page with a v1–v4 style switcher.',
+           previews: [
+             {
+               key: 'create',
+               screen: 'Create',
+               before: shot(8, 'create'),
+               after: shot(13, 'create'),
+-              caption: 'Version 8 with an Identity AKP hint and 6-card Start from a feeling.',
+-              changes: ['Branched cleanly from v8', 'Identity AKP personalized heading', '6-card Start from a feeling'],
++              caption: 'Version 8 with a one-line personal hint and a two-line headline that never move what is below.',
++              changes: ['Branched cleanly from v8', 'Personal line clamped to one line; headline always two lines', 'No “Start from a feeling” photo shelf; the feeling chips stay'],
+             },
+             {
+               key: 'library',
+@@ -537,7 +537,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v13/before-home-numbers.webp',
+               after: '/versions/v13/home-numbers.webp',
+               caption: 'Your numbers from the v12.4 Today, in Aurelia’s light tone, now closing the page as v12.4 does.',
+-              changes: ['Moved to the bottom of Create, after your suggestions', 'Same totals as Me, from your own check-ins', 'Need someone now? and Explore other sessions right under it'],
++              changes: ['Moved to the bottom of Create, after your suggestions', 'A labelled Example until your first check-in, then your own figures', 'Need someone now? and Explore other sessions right under it'],
+             },
+             {
+               key: 'home-recent',
+@@ -569,7 +569,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v13/before-progress-overview.webp',
+               after: '/versions/v13/progress-overview-calm.webp',
+               caption: 'Overview as one calm story: how you’ve felt, a soft curve, one next step.',
+-              changes: ['A greeting in plain words, no scores', 'A soft 4-week curve with where you’re heading', 'Two facts and one Continue'],
++              changes: ['A greeting in plain words, no scores', 'A soft 4-week curve with where you’re heading', 'Where the picture comes from, as a quiet caption (no About this)'],
+             },
+           ],
+           changes: [
+@@ -577,7 +577,8 @@ export const UI_VERSIONS: UiVersion[] = [
+               group: 'Create & Home',
+               items: [
+                 'Subtle Identity AKP personalized heading hints when signed in (e.g. “Adam, your evening suggestions”).',
+-                '“Start from a feeling” photo cards (Sleep, Breathe, Calm, Focus, Reset, Unwind) added directly to the Homepage.',
++                'A fixed-height hero: the personal line is one line with an ellipsis and the headline is always two lines, signed in or out, so nothing below jumps (U273). The “Start from a feeling” photo shelf was removed; the feeling chips stay.',
++                'Until the first check-in, “Your numbers” shows a labelled Example set (4 of 5, +0.5, 42 min, 6 chapters) so a first visit sees what the card becomes (U273).',
+                 '“Your numbers” for signed-in people: four rows from their own check-ins (the same totals as Me), then Need someone now? and Explore other sessions, at the bottom of the page as on v12.4.',
+                 '“Recent” lists your last three conversations with Aurelia (first brief, when, what it made) and reopens the one you tap.',
+               ],

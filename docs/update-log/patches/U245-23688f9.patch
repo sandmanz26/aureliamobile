@@ -1,0 +1,979 @@
+commit 23688f9f25ffb7f0cf4808b9ac0186cf6e19518d
+Author: Claude <noreply@anthropic.com>
+Date:   Wed Dec 9 15:59:27 2026 +0000
+
+    Daily check-in after the first message; v9 Create community back; v9 Progress analytics (U245)
+    
+    - Bug, every version with the sheet: the daily check-in opened right after
+      sign-in. It now waits until a message is sent in the chat that day, and
+      opens at most once a day (lib/chatActivity.ts, through lib/storage).
+    - v9 Create: Recent and "For you, from the community" (chips and community
+      cards with Recreate) back, drawn exactly as v8.
+    - v9 Progress: an analytics section under the journey card (headline with a
+      weekly delta pill, shifts with bars, a feeling-by-chapter chart with a
+      forecast and likely range, What helped), read from the AI brain's model by
+      lib/progressV9.ts; example labelled.
+    - v9 word counts re-measured (Create 122, Progress 126).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/research/v9-simplicity.md b/docs/research/v9-simplicity.md
+index 2426da2..c5ae012 100644
+--- a/docs/research/v9-simplicity.md
++++ b/docs/research/v9-simplicity.md
+@@ -20,15 +20,24 @@ words in horizontally off-screen cards are not counted).
+ | Screen | v8 | v9 | Change |
+ | --- | ---: | ---: | ---: |
+ | Onboarding (welcome) | 63 | 9 | −86% |
+-| Create (Home) | 140 | 26 | −81% |
++| Create (Home) | 140 | 122 | −13% |
+ | Discover | 344 | 130 | −62% |
+-| Progress | 63 | 13 | −79% |
++| Progress | 63 | 126 | +100% |
+ | Me | 33 | 17 | −48% |
+ | Chat (new thread) | 27 | 21 | −22% |
+ | Player | 8 | 8 | 0% (one button fewer) |
+-| **All** | **678** | **224** | **−67%** |
++| **All** | **678** | **433** | **−36%** |
+ 
+-At 1280px: Create 277 → 20, Discover 739 → 254, the others as at 402.
++At 1280px: Create 277 → 259, Discover 739 → 254, the others as at 402.
++
++**Re-measured 9 Dec 2026 (U245).** On request, v9 Create has Recent and "For
++you, from the community" (chips and community cards with Recreate) back,
++exactly as v8 draws them, and v9 Progress gained an analytics section (a
++headline with a weekly change, the state shifts with a bar each, how you feel
++by chapter with a forecast and its likely range, and what helped). Create is
++140 → 122 (first measured at 26 without them) and Progress 63 → 126 (13
++before the analytics; 113 of its words are the analytics, chart labels
++included). The other screens are unchanged.
+ Chat and Player were already short in v8; they change by one line and one
+ button.
+ 
+@@ -43,14 +52,26 @@ button.
+   Plan, Data sources). It opens on the journey card; Plan and Data sources are
+   two buttons inside More, with "← Your journey" to come back. The
+   recommended-needs deck moves off Progress (one card, one action).
++- **Progress analytics (U245, the reference A72 made simple):** under the
++  journey card, "Great progress" with a "+N% this week" pill and one sentence
++  ("You moved from anxiety waves to calm by 68%."), "Your shifts" (one row per
++  StateFlip with a bar, its share of the way and the week's change; tap one to
++  chart it), a chart of how you feel (faces) by chapter with the past solid,
++  the forecast dashed inside a shaded likely range, a Now marker and the goal
++  chapter, and "What helped" (the session, and the two techniques that led the
++  most sleep chapters, each opening the chat to ask for more). Read from the
++  model by `src/lib/progressV9.ts`: Coach Planner check-ins first, then the
++  journey, else an example labelled Example; the likely range is the model's
++  path at the person's pace × 0.75 and × 1.35 (our assumption).
+ - **Onboarding to three questions:** welcome → goal → how you feel → ready
+   (with the wearable question). The "how sessions should sound" step is gone
+   (defaults: 10 min, female voice, nature); the three-step explainer, the goal
+   hints, the "Sessions" summary row, the first-message preview and the
+   "kept on this device" line are hidden.
+-- **Create:** the rotating "Create the peace/mind/energy you imagine." headline,
+-  the "Not sure how to put it?" line and the whole community shelf (with its
+-  category chips). Recent conversations stay.
++- **Create:** the rotating "Create the peace/mind/energy you imagine." headline
++  and the "Not sure how to put it?" line. The community shelf (with its
++  category chips) was removed too, then brought back on request (U245), with
++  Recent, exactly as in v8.
+ - **Discover:** Ongoing Live Sessions, Recreate from Community, Trusted
+   Creators and Sessions with Biggest Impact. Kept: the hero, stories and one
+   shelf for you.
+@@ -62,7 +83,7 @@ button.
+ | --- | --- | --- |
+ | Create | "Create the *peace / mind / energy / state* you imagine." | "How do you want to feel?" |
+ | Create | "Not sure how to put it? Start from how you feel." | (removed; the feeling chips stay) |
+-| Create | "For you, from the community" + 6 category chips | (removed) |
++| Create | "For you, from the community" + 6 category chips | (kept, as v8; removed at first, back since U245) |
+ | Discover | "Personal Journeys" | "Stories" |
+ | Discover | "Picked for You" | "For you" |
+ | Progress | Tabs "Journey · Plan · Data sources" | (no tabs; "Plan" and "Data sources" behind More) |
+diff --git a/src/admin/data/v9Simplicity.ts b/src/admin/data/v9Simplicity.ts
+index f8aa08a..ac07553 100644
+--- a/src/admin/data/v9Simplicity.ts
++++ b/src/admin/data/v9Simplicity.ts
+@@ -1,5 +1,7 @@
+ // Design v9 (A93): visible words per main screen at 402px, v8 → v9, measured
+-// in the browser on staging (9 Dec 2026). Documented in docs/research/v9-simplicity.md.
++// in the browser on staging (9 Dec 2026; Create and Progress re-measured after
++// U245 brought back Recent and the community shelf and added the analytics).
++// Documented in docs/research/v9-simplicity.md.
+ 
+ export interface V9Screen {
+   id: string
+@@ -13,9 +15,9 @@ export interface V9Screen {
+ 
+ export const V9_SCREENS: V9Screen[] = [
+   { id: 'onboarding', name: 'Onboarding', before: 63, after: 9, shot: true, change: 'Three questions (goal, feeling, wearable). The three-step explainer, hints and the first-message preview are gone.' },
+-  { id: 'home', name: 'Create', before: 140, after: 26, shot: true, change: 'One headline, one field. The community shelf moves to Discover.' },
++  { id: 'home', name: 'Create', before: 140, after: 122, shot: true, change: 'One headline, one field. Recent and the community shelf stay, exactly as in v8; the rotating headline and the hint line are gone.' },
+   { id: 'discover', name: 'Discover', before: 344, after: 130, shot: true, change: 'Stories and one shelf for you. Live map, community, creators and biggest impact are gone.' },
+-  { id: 'progress', name: 'Progress', before: 63, after: 13, shot: true, change: 'One view: your journey. Plan and Data sources behind More; no tab row, no coin.' },
++  { id: 'progress', name: 'Progress', before: 63, after: 126, shot: true, change: 'One view: your journey, then the analytics (headline, weekly change, your shifts, a chart with a forecast, what helped). Plan and Data sources behind More; no tab row, no coin.' },
+   { id: 'me', name: 'Me', before: 33, after: 17, shot: true, change: 'No coins, counters or share button. “Credits & plan” is “Plan”.' },
+   { id: 'chat', name: 'Chat', before: 27, after: 21, shot: true, change: '“Hi [name]. How are you feeling?” and a shorter caveat.' },
+   { id: 'player', name: 'Player', before: 8, after: 8, shot: false, change: 'No share button: sharing is only from the journey story.' },
+diff --git a/src/components/daily/DailyCheckInGate.test.tsx b/src/components/daily/DailyCheckInGate.test.tsx
+new file mode 100644
+index 0000000..3965fbf
+--- /dev/null
++++ b/src/components/daily/DailyCheckInGate.test.tsx
+@@ -0,0 +1,58 @@
++import { act, fireEvent, render, screen } from '@testing-library/react'
++import { MemoryRouter } from 'react-router-dom'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { AuthProvider, useAuth } from '../../auth/AuthContext'
++import { checkInDue, markMessageSent, markPrompted } from '../../lib/chatActivity'
++import { dayKey } from '../../lib/dailyCheckIn'
++import { DailyCheckInGate } from './DailyCheckInGate'
++
++function SignIn() {
++  const { signIn } = useAuth()
++  return (
++    <button type="button" onClick={signIn}>
++      sign in
++    </button>
++  )
++}
++
++function app() {
++  return render(
++    <AuthProvider>
++      <MemoryRouter initialEntries={['/home']}>
++        <SignIn />
++        <DailyCheckInGate />
++      </MemoryRouter>
++    </AuthProvider>,
++  )
++}
++
++const sheet = () => screen.queryByText(/Did the session help/i)
++
++describe('DailyCheckInGate (U245)', () => {
++  beforeEach(() => localStorage.clear())
++
++  it('does not open on sign-in, only after the first message of the day', () => {
++    app()
++    fireEvent.click(screen.getByText('sign in'))
++    expect(sheet()).toBeNull()
++    act(() => markMessageSent())
++    expect(sheet()).not.toBeNull()
++  })
++
++  it('opens at most once a day', () => {
++    const today = dayKey(new Date())
++    markMessageSent()
++    expect(checkInDue(today)).toBe(true)
++    markPrompted(today)
++    expect(checkInDue(today)).toBe(false)
++    app()
++    fireEvent.click(screen.getByText('sign in'))
++    act(() => markMessageSent())
++    expect(sheet()).toBeNull()
++  })
++
++  it('a message sent on another day does not count', () => {
++    markMessageSent(new Date(2020, 0, 1))
++    expect(checkInDue(dayKey(new Date()))).toBe(false)
++  })
++})
+diff --git a/src/components/daily/DailyCheckInGate.tsx b/src/components/daily/DailyCheckInGate.tsx
+index ee26e8f..6debc0f 100644
+--- a/src/components/daily/DailyCheckInGate.tsx
++++ b/src/components/daily/DailyCheckInGate.tsx
+@@ -1,6 +1,7 @@
+-import { useState } from 'react'
++import { useState, useSyncExternalStore } from 'react'
+ import { useLocation, useNavigate } from 'react-router-dom'
+ import { useAuth } from '../../auth/AuthContext'
++import { checkInDue, markPrompted, subscribeSent } from '../../lib/chatActivity'
+ import { dayKey, entryFor, readDaily } from '../../lib/dailyCheckIn'
+ import { readJourney } from '../../lib/journey'
+ import { findSession } from '../../lib/sessions'
+@@ -11,11 +12,11 @@ import { DailyCheckInSheet } from './DailyCheckInSheet'
+ const HOLD = /^\/(login|signup|forgot-password|reset-password|welcome|admin|wiki|guide|designsystem|__demo)/
+ 
+ /**
+- * Opens the daily check-in after every sign-in (U068). The demo does not keep
+- * sign-in, so "every sign-in" is every visit; while it is a demo the sheet
+- * comes back even when today is answered, with the answers filled in (J079).
+- * It waits out onboarding and the sign-in screens, then opens on the first
+- * ordinary screen.
++ * Opens the daily check-in after a sign-in (U068), but only once the person
++ * has sent a message in the chat that day, and at most once a day (U245;
++ * before, it opened the moment sign-in finished, in every design version).
++ * When it opens, today's answers are filled in (J079). It waits out
++ * onboarding and the sign-in screens.
+  */
+ export function DailyCheckInGate() {
+   const { signedIn } = useAuth()
+@@ -30,10 +31,21 @@ export function DailyCheckInGate() {
+     setSeen(signedIn)
+     setPending(signedIn)
+   }
+-
+-  if (!RELEASES.dailyCheckIn || !pending || HOLD.test(pathname)) return null
+-  return <DailyCheckInSheet date={today} initial={entryFor(readDaily(), today)} onDone={() => setPending(false)} onClose={() => setPending(false)} onOpenJournal={() => {
++  // The "has sent a message today" signal, live: the chat fires an event.
++  const due = useSyncExternalStore(subscribeSent, () => checkInDue(today), () => false)
++  const [open, setOpen] = useState(false)
++  if (RELEASES.dailyCheckIn && pending && due && !open && !HOLD.test(pathname)) {
++    markPrompted(today)
++    setOpen(true)
++  }
++  const close = () => {
++    setOpen(false)
+     setPending(false)
++  }
++
++  if (!open || HOLD.test(pathname)) return null
++  return <DailyCheckInSheet date={today} initial={entryFor(readDaily(), today)} onDone={close} onClose={close} onOpenJournal={() => {
++    close()
+     // The Journal is a tab of the session's About page (Figma 16906:5450): the
+     // person's own journey session if there is one, else the session they
+     // are most likely to have played, the catalogue's first.
+diff --git a/src/components/wellness/JourneyV8.tsx b/src/components/wellness/JourneyV8.tsx
+index f89e439..3de608d 100644
+--- a/src/components/wellness/JourneyV8.tsx
++++ b/src/components/wellness/JourneyV8.tsx
+@@ -18,7 +18,7 @@ const ProgressAnalyticsV6 = lazy(() => import('./ProgressAnalyticsV6'))
+  * v9 (A93) passes `links`: Plan and Data sources, shown at the top of More, so
+  * Progress is one view instead of three tabs.
+  */
+-export default function JourneyV8({ links }: { links?: ReactNode } = {}) {
++export default function JourneyV8({ links, insights }: { links?: ReactNode; insights?: ReactNode } = {}) {
+   const d = useMemo(() => storyData(readJourney()?.checkIns ?? []), [])
+   const recs = useMemo(() => recommendations(d), [d])
+   const [open, setOpen] = useState(false)
+@@ -51,6 +51,9 @@ export default function JourneyV8({ links }: { links?: ReactNode } = {}) {
+         <RecommendDeckV8 items={recs} example={d.example} />
+       </div>
+ 
++      {/* v9 (U245): the analytics, where the deck was (beside the cover on desktop). */}
++      {insights && <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{insights}</div>}
++
+       <div className="flex flex-col gap-32">
+         <button
+           type="button"
+diff --git a/src/components/wellness/ProgressInsightsV9.tsx b/src/components/wellness/ProgressInsightsV9.tsx
+new file mode 100644
+index 0000000..605aee2
+--- /dev/null
++++ b/src/components/wellness/ProgressInsightsV9.tsx
+@@ -0,0 +1,254 @@
++import { ArrowDownRight, ArrowUpRight, ChevronRight, Sparkles } from 'lucide-react'
++import { useLayoutEffect, useRef, useState } from 'react'
++import { Link } from 'react-router-dom'
++import { readPlanner } from '../../lib/coachPlanner'
++import { readJourney } from '../../lib/journey'
++import { progressV9, type FlipProgressV9, type ProgressV9 } from '../../lib/progressV9'
++import { findSession } from '../../lib/sessions'
++import { MOOD_FACES } from '../daily/moods'
++import { CoverImage } from '../ui/CoverImage'
++
++/**
++ * Progress analytics, design v9 (U245; the business owner's reference, A72,
++ * made simple): one headline with a weekly delta pill, the state shifts as
++ * rows with a bar each, a chart of how you feel by chapter (solid past, dashed
++ * forecast inside a likely range, chapter markers, a legend) and "What helped"
++ * cards that open the session or ask for more of a technique. Every number is
++ * read by lib/progressV9.ts from the AI brain's model; without check-ins it is
++ * the model's example and says so.
++ */
++export default function ProgressInsightsV9() {
++  const [p] = useState<ProgressV9>(() => {
++    const journey = readJourney()
++    return progressV9(readPlanner(), journey?.checkIns ?? [], { journeySession: journey?.slug })
++  })
++  const [selected, setSelected] = useState(p.lead.id)
++  const flip = p.flips.find((f) => f.id === selected) ?? p.lead
++
++  return (
++    <section aria-label="Your progress" className="flex flex-col gap-16">
++      {/* Headline */}
++      <div className="flex flex-col gap-8 rounded-32 border border-border-subtle bg-surface-default p-20 lg:p-24">
++        <div className="flex items-center justify-between gap-8">
++          <span className="text-[14px] font-medium leading-[20px] text-text-secondary">This week</span>
++          {p.example && <ExampleChip />}
++        </div>
++        <div className="flex flex-wrap items-center gap-x-12 gap-y-8">
++          <h2 className="text-[28px] font-semibold leading-[34px] text-text-primary">{p.heading}</h2>
++          <Delta value={p.lead.delta} suffix=" this week" />
++        </div>
++        <p className="text-[16px] font-light leading-[24px] text-text-primary">{p.sentence}</p>
++      </div>
++
++      {/* State shifts: tap one to chart it */}
++      <div className="flex flex-col rounded-32 border border-border-subtle bg-surface-default px-20 py-12 lg:px-24">
++        <h3 className="py-8 text-[16px] font-medium leading-[22px] text-text-primary">Your shifts</h3>
++        <ul className="flex flex-col">
++          {p.flips.map((f) => (
++            <li key={f.id} className="border-t border-border-subtle first:border-t-0">
++              <button
++                type="button"
++                aria-pressed={f.id === flip.id}
++                onClick={() => setSelected(f.id)}
++                className={`u-press -mx-8 flex w-[calc(100%+16px)] items-center gap-12 rounded-16 px-8 py-12 text-left ${f.id === flip.id ? 'bg-background-default' : ''}`}
++              >
++                <span className="flex min-w-0 flex-1 flex-col gap-8">
++                  <span className="truncate text-[15px] leading-[20px] text-text-primary">
++                    {f.bad} <span className="text-text-secondary">→</span> {f.good}
++                  </span>
++                  <span className="h-6 w-full overflow-hidden rounded-full bg-[#EFEFEF]" aria-hidden="true">
++                    <span className="block h-full rounded-full" style={{ width: `${Math.max(2, f.progress)}%`, background: f.colour }} />
++                  </span>
++                </span>
++                <span className="flex w-56 shrink-0 flex-col items-end">
++                  <span className="text-[20px] font-semibold leading-[24px] tabular-nums text-text-primary">{f.progress}%</span>
++                  <DeltaText value={f.delta} />
++                </span>
++              </button>
++            </li>
++          ))}
++        </ul>
++      </div>
++
++      {/* The chart */}
++      <div className="flex flex-col gap-12 rounded-32 border border-border-subtle bg-surface-default p-20 lg:p-24">
++        <div className="flex flex-col gap-2">
++          <h3 className="truncate text-[16px] font-medium leading-[22px] text-text-primary">
++            {flip.bad} → {flip.good}
++          </h3>
++          <p className="text-[14px] font-light leading-[20px] text-text-secondary">
++            Chapter {flip.chaptersDone} · goal around chapter {flip.totalChapters}
++          </p>
++        </div>
++        <FeelingChart f={flip} />
++        <ul className="flex flex-wrap gap-x-16 gap-y-6 text-[12px] leading-[16px] text-text-secondary">
++          <li className="flex items-center gap-6">
++            <span className="h-3 w-16 rounded-full" style={{ background: flip.colour }} aria-hidden="true" />
++            So far
++          </li>
++          <li className="flex items-center gap-6">
++            <span className="w-16 border-t-2 border-dashed" style={{ borderColor: flip.colour }} aria-hidden="true" />
++            Forecast
++          </li>
++          <li className="flex items-center gap-6">
++            <span className="h-10 w-16 rounded-4" style={{ background: flip.colour, opacity: 0.18 }} aria-hidden="true" />
++            Likely range
++          </li>
++        </ul>
++      </div>
++
++      <Helped p={p} flip={flip} />
++
++      <p className="px-4 text-[12px] leading-[18px] text-text-secondary">
++        {p.example ? 'Example until your first check-ins. ' : 'From your check-ins. '}Forecast by Aurelia’s model.
++      </p>
++    </section>
++  )
++}
++
++function ExampleChip() {
++  return <span className="rounded-full bg-[#FFF1DB] px-10 py-4 text-[12px] font-medium leading-[16px] text-[#6B3D00]">Example</span>
++}
++
++function Delta({ value, suffix }: { value: number; suffix: string }) {
++  const up = value > 0
++  const down = value < 0
++  return (
++    <span
++      className={`flex items-center gap-4 rounded-full px-10 py-4 text-[13px] font-semibold leading-[18px] tabular-nums ${up ? 'bg-[#E6F4E7] text-[#2F7A33]' : down ? 'bg-[#FDECEA] text-[#B3261E]' : 'bg-background-default text-text-secondary'}`}
++    >
++      {up && <ArrowUpRight size={14} strokeWidth={2.5} aria-hidden="true" />}
++      {down && <ArrowDownRight size={14} strokeWidth={2.5} aria-hidden="true" />}
++      {up ? '+' : ''}
++      {value}%{suffix}
++    </span>
++  )
++}
++
++function DeltaText({ value }: { value: number }) {
++  if (value === 0) return <span className="text-[12px] leading-[16px] text-text-secondary">no change</span>
++  return (
++    <span className={`text-[12px] font-semibold leading-[16px] tabular-nums ${value > 0 ? 'text-[#2F7A33]' : 'text-[#B3261E]'}`}>
++      {value > 0 ? '+' : ''}
++      {value}%
++    </span>
++  )
++}
++
++/** How you feel (faces, score 0–100) by chapter: solid so far, dashed forecast inside its likely range. */
++function FeelingChart({ f }: { f: FlipProgressV9 }) {
++  const box = useRef<HTMLDivElement>(null)
++  const [W, setW] = useState(320)
++  useLayoutEffect(() => {
++    const el = box.current
++    if (!el) return
++    const measure = () => setW(Math.max(240, Math.round(el.clientWidth)))
++    measure()
++    const ro = new ResizeObserver(measure)
++    ro.observe(el)
++    return () => ro.disconnect()
++  }, [])
++  const H = 220
++  const left = 30
++  const right = 12
++  const top = 16
++  const plotH = 168
++  const done = f.chaptersDone
++  const end = Math.max(done + f.low.length - 1, done + 1)
++  const xAt = (c: number) => left + ((W - left - right) * c) / end
++  // The scale starts at the quarter below where this shift started, so a shift that starts high still reads.
++  const yMin = Math.max(0, Math.floor((f.start - 5) / 25) * 25)
++  const yAt = (v: number) => top + plotH * (1 - (Math.max(yMin, Math.min(100, v)) - yMin) / (100 - yMin))
++  const path = (vals: number[], from: number) => vals.map((v, k) => `${k ? 'L' : 'M'}${xAt(from + k).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ')
++  const band = (() => {
++    // Upper edge: the fast path (reaches the goal first), held at the goal; lower edge: the slow path, back to now.
++    const n = f.low.length
++    const hi = Array.from({ length: n }, (_, k) => f.high[Math.min(k, f.high.length - 1)])
++    const up = hi.map((v, k) => `${xAt(done + k).toFixed(1)},${yAt(v).toFixed(1)}`)
++    const lo = f.low.map((v, k) => `${xAt(done + k).toFixed(1)},${yAt(v).toFixed(1)}`).reverse()
++    return `M${up.join(' L')} L${lo.join(' L')} Z`
++  })()
++  const goalAt = done + f.forecast.length - 1
++  const ticks = [...new Set([1, done, goalAt])].filter((c) => c >= 1 && c <= end)
++
++  return (
++    <div ref={box}>
++      <svg
++        width={W}
++        height={H}
++        viewBox={`0 0 ${W} ${H}`}
++        className="block font-sans"
++        role="img"
++        aria-label={`${f.bad} to ${f.good}: ${f.progress}% of the way after chapter ${done}; the forecast reaches the goal around chapter ${goalAt}.`}
++      >
++        {[0, 1, 2, 3, 4].map((i) => yMin + ((100 - yMin) * i) / 4).map((v, i) => (
++          <g key={i}>
++            <line x1={left} x2={W - right} y1={yAt(v)} y2={yAt(v)} stroke="#F0F0F0" strokeWidth="1" />
++            <image href={MOOD_FACES[i]} x={0} y={yAt(v) - 10} width={20} height={20} />
++          </g>
++        ))}
++        {/* The goal */}
++        <line x1={left} x2={W - right} y1={yAt(f.target)} y2={yAt(f.target)} stroke="#BDBDBD" strokeWidth="1" strokeDasharray="2 4" />
++        <text x={W - right} y={yAt(f.target) - 6} textAnchor="end" fontSize="11" fill="var(--color-text-secondary)">
++          Goal
++        </text>
++        <path d={band} fill={f.colour} opacity="0.16" />
++        <path d={path(f.forecast, done)} fill="none" stroke={f.colour} strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" />
++        <path d={path(f.past, 0)} fill="none" stroke={f.colour} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
++        {/* Now */}
++        <line x1={xAt(done)} x2={xAt(done)} y1={yAt(f.now) + 8} y2={top + plotH} stroke={f.colour} strokeWidth="1" strokeDasharray="2 3" />
++        <circle cx={xAt(done)} cy={yAt(f.now)} r="6" fill={f.colour} stroke="#FFFFFF" strokeWidth="2" />
++        <text x={xAt(done)} y={yAt(f.now) - 12} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--color-text-primary)">
++          Now
++        </text>
++        {/* The goal chapter */}
++        <circle cx={xAt(goalAt)} cy={yAt(f.forecast[f.forecast.length - 1])} r="4" fill="#FFFFFF" stroke={f.colour} strokeWidth="2" />
++        {ticks.map((c) => (
++          <text key={c} x={xAt(c)} y={H - 12} textAnchor={c === 1 ? 'start' : c === end ? 'end' : 'middle'} fontSize="11" fill="var(--color-text-secondary)">
++            {c === 1 ? 'Ch. 1' : c === goalAt ? `~${c}` : c}
++          </text>
++        ))}
++      </svg>
++    </div>
++  )
++}
++
++/** What helped: the session that carried it, then the techniques that led the most chapters. */
++function Helped({ p, flip }: { p: ProgressV9; flip: FlipProgressV9 }) {
++  const session = findSession(flip.session)
++  return (
++    <div className="flex flex-col gap-12">
++      <h3 className="px-4 text-[16px] font-medium leading-[22px] text-text-primary">What helped</h3>
++      <div className="grid grid-cols-2 gap-12">
++        {session && (
++          <Link
++            to={`/progress/${session.slug}`}
++            className="u-press relative col-span-2 flex h-[128px] flex-col justify-end overflow-hidden rounded-24 p-16 text-white"
++          >
++            <CoverImage photo={session.photo} gradient={session.gradient} width={480} height={240} />
++            <span className="relative text-[12px] leading-[16px] text-white/80">Session · {flip.chaptersDone} chapters</span>
++            <span className="relative flex items-center justify-between gap-8 text-[18px] font-semibold leading-[24px]">
++              <span className="truncate">{session.title}</span>
++              <ChevronRight size={18} aria-hidden="true" />
++            </span>
++          </Link>
++        )}
++        {p.techniques.slice(0, 2).map((t) => (
++          <Link
++            key={t.id}
++            to="/chat"
++            state={{ ask: `More ${t.name.toLowerCase()} in my next session, please.` }}
++            aria-label={`${t.name}: ask for more in your next session`}
++            className="u-press flex min-w-0 flex-col gap-8 rounded-24 border border-border-subtle bg-surface-default p-16"
++          >
++            <span className="flex size-32 items-center justify-center rounded-full bg-[#FFF1DB] text-[#B86200]" aria-hidden="true">
++              <Sparkles size={16} />
++            </span>
++            <span className="text-[15px] font-medium leading-[20px] text-text-primary">{t.name}</span>
++            <span className="text-[12px] leading-[16px] text-text-secondary">In {t.chapters} sleep chapters</span>
++          </Link>
++        ))}
++      </div>
++    </div>
++  )
++}
+diff --git a/src/designsystem/catalogue.ts b/src/designsystem/catalogue.ts
+index 09da534..3ac3e00 100644
+--- a/src/designsystem/catalogue.ts
++++ b/src/designsystem/catalogue.ts
+@@ -106,6 +106,7 @@ export const CATALOGUE: CatalogueEntry[] = [
+   { file: 'wellness/DataSourcesV6.tsx', name: 'DataSourcesV6', pattern: 'progress', purpose: 'Data sources as one compact list with a connect sheet and a synced summary (design v6).', useWhen: 'Progress → Data sources in v6.', states: ['connected', 'not connected', 'connect sheet', 'synced'], where: 'Progress' },
+   { file: 'wellness/CoachPlannerV7.tsx', name: 'CoachPlannerV7', pattern: 'progress', purpose: 'The Coach Planner: up to three game plans from the AI brain, a two-week calendar, a daily check-in and the re-plan after it (design v7).', useWhen: 'Progress → Plan in v7.', states: ['no plan', 'plans', 'check-in sheet', 'need picker', 're-planned'], where: 'Progress' },
+   { file: 'wellness/PermissionCard.tsx', name: 'PermissionCard', pattern: 'sheets', purpose: 'Asks before Aurelia reads a source: Deny, Allow once, Always allow (design v6).', useWhen: 'Wherever a reply needs a source not yet allowed; the synced screen shows it as the pattern.', states: ['asking', 'decided'], where: 'Progress → Data sources' },
++  { file: 'wellness/ProgressInsightsV9.tsx', name: 'ProgressInsightsV9', pattern: 'progress', purpose: 'Progress analytics made simple: a headline with a weekly delta pill, the state shifts as rows with a bar each, how you feel by chapter (solid past, dashed forecast in a likely range) and What helped cards, read from the AI brain (design v9).', useWhen: 'Progress in v9, below the journey cover.', states: ['example (no check-ins)', 'from the journey', 'from Coach Planner check-ins', 'a shift selected'], where: 'Progress' },
+   { file: 'wellness/ProgressAnalyticsV6.tsx', name: 'ProgressAnalyticsV6', pattern: 'progress', purpose: 'Progress analytics read from the AI brain’s sleep StateFlip plan (design v6).', useWhen: 'Progress → Your goals in v6.', states: ['example (no check-ins)', 'from check-ins'], where: 'Progress' },
+   { file: 'wellness/SourceTile.tsx', name: 'SourceTile', pattern: 'content', purpose: 'A source’s brand-neutral mark: its glyph on its own colour.', useWhen: 'Any list of data sources in v6.', states: ['default'], where: 'Progress → Data sources' },
+   { file: 'daily/WeekStrip.tsx', name: 'WeekStrip', pattern: 'progress', purpose: 'Mon–Sun with today framed; days to come greyed.', useWhen: 'Picking a day in the check-in or the journal.', states: ['today', 'selected', 'future (disabled)'], where: 'Daily check-in, Journal', figma: '16906:5374' },
+diff --git a/src/lib/chatActivity.ts b/src/lib/chatActivity.ts
+new file mode 100644
+index 0000000..322824b
+--- /dev/null
++++ b/src/lib/chatActivity.ts
+@@ -0,0 +1,44 @@
++import { readString, writeString } from './storage'
++import { dayKey } from './dailyCheckIn'
++
++/**
++ * Whether the person has sent a message in the chat today (U245). The daily
++ * check-in waits for it: a sheet asking how yesterday's session went, before
++ * the person had said a word, was the first thing every sign-in met.
++ *
++ * Kept as the day of the last message sent (`aurelia.chat.sentOn`) and the
++ * day the check-in last opened by itself (`aurelia.daily.promptedOn`), so it
++ * opens at most once a day. Both through lib/storage, so nothing throws.
++ */
++export const SENT_KEY = 'aurelia.chat.sentOn'
++export const PROMPTED_KEY = 'aurelia.daily.promptedOn'
++const EVENT = 'aurelia:chat-sent'
++
++export function markMessageSent(now = new Date()) {
++  writeString(SENT_KEY, dayKey(now))
++  if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENT))
++}
++
++export function sentMessageOn(day: string) {
++  return readString(SENT_KEY) === day
++}
++
++export function markPrompted(day: string) {
++  writeString(PROMPTED_KEY, day)
++}
++
++export function promptedOn(day: string) {
++  return readString(PROMPTED_KEY) === day
++}
++
++/** The daily check-in may open: a message was sent that day and it has not opened that day. */
++export function checkInDue(day: string) {
++  return sentMessageOn(day) && !promptedOn(day)
++}
++
++/** For useSyncExternalStore: fires when a message is sent in this tab. */
++export function subscribeSent(callback: () => void) {
++  if (typeof window === 'undefined') return () => {}
++  window.addEventListener(EVENT, callback)
++  return () => window.removeEventListener(EVENT, callback)
++}
+diff --git a/src/lib/progressV9.test.ts b/src/lib/progressV9.test.ts
+new file mode 100644
+index 0000000..68a5a7d
+--- /dev/null
++++ b/src/lib/progressV9.test.ts
+@@ -0,0 +1,69 @@
++import { describe, expect, it } from 'vitest'
++import { GOOD_SCORE, livePlan } from '../admin/data/chapters'
++import { flipNumbers, stateFlipById } from '../admin/data/stateFlips'
++import { EXAMPLE_FLIPS, SLEEP_ID, progressV9 } from './progressV9'
++import { progressModel } from './progressModel'
++
++const EMPTY = { plans: [], checkIns: [] }
++
++describe('progressV9 (U245)', () => {
++  it('is the labelled example without any check-in, read from the model', () => {
++    const p = progressV9(EMPTY, [], { today: '2026-12-09' })
++    expect(p.example).toBe(true)
++    expect(p.flips.map((f) => f.id).sort()).toEqual(EXAMPLE_FLIPS.map((e) => e.id).sort())
++    // Sorted by progress, the lead first, and the sentence says the lead's number.
++    for (let i = 1; i < p.flips.length; i++) expect(p.flips[i - 1].progress).toBeGreaterThanOrEqual(p.flips[i].progress)
++    expect(p.sentence).toContain(`${p.lead.progress}%`)
++    // The progress is livePlan's actual score, not a typed figure.
++    const sleep = p.flips.find((f) => f.id === SLEEP_ID)!
++    // Sleep agrees with the journey cover's example (progressModel, three chapters).
++    const m = progressModel([])
++    expect(sleep.now).toBe(m.now)
++    expect(sleep.chaptersDone).toBe(m.chaptersDone)
++    expect(sleep.progress).toBe(Math.round(((m.now - m.start) / (GOOD_SCORE - m.start)) * 100))
++    // The others are livePlan's actual score, not a typed figure.
++    const calm = p.flips.find((f) => f.id === 'SF-EMO-12')!
++    const live = livePlan(flipNumbers(stateFlipById('SF-EMO-12')!).medianChapters, [3, 4, 3, 4, 4, 5, 4, 4].map((feeling) => ({ feeling, helped: true })))
++    expect(calm.now).toBe(live.actual)
++    expect(p.techniques.length).toBeGreaterThan(0)
++  })
++
++  it('draws a forecast from now to the goal inside its likely range', () => {
++    const p = progressV9(EMPTY, [], { today: '2026-12-09' })
++    for (const f of p.flips) {
++      expect(f.past[0]).toBe(f.start)
++      expect(f.past[f.past.length - 1]).toBe(f.now)
++      expect(f.forecast[0]).toBe(f.now)
++      expect(f.forecast[f.forecast.length - 1]).toBeGreaterThanOrEqual(GOOD_SCORE)
++      // Faster pace reaches it sooner, slower later.
++      expect(f.high.length).toBeLessThanOrEqual(f.forecast.length)
++      expect(f.low.length).toBeGreaterThanOrEqual(f.forecast.length)
++      expect(f.delta).toBeGreaterThanOrEqual(0)
++    }
++  })
++
++  it('reads the journey check-ins on sleep when there is no plan', () => {
++    const now = Date.UTC(2026, 11, 9, 12)
++    const day = 24 * 60 * 60_000
++    const journey = [10, 9, 2, 1].map((d) => ({ at: now - d * day, mood: 4 }))
++    const p = progressV9(EMPTY, journey, { now, today: '2026-12-09' })
++    expect(p.example).toBe(false)
++    expect(p.flips).toHaveLength(1)
++    expect(p.lead.id).toBe(SLEEP_ID)
++    expect(p.lead.delta).toBeGreaterThan(0)
++  })
++
++  it('reads the Coach Planner needs and check-ins first', () => {
++    const planner = {
++      plans: [{ flipId: 'SF-EMO-12', startedAt: '2026-12-01', minutesPerDay: 15 }],
++      checkIns: [
++        { date: '2026-12-02', feeling: 2, helped: { 'SF-EMO-12': false }, note: '' },
++        { date: '2026-12-08', feeling: 2, helped: { 'SF-EMO-12': false }, note: '' },
++      ],
++    }
++    const p = progressV9(planner, [], { today: '2026-12-09' })
++    expect(p.example).toBe(false)
++    expect(p.flips.map((f) => f.id)).toEqual(['SF-EMO-12'])
++    expect(p.lead.chaptersDone).toBeGreaterThan(0)
++  })
++})
+diff --git a/src/lib/progressV9.ts b/src/lib/progressV9.ts
+new file mode 100644
+index 0000000..704734f
+--- /dev/null
++++ b/src/lib/progressV9.ts
+@@ -0,0 +1,233 @@
++// Progress analytics for design v9 (U245; A72 again, made simple).
++//
++// The business owner's reference: "Great Progress!" with a "+3% since last
++// week" pill, one sentence ("you moved from anxious to calm by 35%"), state
++// shifts with percentages, a chart of mood faces against chapters (solid past,
++// dashed forecast) and "What helped me?". This adds no model. Every number is
++// read from the one the admin shows:
++//
++// - per StateFlip: `livePlan` (admin/data/chapters.ts), the same predictions vs
++//   actuals the Coach Planner (v7) uses, with chapters to flip from
++//   `flipNumbers` (sleep: the full chapter plan);
++// - the forecast: the model's own `trajectory` from the actual score at the
++//   person's pace, as `livePlan` re-plans; the band is the same trajectory at
++//   that pace × 0.75 and × 1.35 (our assumption, labelled "likely range");
++// - what helped: the lead and supporting techniques of the sleep chapters done
++//   (`sleepChapterPlan`, the only StateFlip with techniques per chapter).
++//
++// What the person supplies: their Coach Planner needs and check-ins if they
++// have any, else their journey's check-ins (sleep, read by progressModel as
++// the journey cover and v6 read them). Without
++// either, a fixed example, and the screen says "Example". Pure, deterministic.
++
++import { GOOD_SCORE, livePlan, type PlanCheckIn } from '../admin/data/chapters'
++import { sleepChapterPlan } from '../admin/data/sleepChapterPlan'
++import { trajectory } from '../admin/data/stateFlipFormulas'
++import { flipNumbers, stateFlipById } from '../admin/data/stateFlips'
++import { PLAN_COLOURS, isoDay, type PlannerState } from './coachPlanner'
++import type { CheckIn } from './journey'
++import { progressModel } from './progressModel'
++
++export const SLEEP_ID = 'SF-PHY-01'
++/** The likely range around the forecast: the model's path at the person's pace × these (assumption). */
++export const BAND = [0.75, 1.35] as const
++
++/** The example, shown until there is a check-in: four needs, the last three check-ins of each this week. */
++export const EXAMPLE_FLIPS: { id: string; checkIns: number; session: string }[] = [
++  { id: 'SF-EMO-12', checkIns: 8, session: 'ocean-breath' },
++  { id: SLEEP_ID, checkIns: 0, session: 'night-rain-sleep' },
++  { id: 'SF-MEN-01', checkIns: 6, session: 'quiet-space' },
++  { id: 'SF-MEN-25', checkIns: 5, session: 'morning-spark' },
++]
++export const EXAMPLE_THIS_WEEK = 3
++/** The Coach Planner's three colours, and a fourth for the example's fourth need. */
++const COLOURS = [...PLAN_COLOURS, '#8E5CD9']
++const EXAMPLE_FEELINGS = [3, 4, 3, 4, 4, 5, 4, 4, 3, 4]
++
++export interface FlipProgressV9 {
++  id: string
++  bad: string
++  good: string
++  colour: string
++  /** Share of the way from start to 85, whole percent. */
++  progress: number
++  /** Change in that share over the last seven days, whole percent. */
++  delta: number
++  status: 'new' | 'better' | 'same' | 'worse'
++  chaptersDone: number
++  /** Chapters to the goal at the forecast pace. */
++  totalChapters: number
++  start: number
++  now: number
++  target: number
++  /** Score after each chapter done, index 0 = start. */
++  past: number[]
++  /** Forecast from now (index 0 = now) to the target. */
++  forecast: number[]
++  low: number[]
++  high: number[]
++  /** The session that carried it. */
++  session: string
++}
++
++export interface TechniqueV9 {
++  id: string
++  name: string
++  chapters: number
++}
++
++export interface ProgressV9 {
++  example: boolean
++  flips: FlipProgressV9[]
++  lead: FlipProgressV9
++  heading: string
++  sentence: string
++  techniques: TechniqueV9[]
++}
++
++const pct = (n: number) => Math.max(0, Math.min(100, Math.round(n * 100)))
++
++function flipProgress(id: string, colour: string, all: PlanCheckIn[], earlier: number, session: string): FlipProgressV9 | null {
++  const flip = stateFlipById(id)
++  if (!flip) return null
++  const chapters = flipNumbers(flip).medianChapters
++  const sleep = id === SLEEP_ID
++  const live = livePlan(chapters, all, { sleep })
++  const before = livePlan(chapters, all.slice(0, earlier), { sleep })
++  const start = live.original.start
++  const share = (score: number) => (score - start) / Math.max(1, GOOD_SCORE - start)
++  const past = live.points.slice(0, live.chaptersDone + 1).map((p, i) => (i === 0 ? start : (p.actual ?? p.predicted)))
++  const now = live.actual
++  const pace = live.pace
++  const forecast = now >= GOOD_SCORE ? [now] : trajectory(now, { speed: pace })
++  const low = now >= GOOD_SCORE ? [now] : trajectory(now, { speed: pace * BAND[0] })
++  const high = now >= GOOD_SCORE ? [now] : trajectory(now, { speed: pace * BAND[1] })
++  return {
++    id,
++    bad: flip.bad,
++    good: flip.good,
++    colour,
++    progress: pct(share(now)),
++    delta: pct(share(now)) - pct(share(before.actual)),
++    status: live.status,
++    chaptersDone: live.chaptersDone,
++    totalChapters: live.chaptersDone + forecast.length - 1,
++    start,
++    now,
++    target: GOOD_SCORE,
++    past,
++    forecast,
++    low,
++    high,
++    session,
++  }
++}
++
++/**
++ * Sleep from the journey (and its example), read exactly as the journey cover
++ * and v6 read it (lib/progressModel.ts: one check-in = one chapter of the
++ * sleep chapter plan, three chapters as the example), so the two never
++ * disagree on one screen. The forecast is the model's path from there.
++ */
++function sleepFromJourney(done: number, earlier: number, colour: string, session: string): FlipProgressV9 | null {
++  const flip = stateFlipById(SLEEP_ID)
++  if (!flip) return null
++  const m = progressModel(Array.from({ length: done }, (_, i) => ({ at: i, mood: 3 })))
++  const before = earlier ? progressModel(Array.from({ length: earlier }, (_, i) => ({ at: i, mood: 3 }))).now : m.start
++  const share = (score: number) => pct((score - m.start) / (GOOD_SCORE - m.start))
++  const now = m.now
++  const forecast = now >= GOOD_SCORE ? [now] : trajectory(now)
++  return {
++    id: SLEEP_ID,
++    bad: flip.bad,
++    good: flip.good,
++    colour,
++    progress: share(now),
++    delta: share(now) - share(before),
++    status: 'same',
++    chaptersDone: m.chaptersDone,
++    totalChapters: m.chaptersDone + forecast.length - 1,
++    start: m.start,
++    now,
++    target: GOOD_SCORE,
++    past: m.path.slice(0, m.chaptersDone).concat(now),
++    forecast,
++    low: now >= GOOD_SCORE ? [now] : trajectory(now, { speed: BAND[0] }),
++    high: now >= GOOD_SCORE ? [now] : trajectory(now, { speed: BAND[1] }),
++    session,
++  }
++}
++
++function techniques(sleepChapters: number): TechniqueV9[] {
++  const m = new Map<string, TechniqueV9>()
++  for (const c of sleepChapterPlan().slice(0, sleepChapters))
++    for (const d of c.drivers) {
++      if (d.role !== 'Leads' && d.role !== 'Supports') continue
++      const t = m.get(d.id) ?? { id: d.id, name: d.name, chapters: 0 }
++      t.chapters += 1
++      m.set(d.id, t)
++    }
++  return [...m.values()].sort((a, b) => b.chapters - a.chapters || a.name.localeCompare(b.name)).slice(0, 3)
++}
++
++const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
++
++function headingOf(lead: FlipProgressV9) {
++  if (lead.status === 'worse') return 'A slower week'
++  if (lead.delta > 0) return 'Great progress'
++  return 'Holding steady'
++}
++
++/** ISO day `n` days before `today`. */
++function daysBefore(today: string, n: number) {
++  const d = new Date(`${today}T00:00:00`)
++  d.setDate(d.getDate() - n)
++  const pad = (x: number) => String(x).padStart(2, '0')
++  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
++}
++
++/**
++ * The v9 analytics: the Coach Planner's needs and check-ins when there are any,
++ * else the journey's check-ins on sleep, else the example.
++ */
++export function progressV9(planner: PlannerState, journey: CheckIn[], opts: { now?: number; today?: string; journeySession?: string } = {}): ProgressV9 {
++  const nowMs = opts.now ?? Date.now()
++  const today = opts.today ?? isoDay(new Date(nowMs))
++  const weekStart = daysBefore(today, 6)
++  let flips: FlipProgressV9[] = []
++  let example = false
++  if (planner.plans.length && planner.checkIns.length) {
++    flips = planner.plans
++      .map((p, i) => {
++        const mine = planner.checkIns.filter((c) => c.date >= p.startedAt && c.date <= today && c.helped[p.flipId] !== undefined)
++        const all = mine.map((c) => ({ feeling: c.feeling, helped: c.helped[p.flipId] }))
++        const earlier = mine.filter((c) => c.date < weekStart).length
++        return flipProgress(p.flipId, COLOURS[i % COLOURS.length], all, earlier, opts.journeySession ?? 'night-rain-sleep')
++      })
++      .filter((f): f is FlipProgressV9 => f != null)
++  } else if (journey.length) {
++    const earlier = journey.filter((c) => nowMs - c.at > 7 * 24 * 60 * 60_000).length
++    const f = sleepFromJourney(journey.length, earlier, PLAN_COLOURS[0], opts.journeySession ?? 'night-rain-sleep')
++    flips = f ? [f] : []
++  }
++  if (!flips.length) {
++    example = true
++    flips = EXAMPLE_FLIPS.map((e, i) => {
++      // Sleep is the journey cover's own example (three chapters), so they agree.
++      if (e.id === SLEEP_ID) return sleepFromJourney(0, 0, COLOURS[i % COLOURS.length], e.session)
++      const all = EXAMPLE_FEELINGS.slice(0, e.checkIns).map((feeling) => ({ feeling, helped: true }))
++      return flipProgress(e.id, COLOURS[i % COLOURS.length], all, Math.max(0, e.checkIns - EXAMPLE_THIS_WEEK), e.session)
++    }).filter((f): f is FlipProgressV9 => f != null)
++  }
++  flips.sort((a, b) => b.progress - a.progress || a.id.localeCompare(b.id))
++  const lead = flips[0]
++  const sleep = flips.find((f) => f.id === SLEEP_ID)
++  return {
++    example,
++    flips,
++    lead,
++    heading: headingOf(lead),
++    sentence: `You moved from ${lower(lead.bad)} to ${lower(lead.good)} by ${lead.progress}%.`,
++    techniques: sleep ? techniques(sleep.chaptersDone) : [],
++  }
++}
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index 01e626e..45010b1 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -14,6 +14,7 @@ import { EmptyThread, EmptyThreadPrompts } from '../components/chat/EmptyThread'
+ import { ProactiveMessage } from '../components/chat/ProactiveMessage'
+ import { buildProactive, readDismissed, writeDismissed } from '../chat/proactive'
+ import { V6_SOURCES, readSources } from '../lib/sourceSync'
++import { markMessageSent } from '../lib/chatActivity'
+ import { ChatHeader } from '../components/chat/ChatHeader'
+ import { MiniPlayer } from '../components/chat/MiniPlayer'
+ import { PublishSheet } from '../components/chat/PublishSheet'
+@@ -726,6 +727,8 @@ export function ChatPage() {
+    */
+   function pushUserMessage(message: Omit<Message, 'id' | 'at' | 'status'>) {
+     const id = nextMessageId()
++    // The daily check-in waits for this (U245).
++    markMessageSent()
+     setMessages((current) => [...current, { ...message, id, at: Date.now(), status: 'sending' }])
+ 
+     const setStatus = (status: Status) =>
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 9e4b5f3..588e9f7 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -642,11 +642,11 @@ export function HomePage() {
+         {/* The live map is a community signal: Discover holds it in v4. */}
+         {v2 && !member && !v5 && <div className="lg:mt-48 [&>section]:lg:mt-0">{liveSection}</div>}
+         {/* Recreate from Community */}
+-        {/* v9 (A93): Create is one field; the community lives in Discover. */}
+-        {isEnabled('home.community') && !v9 && (
++        {/* v9 (A93) removed it; U245 brought it back exactly as v8 has it. */}
++        {isEnabled('home.community') && (
+         <section className="mt-24">
+-          <h2 className="text-style-body text-text-primary">{v9 ? 'For you' : member ? 'For you, from the community' : 'Recreate from Community'}</h2>
+-          <div data-v9-hide className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
++          <h2 className="text-style-body text-text-primary">{member ? 'For you, from the community' : 'Recreate from Community'}</h2>
++          <div className="-mx-20 mt-16 flex gap-8 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
+             {CATEGORY_FILTERS.map((filter) => (
+               <Chip
+                 key={filter}
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index e7952af..4ada076 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -28,6 +28,8 @@ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'
+ 
+ // v8 (U222): the "Your journey" story and the recommended-needs deck, read from the same model, so it loads only in v8.
+ const JourneyV8 = lazy(() => import('../components/wellness/JourneyV8'))
++// v9 (U245): analytics from the AI brain, made simple; loads only in v9.
++const ProgressInsightsV9 = lazy(() => import('../components/wellness/ProgressInsightsV9'))
+ 
+ /** The tab pill above the tab content — a standalone button per option
+  *  (dark fill when active, outline when not), not the shared
+@@ -262,6 +264,7 @@ export function WellnessPage() {
+         {tab === 'Analytics' && v8 && (
+           <Suspense fallback={<div className="mt-24 h-[300px] rounded-32 bg-surface-default" />}>
+             <JourneyV8
++              insights={v9 && <ProgressInsightsV9 />}
+               links={
+                 v9 && (
+                   <div className="mt-24 flex gap-8">
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 34457ca..0771192 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -318,14 +318,15 @@ export const UI_VERSIONS: UiVersion[] = [
+               items: [
+                 'Onboarding asks three questions.',
+                 'No coins anywhere.',
+-                'Progress is one view: your journey, with Plan and Data sources behind More.',
++                'Progress is one view: your journey, then how your shifts are going (a weekly change, a forecast, what helped), with Plan and Data sources behind More.',
++                'Create keeps Recent and the community shelf, as in v8.',
+                 'Discover shows stories and one shelf for you.',
+                 'Share only from your journey story.',
+               ],
+             },
+             {
+               group: 'Fewer words',
+-              items: ['About half the copy on Create, Discover, Progress, Me, chat, player and onboarding.', 'Larger type and more space on phones.'],
++              items: ['Less copy on onboarding, Create, Discover, Me, chat and the player.', 'Larger type and more space on phones.'],
+             },
+             {
+               group: 'Good to know',

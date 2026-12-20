@@ -1,0 +1,116 @@
+From 15211a4db469f08b0cbc9f3ad23eca5b8be65cbe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 17:07:58 +0000
+Subject: [PATCH] Proposal 2.1: remove the internal "Message to send" block;
+ reader pages carry no notes for us (U208)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/akpProposal21.test.ts      |  7 ++----
+ src/admin/data/akpProposal21.ts           |  8 -------
+ src/admin/pages/lab/AkpProposal21Page.tsx | 27 +++--------------------
+ 3 files changed, 5 insertions(+), 37 deletions(-)
+
+diff --git a/src/admin/data/akpProposal21.test.ts b/src/admin/data/akpProposal21.test.ts
+index 4400828..7fce73d 100644
+--- a/src/admin/data/akpProposal21.test.ts
++++ b/src/admin/data/akpProposal21.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from 'vitest'
+ import { baseAkps } from './akps'
+ import { universalOf } from './akpUniversal'
+-import { business18, BUSINESS_18, businessDimOf, DEFAULTS, sessionBuild, wellnessDepth, whatsappMessage } from './akpProposal21'
++import { business18, BUSINESS_18, businessDimOf, DEFAULTS, sessionBuild, wellnessDepth } from './akpProposal21'
+ 
+ describe('AKP proposal 2.1 (U199)', () => {
+   it('counts every Wellness AKP once in the third level', () => {
+@@ -48,11 +48,8 @@ describe('AKP proposal 2.1 (U199)', () => {
+     expect(s.slots.every((x) => x.value.length > 0)).toBe(true)
+     expect(s.video.count).toBeGreaterThan(0)
+   })
+-  it('phrases every default as “unless you say otherwise” or a send-us ask, and the message is 3 lines + link', () => {
++  it('phrases every default as “unless you say otherwise” or a send-us ask', () => {
+     for (const d of DEFAULTS) expect(d.text).toMatch(/unless you|until you/)
+-    const m = whatsappMessage('https://x').split('\n')
+-    expect(m).toHaveLength(4)
+-    expect(m[3]).toBe('https://x/admin/akp-proposal-2-1')
+   })
+ })
+ 
+diff --git a/src/admin/data/akpProposal21.ts b/src/admin/data/akpProposal21.ts
+index a1ffd49..2ef099e 100644
+--- a/src/admin/data/akpProposal21.ts
++++ b/src/admin/data/akpProposal21.ts
+@@ -252,11 +252,3 @@ export const DEFAULTS: { id: string; text: string; short: string }[] = [
+ 
+ export const PAGE_PATH = '/admin/akp-proposal-2-1'
+ 
+-export function whatsappMessage(origin = 'https://aurelia') {
+-  return [
+-    'Proposal 2.1: what changes on top of 2.0.',
+-    'Wellness keeps its 6 branches and goes one level deeper (layers and sub-branches with real AKPs); Business’s 5 branches become 18 drafted dimensions until you send yours; Product, Brand and Analysis are unchanged.',
+-    'Below it: how a session is built (unchanged, for reference) and the defaults we follow unless you say otherwise.',
+-    `${origin}${PAGE_PATH}`,
+-  ].join('\n')
+-}
+diff --git a/src/admin/pages/lab/AkpProposal21Page.tsx b/src/admin/pages/lab/AkpProposal21Page.tsx
+index a9c723d..2f22a4d 100644
+--- a/src/admin/pages/lab/AkpProposal21Page.tsx
++++ b/src/admin/pages/lab/AkpProposal21Page.tsx
+@@ -1,6 +1,6 @@
+ import {
+-  ArrowDown, ArrowRight, BarChart3, Briefcase, Check, ChevronDown, ChevronRight, Clapperboard, ClipboardList, Copy, FileText, FlaskConical,
+-  GitCompareArrows, GitMerge, Heart, Image as ImageIcon, MessageCircle, Mic, Music, Package, Route, SlidersHorizontal, Sparkles, Target, User, Wand2,
++  ArrowDown, ArrowRight, BarChart3, Briefcase, Check, ChevronDown, ChevronRight, Clapperboard, ClipboardList, FileText, FlaskConical,
++  GitCompareArrows, GitMerge, Heart, Image as ImageIcon, Mic, Music, Package, Route, SlidersHorizontal, Sparkles, Target, User, Wand2,
+   type LucideIcon,
+ } from 'lucide-react'
+ import { useState, type ReactNode } from 'react'
+@@ -9,7 +9,7 @@ import { Badge, PageHeader } from '../../components/ui'
+ import { GROUP_FILL } from '../../data/akpProposal'
+ import { LEVELS, structureHeadline, trees, type Tree } from '../../data/akpProposal2'
+ import { baseAkps } from '../../data/akps'
+-import { business18, DEFAULTS, LEVELS_21, sessionBuild, structure21, wellnessDepth, whatsappMessage, type DepthDim, type DiffMark, type Tree21 } from '../../data/akpProposal21'
++import { business18, DEFAULTS, LEVELS_21, sessionBuild, structure21, wellnessDepth, type DepthDim, type DiffMark, type Tree21 } from '../../data/akpProposal21'
+ import { Proposal2Structure } from './akpProposalParts'
+ import { ExampleScript } from './ExampleScriptView'
+ 
+@@ -542,26 +542,6 @@ function Defaults() {
+   )
+ }
+ 
+-function Message() {
+-  const [done, setDone] = useState(false)
+-  const text = whatsappMessage(typeof window === 'undefined' ? undefined : window.location.origin)
+-  return (
+-    <Section id="p21-message" icon={MessageCircle} color="var(--color-adm-ink-2)" kicker="Send" title="Message to send">
+-      <div className={card}>
+-        <pre className="min-w-0 text-13 break-words whitespace-pre-wrap text-adm-ink">{text}</pre>
+-        <button
+-          type="button"
+-          onClick={() => void navigator.clipboard?.writeText(text).then(() => setDone(true), () => setDone(false))}
+-          className="inline-flex min-h-44 w-fit items-center gap-6 rounded-12 border border-adm-line bg-adm-hover px-12 text-13 font-medium text-adm-ink hover:border-adm-ink-2"
+-        >
+-          {done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+-          {done ? 'Copied' : 'Copy message'}
+-        </button>
+-      </div>
+-    </Section>
+-  )
+-}
+-
+ /** Title index: the five answers in one glance, each jumping to its section. */
+ function Answers() {
+   const items: { to: string; icon: LucideIcon; color: string; label: string }[] = [
+@@ -601,7 +581,6 @@ export function AkpProposal21Page() {
+       <Prompt />
+       <Build />
+       <Defaults />
+-      <Message />
+       <p className="text-13 text-adm-ink-2">Earlier versions stay: <Link className={link} to="/admin/akp-proposal-2">AKP proposal 2.0</Link> · <Link className={link} to="/admin/akp-proposal">AKP proposal 1.0</Link>.</p>
+     </div>
+   )
+-- 
+2.43.0
+

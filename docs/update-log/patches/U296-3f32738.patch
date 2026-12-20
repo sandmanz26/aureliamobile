@@ -1,0 +1,2742 @@
+From 3f327380ea40f9953d752b2dd12bfdfee5e3c198 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 17:01:00 +0000
+Subject: [PATCH] AI brain: bad states, option B (U296, J402)
+
+Each StateFlip moves at its own speed, calibrated from its persona cohort
+median against sleep (sleep stays the reference at speed 1); severity
+bands set the start, triggers pick the leading practice. planForBadState
+in src/brain returns chapters, flip chapter, days, stages, deloads and
+leads. Sleep with no severity is unchanged (42 / 40 / 71). v15 kickstart
+and milestones read each plan's own shape; Admin -> Chapters gets a
+staging-only Bad states view; the Simulation Board marks iteration 1 as
+made with the previous model.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/research/bad-state-model.md         | 102 +++
+ public/proto/scenario-graph.json         | 850 +++++------------------
+ src/admin/components/BadStatesPanel.tsx  |  93 +++
+ src/admin/components/FlipPlansPanel.tsx  |   5 +-
+ src/admin/data/akpDashboardValue.test.ts |   5 +-
+ src/admin/data/approvedFeatures.test.ts  |   4 +-
+ src/admin/data/badStatePlan.ts           |  97 +++
+ src/admin/data/badStates.test.ts         |  91 +++
+ src/admin/data/badStates.ts              | 265 +++++++
+ src/admin/data/chapterRepetition.ts      |   9 +-
+ src/admin/data/flipPlans.ts              |  33 +-
+ src/admin/data/pacing.ts                 |   4 +-
+ src/admin/data/simulation/simulation.ts  |  13 +-
+ src/admin/data/sleepChapterPlan.ts       |  18 +-
+ src/admin/data/stateFlips.ts             |  13 +-
+ src/admin/data/wellnessSim.ts            |   4 +-
+ src/admin/pages/SimulationBoardPage.tsx  |   5 +-
+ src/admin/pages/lab/ChaptersPage.tsx     |   8 +
+ src/brain/index.ts                       |   5 +-
+ src/v14/proto/ProtoRunnerV14.tsx         |   2 +-
+ src/v14/proto/scenarioGraph.ts           |  17 +-
+ src/v15/KickstartV15.tsx                 |   2 +-
+ src/v15/MilestonePathV15.tsx             |   4 +-
+ src/v15/coach.ts                         |   2 +-
+ src/v15/kickstart.ts                     |  27 +-
+ src/v15/milestones.ts                    |  11 +-
+ src/v15/useCoachAction.ts                |   4 +-
+ src/v15/v15.test.ts                      |  12 +-
+ src/versions/releases.ts                 |   2 +
+ 29 files changed, 974 insertions(+), 733 deletions(-)
+ create mode 100644 docs/research/bad-state-model.md
+ create mode 100644 src/admin/components/BadStatesPanel.tsx
+ create mode 100644 src/admin/data/badStatePlan.ts
+ create mode 100644 src/admin/data/badStates.test.ts
+ create mode 100644 src/admin/data/badStates.ts
+
+diff --git a/docs/research/bad-state-model.md b/docs/research/bad-state-model.md
+new file mode 100644
+index 0000000..927d509
+--- /dev/null
++++ b/docs/research/bad-state-model.md
+@@ -0,0 +1,102 @@
++# The bad-state model (option B, U296, J402)
++
++The business owner asked for bad states in the AI brain, and said sleep is
++harder to flip than mental fog. Until U296 every plan was the sleep plan: 42
++chapters, the flip at chapter 40, about 71 days, deloads at 7/14/21/28/35,
++because `trajectory(BAD_SCORE)` was called with no speed for every StateFlip.
++
++Code: `src/admin/data/badStates.ts` (profiles, calibration),
++`src/admin/data/badStatePlan.ts` (the brain API), tests in
++`src/admin/data/badStates.test.ts`. Admin view: Admin → Chapters → "Bad
++states" (staging only, `RELEASES.badStates`).
++
++## The model
++
++1. **StateFlipProfile: difficulty and speed.** `speed` multiplies the one
++   model's uplift per chapter. It is calibrated by a function
++   (`calibrateSpeed`), not typed: the plan for a StateFlip aims at
++   `medianChapters × (42 ÷ 34)`, sleep's plan length over sleep's cohort
++   median, so sleep is the reference at speed exactly 1. Difficulty is read
++   from that target: 35 chapters or more is harder, under 24 easier.
++2. **BadStateProfile: severity and triggers.** Severity bands set the start
++   score; triggers put one practice first in one layer and never change the
++   length.
++3. **The rule.** `start = band.start` (25 with no severity), `path =
++   trajectory(start, { speed })`, the stage split from the existing 45 / 65
++   cut-offs, a deload after every `DELOAD_AFTER` (6) build chapters. Non-sleep
++   repetition plans now get the StateFlip's own `meanChance` instead of 0.5.
++4. **Brain API.** `planForBadState({ flipId, severity, trigger })` in
++   `src/brain` returns chapters, flip chapter, days, stage split, deloads,
++   leads per layer, chance and `needsReview`.
++
++### The default: no severity means start 25
++
++The brief asked for moderate to be the default and for sleep's numbers to stay
++42 / 40 / 71. Those two cannot both hold (sleep's moderate band starts at 40,
++which gives 32 / 32 / 68). The brain keeps today's numbers when no severity is
++passed: the start is `BAD_SCORE` (25), the calibration person every plan was
++built for. Iteration 2 should pass `moderate` explicitly per persona.
++
++## Before and after (start 25 unless a severity is given)
++
++| StateFlip | Before (all) | No severity | Severe (25) | Moderate | Mild |
++|---|---|---|---|---|---|
++| Sleep SF-PHY-01 | 42 / 40 / 71 | 42 / 40 / 71 | 42 / 40 / 71 | 32 / 32 / 68 (start 40) | 16 / 16 / 41 (start 65) |
++| Stress SF-EMO-11 | 42 / 40 / 71 | 23 / 23 / 43 | 23 / 23 / 43 | 19 / 18 / 40 (37) | 13 / 12 / 34 (55) |
++| Anxiety SF-EMO-02 | 42 / 40 / 71 | 21 / 20 / 40 | 21 / 20 / 40 | 18 / 17 / 37 (37) | 12 / 11 / 33 (55) |
++| Low mood SF-EMO-01 | 42 / 40 / 71 | 25 / 24 / 43 | 25 / 24 / 43 | 20 / 20 / 43 (37) | 14 / 13 / 36 (55) |
++| Foggy head SF-MEN-04 (reference) | 42 / 40 / 71 | 22 / 22 / 43 | 22 / 22 / 43 | 18 / 17 / 36 (37) | 12 / 12 / 34 (55) |
++
++Plan chapters / flip chapter on the repetition schedule / days at the
++standard pace (6 days a week, 15 minutes).
++
++| StateFlip | Speed | Difficulty | Cohort chapters p25 · median · p75 | Mean chance |
++|---|---|---|---|---|
++| Sleep | 1 | Harder | 20.3 · 34 · 44 | 0.488 |
++| Stress | 1.778 | Easier | 13.5 · 19 · 26.5 | 0.540 |
++| Anxiety | 1.923 | Easier | 12.5 · 17 · 22 | 0.539 |
++| Low mood | 1.619 | Standard | 14 · 20 · 22.3 | 0.545 |
++| Foggy head | 1.861 | Easier | 14 · 17.5 · 25 | 0.550 |
++
++Sleep is slower than foggy head, as the business owner said.
++
++## Real repo data vs assumption
++
++**From the repo (computed from the 1,000 v4 personas):** `medianChapters`,
++the p25 / p75 spread and `meanChance` per StateFlip (`flipNumbers`,
++`flipChapterList`); sleep's plan length (42) and its repetition schedule;
++sleep's severity cut-offs (`severityOf`: under 40 severe, 40–64 moderate,
++65–84 mild).
++
++**Assumptions (labelled `persona-cohort (assumption)` or `needsReview`):**
++
++- that a StateFlip's plan should scale with its cohort median by sleep's ratio;
++- the difficulty labels and their cut-offs (35 / 24 chapters);
++- the bands outside sleep: severe 25, moderate 37, mild 55;
++- every trigger and the lead it picks, sleep's included;
++- the scale notes (PSS-10 for stress, GAD-7 for anxiety, PHQ-9 for low mood),
++  text only, "assumption, needs clinical review".
++
++The other ~120 StateFlips keep speed 1 (42 chapters) until signed off.
++
++## Sleep's bands and severityOf
++
++Sleep's bands start at the first score of each severityOf range (25 for
++severe, 40, 65), so a person put in a band reads back into the same band.
++That is why sleep's moderate starts at 40, not 37.
++
++## Sign-off list (the business owner or a clinician)
++
++1. Calibrating speed from the persona cohort median (and sleep as the reference).
++2. The default when no severity is given (start 25) versus moderate.
++3. Band starts outside sleep (25 / 37 / 55).
++4. Triggers and their leads for sleep, stress, anxiety and low mood.
++5. The scale mappings (PSS-10, GAD-7, PHQ-9).
++6. Whether to calibrate the other ~120 StateFlips the same way.
++
++## Iteration 1
++
++`iteration1.json` is frozen and unchanged. The Simulation Board says it was
++made with the previous brain model (all flips 40 chapters). The persona type
++has an optional `badState` (`flipId`, `severity`, `trigger`) for iteration 2.
++Iteration 2 has not been run.
+diff --git a/public/proto/scenario-graph.json b/public/proto/scenario-graph.json
+index 7d907c1..d6aac08 100644
+--- a/public/proto/scenario-graph.json
++++ b/public/proto/scenario-graph.json
+@@ -2257,23 +2257,21 @@
+       "bad": "Persistent stress",
+       "good": "Tranquility",
+       "slug": "ocean-breath",
+-      "planChapters": 42,
+-      "flipChapter": 40,
++      "planChapters": 23,
++      "flipChapter": 23,
+       "range": [
+-        40,
+-        42
++        23,
++        23
+       ],
+-      "halfway": 16,
+-      "easier": 22,
+-      "learnt": 9,
++      "halfway": 9,
++      "easier": 12,
++      "learnt": 5,
+       "deloads": [
+         7,
+         14,
+-        21,
+-        28,
+-        35
++        21
+       ],
+-      "days": 71,
++      "days": 43,
+       "firstLead": "Breathing techniques",
+       "firstReason": "A slow out-breath lowers arousal within minutes, so a 3-minute first chapter can be felt",
+       "chapters": [
+@@ -2297,15 +2295,6 @@
+         },
+         {
+           "n": 3,
+-          "lead": "Breathing techniques",
+-          "minutes": 4,
+-          "kind": "build",
+-          "day": 2,
+-          "layer": "mood",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 4,
+           "lead": "Progressive relaxation",
+           "minutes": 5,
+           "kind": "build",
+@@ -2314,328 +2303,184 @@
+           "revisits": 1
+         },
+         {
+-          "n": 5,
+-          "lead": "Progressive relaxation",
+-          "minutes": 5,
+-          "kind": "build",
+-          "day": 3,
+-          "layer": "mood",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 6,
++          "n": 4,
+           "lead": "Progressive relaxation",
+           "minutes": 5,
+           "kind": "build",
+-          "day": 3,
+-          "layer": "mood",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 7,
+-          "lead": "Physical grounding ritual",
+-          "minutes": 3,
+-          "kind": "deload",
+-          "day": 4,
++          "day": 2,
+           "layer": "mood",
+           "revisits": 0
+         },
+         {
+-          "n": 8,
+-          "lead": "Physical grounding ritual",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 4,
+-          "layer": "mood",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 9,
++          "n": 5,
+           "lead": "Physical grounding ritual",
+           "minutes": 6,
+           "kind": "build",
+-          "day": 5,
++          "day": 3,
+           "layer": "mood",
+           "revisits": 1
+         },
+         {
+-          "n": 10,
+-          "lead": "Stress recovery",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 6,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 11,
++          "n": 6,
+           "lead": "Stress recovery",
+           "minutes": 6,
+           "kind": "build",
+-          "day": 8,
++          "day": 4,
+           "layer": "habit",
+           "revisits": 1
+         },
+         {
+-          "n": 12,
++          "n": 7,
+           "lead": "Stress recovery",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 9,
++          "minutes": 4,
++          "kind": "deload",
++          "day": 4,
+           "layer": "habit",
+-          "revisits": 1
++          "revisits": 0
+         },
+         {
+-          "n": 13,
++          "n": 8,
+           "lead": "Stress recovery",
+           "minutes": 6,
+           "kind": "build",
+-          "day": 10,
+-          "layer": "habit",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 14,
+-          "lead": "Stress recovery",
+-          "minutes": 4,
+-          "kind": "deload",
+-          "day": 11,
++          "day": 6,
+           "layer": "habit",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 15,
++          "n": 9,
+           "lead": "Masterful letting go",
+           "minutes": 7,
+           "kind": "build",
+-          "day": 12,
++          "day": 8,
+           "layer": "habit",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 16,
++          "n": 10,
+           "lead": "Masterful letting go",
+           "minutes": 7,
+           "kind": "build",
+-          "day": 12,
++          "day": 9,
+           "layer": "habit",
+           "revisits": 0
+         },
+         {
+-          "n": 17,
+-          "lead": "Masterful letting go",
+-          "minutes": 7,
+-          "kind": "build",
+-          "day": 15,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 18,
++          "n": 11,
+           "lead": "Masterful letting go",
+-          "minutes": 7,
++          "minutes": 8,
+           "kind": "build",
+-          "day": 15,
++          "day": 10,
+           "layer": "habit",
+           "revisits": 0
+         },
+         {
+-          "n": 19,
++          "n": 12,
+           "lead": "Calmness",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 17,
++          "day": 12,
+           "layer": "habit",
+           "revisits": 2
+         },
+         {
+-          "n": 20,
+-          "lead": "Calmness",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 19,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 21,
+-          "lead": "Calmness",
+-          "minutes": 4,
+-          "kind": "deload",
+-          "day": 19,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 22,
++          "n": 13,
+           "lead": "Calmness",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 22,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 23,
+-          "lead": "Emotional stability states",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 24,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 24,
+-          "lead": "Emotional stability states",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 26,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 25,
+-          "lead": "Emotional stability states",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 29,
++          "day": 15,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 26,
++          "n": 14,
+           "lead": "Emotional stability states",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 31,
++          "minutes": 5,
++          "kind": "deload",
++          "day": 15,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 27,
++          "n": 15,
+           "lead": "Emotional stability states",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 33,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 28,
+-          "lead": "Emotional stability states",
+-          "minutes": 5,
+-          "kind": "deload",
+-          "day": 33,
++          "day": 17,
+           "layer": "skill",
+           "revisits": 1
+         },
+         {
+-          "n": 29,
++          "n": 16,
+           "lead": "Emotional stability states",
+-          "minutes": 9,
+-          "kind": "build",
+-          "day": 36,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 30,
+-          "lead": "Emotional regulation",
+-          "minutes": 9,
++          "minutes": 8,
+           "kind": "build",
+-          "day": 38,
++          "day": 19,
+           "layer": "skill",
+-          "revisits": 0
++          "revisits": 2
+         },
+         {
+-          "n": 31,
+-          "lead": "Emotional regulation",
++          "n": 17,
++          "lead": "Emotional stability states",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 40,
++          "day": 22,
+           "layer": "skill",
+-          "revisits": 0
++          "revisits": 1
+         },
+         {
+-          "n": 32,
++          "n": 18,
+           "lead": "Emotional regulation",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 43,
++          "day": 24,
+           "layer": "skill",
+-          "revisits": 2
++          "revisits": 1
+         },
+         {
+-          "n": 33,
++          "n": 19,
+           "lead": "Emotional regulation",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 45,
++          "day": 26,
+           "layer": "skill",
+           "revisits": 1
+         },
+         {
+-          "n": 34,
++          "n": 20,
+           "lead": "Emotional regulation",
+-          "minutes": 9,
++          "minutes": 10,
+           "kind": "build",
+-          "day": 48,
++          "day": 31,
+           "layer": "skill",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 35,
+-          "lead": "Emotional regulation",
++          "n": 21,
++          "lead": "Resilience building",
+           "minutes": 5,
+           "kind": "deload",
+-          "day": 48,
++          "day": 31,
+           "layer": "skill",
+-          "revisits": 1
++          "revisits": 3
+         },
+         {
+-          "n": 36,
+-          "lead": "Emotional regulation",
++          "n": 22,
++          "lead": "Resilience building",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 52,
++          "day": 33,
+           "layer": "skill",
+-          "revisits": 0
++          "revisits": 1
+         },
+         {
+-          "n": 37,
++          "n": 23,
+           "lead": "Resilience building",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 55,
++          "day": 38,
+           "layer": "skill",
+           "revisits": 1
+-        },
+-        {
+-          "n": 38,
+-          "lead": "Resilience building",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 59,
+-          "layer": "skill",
+-          "revisits": 2
+-        },
+-        {
+-          "n": 39,
+-          "lead": "Resilience building",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 62,
+-          "layer": "skill",
+-          "revisits": 2
+-        },
+-        {
+-          "n": 40,
+-          "lead": "Resilience building",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 66,
+-          "layer": "skill",
+-          "revisits": 0
+         }
+       ]
+     },
+@@ -2647,23 +2492,20 @@
+       "bad": "Feeling anxious or on edge",
+       "good": "Security",
+       "slug": "deep-grounding",
+-      "planChapters": 42,
+-      "flipChapter": 40,
++      "planChapters": 21,
++      "flipChapter": 20,
+       "range": [
+-        40,
+-        42
++        20,
++        21
+       ],
+-      "halfway": 16,
+-      "easier": 22,
+-      "learnt": 9,
++      "halfway": 8,
++      "easier": 11,
++      "learnt": 5,
+       "deloads": [
+         7,
+-        14,
+-        21,
+-        28,
+-        35
++        14
+       ],
+-      "days": 71,
++      "days": 40,
+       "firstLead": "Physical grounding ritual",
+       "firstReason": "Grounding through the senses brings attention to the present when someone is on edge, without asking them to change their breath",
+       "chapters": [
+@@ -2687,15 +2529,6 @@
+         },
+         {
+           "n": 3,
+-          "lead": "Physical grounding ritual",
+-          "minutes": 4,
+-          "kind": "build",
+-          "day": 2,
+-          "layer": "mood",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 4,
+           "lead": "Breathing techniques",
+           "minutes": 5,
+           "kind": "build",
+@@ -2704,34 +2537,16 @@
+           "revisits": 1
+         },
+         {
+-          "n": 5,
+-          "lead": "Breathing techniques",
+-          "minutes": 5,
+-          "kind": "build",
+-          "day": 3,
+-          "layer": "mood",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 6,
++          "n": 4,
+           "lead": "Breathing techniques",
+-          "minutes": 5,
++          "minutes": 6,
+           "kind": "build",
+           "day": 3,
+           "layer": "mood",
+           "revisits": 0
+         },
+         {
+-          "n": 7,
+-          "lead": "Visual anchoring technique",
+-          "minutes": 3,
+-          "kind": "deload",
+-          "day": 4,
+-          "layer": "mood",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 8,
++          "n": 5,
+           "lead": "Visual anchoring technique",
+           "minutes": 6,
+           "kind": "build",
+@@ -2740,292 +2555,139 @@
+           "revisits": 1
+         },
+         {
+-          "n": 9,
+-          "lead": "Visual anchoring technique",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 5,
+-          "layer": "mood",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 10,
+-          "lead": "Calmness",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 6,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 11,
+-          "lead": "Calmness",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 8,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 12,
+-          "lead": "Calmness",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 9,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 13,
++          "n": 6,
+           "lead": "Calmness",
+           "minutes": 6,
+           "kind": "build",
+-          "day": 10,
++          "day": 5,
+           "layer": "habit",
+-          "revisits": 0
++          "revisits": 2
+         },
+         {
+-          "n": 14,
++          "n": 7,
+           "lead": "Calmness",
+           "minutes": 4,
+           "kind": "deload",
+-          "day": 11,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 15,
+-          "lead": "Grounding and centering",
+-          "minutes": 7,
+-          "kind": "build",
+-          "day": 12,
++          "day": 5,
+           "layer": "habit",
+-          "revisits": 1
++          "revisits": 0
+         },
+         {
+-          "n": 16,
+-          "lead": "Grounding and centering",
++          "n": 8,
++          "lead": "Calmness",
+           "minutes": 7,
+           "kind": "build",
+-          "day": 12,
++          "day": 8,
+           "layer": "habit",
+-          "revisits": 0
++          "revisits": 2
+         },
+         {
+-          "n": 17,
++          "n": 9,
+           "lead": "Grounding and centering",
+           "minutes": 7,
+           "kind": "build",
+-          "day": 15,
++          "day": 8,
+           "layer": "habit",
+           "revisits": 1
+         },
+         {
+-          "n": 18,
++          "n": 10,
+           "lead": "Grounding and centering",
+-          "minutes": 7,
++          "minutes": 8,
+           "kind": "build",
+-          "day": 15,
++          "day": 10,
+           "layer": "habit",
+           "revisits": 0
+         },
+         {
+-          "n": 19,
++          "n": 11,
+           "lead": "Progressive relaxation",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 17,
++          "day": 13,
+           "layer": "habit",
+           "revisits": 2
+         },
+         {
+-          "n": 20,
+-          "lead": "Progressive relaxation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 19,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 21,
+-          "lead": "Progressive relaxation",
+-          "minutes": 4,
+-          "kind": "deload",
+-          "day": 19,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 22,
++          "n": 12,
+           "lead": "Progressive relaxation",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 22,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 23,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 24,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 24,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 26,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 25,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 29,
++          "day": 16,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 26,
++          "n": 13,
+           "lead": "Emotional regulation",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 31,
++          "day": 18,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 27,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 33,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 28,
++          "n": 14,
+           "lead": "Emotional regulation",
+           "minutes": 5,
+           "kind": "deload",
+-          "day": 33,
++          "day": 18,
+           "layer": "skill",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 29,
++          "n": 15,
+           "lead": "Emotional regulation",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 36,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 30,
+-          "lead": "Calm alertness",
+-          "minutes": 9,
+-          "kind": "build",
+-          "day": 38,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 31,
+-          "lead": "Calm alertness",
+-          "minutes": 9,
+-          "kind": "build",
+-          "day": 40,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 32,
+-          "lead": "Calm alertness",
+-          "minutes": 9,
+-          "kind": "build",
+-          "day": 43,
++          "day": 20,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 33,
++          "n": 16,
+           "lead": "Calm alertness",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 45,
++          "day": 23,
+           "layer": "skill",
+           "revisits": 1
+         },
+         {
+-          "n": 34,
++          "n": 17,
+           "lead": "Calm alertness",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 48,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 35,
+-          "lead": "Calm alertness",
+-          "minutes": 5,
+-          "kind": "deload",
+-          "day": 48,
++          "day": 25,
+           "layer": "skill",
+           "revisits": 1
+         },
+         {
+-          "n": 36,
++          "n": 18,
+           "lead": "Calm alertness",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 52,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 37,
+-          "lead": "Emotional stability states",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 55,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 38,
+-          "lead": "Emotional stability states",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 59,
++          "day": 27,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 39,
++          "n": 19,
+           "lead": "Emotional stability states",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 62,
++          "day": 31,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 40,
++          "n": 20,
+           "lead": "Emotional stability states",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 66,
++          "day": 34,
+           "layer": "skill",
+-          "revisits": 0
++          "revisits": 2
+         }
+       ]
+     },
+@@ -3037,23 +2699,21 @@
+       "bad": "Low mood",
+       "good": "Emotional vitality",
+       "slug": "golden-hour",
+-      "planChapters": 42,
+-      "flipChapter": 40,
++      "planChapters": 25,
++      "flipChapter": 24,
+       "range": [
+-        40,
+-        42
++        24,
++        25
+       ],
+-      "halfway": 16,
+-      "easier": 22,
+-      "learnt": 9,
++      "halfway": 9,
++      "easier": 13,
++      "learnt": 6,
+       "deloads": [
+         7,
+         14,
+-        21,
+-        28,
+-        35
++        21
+       ],
+-      "days": 71,
++      "days": 43,
+       "firstLead": "Three good things",
+       "firstReason": "Noticing three small good things is short, concrete and asks for no energy the person may not have",
+       "chapters": [
+@@ -3077,12 +2737,12 @@
+         },
+         {
+           "n": 3,
+-          "lead": "Three good things",
+-          "minutes": 4,
++          "lead": "Joyful vitality",
++          "minutes": 5,
+           "kind": "build",
+           "day": 2,
+           "layer": "mood",
+-          "revisits": 0
++          "revisits": 1
+         },
+         {
+           "n": 4,
+@@ -3091,329 +2751,185 @@
+           "kind": "build",
+           "day": 2,
+           "layer": "mood",
+-          "revisits": 1
++          "revisits": 0
+         },
+         {
+           "n": 5,
+-          "lead": "Joyful vitality",
+-          "minutes": 5,
++          "lead": "Gratitude practices",
++          "minutes": 6,
+           "kind": "build",
+           "day": 3,
+           "layer": "mood",
+-          "revisits": 0
++          "revisits": 1
+         },
+         {
+           "n": 6,
+-          "lead": "Joyful vitality",
+-          "minutes": 5,
++          "lead": "Gratitude practices",
++          "minutes": 6,
+           "kind": "build",
+-          "day": 3,
++          "day": 4,
+           "layer": "mood",
+           "revisits": 0
+         },
+         {
+           "n": 7,
+-          "lead": "Gratitude practices",
+-          "minutes": 3,
++          "lead": "Self-Compassion",
++          "minutes": 4,
+           "kind": "deload",
+           "day": 4,
+-          "layer": "mood",
++          "layer": "habit",
+           "revisits": 0
+         },
+         {
+           "n": 8,
+-          "lead": "Gratitude practices",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 4,
+-          "layer": "mood",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 9,
+-          "lead": "Gratitude practices",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 5,
+-          "layer": "mood",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 10,
+           "lead": "Self-Compassion",
+           "minutes": 6,
+           "kind": "build",
+-          "day": 6,
++          "day": 5,
+           "layer": "habit",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 11,
++          "n": 9,
+           "lead": "Self-Compassion",
+-          "minutes": 6,
++          "minutes": 7,
+           "kind": "build",
+           "day": 8,
+           "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 12,
+-          "lead": "Self-Compassion",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 9,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 13,
+-          "lead": "Self-Compassion",
+-          "minutes": 6,
+-          "kind": "build",
+-          "day": 10,
+-          "layer": "habit",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 14,
+-          "lead": "Self-Compassion",
+-          "minutes": 4,
+-          "kind": "deload",
+-          "day": 11,
+-          "layer": "habit",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 15,
++          "n": 10,
+           "lead": "Reflective journaling",
+           "minutes": 7,
+           "kind": "build",
+-          "day": 12,
++          "day": 8,
+           "layer": "habit",
+           "revisits": 1
+         },
+         {
+-          "n": 16,
++          "n": 11,
+           "lead": "Reflective journaling",
+-          "minutes": 7,
++          "minutes": 8,
+           "kind": "build",
+-          "day": 12,
++          "day": 10,
+           "layer": "habit",
+           "revisits": 0
+         },
+         {
+-          "n": 17,
+-          "lead": "Reflective journaling",
+-          "minutes": 7,
+-          "kind": "build",
+-          "day": 15,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 18,
++          "n": 12,
+           "lead": "Reflective journaling",
+-          "minutes": 7,
+-          "kind": "build",
+-          "day": 15,
+-          "layer": "habit",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 19,
+-          "lead": "Energized recovery",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 17,
++          "day": 12,
+           "layer": "habit",
+           "revisits": 2
+         },
+         {
+-          "n": 20,
++          "n": 13,
+           "lead": "Energized recovery",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 19,
++          "day": 15,
+           "layer": "habit",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 21,
++          "n": 14,
+           "lead": "Energized recovery",
+-          "minutes": 4,
++          "minutes": 5,
+           "kind": "deload",
+-          "day": 19,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 22,
+-          "lead": "Energized recovery",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 22,
+-          "layer": "habit",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 23,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 24,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 24,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 26,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 25,
+-          "lead": "Emotional regulation",
+-          "minutes": 8,
+-          "kind": "build",
+-          "day": 29,
++          "day": 15,
+           "layer": "skill",
+-          "revisits": 2
++          "revisits": 0
+         },
+         {
+-          "n": 26,
++          "n": 15,
+           "lead": "Emotional regulation",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 31,
++          "day": 17,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 27,
++          "n": 16,
+           "lead": "Emotional regulation",
+           "minutes": 8,
+           "kind": "build",
+-          "day": 33,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 28,
+-          "lead": "Emotional regulation",
+-          "minutes": 5,
+-          "kind": "deload",
+-          "day": 33,
++          "day": 19,
+           "layer": "skill",
+           "revisits": 1
+         },
+         {
+-          "n": 29,
++          "n": 17,
+           "lead": "Emotional regulation",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 36,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 30,
+-          "lead": "Empowered emotional resilience",
+-          "minutes": 9,
+-          "kind": "build",
+-          "day": 38,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 31,
+-          "lead": "Empowered emotional resilience",
+-          "minutes": 9,
+-          "kind": "build",
+-          "day": 40,
++          "day": 22,
+           "layer": "skill",
+-          "revisits": 0
++          "revisits": 2
+         },
+         {
+-          "n": 32,
+-          "lead": "Empowered emotional resilience",
++          "n": 18,
++          "lead": "Emotional regulation",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 43,
++          "day": 24,
+           "layer": "skill",
+-          "revisits": 2
++          "revisits": 1
+         },
+         {
+-          "n": 33,
++          "n": 19,
+           "lead": "Empowered emotional resilience",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 45,
++          "day": 26,
+           "layer": "skill",
+           "revisits": 1
+         },
+         {
+-          "n": 34,
++          "n": 20,
+           "lead": "Empowered emotional resilience",
+           "minutes": 9,
+           "kind": "build",
+-          "day": 48,
++          "day": 29,
+           "layer": "skill",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 35,
++          "n": 21,
+           "lead": "Empowered emotional resilience",
+           "minutes": 5,
+           "kind": "deload",
+-          "day": 48,
++          "day": 29,
+           "layer": "skill",
+-          "revisits": 1
++          "revisits": 2
+         },
+         {
+-          "n": 36,
++          "n": 22,
+           "lead": "Empowered emotional resilience",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 52,
+-          "layer": "skill",
+-          "revisits": 0
+-        },
+-        {
+-          "n": 37,
+-          "lead": "Resilience building",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 55,
+-          "layer": "skill",
+-          "revisits": 1
+-        },
+-        {
+-          "n": 38,
+-          "lead": "Resilience building",
+-          "minutes": 10,
+-          "kind": "build",
+-          "day": 59,
++          "day": 32,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 39,
++          "n": 23,
+           "lead": "Resilience building",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 62,
++          "day": 37,
+           "layer": "skill",
+           "revisits": 2
+         },
+         {
+-          "n": 40,
++          "n": 24,
+           "lead": "Resilience building",
+           "minutes": 10,
+           "kind": "build",
+-          "day": 66,
++          "day": 39,
+           "layer": "skill",
+           "revisits": 0
+         }
+diff --git a/src/admin/components/BadStatesPanel.tsx b/src/admin/components/BadStatesPanel.tsx
+new file mode 100644
+index 0000000..d22bea1
+--- /dev/null
++++ b/src/admin/components/BadStatesPanel.tsx
+@@ -0,0 +1,93 @@
++import { useMemo, useState } from 'react'
++import { planForBadState } from '../data/badStatePlan'
++import { badStateProfile, CALIBRATED_IDS, DIFFICULTY_TEXT, flipProfile } from '../data/badStates'
++import { stateFlipById } from '../data/stateFlips'
++import type { Severity } from '../data/stateFlipSleep'
++import { Badge } from './ui'
++
++const SEVERITIES: Severity[] = ['severe', 'moderate', 'mild']
++const SHORT: Record<string, string> = { 'SF-PHY-01': 'Sleep', 'SF-EMO-11': 'Stress', 'SF-EMO-02': 'Anxiety', 'SF-EMO-01': 'Low mood', 'SF-MEN-04': 'Foggy head' }
++
++/** Option B (U296): per StateFlip, difficulty and speed, the chapters range, severity bands, triggers and what needs sign-off. */
++export function BadStatesPanel() {
++  const rows = useMemo(() => CALIBRATED_IDS.map((id) => ({ id, p: flipProfile(id), b: badStateProfile(id), plans: SEVERITIES.map((s) => planForBadState({ flipId: id, severity: s })) })), [])
++  const [flip, setFlip] = useState<string>(CALIBRATED_IDS[0])
++  const sel = rows.find((r) => r.id === flip)!
++  return (
++    <div data-bad-states className="flex min-w-0 flex-col gap-12">
++      <div className="min-w-0 overflow-x-auto">
++        <table className="w-full min-w-[640px] text-left text-12">
++          <thead className="text-adm-ink-2">
++            <tr>
++              <th className="py-4 pr-8 font-medium">StateFlip</th>
++              <th className="py-4 pr-8 font-medium">Difficulty</th>
++              <th className="py-4 pr-8 font-medium">Speed</th>
++              <th className="py-4 pr-8 font-medium">Cohort chapters (p25 · median · p75)</th>
++              <th className="py-4 pr-8 font-medium">Plan: severe · moderate · mild</th>
++              <th className="py-4 pr-8 font-medium">Days: severe · mild</th>
++              <th className="py-4 font-medium">Status</th>
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map(({ id, p, b, plans }) => (
++              <tr key={id} className="border-t border-adm-line text-adm-ink">
++                <td className="py-6 pr-8"><strong>{SHORT[id]}</strong> <span className="text-adm-muted">{id}</span></td>
++                <td className="py-6 pr-8">{DIFFICULTY_TEXT[p.difficulty]}</td>
++                <td className="py-6 pr-8 tabular-nums">×{p.speed}</td>
++                <td className="py-6 pr-8 tabular-nums">{p.chaptersRange ? `${p.chaptersRange.p25} · ${p.chaptersRange.median} · ${p.chaptersRange.p75}` : '—'}</td>
++                <td className="py-6 pr-8 tabular-nums">{plans.map((x) => x.chapters).join(' · ')}</td>
++                <td className="py-6 pr-8 tabular-nums">{p.daysRange.severe} · {p.daysRange.mild}</td>
++                <td className="py-6">{b.needsReview || p.source.includes('assumption') ? <Badge tone="warning">Needs review</Badge> : <Badge tone="good">Repo data</Badge>}</td>
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <p className="text-12 text-adm-muted">Speed is calibrated, not typed: the plan aims at the cohort median × (sleep’s 42 ÷ sleep’s median 34), so sleep stays at speed 1. Labelled “persona-cohort (assumption)” until signed off. Other StateFlips keep speed 1.</p>
++
++      <div role="tablist" aria-label="StateFlip" className="flex flex-wrap gap-6">
++        {rows.map((r) => (
++          <button key={r.id} type="button" role="tab" aria-selected={r.id === flip} onClick={() => setFlip(r.id)} className={`rounded-full border px-12 py-4 text-13 ${r.id === flip ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink'}`}>{SHORT[r.id]}</button>
++        ))}
++      </div>
++      <p className="text-13 text-adm-ink-2"><strong className="text-adm-ink">{stateFlipById(flip)?.title}</strong> · {sel.p.source}</p>
++
++      <div className="grid min-w-0 gap-8 lg:grid-cols-3">
++        {SEVERITIES.map((s, i) => {
++          const band = sel.b.bands[s]
++          const plan = sel.plans[i]
++          return (
++            <div key={s} className="flex min-w-0 flex-col gap-4 rounded-8 border border-adm-line p-10">
++              <p className="text-12 font-semibold uppercase tracking-wider text-adm-ink">{s} · start {band.start}</p>
++              <p className="text-12 text-adm-ink-2">{band.label}</p>
++              <p className="text-13 tabular-nums text-adm-ink">{plan.chapters} chapters · flip at {plan.flipChapter} · {plan.days} days</p>
++              <p className="text-12 tabular-nums text-adm-ink-2">Mood {plan.stages.mood} · habit {plan.stages.habit} · skill {plan.stages.skill} · deloads {plan.deloads.join(', ') || '—'}</p>
++            </div>
++          )
++        })}
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-6">
++        <h3 className="text-13 font-semibold text-adm-ink">Triggers: which practice leads</h3>
++        {sel.b.triggers.length ? (
++          <ul className="flex flex-col gap-4">
++            {sel.b.triggers.map((t) => {
++              const lead = planForBadState({ flipId: flip, trigger: t.id }).leads[t.layer][0]
++              return (
++                <li key={t.id} className="flex min-w-0 flex-wrap items-baseline gap-x-8 gap-y-2 text-13 text-adm-ink">
++                  <strong>{t.label}</strong>
++                  <span className="text-adm-ink-2">{t.layer} leads with {lead?.name ?? t.lead} ({t.lead})</span>
++                  <span className="text-12 text-adm-muted">{t.why}</span>
++                  {sel.b.needsReview && <Badge tone="warning">Needs review</Badge>}
++                </li>
++              )
++            })}
++          </ul>
++        ) : (
++          <p className="text-12 text-adm-muted">No triggers yet: a reference StateFlip for difficulty only.</p>
++        )}
++        {sel.b.scale && <p className="text-12 text-adm-ink-2">Scale: {sel.b.scale}</p>}
++      </div>
++    </div>
++  )
++}
+diff --git a/src/admin/components/FlipPlansPanel.tsx b/src/admin/components/FlipPlansPanel.tsx
+index 853226d..b40de8c 100644
+--- a/src/admin/components/FlipPlansPanel.tsx
++++ b/src/admin/components/FlipPlansPanel.tsx
+@@ -1,6 +1,7 @@
+ import { useMemo, useState } from 'react'
+ import { CURATED_FLIP_IDS, flipChapterPlan, PLAN_TEMPLATES, PLANNED_FLIP_IDS, planSummaries } from '../data/flipPlans'
+ import { stateFlipById } from '../data/stateFlips'
++import { flipProfile } from '../data/badStates'
+ import type { Layer } from '../data/stateFlipSleep'
+ import { Badge } from './ui'
+ 
+@@ -17,14 +18,14 @@ export function FlipPlansPanel() {
+   return (
+     <div className="flex min-w-0 flex-col gap-12">
+       <p className="text-13 text-adm-ink-2">
+-        All <strong className="text-adm-ink">{PLANNED_FLIP_IDS.length} StateFlips</strong> now have 42-chapter plans ({CURATED_FLIP_IDS.length} hand-curated priority plans + {PLANNED_FLIP_IDS.length - CURATED_FLIP_IDS.length} deterministic safety-filtered model-composed drafts awaiting wellness review). Curated plans beyond sleep:
++        All <strong className="text-adm-ink">{PLANNED_FLIP_IDS.length} StateFlips</strong> now have chapter plans: 42 chapters at sleep’s speed, fewer for the StateFlips calibrated to move faster (U296, see Bad states below) ({CURATED_FLIP_IDS.length} hand-curated priority plans + {PLANNED_FLIP_IDS.length - CURATED_FLIP_IDS.length} deterministic safety-filtered model-composed drafts awaiting wellness review). Curated plans beyond sleep:
+       </p>
+       <div role="tablist" aria-label="StateFlip" className="flex flex-wrap gap-6">
+         {sums.map((x) => (
+           <button key={x.flip} role="tab" aria-selected={x.flip === flip} onClick={() => setFlip(x.flip)} className={`rounded-full border px-12 py-4 text-13 ${x.flip === flip ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line text-adm-ink'}`}>{LABEL[x.goal]} · {x.flip}</button>
+         ))}
+       </div>
+-      <p className="text-13 text-adm-ink-2"><strong className="text-adm-ink">{f.title}</strong> · {s.chapters} chapters from 25 to 85, {s.minutes} listening minutes, {s.revisits} spaced revisits, {s.core.core} of {s.core.all} leads and supports AKP 3.0 core. <Badge tone="warning">Draft for the wellness reviewer</Badge></p>
++      <p className="text-13 text-adm-ink-2"><strong className="text-adm-ink">{f.title}</strong> · {s.chapters} chapters from 25 to 85 at speed {flipProfile(flip).speed}, {s.minutes} listening minutes, {s.revisits} spaced revisits, {s.core.core} of {s.core.all} leads and supports AKP 3.0 core. <Badge tone="warning">Draft for the wellness reviewer</Badge></p>
+       <div className="rounded-8 border border-adm-line p-10">
+         <p className="text-13 font-semibold text-adm-ink">Chapter 1 opens on {s.first.name} ({s.first.id})</p>
+         <ul className="mt-4 list-disc pl-18 text-12 text-adm-ink-2">{s.first.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+diff --git a/src/admin/data/akpDashboardValue.test.ts b/src/admin/data/akpDashboardValue.test.ts
+index 60f9c0a..7068c18 100644
+--- a/src/admin/data/akpDashboardValue.test.ts
++++ b/src/admin/data/akpDashboardValue.test.ts
+@@ -1,3 +1,4 @@
++import { flipProfile } from './badStates'
+ import { describe, expect, it } from 'vitest'
+ import { akp3ByLegacy } from './akp3/akp3'
+ import { akpBackendReadiness } from './akp3/backendReadiness'
+@@ -13,7 +14,7 @@ import { stateFlips } from './stateFlips'
+ describe('125 / 125 StateFlip chapter plans', () => {
+   const flips = stateFlips()
+ 
+-  it('every one of the 125 StateFlips has a deterministic, valid 42-chapter plan (7 curated + 118 model-composed)', () => {
++  it('every one of the 125 StateFlips has a deterministic, valid plan (42 chapters at speed 1; U296: calibrated StateFlips at their own speed) (7 curated + 118 model-composed)', () => {
+     expect(flips).toHaveLength(125)
+     expect(PLANNED_FLIP_IDS).toHaveLength(125)
+     expect(CURATED_FLIP_IDS).toHaveLength(7)
+@@ -26,7 +27,7 @@ describe('125 / 125 StateFlip chapter plans', () => {
+     const sleepLen = flipChapterPlan(SLEEP_FLIP_ID).length
+     for (const f of flips) {
+       const plan = flipChapterPlan(f.id)
+-      expect(plan.length, f.id).toBe(sleepLen)
++      expect(plan.length, f.id).toBe(flipProfile(f.id).speed === 1 ? sleepLen : flipProfile(f.id).targetChapters)
+       expect(planOrigin(f.id)).toBe(CURATED_FLIP_IDS.includes(f.id) ? 'curated' : 'model-composed')
+       for (const ch of plan) {
+         expect(ch.drivers.map((d) => d.role), `${f.id} ch${ch.chapter}`).toEqual(['Leads', 'Supports', 'Voice', 'Music', 'Image'])
+diff --git a/src/admin/data/approvedFeatures.test.ts b/src/admin/data/approvedFeatures.test.ts
+index 0955405..e7432be 100644
+--- a/src/admin/data/approvedFeatures.test.ts
++++ b/src/admin/data/approvedFeatures.test.ts
+@@ -1,3 +1,4 @@
++import { flipProfile } from './badStates'
+ import { describe, expect, it } from 'vitest'
+ import { akp3ByLegacy } from './akp3/akp3'
+ import { baseAkpById } from './akps'
+@@ -25,7 +26,8 @@ describe('1 · a StateFlip for every brief', () => {
+     const sleepLen = flipChapterPlan(SLEEP_FLIP_ID).length
+     for (const t of PLAN_TEMPLATES) {
+       const p = flipChapterPlan(t.flip)
+-      expect(p.length).toBe(sleepLen)
++      // U296: stress, anxiety and low mood move at their own calibrated speed; the rest keep sleep's length.
++      expect(p.length).toBe(flipProfile(t.flip).speed === 1 ? sleepLen : flipProfile(t.flip).targetChapters)
+       for (const c of p) expect(c.drivers.map((d) => d.role)).toEqual(['Leads', 'Supports', 'Voice', 'Music', 'Image'])
+       for (const id of templateAkpIds(t)) {
+         expect(baseAkpById(id), id).toBeTruthy()
+diff --git a/src/admin/data/badStatePlan.ts b/src/admin/data/badStatePlan.ts
+new file mode 100644
+index 0000000..11f6740
+--- /dev/null
++++ b/src/admin/data/badStatePlan.ts
+@@ -0,0 +1,97 @@
++/**
++ * The AI brain's plan for a bad state (option B, U296): one call that turns
++ * `{ flipId, severity, trigger }` into the numbers a screen, the simulation
++ * or a persona needs: chapters in the plan, the chapter of the flip, days at
++ * the standard pace, the stage split (mood / habit / skill, from the 45 and 65
++ * cut-offs), the deloads (every DELOAD_AFTER build chapters) and the leading
++ * practices per layer. Pure and cached per input.
++ *
++ * With no severity and no trigger, sleep is exactly what it always was
++ * (sleepRepetition: 42 chapters, the flip at chapter 40, 71 days); the other
++ * StateFlips now move at their own calibrated speed (badStates.ts).
++ */
++import { akp3ByLegacy } from './akp3/akp3'
++import { baseAkpById } from './akps'
++import { badStateProfile, flipProfile, startFor, triggerOf, type Difficulty, type Trigger } from './badStates'
++import { DEFAULT_REP_MINUTES, DEFAULT_SESSIONS_PER_WEEK, repetitionPlan, sleepLeads, sleepRepetition, type RepPlan } from './chapterRepetition'
++import { SLEEP_FLIP_ID } from './chapters'
++import { sleepFlip } from './flipModel'
++import { flipChapterPlan, type BadStateInput } from './flipPlans'
++import { pacingPlan } from './pacing'
++import type { PlannedChapter } from './sleepChapterPlan'
++import type { Layer, Severity } from './stateFlipSleep'
++
++export interface BadStateRequest extends BadStateInput { flipId: string }
++
++export interface BadStatePlan {
++  flipId: string
++  severity: Severity | null
++  trigger: Trigger | null
++  start: number
++  speed: number
++  difficulty: Difficulty
++  /** Chapters in the chapter plan (the one model's path to 85). */
++  chapters: number
++  /** The chapter of the flip on the repetition schedule (its last skill chapter). */
++  flipChapter: number
++  /** Days to the flip at the standard pace. */
++  days: number
++  /** Chapters per layer on the plan: mood until 45, habit until 65, skill until 85. */
++  stages: Record<Layer, number>
++  deloads: number[]
++  /** The practices that lead each layer, in order (a trigger puts its lead first). */
++  leads: Record<Layer, { id: string; name: string }[]>
++  chance: number
++  needsReview: boolean
++  plan: PlannedChapter[]
++  repetition: RepPlan
++}
++
++const LAYERS: Layer[] = ['mood', 'habit', 'skill']
++const nameOf = (id: string) => akp3ByLegacy(id)?.name ?? baseAkpById(id)?.name ?? id
++const CACHE = new Map<string, BadStatePlan>()
++
++/** The repetition schedule for a StateFlip and a bad state (sleep keeps its own leads and chance). */
++export function badStateRepetition(flipId: string, bad: BadStateInput = {}): RepPlan {
++  const start = startFor(flipId, bad.severity)
++  if (flipId === SLEEP_FLIP_ID) {
++    if (!bad.severity) return sleepRepetition()
++    return repetitionPlan({ start, minutesPerDay: DEFAULT_REP_MINUTES, sessionsPerWeek: DEFAULT_SESSIONS_PER_WEEK, leadFor: sleepLeads }, sleepFlip(1).chance)
++  }
++  const p = flipProfile(flipId)
++  return pacingPlan({ mode: 'standard', start, speed: p.speed }, p.meanChance ?? 0.5).plan
++}
++
++/** The plan for `{ flipId, severity, trigger }`; severity and trigger are optional. */
++export function planForBadState(req: BadStateRequest): BadStatePlan {
++  const trigger = triggerOf(req.flipId, req.trigger) ?? null
++  const severity = req.severity ?? null
++  const key = `${req.flipId}|${severity ?? ''}|${trigger?.id ?? ''}`
++  const hit = CACHE.get(key)
++  if (hit) return hit
++  const bad = { severity, trigger: trigger?.id ?? null }
++  const plan = flipChapterPlan(req.flipId, bad)
++  const rep = badStateRepetition(req.flipId, bad)
++  const profile = flipProfile(req.flipId)
++  const leadIds = (layer: Layer) => [...new Set(plan.filter((r) => r.layer === layer).map((r) => r.drivers.find((d) => d.role === 'Leads')?.id).filter((x): x is string => !!x))]
++  const out: BadStatePlan = {
++    flipId: req.flipId,
++    severity,
++    trigger,
++    start: startFor(req.flipId, severity),
++    speed: profile.speed,
++    difficulty: profile.difficulty,
++    chapters: plan.length,
++    flipChapter: rep.belts.find((b) => b.belt === 'Blue')?.chapter ?? rep.chapters.length,
++    days: rep.outcome.days,
++    stages: Object.fromEntries(LAYERS.map((l) => [l, plan.filter((r) => r.layer === l).length])) as Record<Layer, number>,
++    deloads: rep.deloads,
++    leads: Object.fromEntries(LAYERS.map((l) => [l, leadIds(l).map((id) => ({ id, name: nameOf(id) }))])) as BadStatePlan['leads'],
++    chance: rep.outcome.chance,
++    needsReview: badStateProfile(req.flipId).needsReview || profile.source !== 'Sleep plan and its persona cohort (the reference)',
++    plan,
++    repetition: rep,
++  }
++  CACHE.set(key, out)
++  return out
++}
+diff --git a/src/admin/data/badStates.test.ts b/src/admin/data/badStates.test.ts
+new file mode 100644
+index 0000000..d059aa0
+--- /dev/null
++++ b/src/admin/data/badStates.test.ts
+@@ -0,0 +1,91 @@
++import { describe, expect, it } from 'vitest'
++import { planForBadState } from '../../brain'
++import { badStateProfile, calibrateSpeed, CALIBRATED_IDS, flipProfile, sleepBandsAgree, sleepRatio, SLEEP_ID, STRESS_ID, ANXIETY_ID, LOW_MOOD_ID, FOGGY_HEAD_ID } from './badStates'
++import { flipChapterPlan, templateOf } from './flipPlans'
++import { flipNumbers, stateFlipById } from './stateFlips'
++import { trajectory } from './stateFlipFormulas'
++import { BAD_SCORE } from './stateFlipSleep'
++
++const SIM = [SLEEP_ID, STRESS_ID, ANXIETY_ID, LOW_MOOD_ID]
++const SEV = ['severe', 'moderate', 'mild'] as const
++
++describe('option B: bad states (U296)', () => {
++  it('speed calibration hits the target chapters for the calibrated StateFlips', () => {
++    const { planChapters, median, ratio } = sleepRatio()
++    expect(planChapters).toBe(42)
++    expect(median).toBe(34)
++    for (const id of CALIBRATED_IDS) {
++      const p = flipProfile(id)
++      const n = flipNumbers(stateFlipById(id)!)
++      const target = id === SLEEP_ID ? 42 : Math.round(n.medianChapters * ratio)
++      expect(p.targetChapters, id).toBe(target)
++      expect(trajectory(BAD_SCORE, { speed: p.speed }).length - 1, id).toBe(target)
++      expect(flipChapterPlan(id).length, id).toBe(target)
++      expect(p.source, id).toBe(id === SLEEP_ID ? 'Sleep plan and its persona cohort (the reference)' : 'persona-cohort (assumption)')
++    }
++    expect(flipProfile(SLEEP_ID).speed).toBe(1)
++    expect(calibrateSpeed(42)).toBeLessThanOrEqual(1)
++    // The business owner: sleep is harder than a foggy head.
++    expect(flipProfile(SLEEP_ID).speed).toBeLessThan(flipProfile(FOGGY_HEAD_ID).speed)
++    expect(flipProfile(SLEEP_ID).difficulty).toBe('harder')
++  })
++
++  it('an uncalibrated StateFlip keeps speed 1 and its 42 chapters', () => {
++    const other = 'SF-REL-01'
++    expect(flipProfile(other).speed).toBe(1)
++    expect(flipChapterPlan(other)).toHaveLength(42)
++  })
++
++  it('sleep with no bad state (and severe) is unchanged: 42 chapters, the flip at 40, 71 days', () => {
++    for (const severity of [undefined, 'severe'] as const) {
++      const p = planForBadState({ flipId: SLEEP_ID, severity })
++      expect([p.chapters, p.flipChapter, p.days]).toEqual([42, 40, 71])
++      expect(p.deloads).toEqual([7, 14, 21, 28, 35])
++      expect(p.stages).toEqual({ mood: 9, habit: 13, skill: 20 })
++    }
++  })
++
++  it('severity bands order correctly: severe takes more chapters than moderate, moderate more than mild', () => {
++    for (const id of SIM) {
++      const [s, m, l] = SEV.map((severity) => planForBadState({ flipId: id, severity }))
++      expect(s.chapters, id).toBeGreaterThan(m.chapters)
++      expect(m.chapters, id).toBeGreaterThan(l.chapters)
++      expect(s.days, id).toBeGreaterThanOrEqual(l.days)
++      const b = badStateProfile(id).bands
++      expect(b.severe.start).toBe(BAD_SCORE)
++      expect(b.severe.start).toBeLessThan(b.moderate.start)
++      expect(b.moderate.start).toBeLessThan(b.mild.start)
++    }
++    expect(sleepBandsAgree()).toBe(true)
++    expect(badStateProfile(STRESS_ID).bands.moderate.start).toBe(37)
++  })
++
++  it('triggers pick the leads and never change the length', () => {
++    for (const id of SIM) {
++      const triggers = badStateProfile(id).triggers
++      expect(triggers.length, id).toBeGreaterThanOrEqual(3)
++      const t = templateOf(id)
++      for (const tr of triggers) {
++        if (t) expect([...t.lead[tr.layer], ...t.alternates[tr.layer]], `${id} ${tr.id}`).toContain(tr.lead)
++        const p = planForBadState({ flipId: id, trigger: tr.id })
++        expect(p.leads[tr.layer][0].id, `${id} ${tr.id}`).toBe(tr.lead)
++        expect(p.chapters).toBe(planForBadState({ flipId: id }).chapters)
++        expect(p.trigger?.id).toBe(tr.id)
++      }
++    }
++    expect(badStateProfile(STRESS_ID).needsReview).toBe(true)
++    expect(badStateProfile(STRESS_ID).scale).toMatch(/assumption, needs clinical review/i)
++  })
++
++  it('the brain API returns chapters, flip chapter, days, stages, deloads and leads', () => {
++    const p = planForBadState({ flipId: STRESS_ID, severity: 'moderate', trigger: 'rumination' })
++    expect(p.start).toBe(37)
++    expect(p.stages.mood + p.stages.habit + p.stages.skill).toBe(p.chapters)
++    expect(p.flipChapter).toBeLessThanOrEqual(p.chapters)
++    expect(p.days).toBeGreaterThan(0)
++    expect(p.leads.habit[0].id).toBe('WS-LI-12')
++    expect(p.leads.habit[0].name).toBe('Masterful letting go')
++    for (const d of p.deloads) expect(d % 7).toBe(0)
++    expect(planForBadState({ flipId: STRESS_ID, severity: 'moderate', trigger: 'rumination' })).toBe(p)
++  })
++})
+diff --git a/src/admin/data/badStates.ts b/src/admin/data/badStates.ts
+new file mode 100644
+index 0000000..0a76ee2
+--- /dev/null
++++ b/src/admin/data/badStates.ts
+@@ -0,0 +1,265 @@
++/**
++ * Bad states, option B (U296, J402): how hard a StateFlip is, how bad the
++ * person's start is, and what sets it off. Before this, every plan was the
++ * sleep plan (42 chapters, the flip at chapter 40, about 71 days), because
++ * `trajectory(BAD_SCORE)` was called with no speed for every StateFlip.
++ *
++ * Two profiles per StateFlip, keyed by its id:
++ *   - StateFlipProfile: difficulty and speed. `speed` multiplies the one
++ *     model's uplift per chapter. It is calibrated, not typed: for the five
++ *     StateFlips below it is the slowest speed at which `trajectory(25, { speed })`
++ *     reaches 85 in `medianChapters × (sleep's 42 ÷ sleep's median)` chapters,
++ *     where `medianChapters` is the persona cohort's own median (flipNumbers).
++ *     Sleep is the reference, so its speed is exactly 1 and its plan is
++ *     unchanged. Every other StateFlip keeps speed 1 until it is signed off.
++ *   - BadStateProfile: severity bands (where the person starts) and triggers
++ *     (which practice leads). Triggers change the lead, never the length.
++ *
++ * Real repo data: medianChapters, meanChance and the chapter spread come from
++ * the 1,000 v4 personas (flipNumbers), sleep's severity cut-offs from
++ * severityOf. Everything else outside sleep is an assumption, flagged
++ * `needsReview: true` for the business owner's or a clinician's sign-off.
++ * See docs/research/bad-state-model.md.
++ */
++import { repetitionPlan, DEFAULT_REP_MINUTES } from './chapterRepetition'
++import { trajectory } from './stateFlipFormulas'
++import { flipChapterList, flipNumbers, stateFlipById } from './stateFlips'
++import { BAD_SCORE, severityOf, type Layer, type Severity } from './stateFlipSleep'
++
++export const SLEEP_ID = 'SF-PHY-01'
++export const STRESS_ID = 'SF-EMO-11'
++export const ANXIETY_ID = 'SF-EMO-02'
++export const LOW_MOOD_ID = 'SF-EMO-01'
++export const FOGGY_HEAD_ID = 'SF-MEN-04'
++
++/** The StateFlips whose speed is calibrated: the four the simulation uses, and foggy head as a reference. */
++export const CALIBRATED_IDS = [SLEEP_ID, STRESS_ID, ANXIETY_ID, LOW_MOOD_ID, FOGGY_HEAD_ID] as const
++
++export const ASSUMPTION_SOURCE = 'persona-cohort (assumption)'
++
++export type Difficulty = 'harder' | 'standard' | 'easier'
++export const DIFFICULTY_TEXT: Record<Difficulty, string> = { harder: 'Harder', standard: 'Standard', easier: 'Easier' }
++
++export interface StateFlipProfile {
++  flip: string
++  /** Multiplies the one model's uplift per chapter; 1 = sleep's curve. */
++  speed: number
++  difficulty: Difficulty
++  /** Chapters to flip in the persona cohort: 25th percentile, median, 75th (flipNumbers), or null without a cohort. */
++  chaptersRange: { p25: number; median: number; p75: number } | null
++  /** The chapters the calibrated plan aims at (median × sleep's ratio), or null when not calibrated. */
++  targetChapters: number | null
++  /** Days to the flip at the standard pace, mild start to severe start. */
++  daysRange: { mild: number; severe: number }
++  meanChance: number | null
++  source: string
++}
++
++export interface SeverityBand {
++  id: Severity
++  /** The score (0–100) a person in this band starts from. */
++  start: number
++  label: string
++}
++
++export interface Trigger {
++  id: string
++  label: string
++  /** The layer whose lead it changes, and the AKP (from the plan template's lead or alternates) that leads it first. */
++  layer: Layer
++  lead: string
++  why: string
++}
++
++export interface BadStateProfile {
++  flip: string
++  bands: Record<Severity, SeverityBand>
++  triggers: Trigger[]
++  /** Text only: how a published scale could map to the bands. */
++  scale?: string
++  /** True while the bands, triggers or scale are our assumption and not signed off. */
++  needsReview: boolean
++  source: string
++}
++
++/* ---------------------------------------------------------------- Calibration */
++
++/** Chapters in the plan the one model builds (trajectory's steps, as buildPlan counts them). */
++const flipsTo = (start: number, speed: number) => trajectory(start, { speed }).length - 1
++
++/** Sleep's plan length and its cohort median: the ratio every other StateFlip is scaled by. */
++export function sleepRatio(): { planChapters: number; median: number; ratio: number } {
++  const planChapters = flipsTo(BAD_SCORE, 1)
++  const median = flipNumbers(stateFlipById(SLEEP_ID)!).medianChapters
++  return { planChapters, median, ratio: planChapters / median }
++}
++
++/**
++ * The slowest speed (to 3 decimals) at which `trajectory(start, { speed })`
++ * reaches 85 in at most `target` chapters. Chapters fall as speed rises, so a
++ * bisection finds it; the result is checked to land exactly on `target`
++ * where any speed can (badStates.test.ts).
++ */
++export function calibrateSpeed(target: number, start = BAD_SCORE): number {
++  let lo = 0.2
++  let hi = 5
++  for (let i = 0; i < 40; i++) {
++    const mid = (lo + hi) / 2
++    if (flipsTo(start, mid) <= target) hi = mid
++    else lo = mid
++  }
++  let s = Math.ceil(hi * 1000) / 1000
++  while (flipsTo(start, s) > target) s = Math.round((s + 0.001) * 1000) / 1000
++  return s
++}
++
++const quantile = (xs: number[], q: number) => {
++  const a = xs.filter(Number.isFinite).sort((x, y) => x - y)
++  if (!a.length) return NaN
++  const i = (a.length - 1) * q
++  const lo = Math.floor(i)
++  return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo)
++}
++
++/** Read from the chapters the plan aims at (assumption): 35 or more harder, under 24 easier, standard between and when not calibrated. */
++export const difficultyOf = (target: number | null): Difficulty => (target === null ? 'standard' : target >= 35 ? 'harder' : target < 24 ? 'easier' : 'standard')
++const round1 = (n: number) => Math.round(n * 10) / 10
++
++const PROFILE_CACHE = new Map<string, StateFlipProfile>()
++
++/** Difficulty and speed of any StateFlip. Uncalibrated StateFlips keep speed 1 (today's behaviour). */
++export function flipProfile(flip: string): StateFlipProfile {
++  const hit = PROFILE_CACHE.get(flip)
++  if (hit) return hit
++  const sf = stateFlipById(flip)
++  const calibrated = (CALIBRATED_IDS as readonly string[]).includes(flip)
++  let speed = 1
++  let target: number | null = null
++  let chaptersRange: StateFlipProfile['chaptersRange'] = null
++  let meanChance: number | null = null
++  if (sf && calibrated) {
++    const n = flipNumbers(sf)
++    const list = flipChapterList(sf)
++    chaptersRange = { p25: round1(quantile(list, 0.25)), median: n.medianChapters, p75: round1(quantile(list, 0.75)) }
++    meanChance = n.meanChance
++    const { planChapters, ratio } = sleepRatio()
++    target = flip === SLEEP_ID ? planChapters : Math.round(n.medianChapters * ratio)
++    speed = flip === SLEEP_ID ? 1 : calibrateSpeed(target)
++  }
++  const bands = badStateProfile(flip).bands
++  const days = (start: number) => repetitionPlan({ start, minutesPerDay: DEFAULT_REP_MINUTES, sessionsPerWeek: 6, speed }, meanChance ?? 0.5).outcome.days
++  const out: StateFlipProfile = {
++    flip,
++    speed,
++    difficulty: difficultyOf(target),
++    chaptersRange,
++    targetChapters: target,
++    daysRange: { mild: days(bands.mild.start), severe: days(bands.severe.start) },
++    meanChance,
++    source: calibrated ? (flip === SLEEP_ID ? 'Sleep plan and its persona cohort (the reference)' : ASSUMPTION_SOURCE) : 'Not calibrated: speed 1 until signed off',
++  }
++  PROFILE_CACHE.set(flip, out)
++  return out
++}
++
++/* ---------------------------------------------------------------- Severity and triggers */
++
++/**
++ * Sleep's bands follow severityOf exactly: severe is under 40, moderate
++ * 40–64, mild 65–84. Each band starts at a score inside its own range so a
++ * person put in a band would be read back into the same band by severityOf:
++ * severe at BAD_SCORE (25, the calibration person), moderate at 40 and mild at
++ * 65, the first score of each range. That is why sleep's moderate start is 40
++ * and not the 37 the other StateFlips use (37 would read as severe sleep).
++ */
++const SLEEP_BANDS: Record<Severity, SeverityBand> = {
++  severe: { id: 'severe', start: BAD_SCORE, label: 'Severe: under 40 (ISI/PSQI-style cut-offs in severityOf)' },
++  moderate: { id: 'moderate', start: 40, label: 'Moderate: 40–64' },
++  mild: { id: 'mild', start: 65, label: 'Mild: 65–84' },
++}
++
++/** Every other StateFlip (assumption): severe 25, moderate 37, mild 55. */
++const GENERIC_BANDS: Record<Severity, SeverityBand> = {
++  severe: { id: 'severe', start: BAD_SCORE, label: 'Severe (assumption)' },
++  moderate: { id: 'moderate', start: 37, label: 'Moderate (assumption)' },
++  mild: { id: 'mild', start: 55, label: 'Mild (assumption)' },
++}
++
++const t = (id: string, label: string, layer: Layer, lead: string, why: string): Trigger => ({ id, label, layer, lead, why })
++
++const PROFILES: Record<string, Omit<BadStateProfile, 'flip'>> = {
++  [SLEEP_ID]: {
++    bands: SLEEP_BANDS,
++    triggers: [
++      t('racing-mind', 'Racing mind at bedtime', 'habit', 'WS-TQ030', 'Paradoxical intention takes the effort out of trying to sleep, the usual CBT-I step for a busy mind.'),
++      t('body-tension', 'Body tension', 'mood', 'WS-BL-02', 'Relaxation routines release the body first.'),
++      t('body-clock', 'Schedule or body clock', 'skill', 'WS-HT-09', 'Sleep optimization works on regular times and light.'),
++      t('environment', 'Bedroom environment', 'habit', 'WS-HT-03', 'Sleep hygiene covers light, noise and temperature.'),
++    ],
++    needsReview: true,
++    source: 'Bands: severityOf (stateFlipSleep.ts). Triggers: assumption, from the sleep template’s leads.',
++  },
++  [STRESS_ID]: {
++    bands: GENERIC_BANDS,
++    triggers: [
++      t('workload', 'Workload and deadlines', 'mood', 'WS-F11', 'A slow out-breath lowers arousal within minutes.'),
++      t('body-tension', 'Tension held in the body', 'mood', 'WS-H5', 'Progressive relaxation works on the body directly.'),
++      t('rumination', 'Going over things', 'habit', 'WS-LI-12', 'Letting go practice for a loop of thoughts.'),
++      t('always-on', 'Never switching off', 'habit', 'WS-M2', 'Calmness practice as a daily off-switch.'),
++    ],
++    scale: 'PSS-10 (Perceived Stress Scale): 27–40 high → severe, 14–26 moderate, 0–13 low → mild. Assumption, needs clinical review.',
++    needsReview: true,
++    source: ASSUMPTION_SOURCE,
++  },
++  [ANXIETY_ID]: {
++    bands: GENERIC_BANDS,
++    triggers: [
++      t('worry-spiral', 'Worry that spirals', 'mood', 'WS-H1', 'Grounding through the senses brings attention back to now.'),
++      t('physical-panic', 'Racing heart, tight chest', 'mood', 'WS-F11', 'Breathing settles the body’s alarm first.'),
++      t('social', 'Around other people', 'habit', 'WS-SK1', 'Grounding and centering before and after people.'),
++      t('uncertainty', 'Not knowing what comes next', 'skill', 'WS-S2', 'Calm alertness: staying steady while things are open.'),
++    ],
++    scale: 'GAD-7: 15–21 → severe, 10–14 moderate, 5–9 mild. Assumption, needs clinical review.',
++    needsReview: true,
++    source: ASSUMPTION_SOURCE,
++  },
++  [LOW_MOOD_ID]: {
++    bands: GENERIC_BANDS,
++    triggers: [
++      t('low-energy', 'No energy to start', 'mood', 'WS-TQ016', 'Three good things asks for almost no energy.'),
++      t('self-criticism', 'Being hard on yourself', 'habit', 'WS-F27', 'Self-compassion answers the inner critic.'),
++      t('withdrawal', 'Pulling away from things', 'mood', 'WS-C3-03', 'Joyful vitality brings small pleasures back.'),
++      t('setback', 'After a loss or setback', 'skill', 'WS-SK3', 'Resilience building for getting back up.'),
++    ],
++    scale: 'PHQ-9: 20–27 severe (15–19 moderately severe) → severe, 10–14 moderate, 5–9 mild. Assumption, needs clinical review.',
++    needsReview: true,
++    source: ASSUMPTION_SOURCE,
++  },
++}
++
++/** Severity bands and triggers of any StateFlip; without its own entry, the generic bands and no triggers. */
++export function badStateProfile(flip: string): BadStateProfile {
++  const p = PROFILES[flip]
++  if (p) return { flip, ...p }
++  return { flip, bands: GENERIC_BANDS, triggers: [], needsReview: true, source: ASSUMPTION_SOURCE }
++}
++
++export const triggerOf = (flip: string, trigger?: string | null): Trigger | undefined => (trigger ? badStateProfile(flip).triggers.find((x) => x.id === trigger) : undefined)
++
++/**
++ * Where a person starts. With no severity, BAD_SCORE (25), the calibration
++ * person every plan was built for until now, so a caller that passes nothing
++ * gets today's numbers (sleep: 42 chapters, the flip at 40, 71 days).
++ */
++export function startFor(flip: string, severity?: Severity | null): number {
++  return severity ? badStateProfile(flip).bands[severity].start : BAD_SCORE
++}
++
++/** Sleep's bands read back through severityOf (pinned in the test). */
++export const sleepBandsAgree = () => (Object.values(SLEEP_BANDS) as SeverityBand[]).every((b) => severityOf(b.start) === b.id)
++
++/** Puts the trigger's lead first in its layer, keeping the rest in order. */
++export function leadsWithTrigger(leads: string[], layer: Layer, trigger?: Trigger): string[] {
++  if (!trigger || trigger.layer !== layer) return leads
++  return [trigger.lead, ...leads.filter((id) => id !== trigger.lead)]
++}
+diff --git a/src/admin/data/chapterRepetition.ts b/src/admin/data/chapterRepetition.ts
+index d54545e..3211cf8 100644
+--- a/src/admin/data/chapterRepetition.ts
++++ b/src/admin/data/chapterRepetition.ts
+@@ -128,6 +128,8 @@ export interface RepInput {
+   minutesPerDay: number
+   sessionsPerWeek: number
+   stage?: Stage
++  /** How fast this StateFlip moves against sleep's curve (badStates.ts); 1 = the one model unchanged. */
++  speed?: number
+   /** The practice (lead AKP) that leads a chapter, by stage and its position in the stage (0–1). */
+   leadFor?: (layer: Layer, position: number) => { id: string; name: string }
+ }
+@@ -282,7 +284,7 @@ interface Due {
+  * deload, no revisits, no ramp-in, no time in grade.
+  */
+ function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullable<RepInput['leadFor']>, linear: boolean): { chapters: RepChapter[]; days: RepDay[] } {
+-  const { start, minutesPerDay, sessionsPerWeek, stage } = input
++  const { start, minutesPerDay, sessionsPerWeek, stage, speed } = input
+   const active = practiceDays(sessionsPerWeek)
+   const cond = conditionFactor(start)
+   const u0 = STAGES[stage].uplift
+@@ -297,7 +299,7 @@ function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullab
+   let buildRun = 0
+   const stageCount: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
+   const stageTotal: Record<Layer, number> = { mood: 0, habit: 0, skill: 0 }
+-  for (const s of trajectory(start, { stage }).slice(0, -1)) stageTotal[layerAt(s)] += 1
++  for (const s of trajectory(start, { stage, speed }).slice(0, -1)) stageTotal[layerAt(s)] += 1
+ 
+   for (let d = 1; (score < GOOD_SCORE || due.length) && d < 1500; d++) {
+     const weekday = (d - 1) % 7
+@@ -343,7 +345,7 @@ function simulate(input: Required<Omit<RepInput, 'leadFor'>>, leadFor: NonNullab
+       // Time in grade: crossing into the next stage waits until the stage's minimum days are done.
+       const position = stageTotal[layer] ? Math.min(0.999, stageCount[layer] / stageTotal[layer]) : 0
+       const lead = kind === 'deload' && chapters.length ? chapters[chapters.length - 1 - (buildRun % Math.max(1, chapters.length))].lead : leadFor(layer, position)
+-      const model = upliftAt(score, u0, cond, 1)
++      const model = upliftAt(score, u0, cond, 1) * speed
+       let mult = 1
+       const revisits: string[] = []
+       if (!linear) {
+@@ -438,6 +440,7 @@ function full(input: RepInput): Required<Omit<RepInput, 'leadFor'>> {
+     minutesPerDay: clamp(Math.round(input.minutesPerDay), 5, 60),
+     sessionsPerWeek: clamp(Math.round(input.sessionsPerWeek), 1, 7),
+     stage: input.stage ?? 1,
++    speed: input.speed ?? 1,
+   }
+ }
+ 
+diff --git a/src/admin/data/flipPlans.ts b/src/admin/data/flipPlans.ts
+index 295ee0b..a6bb578 100644
+--- a/src/admin/data/flipPlans.ts
++++ b/src/admin/data/flipPlans.ts
+@@ -27,7 +27,8 @@ import { contraindicationsOf } from './safetyScreen'
+ import { sleepChapterPlan, type ChapterDriver, type PlannedChapter } from './sleepChapterPlan'
+ import { stateFlipById, stateFlips } from './stateFlips'
+ import { trajectory } from './stateFlipFormulas'
+-import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer } from './stateFlipSleep'
++import { BAD_SCORE, GOOD_SCORE, layerAt, milestoneOf, type Layer, type Severity } from './stateFlipSleep'
++import { flipProfile, leadsWithTrigger, startFor, triggerOf, type Trigger } from './badStates'
+ 
+ export const STRESS_FLIP_ID = 'SF-EMO-11'
+ export const ANXIETY_FLIP_ID = 'SF-EMO-02'
+@@ -316,19 +317,21 @@ export function planTemplateFor(flip: string): PlanTemplate | undefined {
+  * supports (e.g. contraindicated for the person, safetyScreen.ts) and puts the
+  * layer's first safe alternate in their place.
+  */
+-export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean = () => false): PlannedChapter[] {
+-  const path = trajectory(BAD_SCORE)
++export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean = () => false, opts: { start?: number; speed?: number; trigger?: Trigger } = {}): PlannedChapter[] {
++  // Option B (U296): the StateFlip's own speed and the person's start; the trigger only reorders a layer's leads.
++  const path = trajectory(opts.start ?? BAD_SCORE, { speed: opts.speed ?? flipProfile(t.flip).speed })
+   const rows: PlannedChapter[] = []
+   for (let k = 1; k < path.length; k++) {
+     const before = path[k - 1]
+     const after = Math.min(path[k], 100)
+     const m0 = milestoneOf(before)
+     const m1 = milestoneOf(after)
+-    rows.push({ chapter: k, layer: layerAt(before), before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)), reaches: m1 !== m0 ? m1 : null, drivers: [] })
++    rows.push({ chapter: k, layer: layerAt(before), before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - path[0]) / (GOOD_SCORE - path[0])), reaches: m1 !== m0 ? m1 : null, drivers: [] })
+   }
+   for (const layer of ['mood', 'habit', 'skill'] as Layer[]) {
+     const safe = (ids: string[]) => ids.filter((id) => !avoid(id))
+-    const leads = safe(t.lead[layer]).length ? safe(t.lead[layer]) : safe(t.alternates[layer])
++    const own = leadsWithTrigger(t.lead[layer], layer, opts.trigger)
++    const leads = safe(own).length ? safe(own) : safe(t.alternates[layer])
+     const support = [t.support[layer], ...t.alternates[layer]].find((id) => !avoid(id) && !leads.includes(id)) ?? null
+     const mine = rows.filter((r) => r.layer === layer)
+     mine.forEach((r, i) => {
+@@ -348,13 +351,23 @@ export function buildPlan(t: PlanTemplate, avoid: (legacyId: string) => boolean
+ 
+ const CACHE = new Map<string, PlannedChapter[]>()
+ 
+-/** The chapter plan of any StateFlip (sleep reads its own template; curated and model-composed read planTemplateFor); [] only for unknown ids. */
+-export function flipChapterPlan(flip: string): PlannedChapter[] {
+-  if (flip === SLEEP_FLIP_ID) return sleepChapterPlan()
++/** A bad state for a plan (option B, U296): how severe the start is and what sets it off. Both optional. */
++export interface BadStateInput { severity?: Severity | null; trigger?: string | null }
++
++/**
++ * The chapter plan of any StateFlip (sleep reads its own template; curated and
++ * model-composed read planTemplateFor); [] only for unknown ids. Each StateFlip
++ * moves at its own speed (badStates.ts); with no bad state the start is 25.
++ */
++export function flipChapterPlan(flip: string, bad: BadStateInput = {}): PlannedChapter[] {
++  const trigger = triggerOf(flip, bad.trigger)
++  const start = bad.severity ? startFor(flip, bad.severity) : undefined
++  if (flip === SLEEP_FLIP_ID) return sleepChapterPlan({ start, first: trigger ? { layer: trigger.layer, lead: trigger.lead } : undefined })
+   const t = planTemplateFor(flip)
+   if (!t) return []
+-  let p = CACHE.get(flip)
+-  if (!p) CACHE.set(flip, (p = buildPlan(t)))
++  const key = `${flip}|${bad.severity ?? ''}|${trigger?.id ?? ''}`
++  let p = CACHE.get(key)
++  if (!p) CACHE.set(key, (p = buildPlan(t, undefined, { start, trigger })))
+   return p
+ }
+ 
+diff --git a/src/admin/data/pacing.ts b/src/admin/data/pacing.ts
+index 0af5436..912c26f 100644
+--- a/src/admin/data/pacing.ts
++++ b/src/admin/data/pacing.ts
+@@ -26,7 +26,7 @@ export const PACING_MODES: { id: PacingMode; label: string; line: string; sessio
+ ]
+ export const modeOf = (id: PacingMode) => PACING_MODES.find((m) => m.id === id)!
+ 
+-export interface PacingInput { mode: PacingMode; minutesPerDay?: number; start?: number }
++export interface PacingInput { mode: PacingMode; minutesPerDay?: number; start?: number; /** The StateFlip's speed (badStates.ts), 1 if left out. */ speed?: number }
+ 
+ export interface Pacing {
+   mode: PacingMode
+@@ -42,7 +42,7 @@ export interface Pacing {
+ export function pacingPlan(i: PacingInput, baseChance = 0.5): Pacing {
+   const m = modeOf(i.mode)
+   const minutes = Math.max(3, i.minutesPerDay ?? DEFAULT_REP_MINUTES)
+-  const plan = repetitionPlan({ start: i.start ?? BAD_SCORE, minutesPerDay: minutes, sessionsPerWeek: m.sessionsPerWeek }, baseChance)
++  const plan = repetitionPlan({ start: i.start ?? BAD_SCORE, minutesPerDay: minutes, sessionsPerWeek: m.sessionsPerWeek, speed: i.speed }, baseChance)
+   return { mode: i.mode, sessionsPerWeek: m.sessionsPerWeek, days: [...practiceDays(m.sessionsPerWeek)].sort((a, b) => a - b), maxMinutes: minutes, plan }
+ }
+ 
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 789d018..13c7f6b 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -59,7 +59,16 @@ export interface Persona {
+   chapters: Chapter[]
+   end: { outcome: Outcome; ch: number; rule: string }
+   tweaks: { label: string; id: string; name: string; dim: Dim; ch: number }[]
++  /**
++   * The bad state this person is paired with (option B, U296): StateFlip,
++   * severity band and trigger, for iteration 2 on. Iteration 1 has none: it
++   * was made with the previous brain model, where every plan was sleep's.
++   */
++  badState?: PersonaBadState
+ }
++
++/** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */
++export interface PersonaBadState { flipId: string; severity: 'mild' | 'moderate' | 'severe'; trigger?: string }
+ export interface CoverageRow {
+   id: string
+   chapter: number
+@@ -81,17 +90,19 @@ export interface SimData {
+   personas: Persona[]
+ }
+ 
+-export interface IterationEntry { id: string; label: string; ran: string; load: () => Promise<SimData> }
++export interface IterationEntry { id: string; label: string; ran: string; /** One line on the brain model it was made with. */ model?: string; load: () => Promise<SimData> }
+ 
+ export const ITERATIONS: IterationEntry[] = [
+   {
+     id: 'iteration-1',
+     label: 'Iteration 1',
+     ran: '17 Dec 2026 · seed “iter1”',
++    model: 'Made with the previous brain model (all flips 40 chapters). Since U296 each StateFlip has its own length; iteration 2 will pair a bad state with each persona.',
+     load: () => import('./iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+   },
+ ]
+ 
++/** Iteration 1's flip chapter: the previous brain model gave every StateFlip 40 (U296 changed that for later iterations). */
+ export const FLIP_CHAPTER = 40
+ export const STAGES = [
+   { id: 'mood', label: 'Mood', from: 1, to: 9 },
+diff --git a/src/admin/data/sleepChapterPlan.ts b/src/admin/data/sleepChapterPlan.ts
+index 527e00a..c049049 100644
+--- a/src/admin/data/sleepChapterPlan.ts
++++ b/src/admin/data/sleepChapterPlan.ts
+@@ -58,9 +58,13 @@ const r2 = (n: number) => Math.round(n * 100) / 100
+ 
+ let PLAN: PlannedChapter[] | undefined
+ 
+-export function sleepChapterPlan(): PlannedChapter[] {
+-  if (PLAN) return PLAN
+-  const t = trajectory(BAD_SCORE)
++/** Option B (U296): a start (severity band) and a lead to put first in a layer (trigger). No options = the plan as it always was. */
++export interface SleepPlanOptions { start?: number; first?: { layer: Layer; lead: string } }
++
++export function sleepChapterPlan(opts: SleepPlanOptions = {}): PlannedChapter[] {
++  const plain = opts.start === undefined && !opts.first
++  if (plain && PLAN) return PLAN
++  const t = trajectory(opts.start ?? BAD_SCORE)
+   const rows: PlannedChapter[] = []
+   for (let k = 1; k < t.length; k++) {
+     const before = t[k - 1]
+@@ -68,19 +72,21 @@ export function sleepChapterPlan(): PlannedChapter[] {
+     const layer = layerAt(before)
+     const m0 = milestoneOf(before)
+     const m1 = milestoneOf(after)
+-    rows.push({ chapter: k, layer, before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - BAD_SCORE) / (GOOD_SCORE - BAD_SCORE)), reaches: m1 !== m0 ? m1 : null, drivers: [] })
++    rows.push({ chapter: k, layer, before: r2(before), after: r2(after), uplift: r2(after - before), progress: Math.min(1, (after - t[0]) / (GOOD_SCORE - t[0])), reaches: m1 !== m0 ? m1 : null, drivers: [] })
+   }
+   // Spread each layer's lead AKPs evenly over that layer's chapters, in order.
+   for (const layer of ['mood', 'habit', 'skill'] as Layer[]) {
+     const mine = rows.filter((r) => r.layer === layer)
+-    const leads = LEAD[layer]
++    const own = LEAD[layer]
++    const leads = opts.first?.layer === layer ? [opts.first.lead, ...own.filter((id) => id !== opts.first!.lead)] : own
+     mine.forEach((r, i) => {
+       const lead = leads[Math.min(leads.length - 1, Math.floor((i * leads.length) / mine.length))]
+       const m = MEDIA[layer]
+       r.drivers = [driver(lead, 'Leads'), driver(SUPPORT[layer], 'Supports'), driver(m.voice, 'Voice'), driver(m.music, 'Music'), driver(m.image, 'Image')]
+     })
+   }
+-  return (PLAN = rows)
++  if (plain) PLAN = rows
++  return rows
+ }
+ 
+ /** Every AKP id the plan uses, for the test that they are all in the catalogue. */
+diff --git a/src/admin/data/stateFlips.ts b/src/admin/data/stateFlips.ts
+index 9b4b3f5..542d4d2 100644
+--- a/src/admin/data/stateFlips.ts
++++ b/src/admin/data/stateFlips.ts
+@@ -352,6 +352,9 @@ export interface FlipNumbers extends FlipSummary {
+ }
+ 
+ const NUM_CACHE = new Map<string, FlipNumbers>()
++/** Each person's chapters to the flip, per flipNumbers key (for the spread in badStates.ts, U296). */
++const CHAPTERS_CACHE = new Map<string, number[]>()
++const numKey = (f: StateFlip) => `${f.dimension}:${f.issues.join(',')}:${f.who ?? ''}:${f.id === 'SF-PHY-01'}`
+ 
+ function groupOf(d: Dimension, issues: string[]) {
+   const ps = generatePersonasV4()
+@@ -366,7 +369,7 @@ function groupOf(d: Dimension, issues: string[]) {
+ 
+ /** Who has a StateFlip in the 1,000 v4 personas, and its chapters, chance and cost (computed). */
+ export function flipNumbers(f: StateFlip): FlipNumbers {
+-  const key = `${f.dimension}:${f.issues.join(',')}:${f.who ?? ''}:${f.id === 'SF-PHY-01'}`
++  const key = numKey(f)
+   const hit = NUM_CACHE.get(key)
+   if (hit) return hit
+   const withIssue = groupOf(f.dimension, f.issues).filter(({ p, c }) => !f.who || WHO[f.who].test(p, c))
+@@ -374,6 +377,7 @@ export function flipNumbers(f: StateFlip): FlipNumbers {
+   if (f.id === 'SF-PHY-01') {
+     const w = whoHasIt()
+     const c = sleepCohort()
++    CHAPTERS_CACHE.set(key, c.people.map((p) => p.chapters))
+     out = {
+       ...summarise(c.people), medianChapters: c.medianChapters, meanChance: c.meanChance, chaptersPlayed: c.chaptersPlayed, costPerFlip: c.costPerFlip,
+       withIssue: withIssue.length, mainNeed: w.sleepNeed, group: c.people.length, ids: c.people.map((p) => p.id),
+@@ -385,6 +389,7 @@ export function flipNumbers(f: StateFlip): FlipNumbers {
+       const start = c.dims[f.dimension].score
+       return personFlip(p, c, start, severityOf(start))
+     })
++    CHAPTERS_CACHE.set(key, people.map((p) => p.chapters))
+     out = {
+       ...summarise(people), withIssue: withIssue.length, mainNeed: withIssue.filter(({ c }) => c.mainNeed === f.dimension).length, group: group.length, ids: group.map(({ p }) => p.id),
+       basis: `v4 personas whose ${DIMENSION_LABEL[f.dimension].toLowerCase()} issue is ${f.issues.join(', ')}${f.who ? ` and who are ${WHO[f.who].label}` : ''}, band not good, no risk flag. Start = their ${DIMENSION_LABEL[f.dimension].toLowerCase()} score. Same formulas as sleep.`,
+@@ -394,6 +399,12 @@ export function flipNumbers(f: StateFlip): FlipNumbers {
+   return out
+ }
+ 
++/** Each person's chapters to the flip in the group flipNumbers follows (computed), unsorted. */
++export function flipChapterList(f: StateFlip): number[] {
++  flipNumbers(f)
++  return CHAPTERS_CACHE.get(numKey(f)) ?? []
++}
++
+ /* --------------------------------------------------------------- Summary */
+ 
+ export function stateFlipSummary() {
+diff --git a/src/admin/data/wellnessSim.ts b/src/admin/data/wellnessSim.ts
+index e3d1bef..e415b80 100644
+--- a/src/admin/data/wellnessSim.ts
++++ b/src/admin/data/wellnessSim.ts
+@@ -18,6 +18,7 @@ import { sleepChapterPlan } from './sleepChapterPlan'
+ import { repeatsByLead } from './chapterRepetition'
+ import { flipChapterPlan, isCuratedPlan, templateAkpIds, templateOf, UNFIT } from './flipPlans'
+ import { isContraindicated } from './safetyScreen'
++import { flipProfile } from './badStates'
+ import { stateFlipById } from './stateFlips'
+ import { trajectory } from './stateFlipFormulas'
+ import { BAD_SCORE, GOOD_SCORE, layerAt, type Layer } from './stateFlipSleep'
+@@ -316,7 +317,8 @@ function leadsFor(phase: Layer, picks: PickedAkp[]): { id: string; name: string
+ /** One StateFlip's chapters, from the start score to good, at the person's minutes a day. A planned StateFlip (sleep, stress, anxiety, low mood) follows its chapter template; a template AKP that is excluded is replaced by a picked one. */
+ export function planFlip(flip: string, c: Criteria, picks: FlipPicks, firstDay = 1): FlipPlan {
+   const start = SEVERITY_START[c.severity]
+-  const path = trajectory(start)
++  // Option B (U296): the StateFlip moves at its own calibrated speed (1 for the uncalibrated ones).
++  const path = trajectory(start, { speed: flipProfile(flip).speed })
+   const curated = isCuratedPlan(flip)
+   const allowed = new Set(picks.picked.map((p) => p.legacyId))
+   const template = curated ? flipChapterPlan(flip) : []
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 1ea42b5..b8506d4 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -920,7 +920,10 @@ export function SimulationBoardPage() {
+       {error ? (
+         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
+       ) : data && data.id === it.id ? (
+-        <Board d={data.d} iterationLabel={it.label} />
++        <>
++          {it.model && <p data-sim-model className="mt-12 text-12 text-adm-ink-2">{it.model}</p>}
++          <Board d={data.d} iterationLabel={it.label} />
++        </>
+       ) : (
+         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>
+       )}
+diff --git a/src/admin/pages/lab/ChaptersPage.tsx b/src/admin/pages/lab/ChaptersPage.tsx
+index 66d73e9..ad3995c 100644
+--- a/src/admin/pages/lab/ChaptersPage.tsx
++++ b/src/admin/pages/lab/ChaptersPage.tsx
+@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { OnThisPage, type TocItem } from '../../components/OnThisPage'
+ import { FlipPlansPanel } from '../../components/FlipPlansPanel'
++import { BadStatesPanel } from '../../components/BadStatesPanel'
+ import { Badge, PageHeader, Panel, StatCard } from '../../components/ui'
+ import {
+   akpName,
+@@ -50,6 +51,7 @@ const MEDIA_NAME: Record<Media, string> = { script: 'Script', voice: 'Voice', mu
+ const TOC: TocItem[] = [
+   { id: 'ch-journey', label: 'The journey, chapter by chapter' },
+   { id: 'ch-plans', label: 'Plans beyond sleep' },
++  ...(RELEASES.badStates ? [{ id: 'ch-badstates', label: 'Bad states: difficulty, severity, triggers' }] : []),
+   { id: 'ch-anatomy', label: 'One chapter, taken apart' },
+   { id: 'ch-cost', label: 'Cost per chapter' },
+   { id: 'ch-time', label: 'Time: minutes, listens, days' },
+@@ -726,6 +728,12 @@ export function ChaptersPage() {
+             <FlipPlansPanel />
+           </Panel>
+ 
++          {RELEASES.badStates && (
++            <Panel id="ch-badstates" title="Bad states: difficulty, severity and triggers" description="Option B (U296). Each StateFlip moves at its own speed, calibrated from its persona cohort against sleep; the severity band sets where a person starts; the trigger picks which practice leads, never the length. Sleep with no severity is unchanged: 42 chapters, the flip at 40, 71 days.">
++              <BadStatesPanel />
++            </Panel>
++          )}
++
+           <Panel id="ch-anatomy" title={`One chapter, taken apart: chapter ${sel.number}`} description={`Five layers in the order the backend makes them: script → voice → music → image → video. Each shows its AKPs and its cost for one person. ${MINUTES_RULE}`}>
+             <Anatomy c={sel} />
+           </Panel>
+diff --git a/src/brain/index.ts b/src/brain/index.ts
+index 99ac4c7..883f974 100644
+--- a/src/brain/index.ts
++++ b/src/brain/index.ts
+@@ -8,7 +8,10 @@
+  * contraindication list read the AKP catalogue, which is large.
+  */
+ export { matchBrief, clarifyOptions, type BriefMatch, type FlipOption } from '../admin/data/briefMatch'
+-export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate } from '../admin/data/flipPlans'
++export { flipChapterPlan, planSummaries, PLAN_TEMPLATES, PLANNED_FLIP_IDS, hasPlan, type PlanTemplate, type BadStateInput } from '../admin/data/flipPlans'
++// Option B (U296): bad states. A plan for { flipId, severity, trigger }, and each StateFlip's difficulty, bands and triggers.
++export { planForBadState, badStateRepetition, type BadStatePlan, type BadStateRequest } from '../admin/data/badStatePlan'
++export { flipProfile, badStateProfile, CALIBRATED_IDS, DIFFICULTY_TEXT, type StateFlipProfile, type BadStateProfile, type SeverityBand, type Trigger, type Difficulty } from '../admin/data/badStates'
+ export { screenBrief, screenBriefV11, INDIRECT_PATTERNS, helpRoute, contraindicationsOf, isContraindicated, CONDITIONS, type Screen, type Condition, type HelpRoute } from '../admin/data/safetyScreen'
+ export { buildFirstChapter, fallbackChapter, fallbackChapters, firstChapterTiming, FIRST_QUESTIONS, FIRST_CHAPTER_BUDGET_SECONDS, type FirstAnswers, type FirstResult, type FirstChapter } from '../admin/data/firstChapter'
+ export { steer, CHECK_IN_ITEM, CHANGE_LABEL, STEER_RULES, type CheckIn, type Steer, type SteerChange, type NextChapter } from '../admin/data/checkInSteer'
+diff --git a/src/v14/proto/ProtoRunnerV14.tsx b/src/v14/proto/ProtoRunnerV14.tsx
+index 25823e7..193c6a3 100644
+--- a/src/v14/proto/ProtoRunnerV14.tsx
++++ b/src/v14/proto/ProtoRunnerV14.tsx
+@@ -338,7 +338,7 @@ function IntroSheet({ onStart, onClose }: { onStart: () => void; onClose: () =>
+       }
+     >
+       <p className="text-[16px] leading-[24px] text-text-primary">
+-        Walk from a first open to the StateFlip, around chapter 40, in a few minutes. Aurelia’s messages, your progress and every outcome are simulated from a set scenario. Nothing is generated and nothing leaves this browser.
++        Walk from a first open to the StateFlip (chapter 20 to 40, depending on which one you choose) in a few minutes. Aurelia’s messages, your progress and every outcome are simulated from a set scenario. Nothing is generated and nothing leaves this browser.
+       </p>
+       <ul className="mt-16 flex flex-col gap-12">
+         <IntroRow icon={<Sparkles size={16} />} title="Your choices drive it" line="At each moment, pick what you would do. Each choice has a set outcome." />
+diff --git a/src/v14/proto/scenarioGraph.ts b/src/v14/proto/scenarioGraph.ts
+index b582ab0..1416eda 100644
+--- a/src/v14/proto/scenarioGraph.ts
++++ b/src/v14/proto/scenarioGraph.ts
+@@ -23,9 +23,9 @@
+  * of people taking each choice, which the simulation will replace with
+  * persona v5 behaviour).
+  */
+-import { flipChapterPlan, pacingPlan } from '../../brain'
++import { badStateRepetition, flipChapterPlan, type BadStateInput } from '../../brain'
+ import { SLEEP_FLIP_ID } from '../../admin/data/chapters'
+-import { sleepRepetition, TOLERANCE_DAYS, type RepPlan } from '../../admin/data/chapterRepetition'
++import { TOLERANCE_DAYS, type RepPlan } from '../../admin/data/chapterRepetition'
+ import { ANXIETY_FLIP_ID, LOW_MOOD_FLIP_ID, STRESS_FLIP_ID, templateOf } from '../../admin/data/flipPlans'
+ import type { MetricId } from '../../admin/data/productGoals'
+ import { stateFlipById } from '../../admin/data/stateFlips'
+@@ -197,19 +197,20 @@ const SLUG: Record<FlipKey, string> = { sleep: 'dream-drift', stress: 'ocean-bre
+ /** Sleep has no curated first-pick reasons (its template predates them); this line is ours. */
+ const SLEEP_REASON = 'The sleep plan starts with the breath: it settles the body before it asks anything of the mind.'
+ 
+-function repetitionFor(key: FlipKey): RepPlan {
+-  return key === 'sleep' ? sleepRepetition() : pacingPlan({ mode: 'standard' }).plan
++/** Option B (U296): each StateFlip at its own speed and chance; sleep with no bad state is sleepRepetition, unchanged. */
++function repetitionFor(key: FlipKey, bad: BadStateInput = {}): RepPlan {
++  return badStateRepetition(FLIP_ID[key], bad)
+ }
+ 
+-export function flipFacts(key: FlipKey): FlipFacts {
++export function flipFacts(key: FlipKey, bad: BadStateInput = {}): FlipFacts {
+   const id = FLIP_ID[key]
+-  const plan = flipChapterPlan(id)
+-  const rep = repetitionFor(key)
++  const plan = flipChapterPlan(id, bad)
++  const rep = repetitionFor(key, bad)
+   const sf = stateFlipById(id)
+   const leadAt = (n: number) => plan[Math.min(plan.length, n) - 1]?.drivers.find((d) => d.role === 'Leads')?.name ?? 'a practice'
+   const chapters: ChapterFact[] = rep.chapters.map((c) => ({ n: c.chapter, lead: leadAt(c.chapter), minutes: c.minutes, kind: c.kind, day: c.day, layer: c.layer, revisits: c.revisits.length }))
+   const belt = (name: string) => rep.belts.find((b) => b.belt === name)?.chapter
+-  const mid = (BAD_SCORE + GOOD_SCORE) / 2
++  const mid = (rep.input.start + GOOD_SCORE) / 2
+   const halfway = rep.chapters.find((c) => c.scoreAfter >= mid)?.chapter ?? Math.ceil(chapters.length / 2)
+   const t = templateOf(id)
+   return {
+diff --git a/src/v15/KickstartV15.tsx b/src/v15/KickstartV15.tsx
+index fa7e1dc..982d837 100644
+--- a/src/v15/KickstartV15.tsx
++++ b/src/v15/KickstartV15.tsx
+@@ -130,7 +130,7 @@ export default function KickstartV15() {
+ }
+ 
+ function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
+-  const takes = whatItTakes(minutes)
++  const takes = whatItTakes(minutes, flip.shape)
+   const path = milestonesFor(flip)
+   return (
+     <div data-v15-kick-plan={flip.id} className="flex flex-1 flex-col">
+diff --git a/src/v15/MilestonePathV15.tsx b/src/v15/MilestonePathV15.tsx
+index 227d405..18d918a 100644
+--- a/src/v15/MilestonePathV15.tsx
++++ b/src/v15/MilestonePathV15.tsx
+@@ -1,7 +1,7 @@
+ import { Check } from 'lucide-react'
+ import { ExampleChip } from '../v13/SectionHeaderV13'
+ import type { CheckIn } from '../lib/journey'
+-import { PLAN_SHAPE, flipName, type KickFlip } from './kickstart'
++import { flipName, type KickFlip } from './kickstart'
+ import { milestoneInsight, type JourneyProgress, type Milestone } from './milestones'
+ 
+ /**
+@@ -17,7 +17,7 @@ export function MilestonePathV15({ flip, milestones, progress, checkIns, example
+         <div className="min-w-0">
+           <h2 className="text-[18px] font-medium leading-[24px] text-text-primary">{flipName(flip)}</h2>
+           <p className="mt-2 text-[13px] leading-[18px] text-text-secondary">
+-            Chapter {Math.min(progress.done, PLAN_SHAPE.chapters)} of {PLAN_SHAPE.chapters}
++            Chapter {Math.min(progress.done, flip.shape.chapters)} of {flip.shape.chapters}
+           </p>
+         </div>
+         {example && <ExampleChip />}
+diff --git a/src/v15/coach.ts b/src/v15/coach.ts
+index f5027c4..5311e50 100644
+--- a/src/v15/coach.ts
++++ b/src/v15/coach.ts
+@@ -42,7 +42,7 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
+     }
+   }
+   const next = progress.done + 1
+-  const leads = flip.leads[layerOf(next)]
++  const leads = flip.leads[layerOf(next, flip.shape)]
+   if (progress.daysSinceLast !== null && progress.daysSinceLast >= 2) {
+     return {
+       kind: 'missed',
+diff --git a/src/v15/kickstart.ts b/src/v15/kickstart.ts
+index 8ae16b1..6c18b38 100644
+--- a/src/v15/kickstart.ts
++++ b/src/v15/kickstart.ts
+@@ -25,19 +25,26 @@ export interface KickFlip {
+   why: string
+   /** The catalogue recording that stands in for chapter 1 (src/v10/store.ts STAND_IN). */
+   slug: string
+-  /** The lead practice and the plan's first alternate, per layer (mood ch. 1–9, habit 10–22, skill 23–42). */
++  /** The plan's own shape (U296: each StateFlip moves at its own speed): chapters, step X and step Y. */
++  shape: PlanShape
++  /** The lead practice and the plan's first alternate, per layer (layerOf with the flip's shape). */
+   leads: Record<'mood' | 'habit' | 'skill', { lead: string; alternate: string }>
+ }
+ 
+-/** The plan's shape, the same for all four: 42 chapters, step X at 9, step Y at 22, the flip at 42. */
+-export const PLAN_SHAPE = { chapters: 42, x: 9, y: 22 } as const
++export interface PlanShape { chapters: number; x: number; y: number }
++/**
++ * Sleep's plan: 42 chapters, step X at 9, step Y at 22, the flip at 42. Until
++ * U296 every plan had this shape; now each StateFlip carries its own
++ * (`KickFlip.shape`), and this stays as the fallback and sleep's value.
++ */
++export const PLAN_SHAPE: PlanShape = { chapters: 42, x: 9, y: 22 }
+ /** Practice days a week at the standard pace (pacing.ts, PACING_MODES standard). */
+ export const DAYS_A_WEEK = 6
+ export const MINUTE_CHOICES = [5, 10, 15] as const
+ 
+ export const KICK_FLIPS: KickFlip[] = [
+   {
+-    id: 'sleep', flip: 'SF-PHY-01', choice: 'Sleep better', bad: 'bad sleep', good: 'good sleep',
++    id: 'sleep', shape: PLAN_SHAPE, flip: 'SF-PHY-01', choice: 'Sleep better', bad: 'bad sleep', good: 'good sleep',
+     why: 'You chose sleep. This plan starts with slowing your breath before bed and ends with sleeping through.',
+     slug: 'night-rain-sleep',
+     leads: {
+@@ -47,7 +54,7 @@ export const KICK_FLIPS: KickFlip[] = [
+     },
+   },
+   {
+-    id: 'stress', flip: 'SF-EMO-11', choice: 'Feel less stressed', bad: 'persistent stress', good: 'tranquility',
++    id: 'stress', shape: { chapters: 23, x: 5, y: 13 }, flip: 'SF-EMO-11', choice: 'Feel less stressed', bad: 'persistent stress', good: 'tranquility',
+     why: 'You chose stress. This plan starts with your breath and builds to staying steady on a hard day.',
+     slug: 'ocean-breath',
+     leads: {
+@@ -57,7 +64,7 @@ export const KICK_FLIPS: KickFlip[] = [
+     },
+   },
+   {
+-    id: 'worry', flip: 'SF-EMO-02', choice: 'Worry less', bad: 'feeling anxious or on edge', good: 'security',
++    id: 'worry', shape: { chapters: 21, x: 5, y: 12 }, flip: 'SF-EMO-02', choice: 'Worry less', bad: 'feeling anxious or on edge', good: 'security',
+     why: 'You chose worry. This plan starts by grounding you in your body and builds to feeling safe on your own.',
+     slug: 'deep-grounding',
+     leads: {
+@@ -67,7 +74,7 @@ export const KICK_FLIPS: KickFlip[] = [
+     },
+   },
+   {
+-    id: 'mood', flip: 'SF-EMO-01', choice: 'Lift a low mood', bad: 'low mood', good: 'emotional vitality',
++    id: 'mood', shape: { chapters: 25, x: 6, y: 14 }, flip: 'SF-EMO-01', choice: 'Lift a low mood', bad: 'low mood', good: 'emotional vitality',
+     why: 'You chose a low mood. This plan starts with three good things a day and builds to steadier energy.',
+     slug: 'golden-hour',
+     leads: {
+@@ -84,10 +91,10 @@ export const kickFlip = (id: string | null | undefined): KickFlip | null => KICK
+ export const flipName = (k: Pick<KickFlip, 'bad' | 'good'>) => `From ${k.bad} to ${k.good}`
+ 
+ /** The layer a chapter sits in on the plan. */
+-export const layerOf = (chapter: number): 'mood' | 'habit' | 'skill' => (chapter <= PLAN_SHAPE.x ? 'mood' : chapter <= PLAN_SHAPE.y ? 'habit' : 'skill')
++export const layerOf = (chapter: number, shape: PlanShape = PLAN_SHAPE): 'mood' | 'habit' | 'skill' => (chapter <= shape.x ? 'mood' : chapter <= shape.y ? 'habit' : 'skill')
+ 
+ /** What it takes, in their minutes: "About 10 min a night, about 7 weeks". */
+-export function whatItTakes(minutes: number): { minutes: number; weeks: number; line: string } {
+-  const weeks = Math.ceil(PLAN_SHAPE.chapters / DAYS_A_WEEK)
++export function whatItTakes(minutes: number, shape: PlanShape = PLAN_SHAPE): { minutes: number; weeks: number; line: string } {
++  const weeks = Math.ceil(shape.chapters / DAYS_A_WEEK)
+   return { minutes, weeks, line: `About ${minutes} min a night, about ${weeks} weeks` }
+ }
+diff --git a/src/v15/milestones.ts b/src/v15/milestones.ts
+index 635a48f..b654283 100644
+--- a/src/v15/milestones.ts
++++ b/src/v15/milestones.ts
+@@ -1,5 +1,5 @@
+ import { MOOD_LABELS, type CheckIn } from '../lib/journey'
+-import { PLAN_SHAPE, flipName, type KickFlip } from './kickstart'
++import { PLAN_SHAPE, flipName, type KickFlip, type PlanShape } from './kickstart'
+ 
+ /**
+  * Design v15: the five milestones of a StateFlip, from its plan, and where a
+@@ -26,13 +26,14 @@ export interface Milestone {
+ 
+ export const STREAK_NIGHTS = 3
+ 
+-export function milestonesFor(k: Pick<KickFlip, 'bad' | 'good'>): Milestone[] {
++export function milestonesFor(k: Pick<KickFlip, 'bad' | 'good'> & { shape?: PlanShape }): Milestone[] {
++  const shape = k.shape ?? PLAN_SHAPE
+   return [
+     { id: 'm1', n: 1, name: 'First calm night', line: 'Chapter 1, and how it felt after.', chapter: 1, changed: 'You took the first step. Most people never do.' },
+     { id: 'm2', n: 2, name: 'Three nights in a row', line: 'A rhythm starting.', chapter: null, streak: STREAK_NIGHTS, changed: 'Three nights in a row is how a habit starts.' },
+-    { id: 'm3', n: 3, name: 'It feels easier', line: 'Winding down comes more easily.', chapter: PLAN_SHAPE.x, changed: 'The first stretch of the plan is done: the practice is starting to come on its own.' },
+-    { id: 'm4', n: 4, name: 'Halfway', line: 'It is becoming a habit.', chapter: PLAN_SHAPE.y, changed: 'Halfway. The practice is part of your evenings now.' },
+-    { id: 'm5', n: 5, name: 'Flipped', line: `${flipName(k)}.`, chapter: PLAN_SHAPE.chapters, changed: `${flipName(k)}. This is the StateFlip.` },
++    { id: 'm3', n: 3, name: 'It feels easier', line: 'Winding down comes more easily.', chapter: shape.x, changed: 'The first stretch of the plan is done: the practice is starting to come on its own.' },
++    { id: 'm4', n: 4, name: 'Halfway', line: 'It is becoming a habit.', chapter: shape.y, changed: 'Halfway. The practice is part of your evenings now.' },
++    { id: 'm5', n: 5, name: 'Flipped', line: `${flipName(k)}.`, chapter: shape.chapters, changed: `${flipName(k)}. This is the StateFlip.` },
+   ]
+ }
+ 
+diff --git a/src/v15/useCoachAction.ts b/src/v15/useCoachAction.ts
+index 6bc7b89..756b62e 100644
+--- a/src/v15/useCoachAction.ts
++++ b/src/v15/useCoachAction.ts
+@@ -1,7 +1,7 @@
+ import { useNavigate } from 'react-router-dom'
+ import { buildChatStateUrl } from '../v13/chatParams'
+ import type { CoachMoment } from './coach'
+-import { flipName, PLAN_SHAPE } from './kickstart'
++import { flipName } from './kickstart'
+ import { logEvent } from './store'
+ import type { JourneyV15 } from './useJourneyV15'
+ 
+@@ -13,7 +13,7 @@ export function useCoachAction(j: JourneyV15) {
+     if (coach.action.to === 'start' || !flip) return navigate('/start')
+     if (coach.action.to === 'path') return navigate('/wellness#journey')
+     if (coach.action.to === 'chat') return navigate(buildChatStateUrl({ state: 'empty', from: 'coach', ask: coach.ask }))
+-    const n = Math.min((j.progress?.done ?? 0) + 1, PLAN_SHAPE.chapters)
++    const n = Math.min((j.progress?.done ?? 0) + 1, flip.shape.chapters)
+     logEvent('ch.play', { n, src: `coach.${coach.kind}`, flip: flip.id })
+     navigate(`/play/${flip.slug}`, { state: { as: { title: `Chapter ${n} · ${flipName(flip)}`, author: 'Aurelia' } } })
+   }
+diff --git a/src/v15/v15.test.ts b/src/v15/v15.test.ts
+index e724aba..f667338 100644
+--- a/src/v15/v15.test.ts
++++ b/src/v15/v15.test.ts
+@@ -21,21 +21,23 @@ describe('v15 kickstart: every value matches the AI brain', () => {
+       expect(sf.bad.toLowerCase(), k.id).toBe(k.bad)
+       expect(sf.good.toLowerCase(), k.id).toBe(k.good)
+       const plan = flipChapterPlan(k.flip)
+-      expect(plan.length).toBe(PLAN_SHAPE.chapters)
+-      expect(plan.find((r) => r.reaches === 'X')?.chapter).toBe(PLAN_SHAPE.x)
+-      expect(plan.find((r) => r.reaches === 'Y')?.chapter).toBe(PLAN_SHAPE.y)
++      expect(plan.length, k.id).toBe(k.shape.chapters)
++      expect(plan.find((r) => r.reaches === 'X')?.chapter, k.id).toBe(k.shape.x)
++      expect(plan.find((r) => r.reaches === 'Y')?.chapter, k.id).toBe(k.shape.y)
+       expect(k.slug).toBe(standInSlug(k.flip))
+       expect(findSession(k.slug), k.slug).toBeTruthy()
+     }
+     expect(PACING_MODES.find((m) => m.id === 'standard')!.sessionsPerWeek).toBe(DAYS_A_WEEK)
++    expect(KICK_FLIPS.find((k) => k.id === 'sleep')!.shape).toEqual(PLAN_SHAPE)
+     expect(whatItTakes(10).line).toBe('About 10 min a night, about 7 weeks')
++    expect(whatItTakes(10, KICK_FLIPS.find((k) => k.id === 'stress')!.shape).line).toBe('About 10 min a night, about 4 weeks')
+   })
+ 
+   it('the lead practice and its first alternate per layer are the plan’s own', () => {
+     for (const k of KICK_FLIPS) {
+-      for (const ch of [1, 10, 25]) {
++      for (const ch of [1, k.shape.x + 1, k.shape.y + 3]) {
+         const l = planLead(k.flip, ch)!
+-        const mine = k.leads[layerOf(ch)]
++        const mine = k.leads[layerOf(ch, k.shape)]
+         expect(mine.lead, `${k.id} ch${ch}`).toBe(l.name)
+         expect(mine.alternate, `${k.id} ch${ch}`).toBe(l.names[l.alternates[0]])
+       }
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 1c1aa4b..a8b7cc9 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -160,4 +160,6 @@ export const RELEASES = {
+   dashValidation: BUILD.environment !== 'production',
+   /** Admin → Wellness model → Simulation Board (U292, J398): the main place to read a simulation iteration (iteration 1: 10 personas, every chapter, the business owner's actions, AKPs, rules and rolls), with a phone replay per chapter. Data from docs/simulation/board/v4, lazy-loaded. Staging only until asked. */
+   simulationBoard: BUILD.environment !== 'production',
++  /** Admin → Chapters → Bad states (U296, J402; option B): each StateFlip's difficulty and calibrated speed, its severity bands and triggers, and what still needs sign-off. Model in src/admin/data/badStates.ts. Staging only until asked. */
++  badStates: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

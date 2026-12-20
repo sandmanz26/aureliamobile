@@ -1,0 +1,27 @@
+From b46ff8b326bf16f802d5dfdb8792b30f11a630fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 15:01:27 +0000
+Subject: [PATCH] AKP proposal page on production (U176)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/versions/releases.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 9d045d4..4352bbd 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -68,6 +68,6 @@ export const RELEASES = {
+   challenges: false,
+   /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
+   chapters: BUILD.environment !== 'production',
+-  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. Staging only until asked. */
+-  akpProposal: BUILD.environment !== 'production',
++  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. On production since U176 (J234, on request). */
++  akpProposal: true,
+ } as const
+-- 
+2.43.0
+

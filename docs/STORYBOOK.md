@@ -38,19 +38,34 @@ src/components/**/*.stories.tsx   one file beside every component
 ```
 
 Nothing in `src/` itself changed except the addition of those
-`*.stories.tsx` files — this branch is `web_app` plus a catalogue, not a
-fork of the app.
+`*.stories.tsx` files and one glob: the wiki's Design system tab
+(`src/designsystem/ComponentCatalogue.tsx`) and its `catalogue.test.ts` read
+every `src/components/**/*.tsx`, so on this branch they also exclude
+`*.stories.tsx` (otherwise the test fails and the tab lists stories as
+components). This branch is `web_app` plus a catalogue, not a fork of the
+app.
 
 ### The global decorator
 
-Every real screen sits under `Router → Auth → AudioPlayer → ChatSession →
-FeatureFlags` (see `src/main.tsx`). A component that calls `useAuth()` or
+Every real screen sits under `QueryClient → Router → FeatureFlags → Auth →
+AudioPlayer → ChatSession` (see `src/main.tsx` and `src/App.tsx`). A component that calls `useAuth()` or
 renders a `<Link>` would otherwise throw the moment its story tries to
 render — not with an error that names the missing piece, just a blank
 canvas and a React error about context. `.storybook/preview.tsx` wraps
 every story in the same stack (`MemoryRouter` in place of `BrowserRouter`,
 since Storybook's own iframe URL is not this app's routing) so a story can
-just import a component and render it.
+just import a component and render it. **Re-check that stack against
+`App.tsx` after every merge:** the 2026-12-20 merge found all 81 stories
+blank on "No QueryClient set", because `web_app` had added TanStack Query
+(U048) and nothing here followed.
+
+### The service worker plugin, disabled
+
+Storybook's Vite loads `web_app`'s own `vite.config.ts`, which since U049
+includes `vite-plugin-pwa`. Left alone it tries to precache Storybook's 3 MB
+manager runtime and fails the build. `main.ts` replaces it with a disabled
+instance: no worker is written, but `virtual:pwa-register/react` (imported
+by `UpdatePrompt`) still resolves.
 
 ### The stubbed build constants
 
@@ -140,6 +155,10 @@ reads:
   "outputDirectory": "storybook-static"
 }
 ```
+
+Keep this file's own version when merging: `web_app`'s now carries a CSP
+(`script-src 'self'`) that would block the inline scripts Storybook's
+`index.html` and `iframe.html` rely on.
 
 (the `framework: "vite"` line and the SPA rewrite were dropped too — the
 rewrite existed for the app's client-side routes, and Storybook's own

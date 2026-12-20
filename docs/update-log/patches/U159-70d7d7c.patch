@@ -1,0 +1,95 @@
+commit 70d7d7c8245cdec93be054511be5bdd0f6131ee3
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 19:48:03 2026 +0000
+
+    AKPs get their own page and rail entry under AI brain (U159, J215)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/App.tsx b/src/App.tsx
+index eddf1b6..89f4c87 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -88,6 +88,7 @@ const AuditPage = lazy(() => import('./admin/pages/AuditPage').then((m) => ({ de
+ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
++const AkpsPage = lazy(() => import('./admin/pages/lab/AkpsPage').then((m) => ({ default: m.AkpsPage })))
+ const BackOfficePage = lazy(() => import('./admin/pages/BackOfficePage').then((m) => ({ default: m.BackOfficePage })))
+ const AiBrainPage = lazy(() => import('./admin/pages/AiBrainPage').then((m) => ({ default: m.AiBrainPage })))
+ const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').then((m) => ({ default: m.BuyerResultsPage })))
+@@ -251,6 +252,8 @@ export default function App() {
+             )}
+             {/* U158 (J213): the sample-data operations modules, grouped. */}
+             <Route path="back-office" element={<BackOfficePage />} />
++            {/* U159 (J215): the AKP catalogue on its own page. */}
++            <Route path="akps" element={<AkpsPage />} />
+             {/* U147 (J206): the five functions of the AI brain as one model. */}
+             <Route path="ai-brain" element={
+               <ModuleGuard module="adminAiBrain">
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 30df03f..8b2184f 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -1,6 +1,7 @@
+ import {
+   ArrowRightLeft,
+   BadgeDollarSign,
++  Blocks,
+   BellRing,
+   BookMarked,
+   BookOpen,
+@@ -135,6 +136,7 @@ const NAV: NavGroup[] = [
+           ]
+         : []),
+       // U140 (J202): staging only (RELEASES).
++      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks: about 3,100 draft AKPs to read, edit, link, see in a graph and download (xlsx, CSV)' },
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips' }] : []),
+       ...(RELEASES.stateFlips
+         ? [
+@@ -222,6 +224,7 @@ const NAV: NavGroup[] = [
+ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/ai-brain': LayoutGrid,
+   '/admin/stateflips': ArrowRightLeft,
++  '/admin/akps': Blocks,
+   '/admin/session-builder': Workflow,
+   '/admin/therapeutic-funnel': HeartPulse,
+   '/admin/personas': UserRound,
+@@ -276,6 +279,7 @@ const NAV2: NavGroup[] = [
+     defaultOpen: true,
+     items: [
+       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
++      { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks: about 3,100 draft AKPs to read, edit, link, see in a graph and download (xlsx, CSV)' },
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full, all 125 StateFlips, and the AKP catalogue (read, edit, link, export)' }] : []),
+       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
+       ...(RELEASES.stateFlips
+diff --git a/src/admin/pages/lab/AkpsPage.tsx b/src/admin/pages/lab/AkpsPage.tsx
+new file mode 100644
+index 0000000..092e23a
+--- /dev/null
++++ b/src/admin/pages/lab/AkpsPage.tsx
+@@ -0,0 +1,23 @@
++import { PageHeader } from '../../components/ui'
++import { DetailDrawerProvider } from '../reports/DetailDrawer'
++import { AkpCatalogue } from './StateFlipsCatalogue'
++
++/**
++ * AKPs (U159, J215): the AKP catalogue on its own page. It used to sit as
++ * the third inner tab of StateFlips, where the product owner could not find
++ * it; AKPs are the main item of the AI brain, so they get their own rail
++ * entry. The same component, so StateFlips' tab and this page never differ.
++ */
++export function AkpsPage() {
++  return (
++    <DetailDrawerProvider>
++      <div className="flex flex-col gap-20">
++        <PageHeader
++          title="AKPs"
++          description="The building blocks sessions are made from (atomic knowledge points): about 3,100 draft AKPs across wellness, product, business, brand and analysis. Read one, edit it, link it, see how they relate in the graph, and download the catalogue as xlsx or CSV."
++        />
++        <AkpCatalogue />
++      </div>
++    </DetailDrawerProvider>
++  )
++}

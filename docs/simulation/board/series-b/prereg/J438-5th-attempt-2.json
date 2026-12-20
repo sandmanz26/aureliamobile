@@ -1,0 +1,41 @@
+{
+ "id": "J438",
+ "iteration": "5th, attempt 2",
+ "written": "20 Dec 2026, before any run of this iteration, before the rate guard's power check ran, and before the seeds below",
+ "engine": "37ddcf2, re-frozen J438 (words and rendering only)",
+ "decision": {
+  "id": "O81",
+  "on": "20 Dec 2026",
+  "by": "the lead, as head of product (the product owner delegated it: the best, and in line with the business owner's goal)",
+  "careGuard": "rate",
+  "reason": "a count penalises a retention gain (more chapters played, more pauses, though no chapter is riskier); a rate still guards that each chapter is not riskier",
+  "clinical": "to be confirmed by the clinical lead (note under O79, not a blocker)"
+ },
+ "rule": { "version": 3, "amendment": "3.1", "careGuard": "rate", "alpha": 0.05, "moodMargin": 0.05, "coPrimaries": ["mood", "played"], "guards": ["end", "care"], "source": "src/admin/data/simulation/verdict.ts RULE3_1 / judge31" },
+ "treatment": {
+  "wayback": "the 5th's change, unchanged (iteration5/wayback.mjs)",
+  "pace": { "file": "iteration5b/attempt2.mjs", "CLASH_LIFT": 0.1, "AFTER_BUSY": 5, "what": "a reminder or way back in the busy window is sent AFTER_BUSY minutes after it; the existing clash term no longer applies (Siti only)" },
+  "oneADay": { "file": "iteration5b/attempt2.mjs", "NEXT_DAY": 1, "what": "a chapter planned for the day the last one was played, or earlier, is offered the next day" }
+ },
+ "assumptions": ["A-pace", "A-day"],
+ "baseline": "the 5th's control: Iteration 3rd's product with learner L-v2 among the plan's own leads (the 4th re-run's control arm)",
+ "secondary": "attempt 2 vs the 5th (the way back alone) on the same seeds, labelled",
+ "arms": ["control", "fifth", "attempt2", "paceOnly", "dayOnly", "zeroPace"],
+ "sensitivity": { "A-pace": "zeroPace", "A-day": "paceOnly" },
+ "reality": { "judged": "asIs", "assumed": "+ A-resp (reported, not judged)" },
+ "inert": "hooks off, the control reproduces the 5th's committed control row at seed it5-001, every field",
+ "power": {
+  "script": "power/power3.mjs (rate reading)",
+  "seeds": "pwv3-001 ... pwv3-400 (the committed rows)",
+  "resamples": 2000,
+  "ns": [20, 30, 40, 50, 60, 80, 100, 200],
+  "bars": "J434's: null Better <= 5% and flagged <= 10%; ret0.1 Better >= 80%; mood0.25 Better >= 80%; ret0.2-harm0.1 and ret0.3-harm0.25 Better <= 5%",
+  "adopt": "the smallest N of 20, 30, 40, 50, 60, 80, 100 where every bar holds; else 200 if it qualifies; else 200, labelled underpowered",
+  "out": "src/admin/data/simulation/seriesB-power31.json (seriesB-power3.json stays byte-identical)",
+  "effectFrom5th": "retention better in 13 of 20 seeds, median +6; mood median 0 (ret0.1)"
+ },
+ "seeds": "it5b-001 ... it5b-N, N = the rate power check's adopted count, at least 20 (fresh)",
+ "expected": "vs control: retention better, mood about the same, guards held; verdict Better plausible, driven by the way back. vs 5th: Same or Not better",
+ "measures": ["time to the first chapter (minutes, display stamps)", "chat turns (coach bubbles, person messages; not priced: no agreed price)"],
+ "attempts": "one; a defect (never a result) is fixed with a dated note and the run repeated once"
+}

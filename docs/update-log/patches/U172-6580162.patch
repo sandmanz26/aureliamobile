@@ -1,0 +1,270 @@
+commit 6580162316093ce7da0a3cfaa548edf417cfe694
+Author: Claude <noreply@anthropic.com>
+Date:   Tue Dec 1 18:51:23 2026 +0000
+
+    Landings: meditation-led photos, own set per page; labelled guide stand-ins (U172)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/landing/Landing1.tsx b/src/landing/Landing1.tsx
+index 2207873..4686529 100644
+--- a/src/landing/Landing1.tsx
++++ b/src/landing/Landing1.tsx
+@@ -2,7 +2,7 @@ import { useRef } from 'react'
+ import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
+ import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
+ import { clamp, colourAt, filledCount, illustrativeScore, luminance, progressBetween, sectionProgress } from './motion'
+-import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
++import { ApplyForm, FaqList, GuidePhoto, Photo, WireframeBar, type PhotoName } from './parts'
+ import './landing.css'
+ 
+ /** Night → dawn → morning, sampled by how far down the page you are. */
+@@ -22,13 +22,13 @@ const BACKDROP: { name: PhotoName; alt: string; at: number }[] = [
+ /** One photograph per week, from evening wind-down to morning (illustrative, AI-generated). */
+ const WEEK_PHOTOS: { name: PhotoName; alt: string }[] = [
+   { name: 'rain-window', alt: 'Rain on a window at night, a lamp still on' },
+-  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
++  { name: 'evening-listen', alt: 'Someone on a sofa under a blanket, listening with headphones' },
+   { name: 'journal', alt: 'An open journal on a bed' },
+   { name: 'morning-tea', alt: 'A cup of tea on a sill at sunrise' },
++  { name: 'hands-breath', alt: 'Hands resting on a chest, breathing slowly' },
+   { name: 'beach-dusk', alt: 'Someone walking along a beach at sunset' },
+-  { name: 'circle', alt: 'A small group seated together under a tree' },
+   { name: 'hands-mat', alt: 'Hands resting palms up on a linen mat' },
+-  { name: 'first-light', alt: 'A bedroom in golden morning light' },
++  { name: 'meditate-window', alt: 'Someone meditating on a cushion as the sun rises in a bedroom' },
+ ]
+ 
+ /** Opacity of backdrop layer i at page progress p: each fades in over the layer below. */
+@@ -222,7 +222,7 @@ export function Landing1() {
+       </section>
+ 
+       <section className="l1-section l1-guide">
+-        <Placeholder kind="PHOTO" caption="Justine, real portrait to come (first light, warm and close)" className="l1-guide-ph" />
++        <GuidePhoto name="guide-dawn" alt="A woman meditating by a window at first light, seen from behind (illustrative)" className="l1-guide-ph" />
+         <div data-reveal>
+           <p className="l1-kicker">Your guide</p>
+           <h2 className="l1-h2">{GUIDE.name}</h2>
+@@ -309,7 +309,7 @@ export function Landing1() {
+           <h2 className="l1-h1">Good morning.</h2>
+           <p>Apply for the founding cohort. Thirty places, eight weeks, free.</p>
+           <figure className="l1-morning lp-zoom">
+-            <Photo name="morning-tea" alt="A cup of tea on a window sill in warm sunrise light" />
++            <Photo name="cushion" alt="A linen meditation cushion, a blanket and a cup in morning sun" />
+           </figure>
+         </div>
+         <ApplyForm cta="Apply for a place" />
+diff --git a/src/landing/Landing2.tsx b/src/landing/Landing2.tsx
+index 6a777e4..d5d3ca8 100644
+--- a/src/landing/Landing2.tsx
++++ b/src/landing/Landing2.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
+ import { BLEND, GUIDE, HOW, INCLUDED, RETREAT, STATEFLIP, STORY_LABEL, WEEKS, WHY_30 } from './content'
+ import { useNow, useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
+ import { clamp, clockIn, hourLine } from './motion'
+-import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
++import { ApplyForm, FaqList, GuidePhoto, Photo, WireframeBar, type PhotoName } from './parts'
+ import './landing.css'
+ 
+ const SECTIONS = [
+@@ -173,7 +173,7 @@ export function Landing2() {
+       <section id="guide" className="l2-sec">
+         <Head i={2}>the guide</Head>
+         <div className="l2-cols">
+-          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (black and white, seated, empty wall)" className="l2-portrait" />
++          <GuidePhoto name="bw-guide" alt="A woman meditating on a stool facing an empty wall, seen from behind, in black and white (illustrative)" className="l2-portrait" />
+           <div data-reveal>
+             <Rise lines={[GUIDE.name + '.']} />
+             <p className="l2-small">{GUIDE.role}</p>
+@@ -216,6 +216,7 @@ export function Landing2() {
+             <li className="l2-small">Bad sleep to good sleep, a score from 25 to 85 over the chapters. Illustrative.</li>
+           </ol>
+         </div>
++        <Plate n={4} name="bw-profile" title="Sitting with it" alt="A figure in profile meditating beside a thread of incense smoke, in black and white" />
+       </section>
+ 
+       <section id="thirty" className="l2-sec">
+@@ -226,7 +227,7 @@ export function Landing2() {
+             <li key={w}>{w}</li>
+           ))}
+         </ul>
+-        <Plate n={4} name="bw-chair" title="A chair, kept for you" alt="A single empty chair in a bare room, in black and white" />
++        <Plate n={5} name="bw-group" title="A few, together" alt="A small group meditating in a bare hall, in black and white" wide />
+       </section>
+ 
+       <section id="stories" className="l2-sec">
+@@ -241,7 +242,8 @@ export function Landing2() {
+         <p className="l2-how" data-reveal>
+           {HOW.join(', then ').toLowerCase()}.
+         </p>
+-        <Plate n={5} name="bw-curtain" title="Morning, through a curtain" alt="Light and shadow on a curtain, in black and white" side="left" />
++        <Plate n={6} name="bw-chair" title="A chair, kept for you" alt="A single empty chair in a bare room, in black and white" />
++        <Plate n={7} name="bw-curtain" title="Morning, through a curtain" alt="Light and shadow on a curtain, in black and white" side="left" />
+       </section>
+ 
+       <section id="apply" className="l2-sec">
+diff --git a/src/landing/Landing3.tsx b/src/landing/Landing3.tsx
+index 3bde1b5..d0ebd57 100644
+--- a/src/landing/Landing3.tsx
++++ b/src/landing/Landing3.tsx
+@@ -2,7 +2,7 @@ import { useRef } from 'react'
+ import { BLEND, DAY, GUIDE, HOW, INCLUDED, RETREAT, STORY_LABEL, WEEKS, WHY_30 } from './content'
+ import { useReducedMotion, useReveal, useScrollFrame, useTitle } from './hooks'
+ import { progressBetween } from './motion'
+-import { ApplyForm, FaqList, Photo, Placeholder, WireframeBar, type PhotoName } from './parts'
++import { ApplyForm, FaqList, GuidePhoto, Photo, WireframeBar, type PhotoName } from './parts'
+ import './landing.css'
+ 
+ /** Illustrative: the real count comes from applications once they open. */
+@@ -11,7 +11,7 @@ const PLACES_LEFT = 8
+ const WHO = ['You sleep, but you do not rest.', 'Stress has become the background noise.', 'You want balance back, and people to find it with.']
+ 
+ /** The day's journal rows, each with a small photograph. */
+-const DAY_PHOTOS: PhotoName[] = ['morning-tea', 'first-light', 'journal', 'hands-mat', 'rain-window', 'night-bedroom']
++const DAY_PHOTOS: PhotoName[] = ['first-light', 'forest-walk', 'courtyard-journal', 'stretch', 'notebook-tea', 'sleep-listen']
+ 
+ /** A full-bleed photograph with parallax. `video` keeps the note that a real clip replaces it later. */
+ function Band({ name, alt, video, tall = false, hero = false }: { name: PhotoName; alt: string; video?: string; tall?: boolean; hero?: boolean }) {
+@@ -66,7 +66,7 @@ export function Landing3() {
+       <WireframeBar current={3} />
+ 
+       <header className="l3-hero">
+-        <Band name="sunrise-room" alt="A dark bedroom as the first orange sunrise reaches the window" video="8s loop, a dark bedroom slowly turning to sunrise" tall hero />
++        <Band name="terrace-dawn" alt="Someone meditating on a terrace above the sea at dawn" video="8s loop, a terrace above the sea as dawn comes up" tall hero />
+         <div className="l3-hero-copy">
+           <p className="l3-eyebrow" data-reveal>
+             {RETREAT.name} · free · 8 weeks · 30 people · from anywhere
+@@ -103,7 +103,7 @@ export function Landing3() {
+       <section className="l3-stack" aria-label="The retreat">
+         <article className="l3-card has-img" style={{ ['--i' as string]: 0 }}>
+           <figure className="l3-card-img lp-zoom">
+-            <Photo name="evening-listen" alt="Someone on a sofa under a blanket, listening with headphones" />
++            <Photo name="balcony-listen" alt="Someone on a balcony at dusk, eyes closed, listening with headphones" />
+           </figure>
+           <div>
+           <p className="l3-card-k">01 · Who this is for</p>
+@@ -119,7 +119,7 @@ export function Landing3() {
+ 
+         <article className="l3-card has-img" style={{ ['--i' as string]: 1 }}>
+           <figure className="l3-card-img lp-zoom">
+-            <Photo name="hands-breath" alt="Hands resting on a chest during a slow breath" />
++            <Photo name="mudra" alt="Hands resting in a meditation mudra" />
+           </figure>
+           <div>
+           <p className="l3-card-k">02 · What you will do</p>
+@@ -135,7 +135,7 @@ export function Landing3() {
+         </article>
+ 
+         <article className="l3-card is-dark is-photo" style={{ ['--i' as string]: 2 }}>
+-          <Photo name="beach-dusk" alt="" className="l3-card-bg" />
++          <Photo name="beach-group" alt="" className="l3-card-bg" />
+           <p className="l3-card-k">03 · Manifesto</p>
+           <p className="l3-manifesto">
+             Bad to good is not a leap. It is a night that winds down a little earlier, then a night you fall asleep a little faster, then a
+@@ -147,7 +147,7 @@ export function Landing3() {
+         </article>
+ 
+         <article className="l3-card l3-guide" style={{ ['--i' as string]: 3 }}>
+-          <Placeholder kind="PHOTO" caption="Justine, real portrait to come (outdoors in Ibiza, late sun)" className="l3-guide-ph" />
++          <GuidePhoto name="guide-cliff" alt="A woman meditating on a cliff above a cove in late sun, seen from behind (illustrative)" className="l3-guide-ph" />
+           <div>
+             <p className="l3-card-k">04 · Your guide</p>
+             <h2 className="l3-h2">{GUIDE.name}</h2>
+@@ -189,7 +189,7 @@ export function Landing3() {
+         </ol>
+       </section>
+ 
+-      <Band name="hands-mat" alt="Hands resting palms up on a linen mat in morning light" video="6s, hands on a mat, slow breath, morning light" />
++      <Band name="sunrise-room" alt="A dark bedroom as the first orange sunrise reaches the window" video="6s, a dark bedroom slowly turning to sunrise" />
+ 
+       <section className="l3-sec l3-scarce">
+         <p className="l3-card-k" data-reveal>07 · The original 30</p>
+diff --git a/src/landing/landing.css b/src/landing/landing.css
+index 0478275..ab7e67c 100644
+--- a/src/landing/landing.css
++++ b/src/landing/landing.css
+@@ -31,7 +31,7 @@
+ .lp-bar-links { display: flex; gap: 4px; flex-shrink: 0; }
+ .lp-bar-link { padding: 4px 8px; border-radius: 999px; color: inherit; text-decoration: none; }
+ .lp-bar-link[aria-current='page'] { background: #f2ede4; color: #1c1b19; }
+-@media (max-width: 520px) { .lp-bar-note { font-size: 0; } .lp-bar-note::before { content: attr(data-short); font-size: 11px; } }
++@media (max-width: 520px) { .lp-bar-note { font-size: 0; } .lp-bar-note::before { content: attr(data-short); font-size: 11px; white-space: nowrap; } }
+ 
+ /* ---------- shared: placeholder ---------- */
+ .lp-ph {
+@@ -456,3 +456,22 @@
+   .l1-week-img .lp-img, .l2-plate .lp-img { transform: none !important; }
+   .l1-hero { min-height: calc(100svh - var(--top)); }
+ }
++
++/* U172: the guide's slot holds a labelled stand-in photo, never Justine. */
++.lp-guide { position: relative; margin: 0; overflow: hidden; }
++.lp-guide-cap {
++  position: absolute; left: 12px; bottom: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px);
++  padding: 6px 10px; border-radius: 4px; background: rgb(12 10 8 / .72); color: #faf6ef;
++  font-size: 12px; line-height: 1.35; letter-spacing: .02em; font-weight: 600; text-shadow: none;
++}
++.l1-guide-ph.lp-guide { border-radius: 16px; }
++.l2-portrait.lp-guide .lp-img { filter: grayscale(1) contrast(1.02); }
++.l2-portrait.lp-guide { filter: none; }
++.l2-portrait .lp-guide-cap { border-radius: 0; background: rgb(20 20 20 / .78); font-variant: all-small-caps; letter-spacing: .12em; font-size: 13px; }
++.l3-guide-ph.lp-guide { width: 100%; }
++
++/* U172: the apply section sat on the brightest backdrop frame and read soft; a sky-coloured wash under it. */
++.l1-apply::before {
++  content: ''; position: absolute; inset: -80px calc(50% - 50vw) 0; z-index: -1; pointer-events: none;
++  background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 0%, transparent) 0%, color-mix(in srgb, var(--sky) 86%, transparent) 90px, color-mix(in srgb, var(--sky) 92%, transparent) 100%);
++}
+diff --git a/src/landing/parts.tsx b/src/landing/parts.tsx
+index 6a5e76d..6710d04 100644
+--- a/src/landing/parts.tsx
++++ b/src/landing/parts.tsx
+@@ -15,7 +15,7 @@ const VERSIONS = [
+ export function WireframeBar({ current }: { current: 1 | 2 | 3 }) {
+   return (
+     <div className="lp-bar" role="navigation" aria-label="Wireframe versions">
+-      <span className="lp-bar-note" data-short="AI images, illustrative">
++      <span className="lp-bar-note" data-short="AI, illustrative">
+         Wireframe v{current} · images AI-generated, illustrative
+       </span>
+       <span className="lp-bar-links">
+@@ -50,6 +50,19 @@ export function Photo({ name, alt, className = '', hero = false }: { name: Photo
+   )
+ }
+ 
++/**
++ * The guide's slot (U172): a stand-in photograph, never Justine, labelled on the image
++ * until her real portrait arrives.
++ */
++export function GuidePhoto({ name, alt, className = '' }: { name: PhotoName; alt: string; className?: string }) {
++  return (
++    <figure className={`lp-guide ${className}`}>
++      <Photo name={name} alt={alt} />
++      <figcaption className="lp-guide-cap">Illustrative · not Justine · real portrait to come</figcaption>
++    </figure>
++  )
++}
++
+ /** A labelled box with a diagonal cross: where a real photo or video goes. */
+ export function Placeholder({ kind, caption, className = '' }: { kind: 'IMAGE' | 'VIDEO' | 'PHOTO'; caption: string; className?: string }) {
+   return (
+diff --git a/src/landing/photos.ts b/src/landing/photos.ts
+index bb9bdb9..092cf2b 100644
+--- a/src/landing/photos.ts
++++ b/src/landing/photos.ts
+@@ -1,9 +1,13 @@
+-/** The images in public/landing (U171): AI-generated, illustrative, never a real person. */
++/** The images in public/landing (U171, U172): AI-generated, illustrative, never a real person. */
+ export const PHOTOS = {
+   'night-bedroom': [1600, 905], 'blue-hour': [1600, 905], 'sunrise-room': [1600, 905], 'first-light': [1600, 905],
+   'morning-tea': [1600, 1195], 'rain-window': [1600, 1195], 'evening-listen': [1600, 1195], 'hands-breath': [1600, 1195],
+   journal: [1600, 1195], 'hands-mat': [1600, 905], 'beach-dusk': [1600, 1195], 'thirty-mats': [1600, 905],
+   circle: [1600, 1195], 'terrace-dusk': [1600, 905], coast: [1600, 905],
++  'guide-dawn': [1195, 1600], 'guide-cliff': [1195, 1600], 'meditate-window': [1600, 1195], 'terrace-dawn': [1600, 905],
++  'balcony-listen': [1600, 1195], mudra: [1600, 1195], 'beach-group': [1600, 905], cushion: [1600, 1600], stretch: [1600, 1600],
++  'forest-walk': [1600, 1600], 'notebook-tea': [1600, 1600], 'sleep-listen': [1600, 1600], 'courtyard-journal': [1600, 1600],
++  'bw-guide': [1195, 1600], 'bw-profile': [1195, 1600], 'bw-cushion': [1195, 1600], 'bw-group': [1600, 905],
+   'bw-lake': [1195, 1600], 'bw-curtain': [1195, 1600], 'bw-chair': [1195, 1600], 'bw-sea': [1600, 905], 'bw-hand': [1195, 1600],
+ } as const satisfies Record<string, readonly [number, number]>
+ 

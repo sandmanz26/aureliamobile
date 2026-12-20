@@ -1,21 +1,31 @@
 import {
   ArrowLeft,
   AudioLines,
+  Captions,
   ChevronDown,
   Image as ImageIcon,
   Minus,
+  Music,
+  PencilLine,
   Plus,
+  Presentation,
   Settings2,
+  TextCursor,
   Type,
   WandSparkles,
 } from 'lucide-react'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { PageMeta } from '../components/PageMeta'
 import orb432hz from '../assets/orb-432hz.png'
 import orbIncreaseYellow from '../assets/orb-increase-yellow.png'
 import orbLessMovement from '../assets/orb-less-movement.png'
 import { CoverImage } from '../components/ui/CoverImage'
+import { RenameSessionSheet } from '../components/ui/RenameSessionSheet'
+import { useChatSession } from '../chat/ChatSessionContext'
+import { sessionNameOf } from '../chat/thread'
+import { useUiVersion } from '../versions/useUiVersion'
 import type { AppliedStyle, StyleKind } from '../lib/sessionStyles'
 import { SESSION_SCRIPT, appliedOfKind, findAppliedStyle, findStyle, stylesOfKind } from '../lib/sessionStyles'
 
@@ -40,11 +50,20 @@ const TABS: { id: Tab; label: string; icon: typeof Type }[] = [
   { id: 'sound', label: 'Sound', icon: AudioLines },
 ]
 
+/** Version 2 (Figma "Session/Settings/*" 16883:13096, U041): the frame's icons
+ *  (cursor-text, canvas, music-note) in their nearest Lucide shapes, and no
+ *  General gear — none of the three frames has one. */
+const TABS_V2: { id: Tab; label: string; icon: typeof Type }[] = [
+  { id: 'script', label: 'Script', icon: TextCursor },
+  { id: 'visual', label: 'Visual', icon: Presentation },
+  { id: 'sound', label: 'Sound', icon: Music },
+]
+
 /** A script line, with the reader's cues held apart from the spoken words. */
-function ScriptLine({ line }: { line: string }) {
+function ScriptLine({ line, small = false }: { line: string; small?: boolean }) {
   const parts = line.split(/(\[[^\]]+\])/g)
   return (
-    <p className="text-style-body whitespace-pre-line text-text-primary">
+    <p className={`whitespace-pre-line text-text-primary ${small ? 'text-[14px] leading-[19px]' : 'text-style-body'}`}>
       {parts.map((part, index) =>
         part.startsWith('[') ? (
           // Direction, not dialogue — nobody should ever read this one aloud.
@@ -60,8 +79,14 @@ function ScriptLine({ line }: { line: string }) {
   )
 }
 
-/** A style already on the session. */
-function AppliedChip({ style, onRemove }: { style: AppliedStyle; onRemove: () => void }) {
+/**
+ * A style already on the session. In v2 it is read-only (U042): the Visual and
+ * Sound frames draw "Current style" without the minus, and the product owner
+ * confirmed a current style is not removed from here — what the session is
+ * made of changes through a new build (Explore new styles → Apply changes, or
+ * the cockpit), not by deleting a layer out from under it.
+ */
+function AppliedChip({ style, onRemove }: { style: AppliedStyle; onRemove?: () => void }) {
   return (
     <div className="relative w-[236px] shrink-0 pr-8 pt-8">
       <div className="flex items-center gap-12 rounded-16 bg-surface-default p-12 shadow-sm">
@@ -71,14 +96,16 @@ function AppliedChip({ style, onRemove }: { style: AppliedStyle; onRemove: () =>
           <span className="text-style-caption line-clamp-2 text-text-secondary">{style.reason}</span>
         </span>
       </div>
-      <button
-        type="button"
-        aria-label={`Remove ${style.name}`}
-        onClick={onRemove}
-        className="u-press absolute right-0 top-0 flex size-26 items-center justify-center rounded-full bg-feedback-error text-text-inverse shadow-md"
-      >
-        <Minus size={15} />
-      </button>
+      {onRemove && (
+        <button
+          type="button"
+          aria-label={`Remove ${style.name}`}
+          onClick={onRemove}
+          className="u-press absolute right-0 top-0 flex size-26 items-center justify-center rounded-full bg-feedback-error text-text-inverse shadow-md"
+        >
+          <Minus size={15} />
+        </button>
+      )}
     </div>
   )
 }
@@ -121,7 +148,7 @@ function StyleGrid({
               type="button"
               aria-expanded={open}
               onClick={() => setExpanded(open ? null : style.id)}
-              className="text-style-caption u-tap mt-6 flex w-fit items-center gap-2 text-text-secondary"
+              className="text-style-caption u-tap mb-10 mt-6 flex w-fit items-center gap-2 text-text-secondary"
             >
               {open ? 'Less' : 'More'}
               <ChevronDown size={12} className={open ? 'rotate-180' : ''} />
@@ -134,7 +161,7 @@ function StyleGrid({
               type="button"
               onClick={() => onToggle(style.id)}
               aria-pressed={isAdded}
-              className={`text-style-label u-press mt-10 flex h-34 w-full items-center justify-center gap-6 rounded-full border ${
+              className={`text-style-label u-press mt-auto flex h-34 w-full items-center justify-center gap-6 rounded-full border ${
                 isAdded
                   ? 'border-transparent bg-icon-strong text-text-inverse'
                   : 'border-border-default bg-surface-default text-text-primary'
@@ -174,8 +201,68 @@ function describeChanges(added: Set<string>, removed: Set<string>) {
   return parts.join('; ') || 'Apply new changes'
 }
 
+/**
+ * Version 2's Script tab (Figma 16883:13096): the session's title on the
+ * gradient-edged card with a pencil that renames it, then the script in its
+ * own white card. The title is the cockpit's — the same name the progress
+ * card, the player and Sessions use — so renaming here renames it there.
+ */
+function ScriptTabV2() {
+  const { draft, renameSession } = useChatSession()
+  const [renaming, setRenaming] = useState(false)
+  const name = sessionNameOf(draft.title)
+  const version = draft.title.slice(name.length)
+  return (
+    <div className="flex flex-col gap-32">
+      <div
+        className="flex items-center gap-12 rounded-[20px] bg-surface-default p-16 shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
+        style={{
+          border: '1px solid transparent',
+          backgroundImage:
+            'linear-gradient(var(--color-surface-default), var(--color-surface-default)), linear-gradient(45deg, #FF8514, #FFE270)',
+          backgroundOrigin: 'border-box',
+          backgroundClip: 'padding-box, border-box',
+        }}
+      >
+        <span className="flex size-36 shrink-0 items-center justify-center rounded-full bg-[#FFF1DB] text-text-primary">
+          <Captions size={20} strokeWidth={1.5} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-4">
+          <span className="text-[12px] font-light leading-[12px] text-[#525252]">Session Title</span>
+          <span className="truncate text-[14px] leading-[19px] text-text-primary">{draft.title}</span>
+        </span>
+        <button
+          type="button"
+          aria-label="Rename session"
+          onClick={() => setRenaming(true)}
+          className="u-press u-tap flex size-16 shrink-0 items-center justify-center text-text-primary"
+        >
+          <PencilLine size={16} strokeWidth={1.5} />
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-16">
+        <h2 className="text-[14px] font-light leading-[16px] text-[#9A9A9A]">Session Script</h2>
+        <div className="flex flex-col gap-19 rounded-[20px] bg-surface-default p-16 shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
+          {SESSION_SCRIPT.map((line, index) => (
+            <ScriptLine key={index} line={line} small />
+          ))}
+        </div>
+      </div>
+
+      {renaming && (
+        <RenameSessionSheet name={name} version={version} onSave={renameSession} onClose={() => setRenaming(false)} />
+      )}
+    </div>
+  )
+}
+
 export function SessionSettingsPage() {
   const navigate = useNavigate()
+  const v2 = useUiVersion() >= 2
+  // v4 (U051): two different screens were both titled "Settings" (account and
+  // session). This one edits a session, so it says so.
+  const v4 = useUiVersion() >= 4
   const [tab, setTab] = useState<Tab>('script')
   const [removed, setRemoved] = useState<Set<string>>(new Set())
   const [added, setAdded] = useState<Set<string>>(new Set())
@@ -207,63 +294,91 @@ export function SessionSettingsPage() {
 
   return (
     <div
-      className={`min-h-[calc(100vh-54px)] bg-background-default lg:min-h-screen ${
+      className={`min-h-screen bg-background-default ${
         pendingCount > 0 ? 'pb-96' : 'pb-48'
       }`}
     >
+      <PageMeta title={v4 ? 'Edit session' : 'Session settings'} />
       <header className="u-sticky-top flex items-center gap-12 px-20 py-16 lg:px-24">
         <button
           type="button"
           aria-label="Back"
           onClick={() => navigate(-1)}
-          className="u-press flex size-40 shrink-0 items-center justify-center rounded-full text-icon-strong"
+          className="u-press flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-sm"
         >
           <ArrowLeft size={20} />
         </button>
-        <h1 className="text-style-title truncate text-text-primary">Session settings</h1>
+        <h1 className="text-style-title truncate text-text-primary">{v4 ? 'Edit session' : v2 ? 'Settings' : 'Session settings'}</h1>
       </header>
 
-      <div className="mx-auto w-full max-w-[402px] lg:max-w-[900px]">
+      {/* Full width below lg (U043). Capped at the frame's 402 it sat as a
+          narrow column on 403–1023px phones and windows, out of line with
+          the header above it, which already spans the width. */}
+      <div className="w-full lg:mx-auto lg:max-w-[960px]">
         {/* Tabs scroll rather than shrink — a squeezed label is worse than one
             you have to nudge into view. */}
-        <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:px-24">
-          {TABS.map((item) => {
-            const Icon = item.icon
-            const active = tab === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTab(item.id)}
-                className={`u-press text-style-label flex h-38 shrink-0 items-center gap-6 whitespace-nowrap rounded-full border px-16 ${
-                  active
-                    ? 'border-icon-strong bg-surface-default text-text-primary'
-                    : 'border-transparent bg-surface-default text-text-secondary'
-                }`}
-              >
-                <Icon size={15} />
-                {item.label}
-              </button>
-            )
-          })}
-          <button
-            type="button"
-            aria-label="General settings"
-            aria-pressed={tab === 'general'}
-            onClick={() => setTab('general')}
-            className={`u-press flex size-38 shrink-0 items-center justify-center rounded-full border ${
-              tab === 'general'
-                ? 'border-icon-strong bg-surface-default text-text-primary'
-                : 'border-transparent bg-surface-default text-text-secondary'
-            }`}
-          >
-            <Settings2 size={16} />
-          </button>
-        </div>
+        {v2 ? (
+          <div className="flex gap-7 overflow-x-auto px-20 pt-20 lg:px-24">
+            {TABS_V2.map((item) => {
+              const Icon = item.icon
+              const active = tab === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTab(item.id)}
+                  className={`u-press flex h-35 shrink-0 items-center gap-8 whitespace-nowrap rounded-12 border px-12 text-[12px] leading-[19px] ${
+                    active ? 'border-[#331B04] bg-[#331B04] text-white' : 'border-[#D6D6D6] bg-transparent text-text-primary'
+                  }`}
+                >
+                  <Icon size={16} strokeWidth={1.5} />
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:px-24">
+            {TABS.map((item) => {
+              const Icon = item.icon
+              const active = tab === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTab(item.id)}
+                  className={`u-press text-style-label flex h-38 shrink-0 items-center gap-6 whitespace-nowrap rounded-12 border px-16 ${
+                    active
+                      ? 'border-text-primary bg-text-primary text-text-inverse'
+                      : 'border-[#d6d6d6] bg-transparent text-text-primary'
+                  }`}
+                >
+                  <Icon size={15} />
+                  {item.label}
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              aria-label="General settings"
+              aria-pressed={tab === 'general'}
+              onClick={() => setTab('general')}
+              className={`u-press flex size-38 shrink-0 items-center justify-center rounded-12 border ${
+                tab === 'general'
+                  ? 'border-text-primary bg-text-primary text-text-inverse'
+                  : 'border-[#d6d6d6] bg-transparent text-text-primary'
+              }`}
+            >
+              <Settings2 size={16} />
+            </button>
+          </div>
+        )}
 
-        <div key={tab} className="u-fade px-20 pt-20 lg:px-24">
-          {tab === 'script' && (
+        <div key={tab} className={`u-fade px-20 lg:px-24 ${v2 ? 'pt-32' : 'pt-20'}`}>
+          {tab === 'script' && v2 && <ScriptTabV2 />}
+          {tab === 'script' && !v2 && (
             <div className="flex flex-col gap-14">
               {SESSION_SCRIPT.map((line, index) => (
                 <ScriptLine key={index} line={line} />
@@ -284,7 +399,7 @@ export function SessionSettingsPage() {
                     <AppliedChip
                       key={style.id}
                       style={style}
-                      onRemove={() => setRemoved((prev) => new Set(prev).add(style.id))}
+                      onRemove={v2 ? undefined : () => setRemoved((prev) => new Set(prev).add(style.id))}
                     />
                   ))}
                 </div>
@@ -327,12 +442,12 @@ export function SessionSettingsPage() {
           descendant, so an un-portalled bar would pin itself to the bottom
           of the scrollable page box instead of the viewport (the same trap
           documented for sheets and modals). `left-0` alone would centre it
-          against the full window, sidebar included — `lg:left-[313px]`
-          keeps it centred on the content column beside the 313px desktop
-          sidebar instead. */}
+          against the full window, sidebar included — `lg:left-(--app-sidebar)`
+          keeps it centred on the content column beside the 260px desktop
+          sidebar instead (`AppLayout`'s own number — keep the two in sync). */}
       {pendingCount > 0 &&
         createPortal(
-          <div className="fixed inset-x-0 bottom-20 z-30 flex justify-center px-20 lg:bottom-24 lg:left-[313px]">
+          <div className="fixed inset-x-0 bottom-20 z-30 flex justify-center px-20 lg:bottom-24 lg:left-(--app-sidebar)">
             <button
               type="button"
               onClick={applyPendingChanges}

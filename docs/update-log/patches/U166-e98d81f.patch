@@ -1,0 +1,112 @@
+From e98d81fdbcd477d080ed9e9310997e4cfe67f7ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 00:20:09 +0000
+Subject: [PATCH] Desktop alignment: Explore column, chat chips row, centred
+ play glyph (U166)
+
+- Explore (lg): header padded to the 960px content column so the title,
+  section headings, live-sessions card and See All share one column;
+  the live map card spans the column (440px tall) instead of a 440px
+  centred box.
+- Chat (lg): the suggestion chips row sits in the composer's 800px column.
+- Session cards (lg): play glyph centred on the thumbnail (Lucide's
+  triangle bbox sits 1/24 right of the icon box).
+Mobile (<lg) unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/components/chat/SessionProgressCard.tsx  | 8 ++++----
+ src/components/chat/SessionReasoningCard.tsx | 8 ++++----
+ src/pages/ChatPage.tsx                       | 2 +-
+ src/pages/ExplorePage.tsx                    | 4 ++--
+ 4 files changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/src/components/chat/SessionProgressCard.tsx b/src/components/chat/SessionProgressCard.tsx
+index 42cf4a0..9c3dfa2 100644
+--- a/src/components/chat/SessionProgressCard.tsx
++++ b/src/components/chat/SessionProgressCard.tsx
+@@ -30,16 +30,16 @@ export function SessionProgressCard({ title, status, progress, to, by }: Session
+           aria-label={`Play ${title}`}
+           className="u-press relative shrink-0"
+         >
+-          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
++          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
+           <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
+-            <Play size={22} fill="currentColor" />
++            <Play size={22} fill="currentColor" className="lg:-translate-x-[0.917px]" />
+           </span>
+         </Link>
+       ) : (
+         <div className="relative shrink-0">
+-          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
++          <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
+           <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
+-            <Play size={22} fill="currentColor" />
++            <Play size={22} fill="currentColor" className="lg:-translate-x-[0.917px]" />
+           </span>
+         </div>
+       )}
+diff --git a/src/components/chat/SessionReasoningCard.tsx b/src/components/chat/SessionReasoningCard.tsx
+index 536514c..8eb9a64 100644
+--- a/src/components/chat/SessionReasoningCard.tsx
++++ b/src/components/chat/SessionReasoningCard.tsx
+@@ -54,16 +54,16 @@ export function SessionReasoningCard({ title, status, to, by }: SessionReasoning
+             aria-label={`Play ${title}`}
+             className="u-press relative shrink-0"
+           >
+-            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
++            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
+             <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
+-              <Play size={20} fill="currentColor" />
++              <Play size={20} fill="currentColor" className="lg:-translate-x-[0.833px]" />
+             </span>
+           </Link>
+         ) : (
+           <div className="relative shrink-0">
+-            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover" />
++            <img src={sessionThumb} alt="" className="size-54 rounded-full object-cover lg:block" />
+             <span className="absolute inset-0 flex items-center justify-center text-text-inverse">
+-              <Play size={20} fill="currentColor" />
++              <Play size={20} fill="currentColor" className="lg:-translate-x-[0.833px]" />
+             </span>
+           </div>
+         )}
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index cc5a8f0..8a2d335 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -1010,7 +1010,7 @@ export function ChatPage() {
+         <VoiceRecorder onSend={sendVoice} onCancel={() => setListening(false)} />
+       ) : (
+         <div className="flex flex-col gap-8 pb-8 pt-8">
+-          <div className="flex gap-8 overflow-x-auto px-20 pb-4">
++          <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:mx-auto lg:w-full lg:max-w-[840px]">
+             {/* Not while paused: applying changes starts a build, which is the
+                 one thing the limit exists to stop. Leaving it live would make
+                 the notice a suggestion rather than a limit. */}
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index b6e5c89..18b6a4e 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -265,7 +265,7 @@ export function ExplorePage() {
+       <div ref={sentinel} aria-hidden="true" className="h-0" />
+         <div
+           ref={header}
+-          className={`u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-24 ${
++          className={`u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-[max(24px,calc((100%-960px)/2+24px))] ${
+             stuck ? '' : 'bg-transparent! backdrop-blur-none! [backdrop-filter:none]!'
+           }`}
+         >
+@@ -385,7 +385,7 @@ export function ExplorePage() {
+                 — cover shows it at exactly zero crop because the card and
+                 the image share the same aspect ratio. */}
+             <div
+-              className="relative mx-auto mt-16 flex aspect-[362/320] w-full max-w-[440px] flex-col justify-end overflow-hidden rounded-24 bg-cover bg-center px-20 pb-20 pt-40"
++              className="relative mx-auto mt-16 flex aspect-[362/320] w-full max-w-[440px] lg:aspect-auto lg:h-[440px] lg:max-w-none lg:bg-[position:center_56%] flex-col justify-end overflow-hidden rounded-24 bg-cover bg-center px-20 pb-20 pt-40"
+               style={{ backgroundImage: `url(${liveSessionsMap})` }}
+             >
+               <div className="relative z-10 flex gap-12">
+-- 
+2.43.0
+

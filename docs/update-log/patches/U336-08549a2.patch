@@ -1,0 +1,1538 @@
+From 08549a2c152437e32b3e5889482fe0ce48182d39 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 15:49:58 +0000
+Subject: [PATCH] J441 / U336: three business-owner asks for design v15: the
+ v3/v5 scrubber in the v15 player (shared Scrubber, v2-v14 unchanged), Data
+ sources under Sessions on Me (count from the v15 store; Back returns to Me),
+ Progress in v14's look filled from the plan (sentence and line, the dark
+ next-chapter card with plain practice names, the path as one line with the
+ full path behind it, one coach line at most, Others below)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/components/ui/Scrubber.tsx |  62 +++++++++++
+ src/components/ui/TabBar.tsx   |   5 +-
+ src/designsystem/catalogue.ts  |   1 +
+ src/index.css                  |   8 ++
+ src/pages/PlayerPage.tsx       |  36 ++-----
+ src/pages/ProfilePage.tsx      |  20 +++-
+ src/pages/WellnessPage.tsx     |  13 ++-
+ src/v13/ProgressV13.tsx        |  40 +++++--
+ src/v14/ProgressHomeV14.tsx    | 185 ++++++++++++++++++---------------
+ src/v14/progressHome.ts        |  15 +++
+ src/v15/DataSourcesV15.tsx     |  30 ++----
+ src/v15/JourneyV15.tsx         |  27 +++--
+ src/v15/MilestonePathV15.tsx   |   2 +-
+ src/v15/PlayerV15.tsx          |  29 +++---
+ src/v15/ProgressHomeV15.tsx    | 149 ++++++++++++++++++++++++++
+ src/v15/coach.ts               |  13 ++-
+ src/v15/plainNames.ts          |  31 ++++++
+ src/v15/player.test.tsx        |  11 ++
+ src/v15/progressHome.test.tsx  | 185 +++++++++++++++++++++++++++++++++
+ src/v15/progressHome.ts        | 113 ++++++++++++++++++++
+ src/v15/sources.ts             |  35 +++++++
+ src/v15/useCoachAction.ts      |   2 +-
+ src/v15/v15.test.ts            |   5 +-
+ 23 files changed, 830 insertions(+), 187 deletions(-)
+ create mode 100644 src/components/ui/Scrubber.tsx
+ create mode 100644 src/v15/ProgressHomeV15.tsx
+ create mode 100644 src/v15/plainNames.ts
+ create mode 100644 src/v15/progressHome.test.tsx
+ create mode 100644 src/v15/progressHome.ts
+ create mode 100644 src/v15/sources.ts
+
+diff --git a/src/components/ui/Scrubber.tsx b/src/components/ui/Scrubber.tsx
+new file mode 100644
+index 0000000..bf29d30
+--- /dev/null
++++ b/src/components/ui/Scrubber.tsx
+@@ -0,0 +1,62 @@
++import type { CSSProperties } from 'react'
++
++/**
++ * The player's seek bar (`.u-scrubber` in index.css): a 7px track filled with
++ * the warm gradient up to the playhead and a 28px white knob you can drag.
++ * A native range input, so it is a slider to assistive tech with its value,
++ * and the arrow keys move it by `nudge` seconds (the input's own step is a
++ * hundredth of a second, which is not a seek). Taken out of the v2–v14 player
++ * (PlayerPage) unchanged so the v15 player uses the same one (U336).
++ *
++ * Lay it out the way the player does: a 7px strip with this 28px control
++ * centred over it, inset 14px either side (the knob's radius) so the knob
++ * stays inside the track.
++ */
++export function Scrubber({
++  shown,
++  duration,
++  elapsed,
++  seek,
++  valueText,
++  nudge = 5,
++  className = '',
++}: {
++  /** The playhead, already clamped to the duration. */
++  shown: number
++  duration: number
++  /** The raw playhead the arrow keys move from. */
++  elapsed: number
++  seek: (seconds: number) => void
++  /** Read out with the value, e.g. "0:04 of 0:20". */
++  valueText: string
++  nudge?: number
++  className?: string
++}) {
++  const progress = duration > 0 ? Math.min(1, shown / duration) : 0
++  return (
++    <input
++      type="range"
++      className={`u-scrubber ${className}`}
++      aria-label="Seek"
++      aria-valuetext={valueText}
++      min={0}
++      max={duration}
++      step={0.01}
++      value={shown}
++      onChange={(event) => seek(Number(event.target.value))}
++      onKeyDown={(event) => {
++        const by =
++          event.key === 'ArrowLeft' || event.key === 'ArrowDown'
++            ? -nudge
++            : event.key === 'ArrowRight' || event.key === 'ArrowUp'
++              ? nudge
++              : 0
++        if (by) {
++          event.preventDefault()
++          seek(elapsed + by)
++        }
++      }}
++      style={{ '--fill': `${progress * 100}%` } as CSSProperties}
++    />
++  )
++}
+diff --git a/src/components/ui/TabBar.tsx b/src/components/ui/TabBar.tsx
+index 5486dc0..c784646 100644
+--- a/src/components/ui/TabBar.tsx
++++ b/src/components/ui/TabBar.tsx
+@@ -36,11 +36,12 @@ function tabFor(pathname: string): TabId | null {
+ }
+ 
+ export function TabBar() {
+-  const { pathname } = useLocation()
++  const { pathname, state } = useLocation()
+   const navigate = useNavigate()
+   const gate = useSignInGate()
+   const unread = useHasUnreadNotifications()
+-  const active = tabFor(pathname)
++  // v15 (U336): Data sources opened from Me stays under Me.
++  const active = (state as { from?: string } | null)?.from === 'me' && pathname === '/wellness' ? 'me' : tabFor(pathname)
+ 
+   // Page-level bottom bars and the floating player move up above the bar
+   // (versions.css, `data-tabbar`), the way they already do for the player.
+diff --git a/src/designsystem/catalogue.ts b/src/designsystem/catalogue.ts
+index 9a23604..1e4a19f 100644
+--- a/src/designsystem/catalogue.ts
++++ b/src/designsystem/catalogue.ts
+@@ -44,6 +44,7 @@ export const CATALOGUE: CatalogueEntry[] = [
+   // Actions and controls
+   { file: 'ui/Button.tsx', name: 'Button', pattern: 'actions', purpose: 'The app’s button, mapped 1:1 to the button/* tokens.', useWhen: 'Any action. Primary for the one main action of a view.', states: ['primary', 'secondary', 'ghost', 'hover', 'pressed', 'disabled', 'with icon'], where: 'Everywhere' },
+   { file: 'ui/Chip.tsx', name: 'Chip', pattern: 'actions', purpose: 'The filter pill shared by every row of filters.', useWhen: 'Filtering a list by one value.', states: ['unselected (outline)', 'selected (filled)'], where: 'Home, Discover, See All', figma: 'Tab Set_notClear 16538:21547' },
++  { file: 'ui/Scrubber.tsx', name: 'Scrubber', pattern: 'actions', purpose: 'The player’s seek bar: a 7px track filled with the warm gradient up to the playhead and a 28px white knob to drag; the arrow keys move five seconds.', useWhen: 'Seeking in a session that is playing.', states: ['playing', 'paused', 'keyboard focus (white ring)', 'on a solid panel (v15: lighter track)'], where: 'Player (v2–v14 and v15)' },
+   { file: 'ui/SegmentedControl.tsx', name: 'SegmentedControl', pattern: 'actions', purpose: 'One choice out of two to four options in a single track.', useWhen: 'Switching a view (Monthly / Annual, Day / Week).', states: ['one option selected'], where: 'Upgrade, Progress' },
+   { file: 'chat/FilterChips.tsx', name: 'FilterChips', pattern: 'actions', purpose: 'The “+” sheet’s filter: All, Visual, Sound, Movement, Selected, with counts and a sliding highlight.', useWhen: 'Filtering the list of changes in the cockpit.', states: ['a kind at 0 is not offered', 'sliding highlight'], where: 'Chat → “+” sheet' },
+   { file: 'ui/CoinPill.tsx', name: 'CoinPill / CoinMark', pattern: 'actions', purpose: 'The coin balance as one object, and a control that opens Credits.', useWhen: 'Showing the balance (from v4 only in Me, Invite and a challenge).', states: ['interactive', 'static', 'always (shown in v4+)'], where: 'Me, Invite, Challenges' },
+diff --git a/src/index.css b/src/index.css
+index 395c34e..231f954 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -256,6 +256,14 @@ body {
+   border-radius: 999px;
+   background: #fff;
+ }
++/* v15's player (U336) puts the same scrubber on a solid panel in the cover's
++   dark tone, where the 40% black track would vanish: a light track there. */
++[data-v15-player] .u-scrubber::-webkit-slider-runnable-track {
++  background-color: rgb(255 255 255 / 0.22);
++}
++[data-v15-player] .u-scrubber::-moz-range-track {
++  background: rgb(255 255 255 / 0.22);
++}
+ /* Over a photograph, so the ring is white rather than the browser's. */
+ .u-scrubber:focus-visible {
+   outline: 2px solid #fff;
+diff --git a/src/pages/PlayerPage.tsx b/src/pages/PlayerPage.tsx
+index 296d6e9..3755b65 100644
+--- a/src/pages/PlayerPage.tsx
++++ b/src/pages/PlayerPage.tsx
+@@ -1,5 +1,5 @@
+ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+-import type { CSSProperties, FormEvent } from 'react'
++import type { FormEvent } from 'react'
+ import {
+   ArrowLeft,
+   ArrowUp,
+@@ -21,6 +21,7 @@ import { useAudioPlayer } from '../audio/AudioPlayerContext'
+ import { AlignmentPanel } from '../components/wellness/AlignmentPanel'
+ import { CoinPill } from '../components/ui/CoinPill'
+ import { CoverImage } from '../components/ui/CoverImage'
++import { Scrubber } from '../components/ui/Scrubber'
+ import { SessionDetails } from '../components/ui/SessionDetails'
+ import { PhotoCircle } from '../components/ui/PhotoCircle'
+ import { TagRow } from '../components/ui/TagRow'
+@@ -531,31 +532,14 @@ function ClassicPlayer() {
+               {/* Laid out as the 7px strip the frame draws, with the 28px
+                   control centred over it — so the times below stay where they
+                   are while the thing you grab is 28 tall. */}
+-              <input
+-                type="range"
+-                className="u-scrubber absolute top-1/2 left-0 -translate-y-1/2"
+-                aria-label="Seek"
+-                aria-valuetext={`${clock(shown)} of ${clock(duration)}`}
+-                min={0}
+-                max={duration}
+-                step={0.01}
+-                value={shown}
+-                onChange={(event) => seek(Number(event.target.value))}
+-                onKeyDown={(event) => {
+-                  // The element's own arrow step is one `step` — a hundredth of
+-                  // a second, which is not a seek. Media keys move in seconds.
+-                  const by =
+-                    event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+-                      ? -NUDGE
+-                      : event.key === 'ArrowRight' || event.key === 'ArrowUp'
+-                        ? NUDGE
+-                        : 0
+-                  if (by) {
+-                    event.preventDefault()
+-                    seek(elapsed + by)
+-                  }
+-                }}
+-                style={{ '--fill': `${progress * 100}%` } as CSSProperties}
++              <Scrubber
++                className="absolute top-1/2 left-0 -translate-y-1/2"
++                shown={shown}
++                duration={duration}
++                elapsed={elapsed}
++                seek={seek}
++                nudge={NUDGE}
++                valueText={`${clock(shown)} of ${clock(duration)}`}
+               />
+             </div>
+             {/* The frame puts the times 4px under the track, which works there
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index 9917004..a3aaaea 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -1,5 +1,5 @@
+ import { Suspense, lazy, useState } from 'react'
+-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
++import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+@@ -10,6 +10,8 @@ import { useHasUnreadNotifications } from '../lib/notificationsSeen'
+ import { useV10 } from '../v10/useV10'
+ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
++import { useV15 } from '../v15/useV15'
++import { connectedSourcesV15, sourcesHint } from '../v15/sources'
+ import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+ import { V13_GOLD } from '../v13/meCover'
+ import { COVER_PHOTOS, unsplash } from '../lib/photos'
+@@ -77,6 +79,8 @@ export function ProfilePage() {
+   const v10 = useV10()
+   const v12 = useV12()
+   const v13Me = useV13() && me
++  // v15 (U336, the business owner): Data sources sits under Sessions on Me.
++  const v15Me = useV15() && me
+ 
+   if (!person) {
+     // U283: someone who has told a story but published no session still has a profile.
+@@ -216,6 +220,16 @@ export function ProfilePage() {
+         <ProtoEntryV14 where="me" className="mt-20" />
+         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
+           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
++          {v15Me && (
++            <MeRow
++              to="/wellness"
++              state={{ tab: 'Connect', from: 'me' }}
++              data="v15-me-sources"
++              icon={<Watch size={22} strokeWidth={1.5} />}
++              label="Data sources"
++              hint={sourcesHint(connectedSourcesV15())}
++            />
++          )}
+           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+           {isEnabled('notifications') && (
+             <MeRow
+@@ -291,9 +305,9 @@ export function ProfilePage() {
+ }
+ 
+ /** One row of Me (v4): what it is, an optional line or figure, and a chevron. */
+-function MeRow({ to, icon, label, hint, value }: { to: string; icon: ReactNode; label: string; hint?: string; value?: string }) {
++function MeRow({ to, state, data, icon, label, hint, value }: { to: string; state?: unknown; data?: string; icon: ReactNode; label: string; hint?: string; value?: string }) {
+   return (
+-    <Link to={to} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
++    <Link to={to} state={state} {...(data ? { [`data-${data}`]: '' } : {})} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
+       <span className="flex size-24 shrink-0 items-center justify-center text-icon-default">{icon}</span>
+       <span className="flex min-w-0 flex-1 flex-col gap-2">
+         <span data-pg={`me.row.${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-style-body text-text-primary">{label}</span>
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index ff7dfe6..10c8b51 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -28,10 +28,10 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
+ // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
+ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
+ 
+-type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed' | 'Others'
++type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed' | 'Others' | 'Path'
+ 
+ /** v14 (U285): the three quiet rows open as screens of their own, each with a way back. */
+-const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you', Others: 'Your impact on others' }
++const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you', Others: 'Your impact on others', Path: 'Your path' }
+ 
+ // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
+ const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
+@@ -197,6 +197,8 @@ export function WellnessPage() {
+   const fromChat = v13 && chatReturn !== null
+   const v14 = useV14()
+   const v15 = useV15()
++  // v15 (U336): Data sources opened from Me goes back to Me, not to Progress.
++  const [fromMe] = useState(() => v15 && (location.state as { from?: string } | null)?.from === 'me')
+   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
+     const param = new URLSearchParams(location.search).get('demo')
+     if (param === 'first_time' || param === 'new') return 'first_time'
+@@ -206,7 +208,7 @@ export function WellnessPage() {
+   // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
+   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
+   const [tab, setTab] = useState<WellnessTab>(
+-    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
++    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v15 && (asked === 'Path' || location.hash === '#journey') ? 'Path' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+   )
+   const detail = v14 && !fromChat ? V14_TITLES[tab] : undefined
+   const [requestSent, setRequestSent] = useState(false)
+@@ -265,9 +267,12 @@ export function WellnessPage() {
+           {(fromChat || detail) && (
+             <button
+               type="button"
+-              aria-label={fromChat ? 'Back to chat' : 'Back to Progress'}
++              aria-label={fromChat ? 'Back to chat' : fromMe && tab === 'Connect' ? 'Back to Me' : 'Back to Progress'}
+               onClick={() => {
+                 if (fromChat) navigate(chatReturn)
++                // Back in history when Me is the page before (the usual way here), else to Me.
++                else if (fromMe && tab === 'Connect' && (window.history.state as { idx?: number } | null)?.idx) navigate(-1)
++                else if (fromMe && tab === 'Connect') navigate('/profile', { replace: true })
+                 else setTab('Overview')
+                 window.scrollTo(0, 0)
+               }}
+diff --git a/src/v13/ProgressV13.tsx b/src/v13/ProgressV13.tsx
+index badd5a7..7711711 100644
+--- a/src/v13/ProgressV13.tsx
++++ b/src/v13/ProgressV13.tsx
+@@ -36,7 +36,8 @@ import { useV15 } from '../v15/useV15'
+ import { impactFor } from '../v15/impact'
+ import { CURRENT_USER } from '../lib/people'
+ import { SESSIONS, findSession, isPublished } from '../lib/sessions'
+-import { applySampleFromSearch, readV15Journey } from '../v15/store'
++import { applySampleFromSearch } from '../v15/store'
++import { connectedSourcesV15 } from '../v15/sources'
+ import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+ import { protoHome } from '../v14/proto/protoHome'
+ import { useProtoSnapshot } from '../v14/proto/protoStore'
+@@ -64,15 +65,16 @@ import { WellnessGraphV13 } from './WellnessGraphV13'
+ import { V13Dialog } from './V13Dialog'
+ import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodShort } from './journeyDetail'
+ 
+-// v15: the StateFlip's coach card and milestone path lead Progress (lazy: only v15 loads it).
+-const JourneyProgressV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyProgressV15 })))
++// v15 (U336): Progress in v14's look, filled from the plan, and the plan's path behind it (lazy: only v15 loads them).
++const ProgressHomeV15 = lazy(() => import('../v15/ProgressHomeV15').then((m) => ({ default: m.ProgressHomeV15 })))
++const JourneyPathDetailV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyPathDetailV15 })))
+ // v15: Others, how your sessions helped other people (the second half of Progress).
+ const ImpactCardV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactCardV15 })))
+ const ImpactDetailV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactDetailV15 })))
+ 
+ const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
+ 
+-export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed' | 'Others'
++export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed' | 'Others' | 'Path'
+ 
+ const TABS: readonly { id: ProgressTabV13; label: string }[] = [
+   { id: 'Overview', label: 'Overview' },
+@@ -305,11 +307,9 @@ export default function ProgressV13({
+   const navigate = useNavigate()
+   const v14 = useV14()
+   const v15 = useV15()
+-  // A review sample (`?journey=`) is loaded before reading whether a StateFlip has begun.
+-  const [v15Started] = useState(() => {
+-    if (!v15) return false
+-    applySampleFromSearch(window.location.search)
+-    return !!readV15Journey()
++  // A review sample (`?journey=`) is loaded before anything reads the journey.
++  useState(() => {
++    if (v15) applySampleFromSearch(window.location.search)
+   })
+   // U290: while the v14 journey prototype runs, Progress tells its simulated journey.
+   const proto = useProtoSnapshot()
+@@ -401,6 +401,19 @@ export default function ProgressV13({
+       {v14 && tab === 'Overview' && (
+         <div className="mt-20">
+           {!v15 && <ProtoEntryV14 where="progress" className="mb-20" />}
++          {v15 ? (
++            <Suspense fallback={null}>
++              <ProgressHomeV15
++                photoOf={(kick) => domainPhotoOf(kick === 'stress' || kick === 'worry' ? 'calm' : kick === 'sleep' ? 'sleep' : 'morning')}
++                works={progressHome(calm, noticed).works}
++                first={demoState === 'first_time'}
++                journeys={overview.journeys.length}
++                sources={connectedSourcesV15()}
++                onOpen={onTabChange}
++                others={impact ? <Suspense fallback={null}><ImpactCardV15 impact={impact} onOpen={() => onTabChange('Others')} onPublish={shareASession} /></Suspense> : undefined}
++              />
++            </Suspense>
++          ) : (
+           <ProgressHomeV14
+             key={demoState}
+             calm={calm}
+@@ -409,12 +422,17 @@ export default function ProgressV13({
+             journeys={overview.journeys.length}
+             sources={Object.values(readSources(onboardingAnswers()?.wearable)).filter((at) => at !== null).length}
+             onOpen={onTabChange}
+-            lead={v15 ? { node: <Suspense fallback={null}><JourneyProgressV15 /></Suspense>, replacesStory: v15Started } : undefined}
+             onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
+-            others={impact ? <Suspense fallback={null}><ImpactCardV15 impact={impact} onOpen={() => onTabChange('Others')} onPublish={shareASession} /></Suspense> : undefined}
+           />
++          )}
+         </div>
+       )}
++      {/* v15 (U336): the plan's full path, one tap behind the line under the next-chapter card. */}
++      {v15 && tab === 'Path' && (
++        <Suspense fallback={null}>
++          <JourneyPathDetailV15 />
++        </Suspense>
++      )}
+       {impact && tab === 'Others' && (
+         <Suspense fallback={null}>
+           <ImpactDetailV15 impact={impact} onPublish={shareASession} />
+diff --git a/src/v14/ProgressHomeV14.tsx b/src/v14/ProgressHomeV14.tsx
+index 1a436ad..cbb0ddd 100644
+--- a/src/v14/ProgressHomeV14.tsx
++++ b/src/v14/ProgressHomeV14.tsx
+@@ -1,8 +1,8 @@
+-import { ChevronRight, Play } from 'lucide-react'
++import { ArrowRight, ChevronRight, Play } from 'lucide-react'
+ import type { ReactNode } from 'react'
+ import type { CalmOverview } from '../v13/calmOverview'
+ import { ExampleChip } from '../v13/SectionHeaderV13'
+-import type { ProgressHome } from './progressHome'
++import { progressRows, type ProgressHome, type ProgressRow } from './progressHome'
+ 
+ export type DetailView = 'Analytics' | 'Noticed' | 'Connect'
+ 
+@@ -12,6 +12,9 @@ export type DetailView = 'Analytics' | 'Noticed' | 'Connect'
+  * to compare, no figures. Everything v13 had on this page is one tap behind a
+  * row. Asking is the bar docked above the tab bar (AskDockV14), not a field
+  * in the page. Chosen from five concepts read by the personas (progressConcepts.ts).
++ *
++ * Its parts (the sentence, the line, the next card, the rows) are exported so
++ * v15's Progress (ProgressHomeV15, U336) is built from the same ones.
+  */
+ export function ProgressHomeV14({
+   calm,
+@@ -21,8 +24,6 @@ export function ProgressHomeV14({
+   sources,
+   onNext,
+   onOpen,
+-  lead,
+-  others,
+ }: {
+   calm: CalmOverview
+   home: ProgressHome
+@@ -31,90 +32,107 @@ export function ProgressHomeV14({
+   sources: number
+   onNext: () => void
+   onOpen: (view: DetailView) => void
+-  /** v15: the StateFlip's coach card and milestone path. Once a StateFlip has begun it replaces the sentence, line and tonight (one tonight, not two). */
+-  lead?: { node: ReactNode; replacesStory: boolean }
+-  /** v15: Progress in two parts. Given, the page is headed You, and Others (how your sessions helped other people) follows. */
+-  others?: ReactNode
+ }) {
+-  const first = calm.demoState === 'first_time'
+-  const rows: { view: DetailView; label: string; value: string }[] = [
+-    ...(first
+-      ? []
+-      : [
+-          { view: 'Noticed' as const, label: 'What works for you', value: home.works ?? '' },
+-          { view: 'Analytics' as const, label: 'Your journeys', value: String(journeys) },
+-        ]),
+-    { view: 'Connect', label: 'Data sources', value: sources ? `${sources} on` : 'None yet' },
+-  ]
+   return (
+     <div data-v14-progress={calm.demoState} className="mx-auto w-full max-w-[560px]">
+-      {others && <PartHeading id="you" title="You" line="How you’ve helped yourself" />}
+-      {lead && <div className={lead.replacesStory ? '' : 'mb-24'}>{lead.node}</div>}
+-      {!lead?.replacesStory && (
+-        <>
+-      <section data-pg-section="progress.v14.story" aria-label="How you’ve been">
+-        <h2 data-pg="progress.v14.sentence" className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{home.sentence}</h2>
+-        <Line curve={calm.curve} rough={calm.demoState === 'rough'} example={calm.example} />
+-      </section>
+-
+-      <button
+-        type="button"
+-        data-v14-next=""
+-        data-pg-section="progress.v14.next"
+-        aria-label={`${home.title}${home.minutes ? `, ${home.minutes}` : ''}. ${home.why}`}
+-        onClick={onNext}
+-        className="u-press mt-24 flex w-full items-center gap-14 rounded-24 bg-[#331B04] p-12 pr-16 text-left text-white"
+-      >
+-        <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
+-        <span className="min-w-0 flex-1">
+-          <span data-pg="progress.v14.next.title" className="text-style-body block">{home.title}</span>
+-          <span data-pg="progress.v14.next.why" className="text-style-label-regular mt-2 block text-[#F3DDB8]">{home.why}</span>
+-        </span>
+-        <span aria-hidden="true" className="flex shrink-0 flex-col items-center gap-4">
+-          <span className="flex size-44 items-center justify-center rounded-full text-[#331B04]" style={{ background: 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)' }}>
+-            <Play size={16} fill="currentColor" strokeWidth={0} />
+-          </span>
+-          {home.minutes && <span className="text-[12px] leading-[14px] text-[#F3DDB8]">{home.minutes}</span>}
+-        </span>
+-      </button>
+-
+-        </>
+-      )}
+-
++      <StoryV14 sentence={home.sentence}>
++        <LineV14 curve={calm.curve} rough={calm.demoState === 'rough'} example={calm.example} />
++      </StoryV14>
++      <NextCardV14 title={home.title} why={home.why} minutes={home.minutes} photo={photo} onClick={onNext} />
+       {/* Asking moved to the bar docked above the tab bar, the same on every menu (AskDockV14). */}
+-      <ul data-v14-rows="" data-pg-section="progress.v14.rows" className="mt-16">
+-        {rows.map((r, i) => (
+-          <li key={r.view} className={i ? 'border-t border-[#EFE6D8]' : ''}>
+-            <button type="button" data-v14-row={r.view} onClick={() => onOpen(r.view)} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
+-              <span data-pg={`progress.v14.row.${r.view.toLowerCase()}`} className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
+-              <span className="text-style-body-small text-text-secondary">{r.value}</span>
+-              <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
+-            </button>
+-          </li>
+-        ))}
+-      </ul>
+-      {others && (
+-        <section data-v15-part="others" aria-labelledby="progress-part-others" className="mt-40">
+-          <PartHeading id="others" title="Others" line="How your sessions helped other people" />
+-          {others}
+-        </section>
+-      )}
++      <RowsV14 rows={progressRows(calm.demoState === 'first_time', home.works, journeys, sources)} onOpen={(view) => onOpen(view as DetailView)} />
+     </div>
+   )
+ }
+ 
+-/** v15: the heading of each half of Progress, You and Others. */
+-function PartHeading({ id, title, line }: { id: string; title: string; line: string }) {
++/** The one sentence, with its line under it. */
++export function StoryV14({ sentence, children }: { sentence: string; children: ReactNode }) {
++  return (
++    <section data-pg-section="progress.v14.story" aria-label="How you’ve been">
++      <h2 data-pg="progress.v14.sentence" className="text-balance text-[32px] font-medium leading-[38px] tracking-[-0.025em] text-text-primary">{sentence}</h2>
++      {children}
++    </section>
++  )
++}
++
++/** The one thing to do: a dark card with the cover, the title, why, and a gold play (or arrow) with its length. */
++export function NextCardV14({
++  title,
++  why,
++  minutes,
++  photo,
++  onClick,
++  icon = 'play',
++}: {
++  title: string
++  why: string
++  minutes: string | null
++  photo: string
++  onClick: () => void
++  icon?: 'play' | 'arrow'
++}) {
++  return (
++    <button
++      type="button"
++      data-v14-next=""
++      data-pg-section="progress.v14.next"
++      aria-label={`${title}${minutes ? `, ${minutes}` : ''}. ${why}`}
++      onClick={onClick}
++      className="u-press mt-24 flex w-full items-center gap-14 rounded-24 bg-[#331B04] p-12 pr-16 text-left text-white"
++    >
++      <img src={photo} alt="" className="size-64 shrink-0 rounded-16 object-cover" />
++      <span className="min-w-0 flex-1">
++        <span data-pg="progress.v14.next.title" className="text-style-body block">{title}</span>
++        <span data-pg="progress.v14.next.why" className="text-style-label-regular mt-2 block text-[#F3DDB8]">{why}</span>
++      </span>
++      <span aria-hidden="true" className="flex shrink-0 flex-col items-center gap-4">
++        <span className="flex size-44 items-center justify-center rounded-full text-[#331B04]" style={{ background: 'linear-gradient(135deg, #FFB25E 0%, #FFE682 100%)' }}>
++          {icon === 'arrow' ? <ArrowRight size={18} strokeWidth={2.2} /> : <Play size={16} fill="currentColor" strokeWidth={0} />}
++        </span>
++        {minutes && <span className="text-[12px] leading-[14px] text-[#F3DDB8]">{minutes}</span>}
++      </span>
++    </button>
++  )
++}
++
++/** Quiet rows, one tap behind each: label, value, a gold chevron. */
++export function RowsV14({ rows, onOpen }: { rows: ProgressRow[]; onOpen: (view: string) => void }) {
+   return (
+-    <header data-v15-part-heading={id} className="mb-14">
+-      <h2 id={`progress-part-${id}`} className="text-[22px] font-medium leading-[28px] tracking-[-0.01em] text-text-primary">{title}</h2>
+-      <p className="text-style-body-small mt-2 text-text-secondary">{line}</p>
+-    </header>
++    <ul data-v14-rows="" data-pg-section="progress.v14.rows" className="mt-16">
++      {rows.map((r, i) => (
++        <li key={r.view} className={i ? 'border-t border-[#EFE6D8]' : ''}>
++          <button type="button" data-v14-row={r.view} onClick={() => onOpen(r.view)} className="u-press flex min-h-[52px] w-full items-center gap-8 text-left">
++            <span data-pg={`progress.v14.row.${r.view.toLowerCase()}`} className="text-style-body min-w-0 flex-1 text-text-primary">{r.label}</span>
++            <span className="text-style-body-small text-text-secondary">{r.value}</span>
++            <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
++          </button>
++        </li>
++      ))}
++    </ul>
+   )
+ }
+ 
+-/** Four weeks as one line that draws itself, ending in today, which glows. */
+-function Line({ curve, rough, example }: { curve: number[]; rough: boolean; example: boolean }) {
++/**
++ * Four weeks as one line that draws itself, ending in today, which glows.
++ * v15 (U336) draws the person's own check-ins with it: `caption` names the
++ * two ends, `label` reads it out, and `start` is a first check-in alone (a
++ * glowing dot where the line begins). v14 passes none of them.
++ */
++export function LineV14({
++  curve,
++  rough,
++  example,
++  caption,
++  label,
++  start = false,
++}: {
++  curve: number[]
++  rough: boolean
++  example: boolean
++  caption?: { from: string; to: string }
++  label?: string
++  start?: boolean
++}) {
+   const W = 362
+   const H = 120
+   const empty = curve.length < 2
+@@ -127,11 +145,12 @@ function Line({ curve, rough, example }: { curve: number[]; rough: boolean; exam
+     const mx = (px + x) / 2
+     return `${acc} C ${mx} ${py}, ${mx} ${y}, ${x} ${y}`
+   }, `M ${pts[0][0]} ${pts[0][1]}`)
+-  const [ex, ey] = pts[pts.length - 1]
++  const [ex, ey] = empty && start ? [pts[0][0] + 8, pts[0][1]] : pts[pts.length - 1]
+   const color = rough ? '#D98A5F' : '#F0A020'
++  const glow = !empty || start
+   return (
+-    <figure data-v14-line={empty ? 'empty' : rough ? 'dip' : 'up'} className="mt-12">
+-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={empty ? 'Your line begins after your first chat' : rough ? 'Four weeks: steady, then lower this week' : 'Four weeks: a small dip, then steadier'} className="block h-auto w-full overflow-visible">
++    <figure data-v14-line={empty ? (start ? 'start' : 'empty') : rough ? 'dip' : 'up'} className="mt-12">
++      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label ?? (empty ? 'Your line begins after your first chat' : rough ? 'Four weeks: steady, then lower this week' : 'Four weeks: a small dip, then steadier')} className="block h-auto w-full overflow-visible">
+         <defs>
+           {/* User space: a flat line has no height, and a box-relative gradient would not paint it. */}
+           <linearGradient id="v14-line" gradientUnits="userSpaceOnUse" x1="0" x2={W} y1="0" y2="0">
+@@ -140,7 +159,7 @@ function Line({ curve, rough, example }: { curve: number[]; rough: boolean; exam
+           </linearGradient>
+         </defs>
+         <path d={d} pathLength={empty ? undefined : 1} className={empty ? undefined : 'u-v14-draw'} fill="none" stroke="url(#v14-line)" strokeWidth="5" strokeLinecap="round" strokeDasharray={empty ? '1 12' : undefined} />
+-        {!empty && (
++        {glow && (
+           <g className="u-v14-now">
+             <circle className="u-v14-glow" cx={ex} cy={ey} r="16" fill={color} opacity="0.2" />
+             <circle cx={ex} cy={ey} r="7" fill={color} stroke="#fff" strokeWidth="3" />
+@@ -148,12 +167,12 @@ function Line({ curve, rough, example }: { curve: number[]; rough: boolean; exam
+         )}
+       </svg>
+       <figcaption className="text-style-label-regular mt-4 flex items-center justify-between text-text-secondary">
+-        {empty ? (
++        {empty && !caption ? (
+           <span>Your line begins here</span>
+         ) : (
+           <>
+-            <span className="flex items-center gap-8">4 weeks ago {example && <ExampleChip />}</span>
+-            <span>Today</span>
++            <span className="flex items-center gap-8">{caption?.from ?? '4 weeks ago'} {example && <ExampleChip />}</span>
++            <span>{caption?.to ?? 'Today'}</span>
+           </>
+         )}
+       </figcaption>
+diff --git a/src/v14/progressHome.ts b/src/v14/progressHome.ts
+index 59943fe..ce6d134 100644
+--- a/src/v14/progressHome.ts
++++ b/src/v14/progressHome.ts
+@@ -34,3 +34,18 @@ export function progressHome(calm: CalmOverview, noticed: Noticed | null): Progr
+     works,
+   }
+ }
++
++export type ProgressRow = { view: string; label: string; value: string }
++
++/** The quiet rows: what works and the journeys once there is a history, and the data sources. */
++export function progressRows(first: boolean, works: string | null, journeys: number, sources: number): ProgressRow[] {
++  return [
++    ...(first
++      ? []
++      : [
++          { view: 'Noticed', label: 'What works for you', value: works ?? '' },
++          { view: 'Analytics', label: 'Your journeys', value: String(journeys) },
++        ]),
++    { view: 'Connect', label: 'Data sources', value: sources ? `${sources} on` : 'None yet' },
++  ]
++}
+diff --git a/src/v15/DataSourcesV15.tsx b/src/v15/DataSourcesV15.tsx
+index f42f44e..e073ec3 100644
+--- a/src/v15/DataSourcesV15.tsx
++++ b/src/v15/DataSourcesV15.tsx
+@@ -1,12 +1,10 @@
+ import type { LucideIcon } from 'lucide-react'
+ import { CalendarDays, ChevronRight, CloudSun, Dumbbell, HeartPulse, ListChecks, MessagesSquare, Smartphone, Watch } from 'lucide-react'
+ import { useState } from 'react'
+-import { z } from 'zod'
+-import { CONSENT_STATES, transition, type ConsentMap, type ConsentState } from '../admin/data/dataConsent'
+-import { LEGACY_SOURCE, PRIVACY_PROMISE, appSources, isNativeOnly, type DataSource, type SourceCategory } from '../admin/data/sourceRegistry'
+-import { readSources } from '../lib/sourceSync'
+-import { onboardingAnswers } from '../lib/onboarding'
+-import { readJson, writeJson } from '../lib/storage'
++import { transition, type ConsentMap, type ConsentState } from '../admin/data/dataConsent'
++import { PRIVACY_PROMISE, appSources, isNativeOnly, type DataSource, type SourceCategory } from '../admin/data/sourceRegistry'
++import { writeJson } from '../lib/storage'
++import { SOURCES_KEY, readConsentV15 } from './sources'
+ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ 
+ /**
+@@ -26,22 +24,6 @@ const CATEGORY_ICON: Record<SourceCategory, LucideIcon> = {
+   internal: MessagesSquare,
+ }
+ 
+-const KEY = 'aurelia.sources.v15'
+-const schema = z.record(z.string(), z.enum(CONSENT_STATES))
+-
+-/** First visit: what v6–v14 had connected on this device, mapped to the registry (Apple Watch → Apple Health). */
+-function initialConsent(): ConsentMap {
+-  const stored = readJson<ConsentMap | null>(KEY, schema.nullable(), null)
+-  if (stored) return stored
+-  const legacy = readSources(onboardingAnswers()?.wearable)
+-  const out: ConsentMap = {}
+-  for (const [id, synced] of Object.entries(legacy)) {
+-    const to = LEGACY_SOURCE[id]
+-    if (to && synced !== null && !isNativeOnly({ platform: appSources().find((s) => s.id === to)?.platform ?? 'internal' })) out[to] = 'connected'
+-  }
+-  return out
+-}
+-
+ function Row({ source, state, onToggle }: { source: DataSource; state: ConsentState; onToggle: () => void }) {
+   const Icon = CATEGORY_ICON[source.category]
+   const native = isNativeOnly(source)
+@@ -78,7 +60,7 @@ function Row({ source, state, onToggle }: { source: DataSource; state: ConsentSt
+ }
+ 
+ export function DataSourcesV15({ onRequest, fromChat = false }: { onRequest: () => void; fromChat?: boolean }) {
+-  const [consent, setConsent] = useState<ConsentMap>(initialConsent)
++  const [consent, setConsent] = useState<ConsentMap>(readConsentV15)
+   const list = appSources()
+   const approved = list.filter((s) => s.status === 'approved')
+   const extras = list.filter((s) => s.status === 'existing')
+@@ -88,7 +70,7 @@ export function DataSourcesV15({ onRequest, fromChat = false }: { onRequest: ()
+     const next = transition(cur, cur === 'connected' ? 'pause' : cur === 'paused' ? 'resume' : 'connect')
+     const map = { ...consent, [id]: next }
+     setConsent(map)
+-    writeJson(KEY, map)
++    writeJson(SOURCES_KEY, map)
+   }
+ 
+   const section = (label: string, items: DataSource[]) => (
+diff --git a/src/v15/JourneyV15.tsx b/src/v15/JourneyV15.tsx
+index 43e6fcd..faf6102 100644
+--- a/src/v15/JourneyV15.tsx
++++ b/src/v15/JourneyV15.tsx
+@@ -11,7 +11,7 @@ import { useCoachAction } from './useCoachAction'
+ import { useJourneyV15, type JourneyV15 } from './useJourneyV15'
+ 
+ /** The moment for the oldest milestone not yet celebrated; logged when shown and when closed. */
+-function Moment({ j }: { j: JourneyV15 }) {
++export function JourneyMomentV15({ j }: { j: JourneyV15 }) {
+   const logged = useRef<string | null>(null)
+   const id = j.unseen[0] ?? null
+   const milestone = j.milestones.find((m) => m.id === id)
+@@ -53,8 +53,8 @@ export function JourneyCreateV15() {
+   return (
+     <div data-v15-create="" className="pt-8 text-left">
+       <CoachCardV15 coach={j.coach} where="create" onAction={act} />
+-      {j.progress && <NextMilestoneLine progress={j.progress} onOpen={() => navigate('/wellness#journey')} />}
+-      <Moment j={j} />
++      {j.progress && <NextMilestoneLine progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
++      <JourneyMomentV15 j={j} />
+     </div>
+   )
+ }
+@@ -87,15 +87,22 @@ export function JourneyStartLinkV15() {
+   )
+ }
+ 
+-/** Progress, v15: Aurelia's moment, then the plan as a path of milestones; before a plan, a preview of that path. */
+-export function JourneyProgressV15() {
++/**
++ * Progress → Your path, v15 (U336): the plan as its path of milestones, one
++ * tap behind the line under the next-chapter card; before a plan, a preview
++ * of that path. Progress itself is v14's view (ProgressHomeV15).
++ */
++export function JourneyPathDetailV15() {
+   const j = useJourneyV15()
+   const act = useCoachAction(j)
+   return (
+-    <div data-v15-progress="" id="journey" className="flex flex-col gap-14">
+-      {j.flip ? <CoachCardV15 coach={j.coach} where="progress" onAction={act} /> : <PathPreviewV15 onStart={() => act(j.coach)} />}
+-      {j.flip && j.progress && <MilestonePathV15 flip={j.flip} milestones={j.milestones} progress={j.progress} checkIns={j.checkIns} example={!!j.record?.example} />}
+-      <Moment j={j} />
++    <div data-v15-path-detail="" id="journey" className="mt-20 flex flex-col gap-14">
++      {j.flip && j.progress ? (
++        <MilestonePathV15 flip={j.flip} milestones={j.milestones} progress={j.progress} checkIns={j.checkIns} example={!!j.record?.example} />
++      ) : (
++        <PathPreviewV15 onStart={() => act(j.coach)} />
++      )}
++      <JourneyMomentV15 j={j} />
+     </div>
+   )
+ }
+@@ -109,7 +116,7 @@ function PathPreviewV15({ onStart }: { onStart: () => void }) {
+   useEffect(() => logEvent('coach.shown', { c: 'kickstart', at: 'progress' }), [])
+   const steps = milestonesFor(KICK_FLIPS[0])
+   return (
+-    <section data-v15-coach="kickstart" data-v15-path-preview="" aria-labelledby="v15-path-preview" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
++    <section data-v15-coach="kickstart" data-v15-path-preview="" aria-labelledby="v15-path-preview">
+       <h2 id="v15-path-preview" className="text-[18px] font-medium leading-[24px] text-text-primary">Your path shows here</h2>
+       <p className="mt-4 text-[14px] leading-[20px] text-text-secondary">Once you start a plan, each milestone lights up as you reach it.</p>
+       <ol aria-label="The five milestones of a plan" className="mt-14 flex flex-col gap-8">
+diff --git a/src/v15/MilestonePathV15.tsx b/src/v15/MilestonePathV15.tsx
+index 9b9c131..9566293 100644
+--- a/src/v15/MilestonePathV15.tsx
++++ b/src/v15/MilestonePathV15.tsx
+@@ -12,7 +12,7 @@ import { milestoneInsight, type JourneyProgress, type Milestone } from './milest
+ export function MilestonePathV15({ flip, milestones, progress, checkIns, example }: { flip: KickFlip; milestones: Milestone[]; progress: JourneyProgress; checkIns: CheckIn[]; example: boolean }) {
+   const nextId = progress.next?.milestone.id
+   return (
+-    <section data-v15-path="" aria-label="Your plan" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
++    <section data-v15-path="" aria-label="Your plan">
+       <div className="flex items-start justify-between gap-12">
+         <div className="min-w-0">
+           <h2 className="text-[18px] font-medium leading-[24px] text-text-primary">{flipName(flip)}</h2>
+diff --git a/src/v15/PlayerV15.tsx b/src/v15/PlayerV15.tsx
+index f095865..09e16df 100644
+--- a/src/v15/PlayerV15.tsx
++++ b/src/v15/PlayerV15.tsx
+@@ -5,6 +5,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
+ import { useAudioPlayer } from '../audio/AudioPlayerContext'
+ import { PageMeta } from '../components/PageMeta'
+ import { CoverImage } from '../components/ui/CoverImage'
++import { Scrubber } from '../components/ui/Scrubber'
+ import { ShareSheet } from '../components/ui/ShareSheet'
+ import { COVER_PHOTOS, unsplash } from '../lib/photos'
+ import { findVersion } from '../lib/progress'
+@@ -67,7 +68,6 @@ export function PlayerV15() {
+ 
+   const shown = Math.min(elapsed, duration)
+   const remaining = Math.max(0, duration - shown)
+-  const progress = duration > 0 ? Math.min(1, shown / duration) : 0
+   const line = SCRIPT_LINES[transcriptIndex(SCRIPT_LINES.length, shown, duration)]
+   const paused = finishVisible(playing, elapsed)
+   const title = named?.title ?? version?.title ?? session.title
+@@ -177,23 +177,20 @@ export function PlayerV15() {
+           </div>
+         </div>
+ 
+-        <div className="relative mt-16 h-20">
+-          <div aria-hidden="true" className="absolute top-1/2 right-0 left-0 h-3 -translate-y-1/2 rounded-full bg-white/25">
+-            <div className="h-full rounded-full bg-white" style={{ width: `${progress * 100}%` }} />
+-          </div>
+-          <input
+-            type="range"
+-            aria-label="Seek"
+-            aria-valuetext={`${clock(shown)} of ${clock(duration)}`}
+-            min={0}
+-            max={duration}
+-            step={0.01}
+-            value={shown}
+-            onChange={(e) => seek(Number(e.target.value))}
+-            className="absolute inset-0 w-full cursor-pointer opacity-0"
++        {/* U336 (the business owner: "include this detail"): the v3/v5 seek bar, the same
++            component, a gradient fill and a white knob to drag; 14px in either side so the
++            knob stays on the track. */}
++        <div data-v15-scrubber="" className="relative mx-14 mt-24 h-7">
++          <Scrubber
++            className="absolute top-1/2 left-0 -translate-y-1/2"
++            shown={shown}
++            duration={duration}
++            elapsed={elapsed}
++            seek={seek}
++            valueText={`${clock(shown)} of ${clock(duration)}`}
+           />
+         </div>
+-        <div className="mt-4 flex justify-between text-[12px] text-white/75 tabular-nums">
++        <div className="mt-12 flex justify-between text-[12px] text-white/75 tabular-nums">
+           <span>{clock(shown)}</span>
+           <span>-{clock(remaining)}</span>
+         </div>
+diff --git a/src/v15/ProgressHomeV15.tsx b/src/v15/ProgressHomeV15.tsx
+new file mode 100644
+index 0000000..104b49f
+--- /dev/null
++++ b/src/v15/ProgressHomeV15.tsx
+@@ -0,0 +1,149 @@
++import { useEffect, useMemo, type ReactNode } from 'react'
++import { LineV14, NextCardV14, RowsV14, StoryV14 } from '../v14/ProgressHomeV14'
++import { progressRows } from '../v14/progressHome'
++import { CoachOrb } from './CoachCardV15'
++import { JourneyMomentV15 } from './JourneyV15'
++import { NextMilestoneLine } from './MilestonePathV15'
++import { lastLabel, progressHomeV15 } from './progressHome'
++import { logEvent } from './store'
++import { useCoachAction } from './useCoachAction'
++import { useJourneyV15 } from './useJourneyV15'
++
++export type ProgressViewV15 = 'Analytics' | 'Noticed' | 'Connect' | 'Path'
++
++/**
++ * Design v15's Progress (U336, the business owner: "What happened to this nice
++ * view? It's v14."). v14's view, built from v14's own parts: one sentence over
++ * a line, the dark next-chapter card, the quiet rows; filled from the person's
++ * plan. v15 keeps its additions in that language: the milestones as one line
++ * under the card (the full path one tap behind it), at most one coach moment
++ * as a quiet line, the milestone moment when one is reached, and Others (how
++ * your sessions helped other people) below.
++ */
++export function ProgressHomeV15({
++  photoOf,
++  works,
++  first,
++  journeys,
++  sources,
++  onOpen,
++  others,
++}: {
++  /** The cover for a plan: `sleep`, `stress`, `worry`, `mood`. */
++  photoOf: (kick: string) => string
++  works: string | null
++  /** v14's first-time state (`?demo=new`): no history rows yet. */
++  first: boolean
++  journeys: number
++  sources: number
++  onOpen: (view: ProgressViewV15) => void
++  others?: ReactNode
++}) {
++  const j = useJourneyV15()
++  const act = useCoachAction(j)
++  const home = useMemo(
++    () => progressHomeV15({ flip: j.flip, minutes: j.record?.minutes ?? null, checkIns: j.checkIns, milestones: j.milestones, progress: j.progress, coach: j.coach }),
++    [j],
++  )
++  const { coach } = j
++  useEffect(() => {
++    logEvent('coach.shown', { c: coach.kind, at: 'progress' })
++  }, [coach.kind])
++
++  const done = j.progress?.done ?? 0
++  const one = j.checkIns.length === 1
++  const example = !!j.record?.example
++  const own = home.curve.length >= 2
++  const caption = own ? { from: 'Chapter 1', to: lastLabel(j.progress?.daysSinceLast ?? 0) } : one && j.flip ? { from: 'Chapter 1', to: `Chapter ${j.flip.shape.chapters}` } : undefined
++
++  function play() {
++    logEvent('coach.tap', { c: coach.kind, at: 'progress' })
++    // The card always plays the next chapter (or starts a plan); on a night already played, tomorrow's.
++    if (home.card.action === 'start') return act(coach)
++    act({ ...coach, action: { label: 'Play', to: 'play' } })
++  }
++
++  return (
++    <div data-v14-progress="v15" data-v15-home={home.state} className="mx-auto w-full max-w-[560px]">
++      <StoryV14 sentence={home.sentence}>
++        <LineV14
++          curve={home.curve}
++          rough={false}
++          example={example && (own || one)}
++          caption={caption}
++          start={one}
++          label={own ? `Your check-ins, chapter 1 to chapter ${done}` : one ? 'Chapter 1 done, the rest of the plan ahead' : 'Your line begins after your first chapter'}
++        />
++      </StoryV14>
++
++      <NextCardV14
++        title={home.card.title}
++        why={home.card.why}
++        minutes={home.card.minutes}
++        photo={photoOf(j.flip?.id ?? 'sleep')}
++        icon={home.card.action === 'start' ? 'arrow' : 'play'}
++        onClick={play}
++      />
++
++      {home.note && (
++        <div data-v15-coach={coach.kind} className="mt-14 flex items-start gap-10 px-4">
++          <span className="mt-2 flex shrink-0"><CoachOrb size={18} /></span>
++          <p className="text-style-body-small text-[#6B5A49]">
++            {home.note.text}{' '}
++            <button
++              type="button"
++              data-v15-coach-action="chat"
++              onClick={() => {
++                logEvent('coach.tap', { c: coach.kind, at: 'progress' })
++                act(coach)
++              }}
++              className="u-press font-semibold text-[#8A4B08] underline decoration-[#E9C98E] underline-offset-4"
++            >
++              {home.note.action.label}
++            </button>
++          </p>
++        </div>
++      )}
++
++      <PathLine j={j} onOpen={() => onOpen('Path')} />
++
++      <RowsV14 rows={progressRows(first, works, journeys, sources)} onOpen={(view) => onOpen(view as ProgressViewV15)} />
++
++      {others && (
++        <section data-v15-part="others" aria-labelledby="progress-part-others" className="mt-40">
++          <header data-v15-part-heading="others" className="mb-14">
++            <h2 id="progress-part-others" className="text-[22px] font-medium leading-[28px] tracking-[-0.01em] text-text-primary">Others</h2>
++            <p className="text-style-body-small mt-2 text-text-secondary">How your sessions helped other people</p>
++          </header>
++          {others}
++        </section>
++      )}
++
++      <JourneyMomentV15 j={j} />
++    </div>
++  )
++}
++
++/** The milestones as one line: the next one and what it takes; before a plan, what will light up; at the end, all five. */
++function PathLine({ j, onOpen }: { j: ReturnType<typeof useJourneyV15>; onOpen: () => void }) {
++  if (j.progress?.next) {
++    return (
++      <div data-v15-path-line="next">
++        <NextMilestoneLine progress={j.progress} onOpen={onOpen} />
++      </div>
++    )
++  }
++  const all = !!j.progress
++  return (
++    <button type="button" data-v15-path-line={all ? 'done' : 'preview'} onClick={onOpen} className="u-press mt-10 flex w-full items-center gap-10 rounded-16 px-4 py-6 text-left">
++      <span aria-hidden="true" className="flex gap-4">
++        {[1, 2, 3, 4, 5].map((i) => (
++          <span key={i} className={`size-8 rounded-full ${all ? 'bg-[#F2B705]' : 'border-2 border-[#EADFCF]'}`} />
++        ))}
++      </span>
++      <span className="min-w-0 flex-1 truncate text-[13px] leading-[18px] text-[#6B5A49]">
++        {all ? 'All five milestones reached' : 'Your path: five milestones, lit as you go'}
++      </span>
++    </button>
++  )
++}
+diff --git a/src/v15/coach.ts b/src/v15/coach.ts
+index 487275e..75854d3 100644
+--- a/src/v15/coach.ts
++++ b/src/v15/coach.ts
+@@ -1,6 +1,7 @@
+ import type { CheckIn } from '../lib/journey'
+ import { layerOf, type KickFlip } from './kickstart'
+ import type { JourneyProgress } from './milestones'
++import { plainPracticeInline } from './plainNames'
+ 
+ /**
+  * Design v15: when Aurelia reaches out, and what it says. One moment at a
+@@ -42,7 +43,9 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
+     }
+   }
+   const next = progress.done + 1
+-  const leads = flip.leads[layerOf(next, flip.shape)]
++  const layer = flip.leads[layerOf(next, flip.shape)]
++  // J436 / U336: plain practice names, never the catalogue's ("Respiratory Awareness").
++  const leads = { lead: plainPracticeInline(layer.lead), alternate: plainPracticeInline(layer.alternate) }
+   if (progress.daysSinceLast !== null && progress.daysSinceLast >= 2) {
+     return {
+       kind: 'missed',
+@@ -57,9 +60,9 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
+       kind: 'stall',
+       eyebrow: 'One small change',
+       title: 'It has felt about the same lately',
+-      line: `Try ${leads.alternate.toLowerCase()} instead of ${leads.lead.toLowerCase()} for three nights, then we look again.`,
++      line: `Try ${leads.alternate} instead of ${leads.lead} for three nights, then we look again.`,
+       action: { label: 'Talk it through', to: 'chat' },
+-      ask: `It has felt about the same lately. Can we try ${leads.alternate.toLowerCase()} instead of ${leads.lead.toLowerCase()} for three nights?`,
++      ask: `It has felt about the same lately. Can we try ${leads.alternate} instead of ${leads.lead} for three nights?`,
+     }
+   }
+   if (progress.playedToday && progress.currentStreak >= 3) {
+@@ -86,8 +89,8 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
+     title: 'Why tonight matters',
+     line:
+       next === 1
+-        ? `Your first chapter: ${leads.lead.toLowerCase()}, a few quiet minutes.`
+-        : `It builds on last night’s ${leads.lead.toLowerCase()}. Small and regular is what moves it.`,
++        ? `Your first chapter: ${leads.lead}, a few quiet minutes.`
++        : `More ${leads.lead}, building on last night. Small and regular is what moves it.`,
+     action: { label: 'Play tonight', to: 'play' },
+   }
+ }
+diff --git a/src/v15/plainNames.ts b/src/v15/plainNames.ts
+new file mode 100644
+index 0000000..6cb720f
+--- /dev/null
++++ b/src/v15/plainNames.ts
+@@ -0,0 +1,31 @@
++/**
++ * The phone never shows a practice's catalogue name (the lead's decision as
++ * head of product, J436): "Respiratory Awareness" is "Noticing your breath".
++ * The labels are the board's own (`PLAIN_NAME` in
++ * docs/simulation/board/series-b/iteration1/coach.mjs, keyed there by
++ * practice id); here they are keyed by the catalogue name, for the practices
++ * that can lead a v15 chapter (every lead and alternate in `KICK_FLIPS`;
++ * `plainNames.test.ts` fails when one has no label). Pure.
++ */
++export const PLAIN_PRACTICE: Record<string, string> = {
++  'Respiratory Awareness': 'Noticing your breath',
++  'Breath Synchronization': 'Breathing in rhythm',
++  'Sleep Hygiene': 'Sleep habits',
++  'Sleep Quality': 'Sleeping more deeply',
++  'Breathing techniques': 'Slow breathing',
++  'Progressive relaxation': 'Relaxing muscle by muscle',
++  'Stress recovery': 'Recovering from stress',
++  'Emotional stability states': 'Staying steady',
++  'Physical grounding ritual': 'Grounding through the body',
++  Calmness: 'Calming down',
++  'Emotional regulation': 'Riding out feelings',
++  'Three good things': 'Noting three good things',
++  'Joyful vitality': 'Small lifts of energy',
++  'Self-Compassion': 'Being kind to yourself',
++}
++
++/** "Noticing your breath" for "Respiratory Awareness"; a name with no label is returned as it is. */
++export const plainPractice = (catalogueName: string) => PLAIN_PRACTICE[catalogueName] ?? catalogueName
++
++/** The same, lower case at the start, for the middle of a sentence. */
++export const plainPracticeInline = (catalogueName: string) => plainPractice(catalogueName).replace(/^./, (c) => c.toLowerCase())
+diff --git a/src/v15/player.test.tsx b/src/v15/player.test.tsx
+index 0cada7b..6fe8030 100644
+--- a/src/v15/player.test.tsx
++++ b/src/v15/player.test.tsx
+@@ -101,6 +101,17 @@ describe('v15 player screen', () => {
+     expect(screen.getByRole('button', { name: /Discard/ })).toBeTruthy()
+   })
+ 
++  it('seeks with the v3/v5 scrubber: a slider with its value, the arrow keys move five seconds (U336)', () => {
++    renderPlayer()
++    const seek = screen.getByRole('slider', { name: 'Seek' })
++    expect(seek.className).toContain('u-scrubber')
++    expect(seek.closest('[data-v15-scrubber]')).not.toBeNull()
++    expect(seek.getAttribute('aria-valuetext')).toMatch(/^0:00 of \d+:\d\d$/)
++    fireEvent.keyDown(seek, { key: 'ArrowRight' })
++    expect(seek.getAttribute('aria-valuetext')).toMatch(/^0:05 of /)
++    expect((seek.style.getPropertyValue('--fill'))).not.toBe('0%')
++  })
++
+   it('the sparkle opens the peek sheet with the context chip, in a portal', () => {
+     renderPlayer()
+     fireEvent.click(screen.getByLabelText('Ask Aurelia about this chapter'))
+diff --git a/src/v15/progressHome.test.tsx b/src/v15/progressHome.test.tsx
+new file mode 100644
+index 0000000..b2cd5c2
+--- /dev/null
++++ b/src/v15/progressHome.test.tsx
+@@ -0,0 +1,185 @@
++import { act, fireEvent, render, screen } from '@testing-library/react'
++import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
++import type { ReactNode } from 'react'
++import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++
++vi.hoisted(() => {
++  if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
++    Object.defineProperty(window, 'matchMedia', {
++      writable: true,
++      value: () => ({ matches: false, media: '', onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }),
++    })
++  }
++})
++
++import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
++import { AuthProvider } from '../auth/AuthContext'
++import { FeatureFlagsProvider } from '../demo/FeatureFlags'
++import { ProfilePage } from '../pages/ProfilePage'
++import { WellnessPage } from '../pages/WellnessPage'
++import { storeVersion } from '../versions/versions'
++import { pickCoachMoment } from './coach'
++import { KICK_FLIPS } from './kickstart'
++import { journeyProgress, milestonesFor } from './milestones'
++import { PLAIN_PRACTICE, plainPractice } from './plainNames'
++import { lastLabel, progressHomeV15, reachedToday, smoothCurve } from './progressHome'
++import { SAMPLES, sampleCheckIns, type Sample } from './store'
++import { SOURCES_KEY, connectedSourcesV15, sourcesHint } from './sources'
++
++const sleep = KICK_FLIPS[0]
++const NOW = new Date(2026, 11, 20, 23, 0).getTime()
++
++function homeFor(s: Sample) {
++  if (s === 'new') return progressHomeV15({ flip: null, minutes: null, checkIns: [], milestones: [], progress: null, coach: pickCoachMoment({ flip: null, checkIns: [], progress: null }), now: NOW })
++  const checkIns = sampleCheckIns(s, NOW)
++  const milestones = milestonesFor(sleep)
++  const progress = journeyProgress(checkIns, milestones, NOW)
++  return progressHomeV15({ flip: sleep, minutes: 10, checkIns, milestones, progress, coach: pickCoachMoment({ flip: sleep, checkIns, progress }), now: NOW })
++}
++
++const CATALOGUE = KICK_FLIPS.flatMap((k) => Object.values(k.leads).flatMap((l) => [l.lead, l.alternate]))
++
++describe('v15 plain practice names (J436, U336)', () => {
++  it('every practice that can lead or stand in for a v15 chapter has a plain label, different from its catalogue name', () => {
++    for (const name of CATALOGUE) {
++      expect(PLAIN_PRACTICE[name], name).toBeTruthy()
++      expect(plainPractice(name).toLowerCase()).not.toBe(name.toLowerCase())
++    }
++    expect(plainPractice('Respiratory Awareness')).toBe('Noticing your breath')
++  })
++
++  it('no coach moment and no Progress words carry a catalogue name, in any review sample', () => {
++    const catalogue = new RegExp(`\\b(${CATALOGUE.map((n) => n.replace(/[-]/g, '\\-')).join('|')})\\b`, 'i')
++    for (const s of SAMPLES) {
++      const h = homeFor(s)
++      const checkIns = s === 'new' ? [] : sampleCheckIns(s, NOW)
++      const coach = pickCoachMoment({ flip: s === 'new' ? null : sleep, checkIns, progress: s === 'new' ? null : journeyProgress(checkIns, milestonesFor(sleep), NOW) })
++      const words = [h.sentence, h.card.title, h.card.why, h.note?.text ?? '', h.note?.action.ask ?? '', coach.title, coach.line, coach.ask ?? ''].join(' ')
++      expect(words, s).not.toMatch(catalogue)
++    }
++  })
++})
++
++describe('v15 Progress in v14’s look: the words (U336)', () => {
++  it('reads each review sample as its own moment, one sentence and one next chapter', () => {
++    const got = Object.fromEntries(SAMPLES.map((s) => [s, homeFor(s)]))
++    expect(got.new).toMatchObject({ state: 'new', sentence: 'Your path starts here.', card: { title: 'Start your first plan', action: 'start', minutes: null } })
++    expect(got.first).toMatchObject({ state: 'milestone', reached: 'm1', sentence: 'Chapter 1 done. It’s a start.', card: { title: 'Chapter 2 · Noticing your breath', why: 'Tomorrow, when you’re ready', minutes: '10 min' } })
++    expect(got.tonight).toMatchObject({ state: 'tonight', sentence: 'Last night felt good.', card: { title: 'Chapter 3 · Noticing your breath', why: 'Builds on last night' } })
++    expect(got.streak).toMatchObject({ state: 'milestone', reached: 'm2', sentence: 'Three nights in a row.' })
++    expect(got.missed).toMatchObject({ state: 'missed', sentence: 'Welcome back. No catching up needed.', card: { why: 'Picks up where you left off' } })
++    expect(got.stall.state).toBe('stall')
++    expect(got.stall.note?.text).toBe('Try breathing in rhythm instead of noticing your breath for three nights, then we look again.')
++    expect(got.stall.note?.action.label).toBe('Talk it through')
++    expect(got.easier).toMatchObject({ state: 'milestone', reached: 'm3', sentence: 'It feels easier now.' })
++    expect(got.halfway).toMatchObject({ state: 'milestone', reached: 'm4', sentence: 'Halfway there.', card: { title: 'Chapter 23 · Sleeping more deeply' } })
++    // At most one coach moment on the page: only the stall says a line under the card.
++    expect(SAMPLES.filter((s) => got[s].note)).toEqual(['stall'])
++  })
++
++  it('a first chapter not yet played, a night already played, and a low last night', () => {
++    const milestones = milestonesFor(sleep)
++    const base = { flip: sleep, minutes: 5, milestones, now: NOW }
++    const none = journeyProgress([], milestones, NOW)
++    expect(progressHomeV15({ ...base, checkIns: [], progress: none, coach: pickCoachMoment({ flip: sleep, checkIns: [], progress: none }) })).toMatchObject({ state: 'first-tonight', sentence: 'Your first chapter is tonight.', card: { title: 'Chapter 1 · Noticing your breath', minutes: '5 min' } })
++    const day = (d: number, mood = 3) => ({ at: NOW - d * 86_400_000, mood })
++    const low = [day(2, 3), day(1, 2)]
++    const p = journeyProgress(low, milestones, NOW)
++    expect(progressHomeV15({ ...base, checkIns: low, progress: p, coach: pickCoachMoment({ flip: sleep, checkIns: low, progress: p }) }).sentence).toBe('Last night was hard. You’re still here.')
++    const played = [day(4), day(2), day(0)]
++    const q = journeyProgress(played, milestones, NOW)
++    expect(progressHomeV15({ ...base, checkIns: played, progress: q, coach: pickCoachMoment({ flip: sleep, checkIns: played, progress: q }) })).toMatchObject({ state: 'done', sentence: 'Chapter 3 done. Rest well.', reached: null })
++  })
++
++  it('a milestone counts as reached today only when today’s chapter reached it', () => {
++    const m = milestonesFor(sleep)
++    expect(reachedToday(sampleCheckIns('first', NOW), m, NOW)).toBe('m1')
++    expect(reachedToday(sampleCheckIns('tonight', NOW), m, NOW)).toBeNull()
++  })
++
++  it('the line: own check-ins smoothed when long; its right end says when', () => {
++    expect(smoothCurve([3, 4])).toEqual([3, 4])
++    const long = smoothCurve(sampleCheckIns('halfway', NOW).map((c) => c.mood))
++    expect(long).toHaveLength(22)
++    expect(Math.max(...long) - Math.min(...long)).toBeLessThan(2)
++    expect([0, 1, 3].map(lastLabel)).toEqual(['Today', 'Last night', '3 days ago'])
++  })
++
++  it('counts connected sources the way the Data sources page stores them', () => {
++    localStorage.setItem(SOURCES_KEY, JSON.stringify({ garmin: 'connected', strava: 'connected', fitbit: 'paused' }))
++    expect(connectedSourcesV15()).toBe(2)
++    expect(sourcesHint(2)).toBe('2 connected')
++    expect(sourcesHint(0)).toBe('None connected yet')
++    localStorage.clear()
++  })
++})
++
++function Where() {
++  return <p data-testid="where">{useLocation().pathname}</p>
++}
++
++function app(entry: string, routes: ReactNode) {
++  return render(
++    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
++      <FeatureFlagsProvider>
++        <AuthProvider>
++          <AudioPlayerProvider>
++            <MemoryRouter initialEntries={[entry]}>
++              <Routes>{routes}</Routes>
++              <Where />
++            </MemoryRouter>
++          </AudioPlayerProvider>
++        </AuthProvider>
++      </FeatureFlagsProvider>
++    </QueryClientProvider>,
++  )
++}
++
++describe('v15 screens (U336)', () => {
++  afterEach(() => localStorage.clear())
++
++  it('Progress is v14’s view filled from the plan; the path is one tap behind the line under the card', async () => {
++    storeVersion(15)
++    const { container } = app('/wellness?journey=tonight', <Route path="/wellness" element={<WellnessPage />} />)
++    expect(await screen.findByRole('heading', { name: 'Last night felt good.' }, { timeout: 8000 })).toBeTruthy()
++    expect(container.querySelector('[data-v14-line="up"]')).toBeTruthy()
++    expect(container.querySelector('[data-v14-next]')!.textContent).toContain('Chapter 3 · Noticing your breath')
++    expect(container.querySelector('[data-v14-rows]')).toBeTruthy()
++    // No boxed coach card or path card on the page itself, and no "You" heading.
++    expect(container.querySelector('[data-v15-path]')).toBeNull()
++    expect(container.querySelector('[data-v15-part-heading="you"]')).toBeNull()
++    act(() => fireEvent.click(container.querySelector('[data-v15-next-milestone]')!))
++    expect(await screen.findByRole('heading', { level: 1, name: 'Your path' })).toBeTruthy()
++    expect(await screen.findByLabelText('Your plan')).toBeTruthy()
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Back to Progress' })))
++    expect(container.querySelector('[data-v14-next]')).toBeTruthy()
++  })
++
++  it('Me lists Data sources right under Sessions; it opens the Data sources page, and Back returns to Me', async () => {
++    storeVersion(15)
++    localStorage.setItem(SOURCES_KEY, JSON.stringify({ garmin: 'connected' }))
++    const { container } = app(
++      '/profile',
++      <>
++        <Route path="/profile" element={<ProfilePage />} />
++        <Route path="/wellness" element={<WellnessPage />} />
++      </>,
++    )
++    const nav = screen.getByRole('navigation', { name: 'Your account' })
++    const rows = [...nav.querySelectorAll('a')].map((a) => a.querySelector('[data-pg]')?.textContent)
++    expect(rows.slice(0, 2)).toEqual(['Sessions', 'Data sources'])
++    expect(nav.textContent).toContain('1 connected')
++    act(() => fireEvent.click(container.querySelector('[data-v15-me-sources]')!))
++    expect(await screen.findByRole('heading', { level: 1, name: 'Data sources' }, { timeout: 8000 })).toBeTruthy()
++    expect(await screen.findByRole('switch', { name: 'Pause Garmin Connect' })).toBeTruthy()
++    act(() => fireEvent.click(screen.getByRole('button', { name: 'Back to Me' })))
++    expect(screen.getByTestId('where').textContent).toBe('/profile')
++  })
++
++  it('Me on v14 has no Data sources row', () => {
++    storeVersion(14)
++    app('/profile', <Route path="/profile" element={<ProfilePage />} />)
++    expect(screen.getByRole('navigation', { name: 'Your account' }).textContent).not.toContain('Data sources')
++  })
++})
+diff --git a/src/v15/progressHome.ts b/src/v15/progressHome.ts
+new file mode 100644
+index 0000000..81a91dc
+--- /dev/null
++++ b/src/v15/progressHome.ts
+@@ -0,0 +1,113 @@
++import type { CheckIn } from '../lib/journey'
++import type { CoachMoment } from './coach'
++import { layerOf, type KickFlip } from './kickstart'
++import { dayIndex, journeyProgress, type JourneyProgress, type Milestone, type MilestoneId } from './milestones'
++import { plainPractice } from './plainNames'
++
++/**
++ * Design v15's Progress in v14's look (U336, the business owner: "What happened
++ * to this nice view? It's v14."): v14's one sentence over a line, the dark
++ * next-chapter card, the quiet rows, filled from the person's own plan. One
++ * coach moment at most, said as a quiet line under the card, and only when
++ * it adds something (a change to try). Pure.
++ */
++export interface ProgressHomeV15 {
++  /** Which moment drives the page, for tests and `data-v15-home`. */
++  state: 'new' | 'first-tonight' | 'tonight' | 'done' | 'milestone' | 'streak' | 'missed' | 'stall'
++  sentence: string
++  /** The line: the check-in moods, oldest first; empty until there are two. */
++  curve: number[]
++  card: { title: string; why: string; minutes: string | null; action: 'play' | 'start' }
++  /** The one coach moment worth a line here, with its action. */
++  note: { text: string; action: { label: string; ask: string } } | null
++  /** The milestone reached with today's chapter, if any. */
++  reached: MilestoneId | null
++}
++
++const JUST_REACHED: Record<MilestoneId, string> = {
++  m1: 'Chapter 1 done. It’s a start.',
++  m2: 'Three nights in a row.',
++  m3: 'It feels easier now.',
++  m4: 'Halfway there.',
++  m5: 'You made it.',
++}
++
++/** The milestone this chapter reached: reached with every check-in, not with the ones before today. */
++export function reachedToday(checkIns: CheckIn[], milestones: Milestone[], now = Date.now()): MilestoneId | null {
++  const today = dayIndex(now)
++  const before = checkIns.filter((c) => dayIndex(c.at) < today)
++  if (before.length === checkIns.length) return null
++  const was = journeyProgress(before, milestones, now).reached
++  const is = journeyProgress(checkIns, milestones, now).reached
++  return is.filter((id) => !was.includes(id)).at(-1) ?? null
++}
++
++/**
++ * A long line is a centred moving average (about a fifth of the line, at
++ * least three), so single nights on a five-point scale do not make it steps.
++ */
++export function smoothCurve(moods: number[]): number[] {
++  if (moods.length <= 6) return moods
++  const half = Math.max(1, Math.round(moods.length / 10))
++  return moods.map((_, i) => {
++    const w = moods.slice(Math.max(0, i - half), i + half + 1)
++    return w.reduce((s, m) => s + m, 0) / w.length
++  })
++}
++
++/** The right end of the line: when the last check-in was. */
++export const lastLabel = (daysSinceLast: number) => (daysSinceLast <= 0 ? 'Today' : daysSinceLast === 1 ? 'Last night' : `${daysSinceLast} days ago`)
++
++function lastNight(mood: number): string {
++  if (mood >= 4) return 'Last night felt good.'
++  if (mood === 3) return 'Last night felt okay.'
++  return 'Last night was hard. You’re still here.'
++}
++
++export function progressHomeV15(input: {
++  flip: KickFlip | null
++  minutes: number | null
++  checkIns: CheckIn[]
++  milestones: Milestone[]
++  progress: JourneyProgress | null
++  coach: CoachMoment
++  now?: number
++}): ProgressHomeV15 {
++  const { flip, checkIns, milestones, progress, coach, now = Date.now() } = input
++  if (!flip || !progress) {
++    return {
++      state: 'new',
++      sentence: 'Your path starts here.',
++      curve: [],
++      card: { title: 'Start your first plan', why: 'Two questions, then chapter 1', minutes: null, action: 'start' },
++      note: null,
++      reached: null,
++    }
++  }
++  const next = Math.min(progress.done + 1, flip.shape.chapters)
++  const practice = plainPractice(flip.leads[layerOf(next, flip.shape)].lead)
++  const minutes = input.minutes ? `${input.minutes} min` : null
++  const curve = checkIns.length >= 2 ? smoothCurve(checkIns.map((c) => c.mood)) : []
++  const card = (why: string) => ({ title: `Chapter ${next} · ${practice}`, why, minutes, action: 'play' as const })
++  const reached = progress.playedToday ? reachedToday(checkIns, milestones, now) : null
++  const base = { curve, reached, note: null }
++
++  if (coach.kind === 'missed') return { ...base, state: 'missed', sentence: 'Welcome back. No catching up needed.', card: card('Picks up where you left off') }
++  if (coach.kind === 'stall') {
++    return {
++      ...base,
++      state: 'stall',
++      sentence: 'About the same lately.',
++      card: card(progress.playedToday ? 'Tomorrow, when you’re ready' : 'Builds on last night'),
++      note: coach.ask ? { text: coach.line, action: { label: coach.action.label, ask: coach.ask } } : null,
++    }
++  }
++  if (progress.playedToday) {
++    const tomorrow = card('Tomorrow, when you’re ready')
++    if (reached) return { ...base, state: 'milestone', sentence: JUST_REACHED[reached], card: tomorrow }
++    if (progress.currentStreak >= 3) return { ...base, state: 'streak', sentence: `${progress.currentStreak} nights in a row.`, card: tomorrow }
++    return { ...base, state: 'done', sentence: `Chapter ${progress.done} done. Rest well.`, card: tomorrow }
++  }
++  if (progress.done === 0) return { ...base, state: 'first-tonight', sentence: 'Your first chapter is tonight.', card: card('A few quiet minutes') }
++  return { ...base, state: 'tonight', sentence: lastNight(checkIns[checkIns.length - 1].mood), card: card('Builds on last night') }
++}
+diff --git a/src/v15/sources.ts b/src/v15/sources.ts
+new file mode 100644
+index 0000000..802656b
+--- /dev/null
++++ b/src/v15/sources.ts
+@@ -0,0 +1,35 @@
++import { z } from 'zod'
++import { CONSENT_STATES, type ConsentMap } from '../admin/data/dataConsent'
++import { LEGACY_SOURCE, appSources, isNativeOnly } from '../admin/data/sourceRegistry'
++import { onboardingAnswers } from '../lib/onboarding'
++import { readSources } from '../lib/sourceSync'
++import { readJson } from '../lib/storage'
++
++/**
++ * Design v15: which data sources a person has connected, kept in this browser
++ * (U299). Read by the Data sources page and, since U336, by the row that opens
++ * it from Me and from Progress, so all three say the same number.
++ */
++export const SOURCES_KEY = 'aurelia.sources.v15'
++const schema = z.record(z.string(), z.enum(CONSENT_STATES))
++
++/** First visit: what v6–v14 had connected on this device, mapped to the registry (Apple Watch → Apple Health). */
++export function readConsentV15(): ConsentMap {
++  const stored = readJson<ConsentMap | null>(SOURCES_KEY, schema.nullable(), null)
++  if (stored) return stored
++  const legacy = readSources(onboardingAnswers()?.wearable)
++  const out: ConsentMap = {}
++  for (const [id, synced] of Object.entries(legacy)) {
++    const to = LEGACY_SOURCE[id]
++    if (to && synced !== null && !isNativeOnly({ platform: appSources().find((s) => s.id === to)?.platform ?? 'internal' })) out[to] = 'connected'
++  }
++  return out
++}
++
++/** How many of the sources the page lists are connected (paused ones are not). */
++export function connectedSourcesV15(consent: ConsentMap = readConsentV15()): number {
++  return appSources().filter((s) => consent[s.id] === 'connected').length
++}
++
++/** The short line under "Data sources" on Me: how many are on, in words. */
++export const sourcesHint = (n: number) => (n === 0 ? 'None connected yet' : `${n} connected`)
+diff --git a/src/v15/useCoachAction.ts b/src/v15/useCoachAction.ts
+index 756b62e..6865342 100644
+--- a/src/v15/useCoachAction.ts
++++ b/src/v15/useCoachAction.ts
+@@ -11,7 +11,7 @@ export function useCoachAction(j: JourneyV15) {
+   return (coach: CoachMoment) => {
+     const flip = j.flip
+     if (coach.action.to === 'start' || !flip) return navigate('/start')
+-    if (coach.action.to === 'path') return navigate('/wellness#journey')
++    if (coach.action.to === 'path') return navigate('/wellness', { state: { tab: 'Path' } })
+     if (coach.action.to === 'chat') return navigate(buildChatStateUrl({ state: 'empty', from: 'coach', ask: coach.ask }))
+     const n = Math.min((j.progress?.done ?? 0) + 1, flip.shape.chapters)
+     logEvent('ch.play', { n, src: `coach.${coach.kind}`, flip: flip.id })
+diff --git a/src/v15/v15.test.ts b/src/v15/v15.test.ts
+index fb5aa14..078bdd7 100644
+--- a/src/v15/v15.test.ts
++++ b/src/v15/v15.test.ts
+@@ -9,6 +9,7 @@ import { isStalled, pickCoachMoment } from './coach'
+ import { EVENT_NAMES, coachConversions, featuresUsed, fmtEvent, kickstartFunnel, milestoneFunnel, parseEvent, screenTimes } from './events'
+ import { DAYS_A_WEEK, KICK_FLIPS, PLAN_SHAPE, flipName, layerOf, whatItTakes } from './kickstart'
+ import { journeyProgress, milestoneInsight, milestonesFor, unseenMilestones } from './milestones'
++import { plainPracticeInline } from './plainNames'
+ import { SAMPLES, sampleCheckIns } from './store'
+ 
+ const NOW = new Date(2026, 11, 16, 20, 0).getTime()
+@@ -91,7 +92,9 @@ describe('v15 coach moments', () => {
+     expect(isStalled(checkIns)).toBe(true)
+     const c = pick(checkIns)
+     expect(c.kind).toBe('stall')
+-    expect(c.ask).toContain(sleep.leads.mood.alternate.toLowerCase())
++    // In plain words (J436 / U336): never the catalogue's name.
++    expect(c.ask).toContain(plainPracticeInline(sleep.leads.mood.alternate))
++    expect(`${c.line} ${c.ask}`).not.toMatch(new RegExp(`${sleep.leads.mood.lead}|${sleep.leads.mood.alternate}`, 'i'))
+   })
+   it('a quiet celebration after three nights, otherwise why tonight matters', () => {
+     expect(pick([day(2), day(1), day(0)]).kind).toBe('streak')
+-- 
+2.43.0
+

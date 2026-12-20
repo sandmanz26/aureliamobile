@@ -1,0 +1,91 @@
+commit a760bbe069fe8bbcd4da37d0231d0b1eea280510
+Author: sandmanz26 <danielroy.bluesilo@gmail.com>
+Date:   Tue Dec 15 15:47:31 2026 +0700
+
+    Admin sidebar: Changelog with v13 badge directly under Start here
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index a37846c..8ba0d58 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -340,6 +340,24 @@ const NAV2: NavGroup[] = [
+     flat: true,
+     items: [{ to: '/admin', label: 'Start here', end: true, flag: 'admin', hint: 'Where the work is, and which figures are sample data' }],
+   },
++  ...(RELEASES.uiV13 || RELEASES.uiV10 || RELEASES.uiV9 || RELEASES.uiV8 || RELEASES.uiV7 || RELEASES.uiV6
++    ? [
++        {
++          section: 'Changelog',
++          icon: GitCompareArrows,
++          flat: true,
++          chip: RELEASES.uiV13 ? 'v13' : undefined,
++          items: [
++            {
++              to: '/admin/changelog',
++              label: 'Changelog',
++              flag: 'admin',
++              hint: 'All design versions (v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states',
++            },
++          ],
++        },
++      ]
++    : []),
+   // U235 (J324): two levels only. The long "AI brain" group is split into
+   // Overview, Knowledge, Wellness model, People and market and Integrations;
+   // every page has its own icon; the Operations divider (a third level) is
+@@ -454,23 +472,6 @@ const NAV2: NavGroup[] = [
+         ]
+       : [],
+   },
+-  ...(RELEASES.uiV13 || RELEASES.uiV10 || RELEASES.uiV9 || RELEASES.uiV8 || RELEASES.uiV7 || RELEASES.uiV6
+-    ? [
+-        {
+-          section: 'Changelog',
+-          icon: GitCompareArrows,
+-          flat: true,
+-          items: [
+-            {
+-              to: '/admin/changelog',
+-              label: 'Changelog',
+-              flag: 'admin',
+-              hint: 'All design versions (v13, v10, v9, v8, v7, v6) with visual before/after screens and UI states',
+-            },
+-          ],
+-        },
+-      ]
+-    : []),
+   {
+     section: 'Research',
+     icon: BookOpen,
+@@ -698,7 +699,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+     // text, behind a faint guide line, in sentence case. Start here is a
+     // top-level page, so it keeps the heading's size and its icon.
+     const row = 'flex items-center gap-10 rounded-8 outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70'
+-    const item2 = (item: NavItem, Icon?: LucideIcon) => {
++    const item2 = (item: NavItem, Icon?: LucideIcon, chip?: string) => {
+       const top = !!Icon
+       const size = top ? `${row} h-40 px-12 text-[15px] font-semibold` : `${row} h-34 pl-12 pr-12 text-[14px] font-medium`
+       const ChildIcon = top ? undefined : ITEM_ICONS[item.to]
+@@ -727,6 +728,11 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           {Icon && <Icon size={18} aria-hidden="true" className="shrink-0 text-adm-gold" />}
+           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
+           <span className="min-w-0 flex-1 truncate">{item.label}</span>
++          {chip && (
++            <span className="shrink-0 rounded-full bg-adm-gold/20 px-7 py-1 text-[11px] font-semibold leading-none text-adm-gold">
++              {chip}
++            </span>
++          )}
+           {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/65" />}
+         </Link>
+       )
+@@ -760,7 +766,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           {visible.map((group) => {
+             // A section folds open by default only while no section holds the page (Start here, the wiki).
+             const anyCurrent = visible.some((g) => !g.flat && g.items.some((item) => matches(item, pathname, search)))
+-            if (group.flat) return <div key={group.section} className={`flex flex-col ${group.section !== 'Start here' ? 'mt-12' : ''}`}>{group.items.map((item) => item2(item, group.icon))}</div>
++            if (group.flat) return <div key={group.section} className={`flex flex-col ${group.section === 'Changelog' ? 'mt-4' : group.section !== 'Start here' ? 'mt-12' : ''}`}>{group.items.map((item) => item2(item, group.icon, group.chip))}</div>
+             const current = group.items.some((item) => matches(item, pathname, search))
+             const isOpen = q !== '' || current || (folds[group.section] ?? (!anyCurrent && !!group.defaultOpen))
+             const locked = q !== '' || current

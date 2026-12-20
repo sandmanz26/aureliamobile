@@ -1,0 +1,552 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 09f55a4..09ae1cc 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -110,6 +110,7 @@ const ReportMetricsPage = lazy(() => import('./admin/pages/reports/ReportMetrics
+ const CostReportPage = lazy(() => import('./admin/pages/reports/CostReportPage').then((m) => ({ default: m.CostReportPage })))
+ const ReportsOverviewPage = lazy(() => import('./admin/pages/reports/ReportsOverviewPage').then((m) => ({ default: m.ReportsOverviewPage })))
+ const UxFeedbackReportPage = lazy(() => import('./admin/pages/reports/UxFeedbackReportPage').then((m) => ({ default: m.UxFeedbackReportPage })))
++const CompetitorsReportPage = lazy(() => import('./admin/pages/reports/CompetitorsReportPage').then((m) => ({ default: m.CompetitorsReportPage })))
+ const CombinationReportPage = lazy(() => import('./admin/pages/reports/CombinationReportPage').then((m) => ({ default: m.CombinationReportPage })))
+ // Retreat landing wireframes (U167): own chunks, outside every layout.
+ const Landing1 = lazy(() => import('./landing/Landing1').then((m) => ({ default: m.Landing1 })))
+@@ -371,6 +372,14 @@ export default function App() {
+                     <B2b2cReportPage />
+                   </ModuleGuard>
+                 } />
++                {/* U195 (J265, A13): staging only (RELEASES). */}
++                {RELEASES.competitorsReport && (
++                  <Route path="reports/competitors" element={
++                    <ModuleGuard module="adminReportCompetitors">
++                      <CompetitorsReportPage />
++                    </ModuleGuard>
++                  } />
++                )}
+                 {/* U135 (J186): staging only (RELEASES). */}
+                 {RELEASES.reportMetrics && (
+                   <Route path="reports/metrics" element={
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 5589e8e..dbc5090 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -53,7 +53,7 @@ import {
+   X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { GitCompareArrows } from 'lucide-react'
++import { GitCompareArrows, Swords } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+@@ -171,6 +171,8 @@ const NAV: NavGroup[] = [
+           { to: '/admin/reports/combination', label: 'Combination report', flag: 'adminReportCombination' },
+           { to: '/admin/reports/cost', label: 'Cost report', flag: 'adminReportCost' },
+           { to: '/admin/reports/b2b2c', label: 'B2B2C report', flag: 'adminReportB2b2c' },
++          // U195 (J265, A13): staging only (RELEASES).
++          ...(RELEASES.competitorsReport ? [{ to: '/admin/reports/competitors', label: 'Competitors', flag: 'adminReportCompetitors' }] : []),
+           // U135 (J186): staging only (RELEASES).
+           ...(RELEASES.reportMetrics ? [{ to: '/admin/reports/metrics', label: 'Number checks', flag: 'adminReportMetrics' }] : []),
+         ]
+@@ -256,6 +258,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/reports/combination': Layers,
+   '/admin/reports/cost': BadgeDollarSign,
+   '/admin/reports/b2b2c': Handshake,
++  '/admin/reports/competitors': Swords,
+   '/admin/reports/metrics': Calculator,
+   '/admin/versions/v6': GitCompareArrows,
+   '/admin/versions/v7': GitCompareArrows,
+diff --git a/src/admin/data/competitorsReport.test.ts b/src/admin/data/competitorsReport.test.ts
+new file mode 100644
+index 0000000..652693d
+--- /dev/null
++++ b/src/admin/data/competitorsReport.test.ts
+@@ -0,0 +1,19 @@
++import { describe, expect, it } from 'vitest'
++import { COMPARE_ROWS, COMPETITORS, COMPETITOR_SUMMARY } from './competitorsReport'
++
++describe('competitors report (A13)', () => {
++  it('covers the three competitors, each with cited https sources', () => {
++    expect(COMPETITORS.map((c) => c.id)).toEqual(['calm', 'headspace', 'wakingup'])
++    for (const c of COMPETITORS) {
++      expect(c.sources.length, c.id).toBeGreaterThan(0)
++      for (const s of c.sources) expect(s.url, c.id).toMatch(/^https:\/\//)
++    }
++  })
++  it('fills every cell of the comparison and keeps the summary short', () => {
++    for (const r of COMPARE_ROWS) for (const v of Object.values(r)) expect(v.trim(), r.label).not.toBe('')
++    expect(COMPETITOR_SUMMARY.length).toBeLessThanOrEqual(8)
++  })
++  it('never names the business owner', () => {
++    expect(JSON.stringify([COMPETITORS, COMPARE_ROWS, COMPETITOR_SUMMARY])).not.toMatch(/Eugene/)
++  })
++})
+diff --git a/src/admin/data/competitorsReport.ts b/src/admin/data/competitorsReport.ts
+new file mode 100644
+index 0000000..0d50a99
+--- /dev/null
++++ b/src/admin/data/competitorsReport.ts
+@@ -0,0 +1,142 @@
++/**
++ * Admin → Reports → Competitors (U194-range, A13): Calm, Headspace and Waking Up
++ * against Aurelia's model. The prose and every source URL live in
++ * docs/research/competitors-calm-headspace-wakingup.md; this module is the
++ * page's data and must say the same. Company figures are their own claims or
++ * analysts' estimates, never our measurements.
++ */
++
++export interface Competitor {
++  id: 'calm' | 'headspace' | 'wakingup'
++  name: string
++  tagline: string
++  positioning: string
++  product: string
++  onboarding: string
++  pricing: string
++  b2b: string
++  evidence: string
++  scale: string
++  loved: string
++  disliked: string
++  sources: { title: string; url: string }[]
++}
++
++export const COMPETITORS_DOC = 'docs/research/competitors-calm-headspace-wakingup.md'
++export const GA_DOC = 'docs/research/google-analytics-vs-admin.md'
++export const COMPETITORS_DATE = '4 Dec 2026'
++
++export const COMPETITOR_SUMMARY: string[] = [
++  'All three sell a library, not an outcome. None promises to move a named bad state to a good one on a plan: the StateFlip is a promise none of them makes.',
++  'The money is moving to employers and health plans: Calm Health (UK and Canada since June 2025) and Headspace (4,500+ organisations) are already there.',
++  'AI is a chat companion beside the library (Headspace’s Ebb), not the content. No one generates the session itself for the person.',
++  'Waking Up wins on depth and trust: a 28-day course, honest theory, the highest price, and free for anyone who cannot afford it.',
++  'Evidence is thin everywhere: small, short, self-reported trials. Our daily check-ins could give better outcome data than any of them.',
++  'The common complaints are billing (auto-renewal after a trial) and sameness after a few months.',
++  'Price anchor: about $70 a year for “everything” (Calm, Headspace); Waking Up about $130–150.',
++]
++
++export interface CompareRow {
++  label: string
++  calm: string
++  headspace: string
++  wakingup: string
++  aurelia: string
++}
++
++export const COMPARE_ROWS: CompareRow[] = [
++  { label: 'Promise', calm: 'Sleep and relax', headspace: 'Mental health, mindfulness to therapy', wakingup: 'Understand your mind', aurelia: 'Bad state → good state (StateFlip)' },
++  { label: 'Structure', calm: 'Mostly single sessions', headspace: 'Courses and singles', wakingup: 'Course first (28 days)', aurelia: 'Chapters in a StateFlip' },
++  { label: 'Session length', calm: '3–45 min', headspace: '3–20 min', wakingup: '10 min – 1 hour+', aurelia: '3–10 min (modelled)' },
++  { label: 'Personal', calm: 'Recommendations', headspace: 'Recommendations, Ebb', wakingup: 'Little', aurelia: 'Generated per person, re-planned per check-in' },
++  { label: 'AI', calm: 'None headline', headspace: 'Ebb companion (text, voice)', wakingup: 'None found', aurelia: 'Generated audio + Coach Planner' },
++  { label: 'Price (US)', calm: '$69.99/yr, $14.99/mo', headspace: '$69.99/yr, $12.99/mo', wakingup: '$129.99–149.99/yr', aurelia: 'Free limit → Plus (mock)' },
++  { label: 'Trial', calm: '7 days', headspace: '7–14 days', wakingup: '14 days, free if needed', aurelia: 'Free sessions to a limit' },
++  { label: 'B2B', calm: 'Calm Business, Calm Health', headspace: '4,500+ orgs, Ebb add-on', wakingup: 'None found', aurelia: 'Creators, employers, clinics' },
++  { label: 'Evidence', calm: 'Several small RCTs', headspace: 'Many own studies', wakingup: 'None of its own', aurelia: 'Check-ins planned' },
++]
++
++export const COMPETITORS: Competitor[] = [
++  {
++    id: 'calm',
++    name: 'Calm',
++    tagline: 'Sleep first, then stress',
++    positioning: 'A broad consumer brand for sleep and relaxation; Calm Health sells clinical programmes to employers and health plans.',
++    product: 'Sleep Stories with well-known narrators, music, soundscapes, daily meditations, masterclasses; a separate Calm Sleep app.',
++    onboarding: 'A goal question, recommendations, then a paywall with a 7-day trial.',
++    pricing: '$14.99 a month or $69.99 a year; family $99.99 for six.',
++    b2b: 'Calm Business and Calm Health; UK and Canada since June 2025; 39M+ covered lives (Sacra).',
++    evidence: 'RCTs: students 2019 (less stress), employees 2022 (stress better at week 8), adults 2022 (no significant difference).',
++    scale: 'About 4.5M subscribers and $300M revenue in 2023 (Business of Apps estimate); 2025 estimates conflict.',
++    loved: 'Sleep stories, voices, production quality.',
++    disliked: 'Auto-renewal after the trial, hard cancelling, the same content after a few months.',
++    sources: [
++      { title: 'Sacra: Calm', url: 'https://www.sacra.com/c/calm' },
++      { title: 'Calm Health goes to the UK and Canada', url: 'https://health.calm.com/resources/blog/calm-health-expands-globally-starting-with-uk-and-canada/' },
++      { title: 'JMIR mHealth 2019: Calm and students', url: 'https://mhealth.jmir.org/2019/6/e14273' },
++      { title: 'Trustpilot reviews', url: 'https://www.trustpilot.com/review/www.calm.com' },
++    ],
++  },
++  {
++    id: 'headspace',
++    name: 'Headspace',
++    tagline: 'Mindfulness, then coaching, then therapy',
++    positioning: 'A “comprehensive mental health platform” for consumers, employees and health-plan members; US insurance-covered therapy since June 2025.',
++    product: 'Guided meditations and courses, sleepcasts, focus music, Apple Watch; Ebb, an AI companion (Oct 2024; voice and memory Dec 2025).',
++    onboarding: 'A goals quiz, a suggested plan, then a trial and paywall.',
++    pricing: '$12.99 a month or $69.99 a year.',
++    b2b: '4,500+ organisations; Ebb as an add-on for 2,000+ employers; small-business seats $45–69.99 a year.',
++    evidence: 'Many studies over the years; its employer cost savings are its own analysis.',
++    scale: '200 countries; 168M sessions and 11.5M minutes with Ebb in 2025; cut 13% of staff in early 2025.',
++    loved: 'Friendly design, easy for beginners.',
++    disliked: 'Price, repetition, the upsell to therapy.',
++    sources: [
++      { title: 'Headspace 2025 year in review', url: 'https://www.headspace.com/articles/headspace-2025-year-in-review' },
++      { title: 'Ebb voice mode (Dec 2025)', url: 'https://www.businesswire.com/news/home/20251208896917/en' },
++      { title: 'Headspace for small business', url: 'https://organizations.headspace.com/small-business' },
++      { title: 'eMarketer: 13% layoffs', url: 'https://www.emarketer.com/content/headspace-cuts-13--of-its-workforce--transitions-staff-therapists-contract-part-time-roles' },
++    ],
++  },
++  {
++    id: 'wakingup',
++    name: 'Waking Up',
++    tagline: 'Meditation as a curriculum',
++    positioning: 'Meditation as a way to understand the mind, for secular, curious adults.',
++    product: 'A 28-day introductory course (practice + theory), courses in several traditions, long conversations. A 2025 Wirecutter pick.',
++    onboarding: 'Straight into day 1 of the course; 14-day trial.',
++    pricing: 'About $129.99–149.99 a year or $19.99 a month; free for anyone who cannot afford it.',
++    b2b: 'No clear team product found.',
++    evidence: 'No own clinical studies found.',
++    scale: 'Private; 50,000+ in its member forum.',
++    loved: 'Depth, honesty, the theory.',
++    disliked: 'Heavy for beginners; some leave before it pays off.',
++    sources: [
++      { title: 'Waking Up', url: 'https://www.wakingup.com' },
++      { title: 'Waking Up 14-day trial', url: 'https://www.wakingup.com/14-day-trial' },
++      { title: 'App Store listing', url: 'https://apps.apple.com/app/id1307736395' },
++    ],
++  },
++]
++
++export const AURELIA_DIFFERENT = [
++  'The StateFlip names the outcome and its time; they sell access.',
++  'Generated personal audio per person and chapter; they play a fixed library.',
++  'Check-ins re-plan the path (Coach Planner); they recommend.',
++  'B2B2C through creators (the retreat); they sell to HR and health plans.',
++]
++
++export const AURELIA_BEHIND = [
++  'Content volume, production quality and famous voices.',
++  'Clinical evidence and employer case studies.',
++  'A human step-up (coaching, therapy).',
++  'Brand trust and scale; and a cost per generated session they do not carry.',
++]
++
++export const AURELIA_BORROW = [
++  'A fixed first chapter that teaches why it works (Waking Up).',
++  '“Free if you cannot afford it” (Waking Up).',
++  'Lead with sleep (Calm); our sleep StateFlip already does.',
++  'Clear “not a therapist” handover and crisis routing before our AI talks back (Ebb).',
++  'A reminder before a trial converts and one-tap cancel: their most common complaint.',
++  'A short outcomes sheet from our check-ins before pitching any employer.',
++]
+diff --git a/src/admin/data/dataSources.ts b/src/admin/data/dataSources.ts
+index 868ccb7..c42cb60 100644
+--- a/src/admin/data/dataSources.ts
++++ b/src/admin/data/dataSources.ts
+@@ -62,6 +62,7 @@ export const SOURCE_META: Record<SourceId, { type: DataSourceType; file: string;
+   'sleep-cohort': { type: 'simulated', file: 'src/admin/data/stateFlipSleep.ts', date: 'U140 (J202)' },
+   'owner-thesis': { type: 'owner', file: 'His deck; chats of 24 and 27 Nov 2026', date: '27 Nov 2026' },
+   'healing-map': { type: 'simulated', file: 'src/admin/data/healingMap.ts', date: 'Design sample (U131 onwards)' },
++  competitors: { type: 'research', file: 'docs/research/competitors-calm-headspace-wakingup.md', date: '4 Dec 2026' },
+   'sleep-scales': { type: 'research', file: 'src/admin/data/stateFlipSleep.ts (SCALE_SOURCES)', date: 'Read for U140' },
+   'bar-elements': { type: 'owner', file: 'docs/briefs/2026-11-27-bar-elements-operating-model.xlsx', date: '27 Nov 2026' },
+ }
+@@ -138,6 +139,10 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
+       { id: 'owner-chat', feeds: 'The retreat brief.' },
+     ],
+   },
++  '/admin/reports/competitors': {
++    title: 'Competitors report',
++    uses: [{ id: 'competitors', feeds: 'Every competitor fact, price and figure, and the comparison.' }],
++  },
+   '/admin/reports/metrics': {
+     title: 'Number checks',
+     uses: [
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 958f59a..da94cc9 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -114,6 +114,7 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+   '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
+   '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
+   '/admin/reports/b2b2c': { what: 'Which partner channels (clinics, insurers, employers) to test first, and why.' },
++  '/admin/reports/competitors': { what: 'Calm, Headspace and Waking Up compared with Aurelia: where we differ, where we are behind, what to borrow.', how: ['Read the summary first; scroll the table sideways on a phone.'], note: 'Public information; company figures are their own claims or estimates.' },
+   '/admin/reports/metrics': { what: 'Every number used in the reports, traced to its data and formula, so any figure can be checked.' },
+   '/admin/versions/v6': {
+     what: 'Design version 6 of the app, before → after: Data sources as one list, and Progress analytics.',
+diff --git a/src/admin/data/reportBriefs.ts b/src/admin/data/reportBriefs.ts
+index 9a40f10..5fc4c1b 100644
+--- a/src/admin/data/reportBriefs.ts
++++ b/src/admin/data/reportBriefs.ts
+@@ -6,6 +6,7 @@ import { LINKS, linkCounts, nodeCounts } from './healingMap'
+ import { generatePersonas } from './personas'
+ import { SCENARIOS, generatePersonasV4 } from './personasV4'
+ import { buildMetrics, metricsReportSummary } from './reportMetrics'
++import { COMPETITORS } from './competitorsReport'
+ import { buyerSummary, costFunction, costSummary, stageShort, stageStrip, uxFeedbackSummary, type Tile } from './reportSummaries'
+ import type { SourceLabel } from './reportSources'
+ import { cascadeSummary, workedExample } from './sessionBuilder'
+@@ -69,6 +70,7 @@ export const REPORT_BRIEF_ROUTES = [
+   '/admin/reports/cost',
+   '/admin/reports/b2b2c',
+   '/admin/reports/metrics',
++  '/admin/reports/competitors',
+   '/admin/ai-brain',
+   '/admin/stateflips',
+   '/admin/personas',
+@@ -214,6 +216,21 @@ export function b2b2cBrief(): ReportBrief {
+   }
+ }
+ 
++/** U195 (J265, A13): Calm, Headspace and Waking Up against Aurelia. Figures are their public claims. */
++export function competitorsBrief(): ReportBrief {
++  return {
++    purpose: `Compares ${COMPETITORS.length} meditation apps with Aurelia to decide what to copy and where to stand apart.`,
++    answer: 'All three sell a library of sessions, not a promised change from a bad state to a good one. None makes the session itself for each person.',
++    numbers: [
++      { label: 'Yearly price, Calm and Headspace', value: '$69.99', confidence: 'measured' },
++      { label: 'Organisations on Headspace', value: '4,500+', confidence: 'measured' },
++      { label: 'Apps that generate the session', value: '0 of 3', confidence: 'measured' },
++    ],
++    meaning: 'Our promise and personal audio are new, but we are behind on content, evidence and trust.',
++    next: [{ text: 'Pick which of the six ideas to borrow first.', to: '/admin/reports/competitors' }],
++  }
++}
++
+ export function metricsBrief(week = defaultWeek()): ReportBrief {
+   const s = metricsReportSummary(buildMetrics(week))
+   const [trace, differ, improved] = s.tiles
+@@ -433,6 +450,7 @@ export const REPORT_BRIEFS: Record<BriefRoute, () => ReportBrief> = {
+   '/admin/reports/cost': costBrief,
+   '/admin/reports/b2b2c': b2b2cBrief,
+   '/admin/reports/metrics': () => metricsBrief(),
++  '/admin/reports/competitors': competitorsBrief,
+   '/admin/ai-brain': aiBrainBrief,
+   '/admin/stateflips': stateFlipsBrief,
+   '/admin/personas': personasBrief,
+diff --git a/src/admin/data/reportSources.ts b/src/admin/data/reportSources.ts
+index ca391cd..6933565 100644
+--- a/src/admin/data/reportSources.ts
++++ b/src/admin/data/reportSources.ts
+@@ -67,6 +67,7 @@ export type SourceId =
+   | 'bar-elements'
+   | 'healing-map'
+   | 'sleep-scales'
++  | 'competitors'
+ 
+ export interface ReportSource {
+   id: SourceId
+@@ -381,6 +382,15 @@ export const SOURCES: Record<SourceId, ReportSource> = {
+     link: '/admin/healing-map',
+     label: 'sample',
+   },
++  competitors: {
++    id: 'competitors',
++    name: 'Competitor research',
++    what: 'Calm, Headspace and Waking Up from public 2025–2026 sources: product, price, onboarding, B2B, evidence, scale and reviews.',
++    version: 'A13, read 4 Dec 2026',
++    taken: 'The comparison, the cards and what it means for Aurelia.',
++    link: '/admin/reports/competitors',
++    label: 'third-party',
++  },
+   'sleep-scales': {
+     id: 'sleep-scales',
+     name: 'Published sleep scales',
+@@ -431,6 +441,7 @@ export const SOURCE_KIND: Record<SourceId, SourceKind> = {
+   'bar-elements': 'The business owner',
+   'healing-map': 'Product',
+   'sleep-scales': 'Real people',
++  competitors: 'Product',
+ }
+ 
+ export interface Finding {
+diff --git a/src/admin/pages/reports/CompetitorsReportPage.tsx b/src/admin/pages/reports/CompetitorsReportPage.tsx
+new file mode 100644
+index 0000000..573c414
+--- /dev/null
++++ b/src/admin/pages/reports/CompetitorsReportPage.tsx
+@@ -0,0 +1,168 @@
++import { ExternalLink } from 'lucide-react'
++import { Badge, PageHeader, Panel } from '../../components/ui'
++import {
++  AURELIA_BEHIND,
++  AURELIA_BORROW,
++  AURELIA_DIFFERENT,
++  COMPARE_ROWS,
++  COMPETITORS,
++  COMPETITORS_DATE,
++  COMPETITORS_DOC,
++  COMPETITOR_SUMMARY,
++  GA_DOC,
++  type Competitor,
++} from '../../data/competitorsReport'
++import { DataSources } from './DataSources'
++import { competitorsBrief } from '../../data/reportBriefs'
++import { ReportHeaderCard } from './ReportHeaderCard'
++import { PageTabs } from '../../components/PageTabs'
++
++/**
++ * Admin → Reports → Competitors (A13): Calm, Headspace and Waking Up against
++ * Aurelia. Summary first, then the comparison table, the per-competitor
++ * cards and what it means for Aurelia; a short Google Analytics note (A14)
++ * closes it. Data in data/competitorsReport.ts; the full report with every
++ * source is docs/research/competitors-calm-headspace-wakingup.md.
++ * Staging only (RELEASES.competitorsReport).
++ */
++
++const linkCls = 'inline-flex min-w-0 items-center gap-4 break-words font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink'
++
++function Field({ label, children }: { label: string; children: string }) {
++  return (
++    <>
++      <dt className="text-adm-muted">{label}</dt>
++      <dd className="min-w-0 text-adm-ink-2">{children}</dd>
++    </>
++  )
++}
++
++function CompetitorCard({ c }: { c: Competitor }) {
++  return (
++    <article data-competitor={c.id} className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line bg-adm-surface p-16">
++      <div className="flex flex-col gap-2">
++        <h3 className="text-15 font-semibold text-adm-ink">{c.name}</h3>
++        <p className="text-12 text-adm-muted">{c.tagline}</p>
++      </div>
++      <dl className="grid grid-cols-[88px_1fr] gap-x-10 gap-y-6 text-12">
++        <Field label="Positioning">{c.positioning}</Field>
++        <Field label="Product">{c.product}</Field>
++        <Field label="Onboarding">{c.onboarding}</Field>
++        <Field label="Price">{c.pricing}</Field>
++        <Field label="B2B">{c.b2b}</Field>
++        <Field label="Evidence">{c.evidence}</Field>
++        <Field label="Scale">{c.scale}</Field>
++        <Field label="Loved">{c.loved}</Field>
++        <Field label="Disliked">{c.disliked}</Field>
++      </dl>
++      <ul className="flex flex-col gap-4 border-t border-adm-line pt-10 text-12">
++        {c.sources.map((s) => (
++          <li key={s.url}>
++            <a href={s.url} target="_blank" rel="noreferrer" className={linkCls}>
++              {s.title}
++              <ExternalLink size={11} aria-hidden="true" className="shrink-0" />
++            </a>
++          </li>
++        ))}
++      </ul>
++    </article>
++  )
++}
++
++function List({ items }: { items: string[] }) {
++  return (
++    <ul className="flex list-disc flex-col gap-6 pl-18 text-13 text-adm-ink-2">
++      {items.map((t) => (
++        <li key={t}>{t}</li>
++      ))}
++    </ul>
++  )
++}
++
++export function CompetitorsReportPage() {
++  return (
++    <div className="flex flex-col gap-16">
++      <PageHeader title="Competitors" description="Calm, Headspace and Waking Up, against Aurelia’s model: where we are different, where we are behind, and what to borrow." />
++
++      <PageTabs
++        summary={
++          <div className="flex flex-col gap-16">
++            <ReportHeaderCard route="/admin/reports/competitors" brief={competitorsBrief()} />
++            <Panel title="Key findings" description={`Public information read ${COMPETITORS_DATE}. Company figures are their own claims or analysts’ estimates.`}>
++              <ol className="flex list-decimal flex-col gap-8 pl-18 text-13 leading-relaxed text-adm-ink-2">
++                {COMPETITOR_SUMMARY.map((s) => (
++                  <li key={s}>{s}</li>
++                ))}
++              </ol>
++            </Panel>
++          </div>
++        }
++      >
++      <Panel title="Side by side" description="Scroll sideways on a phone.">
++        <div className="-mx-16 overflow-x-auto px-16">
++          <table className="w-full min-w-[640px] border-collapse text-left text-12">
++            <thead>
++              <tr className="border-b border-adm-line text-adm-muted">
++                <th scope="col" className="py-6 pr-10 font-medium" />
++                <th scope="col" className="py-6 pr-10 font-medium">Calm</th>
++                <th scope="col" className="py-6 pr-10 font-medium">Headspace</th>
++                <th scope="col" className="py-6 pr-10 font-medium">Waking Up</th>
++                <th scope="col" className="py-6 font-semibold text-adm-ink">Aurelia</th>
++              </tr>
++            </thead>
++            <tbody>
++              {COMPARE_ROWS.map((r) => (
++                <tr key={r.label} className="border-b border-adm-line align-top last:border-0">
++                  <th scope="row" className="py-8 pr-10 font-medium text-adm-ink">{r.label}</th>
++                  <td className="py-8 pr-10 text-adm-ink-2">{r.calm}</td>
++                  <td className="py-8 pr-10 text-adm-ink-2">{r.headspace}</td>
++                  <td className="py-8 pr-10 text-adm-ink-2">{r.wakingup}</td>
++                  <td className="py-8 font-medium text-adm-ink">{r.aurelia}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </Panel>
++
++      <section aria-label="Each competitor" className="grid gap-12 lg:grid-cols-3">
++        {COMPETITORS.map((c) => (
++          <CompetitorCard key={c.id} c={c} />
++        ))}
++      </section>
++
++      <Panel title="What this means for Aurelia">
++        <div className="grid gap-16 lg:grid-cols-3">
++          <div className="flex min-w-0 flex-col gap-8">
++            <Badge tone="good">Where we are different</Badge>
++            <List items={AURELIA_DIFFERENT} />
++          </div>
++          <div className="flex min-w-0 flex-col gap-8">
++            <Badge tone="serious">Where we are behind</Badge>
++            <List items={AURELIA_BEHIND} />
++          </div>
++          <div className="flex min-w-0 flex-col gap-8">
++            <Badge tone="info">What to borrow</Badge>
++            <List items={AURELIA_BORROW} />
++          </div>
++        </div>
++      </Panel>
++
++      <Panel title="Google Analytics against our admin" description="A14, researched alongside.">
++        <p className="text-13 leading-relaxed text-adm-ink-2">
++          The app has no Google Analytics today; our own click insights record screens and taps, never what people type. Recommended: GA4 only for where visitors come from on the landing pages, behind a consent banner; everything inside the app, and every therapeutic number, stays in our own events. Nothing was switched on: it needs a property ID, a consent decision and a wider security policy first.
++        </p>
++        <p className="text-12 text-adm-muted">
++          Full write-up: <span className="break-all font-mono">{GA_DOC}</span>
++        </p>
++      </Panel>
++
++      <p className="text-12 text-adm-muted">
++        Full report with every source: <span className="break-all font-mono">{COMPETITORS_DOC}</span>
++      </p>
++
++      <DataSources route="/admin/reports/competitors" full />
++      </PageTabs>
++    </div>
++  )
++}
+diff --git a/src/demo/modules.ts b/src/demo/modules.ts
+index 139dd51..424273d 100644
+--- a/src/demo/modules.ts
++++ b/src/demo/modules.ts
+@@ -260,6 +260,7 @@ export const DEMO_MODULES: DemoModule[] = [
+   { id: 'adminReportCombination', kind: 'admin', label: 'Combination report', description: 'One reading of Aurelia stage by stage of the business funnel, joining the old backend, the product versions, user feedback, personas, the funnels and the PRD.', route: '/admin/reports/combination', built: true },
+   { id: 'adminReportCost', kind: 'admin', label: 'Cost report', description: 'What a chapter costs by media and supplier (with pros and cons), in several variations and against the 2025 measured costs; then the bad-to-good sleep journey as a connected graph: uplift, chapters and cost per StateFlip across the Causal AI stages (scenario).', route: '/admin/reports/cost', built: true },
+   { id: 'adminReportB2b2c', kind: 'admin', label: 'B2B2C report', description: 'Which partner channel to build first (creator journey, team plan, codes and gifts), re-ranked with round 2 research and the buyer tests; the features to build as a board by channel and priority, each with problem, evidence, effort and success number; the phased plan.', route: '/admin/reports/b2b2c', built: true },
++  { id: 'adminReportCompetitors', kind: 'admin', label: 'Competitors report', description: 'Calm, Headspace and Waking Up against Aurelia: summary, side-by-side table, a card per competitor and what it means for Aurelia, with a Google Analytics note. Staging only.', route: '/admin/reports/competitors', built: true },
+   { id: 'adminReportMetrics', kind: 'admin', label: 'Number checks', description: 'Every headline number in the reports with its formula, the data it comes from and the calculation step by step; whether the number shown matches the data, and whether it improved since the last test. Staging only.', route: '/admin/reports/metrics', built: true },
+   { id: 'adminRoles', kind: 'admin', label: 'Roles & permissions', description: 'Permission matrix.', route: '/admin/roles', built: true },
+   { id: 'adminSessions', kind: 'admin', label: 'Sessions', description: 'Generated session catalogue.', route: '/admin/sessions', built: true },
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index aa627be..6363c65 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -88,4 +88,10 @@ export const RELEASES = {
+   adminHelp: BUILD.environment !== 'production',
+   /** Admin → AI brain → Big picture (U191, J259): the business owner's vocabulary as diagrams (AKP → chapter → StateFlip → tournament, score, layer, dimension). Staging only until asked. */
+   bigPicture: BUILD.environment !== 'production',
++  /** Admin → Reports → Competitors (U195, J265; A13): Calm, Headspace and Waking Up against Aurelia, with a Google Analytics note (A14). Staging only until asked. */
++  competitorsReport: BUILD.environment !== 'production',
++  /** Version label on admin pages and sections (U194, J264): a "v4 · 4 Dec · was v3" chip that opens the element's version history, from `src/admin/data/elementVersions.ts`. Staging only until asked. */
++  elementVersions: BUILD.environment !== 'production',
++  /** Admin → Personas → Audience CNN (U194, J264): the business owner's segments → persona clusters → behavioural states, with our draft mapping. Staging only until asked. */
++  audienceCnn: BUILD.environment !== 'production',
+ } as const

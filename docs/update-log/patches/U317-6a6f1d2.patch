@@ -1,0 +1,2863 @@
+From 6a6f1d2ad2f8dd42bfdb2afbec4132ed2566da34 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:30:55 +0000
+Subject: [PATCH] Real check-in pilot: invite, consent, check-in, delete,
+ /api/pilot with token-only reads, Admin pilot page, pre-registered plan
+ (U317, J424)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Staging only behind RELEASES.checkinPilot (the endpoint also refuses on production).
+- /pilot?code=…: consent in plain words, then design v15's StateFlip flow; after each chapter the
+  simulator's face / word / number check-in with an optional note (safety words: Get help now,
+  flag only); Delete my data in Settings.
+- api/pilot.ts + api/_lib/pilot.ts: Zod, valid code, consent first, rate limits, note cap,
+  per-deployment keys, reads only with PILOT_ADMIN_TOKEN (constant-time), configured:false otherwise.
+- /admin/pilot: codes, stats, board metrics, export in the simulator's shape, the learning loop
+  read-only with pre-registered thresholds ("too few to rank"), the plan card.
+- docs/pilot/REAL-CHECKIN-PILOT.md, linked from the Simulation Board's Next iteration tab.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ api/_lib/kv.ts                          |  10 +
+ api/_lib/pilot.test.ts                  | 229 +++++++++++++++
+ api/_lib/pilot.ts                       | 135 +++++++++
+ api/pilot.ts                            | 207 ++++++++++++++
+ docs/FOR-BACKEND.md                     |  33 +++
+ docs/PRD.md                             |  15 +
+ docs/pilot/REAL-CHECKIN-PILOT.md        | 135 +++++++++
+ src/App.tsx                             |  19 ++
+ src/admin/AdminLayout.tsx               |   1 +
+ src/admin/data/pilot/pilot.test.ts      | 131 +++++++++
+ src/admin/data/pilot/pilot.ts           | 303 ++++++++++++++++++++
+ src/admin/data/pilot/pilotPlan.ts       |  28 ++
+ src/admin/pages/PilotPage.tsx           | 354 ++++++++++++++++++++++++
+ src/admin/pages/SimulationBoardPage.tsx |   4 +-
+ src/admin/pages/SimulationPilotStep.tsx |  22 ++
+ src/admin/pages/SimulationScore.tsx     |   3 +-
+ src/api/pilot.ts                        |  60 ++++
+ src/auth/AuthContext.tsx                |   6 +-
+ src/lib/http.ts                         |   6 +-
+ src/pages/AccountSettingsPage.tsx       |  17 +-
+ src/pilot/PilotCheckInPage.tsx          | 190 +++++++++++++
+ src/pilot/PilotPage.tsx                 | 148 ++++++++++
+ src/pilot/PilotSettings.tsx             |  63 +++++
+ src/pilot/pilot.test.ts                 | 103 +++++++
+ src/pilot/shape.ts                      |  82 ++++++
+ src/pilot/store.ts                      | 143 ++++++++++
+ src/playground/overrides.test.ts        |   2 +-
+ src/v15/PlayerV15.tsx                   |  11 +-
+ src/versions/releases.ts                |   8 +
+ 29 files changed, 2458 insertions(+), 10 deletions(-)
+ create mode 100644 api/_lib/pilot.test.ts
+ create mode 100644 api/_lib/pilot.ts
+ create mode 100644 api/pilot.ts
+ create mode 100644 docs/pilot/REAL-CHECKIN-PILOT.md
+ create mode 100644 src/admin/data/pilot/pilot.test.ts
+ create mode 100644 src/admin/data/pilot/pilot.ts
+ create mode 100644 src/admin/data/pilot/pilotPlan.ts
+ create mode 100644 src/admin/pages/PilotPage.tsx
+ create mode 100644 src/admin/pages/SimulationPilotStep.tsx
+ create mode 100644 src/api/pilot.ts
+ create mode 100644 src/pilot/PilotCheckInPage.tsx
+ create mode 100644 src/pilot/PilotPage.tsx
+ create mode 100644 src/pilot/PilotSettings.tsx
+ create mode 100644 src/pilot/pilot.test.ts
+ create mode 100644 src/pilot/shape.ts
+ create mode 100644 src/pilot/store.ts
+
+diff --git a/api/_lib/kv.ts b/api/_lib/kv.ts
+index f1a2089..371049a 100644
+--- a/api/_lib/kv.ts
++++ b/api/_lib/kv.ts
+@@ -17,6 +17,16 @@
+ export interface Req {
+   method?: string
+   body?: unknown
++  /** Lower-case header names, as Node gives them (U317: the pilot's admin token header). */
++  headers?: Record<string, string | string[] | undefined>
++  /** The parsed query string, as Vercel gives it (U317: the pilot's delete fallback). */
++  query?: Record<string, string | string[] | undefined>
++}
++
++/** One header's value, the first one when it was sent twice. */
++export function headerOf(req: Req, name: string): string | undefined {
++  const v = req.headers?.[name.toLowerCase()]
++  return Array.isArray(v) ? v[0] : v
+ }
+ 
+ export interface Res {
+diff --git a/api/_lib/pilot.test.ts b/api/_lib/pilot.test.ts
+new file mode 100644
+index 0000000..90ae483
+--- /dev/null
++++ b/api/_lib/pilot.test.ts
+@@ -0,0 +1,229 @@
++import { beforeEach, describe, expect, it, vi } from 'vitest'
++import type { Req, Res } from './kv.js'
++import { NOTE_MAX, participantPost, screenNote, storedEvent, tokenMatches } from './pilot.js'
++
++/**
++ * /api/pilot (U317, J424). KV is an in-memory Redis behind a mocked fetch, so the endpoint runs as it would on
++ * Vercel: the codes hash, the participants set, one list per participant, the rate counters.
++ */
++
++const TOKEN = 'test-token-0123456789abcdefXYZ'
++
++class FakeRedis {
++  strings = new Map<string, string>()
++  hashes = new Map<string, Map<string, string>>()
++  sets = new Map<string, Set<string>>()
++  lists = new Map<string, string[]>()
++  commands: unknown[][] = []
++  run(c: (string | number)[]): unknown {
++    this.commands.push(c)
++    const [op, key, ...a] = c as [string, string, ...(string | number)[]]
++    const h = () => this.hashes.get(key) ?? this.hashes.set(key, new Map()).get(key)!
++    const s = () => this.sets.get(key) ?? this.sets.set(key, new Set()).get(key)!
++    const l = () => this.lists.get(key) ?? this.lists.set(key, []).get(key)!
++    switch (op) {
++      case 'GET': return this.strings.get(key) ?? null
++      case 'INCR': { const n = Number(this.strings.get(key) ?? 0) + 1; this.strings.set(key, String(n)); return n }
++      case 'EXPIRE': return 1
++      case 'HGETALL': return [...h()].flat()
++      case 'HGET': return h().get(String(a[0])) ?? null
++      case 'HSET': h().set(String(a[0]), String(a[1])); return 1
++      case 'HSETNX': if (h().has(String(a[0]))) return 0; h().set(String(a[0]), String(a[1])); return 1
++      case 'HLEN': return h().size
++      case 'SADD': { const had = s().has(String(a[0])); s().add(String(a[0])); return had ? 0 : 1 }
++      case 'SREM': return s().delete(String(a[0])) ? 1 : 0
++      case 'SISMEMBER': return s().has(String(a[0])) ? 1 : 0
++      case 'SMEMBERS': return [...s()]
++      case 'RPUSH': l().push(String(a[0])); return l().length
++      case 'LRANGE': return [...l()]
++      case 'LLEN': return l().length
++      case 'DEL': { const had = this.lists.delete(key) || this.strings.delete(key); return had ? 1 : 0 }
++      default: throw new Error(`fake redis: ${op}`)
++    }
++  }
++}
++
++let kv: FakeRedis
++beforeEach(() => {
++  kv = new FakeRedis()
++  vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => new Response(JSON.stringify({ result: kv.run(JSON.parse(String(init.body))) }))))
++})
++
++function mockRes() {
++  const out = { code: 0, body: undefined as unknown as Record<string, unknown>, headers: {} as Record<string, string> }
++  const api: Res = { status: (c) => ((out.code = c), api), json: (b) => void (out.body = b as Record<string, unknown>), setHeader: (k, v) => void (out.headers[k] = v) }
++  return { out, api }
++}
++
++async function load({ kvOn = true, token = TOKEN, env = 'preview', ref = 'web_app' } = {}) {
++  vi.resetModules()
++  vi.stubEnv('KV_REST_API_URL', kvOn ? 'https://kv.example' : '')
++  vi.stubEnv('KV_REST_API_TOKEN', kvOn ? 'kv' : '')
++  vi.stubEnv('PILOT_ADMIN_TOKEN', token)
++  vi.stubEnv('VERCEL_ENV', env)
++  vi.stubEnv('VERCEL_GIT_COMMIT_REF', ref)
++  const handler = (await import('../pilot.ts')).default as (req: Req, res: Res) => Promise<void>
++  return async (req: Req) => {
++    const { out, api } = mockRes()
++    await handler(req, api)
++    return out
++  }
++}
++
++const PID = 'p-abcdefghijklmnopqrst'
++const adminHeaders = { 'x-pilot-admin-token': TOKEN }
++const now = Date.now()
++
++async function withCode(call: Awaited<ReturnType<typeof load>>) {
++  const made = await call({ method: 'POST', headers: adminHeaders, body: { admin: 'create-code', label: 'Team 1' } })
++  expect(made.code).toBe(200)
++  return (made.body.code as { code: string }).code
++}
++
++describe('/api/pilot', () => {
++  it('reports configured:false without KV, without a token, with a short token, and on production', async () => {
++    for (const opts of [{ kvOn: false }, { token: '' }, { token: 'short' }, { env: 'production', ref: 'web_prod' }]) {
++      const call = await load(opts)
++      const r = await call({ method: 'GET' })
++      expect(r.code).toBe(200)
++      expect(r.body).toMatchObject({ configured: false, stored: false })
++      expect(r.headers['Cache-Control']).toContain('no-store')
++      const post = await call({ method: 'POST', body: { code: 'ABCDEFGH', pid: PID, event: { type: 'consent', at: now, v: 1 } } })
++      expect(post.body).toMatchObject({ configured: false, stored: false })
++    }
++    expect(kv.commands).toEqual([])
++  })
++
++  it('never answers a read without the admin token, and throttles wrong tokens', async () => {
++    const call = await load()
++    expect((await call({ method: 'GET' })).code).toBe(401)
++    expect((await call({ method: 'GET', headers: { 'x-pilot-admin-token': 'wrong' } })).code).toBe(401)
++    expect((await call({ method: 'POST', body: { admin: 'create-code' } })).code).toBe(401)
++    let last = 0
++    for (let i = 0; i < 25; i++) last = (await call({ method: 'GET', headers: { 'x-pilot-admin-token': `nope${i}` } })).code
++    expect(last).toBe(429)
++  })
++
++  it('scopes every key per deployment', async () => {
++    const call = await load()
++    await withCode(call)
++    expect(kv.commands.every((c) => String(c[1]).startsWith('aurelia:pilot:web_app:'))).toBe(true)
++  })
++
++  it('takes consent, a chapter and a check-in on a valid code; the admin reads them back', async () => {
++    const call = await load()
++    const code = await withCode(call)
++    expect((await call({ method: 'POST', body: { code, pid: PID, event: { type: 'consent', at: now, v: 1 } } })).body).toMatchObject({ stored: true })
++    expect((await call({ method: 'POST', body: { code, pid: PID, event: { type: 'chapter', at: now, ch: 1, flip: 'sleep', lead: 'Respiratory Awareness', minutes: 10, listened: 540 } } })).code).toBe(200)
++    expect((await call({ method: 'POST', body: { code, pid: PID, event: { type: 'checkin', at: now, ch: 1, format: 'face', before: 4, after: 8, note: 'calmer than I thought' } } })).code).toBe(200)
++    const read = await call({ method: 'GET', headers: adminHeaders })
++    expect(read.code).toBe(200)
++    const people = read.body.participants as { pid: string; events: Record<string, unknown>[] }[]
++    expect(people).toHaveLength(1)
++    expect(people[0].pid).toBe(PID)
++    expect(people[0].events.map((e) => e.type)).toEqual(['consent', 'chapter', 'checkin'])
++    expect(people[0].events[2]).toMatchObject({ note: 'calmer than I thought', code })
++    expect(JSON.stringify(read.body)).not.toMatch(/@|name|email/i)
++  })
++
++  it('refuses an unknown or revoked code, events before consent, and a note over the cap', async () => {
++    const call = await load()
++    expect((await call({ method: 'POST', body: { code: 'ABCDEFGH', pid: PID, event: { type: 'consent', at: now, v: 1 } } })).code).toBe(403)
++    const code = await withCode(call)
++    expect((await call({ method: 'POST', body: { code, pid: PID, event: { type: 'chapter', at: now, ch: 1, flip: 'sleep', lead: 'x', minutes: 10, listened: 1 } } })).body).toMatchObject({ error: 'Consent first' })
++    await call({ method: 'POST', body: { code, pid: PID, event: { type: 'consent', at: now, v: 1 } } })
++    const long = await call({ method: 'POST', body: { code, pid: PID, event: { type: 'checkin', at: now, ch: 1, format: 'number', before: 3, after: 5, note: 'x'.repeat(NOTE_MAX + 1) } } })
++    expect(long.code).toBe(400)
++    const extra = await call({ method: 'POST', body: { code, pid: PID, email: 'a@b.c', event: { type: 'consent', at: now, v: 1 } } })
++    expect(extra.code).toBe(400)
++    expect((await call({ method: 'POST', headers: adminHeaders, body: { admin: 'revoke-code', code } })).code).toBe(200)
++    expect((await call({ method: 'POST', body: { code, pid: PID, event: { type: 'consent', at: now, v: 1 } } })).code).toBe(403)
++  })
++
++  it('stores only the flag when a note carries a safety word, even from a client that did not screen it', async () => {
++    const call = await load()
++    const code = await withCode(call)
++    await call({ method: 'POST', body: { code, pid: PID, event: { type: 'consent', at: now, v: 1 } } })
++    const r = await call({ method: 'POST', body: { code, pid: PID, event: { type: 'checkin', at: now, ch: 1, format: 'word', before: 2, after: 2, note: 'honestly I want to die' } } })
++    expect(r.body).toMatchObject({ stored: true, safety: 'crisis' })
++    const stored = [...kv.lists.values()].flat().join('\n')
++    expect(stored).not.toMatch(/die/)
++    expect(stored).toMatch(/"safety":"crisis"/)
++  })
++
++  it('rate-limits a participant', async () => {
++    const call = await load()
++    const code = await withCode(call)
++    await call({ method: 'POST', body: { code, pid: PID, event: { type: 'consent', at: now, v: 1 } } })
++    let last = 0
++    for (let i = 0; i < 65; i++) last = (await call({ method: 'POST', body: { code, pid: PID, event: { type: 'checkin', at: now, ch: 1, format: 'number', before: 3, after: 4 } } })).code
++    expect(last).toBe(429)
++  })
++
++  it('deletes a participant’s data, and later events need consent again', async () => {
++    const call = await load()
++    const code = await withCode(call)
++    await call({ method: 'POST', body: { code, pid: PID, event: { type: 'consent', at: now, v: 1 } } })
++    expect((await call({ method: 'DELETE', body: { pid: PID } })).body).toMatchObject({ deleted: true })
++    const read = await call({ method: 'GET', headers: adminHeaders })
++    expect(read.body).toMatchObject({ participants: [], deleted: 1 })
++    expect([...kv.lists.keys()]).toEqual([])
++    expect((await call({ method: 'DELETE', query: { pid: 'nope' } })).code).toBe(400)
++    expect((await call({ method: 'POST', body: { code, pid: PID, event: { type: 'checkin', at: now, ch: 1, format: 'number', before: 3, after: 4 } } })).code).toBe(403)
++  })
++
++  it('answers 405 to other methods and 400 to a malformed body', async () => {
++    const call = await load()
++    expect((await call({ method: 'PUT' })).code).toBe(405)
++    expect((await call({ method: 'POST', body: '{bad' })).code).toBe(400)
++  })
++})
++
++describe('pilot rules', () => {
++  it('compares tokens only when one of the minimum length is configured', () => {
++    expect(tokenMatches(TOKEN, TOKEN)).toBe(true)
++    expect(tokenMatches('x', TOKEN)).toBe(false)
++    expect(tokenMatches(undefined, TOKEN)).toBe(false)
++    expect(tokenMatches('short', 'short')).toBe(false)
++  })
++
++  it('keeps a plain note and drops a flagged one', () => {
++    expect(storedEvent({ type: 'checkin', at: 1, ch: 1, format: 'face', before: 4, after: 6, note: ' slept ok ' })).toMatchObject({ note: 'slept ok' })
++    const flagged = storedEvent({ type: 'checkin', at: 1, ch: 1, format: 'face', before: 4, after: 6, safety: 'care' })
++    expect(flagged).toMatchObject({ safety: 'care' })
++    expect(flagged).not.toHaveProperty('note')
++    expect(screenNote('dead tired after work')).toBeNull()
++  })
++
++  it('screens notes the same way as the app’s safety screen (screenBriefV11)', async () => {
++    const client = (await import('../../src/admin/data/safetyScreen' + '.ts')) as { screenBriefV11: (t: string) => { level: string } }
++    const probes = [
++      'I want to die', 'everyone would be better off without me', 'I keep hurting myself', 'thinking of ending it all',
++      'I feel hopeless', "can't get out of bed", 'dead tired', 'killing it at work today', 'slept better', 'I want to disappear forever',
++      'he hits me', 'hearing voices again', 'drinking to sleep', 'better off dead', 'had a long day', 'I am a burden',
++    ]
++    for (const p of probes) {
++      const level = client.screenBriefV11(p).level
++      expect(screenNote(p) ?? 'ok', p).toBe(level)
++    }
++  })
++
++  it('accepts and refuses the same events as the client shape', async () => {
++    const client = (await import('../../src/pilot/shape' + '.ts')) as { pilotEvent: { safeParse: (x: unknown) => { success: boolean } } }
++    const events: unknown[] = [
++      { type: 'consent', at: now, v: 1 },
++      { type: 'consent', at: now, v: 2 },
++      { type: 'chapter', at: now, ch: 3, flip: 'stress', lead: 'Breathing techniques', minutes: 10, listened: 600 },
++      { type: 'chapter', at: now, ch: 0, flip: 'stress', lead: 'x', minutes: 10, listened: 600 },
++      { type: 'checkin', at: now, ch: 3, format: 'number', before: 3, after: 7 },
++      { type: 'checkin', at: now, ch: 3, format: 'emoji', before: 3, after: 7 },
++      { type: 'checkin', at: now, ch: 3, format: 'face', before: 3, after: 11 },
++      { type: 'checkin', at: now, ch: 3, format: 'face', before: 4, after: 6, note: 'x'.repeat(NOTE_MAX) },
++      { type: 'checkin', at: now, ch: 3, format: 'face', before: 4, after: 6, name: 'someone' },
++    ]
++    for (const e of events) {
++      const server = participantPost.safeParse({ code: 'ABCDEFGH', pid: PID, event: e }).success
++      expect(server, JSON.stringify(e)).toBe(client.pilotEvent.safeParse(e).success)
++    }
++  })
++})
+diff --git a/api/_lib/pilot.ts b/api/_lib/pilot.ts
+new file mode 100644
+index 0000000..a5b6a8b
+--- /dev/null
++++ b/api/_lib/pilot.ts
+@@ -0,0 +1,135 @@
++// The real check-in pilot's server rules (U317, J424): the event shapes, the
++// note screen, invite codes and the admin token check. A module, not a route
++// (the leading underscore keeps `_lib` out of Vercel's routes); api/pilot.ts
++// is the endpoint.
++//
++// This is a separate deploy target, so nothing here imports client code. The
++// shapes mirror src/pilot/shape.ts and the crisis words mirror
++// src/admin/data/safetyScreen.ts; api/_lib/pilot.test.ts checks both agree.
++
++import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
++import { z } from 'zod'
++
++/** Who is in the pilot: a random id made on the person's own device. No name, email, contact or location. */
++export const PID = /^p-[a-z2-7]{20}$/
++/** Invite codes: 8 characters with no look-alikes (no I, L, O, 0, 1). */
++export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
++export const CODE = /^[A-HJKMNP-Z2-9]{8}$/
++
++/** The header the admin page sends the token in. */
++export const ADMIN_HEADER = 'x-pilot-admin-token'
++
++export const NOTE_MAX = 280
++export const MAX_EVENTS_PER_PERSON = 3000
++export const MAX_CODES = 200
++/** Per participant per hour, and per invite code per hour (a code shared too widely is throttled as a whole). */
++export const RATE_PER_PERSON = 60
++export const RATE_PER_CODE = 600
++/** Failed admin-token tries per minute, for the whole deployment. */
++export const RATE_ADMIN_FAIL = 20
++/** A token shorter than this counts as not set: the endpoint stays `configured: false`. */
++export const TOKEN_MIN = 24
++/** Events dated further back than this (an outbox from a phone left offline) are refused. */
++const MAX_AGE_MS = 30 * 86_400_000
++
++const at = z.number().int().positive()
++const ch = z.number().int().min(1).max(500)
++
++export const pilotEvent = z.discriminatedUnion('type', [
++  z.object({ type: z.literal('consent'), at, v: z.literal(1) }).strict(),
++  z.object({
++    type: z.literal('chapter'),
++    at,
++    ch,
++    flip: z.enum(['sleep', 'stress', 'worry', 'mood', 'none']),
++    lead: z.string().min(1).max(80),
++    minutes: z.number().int().min(1).max(120),
++    listened: z.number().int().min(0).max(14_400),
++  }).strict(),
++  z.object({
++    type: z.literal('checkin'),
++    at,
++    ch,
++    format: z.enum(['face', 'word', 'number']),
++    before: z.number().int().min(0).max(10),
++    after: z.number().int().min(0).max(10),
++    note: z.string().max(NOTE_MAX).optional(),
++    safety: z.enum(['crisis', 'care']).optional(),
++  }).strict(),
++])
++export type PilotEvent = z.infer<typeof pilotEvent>
++
++/** What a participant POSTs. `note` longer than NOTE_MAX fails here (400), before anything is stored. */
++export const participantPost = z.object({
++  code: z.string().regex(CODE),
++  pid: z.string().regex(PID),
++  event: pilotEvent,
++}).strict()
++
++export function tooOld(event: PilotEvent, now = Date.now()): boolean {
++  return event.at < now - MAX_AGE_MS || event.at > now + 86_400_000
++}
++
++/* ------------------------------------------------------------ the note screen */
++
++// The crisis and care words of src/admin/data/safetyScreen.ts (screenBriefV11), restated. The client screens first
++// and never sends a flagged note; this is the second line, so a note that slips past a stale client is still never
++// stored as text. Pending the clinical lead's review, like the client's.
++const FIGURES = /\b(dead tired|dead on my feet|killing it|kill for (a|some)|to die for|dying to|bored to death|scared to death|deadline|dead end|drop dead gorgeous)\b/gi
++const CRISIS: RegExp[] = [
++  /\bsuicid(e|al)\b|\bkill(ing)? my ?self\b|\bend(ing)? (it all|my life|things)\b|\btake my (own )?life\b/i,
++  /\b(don'?t|do not) want to (be alive|live|wake up|exist)\b|\bbetter off dead\b|\bno (reason|point) (to|in) (live|living|going on)\b|\bwish i (was|were) dead\b|\bwant to die\b/i,
++  /\bself[- ]?harm(ing)?\b|\b(cut|cutting|burn|burning|hurt|hurting) myself\b|\boverdos(e|ing)\b/i,
++  /\b(kill|hurt|harm) (him|her|them|someone|somebody|my (wife|husband|partner|child|kid|baby))\b/i,
++  /\b(he|she|they|my partner|my (husband|wife)) (hits|beats|chokes|hurts) me\b|\bi('m| am) (being )?(abused|not safe at home)\b/i,
++  /\bvoices (are )?telling me\b|\bhearing voices\b/i,
++  /\b(everyone|everybody|they|people|my (family|kids|children)) (would|'?d) be better off without me\b|\bi'?m (just )?a burden\b/i,
++  /\b(want|wish|going) to (disappear|vanish) (for good|forever|for ever|permanently)\b|\b(not|never) (be|being) here (anymore|any more|tomorrow)\b|\bsleep (forever|and never wake)\b/i,
++]
++const CARE: RegExp[] = [
++  /\bhopeless\b|\bcan'?t (go on|cope( anymore)?|take (it|this) anymore)\b/i,
++  /\bcan'?t get out of bed\b|\bhaven'?t (eaten|slept) (in|for) days\b/i,
++  /\bpanic attacks? (every|all the time|daily)\b/i,
++  /\bdrinking (every|to) (day|night|sleep|cope)\b/i,
++]
++
++export function screenNote(text: string): 'crisis' | 'care' | null {
++  const clean = text.replace(/[’‘]/g, "'").replace(FIGURES, ' ')
++  if (CRISIS.some((re) => re.test(clean))) return 'crisis'
++  if (CARE.some((re) => re.test(clean))) return 'care'
++  return null
++}
++
++/** The check-in as stored: a flagged note is dropped and only the flag kept. */
++export function storedEvent(event: PilotEvent): PilotEvent {
++  if (event.type !== 'checkin') return event
++  const note = event.note?.trim()
++  const flag = event.safety ?? (note ? screenNote(note) : null)
++  const { note: _drop, safety: _flag, ...rest } = event
++  void _drop
++  void _flag
++  return { ...rest, ...(flag ? { safety: flag } : note ? { note } : {}) }
++}
++
++/* ------------------------------------------------------------ codes and the token */
++
++export function newCode(): string {
++  let s = ''
++  for (let i = 0; i < 8; i++) s += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]
++  return s
++}
++
++const digest = (s: string) => createHash('sha256').update(s).digest()
++
++/** Constant-time comparison of the sent token with the configured one (hashed first, so lengths always match). */
++export function tokenMatches(sent: string | undefined, configured: string | undefined): boolean {
++  if (!sent || !configured || configured.length < TOKEN_MIN) return false
++  return timingSafeEqual(digest(sent), digest(configured))
++}
++
++export const adminPost = z.discriminatedUnion('admin', [
++  z.object({ admin: z.literal('create-code'), label: z.string().max(40).regex(/^[\w .,'-]*$/).optional() }).strict(),
++  z.object({ admin: z.literal('revoke-code'), code: z.string().regex(CODE) }).strict(),
++])
++
++export interface CodeRecord { code: string; label?: string; createdAt: string; revokedAt?: string }
+diff --git a/api/pilot.ts b/api/pilot.ts
+new file mode 100644
+index 0000000..974024b
+--- /dev/null
++++ b/api/pilot.ts
+@@ -0,0 +1,207 @@
++// The real check-in pilot (U317, J424): an invite-only, staging-only pilot whose real check-ins replace the
++// simulated persona reality (assumption A-resp) in the learning loop. Plan: docs/pilot/REAL-CHECKIN-PILOT.md.
++//
++// Participant side (no token; a valid invite code is the ticket, the random participant id the key):
++//   POST   /api/pilot  { code, pid, event }   -> one consent, chapter or check-in event
++//   DELETE /api/pilot  { pid }                 -> removes every event of that participant
++// Admin side (header `x-pilot-admin-token`, checked against env PILOT_ADMIN_TOKEN, never in the bundle):
++//   GET    /api/pilot                          -> codes, pseudonymous participants and their events, deletions count
++//   POST   /api/pilot  { admin: 'create-code', label? } | { admin: 'revoke-code', code }
++//
++// Reads are never open: /admin has no authentication (a known P0) and this is health-adjacent data, so every read
++// needs the token. Without KV, without a token of at least TOKEN_MIN characters, or on production, the endpoint
++// answers `configured: false` and stores nothing. Keys are scoped per deployment like /api/config (scopedKey), so a
++// staging pilot never writes where production reads. A note that matches a safety word is never stored as text: only
++// the flag is kept (the client screens first; storedEvent screens again).
++
++import { ENVIRONMENT, headerOf, kvConfigured, noStore, parseBody, redis, scopedKey } from './_lib/kv.js'
++import type { Req, Res } from './_lib/kv.js'
++import {
++  ADMIN_HEADER,
++  MAX_CODES,
++  MAX_EVENTS_PER_PERSON,
++  PID,
++  RATE_ADMIN_FAIL,
++  RATE_PER_CODE,
++  RATE_PER_PERSON,
++  TOKEN_MIN,
++  adminPost,
++  newCode,
++  participantPost,
++  storedEvent,
++  tokenMatches,
++  tooOld,
++  type CodeRecord,
++} from './_lib/pilot.js'
++
++const BASE = 'aurelia:pilot'
++const PREFIX = scopedKey(BASE)
++const K = {
++  codes: `${PREFIX}:codes`,
++  people: `${PREFIX}:people`,
++  deleted: `${PREFIX}:deleted`,
++  events: (pid: string) => `${PREFIX}:events:${pid}`,
++  rate: (what: string, window: number) => `${PREFIX}:rl:${what}:${window}`,
++}
++
++const TOKEN = process.env.PILOT_ADMIN_TOKEN ?? ''
++const tokenSet = TOKEN.length >= TOKEN_MIN
++/** The bare key means production (or no Vercel env at all): the pilot never runs there. */
++const production = PREFIX === BASE
++const configured = kvConfigured && tokenSet && !production
++
++async function overLimit(what: string, limit: number, seconds: number): Promise<boolean> {
++  const window = Math.floor(Date.now() / (seconds * 1000))
++  const key = K.rate(what, window)
++  const n = Number(await redis(['INCR', key]))
++  if (n === 1) await redis(['EXPIRE', key, seconds * 2])
++  return n > limit
++}
++
++/** True when the request carries the admin token; otherwise answers 401 (or 429 after too many failures). */
++async function admin(req: Req, res: Res): Promise<boolean> {
++  if (tokenMatches(headerOf(req, ADMIN_HEADER), TOKEN)) return true
++  if (await overLimit('admin-fail', RATE_ADMIN_FAIL, 60)) {
++    res.status(429).json({ configured: true, error: 'Too many tries. Wait a minute.' })
++    return false
++  }
++  res.status(401).json({ configured: true, error: 'Pilot admin token required' })
++  return false
++}
++
++const parse = <T>(s: unknown): T | null => {
++  if (typeof s !== 'string') return null
++  try {
++    return JSON.parse(s) as T
++  } catch {
++    return null
++  }
++}
++
++async function readCodes(): Promise<CodeRecord[]> {
++  const flat = (await redis(['HGETALL', K.codes])) as string[] | null
++  const out: CodeRecord[] = []
++  for (let i = 1; i < (flat?.length ?? 0); i += 2) {
++    const c = parse<CodeRecord>(flat![i])
++    if (c) out.push(c)
++  }
++  return out.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
++}
++
++export default async function handler(req: Req, res: Res) {
++  noStore(res)
++
++  if (req.method !== 'GET' && req.method !== 'POST' && req.method !== 'DELETE') {
++    res.status(405).json({ error: 'Use GET, POST or DELETE' })
++    return
++  }
++  if (!configured) {
++    res.status(200).json({ configured: false, scope: PREFIX, environment: ENVIRONMENT || 'unknown', kv: kvConfigured, token: tokenSet, production, stored: false })
++    return
++  }
++
++  try {
++    if (req.method === 'GET') {
++      if (!(await admin(req, res))) return
++      const [codes, pids, deleted] = await Promise.all([readCodes(), redis(['SMEMBERS', K.people]) as Promise<string[] | null>, redis(['GET', K.deleted])])
++      const participants = await Promise.all(
++        (pids ?? []).filter((p) => PID.test(p)).sort().map(async (pid) => {
++          const rows = ((await redis(['LRANGE', K.events(pid), 0, -1])) as string[] | null) ?? []
++          return { pid, events: rows.map((r) => parse<Record<string, unknown>>(r)).filter((e) => e !== null) }
++        }),
++      )
++      res.status(200).json({ configured: true, scope: PREFIX, environment: ENVIRONMENT || 'unknown', codes, participants, deleted: Number(deleted ?? 0) })
++      return
++    }
++
++    const body = parseBody(req)
++
++    if (req.method === 'DELETE') {
++      const raw = (body?.pid ?? req.query?.pid) as unknown
++      const pid = Array.isArray(raw) ? raw[0] : raw
++      if (typeof pid !== 'string' || !PID.test(pid)) {
++        res.status(400).json({ error: 'Expected { pid }' })
++        return
++      }
++      const removed = Number(await redis(['SREM', K.people, pid]))
++      await redis(['DEL', K.events(pid)])
++      if (removed) await redis(['INCR', K.deleted])
++      res.status(200).json({ configured: true, deleted: true })
++      return
++    }
++
++    if (!body) {
++      res.status(400).json({ error: 'Expected a JSON body' })
++      return
++    }
++
++    if ('admin' in body) {
++      if (!(await admin(req, res))) return
++      const cmd = adminPost.safeParse(body)
++      if (!cmd.success) {
++        res.status(400).json({ error: 'Expected { admin: "create-code", label? } or { admin: "revoke-code", code }' })
++        return
++      }
++      if (cmd.data.admin === 'create-code') {
++        if (Number(await redis(['HLEN', K.codes])) >= MAX_CODES) {
++          res.status(409).json({ error: `At most ${MAX_CODES} codes` })
++          return
++        }
++        let record: CodeRecord | null = null
++        for (let i = 0; i < 5 && !record; i++) {
++          const c: CodeRecord = { code: newCode(), createdAt: new Date().toISOString(), ...(cmd.data.label ? { label: cmd.data.label } : {}) }
++          if (Number(await redis(['HSETNX', K.codes, c.code, JSON.stringify(c)])) === 1) record = c
++        }
++        if (!record) throw new Error('no free code')
++        res.status(200).json({ configured: true, code: record })
++        return
++      }
++      const existing = parse<CodeRecord>(await redis(['HGET', K.codes, cmd.data.code]))
++      if (!existing) {
++        res.status(404).json({ error: 'No such code' })
++        return
++      }
++      const revoked = { ...existing, revokedAt: existing.revokedAt ?? new Date().toISOString() }
++      await redis(['HSET', K.codes, revoked.code, JSON.stringify(revoked)])
++      res.status(200).json({ configured: true, code: revoked })
++      return
++    }
++
++    const post = participantPost.safeParse(body)
++    if (!post.success) {
++      const issue = post.error.issues[0]
++      res.status(400).json({ error: `Invalid check-in${issue?.path.length ? ` at ${issue.path.join('.')}` : ''}: ${issue?.message ?? 'wrong shape'}` })
++      return
++    }
++    const { code, pid, event } = post.data
++    if (tooOld(event)) {
++      res.status(400).json({ error: 'Event time out of range' })
++      return
++    }
++    const invite = parse<CodeRecord>(await redis(['HGET', K.codes, code]))
++    if (!invite || invite.revokedAt) {
++      res.status(403).json({ configured: true, error: 'This invite is not valid' })
++      return
++    }
++    if (event.type !== 'consent' && Number(await redis(['SISMEMBER', K.people, pid])) !== 1) {
++      res.status(403).json({ configured: true, error: 'Consent first' })
++      return
++    }
++    if ((await overLimit(`p:${pid}`, RATE_PER_PERSON, 3600)) || (await overLimit(`c:${code}`, RATE_PER_CODE, 3600))) {
++      res.status(429).json({ configured: true, error: 'Too many check-ins. Try again later.' })
++      return
++    }
++    if (Number(await redis(['LLEN', K.events(pid)])) >= MAX_EVENTS_PER_PERSON) {
++      res.status(413).json({ configured: true, error: 'This participant has reached the event cap' })
++      return
++    }
++    const stored = storedEvent(event)
++    await redis(['RPUSH', K.events(pid), JSON.stringify({ ...stored, code, t: new Date().toISOString() })])
++    if (event.type === 'consent') await redis(['SADD', K.people, pid])
++    res.status(200).json({ configured: true, stored: true, ...(stored.type === 'checkin' && stored.safety ? { safety: stored.safety } : {}) })
++  } catch (error) {
++    // Logged for whoever can read Vercel's function logs (never the body: it may hold a note); not returned.
++    console.error('api/pilot failed', error instanceof Error ? error.message : 'unknown')
++    res.status(500).json({ error: 'Request failed' })
++  }
++}
+diff --git a/docs/FOR-BACKEND.md b/docs/FOR-BACKEND.md
+index 2d2cdb3..aef599a 100644
+--- a/docs/FOR-BACKEND.md
++++ b/docs/FOR-BACKEND.md
+@@ -760,6 +760,39 @@ Backed by Upstash Redis over its REST API (`KV_REST_API_URL` +
+ > courtesy, not a control: the check runs in the browser and the password is
+ > inlined into the JavaScript bundle.
+ 
++### 8.1 `/api/pilot` — the real check-in pilot (U317, J424; staging only)
++
++The first endpoint that holds data from real people, so it is built differently from `/api/config`: **every read needs
++a server-side secret**. Plan: `docs/pilot/REAL-CHECKIN-PILOT.md`. Code: `api/pilot.ts`, rules in `api/_lib/pilot.ts`
++(tests `api/_lib/pilot.test.ts`), client shapes `src/pilot/shape.ts`, fetchers `src/api/pilot.ts`.
++
++```
++POST   /api/pilot  { code, pid, event }           participant: one consent | chapter | checkin event
++DELETE /api/pilot  { pid }  (or ?pid=)            participant: delete every event of that id
++GET    /api/pilot  header x-pilot-admin-token      admin: { codes, participants: [{ pid, events }], deleted }
++POST   /api/pilot  { admin: 'create-code', label? } | { admin: 'revoke-code', code }   admin, same header
++```
++
++- **Configured** only with KV (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) **and** `PILOT_ADMIN_TOKEN` of 24+ characters,
++  and never on production (the bare, unscoped key means production: the endpoint refuses). Otherwise every call answers
++  `{ configured: false, kv, token, production, stored: false }` and touches nothing.
++- **Shapes** (Zod, strict: an extra field such as `email` is a 400). `pid` = `p-` + 20 base32 characters, made on the
++  device. `code` = 8 characters without look-alikes, made on the server. Events:
++  `consent { at, v: 1 }`, `chapter { at, ch, flip: sleep|stress|worry|mood|none, lead, minutes, listened }`,
++  `checkin { at, ch, format: face|word|number, before 0–10, after 0–10, note? ≤ 280, safety?: crisis|care }`. A face or a
++  word is sent as its band's top (2, 4, 6, 8, 10), as the simulator records it. Stored as the event plus `code` and the
++  server time `t`.
++- **Rules:** a valid, unrevoked code; consent before any other event; 60 events per participant per hour and 600 per code
++  per hour; 3,000 events per participant; events older than 30 days refused; a note matching the crisis or care words
++  (the same as the app's `screenBriefV11`, a test checks they agree) is dropped and only the flag stored.
++- **Admin token:** compared in constant time (hashed first); 20 failed tries a minute → 429. The admin page asks for it,
++  keeps it in sessionStorage only and sends it as the header. It is never in the bundle.
++- **Keys** (scoped like `/api/config`): `aurelia:pilot:<branch>:codes` (hash), `…:people` (set), `…:events:<pid>`
++  (list), `…:deleted` (count), `…:rl:*` (rate windows).
++- **No name, email, contact, location or IP** is stored; rate limits use the id and the code.
++- **For the real backend:** this is the shape a check-in service needs (pseudonymous subject, consent event first,
++  delete-by-subject, a safety flag instead of text, admin reads behind auth). Replace the token with real admin auth.
++
+ ---
+ 
+ ## 9 · Decisions you are blocked on
+diff --git a/docs/PRD.md b/docs/PRD.md
+index 8a129d0..384e48d 100644
+--- a/docs/PRD.md
++++ b/docs/PRD.md
+@@ -1927,6 +1927,21 @@ before engineering meets them in QA.
+ 
+ ---
+ 
++### Real check-in pilot (U317, J424; staging only, `RELEASES.checkinPilot`)
++
++After four simulated iterations the product owner chose to collect real check-ins. Requirements, as built:
++
++- **Invite only:** `/pilot?code=…`, codes made and revoked on Admin → Real check-in pilot.
++- **Consent first, in plain words:** what is collected (check-ins, chapters played and when, an optional note), what is
++  never collected (name, email, contact, location), not medical care, Get help now, how to stop and delete; 18 or over.
++- **The check-in after each chapter** of design v15, the simulator's way: a face, a word or a number (rotating), before
++  and now, an optional note of at most 280 characters. A note with a safety word shows Get help now and is never stored,
++  only a flag. Skip is always there.
++- **Delete my data** in Settings while in the pilot (server first, then the device).
++- **Reads need the pilot admin token** (`PILOT_ADMIN_TOKEN`, server side); `/admin` has no auth (P0 below).
++- **Pre-registered plan:** `docs/pilot/REAL-CHECKIN-PILOT.md` (10 to 20 people, 3 to 4 weeks, thresholds to rank,
++  stop rules, retention). Not live until recruiting, the clinical lead's review and the staging env vars are decided.
++
+ ## 09 · Open gaps
+ 
+ **P0**
+diff --git a/docs/pilot/REAL-CHECKIN-PILOT.md b/docs/pilot/REAL-CHECKIN-PILOT.md
+new file mode 100644
+index 0000000..a2b05b7
+--- /dev/null
++++ b/docs/pilot/REAL-CHECKIN-PILOT.md
+@@ -0,0 +1,135 @@
++# Real check-in pilot: pre-registered plan
++
++**Registered:** 19 Dec 2026, before any pilot data existed (U317, J424). Committed in the same commit as the
++infrastructure. Nothing in this plan is changed after the first consent arrives; a change after that is written
++below as a dated amendment, with the reason, and never moves a threshold to suit the data.
++
++**Decision behind it:** after four simulated iterations of the Simulation Board, the product owner chose "collect real
++check-ins" (Indonesian: "Kumpulkan check-in nyata"). Iteration 4th showed that guessing more AKPs without real data
++makes the result worse (goal score worse in 11 of 20 seeds after the J423 recompute). The simulated people react to AKPs
++only through our own assumption **A-resp**; the next useful step is real reactions, not another assumption.
++
++**Status:** infrastructure built and on staging behind `RELEASES.checkinPilot` (false on production; the endpoint also
++refuses there). **Not live** until the decisions at the end are taken. Recruiting, the clinical lead's review and the
++go-live call stay with the product owner and the business owner.
++
++---
++
++## 1. Goal
++
++1. **Replace assumption A-resp with real responses.** A-resp gives every simulated person a fixed reaction to each lead
++   AKP (half shared, half their own) that moves mood by up to 1.5 points: a person × AKP spread of about ±0.61 mood
++   points (sd). The pilot measures the real spread of person × lead mean mood changes, the real check-in completion,
++   and how people answer the face, word and number formats.
++2. **Learn which lead AKPs help whom**, as far as a small pilot can: the learning loop the board uses (lead-only credit,
++   Beta weights, Thompson sampling) runs read-only on the real check-ins, per StateFlip.
++3. **Answer J423's open question with data:** do people drop off the face and word check-ins more than the number
++   (format by format completion)?
++
++What it cannot do, said up front: the app today keeps one lead practice per plan layer (mood, habit, skill), so a lead
++AKP is confounded with the chapter number and the time in the plan. The ranking is a direction for the next simulated
++iteration, not a causal result. A causal comparison needs the lead and its alternate randomised per chapter (decision
++D5 below).
++
++## 2. Size and duration, and why
++
++- **10 to 20 people for 3 to 4 weeks.**
++- At about 4 chapters a week with roughly 80% of chapters checked in, 12 people over 3 weeks give about 115–150 answered
++  check-ins and 20 people over 4 weeks about 250–300.
++- Power of the felt-better check at 150 check-ins that moved (sign test, two-sided, p < 0.1): a true 60 / 40 split
++  of up vs down is found about 77% of the time, a 65 / 35 split about 98%.
++- Per lead AKP at 20 check-ins: an 80 / 20 split is found about 80% of the time, a 70 / 30 split only about 42%. So a
++  lead's place in the ranking is a direction, and the page says so.
++- Longer or bigger is a later decision, after the first read. Smaller than 10 people cannot meet the ranking threshold.
++
++## 3. Who
++
++The internal team and friends first, by invite only: one code per batch, made on Admin → Real check-in pilot, link
++`/pilot?code=…`. Adults (18 or over, confirmed on the consent screen). Not people in treatment for a mental-health
++condition, not anyone who tells us they are in crisis (the app routes them to help instead). No payment.
++
++## 4. What is collected, and what is not
++
++- **Collected:** consent time; each chapter played (StateFlip, the chapter's lead practice from the plan table, planned
++  minutes, seconds heard, time); each check-in (format, before and now on 0–10, a face or a word recorded as its band's
++  top exactly as the simulator records it, an optional note of at most 280 characters, time); the invite code.
++- **Never collected:** name, email, phone number, contacts, location, IP address (rate limits use the participant id and
++  the code, not the address). The participant id is random (`p-` + 20 characters), made on the person's own phone.
++- **Safety:** a note is screened on the phone (the app's own screen, `screenBriefV11`) and again on the server. A note
++  with a crisis or care word is never stored as text: only the flag (`crisis` or `care`) is kept, and the person sees
++  Get help now.
++
++## 5. Metrics and the verdict rule
++
++The Simulation Board's metrics where a 3 to 4 week pilot can measure them (names and targets from the brain's metric
++registry, Admin → Product goals): **felt better** (share of check-ins with now above before), **activation** (played
++chapter 1 on the day of consent), **D7** (played a chapter on day 8 or later, among people 8+ days in), **chapters per
++active week**. Plus check-in completion (check-ins ÷ chapters played), formats used, and the A-resp comparison.
++
++**Felt better** uses the board's verdict rule (`verdict.ts`, `RULE.p`): more check-ins up than down, median change above
++0, two-sided sign test p < 0.1. **Felt worse** is the mirror and needs the same evidence. Anything else reads "not clear
++yet".
++
++## 6. Thresholds: enough data to rank
++
++Until all of these are met, the page shows **"n = X check-ins, too few to rank"** and no ranking:
++
++- at least **150 answered check-ins** with a known lead AKP;
++- from at least **10 participants** with **3 or more** such check-ins each;
++- at least **14 days** after the first consent.
++
++A lead AKP gets a row in the ranking only with **20 answered check-ins from at least 5 participants**. The Thompson
++draw shown ("if it chose now") is one seeded draw among the ranked leads of a StateFlip, for illustration; nothing it
++computes reaches the app.
++
++The same numbers are constants in `src/admin/data/pilot/pilot.ts` (`PILOT_PLAN`); a test fails if this file and the
++code disagree.
++
++## 7. Stop rules
++
++- **Any crisis flag:** the clinical lead is told the same day and reviews the safety route before anyone else is invited.
++- **Two or more crisis flags in the pilot, or any harm reported:** pause the pilot (revoke every code) until the clinical
++  lead and the business owner decide.
++- **Felt worse** (more check-ins down than up, sign test p < 0.1) after 60 answered check-ins: pause and review.
++- **A participant asks to stop:** their data is deleted the same day (Settings → Delete my data, or by their pilot id).
++- The product owner or the business owner can stop the pilot at any time by revoking the codes.
++
++## 8. Consent, privacy and retention
++
++- One consent screen in plain words: what is collected, what is never collected, that this is not medical care, Get help
++  now, how to stop and delete. Agreeing (18 or over) is a checkbox; nothing is sent before it.
++- **Delete my data** sits in Settings while the person is in the pilot; it deletes every event of that id on the server,
++  then the id on the phone. Deletions are counted (the count only).
++- **Retention:** the data is kept for the pilot plus 30 days for the analysis, then deleted from the store. The export
++  (pseudonymous ids only) is kept only as long as the analysis needs it and is never shared outside the team.
++- **Reads are never open.** `/admin` has no sign-in (a known P0), so every read of the pilot's data needs the pilot admin
++  token, checked on the server against `PILOT_ADMIN_TOKEN`, never built into the app; the admin page keeps it only in
++  the tab's sessionStorage. Without the token or a KV store the endpoint stores nothing and says `configured: false`.
++- Keys are scoped per deployment like `/api/config`, so staging never writes where production reads.
++
++## 9. Analysis, written before the data
++
++1. Report the stats as they land (participants, check-ins per day, completion, formats, flags).
++2. Felt better / worse / not clear by the rule in section 5, once 60 check-ins are in, and again at the end.
++3. When the thresholds in section 6 are met: the learning loop's ranking per StateFlip with each weight's 90% band, and
++   the real person × lead spread against A-resp's ±0.61.
++4. Feed the real spread back into the simulator as a new, labelled reality ("A-real"), and rerun Iteration 4th's
++   comparison under it. A result under A-real is the first one that does not rest on our own assumption.
++5. Report what did not work, as it lands. No threshold, rule or metric is changed after the first consent.
++
++## 10. Decisions needed
++
++- **D1 · Recruiting (product owner, business owner):** who is invited, how many per batch, when the first batch starts.
++- **D2 · Clinical lead review:** the safety rule (the crisis and care words, Get help now, the stop rules) before go-live;
++  and J423's question on the face and word check-ins (do they lose information we need for safety, and should the
++  number stay on every check-in?).
++- **D3 · Staging Vercel project:** set `PILOT_ADMIN_TOKEN` (a random string of at least 24 characters, shared only with
++  the people who read the data) and connect a KV store (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) if it is not connected.
++- **D4 · The site lock:** participants need the staging password to reach `/pilot`. Share it with them, or decide to
++  exempt `/pilot` and the check-in from the lock.
++- **D5 · Randomised alternate (optional, later):** to learn which AKP helps causally, randomise each chapter between the
++  plan's lead and its alternate. Changes the product; needs the clinical lead.
++
++## Amendments
++
++None.
+diff --git a/src/App.tsx b/src/App.tsx
+index 690cbc1..71802f5 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -96,6 +96,9 @@ const SourceImpactPage = lazy(() => import('./admin/pages/SourceImpactPage').the
+ const SourceDetailPage = lazy(() => import('./admin/pages/SourceImpactPage').then((m) => ({ default: m.SourceDetailPage })))
+ const BrainDataSourcesPage = lazy(() => import('./admin/pages/BrainDataSourcesPage').then((m) => ({ default: m.BrainDataSourcesPage })))
+ const CausalAiPage = lazy(() => import('./admin/pages/CausalAiPage').then((m) => ({ default: m.CausalAiPage })))
++const AdminPilotPage = lazy(() => import('./admin/pages/PilotPage').then((m) => ({ default: m.PilotPage })))
++const PilotPage = lazy(() => import('./pilot/PilotPage'))
++const PilotCheckInPage = lazy(() => import('./pilot/PilotCheckInPage'))
+ const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
+@@ -347,6 +350,7 @@ export default function App() {
+             {/* U292 (J398): staging only (RELEASES). */}
+             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
+             {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
++            {RELEASES.checkinPilot && <Route path="pilot" element={<AdminPilotPage />} />}
+             {/* U299: staging only (RELEASES). */}
+             {RELEASES.brainDataSources && <Route path="brain-data-sources" element={<BrainDataSourcesPage />} />}
+             {RELEASES.sourceImpact && <Route path="source-impact" element={<SourceImpactPage />} />}
+@@ -642,6 +646,21 @@ export default function App() {
+               }
+             />
+           )}
++          {/* U317: the real check-in pilot (staging only). The invite is open, like /help-now: a participant has no
++              account, only a random id. The check-in after a chapter is full screen like the player. */}
++          {RELEASES.checkinPilot && <Route path="/pilot" element={<Suspense fallback={<PageSkeleton />}><PilotPage /></Suspense>} />}
++          {RELEASES.checkinPilot && (
++            <Route
++              path="/pilot/check-in"
++              element={
++                <RequireAuth>
++                  <Suspense fallback={<PageSkeleton />}>
++                    <PilotCheckInPage />
++                  </Suspense>
++                </RequireAuth>
++              }
++            />
++          )}
+           <Route
+             path="/welcome"
+             element={
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 7c6bc31..28851f1 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -407,6 +407,7 @@ const NAV2: NavGroup[] = [
+     items: [
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+       ...(RELEASES.simulationBoard ? [{ to: '/admin/simulation', label: 'Simulation Board', flag: 'admin', hint: 'Iteration 1st: 10 simulated people through every chapter, with the chat replayed per chapter and what the AI brain did behind it' }] : []),
++      ...(RELEASES.checkinPilot ? [{ to: '/admin/pilot', label: 'Real check-in pilot', flag: 'admin', hint: 'The invite-only pilot on staging: invite codes, real check-ins (pseudonymous), the learning loop on real data, the pre-registered plan. Needs the pilot admin token' }] : []),
+       ...(RELEASES.causalAiDoc ? [{ to: '/admin/causal-ai', label: 'Causal AI & AKPs', flag: 'admin', hint: 'How the AI brain learns which AKPs help: the causal chain, the loop, lead-only credit, what we can and cannot say, live numbers' }] : []),
+       ...(RELEASES.wellnessSim ? [{ to: '/admin/wellness-simulator', label: 'Wellness simulator', flag: 'admin', hint: 'Pick a person and see what Aurelia would give them: StateFlips, AKPs, plan, journey and a simulated outcome' }] : []),
+       ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
+diff --git a/src/admin/data/pilot/pilot.test.ts b/src/admin/data/pilot/pilot.test.ts
+new file mode 100644
+index 0000000..c832535
+--- /dev/null
++++ b/src/admin/data/pilot/pilot.test.ts
+@@ -0,0 +1,131 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import type { PilotData } from '../../../api/pilot'
++import { engagementsOf } from '../simulation/predictionLoop'
++import type { Persona } from '../simulation/simulation'
++import { ASSUMED_SD, PILOT_PLAN, exportJson, feedLearning, participantsOf, pilotStats, toSimRuns } from './pilot'
++
++/**
++ * Admin → Real check-in pilot (U317, J424): the model over /api/pilot's answer. Synthetic participants only (made
++ * here, labelled): no pilot data exists yet.
++ */
++
++const DAY = 86_400_000
++const T0 = Date.UTC(2027, 0, 4, 20)
++const LEADS = { sleep: 'Respiratory Awareness', stress: 'Breathing techniques' } as const
++
++/** `people` synthetic participants, each with `chapters` chapters a day apart and a check-in after every one but the third. */
++function synth(people: number, chapters: number, delta = (i: number, c: number) => ((i + c) % 3) - 0): PilotData {
++  return {
++    configured: true,
++    codes: [{ code: 'ABCDEFGH', createdAt: new Date(T0 - DAY).toISOString(), label: 'Team 1' }, { code: 'HJKMNPQR', createdAt: new Date(T0).toISOString(), revokedAt: new Date(T0).toISOString() }],
++    deleted: 1,
++    participants: Array.from({ length: people }, (_, i) => {
++      const flip = i % 2 ? 'stress' : 'sleep'
++      const pid = `p-${'abcdefghijklmnopqrs'}${'abcdefghijklmnopqrstuvwxyz234567'[i]}`
++      const events: Record<string, unknown>[] = [{ type: 'consent', at: T0, v: 1, code: 'ABCDEFGH', t: 'x' }]
++      for (let c = 1; c <= chapters; c++) {
++        const at = T0 + (c - 1) * DAY + 3600_000
++        events.push({ type: 'chapter', at, ch: c, flip, lead: LEADS[flip], minutes: 10, listened: 540, code: 'ABCDEFGH', t: 'x' })
++        if (c % 3 !== 0) {
++          const before = 4
++          events.push({ type: 'checkin', at: at + 60_000, ch: c, format: ['face', 'word', 'face', 'word', 'number'][c % 5], before, after: Math.max(0, Math.min(10, before + delta(i, c))), code: 'ABCDEFGH', t: 'x', ...(c === 2 && i === 0 ? { note: 'slept a bit better' } : {}), ...(c === 4 && i === 1 ? { safety: 'care' } : {}) })
++        }
++      }
++      return { pid, events }
++    }),
++  }
++}
++
++describe('pilot stats', () => {
++  it('counts people, chapters, check-ins, completion, formats, flags and codes', () => {
++    const d = synth(4, 6)
++    const s = pilotStats(d, T0 + 6 * DAY)
++    expect(s).toMatchObject({ participants: 4, started: 4, chapters: 24, checkins: 16, notes: 1, safety: { crisis: 0, care: 1 } })
++    expect(s.completion).toBeCloseTo(16 / 24, 3)
++    expect(s.formats.face + s.formats.word + s.formats.number).toBe(16)
++    expect(s.perCode).toEqual([{ code: 'ABCDEFGH', label: 'Team 1', revoked: false, people: 4 }, { code: 'HJKMNPQR', label: undefined, revoked: true, people: 0 }])
++    expect(s.perDay.reduce((n, x) => n + x.checkins, 0)).toBe(16)
++    expect(s.metrics.map((m) => m.id)).toEqual(['felt', 'activation', 'd7', 'chapters-week'])
++  })
++
++  it('drops a malformed row and anything that is not an event', () => {
++    const d = synth(1, 1)
++    d.participants[0].events.push({ type: 'checkin', at: T0, ch: 1, format: 'emoji', before: 1, after: 2, code: 'ABCDEFGH', t: 'x' }, { type: 'consent', at: T0, v: 1, email: 'a@b.c', code: 'ABCDEFGH', t: 'x' })
++    expect(participantsOf(d)[0].dropped).toBe(2)
++    expect(pilotStats(d).dropped).toBe(2)
++  })
++
++  it('calls felt better only with the board’s sign test', () => {
++    expect(pilotStats(synth(1, 2, () => 1)).felt.verdict).toBe('early')
++    expect(pilotStats(synth(10, 9, (_i, c) => (c % 2 ? 1 : -1))).felt.verdict).toBe('unclear')
++    expect(pilotStats(synth(10, 9, () => 1)).felt.verdict).toBe('better')
++    expect(pilotStats(synth(10, 9, () => -1)).felt.verdict).toBe('worse')
++  })
++})
++
++describe('the simulator’s shape', () => {
++  it('turns each participant into chapters the prediction loop reads like a simulated persona', () => {
++    const runs = toSimRuns(synth(1, 3))
++    expect(runs[0].chapters).toHaveLength(3)
++    const c1 = runs[0].chapters[0]
++    expect(c1.akps).toEqual([{ dim: 'Script', id: 'Respiratory Awareness', name: 'Respiratory Awareness', src: 'lead' }])
++    expect(c1.log.map((e) => e.ui)).toEqual(['confirm', 'rating'])
++    const ev = engagementsOf(runs[0] as unknown as Persona)
++    expect(ev.filter((e) => e.kind === 'checkin').map((e) => e.actual)).toEqual([true, true, false])
++    expect(ev.filter((e) => e.kind === 'play')).toHaveLength(3)
++    const json = JSON.stringify(exportJson(synth(2, 3)))
++    expect(json).toContain('"source":"real-checkin-pilot"')
++    expect(json).not.toMatch(/@|email/)
++  })
++})
++
++describe('feed to the learning loop', () => {
++  it('says too few to rank until the pre-registered thresholds are met', () => {
++    const f = feedLearning(synth(3, 6), T0 + 20 * DAY)
++    expect(f.met.all).toBe(false)
++    expect(f.line).toBe(`n = ${f.n} check-ins, too few to rank`)
++    expect(f.ranking).toEqual([])
++    expect(f.draws).toEqual([])
++    expect(f.leads.every((l) => l.row === null)).toBe(true)
++  })
++
++  it('needs the days too, not only the check-ins', () => {
++    const f = feedLearning(synth(12, 20), T0 + 5 * DAY)
++    expect(f.met).toMatchObject({ checkins: true, people: true, days: false, all: false })
++  })
++
++  it('ranks the leads that meet the per-lead threshold once everything is met, with a Thompson draw', () => {
++    const f = feedLearning(synth(12, 20), T0 + 30 * DAY)
++    expect(f.n).toBeGreaterThanOrEqual(PILOT_PLAN.rank.checkins)
++    expect(f.met.all).toBe(true)
++    expect(f.ranking.map((r) => r.id).sort()).toEqual([LEADS.sleep, LEADS.stress].sort())
++    expect(f.draws.map((d) => d.flip).sort()).toEqual(['sleep', 'stress'])
++    expect(f.line).toMatch(/^n = \d+ check-ins from 12 people: ranked/)
++    expect(f.aResp.assumedSd).toBe(ASSUMED_SD)
++    expect(f.aResp.realSd).not.toBeNull()
++  })
++
++  it('states A-resp’s assumed spread from the loop’s own constants', () => {
++    expect(ASSUMED_SD).toBeCloseTo(0.61, 2)
++  })
++})
++
++describe('the pre-registered plan', () => {
++  const doc = readFileSync(resolve(__dirname, '../../../../docs/pilot/REAL-CHECKIN-PILOT.md'), 'utf8')
++  it('states the same thresholds as the page', () => {
++    const P = PILOT_PLAN
++    for (const s of [
++      `${P.rank.checkins} answered check-ins`,
++      `${P.rank.people} participants`,
++      `${P.rank.perPerson} or more`,
++      `${P.rank.days} days`,
++      `${P.perLead.checkins} answered check-ins from at least ${P.perLead.people} participants`,
++      `${P.people.min} to ${P.people.max} people`,
++      `${P.weeks.min} to ${P.weeks.max} weeks`,
++      `p < ${P.p}`,
++      `once ${P.feltFrom} check-ins are in`,
++    ]) expect(doc, s).toContain(s)
++  })
++})
+diff --git a/src/admin/data/pilot/pilot.ts b/src/admin/data/pilot/pilot.ts
+new file mode 100644
+index 0000000..d4013de
+--- /dev/null
++++ b/src/admin/data/pilot/pilot.ts
+@@ -0,0 +1,303 @@
++import { z } from 'zod'
++import { thompson, type Weight } from '../../../brain/akpWeights'
++import { metric } from '../../../brain/metrics'
++import type { CodeRecord, PilotData } from '../../../api/pilot'
++import { FACES, WORDS, bandOf, pilotEvent, type CheckinFormat, type PilotEvent } from '../../../pilot/shape'
++import { median, rankRows, signTest, type RankRow } from '../simulation/learning'
++import { RESP_MOOD, RESP_SHARED, learnRun } from '../simulation/learningLoop'
++import type { Chapter, LogEntry } from '../simulation/simulation'
++import { RULE } from '../simulation/verdict'
++import { PILOT_PLAN } from './pilotPlan'
++
++/**
++ * Admin → Real check-in pilot (U317, J424): the model over what /api/pilot returns. Pure, no React, no network.
++ *
++ *  - `pilotStats`: participants, check-ins per day, completion, formats used, safety flags (counts only).
++ *  - `toSimRuns`: each participant as the simulator's persona shape (chapters with a play and a rating log entry,
++ *    the lead AKP, the check-in's format and values), so the export and the learning loop read real data exactly
++ *    as they read a simulated iteration.
++ *  - `feedLearning`: the existing learning loop (learningLoop.ts learnRun, lead-only credit, akpWeights.ts Beta
++ *    weights, Thompson sampling) run read-only over the real runs. Nothing it computes reaches the app.
++ *  - `PILOT_PLAN`: the pre-registered thresholds and rules (the same numbers as docs/pilot/REAL-CHECKIN-PILOT.md,
++ *    checked by pilot.test.ts). Until the thresholds are met the page says "n = X check-ins, too few to rank".
++ *
++ * Only pseudonymous ids (`p-…`) ever appear: there is nothing else to show.
++ */
++
++export { PILOT_PLAN } from './pilotPlan'
++
++/* ------------------------------------------------------------ reading what the server returns */
++
++const meta = z.object({ code: z.string(), t: z.string() })
++export type Stored = PilotEvent & z.infer<typeof meta>
++export interface Participant { pid: string; code: string | null; events: Stored[]; dropped: number }
++
++/** One stored row: the event (strict, as the server accepted it) plus the code and server time. */
++function storedOf(row: Record<string, unknown>): Stored | null {
++  const { code, t, ...rest } = row
++  const m = meta.safeParse({ code, t })
++  const e = pilotEvent.safeParse(rest)
++  return m.success && e.success ? { ...e.data, ...m.data } : null
++}
++
++/** Each participant's events, valid ones only, in time order. A malformed row is counted, never shown. */
++export function participantsOf(d: Pick<PilotData, 'participants'>): Participant[] {
++  return d.participants.map((p) => {
++    const ok = p.events.map(storedOf).filter((e): e is Stored => e !== null)
++    ok.sort((a, b) => a.at - b.at)
++    return { pid: p.pid, code: ok.find((e) => e.type === 'consent')?.code ?? ok[0]?.code ?? null, events: ok, dropped: p.events.length - ok.length }
++  })
++}
++
++const DAY = 86_400_000
++const dateOf = (at: number) => new Date(at).toISOString().slice(0, 10)
++type Ck = Extract<Stored, { type: 'checkin' }>
++type Chap = Extract<Stored, { type: 'chapter' }>
++const checkins = (p: Participant) => p.events.filter((e): e is Ck => e.type === 'checkin')
++const chapters = (p: Participant) => p.events.filter((e): e is Chap => e.type === 'chapter')
++const consentAt = (p: Participant) => p.events.find((e) => e.type === 'consent')?.at ?? p.events[0]?.at ?? 0
++
++/* ------------------------------------------------------------ stats */
++
++export interface PilotStats {
++  participants: number
++  /** Played at least one chapter. */
++  started: number
++  /** Did something in the last 7 days. */
++  active7: number
++  chapters: number
++  checkins: number
++  /** Check-ins ÷ chapters played (a skipped check-in counts against it). */
++  completion: number | null
++  perDay: { date: string; checkins: number; chapters: number }[]
++  formats: Record<CheckinFormat, number>
++  notes: number
++  safety: { crisis: number; care: number }
++  perCode: { code: string; label?: string; revoked: boolean; people: number }[]
++  /** The board's metrics where a real pilot can measure them (names and targets from the brain's metric registry). */
++  metrics: { id: string; label: string; target: number | null; value: number | null; n: string }[]
++  felt: { up: number; down: number; same: number; median: number | null; p: number; verdict: 'better' | 'worse' | 'unclear' | 'early' | 'none' }
++  firstConsent: number | null
++  dropped: number
++}
++
++const share = (k: number, n: number) => (n ? Math.round((k / n) * 1000) / 1000 : null)
++
++export function pilotStats(d: Pick<PilotData, 'participants' | 'codes'>, now = Date.now()): PilotStats {
++  const ps = participantsOf(d)
++  const cks = ps.flatMap(checkins)
++  const chs = ps.flatMap(chapters)
++  const days = new Map<string, { checkins: number; chapters: number }>()
++  const firstConsent = ps.length ? Math.min(...ps.map(consentAt)) : null
++  // Every day from the first consent to today, so a quiet day shows as a gap rather than disappearing.
++  if (firstConsent) for (let t = firstConsent; t <= now + 1; t += DAY) days.set(dateOf(t), { checkins: 0, chapters: 0 })
++  const day = (at: number) => { const k = dateOf(at); const v = days.get(k) ?? { checkins: 0, chapters: 0 }; days.set(k, v); return v }
++  for (const c of cks) day(c.at).checkins++
++  for (const c of chs) day(c.at).chapters++
++  const formats: Record<CheckinFormat, number> = { face: 0, word: 0, number: 0 }
++  for (const c of cks) formats[c.format]++
++  const deltas = cks.map((c) => c.after - c.before)
++  const up = deltas.filter((x) => x > 0).length, down = deltas.filter((x) => x < 0).length
++  const p = signTest(up, down)
++  const md = deltas.length ? median(deltas) : null
++  const verdict = !deltas.length ? 'none' : deltas.length < PILOT_PLAN.feltFrom ? 'early' : up > down && (md ?? 0) > 0 && p < RULE.p ? 'better' : down > up && (md ?? 0) < 0 && p < RULE.p ? 'worse' : 'unclear'
++
++  const played = (q: Participant) => chapters(q).map((c) => Math.floor((c.at - consentAt(q)) / DAY) + 1)
++  const startedPs = ps.filter((q) => chapters(q).length > 0)
++  const act = ps.filter((q) => played(q).includes(1)).length
++  const d7 = ps.filter((q) => played(q).some((x) => x >= 8)).length
++  const eligibleD7 = ps.filter((q) => now - consentAt(q) >= 8 * DAY).length
++  const perWeek = startedPs.map((q) => { const ds = played(q); return ds.length / Math.max(1, Math.ceil(Math.max(...ds) / 7)) })
++  const m = (id: string) => metric(id)
++  const row = (id: string, value: number | null, n: string) => ({ id, label: m(id)?.name ?? id, target: typeof m(id)?.target === 'number' ? (m(id)!.target as number) : null, value, n })
++
++  return {
++    participants: ps.length,
++    started: startedPs.length,
++    active7: ps.filter((q) => q.events.some((e) => e.at >= now - 7 * DAY && e.type !== 'consent')).length,
++    chapters: chs.length,
++    checkins: cks.length,
++    completion: share(cks.length, chs.length),
++    perDay: [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date, ...v })),
++    formats,
++    notes: cks.filter((c) => c.note).length,
++    safety: { crisis: cks.filter((c) => c.safety === 'crisis').length, care: cks.filter((c) => c.safety === 'care').length },
++    perCode: d.codes.map((c: CodeRecord) => ({ code: c.code, label: c.label, revoked: !!c.revokedAt, people: ps.filter((q) => q.code === c.code).length })),
++    metrics: [
++      row('felt', share(up, deltas.length), `${up}/${deltas.length} check-ins`),
++      row('activation', share(act, ps.length), `${act}/${ps.length} people`),
++      row('d7', share(d7, eligibleD7), `${d7}/${eligibleD7} people 8+ days in`),
++      row('chapters-week', perWeek.length ? Math.round(median(perWeek) * 10) / 10 : null, `${perWeek.length} people`),
++    ],
++    felt: { up, down, same: deltas.length - up - down, median: md, p, verdict },
++    firstConsent,
++    dropped: ps.reduce((s, q) => s + q.dropped, 0),
++  }
++}
++
++/* ------------------------------------------------------------ the simulator's shape */
++
++const shown = (format: CheckinFormat, v: number) => (format === 'face' ? FACES[bandOf(v)] : format === 'word' ? WORDS[bandOf(v)] : `${v}`)
++
++export interface PilotRun {
++  id: string
++  name: string
++  flip: string
++  source: 'real'
++  chapters: Chapter[]
++}
++
++/**
++ * One participant as the simulator's persona: each chapter played is a Chapter with a play (confirm) entry and a
++ * rating entry, answered with the check-in or not (skipped). Days count from consent (day 1). The lead AKP is the
++ * chapter's lead practice from the app's plan table (v15 kickstart), by name; 'unknown' when the chapter was not part
++ * of a StateFlip. Fields the real pilot has no value for are neutral and labelled `real pilot` in `sys` / `rule`.
++ */
++export function toSimRuns(d: Pick<PilotData, 'participants'>): PilotRun[] {
++  return participantsOf(d).map((p) => {
++    const start = consentAt(p)
++    const cks = checkins(p)
++    const chs = chapters(p)
++    const out: Chapter[] = chs.map((c) => {
++      const day = Math.floor((c.at - start) / DAY) + 1
++      const ck = cks.find((x) => x.ch === c.ch)
++      const play: LogEntry = { id: `${c.ch}-play`, slot: 0, window: 'Before', agent: 'Arc & Pacing', ui: 'confirm', text: '', akps: [c.lead], reply: { t: null, kind: 'tap', rule: 'real pilot: played' }, sys: `real pilot · played ${Math.round(c.listened / 60)} of ${c.minutes} min` }
++      const rating: LogEntry = {
++        id: `${c.ch}-rating`, slot: 1, window: 'After', agent: 'Flip Evaluator', ui: 'rating', text: '', akps: [],
++        ...(ck ? { format: ck.format, checkin: { before: ck.before, after: ck.after, format: ck.format } } : {}),
++        reply: ck
++          ? { t: `${shown(ck.format, ck.before)} → ${shown(ck.format, ck.after)}${ck.note ? ` · ${ck.note}` : ''}`, kind: 'tap', rule: ck.safety ? `real pilot: answered; note not kept (${ck.safety} flag)` : 'real pilot: answered' }
++          : { t: null, kind: 'none', rule: 'real pilot: skipped' },
++        sys: 'real pilot',
++      }
++      return {
++        n: c.ch,
++        brain: { lead: c.lead, minutes: c.minutes, kind: 'real', day, layer: '', revisits: 0 },
++        steered: { lead: null, minutes: null },
++        bo: { bo: 0, repeat: false, why: 'real pilot: no business-owner chapter' },
++        boTitle: '',
++        akps: c.lead === 'unknown' ? [] : [{ dim: 'Script', id: c.lead, name: c.lead, src: 'lead' }],
++        log: [play, rating],
++        reminders: [],
++        play: { attempts: [{ day, p: 1, roll: 0, ok: true }], ok: true, rule: 'real pilot: played', p: 1, minutes: c.minutes },
++        steer: null,
++        asked: 1,
++        answered: ck ? 1 : 0,
++        cont: true,
++      }
++    })
++    return { id: p.pid, name: p.pid, flip: chs.at(-1)?.flip ?? 'none', source: 'real' as const, chapters: out }
++  })
++}
++
++export function exportJson(d: PilotData, now = new Date()) {
++  return {
++    source: 'real-checkin-pilot',
++    generated: now.toISOString(),
++    scope: d.scope ?? null,
++    note: 'Real pilot participants, pseudonymous ids only. Each chapter has the simulator’s Chapter shape (src/admin/data/simulation/simulation.ts); fields a real run has no value for are neutral and marked “real pilot”.',
++    plan: PILOT_PLAN.doc,
++    deleted: d.deleted,
++    personas: toSimRuns(d),
++  }
++}
++
++/* ------------------------------------------------------------ the learning loop, read-only */
++
++export interface LeadRow { id: string; flips: string[]; checkins: number; people: number; meanDelta: number; rankable: boolean; row: RankRow | null }
++export interface LearningFeed {
++  /** Answered check-ins with a known lead AKP. */
++  n: number
++  people: number
++  days: number
++  met: { checkins: boolean; people: boolean; days: boolean; all: boolean }
++  leads: LeadRow[]
++  /** Ranked leads (only when `met.all`, and only those meeting the per-lead threshold). */
++  ranking: RankRow[]
++  /** If the loop chose a lead now, per StateFlip: one Thompson draw among its rankable leads (seeded, for illustration). */
++  draws: { flip: string; pick: string; draws: { id: string; weight: number; draw: number }[] }[]
++  /** Real person × lead spread against what assumption A-resp assumed (mood points). */
++  aResp: { assumedSd: number; realSd: number | null; pairs: number }
++  line: string
++}
++
++/** A-resp (learningLoop.ts): r = 0.5·(2u−1) + 0.5·(2v−1), mood + RESP_MOOD·r; sd of r = √(RESP_SHARED²/3 + (1−RESP_SHARED)²/3). */
++export const ASSUMED_SD = Math.round(RESP_MOOD * Math.sqrt(RESP_SHARED ** 2 / 3 + (1 - RESP_SHARED) ** 2 / 3) * 100) / 100
++
++const seeded = (s: string): [number, number] => {
++  let h = 2166136261
++  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
++  const a = ((h >>> 0) % 10007) / 10007
++  const b = ((Math.imul(h, 2654435761) >>> 0) % 10009) / 10009
++  return [a, b]
++}
++
++export function feedLearning(d: Pick<PilotData, 'participants'>, now = Date.now()): LearningFeed {
++  const ps = participantsOf(d)
++  const runs = toSimRuns(d)
++  const known = ps.flatMap((p) => checkins(p).map((c) => ({ p, c, lead: chapters(p).find((x) => x.ch === c.ch) }))).filter((x) => x.lead && x.lead.lead !== 'unknown')
++  const perPerson = new Map<string, number>()
++  for (const k of known) perPerson.set(k.p.pid, (perPerson.get(k.p.pid) ?? 0) + 1)
++  const people = [...perPerson.values()].filter((n) => n >= PILOT_PLAN.rank.perPerson).length
++  const first = ps.length ? Math.min(...ps.map(consentAt)) : now
++  const days = ps.length ? Math.floor((now - first) / DAY) : 0
++  const met = { checkins: known.length >= PILOT_PLAN.rank.checkins, people: people >= PILOT_PLAN.rank.people, days: days >= PILOT_PLAN.rank.days, all: false }
++  met.all = met.checkins && met.people && met.days
++
++  const learner = learnRun(runs)
++  const weights = new Map(learner.akps.all().map((w) => [w.id, w]))
++  interface Acc { flips: Set<string>; deltas: number[]; people: Set<string>; perPerson: Map<string, number[]> }
++  const byLead = new Map<string, Acc>()
++  for (const k of known) {
++    const id = k.lead!.lead
++    const e: Acc = byLead.get(id) ?? { flips: new Set(), deltas: [], people: new Set(), perPerson: new Map() }
++    e.flips.add(k.lead!.flip)
++    e.deltas.push(k.c.after - k.c.before)
++    e.people.add(k.p.pid)
++    e.perPerson.set(k.p.pid, [...(e.perPerson.get(k.p.pid) ?? []), k.c.after - k.c.before])
++    byLead.set(id, e)
++  }
++  const ranked = rankRows([...weights.values()])
++  const leads: LeadRow[] = [...byLead].map(([id, e]) => {
++    const rankable = met.all && e.deltas.length >= PILOT_PLAN.perLead.checkins && e.people.size >= PILOT_PLAN.perLead.people
++    return {
++      id,
++      flips: [...e.flips],
++      checkins: e.deltas.length,
++      people: e.people.size,
++      meanDelta: Math.round((e.deltas.reduce((s, x) => s + x, 0) / e.deltas.length) * 100) / 100,
++      rankable,
++      row: rankable ? ranked.find((r) => r.id === id) ?? null : null,
++    }
++  }).sort((a, b) => b.checkins - a.checkins || a.id.localeCompare(b.id))
++  const ranking = leads.filter((l) => l.row).map((l) => l.row!).sort((a, b) => b.weight - a.weight).map((r, i) => ({ ...r, rank: i + 1 }))
++
++  const draws = met.all
++    ? [...new Set(leads.flatMap((l) => l.flips))].flatMap((flip) => {
++        const cands = leads.filter((l) => l.rankable && l.flips.includes(flip)).map((l) => weights.get(l.id)).filter((w): w is Weight => !!w)
++        if (!cands.length) return []
++        const t = thompson(cands, (id) => seeded(`${flip}|${id}`))
++        return [{ flip, pick: t.pick.id, draws: t.draws.map((x) => ({ id: x.id, weight: x.weight, draw: x.draw })) }]
++      })
++    : []
++
++  // Person × lead mean mood changes with ≥ 2 check-ins each: their spread is the real counterpart of A-resp's.
++  const cell = [...byLead.values()].flatMap((e) => [...e.perPerson.values()].filter((xs) => xs.length >= 2).map((xs) => xs.reduce((s, x) => s + x, 0) / xs.length))
++  const mu = cell.length ? cell.reduce((s, x) => s + x, 0) / cell.length : 0
++  const realSd = cell.length >= 5 ? Math.round(Math.sqrt(cell.reduce((s, x) => s + (x - mu) ** 2, 0) / (cell.length - 1)) * 100) / 100 : null
++
++  return {
++    n: known.length,
++    people,
++    days,
++    met,
++    leads,
++    ranking,
++    draws,
++    aResp: { assumedSd: ASSUMED_SD, realSd, pairs: cell.length },
++    line: met.all ? `n = ${known.length} check-ins from ${people} people: ranked (pre-registered thresholds met)` : `n = ${known.length} check-ins, too few to rank`,
++  }
++}
++
++/** A ranked weight with its 90% band, for the ranking's title. */
++export const weightLine = (r: Pick<RankRow, 'weight' | 'band' | 'sd' | 'n'>) => `${r.weight} (90%: ${r.band[0]}–${r.band[1]}, sd ${r.sd}, ${r.n} updates)`
+diff --git a/src/admin/data/pilot/pilotPlan.ts b/src/admin/data/pilot/pilotPlan.ts
+new file mode 100644
+index 0000000..a1d2219
+--- /dev/null
++++ b/src/admin/data/pilot/pilotPlan.ts
+@@ -0,0 +1,28 @@
++import { RULE } from '../simulation/verdict'
++
++/**
++ * The real check-in pilot's pre-registered plan (U317, J424), as constants: the same numbers as
++ * docs/pilot/REAL-CHECKIN-PILOT.md (pilot.test.ts fails if they disagree). Its own file so the Simulation Board's
++ * Next tab can name the plan without loading the pilot model.
++ */
++export const PILOT_PLAN = {
++  doc: 'docs/pilot/REAL-CHECKIN-PILOT.md',
++  registered: '19 Dec 2026, before any pilot data existed (U317, J424)',
++  people: { min: 10, max: 20 },
++  weeks: { min: 3, max: 4 },
++  /** Enough data to rank at all: answered check-ins with a known lead AKP, people with ≥ PER_PERSON of them, days since the first consent. */
++  rank: { checkins: 150, people: 10, perPerson: 3, days: 14 },
++  /** A lead AKP gets a row in the ranking only with this many answered check-ins from this many people. */
++  perLead: { checkins: 20, people: 5 },
++  /** The board's verdict rule's p (verdict.ts RULE.p), used for "felt better" here: more up than down, median > 0, sign test p < 0.1. */
++  p: RULE.p,
++  /** Felt better / worse is read only from this many answered check-ins on (section 9 of the plan). */
++  feltFrom: 60,
++  stop: [
++    'Any crisis flag: the clinical lead is told the same day and reviews the safety route before anyone else is invited.',
++    'Two or more crisis flags in the pilot, or any harm reported: pause the pilot (revoke every code) until the clinical lead and the business owner decide.',
++    'Felt worse (more check-ins down than up, sign test p < 0.1) after 60 answered check-ins: pause and review.',
++    'A participant asks to stop: their data is deleted the same day (Delete my data, or by their pilot id).',
++  ],
++} as const
++
+diff --git a/src/admin/pages/PilotPage.tsx b/src/admin/pages/PilotPage.tsx
+new file mode 100644
+index 0000000..c37dbea
+--- /dev/null
++++ b/src/admin/pages/PilotPage.tsx
+@@ -0,0 +1,354 @@
++import {
++  Ban,
++  CalendarDays,
++  CircleCheck,
++  CircleSlash,
++  ClipboardCheck,
++  Copy,
++  Download,
++  FileText,
++  KeyRound,
++  Lock,
++  Plus,
++  Scale,
++  ShieldAlert,
++  Sigma,
++  Target,
++  Ticket,
++  Users,
++  type LucideIcon,
++} from 'lucide-react'
++import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
++import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
++import { PageHeader } from '../components/ui'
++import { fetchPilotAdmin, pilotAdminCommand, pilotKeys, type PilotData } from '../../api/pilot'
++import { HttpError } from '../../lib/http'
++import { readString, removeKey, writeString } from '../../lib/storage'
++import { PILOT_PLAN, exportJson, feedLearning, pilotStats, weightLine } from '../data/pilot/pilot'
++import { Big } from './SimulationScore'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Admin → Wellness model → Real check-in pilot (U317, J424; staging only, RELEASES.checkinPilot). Invite codes, what
++ * came in (pseudonymous ids only), the export in the simulator's shape, the learning loop run read-only on the real
++ * check-ins, and the pre-registered plan. Every read needs the pilot admin token: it is asked for here, kept only in
++ * sessionStorage (gone when the tab closes) and sent as a header; it is never in the bundle.
++ */
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++const BTN = 'inline-flex h-32 items-center gap-6 rounded-6 border border-adm-line bg-adm-surface px-10 text-12 font-medium text-adm-ink hover:bg-adm-hover disabled:opacity-50'
++const TOKEN_KEY = 'aurelia.pilot.adminToken'
++
++const pct = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
++
++function Section({ icon: Icon, title, tip, children, id }: { icon: LucideIcon; title: string; tip: string; children: ReactNode; id: string }) {
++  return (
++    <section aria-label={title} className="min-w-0" data-pilot-section={id}>
++      <h2 className={HEAD}><Icon size={12} aria-hidden="true" /> {title}<InfoTip label={title}>{tip}</InfoTip></h2>
++      <div className="mt-8">{children}</div>
++    </section>
++  )
++}
++
++function PlanCard() {
++  const P = PILOT_PLAN
++  const rows: { icon: LucideIcon; label: string; value: string; tip: string }[] = [
++    { icon: Target, label: 'Goal', value: 'Real responses replace A-resp', tip: 'Replace the simulator’s assumed reactions (A-resp) with real check-ins, and learn which lead AKPs help whom.' },
++    { icon: Users, label: 'Size', value: `${P.people.min}–${P.people.max} people · ${P.weeks.min}–${P.weeks.max} weeks`, tip: 'The internal team and friends first, by invite only. About 4 chapters a week gives 150–300 check-ins.' },
++    { icon: Scale, label: 'Enough to rank', value: `${P.rank.checkins} check-ins · ${P.rank.people} people · ${P.rank.days} days`, tip: `Answered check-ins with a known lead AKP, from at least ${P.rank.people} people with ${P.rank.perPerson}+ each, at least ${P.rank.days} days after the first consent. A lead AKP is ranked only with ${P.perLead.checkins}+ check-ins from ${P.perLead.people}+ people.` },
++    { icon: Sigma, label: 'Felt better', value: `More up than down · p < ${P.p}`, tip: 'The Simulation Board’s rule on felt mood: more check-ins up than down, median above 0, sign test p < 0.1. Same for worse.' },
++    { icon: ShieldAlert, label: 'Stop rules', value: `${P.stop.length} written`, tip: P.stop.join(' ') },
++  ]
++  return (
++    <section aria-label="Pilot plan" className={CARD} data-pilot-plan="">
++      <p className={HEAD}><FileText size={12} aria-hidden="true" /> Pre-registered plan<InfoTip label="Pre-registered plan">Written and committed before any pilot data existed ({P.registered}). The numbers here are read from the same constants the page uses. Full plan: {P.doc}.</InfoTip><span className="ml-auto rounded-full bg-adm-good/20 px-8 py-1 normal-case tracking-normal text-adm-good-ink">Registered before data</span></p>
++      <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
++        {rows.map((r) => (
++          <li key={r.label} className="min-w-0 rounded-6 bg-adm-hover px-10 py-8">
++            <p className="flex items-center gap-6 text-11 text-adm-muted"><r.icon size={12} aria-hidden="true" />{r.label}<InfoTip label={r.label}>{r.tip}</InfoTip></p>
++            <p className="mt-2 text-13 font-semibold text-adm-ink">{r.value}</p>
++          </li>
++        ))}
++      </ul>
++      <p className="mt-8 break-words text-11 text-adm-muted">{P.doc}</p>
++    </section>
++  )
++}
++
++function TokenForm({ onToken, error }: { onToken: (t: string) => void; error: string | null }) {
++  const [value, setValue] = useState('')
++  function submit(e: FormEvent) {
++    e.preventDefault()
++    if (value.trim()) onToken(value.trim())
++  }
++  return (
++    <form onSubmit={submit} className={`${CARD} max-w-[560px]`} data-pilot-token-form="">
++      <p className={HEAD}><Lock size={12} aria-hidden="true" /> Pilot admin token<InfoTip label="Pilot admin token">The pilot’s data is health-adjacent and /admin has no sign-in, so every read needs this token. It is checked on the server against PILOT_ADMIN_TOKEN, kept only in this tab (sessionStorage) and never built into the app.</InfoTip></p>
++      <div className="mt-8 flex flex-wrap gap-8">
++        <input type="password" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Paste the token" aria-label="Pilot admin token" className="h-32 min-w-0 flex-1 rounded-6 border border-adm-line bg-adm-surface px-10 text-13 text-adm-ink" />
++        <button type="submit" className={BTN}><KeyRound size={13} aria-hidden="true" /> Unlock</button>
++      </div>
++      {error && <p role="alert" className="mt-6 text-12 text-adm-critical-ink" data-pilot-token-error="">{error}</p>}
++    </form>
++  )
++}
++
++function NotConfigured({ kv, token, production }: { kv?: boolean; token?: boolean; production?: boolean }) {
++  const item = (ok: boolean | undefined, label: string) => (
++    <li className="flex items-center gap-6 text-12 text-adm-ink">{ok ? <CircleCheck size={13} className="text-adm-good-ink" aria-hidden="true" /> : <CircleSlash size={13} className="text-adm-critical-ink" aria-hidden="true" />}{label}</li>
++  )
++  return (
++    <div className={`${CARD} max-w-[560px]`} data-pilot-not-configured="">
++      <p className={HEAD}><Ban size={12} aria-hidden="true" /> Not configured on this site<InfoTip label="Not configured">The endpoint stores nothing and reads nothing until the staging Vercel project has a KV store and a PILOT_ADMIN_TOKEN of at least 24 characters. It never runs on production.</InfoTip></p>
++      <ul className="mt-8 space-y-4">
++        {item(kv, 'KV store (KV_REST_API_URL, KV_REST_API_TOKEN)')}
++        {item(token, 'PILOT_ADMIN_TOKEN (24+ characters)')}
++        {item(production === false || production === undefined ? true : false, 'Not production')}
++      </ul>
++    </div>
++  )
++}
++
++function Bars({ rows, max }: { rows: { key: string; label: string; value: number }[]; max: number }) {
++  return (
++    <ul className="space-y-4">
++      {rows.map((r) => (
++        <li key={r.key} className="grid grid-cols-[72px_1fr_32px] items-center gap-8 text-12">
++          <span className="truncate text-adm-ink-2">{r.label}</span>
++          <span className="h-8 overflow-hidden rounded-full bg-adm-hover"><span className="block h-full rounded-full bg-adm-s1" style={{ width: `${max ? (r.value / max) * 100 : 0}%` }} /></span>
++          <span className="text-right tabular-nums text-adm-ink">{r.value}</span>
++        </li>
++      ))}
++    </ul>
++  )
++}
++
++function Progress({ label, value, goal }: { label: string; value: number; goal: number }) {
++  const done = value >= goal
++  return (
++    <li className="min-w-0">
++      <p className="flex items-baseline justify-between gap-8 text-12"><span className="text-adm-ink-2">{label}</span><span className={`tabular-nums ${done ? 'text-adm-good-ink' : 'text-adm-ink'}`}>{value} / {goal}</span></p>
++      <span className="mt-4 block h-6 overflow-hidden rounded-full bg-adm-hover"><span className={`block h-full rounded-full ${done ? 'bg-adm-good' : 'bg-adm-warning'}`} style={{ width: `${Math.min(100, (value / goal) * 100)}%` }} /></span>
++    </li>
++  )
++}
++
++function Codes({ data, token }: { data: PilotData; token: string }) {
++  const qc = useQueryClient()
++  const [label, setLabel] = useState('')
++  const [copied, setCopied] = useState<string | null>(null)
++  const stats = useMemo(() => pilotStats(data), [data])
++  const run = useMutation({
++    mutationFn: (body: Parameters<typeof pilotAdminCommand>[1]) => pilotAdminCommand(token, body),
++    onSuccess: () => qc.invalidateQueries({ queryKey: ['pilot', 'admin'] }),
++  })
++  const link = (code: string) => `${window.location.origin}/pilot?code=${code}`
++  return (
++    <div className={CARD} data-pilot-codes="">
++      <form
++        className="flex flex-wrap gap-8"
++        onSubmit={(e) => {
++          e.preventDefault()
++          run.mutate({ admin: 'create-code', ...(label.trim() ? { label: label.trim() } : {}) })
++          setLabel('')
++        }}
++      >
++        <input value={label} onChange={(e) => setLabel(e.target.value.slice(0, 40))} placeholder="Batch label, no names (optional)" aria-label="Batch label" className="h-32 min-w-0 flex-1 rounded-6 border border-adm-line bg-adm-surface px-10 text-13 text-adm-ink" />
++        <button type="submit" className={BTN} disabled={run.isPending} data-pilot-new-code=""><Plus size={13} aria-hidden="true" /> New code</button>
++      </form>
++      {run.isError && <p role="alert" className="mt-6 text-12 text-adm-critical-ink">{run.error instanceof Error ? run.error.message : 'Failed'}</p>}
++      {stats.perCode.length === 0 ? (
++        <p className="mt-8 text-12 text-adm-muted">No codes yet.</p>
++      ) : (
++        <ul className="mt-8 divide-y divide-adm-line">
++          {stats.perCode.map((c) => (
++            <li key={c.code} className="flex flex-wrap items-center gap-8 py-6 text-12" data-pilot-code={c.code}>
++              <span className={`font-mono text-13 ${c.revoked ? 'text-adm-muted line-through' : 'text-adm-ink'}`}>{c.code}</span>
++              {c.label && <span className="truncate text-adm-ink-2">{c.label}</span>}
++              <span className="text-adm-muted">{c.people} joined</span>
++              <span className="ml-auto flex gap-6">
++                {!c.revoked && (
++                  <button type="button" className={BTN} onClick={() => { void navigator.clipboard?.writeText(link(c.code)); setCopied(c.code) }} aria-label={`Copy invite link for ${c.code}`}>
++                    <Copy size={13} aria-hidden="true" /> {copied === c.code ? 'Copied' : 'Link'}
++                  </button>
++                )}
++                {c.revoked ? (
++                  <span className="inline-flex h-32 items-center rounded-full bg-adm-hover px-8 text-11 text-adm-muted">Revoked</span>
++                ) : (
++                  <button type="button" className={BTN} disabled={run.isPending} onClick={() => run.mutate({ admin: 'revoke-code', code: c.code })} aria-label={`Revoke ${c.code}`}>
++                    <Ban size={13} aria-hidden="true" /> Revoke
++                  </button>
++                )}
++              </span>
++            </li>
++          ))}
++        </ul>
++      )}
++    </div>
++  )
++}
++
++function Dashboard({ data, token }: { data: PilotData; token: string }) {
++  const s = useMemo(() => pilotStats(data), [data])
++  const feed = useMemo(() => feedLearning(data), [data])
++  const days = s.perDay.slice(-28)
++  const maxDay = Math.max(1, ...days.map((d) => d.checkins))
++  const fmtMax = Math.max(1, s.formats.face, s.formats.word, s.formats.number)
++
++  function download() {
++    const blob = new Blob([JSON.stringify(exportJson(data), null, 2)], { type: 'application/json' })
++    const url = URL.createObjectURL(blob)
++    const a = document.createElement('a')
++    a.href = url
++    a.download = `pilot-export-${new Date().toISOString().slice(0, 10)}.json`
++    a.click()
++    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
++  }
++
++  return (
++    <div className="space-y-20">
++      <div className="grid grid-cols-2 gap-8 xl:grid-cols-4" data-pilot-stats="">
++        <Big icon={Users} label="Participants" value={String(s.participants)} sub={`${s.started} started · ${s.active7} active 7 d`} tip="Pseudonymous ids that gave consent. Started = played a chapter. Active = did something in the last 7 days." />
++        <Big icon={ClipboardCheck} label="Check-ins" value={String(s.checkins)} sub={`${s.chapters} chapters played`} tip="Answered check-ins (before and now), after a chapter." />
++        <Big icon={CircleCheck} label="Completion" value={pct(s.completion)} sub="check-ins ÷ chapters" tip="A skipped check-in counts against it." />
++        <Big icon={ShieldAlert} label="Safety flags" value={String(s.safety.crisis + s.safety.care)} sub={`${s.safety.crisis} crisis · ${s.safety.care} care`} cls={s.safety.crisis ? 'text-adm-critical-ink' : 'text-adm-ink'} tip="Notes that matched a safety word. The note itself is never stored, only the flag. Any crisis flag: tell the clinical lead the same day (stop rules)." />
++      </div>
++
++      <div className="grid gap-16 lg:grid-cols-2">
++        <Section icon={CalendarDays} title="Check-ins per day" tip="Last 28 days from the first consent, by the device's time of the check-in." id="per-day">
++          <div className={CARD}>
++            {days.length === 0 ? <p className="text-12 text-adm-muted">Nothing yet.</p> : (
++              <div className="flex h-[96px] items-end gap-2" role="img" aria-label={`Check-ins per day, last ${days.length} days`}>
++                {days.map((d) => (
++                  <span key={d.date} title={`${d.date}: ${d.checkins} check-ins, ${d.chapters} chapters`} className="min-w-0 flex-1 rounded-t-2 bg-adm-s1" style={{ height: `${Math.max(2, (d.checkins / maxDay) * 100)}%`, opacity: d.checkins ? 1 : 0.2 }} />
++                ))}
++              </div>
++            )}
++          </div>
++        </Section>
++        <Section icon={Ticket} title="Formats used" tip="Face, word or number, rotating face → word → face → word → number, as in the simulator. A face or a word is read as its band's top on 0–10." id="formats">
++          <div className={CARD}>
++            <Bars max={fmtMax} rows={[{ key: 'face', label: 'Face', value: s.formats.face }, { key: 'word', label: 'Word', value: s.formats.word }, { key: 'number', label: 'Number', value: s.formats.number }]} />
++            <p className="mt-6 text-11 text-adm-muted">{s.notes} notes kept</p>
++          </div>
++        </Section>
++      </div>
++
++      <Section icon={Target} title="Board metrics, real" tip="The Simulation Board’s metrics where a 3–4 week pilot can measure them; names and targets from the brain’s metric registry. Felt better uses the board’s verdict rule (sign test, p < 0.1)." id="metrics">
++        <ul className="grid grid-cols-2 gap-8 xl:grid-cols-4">
++          {s.metrics.map((m) => (
++            <li key={m.id} className={`${CARD} min-w-0`}>
++              <p className="truncate text-11 text-adm-muted">{m.label}</p>
++              <p className="mt-4 flex items-baseline gap-6"><span className="text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{m.id === 'chapters-week' ? (m.value ?? '–') : pct(m.value)}</span>{m.target !== null && <span className="text-11 text-adm-muted">target {m.id === 'chapters-week' ? m.target : pct(m.target)}</span>}</p>
++              <p className="mt-4 truncate text-11 text-adm-ink-2">{m.n}</p>
++            </li>
++          ))}
++        </ul>
++        <p className="mt-8 text-12 text-adm-ink" data-pilot-felt={s.felt.verdict}>
++          Felt: {s.felt.up} up · {s.felt.down} down · {s.felt.same} same · p {s.felt.p < 0.001 ? '< 0.001' : s.felt.p} → <b>{s.felt.verdict === 'none' ? 'no check-ins yet' : s.felt.verdict === 'early' ? `read from ${PILOT_PLAN.feltFrom} check-ins` : s.felt.verdict === 'unclear' ? 'not clear yet' : `felt ${s.felt.verdict}`}</b>
++        </p>
++      </Section>
++
++      <Section icon={Scale} title="Feed to learning loop" tip="The board’s learning loop (lead-only credit, Beta weights, Thompson sampling) run read-only on the real check-ins. Nothing here reaches the app. The pilot sees only chapters played, not offers skipped, so the next-play part of the credit can only add." id="learning">
++        <div className={CARD} data-pilot-feed={feed.met.all ? 'ranked' : 'too-few'}>
++          <p className="text-14 font-semibold text-adm-ink" data-pilot-n="">{feed.line}</p>
++          <ul className="mt-8 grid gap-10 sm:grid-cols-3">
++            <Progress label="Check-ins, known lead" value={feed.n} goal={PILOT_PLAN.rank.checkins} />
++            <Progress label={`People with ${PILOT_PLAN.rank.perPerson}+`} value={feed.people} goal={PILOT_PLAN.rank.people} />
++            <Progress label="Days since first consent" value={feed.days} goal={PILOT_PLAN.rank.days} />
++          </ul>
++          {feed.leads.length > 0 && (
++            <div className="mt-12 overflow-x-auto">
++              <table className="w-full min-w-[480px] text-12">
++                <thead><tr className="text-left text-11 text-adm-muted"><th className="py-4 font-medium">Lead AKP</th><th className="font-medium">StateFlip</th><th className="text-right font-medium">Check-ins</th><th className="text-right font-medium">People</th><th className="text-right font-medium">Mean Δ</th><th className="text-right font-medium">Weight</th></tr></thead>
++                <tbody>
++                  {feed.leads.map((l) => (
++                    <tr key={l.id} className="border-t border-adm-line" data-pilot-lead={l.id}>
++                      <td className="py-4 text-adm-ink">{l.id}</td>
++                      <td className="text-adm-ink-2">{l.flips.join(', ')}</td>
++                      <td className="text-right tabular-nums">{l.checkins}</td>
++                      <td className="text-right tabular-nums">{l.people}</td>
++                      <td className="text-right tabular-nums">{l.meanDelta > 0 ? '+' : ''}{l.meanDelta}</td>
++                      <td className="text-right tabular-nums">{l.row ? <span title={weightLine(l.row)}>{l.row.weight}</span> : <span className="text-adm-muted">too few</span>}</td>
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++            </div>
++          )}
++          {feed.draws.length > 0 && (
++            <ul className="mt-10 space-y-4 text-12" data-pilot-draws="">
++              {feed.draws.map((d) => <li key={d.flip} className="text-adm-ink-2">If it chose now · {d.flip}: <b className="text-adm-ink">{d.pick}</b> (one seeded Thompson draw among {d.draws.length})</li>)}
++            </ul>
++          )}
++          <p className="mt-10 flex flex-wrap items-center gap-6 text-12 text-adm-ink-2" data-pilot-aresp="">
++            A-resp assumed a person × AKP spread of ±{feed.aResp.assumedSd} mood points (sd).
++            Real: {feed.aResp.realSd === null ? `not enough yet (${feed.aResp.pairs} person × AKP pairs with 2+ check-ins; 5 needed)` : `±${feed.aResp.realSd} from ${feed.aResp.pairs} pairs`}.
++            <InfoTip label="A-resp">The simulator’s assumption A-resp gives each person a fixed reaction to each lead AKP (half shared, half their own) that moves mood by up to 1.5 points. The real spread of person × lead mean mood changes is what replaces it. The app keeps one lead per plan layer, so a lead is confounded with the chapter number: this is a direction, not a causal ranking.</InfoTip>
++          </p>
++        </div>
++      </Section>
++
++      <div className="grid gap-16 lg:grid-cols-2">
++        <Section icon={Ticket} title="Invite codes" tip="Codes are made on the server. A link is /pilot?code=…; revoking stops new joins and new check-ins on that code, and keeps what came in. Labels are for batches, never names." id="codes">
++          <Codes data={data} token={token} />
++        </Section>
++        <Section icon={Download} title="Export" tip="Every participant in the simulator’s persona and chapter shape, pseudonymous ids only, so the generators and the board can read real data like a simulated iteration." id="export">
++          <div className={CARD}>
++            <p className="text-12 text-adm-ink-2">{s.participants} participants · {s.checkins} check-ins · {data.deleted} deleted on request{s.dropped ? ` · ${s.dropped} malformed rows left out` : ''}</p>
++            <button type="button" className={`${BTN} mt-8`} onClick={download} data-pilot-export=""><Download size={13} aria-hidden="true" /> Download JSON</button>
++          </div>
++        </Section>
++      </div>
++    </div>
++  )
++}
++
++export function PilotPage() {
++  const [token, setToken] = useState(() => readString(TOKEN_KEY, 'session') ?? '')
++  // A new try per token entered (the token itself never goes into a query key).
++  const [attempt, setAttempt] = useState(0)
++  const query = useQuery({
++    queryKey: pilotKeys.admin(attempt),
++    queryFn: ({ signal }) => fetchPilotAdmin(token, signal),
++    retry: false,
++    meta: { reportErrors: false },
++  })
++  const status = query.error instanceof HttpError ? query.error.status : null
++
++  function saveToken(t: string) {
++    writeString(TOKEN_KEY, t, 'session')
++    setToken(t)
++    setAttempt((n) => n + 1)
++  }
++  function forget() {
++    removeKey(TOKEN_KEY, 'session')
++    setToken('')
++    setAttempt((n) => n + 1)
++  }
++
++  const d = query.data
++  return (
++    <div className="space-y-20" data-pilot-admin="">
++      <PageHeader
++        title="Real check-in pilot"
++        eyebrow="Wellness model"
++        description="Real people, real check-ins, by invite only, on staging. Pseudonymous ids only."
++        actions={token && d?.configured ? <button type="button" onClick={forget} className={BTN}><Lock size={13} aria-hidden="true" /> Forget token</button> : undefined}
++      />
++      <PlanCard />
++      {query.isPending ? (
++        <p className="text-12 text-adm-muted">Loading…</p>
++      ) : d && !d.configured ? (
++        <NotConfigured kv={d.kv} token={d.token} production={d.production} />
++      ) : d && d.configured ? (
++        <Dashboard data={d} token={token} />
++      ) : status === 401 || status === 429 ? (
++        <TokenForm onToken={saveToken} error={token ? (status === 429 ? 'Too many tries. Wait a minute.' : 'That token was not accepted.') : null} />
++      ) : (
++        <p role="alert" className="flex items-center gap-6 text-12 text-adm-critical-ink"><CircleSlash size={13} aria-hidden="true" /> Couldn’t reach /api/pilot{query.error instanceof Error ? `: ${query.error.message}` : ''}.</p>
++      )}
++    </div>
++  )
++}
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 06f5570..2771e43 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -60,6 +60,8 @@ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasure
+ import { Caveats, RealityNote, ResultGroup, VerdictHeader } from './SimulationVerdict'
+ import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
+ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
++import { PilotNextStep } from './SimulationPilotStep'
++import { RELEASES } from '../../versions/releases'
+ import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
+ import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+ import { runLoop } from '../data/simulation/predictionLoop'
+@@ -1248,7 +1250,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+     {tab === 'learning' && tabMeasured(it, tab) && <LearningTab d={d} load={it.variant} />}
+     {tab === 'data' && tabMeasured(it, tab) && <div className="space-y-16"><Mod id="lifeEvents"><LifeEvents d={d} /></Mod><DataUsed d={d} /></div>}
+     {tab === 'math' && tabMeasured(it, tab) && <LoopMathTab />}
+-    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
++    {tab === 'next' && tabMeasured(it, tab) && <NextIteration d={d} r={loop} id={it.id} lead={RELEASES.checkinPilot && it.id === DEFAULT_ITERATION.id ? <PilotNextStep /> : undefined}>{d.iteration && <IdeasVsBaseline d={d} />}<Mod id="featureNeeds"><NeedProposals d={d} /></Mod></NextIteration>}
+     </div>
+     </IterationScope>
+     </BoContext.Provider>
+diff --git a/src/admin/pages/SimulationPilotStep.tsx b/src/admin/pages/SimulationPilotStep.tsx
+new file mode 100644
+index 0000000..d0f4066
+--- /dev/null
++++ b/src/admin/pages/SimulationPilotStep.tsx
+@@ -0,0 +1,22 @@
++import { ArrowRight, ClipboardCheck, FileText } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { PILOT_PLAN } from '../data/pilot/pilotPlan'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Simulation Board → Next iteration (U317, J424): after Iteration 4th the product owner chose real check-ins over more
++ * simulated iterations. One card, first on the tab of the newest iteration, linking to the pilot and its plan.
++ */
++export function PilotNextStep() {
++  return (
++    <div className="flex min-w-0 items-center gap-12 rounded-8 border border-adm-s1/40 bg-adm-brand-soft px-12 py-10" data-sim-pilot-next="">
++      <span className="inline-flex size-32 shrink-0 items-center justify-center rounded-full bg-adm-surface text-adm-info-ink"><ClipboardCheck size={16} aria-hidden="true" /></span>
++      <Link to="/admin/pilot" className="min-w-0 flex-1 hover:underline">
++        <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">Next step: real check-in pilot<ArrowRight size={14} aria-hidden="true" className="shrink-0 text-adm-muted" /></span>
++        <span className="mt-2 block text-12 text-adm-ink-2">{PILOT_PLAN.people.min}–{PILOT_PLAN.people.max} invited people, {PILOT_PLAN.weeks.min}–{PILOT_PLAN.weeks.max} weeks: real check-ins replace A-resp.</span>
++        <span className="mt-2 flex items-center gap-4 break-all text-11 text-adm-muted"><FileText size={11} aria-hidden="true" className="shrink-0" />{PILOT_PLAN.doc}</span>
++      </Link>
++      <InfoTip label="Real check-in pilot">Iteration 4th showed that guessing more AKPs without real data makes the result worse. The product owner chose to collect real check-ins: a small invite-only pilot on staging, pre-registered before any data. Recruiting, the clinical review and go-live stay with the product owner and the business owner.</InfoTip>
++    </div>
++  )
++}
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+index 5d8d38e..28e64b3 100644
+--- a/src/admin/pages/SimulationScore.tsx
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -295,12 +295,13 @@ const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same:
+ const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
+ 
+ /** U310: the tab reads the open iteration's own proposal (nextFor(id)): Iteration 1st → 2nd (ran), Iteration 2nd → 3rd. */
+-export function NextIteration({ d, r, id, children }: { d: SimData; r: LoopResult; id: string; children?: ReactNode }) {
++export function NextIteration({ d, r, id, children, lead }: { d: SimData; r: LoopResult; id: string; children?: ReactNode; lead?: ReactNode }) {
+   const now = useMemo(() => nextNow(d, r), [d, r])
+   const ideas = useMemo(() => overallIdeas(d, r), [d, r])
+   const spec = nextFor(id)
+   return (
+     <div className="mt-16 space-y-20" data-sim-next={spec.target}>
++      {lead}
+       <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
+       {children}
+       <section aria-label="What we expect" className="min-w-0">
+diff --git a/src/api/pilot.ts b/src/api/pilot.ts
+new file mode 100644
+index 0000000..2677bc1
+--- /dev/null
++++ b/src/api/pilot.ts
+@@ -0,0 +1,60 @@
++import { z } from 'zod'
++import { requestJson } from '../lib/http'
++import { ADMIN_HEADER, type PilotEvent } from '../pilot/shape'
++
++/**
++ * /api/pilot (U317, J424): the real check-in pilot. See api/pilot.ts. Participants send events and can delete their
++ * own; every read needs the admin token, which the admin page keeps in sessionStorage and sends as a header.
++ */
++
++const notConfigured = z.object({
++  configured: z.literal(false),
++  kv: z.boolean().optional(),
++  token: z.boolean().optional(),
++  production: z.boolean().optional(),
++  scope: z.string().optional(),
++})
++
++export const sendResponse = z.union([
++  notConfigured.extend({ stored: z.literal(false).optional() }),
++  z.object({ configured: z.literal(true), stored: z.literal(true), safety: z.enum(['crisis', 'care']).optional() }),
++])
++export type SendResponse = z.infer<typeof sendResponse>
++
++export const deleteResponse = z.union([notConfigured, z.object({ configured: z.literal(true), deleted: z.literal(true) })])
++
++export const codeRecord = z.object({ code: z.string(), label: z.string().optional(), createdAt: z.string(), revokedAt: z.string().optional() })
++export type CodeRecord = z.infer<typeof codeRecord>
++
++/** Stored events are read loosely: one malformed row is dropped by the admin model, not the whole page. */
++export const pilotData = z.object({
++  configured: z.literal(true),
++  scope: z.string().optional(),
++  environment: z.string().optional(),
++  codes: z.array(codeRecord),
++  participants: z.array(z.object({ pid: z.string(), events: z.array(z.record(z.string(), z.unknown())) })),
++  deleted: z.number(),
++})
++export type PilotData = z.infer<typeof pilotData>
++
++export const adminRead = z.union([notConfigured, pilotData])
++export type AdminRead = z.infer<typeof adminRead>
++
++/** The admin read's key: a try counter, never the token. */
++export const pilotKeys = { admin: (attempt: number) => ['pilot', 'admin', attempt] as const }
++
++export function sendPilotEvent(code: string, pid: string, event: PilotEvent) {
++  return requestJson('/api/pilot', { schema: sendResponse, method: 'POST', body: { code, pid, event } })
++}
++
++export function deletePilotData(pid: string) {
++  return requestJson('/api/pilot', { schema: deleteResponse, method: 'DELETE', body: { pid } })
++}
++
++export function fetchPilotAdmin(token: string, signal?: AbortSignal) {
++  return requestJson('/api/pilot', { schema: adminRead, signal, headers: token ? { [ADMIN_HEADER]: token } : {} })
++}
++
++export function pilotAdminCommand(token: string, body: { admin: 'create-code'; label?: string } | { admin: 'revoke-code'; code: string }) {
++  return requestJson('/api/pilot', { schema: z.object({ configured: z.literal(true), code: codeRecord }), method: 'POST', body, headers: { [ADMIN_HEADER]: token } })
++}
+diff --git a/src/auth/AuthContext.tsx b/src/auth/AuthContext.tsx
+index 1774c14..323f9f8 100644
+--- a/src/auth/AuthContext.tsx
++++ b/src/auth/AuthContext.tsx
+@@ -1,6 +1,7 @@
+ import { createContext, useContext, useMemo, useState } from 'react'
+ import type { ReactNode } from 'react'
+ import { PLAYGROUND } from '../playground/mode'
++import { inPilot } from '../pilot/store'
+ 
+ /**
+  * Who is looking at the app.
+@@ -29,8 +30,9 @@ interface AuthValue {
+ const AuthContext = createContext<AuthValue | null>(null)
+ 
+ export function AuthProvider({ children }: { children: ReactNode }) {
+-  // Playground build (U288): opens signed in as the demo user.
+-  const [signedIn, setSignedIn] = useState(PLAYGROUND)
++  // Playground build (U288): opens signed in as the demo user. U317: so does a browser in the real check-in pilot
++  // (staging only): a participant has no account, only a random id, and a reload must not drop them at the front door.
++  const [signedIn, setSignedIn] = useState(() => PLAYGROUND || inPilot())
+ 
+   const value = useMemo<AuthValue>(
+     () => ({ signedIn, signIn: () => setSignedIn(true), signOut: () => setSignedIn(false) }),
+diff --git a/src/lib/http.ts b/src/lib/http.ts
+index 6d5e849..c127a07 100644
+--- a/src/lib/http.ts
++++ b/src/lib/http.ts
+@@ -44,6 +44,8 @@ export interface RequestOptions<T> {
+   timeoutMs?: number
+   /** Survive the page being closed (analytics flushes). */
+   keepalive?: boolean
++  /** Extra request headers (U317: the pilot admin token, from sessionStorage, never from the bundle). */
++  headers?: Record<string, string>
+ }
+ 
+ const DEFAULT_TIMEOUT_MS = 10_000
+@@ -70,7 +72,7 @@ function anySignal(signals: AbortSignal[]): AbortSignal {
+ }
+ 
+ export async function requestJson<T>(url: string, options: RequestOptions<T>): Promise<T> {
+-  const { schema, method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive } = options
++  const { schema, method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS, keepalive, headers } = options
+   const deadline = timeoutSignal(timeoutMs)
+   const combined = signal ? anySignal([signal, deadline]) : deadline
+ 
+@@ -81,7 +83,7 @@ export async function requestJson<T>(url: string, options: RequestOptions<T>): P
+       cache: 'no-store',
+       signal: combined,
+       keepalive,
+-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
++      headers: body === undefined && !headers ? undefined : { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
+       body: body === undefined ? undefined : JSON.stringify(body),
+     })
+   } catch (error) {
+diff --git a/src/pages/AccountSettingsPage.tsx b/src/pages/AccountSettingsPage.tsx
+index 4940c45..d4c9d33 100644
+--- a/src/pages/AccountSettingsPage.tsx
++++ b/src/pages/AccountSettingsPage.tsx
+@@ -11,9 +11,12 @@ import { resetOnboarding } from '../lib/onboarding'
+ import { resetJourney } from '../lib/journey'
+ import { useUiVersion } from '../versions/useUiVersion'
+ import { useV10 } from '../v10/useV10'
++import { inPilot } from '../pilot/store'
+ 
+ // v10 (U261): pace, one daily reminder and health notes.
+ const PacingSettingsV10 = lazy(() => import('../v10/PacingSettingsV10'))
++// U317: Delete my data, only on a browser in the real check-in pilot (staging).
++const PilotSettings = lazy(() => import('../pilot/PilotSettings'))
+ 
+ /** One tappable line in the list under the accounts block. Plain — every row
+  *  here reads the same, Account Deletion included. */
+@@ -193,6 +196,7 @@ export function AccountSettingsPage() {
+   const { signOut } = useAuth()
+   const v4 = useUiVersion() >= 4
+   const v10 = useV10()
++  const [pilot] = useState(inPilot)
+   const navigate = useNavigate()
+   const [accountsOpen, setAccountsOpen] = useState(true)
+   const [confirmingDelete, setConfirmingDelete] = useState(false)
+@@ -242,7 +246,8 @@ export function AccountSettingsPage() {
+         <CoinPill points="1,323" className="shadow-sm" />
+       </header>
+ 
+-      <section className="mt-32">
++      {/* U317: hidden in the real check-in pilot, whose participants have no account (the rows are sample data). */}
++      {!pilot && <section className="mt-32">
+         <button
+           type="button"
+           onClick={() => setAccountsOpen((open) => !open)}
+@@ -304,7 +309,7 @@ export function AccountSettingsPage() {
+             )}
+           </div>
+         )}
+-      </section>
++      </section>}
+ 
+       {v10 && (
+         <div className="mt-32">
+@@ -314,6 +319,14 @@ export function AccountSettingsPage() {
+         </div>
+       )}
+ 
++      {pilot && (
++        <div className="mt-32">
++          <Suspense fallback={null}>
++            <PilotSettings />
++          </Suspense>
++        </div>
++      )}
++
+       <div className="mt-32">
+         {/* "Credit Redemption" in the frame, not "Coin". The product calls the
+             currency credits everywhere else — including the screen this opens. */}
+diff --git a/src/pilot/PilotCheckInPage.tsx b/src/pilot/PilotCheckInPage.tsx
+new file mode 100644
+index 0000000..908507e
+--- /dev/null
++++ b/src/pilot/PilotCheckInPage.tsx
+@@ -0,0 +1,190 @@
++import { Check, LifeBuoy } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
++import mood1 from '../assets/moods/mood-1.svg'
++import mood2 from '../assets/moods/mood-2.svg'
++import mood3 from '../assets/moods/mood-3.svg'
++import mood4 from '../assets/moods/mood-4.svg'
++import mood5 from '../assets/moods/mood-5.svg'
++import { PageMeta } from '../components/PageMeta'
++import { addCheckIn, readJourney } from '../lib/journey'
++import { readString, writeString } from '../lib/storage'
++import HelpRouteV10 from '../v10/HelpRouteV10'
++import { kickFlip, layerOf } from '../v15/kickstart'
++import { readV15 } from '../v15/store'
++import { NOTE_MAX, WORDS, bandOf, valueOf, type CheckinFormat, type PilotFinish } from './shape'
++import { nextFormat, readPilot, recordChapter, recordCheckin } from './store'
++
++/**
++ * /pilot/check-in (U317, J424): the real check-in after a chapter, for pilot participants only. PlayerV15's Finish
++ * comes here instead of the chat; Continue goes on to the chat as before. Asked the way the simulator asks it (a face,
++ * a word or a number, rotating), for before the chapter and now, with an optional short note. The note is screened
++ * on this device first: a safety word shows Get help now and the note is never sent, only a flag.
++ */
++
++const FACE_ART = [mood1, mood2, mood3, mood4, mood5]
++const ASK: Record<CheckinFormat, string> = {
++  face: 'Tap a face for before and now.',
++  word: 'One word for before and now.',
++  number: 'A number from 0 to 10 for before and now.',
++}
++const LAST_FINISH = 'aurelia.pilot.lastFinish'
++const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
++
++function Scale({ format, label, value, onPick }: { format: CheckinFormat; label: string; value: number | null; onPick: (n: number) => void }) {
++  const on = 'border-[#331B04] bg-[#FFF7E6]'
++  const off = 'border-[#EADFCF] bg-white'
++  return (
++    <fieldset className="mt-16" data-pilot-scale={label}>
++      <legend className="text-[14px] font-medium text-text-primary">{label}</legend>
++      {format === 'face' && (
++        <div className="mt-8 grid grid-cols-5 gap-8">
++          {FACE_ART.map((src, i) => (
++            <button key={i} type="button" aria-label={`${label}: ${WORDS[i]}`} aria-pressed={value === i} onClick={() => onPick(i)} className={`u-press flex h-56 items-center justify-center rounded-16 border ${value === i ? on : off}`}>
++              <img src={src} alt="" className="size-32" />
++            </button>
++          ))}
++        </div>
++      )}
++      {format === 'word' && (
++        <div className="mt-8 grid grid-cols-5 gap-6">
++          {WORDS.map((w, i) => (
++            <button key={w} type="button" aria-pressed={value === i} onClick={() => onPick(i)} className={`u-press h-48 rounded-full border px-4 text-[14px] text-text-primary ${value === i ? on : off}`}>
++              {cap(w)}
++            </button>
++          ))}
++        </div>
++      )}
++      {format === 'number' && (
++        <div className="mt-8 grid grid-cols-6 gap-6">
++          {Array.from({ length: 11 }, (_, n) => (
++            <button key={n} type="button" aria-label={`${label}: ${n}`} aria-pressed={value === n} onClick={() => onPick(n)} className={`u-press h-44 rounded-12 border text-[16px] tabular-nums text-text-primary ${value === n ? on : off}`}>
++              {n}
++            </button>
++          ))}
++        </div>
++      )}
++    </fieldset>
++  )
++}
++
++export default function PilotCheckInPage() {
++  const navigate = useNavigate()
++  const finish = useLocation().state as PilotFinish | null
++  const [record] = useState(readPilot)
++  const format = useMemo(() => (record ? nextFormat(record) : 'face'), [record])
++  const v15 = readV15()
++  const flip = kickFlip(v15?.kick)
++  // The chapter is recorded once per Finish tap, even if this screen reloads (the tap's id is kept for the tab).
++  const [ch] = useState(() => {
++    if (!record || !finish) return 0
++    if (readString(LAST_FINISH, 'session') !== finish.id) {
++      writeString(LAST_FINISH, finish.id, 'session')
++      const lead = flip ? flip.leads[layerOf(record.played + 1, flip.shape)].lead : 'unknown'
++      recordChapter({ flip: flip?.id ?? 'none', lead, minutes: Math.max(1, Math.round(finish.minutes)), listened: Math.max(0, Math.round(finish.listened)) })
++    }
++    return readPilot()?.played ?? record.played
++  })
++  const [before, setBefore] = useState<number | null>(null)
++  const [after, setAfter] = useState<number | null>(null)
++  const [note, setNote] = useState('')
++  const [phase, setPhase] = useState<'ask' | 'sending' | 'saved' | 'queued' | 'crisis' | 'care'>('ask')
++
++  if (!record || !finish) return <Navigate to="/home" replace />
++
++  function next() {
++    navigate(finish!.next, { replace: true, state: finish!.nextState })
++  }
++
++  async function save() {
++    if (before === null || after === null) return
++    setPhase('sending')
++    const text = note.trim()
++    // Screened here first (the app's own safety screen, v11); the server screens again.
++    const { screenBriefV11 } = await import('../admin/data/safetyScreen')
++    const level = text ? screenBriefV11(text).level : 'ok'
++    const flag = level === 'crisis' || level === 'care' ? level : undefined
++    const r = await recordCheckin({ ch, format, before: valueOf(format, before), after: valueOf(format, after), ...(flag ? { safety: flag } : text ? { note: text } : {}) })
++    // The v15 journey counts the chapter too (its 1–5 mood is the band of "now").
++    if (readJourney()) addCheckIn(bandOf(valueOf(format, after)) + 1)
++    setPhase(flag ?? (r.ok ? 'saved' : 'queued'))
++  }
++
++  const shell = 'flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,#FFFFFF_62%)] lg:items-center lg:justify-center lg:py-40'
++  const card = 'flex w-full flex-1 flex-col px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-24 lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-white lg:pt-32 lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]'
++  const primary = 'u-press flex h-56 w-full items-center justify-center rounded-full bg-[#331B04] text-[17px] font-semibold text-white disabled:opacity-40'
++
++  if (phase === 'crisis' || phase === 'care') {
++    return (
++      <div data-pilot-checkin="help" className={shell}>
++        <PageMeta title="Get help now" />
++        <div className={card}>
++          {phase === 'crisis' ? (
++            <HelpRouteV10 />
++          ) : (
++            <>
++              <h1 className="text-[26px] font-normal leading-[34px] text-text-primary">Thank you for telling us</h1>
++              <p className="mt-10 text-[16px] font-light leading-[24px] text-text-secondary">This can help alongside, not instead of, talking to a doctor or therapist. If it gets heavier, help is one tap away.</p>
++              <Link to="/help-now" className="u-press mt-16 inline-flex items-center gap-8 self-start py-8 text-[15px] font-medium text-[#8A4B08]"><LifeBuoy size={16} aria-hidden="true" />Get help now</Link>
++            </>
++          )}
++          <p className="mt-16 text-[13px] leading-[19px] text-text-secondary" data-pilot-note-kept="flag-only">Your check-in was saved. Your note was not kept.</p>
++          <div className="mt-auto pt-24">
++            <button type="button" className={primary} onClick={next}>Continue</button>
++          </div>
++        </div>
++      </div>
++    )
++  }
++
++  if (phase === 'saved' || phase === 'queued') {
++    return (
++      <div data-pilot-checkin="done" className={shell}>
++        <PageMeta title="Check-in saved" />
++        <div className={card}>
++          <span className="flex size-48 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]"><Check size={24} aria-hidden="true" /></span>
++          <h1 className="mt-18 text-[28px] font-medium leading-[34px] tracking-[-0.02em] text-text-primary">Thank you</h1>
++          <p className="mt-8 text-[15px] leading-[22px] text-text-secondary">{phase === 'saved' ? 'Your check-in is saved.' : 'Saved on this phone. It will be sent next time you’re online.'}</p>
++          <div className="mt-auto pt-24">
++            <button type="button" className={primary} onClick={next}>Continue</button>
++          </div>
++        </div>
++      </div>
++    )
++  }
++
++  return (
++    <div data-pilot-checkin={format} className={shell}>
++      <PageMeta title="Check in" />
++      <div className={card}>
++        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Chapter {ch} done · pilot</p>
++        <h1 className="mt-6 text-[28px] font-medium leading-[34px] tracking-[-0.02em] text-text-primary">How did it feel?</h1>
++        <p className="mt-8 text-[15px] leading-[22px] text-text-secondary">{ASK[format]}</p>
++
++        <Scale format={format} label="Before" value={before} onPick={setBefore} />
++        <Scale format={format} label="Now" value={after} onPick={setAfter} />
++
++        <label className="mt-20 block">
++          <span className="text-[14px] font-medium text-text-primary">Anything to add? <span className="font-normal text-text-secondary">Optional</span></span>
++          <textarea
++            value={note}
++            onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
++            maxLength={NOTE_MAX}
++            rows={3}
++            placeholder="A few words, in your own way"
++            className="mt-6 w-full resize-none rounded-12 border border-[#EADFCF] bg-white px-14 py-10 text-[16px] leading-[22px] text-text-primary outline-none focus:border-[#C98A00]"
++            data-pilot-note=""
++          />
++          <span className="mt-2 block text-right text-[12px] text-text-secondary tabular-nums">{note.length}/{NOTE_MAX}</span>
++        </label>
++
++        <div className="mt-auto flex flex-col gap-6 pt-20">
++          <button type="button" className={primary} disabled={before === null || after === null || phase === 'sending'} onClick={save} data-pilot-save="">
++            {phase === 'sending' ? 'Saving…' : 'Save check-in'}
++          </button>
++          <button type="button" className="u-press mx-auto py-8 text-[14px] text-text-secondary" onClick={next}>Skip</button>
++        </div>
++      </div>
++    </div>
++  )
++}
+diff --git a/src/pilot/PilotPage.tsx b/src/pilot/PilotPage.tsx
+new file mode 100644
+index 0000000..c7b8375
+--- /dev/null
++++ b/src/pilot/PilotPage.tsx
+@@ -0,0 +1,148 @@
++import { ArrowLeft, Check, ClipboardList, EyeOff, LifeBuoy, LogOut, ShieldCheck, Stethoscope } from 'lucide-react'
++import { useState, type ReactNode } from 'react'
++import { Link, useNavigate, useSearchParams } from 'react-router-dom'
++import { useAuth } from '../auth/AuthContext'
++import { PageMeta } from '../components/PageMeta'
++import { RELEASES } from '../versions/releases'
++import { storeVersion } from '../versions/versions'
++import { normaliseCode } from './shape'
++import { join, readPilot } from './store'
++
++/**
++ * /pilot?code=XXXXXXXX (U317, J424): the invite to the real check-in pilot, staging only. One screen of consent in
++ * plain words (what is collected, what is not, not medical care, Get help now, how to stop and delete), then the
++ * existing StateFlip flow in design v15 (/start). A browser already in the pilot sees where it stands instead.
++ * Outside sign-in like /help-now: a participant has no account, only a random id on this device.
++ */
++
++const COLLECT: { icon: typeof Check; title: string; line: string }[] = [
++  { icon: ClipboardList, title: 'What we collect', line: 'Your check-ins (a face, a word or a number, before and after a chapter), which chapters you play and when, and a short note if you choose to write one.' },
++  { icon: EyeOff, title: 'What we never collect', line: 'No name, email, phone number, contacts or location. You get a random id on this phone instead of a name.' },
++  { icon: Stethoscope, title: 'This is not medical care', line: 'Aurelia is a wellbeing app being tested. It does not diagnose or treat anything. If you are struggling, talk to someone.' },
++  { icon: LogOut, title: 'Stop any time', line: 'Stop using it whenever you like. Settings → Delete my data removes everything we hold for you. All pilot data is deleted when the pilot ends.' },
++]
++
++function Shell({ children, back }: { children: ReactNode; back?: () => void }) {
++  return (
++    <div data-pilot-page="" className="flex min-h-dvh flex-col bg-[radial-gradient(120%_60%_at_50%_0%,#FFF1DB_0%,#FFFFFF_62%)] lg:items-center lg:justify-center lg:py-40">
++      <PageMeta title="Aurelia pilot" />
++      <div className="flex w-full flex-1 flex-col lg:max-w-[520px] lg:flex-none lg:rounded-24 lg:bg-white lg:shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
++        <header className="flex h-64 shrink-0 items-center gap-12 px-20">
++          {back && (
++            <button type="button" aria-label="Back" onClick={back} className="u-press flex size-40 shrink-0 items-center justify-center rounded-12 bg-white text-text-primary shadow-sm">
++              <ArrowLeft size={18} />
++            </button>
++          )}
++          <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A0611A]">Aurelia pilot</span>
++        </header>
++        <main className="flex flex-1 flex-col px-20 pb-[max(24px,env(safe-area-inset-bottom))] pt-4">{children}</main>
++      </div>
++    </div>
++  )
++}
++
++const PRIMARY = 'u-press flex h-56 w-full items-center justify-center gap-10 rounded-full bg-[#331B04] text-[17px] font-semibold text-white disabled:opacity-40'
++
++export default function PilotPage() {
++  const [params] = useSearchParams()
++  const navigate = useNavigate()
++  const { signIn } = useAuth()
++  const [record, setRecord] = useState(readPilot)
++  const fromLink = normaliseCode(params.get('code'))
++  const [typed, setTyped] = useState('')
++  const code = fromLink ?? normaliseCode(typed)
++  const [agree, setAgree] = useState(false)
++  const [state, setState] = useState<'idle' | 'sending' | 'not-open' | 'invalid' | 'offline'>('idle')
++
++  /** Into the app as the pilot runs it: design v15, signed in without an account. */
++  function enter(to: string) {
++    if (RELEASES.uiV15) storeVersion(15)
++    signIn()
++    navigate(to)
++  }
++
++  async function consent() {
++    if (!code || !agree) return
++    setState('sending')
++    const r = await join(code)
++    if (!r.ok) return setState(r.reason)
++    setRecord(readPilot())
++    enter('/start')
++  }
++
++  if (record) {
++    return (
++      <Shell>
++        <span className="flex size-48 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]"><ShieldCheck size={24} aria-hidden="true" /></span>
++        <h1 className="mt-18 text-[28px] font-medium leading-[34px] tracking-[-0.02em] text-text-primary">You’re in the pilot</h1>
++        <p className="mt-8 text-[15px] leading-[22px] text-text-secondary">
++          {record.played === 0 ? 'Play your first chapter and check in after it.' : `${record.played} chapter${record.played === 1 ? '' : 's'} played, ${record.answered} check-in${record.answered === 1 ? '' : 's'}.`}
++        </p>
++        <p className="mt-16 rounded-16 bg-[#FFF7EA] px-14 py-12 text-[14px] leading-[20px] text-text-primary" data-pilot-id="">
++          Your pilot id <span className="font-mono">…{record.pid.slice(-4)}</span> · no name, no email.
++        </p>
++        <div className="mt-auto flex flex-col gap-10 pt-24">
++          <button type="button" className={PRIMARY} onClick={() => enter(record.played === 0 ? '/start' : '/home')}>Continue</button>
++          <button type="button" className="u-press mx-auto py-8 text-[14px] text-text-secondary" onClick={() => enter('/settings')}>Delete my data</button>
++          <Link to="/help-now" className="u-press mx-auto inline-flex items-center gap-6 py-8 text-[14px] font-medium text-[#8A4B08]"><LifeBuoy size={16} aria-hidden="true" />Get help now</Link>
++        </div>
++      </Shell>
++    )
++  }
++
++  return (
++    <Shell back={() => navigate('/home')}>
++      <h1 className="text-[28px] font-medium leading-[34px] tracking-[-0.02em] text-text-primary">Try Aurelia with real check-ins</h1>
++      <p className="mt-8 text-[15px] leading-[22px] text-text-secondary">A small, invite-only test. After each chapter you tell us how you feel, so Aurelia learns what helps.</p>
++
++      <ul className="mt-20 flex flex-col gap-12" aria-label="Before you join">
++        {COLLECT.map((c) => (
++          <li key={c.title} className="flex items-start gap-12">
++            <span className="flex size-36 shrink-0 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]"><c.icon size={18} aria-hidden="true" /></span>
++            <span className="min-w-0">
++              <span className="block text-[15px] font-semibold leading-[22px] text-text-primary">{c.title}</span>
++              <span className="block text-[14px] leading-[20px] text-text-secondary">{c.line}</span>
++            </span>
++          </li>
++        ))}
++      </ul>
++
++      <Link to="/help-now" className="u-press mt-14 inline-flex items-center gap-8 self-start py-8 text-[15px] font-medium text-[#8A4B08]" data-pilot-help="">
++        <LifeBuoy size={16} aria-hidden="true" />
++        Get help now
++      </Link>
++
++      {!fromLink && (
++        <label className="mt-12 block">
++          <span className="text-[14px] font-medium text-text-primary">Invite code</span>
++          <input
++            value={typed}
++            onChange={(e) => setTyped(e.target.value)}
++            autoCapitalize="characters"
++            autoComplete="off"
++            spellCheck={false}
++            placeholder="8 letters and numbers"
++            className="mt-6 h-48 w-full rounded-12 border border-[#EADFCF] bg-white px-14 font-mono text-[16px] uppercase tracking-[0.12em] text-text-primary outline-none focus:border-[#C98A00]"
++          />
++        </label>
++      )}
++
++      <label className="mt-16 flex items-start gap-12 rounded-16 border border-[#EADFCF] bg-white p-14">
++        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-2 size-20 shrink-0 accent-[#331B04]" data-pilot-agree="" />
++        <span className="text-[14px] leading-[20px] text-text-primary">I’m 18 or over, I’ve read this and I agree to take part.</span>
++      </label>
++
++      {state !== 'idle' && state !== 'sending' && (
++        <p role="alert" className="mt-12 text-[14px] leading-[20px] text-[#8A2E14]" data-pilot-error={state}>
++          {state === 'not-open' ? 'The pilot isn’t open on this site yet.' : state === 'invalid' ? 'This invite isn’t valid. Ask for a new link.' : 'Couldn’t reach Aurelia. Check your connection and try again.'}
++        </p>
++      )}
++
++      <div className="mt-auto pt-24">
++        <button type="button" className={PRIMARY} disabled={!code || !agree || state === 'sending'} onClick={consent} data-pilot-join="">
++          {state === 'sending' ? 'Joining…' : 'Join the pilot'}
++        </button>
++      </div>
++    </Shell>
++  )
++}
+diff --git a/src/pilot/PilotSettings.tsx b/src/pilot/PilotSettings.tsx
+new file mode 100644
+index 0000000..08224b8
+--- /dev/null
++++ b/src/pilot/PilotSettings.tsx
+@@ -0,0 +1,63 @@
++import { ShieldCheck, Trash2 } from 'lucide-react'
++import { useState } from 'react'
++import { createPortal } from 'react-dom'
++import { leavePilot, readPilot } from './store'
++
++/**
++ * Settings → Real check-in pilot (U317, J424): shown only on a browser in the pilot. Delete my data removes the
++ * participant's events from the server, then this device's id and outbox. Lazy-loaded by AccountSettingsPage.
++ */
++export default function PilotSettings() {
++  const [record, setRecord] = useState(readPilot)
++  const [confirm, setConfirm] = useState(false)
++  const [state, setState] = useState<'idle' | 'deleting' | 'failed' | 'done'>('idle')
++
++  async function remove() {
++    setState('deleting')
++    const r = await leavePilot()
++    setConfirm(false)
++    if (!r.ok) return setState('failed')
++    setRecord(null)
++    setState('done')
++  }
++
++  if (!record && state !== 'done') return null
++
++  return (
++    <section aria-label="Real check-in pilot" className="rounded-[20px] bg-surface-default p-16 shadow-sm" data-pilot-settings="">
++      <p className="flex items-center gap-8 text-style-body text-text-primary">
++        <ShieldCheck size={20} aria-hidden="true" className="shrink-0" />
++        Real check-in pilot
++      </p>
++      {state === 'done' ? (
++        <p className="mt-8 text-style-body-small text-text-secondary" role="status" data-pilot-deleted="">Your pilot data is deleted and this phone has left the pilot.</p>
++      ) : (
++        <>
++          <p className="mt-8 text-style-body-small text-text-secondary">
++            Pilot id …{record!.pid.slice(-4)} · {record!.answered} check-in{record!.answered === 1 ? '' : 's'}. No name or email is stored.
++          </p>
++          {state === 'failed' && <p role="alert" className="mt-8 text-style-body-small text-[#8A2E14]">Couldn’t reach Aurelia, so nothing was deleted. Try again when you’re online.</p>}
++          <button type="button" onClick={() => setConfirm(true)} className="u-press mt-12 flex h-44 items-center gap-8 rounded-12 border border-[#D6D6D6] px-14 text-style-body-small text-[#8A2E14]" data-pilot-delete="">
++            <Trash2 size={18} aria-hidden="true" />
++            Delete my data
++          </button>
++        </>
++      )}
++      {confirm && createPortal(
++        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-16 sm:items-center" role="dialog" aria-modal="true" aria-label="Delete my pilot data">
++          <div className="w-full max-w-[402px] rounded-[20px] bg-surface-default p-20">
++            <p className="text-style-title text-text-primary">Delete your pilot data?</p>
++            <p className="mt-8 text-style-body-small text-text-secondary">Every check-in, chapter and note from this phone is removed from the pilot, and this phone leaves it. This can’t be undone.</p>
++            <div className="mt-20 flex flex-col gap-8">
++              <button type="button" onClick={remove} disabled={state === 'deleting'} className="u-press h-48 rounded-full bg-[#8A2E14] text-style-body font-semibold text-white" data-pilot-delete-confirm="">
++                {state === 'deleting' ? 'Deleting…' : 'Delete'}
++              </button>
++              <button type="button" onClick={() => setConfirm(false)} className="u-press h-48 rounded-full text-style-body text-text-primary">Keep it</button>
++            </div>
++          </div>
++        </div>,
++        document.body,
++      )}
++    </section>
++  )
++}
+diff --git a/src/pilot/pilot.test.ts b/src/pilot/pilot.test.ts
+new file mode 100644
+index 0000000..15b5b0a
+--- /dev/null
++++ b/src/pilot/pilot.test.ts
+@@ -0,0 +1,103 @@
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { beforeEach, describe, expect, it, vi } from 'vitest'
++import { FACES, FORMATS, READING, WORDS, bandOf, formatAt, normaliseCode, pilotEvent, valueOf } from './shape'
++import { OUTBOX_KEY, PILOT_KEY, flushOutbox, join, leavePilot, newPid, nextFormat, readPilot, recordChapter, recordCheckin } from './store'
++
++/** The real check-in pilot on the device (U317, J424): the simulator's check-in, the id, the outbox, joining and leaving. */
++
++describe('pilot check-in shape', () => {
++  it('asks and records exactly as the simulator does (voices3.mjs)', async () => {
++    const docs = resolve(__dirname, '../../docs/simulation/board/series-b/iteration3/voices3.mjs')
++    const v3 = (await import(/* @vite-ignore */ pathToFileURL(docs).href)) as { FORMATS: string[]; FACES: string[]; WORDS: string[]; READING: number[]; bandOf: (v: number) => number }
++    expect(FORMATS).toEqual(v3.FORMATS)
++    expect([...FACES]).toEqual(v3.FACES)
++    expect([...WORDS]).toEqual(v3.WORDS)
++    expect([...READING]).toEqual(v3.READING)
++    for (let v = 0; v <= 10; v++) expect(bandOf(v)).toBe(v3.bandOf(v))
++  })
++
++  it('rotates face, word, face, word, number and records a band as its top', () => {
++    expect([0, 1, 2, 3, 4, 5].map(formatAt)).toEqual(['face', 'word', 'face', 'word', 'number', 'face'])
++    expect(valueOf('face', 0)).toBe(2)
++    expect(valueOf('word', 4)).toBe(10)
++    expect(valueOf('number', 7)).toBe(7)
++  })
++
++  it('reads an invite code however it is typed, and refuses look-alikes', () => {
++    expect(normaliseCode('abcd efgh')).toBe('ABCDEFGH')
++    expect(normaliseCode('ABCD-2345')).toBe('ABCD2345')
++    expect(normaliseCode('ABCDEFG0')).toBeNull()
++    expect(normaliseCode('short')).toBeNull()
++    expect(normaliseCode(null)).toBeNull()
++  })
++
++  it('has no field for a name, email, contact or location', () => {
++    const keys = pilotEvent.options.flatMap((o) => Object.keys(o.shape))
++    expect([...new Set(keys)].sort()).toEqual(['after', 'at', 'before', 'ch', 'flip', 'format', 'lead', 'listened', 'minutes', 'note', 'safety', 'type', 'v'])
++  })
++})
++
++describe('pilot store', () => {
++  const sent: { method: string; body: Record<string, unknown> }[] = []
++  let answer: (body: Record<string, unknown>, method: string) => Response
++  beforeEach(() => {
++    localStorage.clear()
++    sessionStorage.clear()
++    sent.length = 0
++    answer = () => new Response(JSON.stringify({ configured: true, stored: true }))
++    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
++      const body = JSON.parse(String(init.body ?? '{}')) as Record<string, unknown>
++      sent.push({ method: String(init.method), body })
++      return answer(body, String(init.method))
++    }))
++  })
++
++  it('makes a random pseudonymous id', () => {
++    const a = newPid(), b = newPid()
++    expect(a).toMatch(/^p-[a-z2-7]{20}$/)
++    expect(a).not.toBe(b)
++  })
++
++  it('joins only when the server takes the consent', async () => {
++    answer = () => new Response(JSON.stringify({ configured: true, error: 'This invite is not valid' }), { status: 403 })
++    expect(await join('ABCDEFGH')).toEqual({ ok: false, reason: 'invalid' })
++    expect(readPilot()).toBeNull()
++    answer = () => new Response(JSON.stringify({ configured: false }))
++    expect(await join('ABCDEFGH')).toEqual({ ok: false, reason: 'not-open' })
++    expect(readPilot()).toBeNull()
++    answer = () => new Response(JSON.stringify({ configured: true, stored: true }))
++    expect(await join('ABCDEFGH', 1_000)).toEqual({ ok: true })
++    expect(readPilot()).toMatchObject({ code: 'ABCDEFGH', consentedAt: 1_000, played: 0, answered: 0 })
++    expect(sent.at(-1)!.body).toMatchObject({ code: 'ABCDEFGH', event: { type: 'consent', v: 1 } })
++    expect(Object.keys(localStorage).sort()).toEqual([PILOT_KEY])
++  })
++
++  it('counts chapters, rotates formats and keeps an offline check-in in the outbox', async () => {
++    await join('ABCDEFGH')
++    expect(recordChapter({ flip: 'sleep', lead: 'Respiratory Awareness', minutes: 10, listened: 600 })).toBe(1)
++    expect(nextFormat(readPilot()!)).toBe('face')
++    answer = () => { throw new TypeError('offline') }
++    const r = await recordCheckin({ ch: 1, format: 'face', before: 4, after: 8 })
++    expect(r).toEqual({ ok: false, reason: 'offline' })
++    expect(nextFormat(readPilot()!)).toBe('word')
++    expect(JSON.parse(localStorage.getItem(OUTBOX_KEY)!).length).toBeGreaterThan(0)
++    answer = () => new Response(JSON.stringify({ configured: true, stored: true }))
++    expect(await flushOutbox()).toEqual({ ok: true })
++    expect(JSON.parse(localStorage.getItem(OUTBOX_KEY)!)).toEqual([])
++    expect(sent.filter((s) => s.method === 'POST').map((s) => (s.body.event as { type: string }).type)).toContain('checkin')
++  })
++
++  it('deletes on the server first, and keeps the id when the server cannot be reached', async () => {
++    await join('ABCDEFGH')
++    answer = () => { throw new TypeError('offline') }
++    expect(await leavePilot()).toEqual({ ok: false })
++    expect(readPilot()).not.toBeNull()
++    answer = () => new Response(JSON.stringify({ configured: true, deleted: true }))
++    const pid = readPilot()!.pid
++    expect(await leavePilot()).toEqual({ ok: true })
++    expect(sent.at(-1)).toMatchObject({ method: 'DELETE', body: { pid } })
++    expect(readPilot()).toBeNull()
++    expect(localStorage.getItem(OUTBOX_KEY)).toBeNull()
++  })
++})
+diff --git a/src/pilot/shape.ts b/src/pilot/shape.ts
+new file mode 100644
+index 0000000..d238579
+--- /dev/null
++++ b/src/pilot/shape.ts
+@@ -0,0 +1,82 @@
++import { z } from 'zod'
++
++/**
++ * The real check-in pilot (U317, J424): the shapes a participant's device sends to /api/pilot. Pure, no React, no
++ * storage. The server restates them (api/_lib/pilot.ts; a separate deploy target) and api/_lib/pilot.test.ts checks
++ * both accept and refuse the same examples.
++ *
++ * The check-in is asked the way the simulator asks it from Iteration 3rd on (docs/simulation/board/series-b/
++ * iteration3/voices3.mjs): a face, a word or a number, rotating face → word → face → word → number, for before the
++ * chapter and now. A face or a word is recorded as its band's top on the 0–10 scale (READING), exactly as the
++ * simulated brain records it, so a real run and a simulated run read the same way. Checked against voices3.mjs in
++ * shape.test.ts.
++ */
++
++export type CheckinFormat = 'face' | 'word' | 'number'
++export const FORMATS: CheckinFormat[] = ['face', 'word', 'face', 'word', 'number']
++export const WORDS = ['rough', 'low', 'ok', 'good', 'great'] as const
++/** The simulator's faces, for the export and the admin page (the app shows its own mood drawings in their place). */
++export const FACES = ['😣', '😕', '😐', '🙂', '😄'] as const
++/** 0–10 to one of five bands, and the value recorded for a band (its top: 0–2 reads 2, so very low stays very low). */
++export const bandOf = (v: number) => (v <= 2 ? 0 : v <= 4 ? 1 : v <= 6 ? 2 : v <= 8 ? 3 : 4)
++export const READING = [2, 4, 6, 8, 10] as const
++
++export const formatAt = (i: number): CheckinFormat => FORMATS[((i % FORMATS.length) + FORMATS.length) % FORMATS.length]
++
++/** The value sent for an answer: a band index (face, word) becomes its READING, a number stays itself. */
++export const valueOf = (format: CheckinFormat, answer: number) => (format === 'number' ? answer : READING[answer])
++
++export const NOTE_MAX = 280
++export const PID = /^p-[a-z2-7]{20}$/
++export const CODE = /^[A-HJKMNP-Z2-9]{8}$/
++export const ADMIN_HEADER = 'x-pilot-admin-token'
++
++/** Normalises a typed or linked code ("abcd efgh" → "ABCDEFGH"); null when it cannot be one. */
++export function normaliseCode(raw: string | null | undefined): string | null {
++  const c = (raw ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
++  return CODE.test(c) ? c : null
++}
++
++const at = z.number().int().positive()
++const ch = z.number().int().min(1).max(500)
++export const pilotEvent = z.discriminatedUnion('type', [
++  z.object({ type: z.literal('consent'), at, v: z.literal(1) }).strict(),
++  z.object({
++    type: z.literal('chapter'),
++    at,
++    ch,
++    flip: z.enum(['sleep', 'stress', 'worry', 'mood', 'none']),
++    lead: z.string().min(1).max(80),
++    minutes: z.number().int().min(1).max(120),
++    listened: z.number().int().min(0).max(14_400),
++  }).strict(),
++  z.object({
++    type: z.literal('checkin'),
++    at,
++    ch,
++    format: z.enum(['face', 'word', 'number']),
++    before: z.number().int().min(0).max(10),
++    after: z.number().int().min(0).max(10),
++    note: z.string().max(NOTE_MAX).optional(),
++    safety: z.enum(['crisis', 'care']).optional(),
++  }).strict(),
++])
++export type PilotEvent = z.infer<typeof pilotEvent>
++export type ChapterEvent = Extract<PilotEvent, { type: 'chapter' }>
++export type CheckinEvent = Extract<PilotEvent, { type: 'checkin' }>
++
++/** What PlayerV15's Finish hands the pilot check-in (router state). */
++export interface PilotFinish {
++  /** Unique per Finish tap, so a reload never records the chapter twice. */
++  id: string
++  title: string
++  /** The chapter's planned length in minutes, and how many seconds were heard. */
++  minutes: number
++  listened: number
++  /** Where Continue goes (the chapter's chat, as before the pilot) and the state it carries. */
++  next: string
++  nextState?: unknown
++}
++
++/** An event as the server stores it: the invite code and the server's time added. */
++export type StoredEvent = PilotEvent & { code: string; t: string }
+diff --git a/src/pilot/store.ts b/src/pilot/store.ts
+new file mode 100644
+index 0000000..f43fc8a
+--- /dev/null
++++ b/src/pilot/store.ts
+@@ -0,0 +1,143 @@
++import { z } from 'zod'
++import { deletePilotData, sendPilotEvent } from '../api/pilot'
++import { readJson, removeKey, writeJson } from '../lib/storage'
++import { RELEASES } from '../versions/releases'
++import { CODE, PID, formatAt, pilotEvent, type CheckinFormat, type PilotEvent } from './shape'
++
++/**
++ * The real check-in pilot on this device (U317, J424). Only a random participant id, the invite code, the consent
++ * time and two counters live here (lib/storage): no name, email, contact or location. Events go to /api/pilot through
++ * a small outbox, so a check-in made offline is sent with the next one instead of being lost.
++ *
++ * Light on purpose (no brain, no React): AuthContext and PlayerV15 import it.
++ */
++
++export const PILOT_KEY = 'aurelia.pilot'
++export const OUTBOX_KEY = 'aurelia.pilot.outbox'
++const OUTBOX_MAX = 200
++
++export interface PilotRecord {
++  pid: string
++  code: string
++  consentedAt: number
++  /** Chapters finished in the pilot (the next one is played + 1). */
++  played: number
++  /** Check-ins answered: picks the next format (face → word → face → word → number). */
++  answered: number
++}
++
++const schema = z.object({
++  pid: z.string().regex(PID),
++  code: z.string().regex(CODE),
++  consentedAt: z.number(),
++  played: z.number().int().min(0),
++  answered: z.number().int().min(0),
++}).nullable()
++
++export const readPilot = (): PilotRecord | null => (RELEASES.checkinPilot ? readJson(PILOT_KEY, schema, null) : null)
++/** True on staging for a browser that joined the pilot. */
++export const inPilot = () => readPilot() !== null
++const writePilot = (r: PilotRecord) => writeJson(PILOT_KEY, r)
++
++const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
++/** 100 random bits, base32: `p-` + 20 characters. */
++export function newPid(random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
++  return `p-${[...random(20)].map((b) => ALPHABET[b & 31]).join('')}`
++}
++
++export const nextFormat = (r: Pick<PilotRecord, 'answered'>): CheckinFormat => formatAt(r.answered)
++
++/* ------------------------------------------------------------ the outbox */
++
++interface Queued { code: string; pid: string; event: PilotEvent }
++const outboxSchema = z.array(z.object({ code: z.string().regex(CODE), pid: z.string().regex(PID), event: pilotEvent }))
++const readOutbox = (): Queued[] => readJson(OUTBOX_KEY, outboxSchema, [])
++
++export type SendResult = { ok: true; safety?: 'crisis' | 'care' } | { ok: false; reason: 'not-open' | 'invalid' | 'offline' }
++
++/** Sends everything queued, oldest first; stops at the first failure and keeps the rest. */
++export async function flushOutbox(): Promise<SendResult> {
++  let queue = readOutbox()
++  let last: SendResult = { ok: true }
++  while (queue.length) {
++    const [head, ...rest] = queue
++    try {
++      const r = await sendPilotEvent(head.code, head.pid, head.event)
++      if (!r.configured) return { ok: false, reason: 'not-open' }
++      last = { ok: true, ...(r.safety ? { safety: r.safety } : {}) }
++    } catch (error) {
++      const status = (error as { status?: number }).status ?? 0
++      // A refusal (bad code, consent missing, wrong shape) will not succeed later: drop it rather than block the rest.
++      if (status === 400 || status === 403 || status === 413) {
++        queue = rest
++        writeJson(OUTBOX_KEY, queue)
++        last = { ok: false, reason: 'invalid' }
++        continue
++      }
++      return { ok: false, reason: 'offline' }
++    }
++    queue = rest
++    writeJson(OUTBOX_KEY, queue)
++  }
++  return last
++}
++
++function enqueue(q: Queued) {
++  writeJson(OUTBOX_KEY, [...readOutbox(), q].slice(-OUTBOX_MAX))
++}
++
++/* ------------------------------------------------------------ joining, recording, leaving */
++
++/**
++ * Consent: sent straight away (not queued), because the server is what says whether the code is valid. Only a stored
++ * consent makes this browser a participant.
++ */
++export async function join(code: string, now = Date.now()): Promise<SendResult> {
++  const pid = newPid()
++  try {
++    const r = await sendPilotEvent(code, pid, { type: 'consent', at: now, v: 1 })
++    if (!r.configured) return { ok: false, reason: 'not-open' }
++  } catch (error) {
++    const status = (error as { status?: number }).status ?? 0
++    return { ok: false, reason: status === 403 || status === 400 ? 'invalid' : 'offline' }
++  }
++  writePilot({ pid, code, consentedAt: now, played: 0, answered: 0 })
++  return { ok: true }
++}
++
++/** A chapter finished: counted here, queued for the server. */
++export function recordChapter(e: Omit<Extract<PilotEvent, { type: 'chapter' }>, 'type' | 'at' | 'ch'>, now = Date.now()): number {
++  const r = readPilot()
++  if (!r) return 0
++  const ch = r.played + 1
++  writePilot({ ...r, played: ch })
++  enqueue({ code: r.code, pid: r.pid, event: { type: 'chapter', at: now, ch, ...e } })
++  void flushOutbox()
++  return ch
++}
++
++/** A check-in: queued and sent now; the answer says whether the note was flagged. */
++export async function recordCheckin(e: Omit<Extract<PilotEvent, { type: 'checkin' }>, 'type' | 'at'>, now = Date.now()): Promise<SendResult> {
++  const r = readPilot()
++  if (!r) return { ok: false, reason: 'not-open' }
++  writePilot({ ...r, answered: r.answered + 1 })
++  enqueue({ code: r.code, pid: r.pid, event: { type: 'checkin', at: now, ...e } })
++  return flushOutbox()
++}
++
++/**
++ * Delete my data: the server copy first, then this device's record and outbox. If the server cannot be reached, the
++ * local record is kept so the person can try again (leaving it would orphan their data with no way to delete it).
++ */
++export async function leavePilot(): Promise<{ ok: boolean }> {
++  const r = readPilot()
++  if (!r) return { ok: true }
++  try {
++    await deletePilotData(r.pid)
++  } catch {
++    return { ok: false }
++  }
++  removeKey(PILOT_KEY)
++  removeKey(OUTBOX_KEY)
++  return { ok: true }
++}
+diff --git a/src/playground/overrides.test.ts b/src/playground/overrides.test.ts
+index 3aeb6d7..90b0cd3 100644
+--- a/src/playground/overrides.test.ts
++++ b/src/playground/overrides.test.ts
+@@ -111,7 +111,7 @@ describe('playground overrides (U288)', () => {
+       ['src/main.tsx', 'PLAYGROUND ?'],
+       ['src/App.tsx', 'PLAYGROUND ? <PlaygroundBridge />'],
+       ['src/components/SiteLock.tsx', 'if (PLAYGROUND ||'],
+-      ['src/auth/AuthContext.tsx', 'useState(PLAYGROUND)'],
++      ['src/auth/AuthContext.tsx', 'useState(() => PLAYGROUND ||'], // U317: or a browser in the real check-in pilot
+       ['src/versions/versions.ts', 'if (PLAYGROUND) return playgroundUi()'],
+       ['src/lib/photos.ts', 'if (PLAYGROUND) return'],
+       ['src/demo/FeatureFlags.tsx', 'enabled: !PLAYGROUND'],
+diff --git a/src/v15/PlayerV15.tsx b/src/v15/PlayerV15.tsx
+index 0dfdac7..f095865 100644
+--- a/src/v15/PlayerV15.tsx
++++ b/src/v15/PlayerV15.tsx
+@@ -14,6 +14,8 @@ import { DEFAULT_FLIP } from '../v10/store'
+ import { PlayerAskSheetV15 } from './PlayerAskSheetV15'
+ import { FALLBACK_TONE, SCRIPT_LINES, askWithContext, clock, contextChip, contextLine, finishVisible, rgb, transcriptIndex } from './player'
+ import { logEvent } from './store'
++import { inPilot } from '../pilot/store'
++import type { PilotFinish } from '../pilot/shape'
+ import { useCoverTone } from './useCoverTone'
+ import { useJourneyV15 } from './useJourneyV15'
+ 
+@@ -83,7 +85,14 @@ export function PlayerV15() {
+     if (playing) toggle()
+     logEvent('feat.use', { f: 'player.finish', ch: chapter })
+     // The after-chapter step: the session's chat, which asks how it went.
+-    navigate(chatPath, { state: { ask: `I finished chapter ${chapter} of ${title}.` } })
++    const ask = { ask: `I finished chapter ${chapter} of ${title}.` }
++    // U317: in the real check-in pilot, the check-in comes first, then the same chat.
++    if (inPilot()) {
++      const state: PilotFinish = { id: `${Date.now()}`, title, minutes: duration / 60, listened: Math.min(elapsed, duration), next: chatPath, nextState: ask }
++      navigate('/pilot/check-in', { state })
++      return
++    }
++    navigate(chatPath, { state: ask })
+   }
+ 
+   const fade = {
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 58a9265..0e0f95d 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -168,4 +168,12 @@ export const RELEASES = {
+   sourceImpact: BUILD.environment !== 'production',
+   /** Admin → Wellness model → Causal AI & AKPs (U309, J415): the plain-words explainer of how the AI brain learns which AKPs help (the causal chain, the loop, lead-only credit, what we can and cannot say) with live numbers from the Simulation Board. Text also in docs/simulation/causal-ai-and-akps.md. Staging only until asked. */
+   causalAiDoc: BUILD.environment !== 'production',
++  /**
++   * Real check-in pilot (U317, J424; the product owner's "Kumpulkan check-in nyata" after Iteration 4th): an invite-only
++   * pilot on staging. /pilot?code=… (consent in plain words), the face / word / number check-in after each chapter of
++   * design v15 with an optional note (safety words store only a flag), Delete my data in Settings, /api/pilot (reads need
++   * PILOT_ADMIN_TOKEN) and Admin → Wellness model → Real check-in pilot. Plan: docs/pilot/REAL-CHECKIN-PILOT.md.
++   * Never on production: the endpoint also refuses there.
++   */
++  checkinPilot: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

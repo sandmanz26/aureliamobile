@@ -1,0 +1,1368 @@
+From 7634c4b52cc7d25cbbd9767c8b810ccd7bb1da4e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 17:23:55 +0000
+Subject: [PATCH] Admin Chapters: the chapter as the one unit (contract, page,
+ Coach Planner)
+
+chapters.ts is the shared Chapter contract (layers, AKPs, cost, draft prompt,
+check-in) read from the one model, plus gamePlan/replan for the Coach Planner.
+/admin/chapters draws the journey, a chapter's anatomy, cost per chapter up to
+cost per StateFlip, and the planner simulator. Staging only (RELEASES.chapters).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                            |   9 +
+ src/admin/AdminLayout.tsx              |   4 +
+ src/admin/data/chapters.test.ts        | 122 +++++
+ src/admin/data/chapters.ts             | 407 ++++++++++++++++
+ src/admin/data/harmony.test.ts         |  12 +
+ src/admin/pages/AiBrainPage.tsx        |   3 +-
+ src/admin/pages/DictionaryPage.tsx     |   3 +-
+ src/admin/pages/lab/ChaptersPage.tsx   | 620 +++++++++++++++++++++++++
+ src/admin/pages/lab/StateFlipsPage.tsx |   7 +-
+ src/demo/modules.ts                    |   1 +
+ src/versions/releases.ts               |   2 +
+ 11 files changed, 1187 insertions(+), 3 deletions(-)
+ create mode 100644 src/admin/data/chapters.test.ts
+ create mode 100644 src/admin/data/chapters.ts
+ create mode 100644 src/admin/pages/lab/ChaptersPage.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 182498a..4e684fe 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -96,6 +96,7 @@ const BuyerResultsPage = lazy(() => import('./admin/pages/BuyerResultsPage').the
+ const BuyerAgentReportPage = lazy(() => import('./admin/pages/reports/BuyerAgentReportPage').then((m) => ({ default: m.BuyerAgentReportPage })))
+ const SessionBuilderPage = lazy(() => import('./admin/pages/lab/SessionBuilderPage').then((m) => ({ default: m.SessionBuilderPage })))
+ const TherapeuticFunnelPage = lazy(() => import('./admin/pages/lab/TherapeuticFunnelPage').then((m) => ({ default: m.TherapeuticFunnelPage })))
++const ChaptersPage = lazy(() => import('./admin/pages/lab/ChaptersPage').then((m) => ({ default: m.ChaptersPage })))
+ const StateFlipsPage = lazy(() => import('./admin/pages/lab/StateFlipsPage').then((m) => ({ default: m.StateFlipsPage })))
+ const TherapeuticMapPage = lazy(() => import('./admin/pages/lab/TherapeuticMapPage').then((m) => ({ default: m.TherapeuticMapPage })))
+ const HealingMapPage = lazy(() => import('./admin/pages/lab/HealingMapPage').then((m) => ({ default: m.HealingMapPage })))
+@@ -282,6 +283,14 @@ export default function App() {
+                 </ModuleGuard>
+               } />
+             )}
++            {/* U170 (J226): chapters as the one unit. Staging only (RELEASES). */}
++            {RELEASES.chapters && (
++              <Route path="chapters" element={
++                <ModuleGuard module="adminChapters">
++                  <ChaptersPage />
++                </ModuleGuard>
++              } />
++            )}
+             {RELEASES.buyerAgent && (
+               <Route path="buyer-agent" element={
+                 <ModuleGuard module="adminBuyerAgent">
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index c9c367c..e239092 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -1,5 +1,6 @@
+ import {
+   ArrowRightLeft,
++  Clapperboard,
+   BadgeDollarSign,
+   BookA,
+   Blocks,
+@@ -227,6 +228,7 @@ const NAV: NavGroup[] = [
+ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/ai-brain': LayoutGrid,
+   '/admin/stateflips': ArrowRightLeft,
++  '/admin/chapters': Clapperboard,
+   '/admin/akps': Blocks,
+   '/admin/dictionary': BookA,
+   '/admin/session-builder': Workflow,
+@@ -287,6 +289,8 @@ const NAV2: NavGroup[] = [
+       { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, share of each target reached, feature ranking' },
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
++      // U170 (J226): chapters as the one unit. Staging only (RELEASES).
++      ...(RELEASES.chapters ? [{ to: '/admin/chapters', label: 'Chapters', flag: 'adminChapters', hint: 'One chapter = progress, learning, cost and habit: its five layers, cost per chapter, and the Coach Planner' }] : []),
+       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
+       ...(RELEASES.stateFlips
+         ? [
+diff --git a/src/admin/data/chapters.test.ts b/src/admin/data/chapters.test.ts
+new file mode 100644
+index 0000000..c9e78ac
+--- /dev/null
++++ b/src/admin/data/chapters.test.ts
+@@ -0,0 +1,122 @@
++import { describe, expect, it } from 'vitest'
++import { baseAkpById } from './akps'
++import { chapterMinutes, chaptersFor, chapterTotals, costPerFlipAt, gamePlan, mediaCostAt, MODEL_MINUTES, replan, SLEEP_FLIP_ID } from './chapters'
++import { MEDIA, total } from './costModel'
++import { sleepFlip } from './flipModel'
++import { sleepChapterPlan } from './sleepChapterPlan'
++import { calibrationChapters } from './stateFlipFormulas'
++
++describe('the Chapter contract (U170)', () => {
++  const list = chaptersFor(SLEEP_FLIP_ID)
++
++  it('has the one model’s 42 chapters for start 25, numbered and id’d', () => {
++    expect(list).toHaveLength(calibrationChapters(1))
++    expect(list).toHaveLength(42)
++    expect(list[6].id).toBe('CH-SF-PHY-01-007')
++    list.forEach((c, i) => expect(c.number).toBe(i + 1))
++  })
++
++  it('follows sleepChapterPlan for score, uplift, progress and layer', () => {
++    const plan = sleepChapterPlan()
++    list.forEach((c, i) => {
++      expect(c.scoreBefore).toBe(plan[i].before)
++      expect(c.scoreAfter).toBe(plan[i].after)
++      expect(c.causalLayer).toBe(plan[i].layer)
++      expect(c.progressToTarget).toBe(plan[i].progress)
++    })
++    expect(list.at(-1)!.progressToTarget).toBe(1)
++    expect(list.at(-1)!.reaches).toBe('Z')
++  })
++
++  it('keeps minutes between 3 and 8, by layer', () => {
++    for (const c of list) {
++      expect(c.minutes).toBeGreaterThanOrEqual(3)
++      expect(c.minutes).toBeLessThanOrEqual(8)
++      expect(c.minutes).toBe(chapterMinutes(c.causalLayer, c.number))
++    }
++  })
++
++  it('has every AKP in the catalogue, five layers, and no video cost', () => {
++    for (const c of list) {
++      for (const m of MEDIA) for (const a of c.layers[m].akps) expect(baseAkpById(a.id), a.id).toBeDefined()
++      expect(c.layers.script.akps).toHaveLength(2)
++      expect(c.layers.video.cost).toBe(0)
++      expect(c.totalCost).toBeCloseTo(MEDIA.reduce((t, m) => t + c.layers[m].cost, 0), 10)
++    }
++  })
++
++  it('prices each chapter with costModel at its own length', () => {
++    for (const c of list) expect(c.totalCost).toBeCloseTo(total(mediaCostAt(c.minutes)), 10)
++  })
++
++  it('builds a readable, deterministic draft prompt', () => {
++    const c = list[0]
++    expect(c.prompt).toMatch(/^DRAFT PROMPT, NOT SENT/)
++    expect(c.prompt).toContain('3 minutes')
++    for (const a of c.layers.voice.akps) expect(c.prompt).toContain(a.id)
++    expect(chaptersFor(SLEEP_FLIP_ID)[0].prompt).toBe(c.prompt)
++  })
++
++  it('uses the four sleep markers as the check-in', () => {
++    expect(list[0].checkIn.questions.map((q) => q.id)).toEqual(['latency', 'wakings', 'hours', 'energy'])
++  })
++
++  it('returns no chapters for StateFlips without a per-chapter plan', () => {
++    expect(chaptersFor('SF-MEN-01')).toEqual([])
++  })
++
++  it('totals agree with the one model', () => {
++    const t = chapterTotals()
++    const s = sleepFlip(1)
++    // At the model's 10 minutes the formula gives the model's figure exactly.
++    expect(total(mediaCostAt(MODEL_MINUTES))).toBeCloseTo(s.costPerChapter, 10)
++    expect(costPerFlipAt(s.costPerChapter)).toBeCloseTo(s.costPerFlip, 10)
++    expect(t.model.costPerFlip).toBe(s.costPerFlip)
++    // With shorter chapters, the same formula on the mean chapter cost.
++    expect(t.costPerFlip).toBeCloseTo((t.meanCostPerChapter * s.chaptersPlayed) / s.chance, 10)
++    expect(t.costPerFlip).toBeLessThan(s.costPerFlip)
++    expect(t.oneJourney).toBeCloseTo(list.reduce((a, c) => a + c.totalCost, 0), 10)
++    expect(t.per1000Flips).toBeCloseTo(t.costPerFlip * 1000, 6)
++  })
++})
++
++describe('the Coach Planner (gamePlan, replan)', () => {
++  const base = { startScore: 25, minutesPerDay: 15, daysPerWeek: 5, busyDays: [2] }
++
++  it('plans the model’s chapters and fits each day’s minutes', () => {
++    const p = gamePlan(base)
++    expect(p.chapters).toBe(42)
++    expect(p.totalMinutes).toBe(chaptersFor(SLEEP_FLIP_ID).reduce((t, c) => t + c.minutes, 0))
++    expect(p.days.flatMap((d) => d.slots)).toHaveLength(42)
++    for (const d of p.days) {
++      if (d.rest) expect(d.slots).toHaveLength(0)
++      if (d.busy) expect(d.slots.length).toBeLessThanOrEqual(1)
++      expect(d.slots.length).toBeLessThanOrEqual(3)
++      if (d.slots.length > 1) expect(d.minutes).toBeLessThanOrEqual(15)
++    }
++    expect(p.chance).toBe(sleepFlip(1).chance)
++  })
++
++  it('a higher start needs fewer chapters; more minutes need fewer days', () => {
++    expect(gamePlan({ ...base, startScore: 50 }).chapters).toBeLessThan(42)
++    expect(gamePlan({ ...base, minutesPerDay: 30 }).calendarDays).toBeLessThan(gamePlan(base).calendarDays)
++  })
++
++  it('better compresses, same swaps, worse extends; played chapters stay', () => {
++    const p = gamePlan(base)
++    const b = replan(p, 'better', 10)
++    expect(b.plan.chapters).toBeLessThan(42)
++    expect(b.skipped.length).toBe(42 - b.plan.chapters)
++    const s = replan(p, 'same', 10)
++    expect(s.plan.chapters).toBe(42)
++    expect(s.swapped).toEqual(['11', '12', '13'])
++    expect(s.plan.slots[10].lead).not.toBe(p.slots[10].lead)
++    const w = replan(p, 'worse', 10)
++    expect(w.plan.chapters).toBe(42 + w.added.length)
++    expect(w.added[0]).toBe('11r')
++    for (const r of [b, s, w]) {
++      expect(r.plan.played).toBe(10)
++      expect(r.plan.slots.slice(0, 10)).toEqual(p.slots.slice(0, 10))
++    }
++  })
++})
+diff --git a/src/admin/data/chapters.ts b/src/admin/data/chapters.ts
+new file mode 100644
+index 0000000..d963c1b
+--- /dev/null
++++ b/src/admin/data/chapters.ts
+@@ -0,0 +1,407 @@
++/**
++ * Chapters (U170, J226): the one unit the business owner wants everything
++ * counted in. A chapter is a short audio sitting (3–8 minutes) and it is, at
++ * the same time:
++ *   1. a step of progress towards a StateFlip (score before → after),
++ *   2. a learning event: a check-in after it tells the AI which AKPs worked,
++ *   3. a unit of cost (cost per chapter → cost per StateFlip → per 1,000 flips),
++ *   4. a habit: one short thing to do, most days.
++ *
++ * This file is the data contract the admin, the app and the backend share
++ * (docs/FOR-BACKEND.md, "Chapter (contract draft)"). Pure, no React. It adds
++ * no model of its own: the score path is `sleepChapterPlan()` (the one model's
++ * trajectory, 42 chapters from 25), the price of each media is `chapterCost()`
++ * from costModel with the same Balanced preset the model uses, and chance and
++ * chapters played come from `sleepFlip()` (flipModel).
++ *
++ * Assumptions (labelled on the page):
++ *   - Minutes: chapter 1 is 3 minutes (a first taste), mood chapters 4, habit
++ *     chapters 6, skill chapters 8. Mood moves in hours, so short and easy;
++ *     a habit needs a practised routine; a skill needs the longest practice.
++ *   - The one model prices a chapter at 10 minutes. Here each chapter is priced
++ *     at its own length; `costPerFlipAt()` turns either price into a cost per
++ *     StateFlip with the model's own formula, so at 10 minutes it gives the
++ *     model's figure exactly (harmony.test.ts).
++ *   - Video is 0: audio-first, no video in the MVP (the Change Plan).
++ *   - The Coach Planner's pacing and re-planning rules (below) are ours, until
++ *     real check-ins exist.
++ */
++import { baseAkpById } from './akps'
++import { chapterCost, MEDIA, PRESETS, presetInputs, STAGES, total, type Media, type MediaCost, type Stage } from './costModel'
++import { sleepFlip } from './flipModel'
++import { sleepChapterPlan, type ChapterDriver } from './sleepChapterPlan'
++import { trajectory } from './stateFlipFormulas'
++import { BAD_SCORE, GOOD_SCORE, layerAt, MARKERS, milestoneOf, type Layer, type MilestoneId } from './stateFlipSleep'
++
++export const SLEEP_FLIP_ID = 'SF-PHY-01'
++const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
++/** The chapter length the one model prices (flipModel, stateFlipFormulas). */
++export const MODEL_MINUTES = 10
++
++/** Causal layer → the step its stretch leads to. */
++export const STEP_OF: Record<Layer, MilestoneId> = { mood: 'X', habit: 'Y', skill: 'Z' }
++
++/** Minutes of a chapter (assumption, see the header). */
++export function chapterMinutes(layer: Layer, number: number): number {
++  if (number === 1) return 3
++  return layer === 'mood' ? 4 : layer === 'habit' ? 6 : 8
++}
++
++export const MINUTES_RULE = 'Chapter 1: 3 min (a first taste). Mood chapters 4 min (mood moves in hours: short and easy), habit chapters 6 min (a routine to practise), skill chapters 8 min (the longest practice). Assumption until real listening data.'
++
++/** Price of one chapter of a given length, by media (Balanced preset × the stage's cost factor). */
++export function mediaCostAt(minutes: number, stage: Stage = 1): MediaCost {
++  const c = chapterCost(presetInputs(BALANCED, minutes))
++  const f = STAGES[stage].costFactor
++  const out = {} as MediaCost
++  for (const m of MEDIA) out[m] = c[m] * f
++  return out
++}
++
++/** The model's formula: cost per chapter × chapters played per starter ÷ chance it works. */
++export function costPerFlipAt(costPerChapter: number, stage: Stage = 1): number {
++  const s = sleepFlip(stage)
++  return (costPerChapter * s.chaptersPlayed) / s.chance
++}
++
++export type ChapterStatus = 'draft' | 'generated' | 'played' | 'checked-in'
++
++export interface ChapterAkp {
++  id: string
++  name: string
++  role: string
++}
++
++export interface ChapterLayerPart {
++  media: Media
++  akps: ChapterAkp[]
++  /** US dollars for one person, this chapter (estimate). */
++  cost: number
++  note?: string
++}
++
++export interface CheckInQuestion {
++  id: string
++  question: string
++  unit: string
++}
++
++export interface Chapter {
++  /** e.g. CH-SF-PHY-01-007 */
++  id: string
++  stateFlipId: string
++  number: number
++  step: MilestoneId
++  causalLayer: Layer
++  minutes: number
++  scoreBefore: number
++  scoreAfter: number
++  uplift: number
++  /** Share of the way from 25 to 85, 0–1. */
++  progressToTarget: number
++  /** The step this chapter crosses into, if any. */
++  reaches: MilestoneId | null
++  layers: Record<Media, ChapterLayerPart>
++  totalCost: number
++  /** The draft prompt the backend would send; not sent anywhere today. */
++  prompt: string
++  checkIn: { when: string; questions: CheckInQuestion[]; signal: string }
++  status: ChapterStatus
++}
++
++const pad = (n: number) => String(n).padStart(3, '0')
++export const chapterId = (flip: string, n: number) => `CH-${flip}-${pad(n)}`
++
++const akp = (d: ChapterDriver): ChapterAkp => ({ id: d.id, name: d.name, role: d.role })
++
++const LAYER_AIM: Record<Layer, string> = {
++  mood: 'calm the evening and lower arousal before bed',
++  habit: 'practise a wind-down routine and a regular bedtime',
++  skill: 'build the skill of settling back to sleep without effort',
++}
++
++/** The assembled prompt (deterministic, readable). */
++export function assemblePrompt(c: Pick<Chapter, 'number' | 'step' | 'causalLayer' | 'minutes' | 'scoreBefore' | 'layers'>): string {
++  const names = (m: Media) => c.layers[m].akps.map((a) => `${a.name} [${a.id}]`).join('; ') || 'none'
++  return [
++    `DRAFT PROMPT, NOT SENT. Sleep StateFlip (${SLEEP_FLIP_ID}), chapter ${c.number}.`,
++    `Goal: ${LAYER_AIM[c.causalLayer]}. Heading for step ${c.step}. The listener's sleep score is ${c.scoreBefore.toFixed(1)} of 100.`,
++    `Length: ${c.minutes} minutes, spoken slowly (about 105 words a minute).`,
++    `1. Script: write it around ${names('script')}.`,
++    `2. Voice: read it as ${names('voice')}.`,
++    `3. Music: underscore with ${names('music')}.`,
++    `4. Image: one cover in the style of ${names('image')}.`,
++    `5. Video: none (audio-first MVP).`,
++    `Close by inviting tomorrow morning's check-in.`,
++  ].join('\n')
++}
++
++const CHECK_IN_QUESTIONS: CheckInQuestion[] = MARKERS.map((m) => ({ id: m.id, question: m.question, unit: m.unit }))
++
++let SLEEP: Chapter[] | undefined
++
++function sleepChapters(): Chapter[] {
++  if (SLEEP) return SLEEP
++  SLEEP = sleepChapterPlan().map((r) => {
++    const minutes = chapterMinutes(r.layer, r.chapter)
++    const cost = mediaCostAt(minutes)
++    const by = (role: string) => r.drivers.filter((d) => d.role === role).map(akp)
++    const layers: Record<Media, ChapterLayerPart> = {
++      script: { media: 'script', akps: [...by('Leads'), ...by('Supports')], cost: cost.script },
++      voice: { media: 'voice', akps: by('Voice'), cost: cost.voice },
++      music: { media: 'music', akps: by('Music'), cost: cost.music },
++      image: { media: 'image', akps: by('Image'), cost: cost.image },
++      video: { media: 'video', akps: [], cost: cost.video, note: 'Audio-first: no video in the MVP.' },
++    }
++    const base = { number: r.chapter, step: STEP_OF[r.layer], causalLayer: r.layer, minutes, scoreBefore: r.before, layers }
++    return {
++      id: chapterId(SLEEP_FLIP_ID, r.chapter),
++      stateFlipId: SLEEP_FLIP_ID,
++      ...base,
++      scoreAfter: r.after,
++      uplift: r.uplift,
++      progressToTarget: r.progress,
++      reaches: r.reaches,
++      totalCost: total(cost),
++      prompt: assemblePrompt(base),
++      checkIn: { when: 'The morning after the chapter, before the next one (about 20 seconds).', questions: CHECK_IN_QUESTIONS, signal: 'Sleep score = the four answers, each out of 25. Worse, same or better than before tells the Coach Planner how to re-plan.' },
++      status: 'draft' as const,
++    }
++  })
++  return SLEEP
++}
++
++/**
++ * The chapters of a StateFlip. Sleep (SF-PHY-01) in full; the other 124
++ * StateFlips have a chapter count in the one model but no AKP plan per chapter
++ * yet, so they return [] (the page says so).
++ */
++export function chaptersFor(stateFlipId: string): Chapter[] {
++  return stateFlipId === SLEEP_FLIP_ID ? sleepChapters() : []
++}
++
++export interface ChapterTotals {
++  chapters: number
++  minutes: number
++  /** One person's chapters from 25 to 85, at their own lengths. */
++  oneJourney: number
++  meanCostPerChapter: number
++  minCost: number
++  maxCost: number
++  byMedia: MediaCost
++  /** The one model: 10-minute chapters. */
++  model: { costPerChapter: number; costPerFlip: number; chance: number; chaptersPlayed: number; medianChapters: number }
++  /** The model's formula with this page's (shorter) chapters. */
++  costPerFlip: number
++  per1000Starters: number
++  per1000Flips: number
++}
++
++export function chapterTotals(list: Chapter[] = sleepChapters(), stage: Stage = 1): ChapterTotals {
++  const s = sleepFlip(stage)
++  const costs = list.map((c) => c.totalCost)
++  const oneJourney = costs.reduce((a, b) => a + b, 0)
++  const mean = oneJourney / list.length
++  const byMedia = {} as MediaCost
++  for (const m of MEDIA) byMedia[m] = list.reduce((t, c) => t + c.layers[m].cost, 0)
++  const costPerFlip = costPerFlipAt(mean, stage)
++  return {
++    chapters: list.length,
++    minutes: list.reduce((t, c) => t + c.minutes, 0),
++    oneJourney,
++    meanCostPerChapter: mean,
++    minCost: Math.min(...costs),
++    maxCost: Math.max(...costs),
++    byMedia,
++    model: { costPerChapter: s.costPerChapter, costPerFlip: s.costPerFlip, chance: s.chance, chaptersPlayed: s.chaptersPlayed, medianChapters: s.chapters },
++    costPerFlip,
++    per1000Starters: mean * s.chaptersPlayed * 1000,
++    per1000Flips: costPerFlip * 1000,
++  }
++}
++
++/* ================================================== The Coach Planner */
++
++export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
++
++export interface PlanInput {
++  startScore: number
++  minutesPerDay: number
++  daysPerWeek: number
++  /** Weekday indices, 0 = Monday. */
++  busyDays?: number[]
++  stage?: Stage
++}
++
++export type SlotKind = 'planned' | 'repeat' | 'swapped'
++
++export interface PlanSlot {
++  /** Stable key: the chapter number, or e.g. "12r" for a repeat of 12. */
++  key: string
++  chapter: number
++  layer: Layer
++  minutes: number
++  kind: SlotKind
++  /** Lead script AKP. */
++  lead: string
++}
++
++export interface PlanDay {
++  day: number
++  week: number
++  weekday: number
++  busy: boolean
++  rest: boolean
++  slots: PlanSlot[]
++  minutes: number
++}
++
++export interface GamePlan {
++  input: Required<PlanInput>
++  slots: PlanSlot[]
++  days: PlanDay[]
++  chapters: number
++  totalMinutes: number
++  activeDays: number
++  calendarDays: number
++  weeks: number
++  cost: number
++  chance: number
++  /** Chapters already played (after a re-plan). */
++  played: number
++}
++
++/** Pacing rules (assumption). */
++export const PACING = {
++  maxPerDay: 3,
++  text: 'Chapters fill each planned day up to the minutes per day, at most 3 a day; a busy day gets one chapter only (the habit stays, the load drops); a rest day gets none. Days are the first N weekdays from Monday. Assumption until real check-ins.',
++}
++
++const LEADS = [...new Set(sleepChapterPlan().map((r) => r.drivers[0].id))]
++
++function slotsFor(start: number, stage: Stage): PlanSlot[] {
++  const t = trajectory(start, { stage })
++  const plan = sleepChapterPlan()
++  const out: PlanSlot[] = []
++  for (let k = 1; k < t.length; k++) {
++    const layer = layerAt(t[k - 1])
++    const same = plan.find((r) => r.layer === layer && r.chapter >= k) ?? plan.filter((r) => r.layer === layer).at(-1) ?? plan[0]
++    out.push({ key: String(k), chapter: k, layer, minutes: chapterMinutes(layer, k), kind: 'planned', lead: same.drivers[0].id })
++  }
++  return out
++}
++
++function schedule(slots: PlanSlot[], input: Required<PlanInput>): PlanDay[] {
++  const days: PlanDay[] = []
++  let i = 0
++  const active = new Set(Array.from({ length: Math.max(1, Math.min(7, input.daysPerWeek)) }, (_, k) => k))
++  for (let d = 0; i < slots.length && d < 400; d++) {
++    const weekday = d % 7
++    const busy = input.busyDays.includes(weekday)
++    const rest = !active.has(weekday)
++    const day: PlanDay = { day: d + 1, week: Math.floor(d / 7) + 1, weekday, busy, rest, slots: [], minutes: 0 }
++    if (!rest) {
++      const cap = input.minutesPerDay
++      const max = busy ? 1 : PACING.maxPerDay
++      while (i < slots.length && day.slots.length < max) {
++        const m = slots[i].minutes
++        // Every planned day takes at least one chapter, so a short budget (or a busy day) still moves.
++        if (day.minutes + m > cap && day.slots.length > 0) break
++        day.slots.push(slots[i])
++        day.minutes += m
++        i++
++      }
++    }
++    days.push(day)
++  }
++  // Trailing empty days are not part of the plan.
++  while (days.length && !days[days.length - 1].slots.length) days.pop()
++  return days
++}
++
++function build(slots: PlanSlot[], input: Required<PlanInput>, played = 0): GamePlan {
++  const days = schedule(slots, input)
++  const totalMinutes = slots.reduce((t, s) => t + s.minutes, 0)
++  const cost = slots.reduce((t, s) => t + total(mediaCostAt(s.minutes, input.stage)), 0)
++  return {
++    input, slots, days,
++    chapters: slots.length,
++    totalMinutes,
++    activeDays: days.filter((d) => d.slots.length).length,
++    calendarDays: days.length,
++    weeks: Math.ceil(days.length / 7),
++    cost,
++    chance: sleepFlip(input.stage).chance,
++    played,
++  }
++}
++
++export function gamePlan(input: PlanInput): GamePlan {
++  const full: Required<PlanInput> = {
++    startScore: Math.max(0, Math.min(GOOD_SCORE - 1, input.startScore)),
++    minutesPerDay: Math.max(3, input.minutesPerDay),
++    daysPerWeek: Math.max(1, Math.min(7, Math.round(input.daysPerWeek))),
++    busyDays: [...(input.busyDays ?? [])].sort(),
++    stage: input.stage ?? 1,
++  }
++  return build(slotsFor(full.startScore, full.stage), full)
++}
++
++export type CheckInResult = 'worse' | 'same' | 'better'
++
++export const REPLAN_RULES: Record<CheckInResult, string> = {
++  better: 'Better → compress: skip every 5th chapter still to come (it repeated what is already working).',
++  same: 'Same → swap: the next 3 chapters change their lead script AKP to the next one in the same layer; the count stays.',
++  worse: 'Worse → extend: a repeat of the next chapter is added after every 4 chapters still to come.',
++}
++
++export interface Replan {
++  plan: GamePlan
++  rule: string
++  added: string[]
++  skipped: string[]
++  swapped: string[]
++}
++
++/** Re-plan after the check-in that follows chapter `atChapter` (rules are an assumption). */
++export function replan(plan: GamePlan, checkIn: CheckInResult, atChapter: number): Replan {
++  const idx = plan.slots.findIndex((s) => s.chapter === atChapter && s.kind !== 'repeat')
++  const cut = idx < 0 ? plan.slots.length : idx + 1
++  const done = plan.slots.slice(0, cut)
++  const rest = plan.slots.slice(cut).map((s) => ({ ...s }))
++  const added: string[] = []
++  const skipped: string[] = []
++  const swapped: string[] = []
++  let next: PlanSlot[] = rest
++  if (checkIn === 'better') {
++    next = rest.filter((s, i) => {
++      const skip = (i + 1) % 5 === 0
++      if (skip) skipped.push(s.key)
++      return !skip
++    })
++  } else if (checkIn === 'same') {
++    next = rest.map((s, i) => {
++      if (i >= 3) return s
++      swapped.push(s.key)
++      const k = LEADS.indexOf(s.lead)
++      return { ...s, kind: 'swapped' as const, lead: LEADS[(k + 1) % LEADS.length] }
++    })
++  } else {
++    next = []
++    rest.forEach((s, i) => {
++      next.push(s)
++      if (i % 4 === 0) {
++        const r: PlanSlot = { ...s, key: `${s.chapter}r`, kind: 'repeat' }
++        added.push(r.key)
++        next.push(r)
++      }
++    })
++  }
++  return { plan: build([...done, ...next], plan.input, done.length), rule: REPLAN_RULES[checkIn], added, skipped, swapped }
++}
++
++/** Plain label for an AKP id (for the planner's swap list). */
++export const akpName = (id: string) => baseAkpById(id)?.name ?? id
++
++/** Milestone of a score, re-exported for the page. */
++export { milestoneOf, BAD_SCORE, GOOD_SCORE }
+diff --git a/src/admin/data/harmony.test.ts b/src/admin/data/harmony.test.ts
+index d7e8612..be44876 100644
+--- a/src/admin/data/harmony.test.ts
++++ b/src/admin/data/harmony.test.ts
+@@ -5,6 +5,7 @@ import sheet from '../../../docs/briefs/2026-11-30-delivery-sheet.md?raw'
+ import readme from '../../../docs/akp/README.md?raw'
+ import ledger from '../../../docs/research/b2b2c/13-assumptions-and-claims.md?raw'
+ import { STAGES } from './costModel'
++import { chapterTotals, costPerFlipAt } from './chapters'
+ import { allFlipsAverage, planFlip, sleepFlip, sleepFlippedWithin } from './flipModel'
+ import { plainText } from './glossary'
+ import { FLIP_WINDOW_WEEKS, metricLines } from './metricLines'
+@@ -169,3 +170,14 @@ describe('documents sent to the business owner read the live numbers (P0-4, P0-6
+     expect(sheet).toContain(`**${s.foundationByReason['chapter-kit']}**`)
+   })
+ })
++
++describe('Chapters (U170) read the one model', () => {
++  it('42 chapters for start 25, and the model’s cost per StateFlip at 10 minutes', () => {
++    const s = sleepFlip(1)
++    const t = chapterTotals()
++    expect(t.chapters).toBe(planFlip(1).chapters)
++    expect(t.model.costPerFlip).toBe(s.costPerFlip)
++    expect(usd(costPerFlipAt(s.costPerChapter))).toBe('$26.46')
++    expect(t.model.chance).toBe(s.chance)
++  })
++})
+diff --git a/src/admin/pages/AiBrainPage.tsx b/src/admin/pages/AiBrainPage.tsx
+index 0d01fe2..30e7d5b 100644
+--- a/src/admin/pages/AiBrainPage.tsx
++++ b/src/admin/pages/AiBrainPage.tsx
+@@ -1,5 +1,6 @@
+ import { Check, Copy } from 'lucide-react'
+ import { useMemo, useState, type ReactNode } from 'react'
++import { RELEASES } from '../../versions/releases'
+ import { Link } from 'react-router-dom'
+ import { ReportHeaderCard } from './reports/ReportHeaderCard'
+ import { aiBrainBrief } from '../data/reportBriefs'
+@@ -226,7 +227,7 @@ function FunctionCard({ fn, metrics, extra }: { fn: FunctionId; metrics: BrainMe
+ function FunctionExtra({ fn, paid }: { fn: FunctionId; paid: string }) {
+   if (fn === 'wellness') {
+     const s = stateFlipSummary()
+-    return <p className="text-12 text-adm-ink-2">{s.total} StateFlips across 5 dimensions; {akpSummary().byFunction.wellness} wellness AKPs. <Link className="font-medium underline" to="/admin/stateflips">Open StateFlips</Link></p>
++    return <p className="text-12 text-adm-ink-2">{s.total} StateFlips across 5 dimensions; {akpSummary().byFunction.wellness} wellness AKPs. <Link className="font-medium underline" to="/admin/stateflips">Open StateFlips</Link>{RELEASES.chapters && <> · <Link className="font-medium underline" to="/admin/chapters">Open Chapters</Link></>}</p>
+   }
+   if (fn === 'product') return <p className="text-12 text-adm-ink-2">{akps().filter((a) => a.id.startsWith('PR-')).length} product AKPs (PR-). <Link className="font-medium underline" to="/admin/user-journey">Open the user journey</Link></p>
+   return <p className="text-12 text-adm-ink-2">Stages: {STAGES.map((s) => s.title).join(' → ')}. Test 8 would pay: {paid}. <Link className="font-medium underline" to="/admin/business-funnel">Open the business funnel</Link></p>
+diff --git a/src/admin/pages/DictionaryPage.tsx b/src/admin/pages/DictionaryPage.tsx
+index 783031c..50b76e1 100644
+--- a/src/admin/pages/DictionaryPage.tsx
++++ b/src/admin/pages/DictionaryPage.tsx
+@@ -26,6 +26,7 @@ import {
+ import type { LucideIcon } from 'lucide-react'
+ import { useMemo, useState } from 'react'
+ import { Link } from 'react-router-dom'
++import { RELEASES } from '../../versions/releases'
+ import { PageHeader } from '../components/ui'
+ import { GLOSSARY } from '../data/glossary'
+ 
+@@ -65,7 +66,7 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
+     icon: Blocks,
+     words: [
+       { key: 'akp', icon: Blocks, example: 'One breathing pattern, one calm voice, one piece of music, one picture.', where: { to: '/admin/akps', label: 'AKPs' } },
+-      { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
++      { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: RELEASES.chapters ? { to: '/admin/chapters', label: 'Chapters' } : { to: '/admin/session-builder', label: 'How a session is built' } },
+       { key: 'session', icon: Headphones, example: 'What the app calls a chapter.' },
+       { key: 'dojo', icon: Dumbbell, example: 'Grounding first, then balance, like belt levels.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
+       { key: 'causal-layer', icon: Layers, example: 'Mood changes in hours, a habit in weeks, a skill in months.', where: { to: '/admin/stateflips', label: 'StateFlips' } },
+diff --git a/src/admin/pages/lab/ChaptersPage.tsx b/src/admin/pages/lab/ChaptersPage.tsx
+new file mode 100644
+index 0000000..731131d
+--- /dev/null
++++ b/src/admin/pages/lab/ChaptersPage.tsx
+@@ -0,0 +1,620 @@
++import { ArrowRight, Check, Copy, Database, Eye, Lightbulb } from 'lucide-react'
++import { useMemo, useState, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { OnThisPage, type TocItem } from '../../components/OnThisPage'
++import { Badge, PageHeader, Panel, StatCard } from '../../components/ui'
++import {
++  akpName,
++  chaptersFor,
++  chapterTotals,
++  gamePlan,
++  MINUTES_RULE,
++  PACING,
++  replan,
++  SLEEP_FLIP_ID,
++  WEEKDAYS,
++  type Chapter,
++  type CheckInResult,
++  type GamePlan,
++  type Replan,
++} from '../../data/chapters'
++import { MEDIA, type Media } from '../../data/costModel'
++import { BAD_SCORE, GOOD_SCORE, LAYER_TEXT, MILESTONES, type Layer } from '../../data/stateFlipSleep'
++
++/*
++ * Admin → AI brain → Chapters (U170, J226). The business owner's one unit:
++ * progress, learning, cost and habit, drawn so it is easy to picture. All the
++ * numbers come from data/chapters.ts, which reads the one model.
++ */
++
++const usd = (x: number, d = 2) => `$${x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++const LAYER_FILL: Record<Layer, string> = { mood: 'var(--color-adm-s3)', habit: 'var(--color-adm-s4)', skill: 'var(--color-adm-s1)' }
++const LAYER_BG: Record<Layer, string> = { mood: 'bg-adm-s3', habit: 'bg-adm-s4', skill: 'bg-adm-s1' }
++const MEDIA_FILL: Record<Media, string> = { script: 'var(--color-adm-s5)', voice: 'var(--color-adm-s1)', music: 'var(--color-adm-s3)', image: 'var(--color-adm-s4)', video: 'var(--color-adm-axis)' }
++const MEDIA_NAME: Record<Media, string> = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image', video: 'Video' }
++
++const TOC: TocItem[] = [
++  { id: 'ch-journey', label: 'The journey, chapter by chapter' },
++  { id: 'ch-anatomy', label: 'One chapter, taken apart' },
++  { id: 'ch-cost', label: 'Cost per chapter' },
++  { id: 'ch-planner', label: 'Game plan simulator' },
++]
++
++function LayerKey() {
++  return (
++    <div className="flex flex-wrap gap-12 text-12 text-adm-ink-2">
++      {(['mood', 'habit', 'skill'] as Layer[]).map((l) => (
++        <span key={l} className="inline-flex items-center gap-6">
++          <span className={`inline-block size-10 rounded-2 ${LAYER_BG[l]}`} aria-hidden="true" />
++          {LAYER_TEXT[l].name} ({LAYER_TEXT[l].pace})
++        </span>
++      ))}
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------- Header */
++
++function Block({ icon: Icon, title, children }: { icon: typeof Eye; title: string; children: ReactNode }) {
++  return (
++    <div className="flex min-w-0 flex-col gap-6">
++      <h2 className="flex items-center gap-8 text-13 font-semibold text-adm-ink-2">
++        <Icon size={16} aria-hidden="true" className="shrink-0" />
++        {title}
++      </h2>
++      <div className="text-13 leading-relaxed text-adm-ink">{children}</div>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Journey */
++
++function Journey({ list, selected, onSelect }: { list: Chapter[]; selected: number; onSelect: (n: number) => void }) {
++  const W = 960
++  const padL = 34
++  const padR = 10
++  const top = 14
++  const lineH = 150
++  const tileY = top + lineH + 16
++  const tileH = 34
++  const H = tileY + tileH + 26
++  const n = list.length
++  const step = (W - padL - padR) / n
++  const x = (i: number) => padL + i * step
++  const y = (s: number) => top + lineH - ((s - 20) / 70) * lineH
++  const path = [`M ${x(0)} ${y(list[0].scoreBefore)}`, ...list.map((c, i) => `L ${x(i) + step} ${y(c.scoreAfter)}`)].join(' ')
++  return (
++    <div className="min-w-0 overflow-x-auto" data-chapter-journey>
++      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[640px]" role="group" aria-label={`The sleep score rising from ${BAD_SCORE} to ${GOOD_SCORE} over ${n} chapters`}>
++        {[25, 45, 65, 85].map((s) => (
++          <g key={s}>
++            <line x1={padL} x2={W - padR} y1={y(s)} y2={y(s)} stroke="var(--color-adm-grid)" strokeDasharray={s === 25 ? undefined : '4 4'} />
++            <text x={padL - 6} y={y(s) + 4} textAnchor="end" fontSize="11" fill="var(--color-adm-muted)">{s}</text>
++          </g>
++        ))}
++        {MILESTONES.map((m) => (
++          <text key={m.id} x={W - padR - 4} y={y(m.threshold) - 5} textAnchor="end" fontSize="11" fontWeight="600" fill="var(--color-adm-ink-2)">
++            {m.id}: {m.title}
++          </text>
++        ))}
++        <path d={path} fill="none" stroke="var(--color-adm-ink)" strokeWidth="2" />
++        {list.map((c, i) =>
++          c.reaches ? (
++            <g key={`m${c.number}`}>
++              <circle cx={x(i) + step} cy={y(c.scoreAfter)} r="5" fill="var(--color-adm-surface)" stroke="var(--color-adm-ink)" strokeWidth="2" />
++              <line x1={x(i) + step / 2} x2={x(i) + step / 2} y1={y(c.scoreAfter) + 6} y2={tileY - 2} stroke="var(--color-adm-axis)" strokeDasharray="2 3" />
++            </g>
++          ) : null,
++        )}
++        {list.map((c, i) => {
++          const on = c.number === selected
++          return (
++            <g
++              key={c.number}
++              role="button"
++              tabIndex={0}
++              aria-pressed={on}
++              aria-label={`Chapter ${c.number}, ${LAYER_TEXT[c.causalLayer].name}, ${c.scoreBefore.toFixed(1)} to ${c.scoreAfter.toFixed(1)}`}
++              className="cursor-pointer outline-none"
++              onClick={() => onSelect(c.number)}
++              onKeyDown={(e) => {
++                if (e.key === 'Enter' || e.key === ' ') {
++                  e.preventDefault()
++                  onSelect(c.number)
++                }
++              }}
++              data-chapter-tile={c.number}
++            >
++              <rect x={x(i) + 1} y={tileY} width={step - 2} height={tileH} rx="3" fill={LAYER_FILL[c.causalLayer]} opacity={on ? 1 : 0.55} />
++              {on && <rect x={x(i) - 1} y={tileY - 2} width={step + 2} height={tileH + 4} rx="4" fill="none" stroke="var(--color-adm-ink)" strokeWidth="2" />}
++              {(c.number === 1 || c.number % 5 === 0 || on) && (
++                <text x={x(i) + step / 2} y={tileY + tileH + 15} textAnchor="middle" fontSize="11" fontWeight={on ? 700 : 400} fill={on ? 'var(--color-adm-ink)' : 'var(--color-adm-muted)'}>
++                  {c.number}
++                </text>
++              )}
++            </g>
++          )
++        })}
++      </svg>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Anatomy */
++
++function ProgressRing({ value }: { value: number }) {
++  const r = 26
++  const c = 2 * Math.PI * r
++  return (
++    <svg viewBox="0 0 64 64" className="size-64 shrink-0" aria-hidden="true">
++      <circle cx="32" cy="32" r={r} fill="none" stroke="var(--color-adm-grid)" strokeWidth="7" />
++      <circle cx="32" cy="32" r={r} fill="none" stroke="var(--color-adm-s3)" strokeWidth="7" strokeDasharray={`${c * value} ${c}`} transform="rotate(-90 32 32)" strokeLinecap="round" />
++      <text x="32" y="36" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--color-adm-ink)">{pct(value)}</text>
++    </svg>
++  )
++}
++
++function CopyButton({ text }: { text: string }) {
++  const [done, setDone] = useState(false)
++  return (
++    <button
++      type="button"
++      className="inline-flex h-30 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-10 text-12 font-medium text-adm-ink hover:bg-adm-hover"
++      onClick={() => {
++        void navigator.clipboard?.writeText(text).then(() => setDone(true), () => setDone(false))
++      }}
++    >
++      {done ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
++      {done ? 'Copied' : 'Copy prompt'}
++    </button>
++  )
++}
++
++const PIPE = ['AKPs (5 layers)', 'One prompt', 'Suppliers (LLM, TTS, music, image)', 'Backend assembles the files', 'Audiobook session in the app']
++
++function Pipeline() {
++  return (
++    <ol className="flex flex-wrap items-center gap-6" aria-label="How a chapter is made">
++      {PIPE.map((p, i) => (
++        <li key={p} className="flex items-center gap-6">
++          <span className="rounded-8 border border-adm-line bg-adm-bg px-8 py-4 text-12 font-medium text-adm-ink">{p}</span>
++          {i < PIPE.length - 1 && <ArrowRight size={14} aria-hidden="true" className="text-adm-muted" />}
++        </li>
++      ))}
++    </ol>
++  )
++}
++
++function Anatomy({ c }: { c: Chapter }) {
++  const max = Math.max(...MEDIA.map((m) => c.layers[m].cost))
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-chapter-anatomy={c.number}>
++      <div className="flex flex-wrap items-center gap-16">
++        <ProgressRing value={c.progressToTarget} />
++        <div className="flex min-w-0 flex-col gap-4">
++          <p className="text-15 font-semibold text-adm-ink">
++            Chapter {c.number} · <span className="font-mono text-13 font-medium text-adm-ink-2">{c.id}</span>
++          </p>
++          <div className="flex flex-wrap gap-6">
++            <Badge tone="info">Step {c.step}</Badge>
++            <Badge>{LAYER_TEXT[c.causalLayer].name} layer</Badge>
++            <Badge>{c.minutes} min</Badge>
++            <Badge tone="good">+{c.uplift.toFixed(2)} points</Badge>
++            {c.reaches && <Badge tone="warning">reaches {c.reaches}</Badge>}
++            <Badge tone="serious">status: {c.status}</Badge>
++          </div>
++          <p className="text-12 text-adm-ink-2">
++            Sleep score {c.scoreBefore.toFixed(1)} → <b className="text-adm-ink">{c.scoreAfter.toFixed(1)}</b>, {pct(c.progressToTarget)} of the way from {BAD_SCORE} to {GOOD_SCORE}.
++          </p>
++        </div>
++      </div>
++
++      <div className="flex flex-col gap-0 overflow-hidden rounded-12 border border-adm-line" role="list" aria-label="The five layers">
++        {MEDIA.map((m, i) => {
++          const part = c.layers[m]
++          return (
++            <div key={m} role="listitem" className={`grid min-w-0 gap-8 p-12 lg:grid-cols-[130px_1fr_200px] lg:items-center ${i ? 'border-t border-adm-line' : ''}`} data-layer={m}>
++              <div className="flex items-center gap-8">
++                <span className="text-11 font-semibold tabular-nums text-adm-muted">{i + 1}</span>
++                <span className="inline-block h-16 w-4 rounded-full" style={{ background: MEDIA_FILL[m] }} aria-hidden="true" />
++                <span className="text-13 font-semibold text-adm-ink">{MEDIA_NAME[m]}</span>
++              </div>
++              <div className="flex min-w-0 flex-wrap gap-6">
++                {part.akps.length ? (
++                  part.akps.map((a) => (
++                    <span key={a.id} className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-bg px-8 py-2 text-12 text-adm-ink">
++                      <span className="font-mono text-11 text-adm-muted">{a.id}</span> {a.name}
++                      <span className="text-11 text-adm-muted">· {a.role.toLowerCase()}</span>
++                    </span>
++                  ))
++                ) : (
++                  <span className="text-12 text-adm-muted">{part.note ?? 'none'}</span>
++                )}
++              </div>
++              <div className="flex items-center gap-8">
++                <div className="h-8 flex-1 rounded-full bg-adm-hover" aria-hidden="true">
++                  <div className="h-8 rounded-full" style={{ width: `${max ? (part.cost / max) * 100 : 0}%`, background: MEDIA_FILL[m] }} />
++                </div>
++                <span className="w-56 text-right text-12 font-semibold tabular-nums text-adm-ink">{usd(part.cost, 3)}</span>
++              </div>
++            </div>
++          )
++        })}
++        <div className="flex items-center justify-between border-t border-adm-line bg-adm-bg p-12 text-13">
++          <span className="font-semibold text-adm-ink">This chapter, one person</span>
++          <span className="font-semibold tabular-nums text-adm-ink">{usd(c.totalCost, 3)}</span>
++        </div>
++      </div>
++
++      <div className="grid min-w-0 gap-16 lg:grid-cols-2">
++        <div className="flex min-w-0 flex-col gap-6">
++          <h3 className="text-13 font-semibold text-adm-ink">Check-in after this chapter</h3>
++          <p className="text-12 text-adm-ink-2">{c.checkIn.when}</p>
++          <ol className="flex list-decimal flex-col gap-4 pl-20 text-12 text-adm-ink">
++            {c.checkIn.questions.map((q) => (
++              <li key={q.id}>{q.question}</li>
++            ))}
++          </ol>
++          <p className="text-12 text-adm-ink-2">{c.checkIn.signal}</p>
++        </div>
++        <div className="flex min-w-0 flex-col gap-8">
++          <h3 className="text-13 font-semibold text-adm-ink">How it gets made</h3>
++          <Pipeline />
++          <p className="text-12 text-adm-ink-2">The five layers become one prompt; each supplier makes its file; the backend joins them into one audio session the app plays. Nothing is sent today.</p>
++        </div>
++      </div>
++
++      <details className="rounded-12 border border-adm-line bg-adm-bg p-12">
++        <summary className="cursor-pointer text-13 font-semibold text-adm-ink">Assembled prompt (draft, not sent)</summary>
++        <div className="mt-8 flex flex-col gap-8">
++          <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap rounded-8 border border-adm-line bg-adm-surface p-12 font-mono text-12 leading-relaxed text-adm-ink">{c.prompt}</pre>
++          <div>
++            <CopyButton text={c.prompt} />
++          </div>
++        </div>
++      </details>
++    </div>
++  )
++}
++
++/* --------------------------------------------------------------- Cost */
++
++function CostChart({ list, selected, onSelect }: { list: Chapter[]; selected: number; onSelect: (n: number) => void }) {
++  const W = 960
++  const padL = 44
++  const padR = 50
++  const top = 16
++  const h = 200
++  const H = top + h + 30
++  const n = list.length
++  const step = (W - padL - padR) / n
++  const maxBar = 0.4
++  const cum: number[] = []
++  list.reduce((t, c, i) => (cum[i] = t + c.totalCost), 0)
++  const maxCum = Math.ceil(cum[n - 1] / 5) * 5
++  const yb = (v: number) => top + h - (v / maxBar) * h
++  const yc = (v: number) => top + h - (v / maxCum) * h
++  const line = cum.map((v, i) => `${i ? 'L' : 'M'} ${padL + i * step + step / 2} ${yc(v)}`).join(' ')
++  return (
++    <div className="min-w-0 overflow-x-auto" data-chapter-cost>
++      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[640px]" role="img" aria-label={`Cost per chapter for ${n} chapters, and the running total reaching ${usd(cum[n - 1])}`}>
++        {[0, 0.1, 0.2, 0.3, 0.4].map((v) => (
++          <g key={v}>
++            <line x1={padL} x2={W - padR} y1={yb(v)} y2={yb(v)} stroke="var(--color-adm-grid)" />
++            <text x={padL - 6} y={yb(v) + 4} textAnchor="end" fontSize="11" fill="var(--color-adm-muted)">{usd(v)}</text>
++            <text x={W - padR + 6} y={yb(v) + 4} fontSize="11" fill="var(--color-adm-muted)">{usd((v / maxBar) * maxCum, 0)}</text>
++          </g>
++        ))}
++        {list.map((c, i) => (
++          <rect
++            key={c.number}
++            x={padL + i * step + 2}
++            y={yb(c.totalCost)}
++            width={step - 4}
++            height={top + h - yb(c.totalCost)}
++            rx="2"
++            fill={LAYER_FILL[c.causalLayer]}
++            opacity={c.number === selected ? 1 : 0.6}
++            className="cursor-pointer"
++            onClick={() => onSelect(c.number)}
++          >
++            <title>{`Chapter ${c.number}: ${usd(c.totalCost, 3)} (${c.minutes} min)`}</title>
++          </rect>
++        ))}
++        <path d={line} fill="none" stroke="var(--color-adm-ink)" strokeWidth="2" />
++        <circle cx={padL + (n - 1) * step + step / 2} cy={yc(cum[n - 1])} r="4" fill="var(--color-adm-ink)" />
++        <text x={padL + (n - 1) * step + step / 2 - 8} y={yc(cum[n - 1]) - 8} textAnchor="end" fontSize="12" fontWeight="700" fill="var(--color-adm-ink)">
++          One person, all {n}: {usd(cum[n - 1])}
++        </text>
++        {list.map((c, i) =>
++          c.number === 1 || c.number % 5 === 0 ? (
++            <text key={`t${c.number}`} x={padL + i * step + step / 2} y={top + h + 16} textAnchor="middle" fontSize="11" fill="var(--color-adm-muted)">{c.number}</text>
++          ) : null,
++        )}
++        <text x={padL} y={H - 2} fontSize="11" fill="var(--color-adm-muted)">Bars: cost per chapter (left axis) · line: running total (right axis)</text>
++      </svg>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Planner */
++
++function PlanGrid({ plan, diff }: { plan: GamePlan; diff?: Replan }) {
++  const weeks = Array.from({ length: plan.weeks }, (_, w) => w + 1)
++  const added = new Set(diff?.added ?? [])
++  const swapped = new Set(diff?.swapped ?? [])
++  return (
++    <div className="min-w-0 overflow-x-auto" data-plan-grid>
++      <table className="w-full min-w-[640px] table-fixed border-collapse text-12">
++        <thead>
++          <tr>
++            <th className="w-56 py-4 text-left text-11 font-semibold uppercase tracking-wider text-adm-muted">Week</th>
++            {WEEKDAYS.map((d, i) => (
++              <th key={d} className="py-4 text-left text-11 font-semibold uppercase tracking-wider text-adm-muted">
++                {d}
++                {plan.input.busyDays.includes(i) && <span className="ml-4 normal-case tracking-normal">(busy)</span>}
++              </th>
++            ))}
++          </tr>
++        </thead>
++        <tbody>
++          {weeks.map((w) => (
++            <tr key={w} className="border-t border-adm-line align-top">
++              <td className="py-6 font-semibold tabular-nums text-adm-ink">{w}</td>
++              {WEEKDAYS.map((_, wd) => {
++                const d = plan.days.find((x) => x.week === w && x.weekday === wd)
++                if (!d) return <td key={wd} className="py-6" />
++                return (
++                  <td key={wd} className={`p-4 ${d.rest ? 'bg-adm-bg' : ''}`}>
++                    {d.rest ? (
++                      <span className="text-11 text-adm-muted">rest</span>
++                    ) : (
++                      <div className="flex flex-col gap-2">
++                        <div className="flex flex-wrap gap-2">
++                          {d.slots.map((s) => {
++                            const isNew = added.has(s.key)
++                            const isSwap = swapped.has(s.key)
++                            const done = plan.slots.indexOf(s) < plan.played
++                            return (
++                              <span
++                                key={s.key}
++                                title={`Chapter ${s.chapter}${s.kind === 'repeat' ? ' (repeat)' : ''}, ${s.minutes} min, leads with ${akpName(s.lead)}`}
++                                className={`inline-flex items-center gap-2 rounded-4 border-l-4 px-4 py-1 text-11 font-semibold tabular-nums ${isNew ? 'bg-adm-good/15 text-adm-good-ink ring-1 ring-adm-good' : isSwap ? 'bg-adm-s1/15 text-adm-info-ink ring-1 ring-adm-s1' : done ? 'bg-adm-hover text-adm-muted' : 'bg-adm-hover text-adm-ink'}`}
++                                style={{ borderLeftColor: LAYER_FILL[s.layer] }}
++                                data-slot={s.key}
++                              >
++                                {s.kind === 'repeat' ? `${s.chapter}↻` : s.chapter}
++                                {done && <Check size={10} aria-label="played" />}
++                              </span>
++                            )
++                          })}
++                        </div>
++                        <span className="text-11 tabular-nums text-adm-muted">{d.minutes} min</span>
++                      </div>
++                    )}
++                  </td>
++                )
++              })}
++            </tr>
++          ))}
++        </tbody>
++      </table>
++    </div>
++  )
++}
++
++function Range({ label, value, min, max, step = 1, onChange, suffix }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; suffix?: string }) {
++  return (
++    <label className="flex min-w-0 flex-col gap-4">
++      <span className="flex justify-between text-12 font-medium text-adm-ink-2">
++        {label} <b className="tabular-nums text-adm-ink">{value}{suffix}</b>
++      </span>
++      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-adm-ink" />
++    </label>
++  )
++}
++
++function Planner() {
++  const [start, setStart] = useState(BAD_SCORE)
++  const [mins, setMins] = useState(15)
++  const [days, setDays] = useState(5)
++  const [busy, setBusy] = useState<number[]>([2])
++  const [at, setAt] = useState(10)
++  const [check, setCheck] = useState<CheckInResult | null>(null)
++  const plan = useMemo(() => gamePlan({ startScore: start, minutesPerDay: mins, daysPerWeek: days, busyDays: busy }), [start, mins, days, busy])
++  const atN = Math.min(at, plan.chapters - 1)
++  const re = useMemo(() => (check ? replan(plan, check, atN) : null), [plan, check, atN])
++  const shown = re?.plan ?? plan
++  const reset = () => setCheck(null)
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-planner>
++      <div className="grid min-w-0 gap-16 lg:grid-cols-4">
++        <Range label="Start score (baseline)" value={start} min={10} max={80} onChange={(v) => { setStart(v); reset() }} />
++        <Range label="Minutes a day" value={mins} min={5} max={40} onChange={(v) => { setMins(v); reset() }} suffix=" min" />
++        <Range label="Days a week" value={days} min={1} max={7} onChange={(v) => { setDays(v); reset() }} />
++        <div className="flex min-w-0 flex-col gap-4">
++          <span className="text-12 font-medium text-adm-ink-2">Busy days (lighter)</span>
++          <div className="flex flex-wrap gap-4">
++            {WEEKDAYS.map((d, i) => {
++              const on = busy.includes(i)
++              return (
++                <button
++                  key={d}
++                  type="button"
++                  aria-pressed={on}
++                  onClick={() => { setBusy(on ? busy.filter((x) => x !== i) : [...busy, i]); reset() }}
++                  className={`h-28 rounded-8 border px-6 text-12 font-medium ${on ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink hover:bg-adm-hover'}`}
++                >
++                  {d}
++                </button>
++              )
++            })}
++          </div>
++        </div>
++      </div>
++
++      <div className="rounded-12 border border-adm-line bg-adm-bg p-16" data-plan-headline>
++        <p className="text-11 font-semibold uppercase tracking-wider text-adm-muted">The game plan</p>
++        <p className="mt-4 text-22 font-semibold tabular-nums text-adm-ink">
++          {shown.chapters} chapters · {shown.totalMinutes} minutes · {shown.activeDays} days
++        </p>
++        <p className="mt-4 text-12 text-adm-ink-2">
++          Over {shown.calendarDays} calendar days ({shown.weeks} {shown.weeks === 1 ? 'week' : 'weeks'}) · cost {usd(shown.cost)} for one person · chance it works {pct(shown.chance)} (the sleep group’s average, from the one model)
++          {re && ` · ${shown.played} already played`}
++        </p>
++      </div>
++
++      <div className="flex flex-wrap items-end gap-12">
++        <label className="flex flex-col gap-4">
++          <span className="text-12 font-medium text-adm-ink-2">Check-in after chapter</span>
++          <input type="number" min={1} max={plan.chapters - 1} value={atN} onChange={(e) => { setAt(Math.max(1, Number(e.target.value) || 1)); }} className="h-30 w-72 rounded-8 border border-adm-line bg-adm-surface px-8 text-13 tabular-nums text-adm-ink" />
++        </label>
++        {(['worse', 'same', 'better'] as CheckInResult[]).map((r) => (
++          <button
++            key={r}
++            type="button"
++            aria-pressed={check === r}
++            onClick={() => setCheck(check === r ? null : r)}
++            data-checkin={r}
++            className={`h-30 rounded-8 border px-12 text-12 font-semibold ${check === r ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink hover:bg-adm-hover'}`}
++          >
++            Check-in: {r}
++          </button>
++        ))}
++        {check && (
++          <button type="button" onClick={reset} className="h-30 px-8 text-12 font-medium text-adm-ink-2 underline underline-offset-2">
++            Back to the first plan
++          </button>
++        )}
++      </div>
++
++      {re && (
++        <div className="flex flex-col gap-6 rounded-12 border border-adm-line p-12 text-12 text-adm-ink" data-replan>
++          <p className="font-semibold">{re.rule}</p>
++          <p className="text-adm-ink-2">
++            Was {plan.chapters} chapters over {plan.calendarDays} days; now {re.plan.chapters} over {re.plan.calendarDays} days.
++            {re.added.length > 0 && ` Added (green): ${re.added.map((k) => k.replace('r', '↻')).join(', ')}.`}
++            {re.skipped.length > 0 && ` Skipped: ${re.skipped.join(', ')}.`}
++            {re.swapped.length > 0 && ` Swapped lead AKP (blue): ${re.swapped.join(', ')}.`}
++          </p>
++        </div>
++      )}
++
++      <PlanGrid plan={shown} diff={re ?? undefined} />
++      <div className="flex flex-wrap items-center gap-12 text-12 text-adm-ink-2">
++        <LayerKey />
++        <span>↻ = a repeat · ✓ = played</span>
++      </div>
++      <p className="text-12 text-adm-muted">
++        <b className="text-adm-ink-2">Assumption.</b> {PACING.text} The re-plan rules are ours too, until real check-ins show what works.
++      </p>
++    </div>
++  )
++}
++
++/* --------------------------------------------------------------- Page */
++
++export function ChaptersPage() {
++  const list = chaptersFor(SLEEP_FLIP_ID)
++  const t = chapterTotals(list)
++  const [selected, setSelected] = useState(7)
++  const sel = list.find((c) => c.number === selected) ?? list[0]
++  const select = (n: number) => setSelected(n)
++  const mediaTotal = MEDIA.reduce((s, m) => s + t.byMedia[m], 0)
++
++  return (
++    <div className="flex flex-col gap-20">
++      <PageHeader
++        title="Chapters"
++        description="The one unit for progress, learning, cost and habit: a short audio sitting (3–8 minutes) built from AKPs in five layers. Sleep, chapter by chapter."
++      />
++
++      <section className="grid min-w-0 gap-16 rounded-12 border border-adm-line bg-adm-surface p-16 lg:grid-cols-3" aria-label="About this page">
++        <Block icon={Eye} title="What this page shows">
++          Every chapter of the sleep StateFlip from {BAD_SCORE} to {GOOD_SCORE}: what it adds, what it is made of, what it costs, and how a coach would pace it across days.
++        </Block>
++        <Block icon={Lightbulb} title="What it tells us">
++          {t.chapters} short chapters ({t.minutes} minutes in all) take one person to good sleep for {usd(t.oneJourney)}. Counting the people who stop and the ones it does not help, that is {usd(t.costPerFlip)} per StateFlip, against {usd(t.model.costPerFlip)} when the model prices 10-minute chapters.
++        </Block>
++        <Block icon={Database} title="Where the numbers come from">
++          Score and uplift: the one model (<Link className="underline underline-offset-2" to="/admin/stateflips?tab=detail#sf-chapters">StateFlips</Link>). Price per media: the <Link className="underline underline-offset-2" to="/admin/reports/cost">Cost report</Link>’s Balanced preset. AKPs: our draft plan. Minutes and the planner’s rules: assumptions.
++        </Block>
++      </section>
++
++      <div className="grid min-w-0 grid-cols-2 gap-12 lg:grid-cols-4">
++        <StatCard label="Chapters to flip" value={String(t.chapters)} hint={`start ${BAD_SCORE}, the model`} />
++        <StatCard label="Minutes in all" value={String(t.minutes)} hint="3–8 min each" />
++        <StatCard label="Cost per chapter" value={`${usd(t.minCost)}–${usd(t.maxCost)}`} hint={`mean ${usd(t.meanCostPerChapter, 3)}`} />
++        <StatCard label="Cost per StateFlip" value={usd(t.costPerFlip)} hint={`model at 10 min: ${usd(t.model.costPerFlip)}`} />
++      </div>
++
++      <div className="grid min-w-0 gap-16 lg:grid-cols-[minmax(0,1fr)_208px] lg:items-start">
++        <OnThisPage items={TOC} />
++        <div className="flex min-w-0 flex-col gap-20 lg:col-start-1 lg:row-start-1">
++          <Panel id="ch-journey" title="The journey, chapter by chapter" description={`Each tile is one chapter, coloured by the causal layer it works on; the line is the sleep score after it. Steps X, Y and Z are marked where the score crosses them. Click a tile to take that chapter apart below.`}>
++            <Journey list={list} selected={sel.number} onSelect={select} />
++            <LayerKey />
++          </Panel>
++
++          <Panel id="ch-anatomy" title={`One chapter, taken apart: chapter ${sel.number}`} description={`Five layers in the order the backend makes them: script → voice → music → image → video. Each shows its AKPs and its cost for one person. ${MINUTES_RULE}`}>
++            <Anatomy c={sel} />
++          </Panel>
++
++          <Panel id="ch-cost" title="Cost per chapter, and what it adds up to" description="Each bar is one chapter at its own length (longer skill chapters cost more, mostly voice). The line is the running total for one person who goes all the way.">
++            <CostChart list={list} selected={sel.number} onSelect={select} />
++            <div className="grid min-w-0 gap-16 lg:grid-cols-2">
++              <div className="flex min-w-0 flex-col gap-6">
++                <h3 className="text-13 font-semibold text-adm-ink">From one journey to cost per StateFlip</h3>
++                <dl className="grid grid-cols-[1fr_auto] gap-x-12 gap-y-4 text-12">
++                  <dt className="text-adm-ink-2">One person, all {t.chapters} chapters</dt>
++                  <dd className="text-right font-semibold tabular-nums text-adm-ink">{usd(t.oneJourney)}</dd>
++                  <dt className="text-adm-ink-2">Mean cost per chapter</dt>
++                  <dd className="text-right tabular-nums text-adm-ink">{usd(t.meanCostPerChapter, 3)}</dd>
++                  <dt className="text-adm-ink-2">× chapters played per person who starts (the model)</dt>
++                  <dd className="text-right tabular-nums text-adm-ink">{t.model.chaptersPlayed.toFixed(1)}</dd>
++                  <dt className="text-adm-ink-2">÷ chance it works (the model)</dt>
++                  <dd className="text-right tabular-nums text-adm-ink">{pct(t.model.chance)}</dd>
++                  <dt className="font-semibold text-adm-ink">= Cost per StateFlip, these chapters</dt>
++                  <dd className="text-right font-semibold tabular-nums text-adm-ink">{usd(t.costPerFlip)}</dd>
++                  <dt className="text-adm-ink-2">The model, 10-minute chapters at {usd(t.model.costPerChapter, 3)}</dt>
++                  <dd className="text-right tabular-nums text-adm-ink">{usd(t.model.costPerFlip)}</dd>
++                  <dt className="text-adm-ink-2">Per 1,000 people who start</dt>
++                  <dd className="text-right tabular-nums text-adm-ink">{usd(t.per1000Starters, 0)}</dd>
++                  <dt className="text-adm-ink-2">Per 1,000 won flips</dt>
++                  <dd className="text-right tabular-nums text-adm-ink">{usd(t.per1000Flips, 0)}</dd>
++                </dl>
++              </div>
++              <div className="flex min-w-0 flex-col gap-6">
++                <h3 className="text-13 font-semibold text-adm-ink">Where the money goes (all {t.chapters} chapters)</h3>
++                <div className="flex h-16 w-full overflow-hidden rounded-full" aria-hidden="true">
++                  {MEDIA.map((m) => (
++                    <div key={m} style={{ width: `${(t.byMedia[m] / mediaTotal) * 100}%`, background: MEDIA_FILL[m] }} />
++                  ))}
++                </div>
++                <ul className="grid grid-cols-2 gap-x-12 gap-y-2 text-12 text-adm-ink">
++                  {MEDIA.map((m) => (
++                    <li key={m} className="flex items-center gap-6">
++                      <span className="inline-block size-10 rounded-2" style={{ background: MEDIA_FILL[m] }} aria-hidden="true" />
++                      {MEDIA_NAME[m]} <span className="tabular-nums text-adm-ink-2">{usd(t.byMedia[m])} ({pct(t.byMedia[m] / mediaTotal)})</span>
++                    </li>
++                  ))}
++                </ul>
++                <p className="text-12 text-adm-muted">Video is $0: audio-first, no video in the MVP. Prices are estimates from supplier pages (Cost report).</p>
++              </div>
++            </div>
++          </Panel>
++
++          <Panel id="ch-planner" title="Game plan simulator (the Coach Planner)" description="Give a start score and the time someone has; the planner lays the chapters across days, lighter on busy days. Then answer a check-in and see how it re-plans.">
++            <Planner />
++          </Panel>
++
++          <p className="text-12 text-adm-muted">
++            Only sleep (SF-PHY-01) has a chapter-by-chapter AKP plan today; the other 124 StateFlips have a chapter count in the model but no per-chapter plan yet. The data contract is in <code className="font-mono">src/admin/data/chapters.ts</code> and docs/FOR-BACKEND.md (“Chapter (contract draft)”).
++          </p>
++        </div>
++      </div>
++    </div>
++  )
++}
+diff --git a/src/admin/pages/lab/StateFlipsPage.tsx b/src/admin/pages/lab/StateFlipsPage.tsx
+index ed98478..d788355 100644
+--- a/src/admin/pages/lab/StateFlipsPage.tsx
++++ b/src/admin/pages/lab/StateFlipsPage.tsx
+@@ -1,4 +1,4 @@
+-import { PanelRightOpen } from 'lucide-react'
++import { ArrowRight, PanelRightOpen } from 'lucide-react'
+ import { PageTabs } from '../../components/PageTabs'
+ import { stateFlipsBrief } from '../../data/reportBriefs'
+ import { DataSources } from '../reports/DataSources'
+@@ -798,6 +798,11 @@ function ChapterPlan() {
+       title="Every chapter: how close to good sleep, and which AKPs drive it"
+       description={`One person starting at ${BAD_SCORE} (bad sleep), 3 chapters a week, if it works for them. Each row is one chapter: the score before and after, what it adds, how far along the way to ${GOOD_SCORE} it is, and the five AKPs it is built from. Uplift is the same model as everywhere else (assumption until real check-ins); which AKP leads which chapter is our draft, to review.`}
+     >
++      {RELEASES.chapters && (
++        <Link to="/admin/chapters" className="inline-flex items-center gap-4 self-start text-13 font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink">
++          Open the Chapters view: each chapter taken apart, its cost, and the Coach Planner <ArrowRight size={14} aria-hidden="true" />
++        </Link>
++      )}
+       <div className="min-w-0 overflow-x-auto" data-chapter-plan>
+         <table className="w-full min-w-[880px] border-collapse text-12">
+           <thead>
+diff --git a/src/demo/modules.ts b/src/demo/modules.ts
+index cf81a02..b5efe9d 100644
+--- a/src/demo/modules.ts
++++ b/src/demo/modules.ts
+@@ -248,6 +248,7 @@ export const DEMO_MODULES: DemoModule[] = [
+   { id: 'adminHealingMap', kind: 'admin', label: 'Wellness map', description: 'Rings of bad states, building blocks and good states; every link says where its strength comes from: design sample, cited research, or learned from users (none yet).', route: '/admin/healing-map', built: true },
+   { id: 'adminAiBrain', kind: 'admin', label: 'AI brain', description: 'The five functions (Wellness, Product, Business, Brand, Analysis) as one model: metrics, MVP targets, a transparent chance to reach them, a feature ranking, the prototype mapped against ours and a weekly report.', route: '/admin/ai-brain', built: true },
+   { id: 'adminStateFlips', kind: 'admin', label: 'StateFlips', description: 'The sleep StateFlip from bad (25) to good (85): markers, the path X → Y → Z, how it is measured, who has it, the DOJO links; chapters to flip and chance it works as transparent formulas; the cohort over time. Staging only.', route: '/admin/stateflips', built: true },
++  { id: 'adminChapters', kind: 'admin', label: 'Chapters', description: 'The chapter as the one unit for progress, learning, cost and habit: sleep chapters 1–42 as a journey, each taken apart into five layers (script, voice, music, image, video) with AKPs and cost, cost per chapter up to cost per StateFlip, and the Coach Planner simulator. Staging only.', route: '/admin/chapters', built: true },
+   { id: 'adminSessionBuilder', kind: 'admin', label: 'How a session is built', description: 'The business owner’s Meta → Path → Script cascade (16 steps, BAR / ELEMENTS workbook): purpose, inputs, what feeds each step, what exists today and what is missing; one worked example, sleep chapter 1 (wind-down), labelled draft.', route: '/admin/session-builder', built: true },
+   { id: 'adminTherapeuticFunnel', kind: 'admin', label: 'Therapeutic funnel', description: 'Per StateFlip: has the problem → starts → chapter 1 → X → Y → Z (the flip) → stays good, with counts and drop-off from the simulated cohort, the reason for each drop and the levers (AKPs, features).', route: '/admin/therapeutic-funnel', built: true },
+   { id: 'adminBuyerAgent', kind: 'admin', label: 'Buyer agent results', description: 'What a buyer agent answered as each persona in a panel: try, pay, price, objections, test cases. Runs v1–v3 and the re-run by production version.', route: '/admin/buyer-agent', built: true },
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 8e65a22..988a2b7 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -64,4 +64,6 @@ export const RELEASES = {
+    * reachable by URL. Set to `true` to bring every entry point back.
+    */
+   challenges: false,
++  /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
++  chapters: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

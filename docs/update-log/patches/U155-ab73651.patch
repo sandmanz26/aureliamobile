@@ -1,0 +1,107 @@
+commit ab736513f73dc50fe40ef0299be691d1b0f0d80d
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 19:30:11 2026 +0000
+
+    Admin rail: section headings with icons and indented pages under a guide line; duplicate AI brain and All reports items renamed Overview (U155, J211)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 96da1e8..38a4f3f 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -200,7 +200,7 @@ const NAV2: NavGroup[] = [
+     description: 'What the AI knows: wellness, product, business and brand',
+     defaultOpen: true,
+     items: [
+-      { to: '/admin/ai-brain', label: 'AI brain', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
++      { to: '/admin/ai-brain', label: 'Overview', flag: 'adminAiBrain', hint: 'The five functions as one model: targets, chances, feature ranking' },
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full, all 125 StateFlips, and the AKP catalogue (read, edit, link, export)' }] : []),
+       // U148 (J206): the Meta → Path → Script cascade and the funnel per StateFlip.
+       ...(RELEASES.stateFlips
+@@ -228,7 +228,7 @@ const NAV2: NavGroup[] = [
+     description: 'One report per decision, each with its sources',
+     items: RELEASES.reports
+       ? [
+-          { to: '/admin/reports', label: 'All reports', end: true, flag: 'adminReportsOverview', hint: 'Every report, and the loop from sources to decisions' },
++          { to: '/admin/reports', label: 'Overview', end: true, flag: 'adminReportsOverview', hint: 'Every report, and the loop from sources to decisions' },
+           { to: '/admin/reports/buyer-agent', label: 'Buyer agent', flag: 'adminReportBuyerAgent', hint: 'Would simulated buyers pay, and at what price' },
+           { to: '/admin/reports/ux-feedback', label: 'UX feedback', flag: 'adminReportUxFeedback', hint: 'What the feedback group says about the app' },
+           { to: '/admin/reports/combination', label: 'Combination', flag: 'adminReportCombination', hint: 'Journey, personas and buyers read together' },
+@@ -442,10 +442,16 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+     // between them, each folding with a chevron. The Team wiki lives in the
+     // rail footer (AdminLayout) and only joins the list while searching.
+     const visible = q === '' ? groups.filter((g) => g.section !== 'Wiki') : groups
+-    const row = 'flex h-36 items-center gap-10 rounded-8 px-12 text-13 outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70'
+-    const item2 = (item: NavItem, Icon?: LucideIcon) =>
+-      item.coming ? (
+-        <span key={item.to} className={`${row} text-white/45`} title="Planned, not built yet">
++    // U155 (J211): parents and children read as two levels. A section heading
++    // carries its icon in small caps; its pages sit indented under the label
++    // text, behind a faint guide line, in sentence case. Start here is a
++    // top-level page, so it keeps the heading's size and its icon.
++    const row = 'flex items-center gap-10 rounded-8 outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70'
++    const item2 = (item: NavItem, Icon?: LucideIcon) => {
++      const top = !!Icon
++      const size = top ? `${row} h-36 px-12 text-14 font-semibold` : `${row} h-32 pl-12 pr-12 text-13`
++      return item.coming ? (
++        <span key={item.to} className={`${size} text-white/40`} title="Planned, not built yet">
+           <span className="truncate">{item.label} · coming soon</span>
+         </span>
+       ) : (
+@@ -457,18 +463,21 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           onClick={onPick}
+           title={item.hint ? `${item.label}: ${item.hint}` : item.label}
+           className={({ isActive }) =>
+-            `${row} relative transition-colors ${
++            `${size} relative transition-colors ${
+               isActive
+-                ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-10 before:left-0 before:w-2 before:rounded-full before:bg-adm-gold'
+-                : 'text-white/75 hover:bg-white/6 hover:text-white'
++                ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-8 before:left-0 before:w-2 before:rounded-full before:bg-adm-gold'
++                : top
++                  ? 'text-white hover:bg-white/6'
++                  : 'text-white/70 hover:bg-white/6 hover:text-white'
+             }`
+           }
+         >
+-          {Icon && <Icon size={16} aria-hidden="true" className="shrink-0" />}
++          {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
+           <span className="min-w-0 flex-1 truncate">{item.label}</span>
+           {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />}
+         </NavLink>
+       )
++    }
+     return (
+       <div className="flex flex-col">
+         <div className="px-12 pt-12">
+@@ -503,20 +512,25 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+             const isOpen = q !== '' || current || (folds[group.section] ?? (!anyCurrent && !!group.defaultOpen))
+             const locked = q !== '' || current
+             return (
+-              <section key={group.section} className="mt-20 flex flex-col" aria-label={group.section}>
++              <section key={group.section} className="mt-12 flex flex-col" aria-label={group.section}>
+                 <button
+                   type="button"
+                   aria-expanded={isOpen}
+                   aria-disabled={locked || undefined}
+                   onClick={() => !locked && toggle(group.section, isOpen)}
+                   title={group.description}
+-                  className={`flex h-28 items-center gap-8 rounded-8 px-12 text-left text-12 font-semibold text-white/55 outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70 ${locked ? 'cursor-default' : 'hover:text-white/85'}`}
++                  className={`flex h-36 items-center gap-10 rounded-8 px-12 text-left text-14 font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70 ${locked ? 'cursor-default' : 'hover:bg-white/6'}`}
+                 >
++                  {group.icon && <group.icon size={18} aria-hidden="true" className="shrink-0 text-adm-gold" />}
+                   <span className="truncate">{group.section}</span>
+                   {group.chip && <span className="shrink-0 rounded-full bg-white/8 px-6 text-11 font-medium leading-[18px] text-white/60">{group.chip}</span>}
+                   <ChevronRight size={14} aria-hidden="true" className={`ml-auto shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''} ${locked ? 'opacity-40' : ''}`} />
+                 </button>
+-                {isOpen && <div className="mt-2 flex flex-col">{group.items.map((item) => item2(item))}</div>}
++                {isOpen && (
++                  <div className="ml-21 mt-2 flex flex-col border-l border-white/12 pl-8">
++                    {group.items.map((item) => item2(item))}
++                  </div>
++                )}
+               </section>
+             )
+           })}

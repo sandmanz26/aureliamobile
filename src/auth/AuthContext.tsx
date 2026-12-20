@@ -1,5 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
+import { PLAYGROUND } from '../playground/mode'
+import { inPilot } from '../pilot/store'
 
 /**
  * Who is looking at the app.
@@ -28,7 +30,9 @@ interface AuthValue {
 const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [signedIn, setSignedIn] = useState(false)
+  // Playground build (U288): opens signed in as the demo user. U317: so does a browser in the real check-in pilot
+  // (staging only): a participant has no account, only a random id, and a reload must not drop them at the front door.
+  const [signedIn, setSignedIn] = useState(() => PLAYGROUND || inPilot())
 
   const value = useMemo<AuthValue>(
     () => ({ signedIn, signIn: () => setSignedIn(true), signOut: () => setSignedIn(false) }),

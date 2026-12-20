@@ -1,0 +1,2051 @@
+From 0946369bc132e8cb6e9e6a1818633c06d744f462 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:55:56 +0000
+Subject: [PATCH] Simulation Board: natural coach turns in every iteration, a
+ real clock, and a standing naturalness gate (U316, J423)
+
+The phone sent five bubbles in one turn, asked to start three times, ran the
+thought-loop script after the person answered Body, said the chapter's title
+and length three times, and showed a 00:35 reply under Day 1 with the clock at
+Day 3 11:15. Root causes: the engine concatenated every Before action of a
+merged chapter (consent first), and the timeline never wrapped midnight, used
+the plan's day instead of the day offered, and let late replies run past
+bedtime.
+
+- compose.mjs + MODE.compose in the shared engine (on for every Series B run;
+  off for the Series A reproduction checks, which still pass byte for byte)
+- timeline: monotonic real moments, the offer day, waking hours, two chapters
+  on one day, play right after Ready; clock = newest visible step
+- naturalness.mjs gate + naturalness.test.ts (15 checks): before 1168 / 1173
+  / 1645 / 1604 findings, after 0 in all four iterations
+- all four iterations, variants, power check and audit regenerated; verdicts
+  recomputed: 2nd under A-card and 4th under A-resp Not better -> Worse
+- O2, O3, O4 closed; feature need answer-back reads the written answers
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ .../simulation/board/series-b/audit/audit.mjs |   9 +-
+ .../board/series-b/audit/naturalness.mjs      | 248 ++++++++++++
+ .../board/series-b/iteration1/compose.mjs     | 239 +++++++++++
+ .../board/series-b/iteration1/simulate.mjs    | 374 +++++++++++++++++-
+ .../board/series-b/iteration2/simulate.mjs    |   2 +-
+ .../board/series-b/iteration3/simulate.mjs    |   2 +-
+ .../__snapshots__/featureNeeds.test.ts.snap   |   4 +-
+ .../__snapshots__/predictionLoop.test.ts.snap |  50 +--
+ src/admin/data/simulation/featureNeeds.ts     |  20 +-
+ src/admin/data/simulation/iteration2.test.ts  |  17 +-
+ src/admin/data/simulation/iteration3.test.ts  |   4 +-
+ src/admin/data/simulation/learning.test.ts    |   4 +-
+ src/admin/data/simulation/naturalness.test.ts |  89 +++++
+ .../data/simulation/personaVoice.test.ts      |   3 +-
+ src/admin/data/simulation/seriesB.test.ts     |  12 +-
+ .../data/simulation/sessionScore.test.ts      |   3 +-
+ src/admin/data/simulation/simulation.test.ts  |   3 +-
+ src/admin/data/simulation/simulation.ts       |  26 +-
+ src/admin/data/simulation/timeline.test.ts    |  12 +-
+ src/admin/data/simulation/timeline.ts         | 150 +++++--
+ src/admin/data/simulation/toThread.test.ts    |   6 +-
+ src/admin/data/simulation/toThread.ts         |  21 +-
+ src/admin/data/simulation/validity.ts         |  12 +-
+ src/admin/data/sourceImpact.test.ts           |   4 +-
+ src/admin/pages/SimulationBoardPage.test.tsx  |  12 +-
+ src/admin/pages/SimulationBoardPage.tsx       |   4 +-
+ src/admin/pages/SimulationLearning.tsx        |   2 +-
+ 27 files changed, 1182 insertions(+), 150 deletions(-)
+ create mode 100644 docs/simulation/board/series-b/audit/naturalness.mjs
+ create mode 100644 docs/simulation/board/series-b/iteration1/compose.mjs
+ create mode 100644 src/admin/data/simulation/naturalness.test.ts
+
+diff --git a/docs/simulation/board/series-b/audit/audit.mjs b/docs/simulation/board/series-b/audit/audit.mjs
+index 918df0a..c6c5ce9 100644
+--- a/docs/simulation/board/series-b/audit/audit.mjs
++++ b/docs/simulation/board/series-b/audit/audit.mjs
+@@ -202,11 +202,14 @@ check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(
+   const j3 = myJudge(IT[3].iteration.seeds.rows.map((r) => r[IT[3].iteration.defaultReality ?? 'asIs']))
+   const flipsMore = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.flip > r.asIs.first.flip).length
+   const careFewer = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.care < r.asIs.first.care).length
+-  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 10 / 10, StateFlips more in 12, pauses fewer in 13', j3.checks.goal.better === 8 && j3.checks.goal.worse === 12 && j3.checks.uplift.better === 10 && j3.checks.uplift.worse === 10 && flipsMore === 12 && careFewer === 13, `goal ${j3.checks.goal.better}/${j3.checks.goal.worse}, felt ${j3.checks.uplift.better}/${j3.checks.uplift.worse}, flips more ${flipsMore}, pauses fewer ${careFewer}`)
++  // J423 (natural turns, all four iterations regenerated): felt 10 / 10 → 12 / 6; the rest unchanged.
++  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 12 / 6, StateFlips more in 12, pauses fewer in 13', j3.checks.goal.better === 8 && j3.checks.goal.worse === 12 && j3.checks.uplift.better === 12 && j3.checks.uplift.worse === 6 && flipsMore === 12 && careFewer === 13, `goal ${j3.checks.goal.better}/${j3.checks.goal.worse}, felt ${j3.checks.uplift.better}/${j3.checks.uplift.worse}, flips more ${flipsMore}, pauses fewer ${careFewer}`)
+   const j4 = myJudge(IT[4].iteration.seeds.rows.map((r) => r.assumed))
+-  check('8 Records', 'HANDOFF §4.8: 4th vs 3rd under A-resp goal 10 / 10, felt 9 / 11', j4.checks.goal.better === 10 && j4.checks.goal.worse === 10 && j4.checks.uplift.better === 9 && j4.checks.uplift.worse === 11, `goal ${j4.checks.goal.better}/${j4.checks.goal.worse}, felt ${j4.checks.uplift.better}/${j4.checks.uplift.worse}`)
++  // J423: goal 10 / 10 → 9 / 11, felt 9 / 11 → 8 / 11, and the verdict Not better → Worse (more safety pauses in 12 of 20).
++  check('8 Records', 'HANDOFF §4.8: 4th vs 3rd under A-resp goal 9 / 11, felt 8 / 11, Worse', j4.checks.goal.better === 9 && j4.checks.goal.worse === 11 && j4.checks.uplift.better === 8 && j4.checks.uplift.worse === 11 && B.verdict.iterationVerdict(IT[4].iteration).judgement.verdict === 'worse', `goal ${j4.checks.goal.better}/${j4.checks.goal.worse}, felt ${j4.checks.uplift.better}/${j4.checks.uplift.worse}`)
+   const pw = B.power.powerAt(20)
+-  check('8 Records', 'HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (19 of 20 blocks), null better 0%', Math.round(pw.target * 100) === 98 && pw.blocks.improved === 19 && pw.nullImproved === 0, `target ${pw.target}, blocks ${pw.blocks.improved}/${pw.blocks.of}, null better ${pw.nullImproved}, worse ${pw.nullWorse}`)
++  // J423: 19 → 20 of 20 blocks (+0.25 found 97.8% → 98.2%).
++  check('8 Records', 'HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (20 of 20 blocks), null better 0%', Math.round(pw.target * 100) === 98 && pw.blocks.improved === 20 && pw.nullImproved === 0, `target ${pw.target}, blocks ${pw.blocks.improved}/${pw.blocks.of}, null better ${pw.nullImproved}, worse ${pw.nullWorse}`)
+ }
+ 
+ // "What we learnt" names the run's own baseline and assumption (it once carried Iteration 2nd's wording onto 3rd and 4th)
+diff --git a/docs/simulation/board/series-b/audit/naturalness.mjs b/docs/simulation/board/series-b/audit/naturalness.mjs
+new file mode 100644
+index 0000000..116ee48
+--- /dev/null
++++ b/docs/simulation/board/series-b/audit/naturalness.mjs
+@@ -0,0 +1,248 @@
++// Naturalness gate for the Simulation Board's phone threads (J423 / U316). Standing rule (HANDOFF §2 rule 17): every
++// iteration must pass this gate, plus a read of at least 30 sampled turns per iteration, before it is shown.
++//
++// It lints every chapter of every persona AS THE PHONE SHOWS IT: the board's own thread(), withBuilds(), stampChapter(),
++// toItems() and clockAt() build the thread, and this file checks what a person would read. The checks are written here,
++// independently of the generator's composer (the contradiction table below is this gate's own, not the composer's).
++//
++//   node docs/simulation/board/series-b/audit/naturalness.mjs           prints the counts per iteration and check
++//   node docs/simulation/board/series-b/audit/naturalness.mjs --check   exits 1 if any check finds anything
++//
++// `src/admin/data/simulation/naturalness.test.ts` runs the same lint inside `npm run check`.
++//
++// A turn is a run of Aurelia's bubbles (messages and the brain's steer) with no message from the person between them,
++// no chapter played or reminder sent between them, and no more than 60 minutes between two of them.
++
++/** What a check is about, for the report. */
++export const CHECKS = {
++  bubbles: 'More than 2 Aurelia bubbles in one turn',
++  questions: 'More than 1 question in one turn',
++  consent: 'More than one consent ask (“start?”) in a chapter',
++  consentOrder: 'A consent ask before a question in the same chapter',
++  branch: 'An Aurelia line contradicting what the person just said',
++  title: 'The chapter title, or its duration, said more than once in a chapter',
++  ids: 'An internal id shown to the person',
++  time: 'Times or day separators out of order, or a reply at an hour the person is asleep',
++  clock: 'The clock above the phone disagreeing with the newest message',
++  reuse: 'An opener or question used more than 3 times by one person, or asked again after it was answered',
++  personaRepeat: 'A persona line (3+ words) repeated word for word',
++  grammar: 'Broken template grammar',
++  ignored: 'A question from the person that the next Aurelia bubble does not answer',
++  tone: 'Therapy-speak or an exclamation mark from Aurelia',
++  order: 'A reply that does not follow a question',
++}
++export const REUSE_CAP = 3
++
++/* ---------- this gate's own contradiction table: the person's answer → words Aurelia must not then say ---------- */
++const CONTRA = [
++  // "When the evening winds you up, is it more in your body or your thoughts?"
++  { q: /in your body or your thoughts/i, a: /^Body$/i, bad: /thought loop|mental load|racing thoughts|isn.t solved/i },
++  { q: /in your body or your thoughts/i, a: /^Thoughts$/i, bad: /brake for your body|breath cue/i },
++  // "Is today a busy or stressful one?"
++  { q: /busy or stressful/i, a: /^(Calm|Normal)$/i, bad: /heavy day/i },
++  // "Are you thinking about one rough night, or the bigger picture?"
++  { q: /one rough (night|day), or the bigger picture/i, a: /bigger picture/i, bad: /^One rough (night|day) doesn.t undo/i },
++]
++// A check-in where the person felt worse must not be met with cheer.
++const CHEER = /\b(glad|great|nice to|good to hear|lovely|well done|brilliant)\b/i
++const ASKS = /(^|[.!]\s+)(is it|is that|should i|can i|do i|how do i|what if i)\b/i
++// The first words of an answer to the person's question.
++const ANSWER_START = /^(yes|yep|no\b|not\b|of course|sure|that.s|it.s|good question|fair question|lots of people|plenty of people|either|you can|you don.t|lying|falling|just listening|skipping|evening|lamp)/i
++const THERAPY = /\b(hold space|validate|your feelings are valid|trauma|healing|inner child|journey|safe space|self-care|you.ve got this|proud of you|honou?r your)\b/i
++const ID = /\b[A-Z]{1,4}-[A-Z]{0,3}\d+[A-Za-z0-9]*\b|\b[a-z]{2}-[a-z]\d+\b|\ba\d{3}\b|\{\w+\}/
++const GRAMMAR = [
++  /fixing feeling/i, /\(s\)/, /\{\w+\}/, /\s{2,}/, /\s[,.;:]/, /\.\./, /\b(\w+) \1\b/i, /When (feeling|persistent|low mood|bad sleep) .*last showed up/i,
++  /\?\s*\?/, /,\s*,/, /\bminutes? min\b/i, / → /,
++]
++const CONSENT = /\b(start|ready|begin|go ahead|open it|launch|try it)\b[^?]*\?$/i
++
++const norm = (s) => s.replace(/\s+/g, ' ').trim()
++const questionsIn = (t) => (t.match(/\?/g) ?? []).length
++const abs = (st) => (st.day - 1) * 1440 + st.at
++
++/**
++ * Lint one iteration file. `h` is the board's own code: { thread, withBuilds, stampChapter, toItems, clockAt, routineOf }.
++ * Returns { counts: { check: n }, examples: { check: [string] }, turns, aiBubbles }.
++ */
++export function lintRun(d, h, { examplesPerCheck = 5 } = {}) {
++  const counts = Object.fromEntries(Object.keys(CHECKS).map((k) => [k, 0]))
++  const examples = Object.fromEntries(Object.keys(CHECKS).map((k) => [k, []]))
++  let turnsN = 0, bubblesN = 0
++  const hit = (k, where, what) => { counts[k]++; if (examples[k].length < examplesPerCheck) examples[k].push(`${where}: ${what}`) }
++  for (const p of d.personas) {
++    const r = h.routineOf(p)
++    const openers = new Map(), questions = new Map(), answeredQ = new Set(), personaLines = new Map()
++    let lastAbs = -Infinity, lastDay = 0
++    for (const c of p.chapters) {
++      const where = `${p.id} ch ${c.n}`
++      const steps = h.withBuilds(c, h.thread(p, c))
++      const stamps = h.stampChapter(p, c, steps)
++      const lead = c.steered.lead ?? c.brain.lead
++      // ---- time: monotonic within and across chapters; separators; replies in waking hours
++      steps.forEach((s, i) => {
++        const st = stamps[i]
++        if (!st) return
++        if (st.at < 0 || st.at >= 1440) hit('time', where, `step ${i} at minute ${st.at} is outside its day`)
++        const a = abs(st)
++        if (s.k !== 'silent') {
++          if (a < lastAbs) hit('time', where, `step ${i} (${s.k}) at day ${st.day} ${st.at} comes before the step above it`)
++          lastAbs = Math.max(lastAbs, a)
++          if (st.day < lastDay) hit('time', where, `a Day ${st.day} separator under Day ${lastDay}`)
++          lastDay = Math.max(lastDay, st.day)
++        }
++        if (s.k === 'user' && r.bed !== undefined) {
++          const asleep = r.bed <= r.wake ? st.at >= r.bed && st.at < r.wake : st.at >= r.bed || st.at < r.wake
++          if (asleep) hit('time', where, `reply “${s.text.slice(0, 30)}” at ${Math.floor(st.at / 60)}:${String(st.at % 60).padStart(2, '0')}, when ${p.name} is asleep`)
++        }
++      })
++      // ---- the clock above the phone = the newest visible step, at every point of the replay
++      for (let shown = 1; shown <= steps.length; shown++) {
++        const vis = stamps.slice(0, shown).filter((st, i) => st && steps[i].k !== 'silent')
++        if (!vis.length) continue
++        const newest = vis.reduce((m, st) => (abs(st) > abs(m) ? st : m))
++        const clock = h.clockAt(p, c, steps, shown)
++        const want = `Day ${newest.day} `
++        const hhmm = `${String(Math.floor(newest.at / 60)).padStart(2, '0')}:${String(newest.at % 60).padStart(2, '0')}`
++        if (!clock.startsWith(want) || !clock.endsWith(hhmm)) { hit('clock', where, `clock “${clock}” at step ${shown}, newest message Day ${newest.day} ${hhmm}`); break }
++      }
++      // ---- the phone's own items: ids in anything the person reads
++      const items = h.toItems(p, c, steps, steps.length, false, stamps)
++      for (const it of items) {
++        const texts = it.type === 'message' && it.message.from !== 'user' ? [it.message.text] : it.type === 'card' ? [it.card.title ?? '', ...(it.card.lines ?? []), ...((it.card.rows ?? []).map((x) => x.name))] : []
++        for (const t of texts) if (ID.test(t)) hit('ids', where, `“${t.slice(0, 90)}”`)
++      }
++      // ---- turns
++      let turn = [], lastAiStamp = null
++      const turns = []
++      const close = () => { if (turn.length) turns.push(turn); turn = [] }
++      steps.forEach((s, i) => {
++        const st = stamps[i]
++        if (s.k === 'ai' || s.k === 'steer') {
++          if (turn.length && lastAiStamp && st && abs(st) - abs(lastAiStamp) > 60) close()
++          turn.push({ s, i, text: s.k === 'ai' ? s.e.text : s.text })
++          lastAiStamp = st
++        } else if (s.k === 'user' || s.k === 'player' || s.k === 'reminder' || s.k === 'end') close()
++      })
++      close()
++      turnsN += turns.length
++      for (const t of turns) {
++        bubblesN += t.length
++        if (t.length > 2) hit('bubbles', where, `${t.length} bubbles: ${t.map((x) => `“${x.text.slice(0, 40)}”`).join(' / ')}`)
++        const q = t.reduce((n, x) => n + questionsIn(x.text), 0)
++        if (q > 1) hit('questions', where, `${q} questions: ${t.filter((x) => x.text.includes('?')).map((x) => `“${x.text.slice(0, 50)}”`).join(' / ')}`)
++      }
++      // ---- consent: once per chapter, after every question of the chapter's Before window
++      const ai = steps.map((s, i) => ({ s, i })).filter(({ s }) => s.k === 'ai' || s.k === 'steer').map(({ s, i }) => ({ i, s, text: s.k === 'ai' ? s.e.text : s.text, before: s.k === 'ai' && s.e.window === 'Before' }))
++      const consents = ai.filter((x) => (x.s.k === 'ai' && x.s.e.ui === 'confirm') || (x.before && x.text.split(/(?<=[.?])\s+/).some((y) => CONSENT.test(y))))
++      if (consents.length > 1) hit('consent', where, `${consents.length} consent asks: ${consents.map((x) => `“${x.text.slice(0, 50)}”`).join(' / ')}`)
++      if (consents.length) {
++        const first = consents[0].i
++        const laterQ = ai.find((x) => x.before && x.i > first && x.s.k === 'ai' && x.s.e.ui !== 'confirm' && x.text.includes('?'))
++        if (laterQ) hit('consentOrder', where, `consent “${consents[0].text.slice(0, 40)}” before “${laterQ.text.slice(0, 50)}”`)
++      }
++      // ---- title and duration in speech
++      const speech = ai.map((x) => x.text).join('\n')
++      const nTitle = lead ? speech.split(lead).length - 1 : 0
++      if (nTitle > 1) hit('title', where, `“${lead}” said ${nTitle} times`)
++      const nMin = (speech.match(new RegExp(`\\b${c.play.minutes}(-minute| min\\b| minutes\\b)`, 'g')) ?? []).length
++      if (nMin > 1) hit('title', where, `“${c.play.minutes} min” said ${nMin} times`)
++      // ---- the person's words: branch contradictions, ignored questions, cheer after a drop, order, repeats
++      steps.forEach((s, i) => {
++        if (s.k !== 'user') return
++        const prev = steps[i - 1]
++        // A person who writes first (an unprompted message) is followed by the coach's answer to it.
++        const said = steps[i + 1]?.k === 'ai' && steps[i + 1].e.userFirst && steps[i + 1].e.said === s.text
++        const nextAi = steps.slice(i + 1).find((x) => x.k === 'ai' || x.k === 'steer')
++        const ask = prev?.k === 'ai' && prev.e.reply && prev.e.reply.kind !== 'n/a'
++        if (!said && !ask) hit('order', where, `“${s.text.slice(0, 40)}” follows ${prev ? prev.k : 'nothing'}, not a question`)
++        if (prev?.k === 'ai') {
++          for (const x of CONTRA) {
++            if (!x.q.test(prev.e.text) || !x.a.test(s.text)) continue
++            const later = steps.slice(i + 1).filter((y) => y.k === 'ai' && y.e.window === 'Before').map((y) => y.e.text)
++            const bad = later.find((t) => x.bad.test(t))
++            if (bad) hit('branch', where, `answered “${s.text}”, then “${bad.slice(0, 60)}”`)
++          }
++          if (prev.e.ui === 'rating' && prev.e.checkin && prev.e.checkin.after < prev.e.checkin.before && nextAi) {
++            const t = nextAi.k === 'ai' ? nextAi.e.text : nextAi.text
++            if (CHEER.test(t)) hit('branch', where, `felt worse (${s.text.slice(0, 20)}), then “${t.slice(0, 60)}”`)
++          }
++        }
++        const words = s.kind === 'typed' || said ? s.text : s.text.includes(' · ') ? s.text.split(' · ').slice(1).join(' · ') : ''
++        if (words && (words.includes('?') || ASKS.test(words))) {
++          const t = nextAi ? (nextAi.k === 'ai' ? nextAi.e.text : nextAi.text) : ''
++          if (!nextAi || !ANSWER_START.test(t.trim())) hit('ignored', where, `“${words.slice(0, 50)}” → “${t.slice(0, 50)}”`)
++        }
++        if (words && words.trim().split(/\s+/).length >= 3) {
++          const k = norm(words)
++          if (personaLines.has(k)) hit('personaRepeat', where, `“${k.slice(0, 60)}” (first in ch ${personaLines.get(k)})`)
++          else personaLines.set(k, c.n)
++        }
++      })
++      // ---- reuse: openers and questions per person; asked again after it was answered
++      const first = ai[0]
++      if (first) { const k = norm(first.text); openers.set(k, (openers.get(k) ?? 0) + 1); if (openers.get(k) === REUSE_CAP + 1) hit('reuse', p.id, `opener used ${REUSE_CAP + 1}+ times: “${k.slice(0, 60)}”`) }
++      for (const x of ai) {
++        if (!x.text.includes('?')) continue
++        const k = norm(x.text)
++        questions.set(k, (questions.get(k) ?? 0) + 1)
++        if (questions.get(k) === REUSE_CAP + 1) hit('reuse', p.id, `question used ${REUSE_CAP + 1}+ times: “${k.slice(0, 60)}”`)
++        if (x.s.k === 'ai' && x.s.e.ui !== 'confirm' && x.s.e.ui !== 'rating' && answeredQ.has(k)) hit('reuse', where, `asked again after it was answered: “${k.slice(0, 60)}”`)
++        const reply = x.s.k === 'ai' ? x.s.e.reply : null
++        if (reply && reply.kind !== 'none' && reply.kind !== 'n/a') answeredQ.add(k)
++      }
++      // ---- grammar and tone, in every Aurelia line and card
++      for (const x of ai) {
++        for (const g of GRAMMAR) if (g.test(x.text)) { hit('grammar', where, `${g} in “${x.text.slice(0, 80)}”`); break }
++        if (x.text.includes('!')) hit('tone', where, `exclamation: “${x.text.slice(0, 60)}”`)
++        if (THERAPY.test(x.text)) hit('tone', where, `therapy-speak: “${x.text.slice(0, 60)}”`)
++      }
++      for (const it of items) if (it.type === 'card') for (const l of it.card.lines ?? []) for (const g of GRAMMAR.slice(0, 3)) if (g.test(l)) { hit('grammar', where, `card: ${g} in “${l.slice(0, 80)}”`); break }
++    }
++  }
++  return { counts, examples, turns: turnsN, aiBubbles: bubblesN, failed: Object.values(counts).reduce((a, b) => a + b, 0) }
++}
++
++/** Every turn of a run with its person reply, in order, for reading samples by hand. */
++export function turnsOf(d, h) {
++  const out = []
++  for (const p of d.personas) for (const c of p.chapters) {
++    const steps = h.withBuilds(c, h.thread(p, c))
++    let ai = []
++    for (const s of steps) {
++      if (s.k === 'ai' || s.k === 'steer') ai.push(s.k === 'ai' ? s.e.text : s.text)
++      else if (s.k === 'user') { out.push({ p: p.id, ch: c.n, ai, user: s.text }); ai = [] }
++      else if (s.k === 'player' && ai.length) { out.push({ p: p.id, ch: c.n, ai, user: null }); ai = [] }
++    }
++    if (ai.length) out.push({ p: p.id, ch: c.n, ai, user: null })
++  }
++  return out
++}
++
++/* ---------- CLI ---------- */
++const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
++if (isMain) {
++  const { readFileSync } = await import('node:fs')
++  const { dirname, resolve } = await import('node:path')
++  const { fileURLToPath } = await import('node:url')
++  const { createServer } = await import('vite')
++  const here = dirname(fileURLToPath(import.meta.url))
++  const root = resolve(here, '../../../../..')
++  const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++  const sim = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
++  const tt = await server.ssrLoadModule('/src/admin/data/simulation/toThread.ts')
++  const tl = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
++  await server.close()
++  const h = { thread: sim.thread, withBuilds: tt.withBuilds, toItems: tt.toItems, clockAt: tt.clockAt, stampChapter: tl.stampChapter, routineOf: tl.routineOf }
++  let bad = 0
++  for (const n of [1, 2, 3, 4]) {
++    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`), 'utf8'))
++    const res = lintRun(d, h, { examplesPerCheck: process.argv.includes('--verbose') ? 12 : 2 })
++    bad += res.failed
++    console.log(`Iteration ${n}: ${res.turns} turns, ${res.aiBubbles} Aurelia bubbles, ${res.failed} findings`)
++    for (const [k, v] of Object.entries(res.counts)) {
++      console.log(`  ${v ? 'FAIL' : 'pass'} ${k.padEnd(14)} ${String(v).padStart(5)}  ${CHECKS[k]}`)
++      for (const e of res.examples[k]) console.log(`         ${e}`)
++    }
++  }
++  if (process.argv.includes('--check')) process.exit(bad ? 1 : 0)
++}
+diff --git a/docs/simulation/board/series-b/iteration1/compose.mjs b/docs/simulation/board/series-b/iteration1/compose.mjs
+new file mode 100644
+index 0000000..2f68bca
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration1/compose.mjs
+@@ -0,0 +1,239 @@
++// The coach's turn composer (J423 / U316): how the business owner's playbook actions and the agents' outputs become
++// what a person reads in the chat. Used by the shared engine (./simulate.mjs) under MODE.compose, which is on for every
++// Series B iteration from J423; the Series A reproduction checks run with it off, so the engine itself is unchanged.
++//
++// Why it exists (the product owner, 19 Dec 2026: "completely unreasonable and not natural"): the engine used to send every
++// Before action of a chapter in a row. A chapter that covers two or three of the playbook's chapters (a "merged" chapter)
++// therefore sent three consent asks, the chapter's title and length three times, a question for the wrong branch ("Body"
++// answered, then the thought-loop script), and five bubbles in one turn. The rules here, all written before the rerun:
++//
++//   1. One turn = at most two bubbles and at most one question. A question ends the turn; the person answers or not.
++//   2. One consent ask per chapter, last before the chapter, never before a question.
++//   3. The branch follows the answer: a follow-up that contradicts the person's chip is not asked (CONTRA), and the
++//      framing line is the one for their answer (FRAME_BY_ANSWER).
++//   4. Before a chapter: at most two questions (a data ask counts) and one change sheet. After a question goes
++//      unanswered, nothing more is asked: the coach says it is there when they want it.
++//   5. A question the person answered is not asked again; one left unanswered is asked once more at most (O4).
++//   6. Agents and AKPs are merged by priority into one message, not concatenated: text-only lines join the next bubble;
++//      a card that does not fit waits (weekly, ranking) or is dropped (a frame card).
++//   7. The chapter is referred to naturally ("tonight's 3-minute wind-down"), its length said once, its internal title
++//      never said.
++//   8. A question the person asks back is answered first (ANSWER_BACK).
++//
++// Content only: no roll key changes. What can move a number: fewer questions before a chapter (the existing play rule
++// subtracts 0.10 per unanswered question before it, and the chip rule 0.07 per earlier question), one check-in per chapter
++// in every iteration, and the ranking or weekly card waiting a chapter when a turn is full. Reported before → after in
++// docs/requests/J423-*.md and HANDOFF §4.8.
++
++/** Rule 3: a follow-up question (or its framing) that contradicts the person's answer to an earlier chip. */
++export const CONTRA = {
++  '006': { Body: ['011', '012', '013'], Thoughts: ['007', '008', '016', '017', '018'] },
++}
++/** Rule 3: the framing line that fits the person's answer (action id → answer → text, or another action's id). */
++export const FRAME_BY_ANSWER = {
++  '006': { Thoughts: '012' },
++  '046': { 'The bigger picture': 'Here’s the bigger picture, from your own check-ins:' },
++  '061': { Normal: 'A lighter version is always there if you want it. Pick one, or keep it as is:', Calm: 'A lighter version is always there if you want it. Pick one, or keep it as is:' },
++}
++/** The action whose answer each framing or change action depends on (in the same playbook chapter). */
++export const DEPENDS = { '007': '006', '012': '006', '047': '046', '062': '061' }
++
++/** Rule 7: how the chapter is referred to. */
++const NOUN = { sleep: 'wind-down', stress: 'reset', anxiety: 'breather', 'low-mood': 'session' }
++export const whenOf = (playAt) => (playAt < 12 * 60 ? 'this morning' : playAt < 18 * 60 ? 'this afternoon' : 'tonight')
++const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
++export function refOf({ flip, minutes, kind, playAt }) {
++  const when = whenOf(playAt)
++  const noun = NOUN[flip] ?? 'session'
++  const ref = kind === 'deload' ? `${when}’s lighter one, ${minutes} minutes` : `${when}’s ${minutes}-minute ${noun}`
++  return { when, When: cap(when), ref, Ref: cap(ref), minutes, noun }
++}
++
++/** Rule 2: the consent ask, as a question (nothing else asked in the turn) or a statement (something was). */
++const CONSENT_Q = [
++  (R) => `${R.Ref} is ready. Start now?`,
++  (R) => `${R.Ref} is ready when you are. Want to start?`,
++  (R) => `Ready for ${R.ref}?`,
++  (R) => `Shall we start ${R.ref}?`,
++  (R) => `${R.Ref} is set up. Go ahead?`,
++  (R) => `Okay to start ${R.ref}?`,
++  (R) => `${R.Ref} is waiting. Start it now?`,
++  (R) => `Want to do ${R.ref} now?`,
++  (R) => `${R.Ref} is good to go. Start?`,
++  (R) => `Up for ${R.ref}?`,
++  (R) => `${R.Ref} is here. Begin now?`,
++  (R) => `Start ${R.ref} now, or later?`,
++]
++const CONSENT_S = [
++  (R) => `${R.Ref} is ready whenever you are.`,
++  (R) => `${R.Ref} is here when you want it.`,
++  (R) => `No rush. ${R.Ref} is ready when you are.`,
++  (R) => `${R.Ref} will wait for you.`,
++  (R) => `${R.Ref} is there whenever suits you.`,
++]
++const FIRST_Q = (R) => `Your first one is short: ${R.ref}. Want to try it now?`
++const FIRST_S = (R) => `Your first one is short: ${R.ref}. It’s here whenever you want it.`
++
++/** The least-used line of a bank for this person (ties: the earliest after a stable offset), and counts it. */
++export function pickLeast(bank, used, salt = 0) {
++  let best = -1, bestN = Infinity
++  for (let k = 0; k < bank.length; k++) {
++    const i = (k + salt) % bank.length
++    const n = used.get(i) ?? 0
++    if (n < bestN) { best = i; bestN = n }
++  }
++  used.set(best, bestN + 1)
++  return best
++}
++export function consentText({ R, ch, asQuestion, used, salt }) {
++  if (ch === 1) return asQuestion ? FIRST_Q(R) : FIRST_S(R)
++  const bank = asQuestion ? CONSENT_Q : CONSENT_S
++  return bank[pickLeast(bank, used, salt)](R)
++}
++
++/** Framing for a chapter that repeats a playbook chapter this person has already had (rule 5 for statements). */
++const REVISIT = [
++  (R) => `Same practice as last time. Nothing new to learn.`,
++  (R) => `We’re staying with this one a little longer. Repeats are where it starts to stick.`,
++  (R) => `A familiar one ${R.when}. Let it be easy.`,
++  (R) => `Same ground again, on purpose.`,
++  (R) => `You know this one already. No need to get it right.`,
++  (R) => `Back to a practice you’ve done before.`,
++  (R) => `Nothing new ${R.when}, just the same practice again.`,
++]
++export const revisitText = (R, used, salt) => REVISIT[pickLeast(REVISIT, used, salt)](R)
++
++/** Openers that come round every week or after a check-in, varied. */
++export const WEEK_INTRO = ['Here’s your week.', 'Your last seven days:', 'A look at your week:', 'This past week, from your data:', 'Your week, in short:', 'Here’s how the week went:']
++export const INSIGHT_INTRO = ['Something your data shows:', 'One thing from your data:', 'Your data points to something:', 'A pattern in your data:', 'From your data this week:']
++export const MISSING_ASK = ['Nothing has synced for a few days. How have your nights been?', 'Your readings have been quiet for a few days. How have things been?', 'No data for a few days, which is fine. How have you been sleeping?']
++export const STAGE_TEXT = { mood: 'New stage from today: feeling a bit steadier.', habit: 'New stage from today: making it a habit.', skill: 'New stage from today: doing it on your own.' }
++/** The Insight agent's answer to a life event the person told (rule 7: the length is said once, in the consent). */
++export const EVENT_ACK = ['Got it. Today’s is a shorter one, and it can wait if it needs to.', 'Thanks for telling me. I’ve made today’s shorter, and it can wait.', 'Understood. A shorter one today, and no pressure on when.']
++
++/** Rule 8: an answer to a question the person asks back, from what they asked. */
++const ANSWER_BACK = [
++  [/lying in bed/i, 'Yes, lying in bed is fine. Whatever lets you settle.'],
++  [/felt long/i, 'Not weird at all. The quiet part often feels long at first.'],
++  [/tired when i have done very little/i, 'That’s common, and it isn’t a failing. A slow day can still leave you tired.'],
++  [/fall asleep halfway/i, 'Not at all. Falling asleep halfway is fine.'],
++  [/better in the morning/i, 'Evening is where it fits your plan, but any time you can sit with it is fine.'],
++  [/just listen/i, 'Yes. Just listening is enough.'],
++  [/skip this one/i, 'Sure, skipping is fine. It’ll be here later.'],
++  [/kind of thing you mean/i, 'Yes, that’s exactly the kind of thing.'],
++  [/lamp off/i, 'Lamp off works.'],
++]
++const ASKS = /(^|[.!]\s+)(is it|is that|should i|can i|do i|how do i|what if i)\b/i
++/** The answer to the person's question in `t`, or null when `t` asks nothing. */
++export function answerBack(t) {
++  if (!t) return null
++  const words = t.includes(' · ') ? t.split(' · ').slice(1).join(' · ') : t
++  if (!words.includes('?') && !ASKS.test(words)) return null
++  for (const [re, a] of ANSWER_BACK) if (re.test(words)) return a
++  return 'Good question. There’s no wrong way to do it.'
++}
++
++/**
++ * Rule 7: the playbook's words, rewritten where they named the chapter's title or length, repeated the consent, asked a
++ * question no one answers, or broke grammar (O3: "fixing feeling anxious or on edge"). Placeholders as in
++ * ../../v4/templates.mjs, plus {When} / {when} and {badEvent}. Actions not listed keep the playbook's words.
++ */
++export const CT = {
++  '001': 'Hi {name}. Think of the last time {badEvent}: what was it like? No scores, just your words.',
++  '002': '[[{When} isn’t about forcing sleep. It’s about giving yourself a quiet place to land.||{When} isn’t about fixing anything. It’s about giving yourself a quiet place to land.]]',
++  '005': 'Any shift counts, and so does none: it often comes slowly. The next one is {nmin} minutes.',
++  '007': '{When}, a slow out-breath is a brake for your body, not a test. Nothing to get right.',
++  '010': 'Your breath has a brake now. Next time we use it on the thought loops.',
++  '012': 'Whatever isn’t solved can wait for daytime. For now, it’s parked.',
++  '015': 'A quieter mind is easier to settle into your body. That’s next.',
++  '020': '[[Next: restless nights, without watching the clock.||Next: restlessness, without checking the time.]]',
++  '025': 'The next one moves earlier into the evening, to soften what winds you up.',
++  '027': 'One small buffer to go with {when}’s one. Pick one, or keep it as is:',
++  '030': 'One more and the first stage is done.',
++  '031': 'Here’s how your check-ins have moved since the start.',
++  '035': 'First stage done. Next is making it a habit.',
++  '040': 'Your cue starts the next one: a steady pace for the evening.',
++  '045': 'Next: reading [[the morning after||how the day went]] calmly.',
++  '050': 'Next: [[waking at night||moments it flares up]], without a fight.',
++  '055': 'Next: small daytime anchors that help the evening.',
++  '060': 'The next one is for the busy days.',
++  '065': 'The next one locks in your routine.',
++  '067': 'Here’s how often you’ve shown up so far:',
++  '069': 'Your habit stage so far, from your own check-ins:',
++  '070': 'Habit stage done. Next is doing it on your own.',
++  '075': 'Next time you lead the settling, and I follow.',
++  '080': 'Next we turn this into your own boundary for the mind.',
++  '085': 'Next: bouncing back after an off [[night||day]].',
++  '090': 'Next we take it into the rest of your day.',
++  '092': '[[Good sleep is what a steady day and evening leave behind, not something you force.||Feeling better is what a steady day and evening leave behind, not something you force.]]',
++  '095': 'Next is the last one, and your plan after it.',
++  '097': 'The changes that helped you most so far. Keep the one that fits best from here:',
++  '099': 'Your check-ins say you’ve made the shift you came for. These skills are yours now.',
++}
++export const BAD_EVENT = { sleep: 'you had a bad night', stress: 'stress got on top of you', anxiety: 'the anxiety showed up', 'low-mood': 'the low mood showed up' }
++
++/** Joins two lines into one bubble. */
++export const joinText = (a, b) => (!a ? b : !b ? a : `${a} ${b}`)
++
++/** O2: the ranking line without the internal id or "check-in(s)". */
++export function helpedLine(row) {
++  const sign = row.avg > 0 ? '+' : row.avg < 0 ? '−' : '±'
++  return `Helped most so far: ${row.name}, ${sign}${Math.abs(row.avg)} on average over ${row.n} check-in${row.n === 1 ? '' : 's'} (simulated).`
++}
++
++/**
++ * The brain's "I'm already ok" line as a statement: the brain's own text asks "keep going, or switch to maintenance?",
++ * but no persona rule answers it and the plan continues either way, so it read as a question nobody answers.
++ */
++const OK_GOOD = [
++  'Your nights agree with you: they’ve been steady this week. The plan carries on, and a lighter rhythm is there whenever you want it.',
++  'Steady nights again this week. We’ll keep going; you can switch to a lighter rhythm any time.',
++  'Your readings look settled this week. Nothing changes unless you want a lighter rhythm.',
++  'Another steady week in your data. The plan stays, and maintenance is yours to pick when it feels right.',
++]
++const OK_UNKNOWN = [
++  'Glad you feel ok. There aren’t enough readings to compare yet, so the plan carries on; a lighter rhythm is yours to choose any time.',
++  'Good to hear you feel ok. Not enough readings to compare yet, so we keep going, and maintenance is there if you want it.',
++]
++export function okText(text, used, salt) {
++  const bank = /^Your nights agree/.test(text) ? OK_GOOD : /not enough readings/.test(text) ? OK_UNKNOWN : null
++  return bank ? bank[pickLeast(bank, used, salt)] : text
++}
++
++/** A check-in the person has had twice already gets other words (the format part is kept). */
++export const RATING_ALT = [
++  'How was that one, compared with before you started?',
++  'Quick check-in: how do you feel now, against before?',
++  'Any change from before you started, even a small one?',
++  'How are you now, next to before?',
++  'Did that one move anything?',
++]
++
++/** The check-in's format part as a statement, so the check-in stays one question (Iteration 3rd's ASK asked a second). */
++export const ASK_S = { face: 'Tap a face for before and now.', word: 'One word for before and now.', number: 'A number from 0 to 10 for before and now.' }
++
++/** A short acknowledgement before the next bubble, after the person answered (when there is no question to answer). */
++export const ACK = ['Okay.', 'Got it.', 'Thanks, that helps.', 'Noted.', 'Makes sense.', 'Right.', 'Good to know.']
++
++/** After a long answer, a fuller acknowledgement than "Okay." */
++export const ACK_LONG = ['Thank you for telling me that.', 'That’s a lot to carry. Thanks for putting it into words.', 'Thanks for telling me all that.', 'I hear you. Thank you for saying it.']
++const NOTE_ACK = {
++  neg: { short: ['Sorry it didn’t shift this time.', 'That’s okay. Not every one moves things.', 'Thanks for being honest about it.'], long: ['That sounds like a hard one. Thank you for telling me.', 'That’s a lot. Thanks for telling me all of it.'] },
++  neu: { short: ['Thanks for the note.', 'Noted, thank you.', 'Thanks for saying.'], long: ['That sounds like a lot. Thank you for telling me all that.', 'Thanks for telling me. That’s a heavy stretch.'] },
++  pos: { short: ['Glad it eased a little.', 'Good to hear.', 'Nice that it helped a bit.'], long: ['That’s good to hear. Thanks for telling me.', 'Glad some of it eased. Thanks for the detail.'] },
++}
++const wordsOf = (t) => (t ?? '').trim().split(/\s+/).filter(Boolean).length
++/** The acknowledgement before the next bubble after an answer: an answer to their question, or a fitting "got it". */
++export function ackOf(t, used, salt) {
++  return answerBack(t) ?? (wordsOf(t) >= 25 ? ACK_LONG[pickLeast(ACK_LONG, used, salt)] : ACK[pickLeast(ACK, used, salt)])
++}
++/** The answer to a check-in that came with words: their question answered, or a line that fits how it went. */
++export function noteAck(t, delta, used, salt) {
++  if (!t || !t.includes(' · ')) return null
++  const ab = answerBack(t)
++  if (ab) return ab
++  const note = t.split(' · ').slice(1).join(' · ')
++  const k = delta >= 1 ? 'pos' : delta <= -1 ? 'neg' : 'neu'
++  const bank = NOTE_ACK[k][wordsOf(note) >= 25 ? 'long' : 'short']
++  return bank[pickLeast(bank, used, salt)]
++}
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index 5a70504..3b565c7 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -26,6 +26,8 @@ import { MORE, LONG, STORY, QMORE, lengthOf, joinLine } from './lengths.mjs'
+ // Iteration 3rd (J418): life events (assumption A-life) and how people really answer; used only under the 3rd's switches.
+ import { lifeOf, activeOn, TELL_EXTRA, TELL_MAX } from '../iteration3/life.mjs'
+ import { STYLE, DEFLECT, ASIDE, EVENT_MSG, typo, FORMATS, FACES, WORDS, bandOf, READING, ASK } from '../iteration3/voices3.mjs'
++// J423 / U316: the coach's turn composer (MODE.compose).
++import * as CK from './compose.mjs'
+ 
+ const here = dirname(fileURLToPath(import.meta.url))
+ const v4 = resolve(here, '../../v4')
+@@ -49,6 +51,8 @@ const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
+ const FAM = { script: 'Script', voice: 'Voice', music: 'Music', image: 'Image' }
+ const byNorm = new Map()
+ for (const a of akps()) if (!byNorm.has(norm(a.name))) byNorm.set(norm(a.name), a)
++// J423: a practice's name by id, for the brain's steer sentence (the wide pool's leads are not in the plan's own list).
++const byId = new Map(akps().map((a) => [a.id, a]))
+ const leadAkpOf = (name) => { const a = byNorm.get(norm(name)); return a ? { id: a.id, name: a.name, family: a.family, dim: FAM[a.family] ?? a.family } : null }
+ 
+ /* ---------- the plan of each bad state (from the brain) ---------- */
+@@ -94,7 +98,13 @@ let SEED = 'iter1'
+ //                    tuned): no persona rule reads a card, so this labelled rule is the only way a card can matter.
+ //                    After a played chapter whose cards showed an insight the person had not seen before, the next
+ //                    chapter's play chance is CARD_NEW higher; if every insight shown was one they had seen, CARD_REPEAT.
+-let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
++let MODE = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false, compose: true }
++// J423 / U316 (the product owner: "completely unreasonable and not natural"):
++//   compose   ON for every Series B run from J423 (all four iterations and the power check were regenerated with it).
++//             The coach's turn composer (./compose.mjs): one consent per chapter, last; at most two bubbles and one
++//             question per turn; the branch follows the answer; agents merged by priority; the chapter named naturally;
++//             a question the person asks back is answered. OFF only for the Series A reproduction checks below, which
++//             prove the engine without it is unchanged byte for byte.
+ // Iteration 3rd (J418 / U311): six more switches, all off for Iterations 1st and 2nd (their files stay byte-identical).
+ //   life      ASSUMPTION A-life (../iteration3/life.mjs, set before the first run): seeded life events per person that
+ //             move the play chance, the mood before and the typed-answer chance on the days they are on. Reality: the
+@@ -150,6 +160,8 @@ export function mapPlan(plan) {
+   return map
+ }
+ const bosOf = (m) => m.bos ?? [m.bo]
++/** J423: a log entry reaches a playbook action when it is that action or carries it merged or folded into it. */
++export const reaches = (e, id) => e.id === id || !!e.merged?.includes(id) || !!e.folded?.includes(id)
+ 
+ /* ---------- AKPs (unchanged) ---------- */
+ const TW = Object.fromEntries(brain.tweaks.map((t) => [t.label, t]))
+@@ -245,7 +257,7 @@ function sheetOf(plan, ch, lead, akpsNow, offer) {
+ // Without `lab` every line below behaves exactly as before (the --check proves it byte for byte).
+ function run(P, plan, playbook, data = null, lab = null) {
+   const map = mapPlan(plan)
+-  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0 }
++  const st = { tweaks: [], history: [], played: 0, day: 0, nextMinutes: null, nextLead: null, seen: new Set(), cardBoost: 0, told: new Set(), shown: new Map(), ci: 0, week: 0, lastLayer: null, ranked: 0, asked: new Map(), frames: new Set(), used: { consent: new Map(), revisit: new Map(), week: new Map(), insight: new Map(), ack: new Map(), missing: new Map(), ok: new Map(), rating: new Map(), ack2: new Map(), note: new Map() }, ratingN: new Map(), rankDue: false }
+   // Iteration 3rd: this person's life events under this seed (none unless MODE.life).
+   const LIFE = MODE.life ? lifeOf(P.id, roll) : []
+   // Persona voice (J411 / U305, standing rule): with data sources (this run) the persona types from ./voices.mjs; the
+@@ -351,7 +363,9 @@ function run(P, plan, playbook, data = null, lab = null) {
+         const ack = ev.type === 'good'
+           ? `That sounds nice. Your chapter is here if you want it today.`
+           : MODE.agent
+-          ? (said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
++          ? (MODE.compose
++            ? (said ? CK.EVENT_ACK[CK.pickLeast(CK.EVENT_ACK, st.used.ack, ch)] : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is a shorter one.`)
++            : said ? `Got it. Today’s is shorter, ${minutes} min, and it can wait if it needs to.` : `Your calendar looks full this week (${ev.what.toLowerCase()}), so today’s is shorter: ${minutes} min.`)
+           : `Got it. Your chapter will be here when you are.`
+         evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: ack, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
+       }
+@@ -370,6 +384,8 @@ function run(P, plan, playbook, data = null, lab = null) {
+     const sent = last ? (last.after - last.before >= 1 ? 'pos' : last.after - last.before <= -1 ? 'neg' : 'neu') : 'neu'
+     const v = { name: P.name, ch, lead, min: minutes, kind: c.kind, nch: next ? next.n : ch, nlead: next ? next.lead : 'maintenance', nmin: next ? next.minutes : '', bad: plan.bad.toLowerCase(), good: plan.good.toLowerCase() }
+     const log = []
++    // J423: what to undo when the composer makes a card wait for the next chapter.
++    const undo = new Map()
+     let asks = 0, unansweredBefore = 0
+     let pl = null
+     let checkin = null
+@@ -408,30 +424,318 @@ function run(P, plan, playbook, data = null, lab = null) {
+     if (MODE.variety) {
+       // A plan card on the first chapter and when a new stage starts (from the plan itself), and a weekly card from the
+       // person's own connected sources once a journey week (example readings, simulated), before the chapter.
+-      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? 'Here’s the plan I made for you.' : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
++      if (ch === 1 || (st.lastLayer && c.layer !== st.lastLayer)) log.push({ id: ch === 1 ? 'AI-plan' : 'AI-stage', slot: 1, window: 'Before', agent: AGENTS.AP, ui: 'plan', text: ch === 1 ? 'Here’s the plan I made for you.' : MODE.compose ? CK.STAGE_TEXT[c.layer] ?? `New stage from today: ${c.layer}.` : `New stage from today: ${c.layer}.`, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `plan card (${ch === 1 ? 'start' : `stage ${c.layer}`})`, card: planCard(plan, ch === 1 ? null : c.layer) })
+       const wk = Math.floor((c.day + st.day - 1) / 7) + 1
+       if (data && wk > st.week && wk >= 2) {
+         const wc = weeklyCard(data, c.day + st.day)
+-        if (wc) log.push({ id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc })
++        const wasWeek = st.week
++        if (wc) {
++          const we = { id: 'AI-week', slot: 1, window: 'Before', agent: AGENTS.SC, ui: 'data', text: MODE.compose ? CK.WEEK_INTRO[CK.pickLeast(CK.WEEK_INTRO, st.used.week, wk)] : 'Here’s your week.', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `weekly data card (week ${wk - 1})`, card: wc }
++          log.push(we)
++          // J423: a full turn makes the weekly card wait for the next chapter (the composer calls this).
++          undo.set(we, () => { st.week = wasWeek })
++        }
+         st.week = wk
+       }
+     }
+     st.lastLayer = c.layer
+-    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
++    if (bd?.alreadyOk) log.push({ id: 'DS-ok', slot: 1, window: 'Before', agent: AGENTS.SC ?? 'State & Context', ui: 'say', text: MODE.compose ? CK.okText(bd.alreadyOk, st.used.ok, ch) : bd.alreadyOk, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement from the brain’s “I’m already ok” check.' }, sys: 'data already-ok', brain: 'already-ok' })
+     if (bd?.missing) {
+       // Missing data adds a typed ask (the brain's rule); the persona answers it by the existing typed-question rule.
+       asks++
+       const r = roll(`${P.id}|${ch}|missing`)
+       const talkM = talkNow(evNow)
+       const ok = r < talkM
+-      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: bd.missing, akps: [], brain: 'missing' }
++      const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: MODE.compose ? CK.MISSING_ASK[CK.pickLeast(CK.MISSING_ASK, st.used.missing, ch)] : bd.missing, akps: [], brain: 'missing' }
+       const ruleM = `typed question (data ask): answers if roll < talk ${talkM === P.talk ? P.talk : `${P.talk} × life event = ${talkM}`}`
+       e.reply = ok ? { ...realTyped('DS-missing', sent, roll(`${P.id}|${ch}|missing|txt`), `${P.id}|${ch}|missing`, evNow), kind: 'typed', rule: ruleM, roll: r, thr: talkM } : { t: null, kind: 'none', rule: ruleM, roll: r, thr: talkM }
+       e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
+       if (!ok) unansweredBefore++
+       log.push(e)
+     }
+-    for (const a of acts) {
++    // J423 / U316: one ask (typed, chips, rating, change) with the legacy loop's own rule and roll keys, for the composer.
++    const askAct = (a, e, ui, opts, slot, fmt = null) => {
++      const sayMore = false
++      asks++
++      const r = roll(`${P.id}|${ch}|${a.id}`)
++      let thr, ruleTxt, reply = null, more = null
++      if (ui === 'typed') { thr = talkNow(evNow); ruleTxt = `typed question: answers if roll < talk ${thr === P.talk ? P.talk : `${P.talk} × life event = ${thr}`}` }
++      else if (ui === 'chips') { thr = r2(clamp(P.tap - 0.07 * (asks - 1), 0.05, 0.97)); ruleTxt = `chips: answers if roll < tap ${P.tap} − 0.07 × ${asks - 1} earlier question(s) this chapter = ${thr}` }
++      else if (ui === 'rating') { thr = P.tap; ruleTxt = `rating card: answers if roll < tap ${P.tap}` }
++      else if (ui === 'change') { thr = P.tap; ruleTxt = `change sheet (max 3): taps if roll < tap ${P.tap}; which one: “Fewer words” if the persona prefers it and it is offered, else the option at index floor(roll2 × 4) (index 3 = keep as is)` }
++      if (sayMore) ruleTxt += `; then “say more” (optional, never waited on): types if roll3 < talk ${P.talk}`
++      if (ui === 'rating' && MODE.formats) {
++        // Iteration 3rd: a merged chapter asks its one check-in once, answered or not; the playbook's later check-in
++        // actions fold into it (listed on the first, so they still count as reached) instead of asking again.
++        const first = log.find((x) => x.ui === 'rating')
++        if (first) { (first.folded ??= []).push(a.id); asks--; return null }
++      }
++      if (ui === 'rating' && checkin) {
++        // A merged chapter's later rating card shows the chapter's one check-in (the brain takes one per chapter).
++        e.checkin = checkin
++        e.reply = { t: `${checkin.before} → ${checkin.after}`, kind: 'tap', rule: 'merged chapter: the brain takes one check-in per chapter; this card shows it (no new roll)' }
++        e.sys = `rating a${a.id} → same check-in`
++        return e
++      }
++      const ok = r < thr
++      let real = null
++      if (ui === 'typed' && ok) { real = realTyped(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`), `${P.id}|${ch}|${a.id}`, evNow); reply = real.t }
++      else if (ok) real = lateOf(`${P.id}|${ch}|${a.id}`)
++      if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
++      if (sayMore && ok) {
++        const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
++        if (r3 < P.talk) more = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
++        e.more = { roll: r3, thr: P.talk, typed: !!more }
++      }
++      if (ui === 'change') {
++        const offer = offerTweaks(P.flip, st.tweaks)
++        e.offer = offer.map((t) => ({ label: t.label, id: t.id, name: t.name, dim: t.dim }))
++        e.akps = offer.map((t) => t.id)
++        if (ok) {
++          const r2b = roll(`${P.id}|${ch}|${a.id}|pick`)
++          const pick = P.fewerWords && offer.find((t) => t.label.startsWith('Fewer words')) ? offer.find((t) => t.label.startsWith('Fewer words')) : offer[Math.floor(r2b * 4)]
++          if (pick) { st.tweaks.push({ ...pick, ch }); reply = pick.label; e.swap = { id: pick.id, name: pick.name, dim: pick.dim } } else reply = 'Keep as is'
++        }
++        if (data) {
++          // The sheet (Series B only, so the engine and control checks stay exact). Diagnosis picks = the existing tap roll's
++          // pick. Experiments: each added if roll < tap × 0.5 (ASSUMPTION: an untested change is taken half as often as a
++          // tap), only when the person picked a change (keep-as-is adds nothing). Experiments go into this build only.
++          const sh = sheetOf(plan, ch, lead, akps, offer)
++          const thrX = r2(P.tap * 0.5)
++          const picked = ok && e.swap
++          const rolls = sh.experiments.map((x, i) => { const rr = roll(`${P.id}|${ch}|${a.id}|exp|${i}`); return { id: x.id, roll: rr, thr: thrX, added: !!picked && rr < thrX } })
++          sh.added = { diagnosis: picked ? [e.swap.id] : [], experiments: rolls.filter((x) => x.added).map((x) => x.id) }
++          sh.rolls = rolls
++          sh.opened = ok
++          sh.rule = ok ? (picked ? `opened (roll ${r} < tap ${P.tap}); diagnosis pick by the existing change rule; each experiment added if roll < tap ${P.tap} × 0.5 = ${thrX} (assumption)` : `opened (roll ${r} < tap ${P.tap}) and kept as is, so nothing added`) : `not opened (roll ${r} ≥ tap ${P.tap})`
++          e.sheet = sh
++          if (sh.added.experiments.length) {
++            e.trial = sh.experiments.filter((x) => sh.added.experiments.includes(x.id)).map((x) => ({ dim: x.dim, id: x.id, name: x.name }))
++            if (reply) reply = `${reply} + ${e.trial.map((x) => x.name).join(', ')}`
++          }
++        }
++      }
++      if (ui === 'rating' && ok) {
++        const evMood = MODE.life ? activeOn(LIFE, c.day + st.day).reduce((t, ev) => t + ev.mood, 0) : 0
++        const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2) + evMood, 0, 10)
++        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, planC.leadAkps[lead]?.id ?? lead) : 0
++        const aft = clamp(Math.round(b + P.lift + respMood + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
++        const d = aft - b
++        if (fmt) {
++          // The brain records what was tapped: a number as is, a face or a word as its band's reading.
++          const rb = fmt === 'number' ? b : READING[bandOf(b)], ra = fmt === 'number' ? aft : READING[bandOf(aft)]
++          e.checkin = checkin = { before: rb, after: ra, format: fmt, felt: { before: b, after: aft } }
++          const shown = (x) => (fmt === 'face' ? FACES[bandOf(x)] : fmt === 'word' ? WORDS[bandOf(x)] : `${x}`)
++          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, `${shown(b)} → ${shown(aft)}`, evNow)
++          st.history.push({ chapter: ch, before: rb, after: ra, lead: planC.leadAkps[lead]?.id ?? lead })
++        } else {
++          e.checkin = checkin = { before: b, after: aft }
++          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, undefined, evNow)
++          st.history.push({ chapter: ch, before: b, after: aft, lead: planC.leadAkps[lead]?.id ?? lead })
++        }
++      }
++      if (ui === 'chips' && ok && a.id === '100') reply = opts[0]
++      e.reply = ok ? { t: more ? `${reply} · “${more}”` : reply, kind: ui === 'typed' ? 'typed' : 'tap', rule: ruleTxt, roll: r, thr, ...(real ? Object.fromEntries(Object.entries(real).filter(([k]) => k !== 't')) : {}) } : { t: null, kind: 'none', rule: ruleTxt, roll: r, thr }
++      e.sys = `${ui}${sayMore ? '+say more' : ''} a${a.id} → ${ok ? (more ? 'answered + said more' : 'answered') : 'no reply'}`
++      if (!ok && slot <= 2) unansweredBefore++
++      return e
++    }
++    // J423 / U316: the coach's turn composer (./compose.mjs). Builds the chapter's Before window as turns of at most two
++    // bubbles and one question, one consent last, the branch following the answer; and its After window as one check-in
++    // and the next morning's messages merged by priority (packed again once the steer is known, below).
++    const composeActs = () => {
++      const R = CK.refOf({ flip: P.flip, minutes, kind: c.kind, playAt: routineOf(P).play })
++      const vv = { ...v, When: R.When, when: R.when, badEvent: CK.BAD_EVENT[P.flip] ?? 'it' }
++      const txt = (id) => render(CK.CT[id] ?? T[id][2], vv, P.flip)
++      const mk = (a, text) => { const [ag, ui] = T[a.id]; return { id: a.id, slot: slotOf(a.id), window: a.window, agent: AGENTS[ag], ui, text, akps: [] } }
++      const say = (e, sys) => { e.reply = { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }; e.sys = sys; return e }
++      const answers = {}
++      let prefix = null
++      const take = (t) => { const x = prefix; prefix = null; return CK.joinText(x, t) }
++      const contra = (id) => Object.entries(CK.CONTRA).some(([q, by]) => answers[q] && by[answers[q]]?.includes(id))
++      const alt = (id) => { const q = CK.DEPENDS[id]; const x = q && answers[q] ? CK.FRAME_BY_ANSWER[q]?.[answers[q]] : null; return x ? (/^\d{3}$/.test(x) ? txt(x) : x) : null }
++      const salt = ch * 7 + P.id.length
++      const dm = log.find((x) => x.id === 'DS-missing')
++      let nQ = dm ? 1 : 0
++      let stopped = !!dm && dm.reply.kind === 'none'
++      if (dm && !stopped) prefix = CK.ackOf(dm.reply.t, st.used.ack2, ch)
++      const before = acts.filter((a) => a.window === 'Before')
++      const after = acts.filter((a) => a.window !== 'Before')
++      // Questions: in the playbook's order, at most two (a data ask counts), none after one goes unanswered, none that
++      // contradicts an answer, none the person already answered (one left unanswered is asked once more at most).
++      for (const a of before) {
++        const ui = T[a.id][1]
++        if ((ui !== 'typed' && ui !== 'chips') || stopped || nQ >= 2 || contra(a.id)) continue
++        const prior = st.asked.get(a.id)
++        if (prior && (prior.answered || prior.n >= 2)) continue
++        let qt = txt(a.id)
++        // The first chapter's greeting goes on the plan card when there is one, so "Hi" comes first.
++        const plan1 = a.id === '001' ? log.find((x) => x.id === 'AI-plan') : null
++        if (plan1 && qt.startsWith(`Hi ${P.name}. `)) { plan1.text = `Hi ${P.name}. ${plan1.text}`; qt = qt.slice(`Hi ${P.name}. `.length) }
++        const e = mk(a, take(qt))
++        if (ui === 'chips') e.opts = T[a.id][3]
++        askAct(a, e, ui, T[a.id][3], slotOf(a.id))
++        log.push(e)
++        nQ++
++        const ok = e.reply.kind !== 'none'
++        st.asked.set(a.id, { n: (prior?.n ?? 0) + 1, answered: ok })
++        if (!ok) stopped = true
++        else { answers[a.id] = e.reply.t; prefix = CK.ackOf(e.reply.t, st.used.ack2, ch + nQ) }
++      }
++      // The framing line: the first that fits the answers; a line this person already had becomes a revisit line.
++      const fa = before.find((a) => ['say', 'data'].includes(T[a.id][1]) && slotOf(a.id) <= 2 && !contra(a.id))
++      let frame = null
++      if (fa) {
++        if (st.frames.has(fa.id)) frame = say({ id: fa.id, slot: slotOf(fa.id), window: 'Before', agent: AGENTS.FC, ui: 'say', text: CK.revisitText(R, st.used.revisit, salt), akps: [] }, `revisit: ${fa.id} said before`)
++        else {
++          frame = say(mk(fa, alt(fa.id) ?? txt(fa.id)), `${T[fa.id][1]} a${fa.id}`)
++          if (frame.ui === 'data') { frame.card = card(st, planC, 'data', bd); if (frame.card?.brain) markShown(frame.card) }
++          st.frames.add(fa.id)
++        }
++      } else {
++        // Nothing to frame and every question already asked: a chapter that repeats one the person has had.
++        if (m.repeat || nQ === 0) frame = say({ id: 'AI-revisit', slot: 2, window: 'Before', agent: AGENTS.FC, ui: 'say', text: CK.revisitText(R, st.used.revisit, salt), akps: [] }, 'revisit line')
++      }
++      // The change sheet: one per chapter.
++      const ca = stopped ? null : before.find((a) => T[a.id][1] === 'change')
++      let change = null
++      if (ca) {
++        change = mk(ca, alt(ca.id) ?? txt(ca.id))
++        if (MODE.variety) change.apply = true
++        askAct(ca, change, 'change', T[ca.id][3], slotOf(ca.id))
++      }
++      // The consent: once, last. A question when nothing else waits for an answer in the turn, else a statement.
++      const confirms = before.filter((a) => slotOf(a.id) === 3)
++      const changeOpen = change && change.reply.kind === 'none'
++      const asQ = !stopped && !changeOpen
++      const ce = mk(confirms[0], CK.consentText({ R, ch, asQuestion: asQ, used: st.used.consent, salt }))
++      if (confirms.length > 1) ce.merged = confirms.slice(1).map((x) => x.id)
++      ce.akps = akps.filter((k) => k.src !== 'ch1graph').map((k) => k.id ?? k.name)
++      ce.sys = `confirm ch${ch} lead=${lead} min=${minutes} kind=${c.kind}${bd && bd.doseDown !== null ? ' (brain dose-down)' : ''}`
++      ce.opts = T[confirms[0].id][3]
++      pl = playDecide()
++      const first = pl.attempts[0]
++      ce.reply = first.ok ? { t: 'Ready', kind: 'tap', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p } : { t: null, kind: 'none', rule: `play rule: ${pl.rule}`, roll: first.roll, thr: first.p }
++      // The last turn: [frame, change] then [consent]; or [frame, consent]. A frame card does not fit beside an
++      // unanswered question or an open change sheet, so it goes; a frame line joins the next bubble then.
++      if (frame && frame.card && (stopped || changeOpen)) frame = null
++      if (stopped) {
++        ce.text = CK.joinText(frame && !frame.card ? frame.text : null, ce.text)
++        if (frame && !frame.card) (ce.merged ??= []).push(frame.id)
++        ce.text = take(ce.text)
++        log.push(ce)
++      } else if (change) {
++        if (frame && !frame.card) { change.text = take(CK.joinText(frame.text, change.text)); (change.merged ??= []).push(frame.id) }
++        else { if (frame) { frame.text = take(frame.text); log.push(frame) } else change.text = take(change.text) }
++        log.push(change)
++        log.push(ce)
++      } else {
++        if (frame) { frame.text = take(frame.text); log.push(frame) } else ce.text = take(ce.text)
++        log.push(ce)
++      }
++      packBefore()
++      if (!pl.ok) return
++      // After the chapter: one check-in (the playbook's later check-ins fold into it), its statements and cards, the
++      // last "next" line only, and the closing question on the last chapter.
++      let rating = null
++      for (const a of after) {
++        const [, ui] = T[a.id]
++        if (ui === 'rating') {
++          if (rating) { (rating.folded ??= []).push(a.id); continue }
++          const e = mk(a, txt(a.id))
++          // A check-in this person has had twice gets other words, so the same question does not come round again.
++          const seenN = st.ratingN.get(a.id) ?? 0
++          st.ratingN.set(a.id, seenN + 1)
++          if (seenN >= 2) e.text = e.text.replace(/^.*?\?(?=\s)/, CK.RATING_ALT[CK.pickLeast(CK.RATING_ALT, st.used.rating, ch)])
++          let fmt = null
++          if (MODE.formats) {
++            fmt = FORMATS[st.ci % FORMATS.length]
++            st.ci++
++            e.text = e.text.replace(/Mood 0–10, before and after\./, CK.ASK_S[fmt])
++            e.format = fmt
++            if (fmt !== 'number') e.opts = fmt === 'face' ? FACES : WORDS
++          }
++          askAct(a, e, 'rating', T[a.id][3], slotOf(a.id), fmt)
++          rating = e
++          log.push(e)
++        } else if (ui === 'insight' || ui === 'data') {
++          const e = say(mk(a, txt(a.id)), `${ui} a${a.id}`)
++          e.card = card(st, planC, ui, bd)
++          // The card carries the brain's insight, so the line introduces that, not the person's check-ins.
++          if (e.card?.brain) { markShown(e.card); e.text = CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] }
++          log.push(e)
++        } else if (ui === 'flip') log.push(say(mk(a, txt(a.id)), `flip ${plan.flip} at ch${ch}`))
++        else if (ui === 'chips') {
++          const e = mk(a, txt(a.id))
++          e.opts = T[a.id][3]
++          askAct(a, e, 'chips', T[a.id][3], slotOf(a.id))
++          log.push(e)
++        }
++      }
++      const na = [...after].reverse().find((a) => T[a.id][1] === 'next')
++      if (na && next && ch !== plan.flipChapter) {
++        const e = say(mk(na, txt(na.id)), `queue ch${v.nch} lead=${v.nlead} min=${v.nmin}`)
++        e.akps = [plan.leadAkps[next.lead]?.id ?? next.lead]
++        const others = after.filter((a) => T[a.id][1] === 'next' && a.id !== na.id).map((a) => a.id)
++        if (others.length) e.merged = others
++        log.push(e)
++      }
++      const ab = rating && rating.reply.kind !== 'none' && rating.checkin ? CK.noteAck(rating.reply.t, rating.checkin.after - rating.checkin.before, st.used.note, ch) : null
++      if (ab) log.splice(log.indexOf(rating) + 1, 0, say({ id: 'AI-answer', slot: 4, window: 'After', agent: AGENTS.FC, ui: 'say', text: ab, akps: [] }, 'answers what the person wrote with their check-in'))
++    }
++    // Turns of the Before window: a turn ends with an answered question; a message the person wrote first starts one.
++    const isAskE = (e) => !!e.reply && e.reply.kind !== 'n/a'
++    const textOnly = (e) => !isAskE(e) && !e.card
++    const packTurn = (t, budget) => {
++      t = [...t]
++      const keep = (e) => e.userFirst || isAskE(e) || e.card?.brain || e.ui === 'flip'
++      while (t.length > budget) {
++        // 1. A line on its own joins the next bubble (said first), or the bubble before it when that is not a card.
++        const iOk = t.findIndex((e, k) => textOnly(e) && !e.userFirst && (t[k + 1] || (t[k - 1] && !t[k - 1].card)))
++        if (iOk >= 0) {
++          const from = t[iOk], nx = t[iOk + 1]
++          const into = nx ?? t[iOk - 1]
++          into.text = nx ? CK.joinText(from.text, into.text) : CK.joinText(into.text, from.text)
++          ;(into.merged ??= []).push(from.id, ...(from.merged ?? []))
++          t.splice(iOk, 1)
++          continue
++        }
++        // 2. A card that can wait, or go: the weekly card waits a chapter; a stage card says its line; a playbook card
++        //    goes; the ranking waits; a line no bubble can take goes.
++        const pick = (f) => t.findIndex((e) => !keep(e) && f(e))
++        let j = pick((e) => e.id === 'AI-week')
++        if (j >= 0) { const u = undo.get(t[j]); if (u) u(); t.splice(j, 1); continue }
++        j = pick((e) => e.id === 'AI-stage' && e.card)
++        if (j >= 0) { delete t[j].card; continue }
++        j = pick((e) => e.id === 'AI-rank')
++        if (j >= 0) { st.rankDue = true; t.splice(j, 1); continue }
++        // 3. A consent after a question that went unanswered is not sent when the turn is full (the chapter is simply
++        //    there; the play moment stays in the data, `quiet`, and the phone shows the chapter card and the player).
++        const q = t.findIndex((e) => e.ui === 'confirm' && !e.quiet && t.some((x) => x !== e && isAskE(x) && x.reply.kind === 'none'))
++        if (q >= 0) { t[q].quiet = true; budget++; continue }
++        // 4. Then a playbook card goes, then a line no bubble can take, and last the first chapter's plan card.
++        j = pick((e) => !!e.card && e.id !== 'AI-plan')
++        if (j < 0) j = pick((e) => textOnly(e))
++        if (j < 0) j = pick((e) => e.id === 'AI-plan')
++        if (j >= 0) { t.splice(j, 1); continue }
++        break
++      }
++      return t
++    }
++    const packBefore = () => {
++      const turns = []
++      let cur = []
++      for (const e of log) {
++        if (e.userFirst && cur.length) { turns.push(cur); cur = [] }
++        cur.push(e)
++        if (isAskE(e) && e.reply.kind !== 'none') { turns.push(cur); cur = [] }
++      }
++      if (cur.length) turns.push(cur)
++      log.length = 0
++      for (const t of turns) log.push(...packTurn(t, 2))
++    }
++    if (MODE.compose) composeActs()
++    else for (const a of acts) {
+       const slot = slotOf(a.id)
+       let [ag, ui, tpl, opts] = T[a.id]
+       const sayMore = false // Series B · Iteration 1 is a baseline: the original playbook, slot 1 stays typed.
+@@ -563,18 +867,20 @@ function run(P, plan, playbook, data = null, lab = null) {
+       for (const i of bd.insights) if (!fresh.includes(i)) held.push(i.rule)
+       if (MODE.agent) { for (const i of fresh) agentActs.push({ action: 'card', rule: i.rule, why: st.shown.has(i.rule) ? 'changed since it was last shown' : 'new' }); for (const r of held) agentActs.push({ action: 'hold', rule: r, why: 'shown before and unchanged' }) }
+       if (fresh.length) {
+-        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
++        const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: MODE.compose ? CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] : 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
+         e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(fresh[0].rule) } : {}) }
+         markShown(e.card)
+-        const at = log.findIndex((x) => x.window === 'After')
++        // J423: with the composer the card comes after the check-in (the next morning), not before it.
++        const at = MODE.compose ? log.findIndex((x) => x.window === 'After' && x.ui !== 'rating' && x.id !== 'AI-answer') : log.findIndex((x) => x.window === 'After')
+         if (at < 0) log.push(e); else log.splice(at, 0, e)
+       }
+     }
+     // MODE.variety: "What helps you most" bars after every sixth check-in, from the person's own check-ins (2+ leads).
+-    if (MODE.variety && pl.ok && st.history.length >= 6 && st.history.length % 6 === 0 && st.history.length !== st.ranked) {
++    if (MODE.variety && pl.ok && st.history.length >= 6 && (st.history.length % 6 === 0 || st.rankDue) && st.history.length !== st.ranked) {
+       const cb = cardBase(st, planC, 'insight')
+       if (rankRows(cb.rows).length >= 2) {
+         st.ranked = st.history.length
++        st.rankDue = false
+         log.push({ id: 'AI-rank', slot: 4, window: 'After', agent: AGENTS.FE, ui: 'insight', text: 'From your own check-ins so far:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: `ranking card after ${st.history.length} check-ins`, card: { ...cb, rows: rankRows(cb.rows), kind: 'ranking', title: 'What helps you most' } })
+       }
+     }
+@@ -589,7 +895,7 @@ function run(P, plan, playbook, data = null, lab = null) {
+       const ci = log.find((x) => x.checkin)
+       if (ci && next) {
+         const alternates = [...new Set(plan.chapters.filter((x) => x.layer === c.layer).map((x) => plan.leadAkps[x.lead]?.id ?? x.lead))]
+-        const nameOf = (id) => Object.values(plan.leadAkps).find((x) => x && x.id === id)?.name ?? id
++        const nameOf = (id) => Object.values(plan.leadAkps).find((x) => x && x.id === id)?.name ?? (MODE.compose ? Object.values(planC.leadAkps).find((x) => x && x.id === id)?.name ?? byId.get(id)?.name ?? id : id)
+         const s = steer(st.history, { next: { chapter: next.n, minutes: next.minutes, lead: plan.leadAkps[next.lead]?.id ?? next.lead, skipRepeat: false }, alternates, leadName: nameOf })
+         steerOut = { change: s.change, sentence: s.sentence, rule: s.rule }
+         if (s.change === 'dose-down') st.nextMinutes = s.next.minutes
+@@ -604,6 +910,29 @@ function run(P, plan, playbook, data = null, lab = null) {
+     } else {
+       end = { outcome: 'drop', ch, rule: `missed ${pl.attempts.length} days in a row (> brain TOLERANCE_DAYS ${TOLERANCE_DAYS}); ${pl.rule.split(';')[0]}` }
+     }
++    // J423 / U316: the next morning's messages, packed now that the steer is known. A steer that changes the next
++    // chapter (shorter, another practice, a referral) replaces the "next" line, and so does the end of the journey.
++    if (MODE.compose && pl.ok) {
++      const visible = !!steerOut && steerOut.change !== 'none' && steerOut.change !== 'keep'
++      const dropNext = (steerOut && ['dose-down', 'swap', 'referral'].includes(steerOut.change)) || !!end
++      // The answer to what the person wrote with the check-in leads the next turn and counts in it (a late reply lands
++      // next to the morning's messages).
++      const isHead = (x) => x.window !== 'After' || x.ui === 'rating'
++      const head = log.filter(isHead)
++      const morn = log.filter((x) => !isHead(x) && !(dropNext && x.ui === 'next'))
++      // An unanswered check-in can sit in the same turn as the morning's messages (two chapters on one day), so it counts.
++      const silentCheckin = head.some((x) => x.window === 'After' && x.ui === 'rating' && x.reply?.kind === 'none')
++      log.length = 0
++      log.push(...head, ...packTurn(morn, Math.max(1, 2 - (visible ? 1 : 0) - (silentCheckin ? 1 : 0))))
++    }
++    // J423: mark the message that answers a question the person asked back (featureNeeds reads it).
++    if (MODE.compose) {
++      let ab = null
++      for (const e of log) {
++        if (ab && e.text.startsWith(ab)) e.answersBack = true
++        ab = e.reply && e.reply.kind !== 'n/a' && e.reply.kind !== 'none' ? CK.answerBack(e.reply.t) : null
++      }
++    }
+     const reminders = pl.attempts.slice(1).map((x, i) => ({ agent: AGENTS.RM, text: morning ? `No rush. It’s here when you’re ready. (sent at 08:00, day ${x.day})` : bd ? `Your chapter is waiting whenever you are. (sent at ${hhmm(remAt)}, day ${x.day})` : P.clash ? `Your chapter is waiting whenever you are. (sent at 21:00, day ${x.day})` : `Your chapter is waiting whenever you are. (day ${x.day})`, day: x.day, n: i + 1 }))
+     const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a')
+     const answered = asked.filter((x) => x.reply.kind !== 'none')
+@@ -640,8 +969,8 @@ function cardBase(st, plan, ui) {
+   if (ui === 'data') return { kind: 'data', series: h.map((x) => [x.chapter, x.before, x.after]), lines: [`${h.length} check-ins; first ${h[0].before}→${h[0].after}, latest ${h.at(-1).before}→${h.at(-1).after} (0–10, simulated).`] }
+   const by = {}
+   for (const x of h) (by[x.lead] ??= []).push(x.after - x.before)
+-  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? id, avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
+-  return { kind: 'insight', rows, lines: [`Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
++  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? (MODE.compose ? byId.get(id)?.name ?? id : id), avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
++  return { kind: 'insight', rows, lines: [MODE.compose ? CK.helpedLine(rows[0]) : `Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
+ }
+ 
+ /* ---------- Iteration 3rd helpers (MODE.variety / MODE.once) ---------- */
+@@ -697,6 +1026,7 @@ function weeklyCard(data, dayN) {
+ 
+ /* ---------- engine check: iteration 1's plans + playbook through this engine reproduce Series A iteration 1 (docs/simulation/board/v4/sim.json; the app copy was deleted in U301) ---------- */
+ const it1 = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/v4/sim.json'), 'utf8'))
++MODE.compose = false
+ for (const P of PERSONAS) {
+   const pl = { ...brain.plans[P.flip], goal: P.flip }
+   const r = run(P, pl, 'iter1')
+@@ -704,7 +1034,8 @@ for (const P of PERSONAS) {
+   const strip = (cs) => JSON.stringify(cs.map((c) => ({ ...c, play: { ...c.play, akps: undefined } })))
+   if (JSON.stringify(r.end) !== JSON.stringify(ref.end) || strip(r.chapters) !== strip(ref.chapters)) throw new Error(`engine check failed for ${P.id}`)
+ }
+-console.log('engine check: iteration 1 reproduced exactly for all 10 personas')
++console.log('engine check: iteration 1 reproduced exactly for all 10 personas (composer off)')
++MODE.compose = true
+ 
+ /* ---------- the runs ---------- */
+ // Each persona's signal series: one seeded series from 7 days before day 1 to day 120 (personaSignals.ts), with
+@@ -733,21 +1064,26 @@ const persona = (P, withData) => {
+   }
+ }
+ const main = PERSONAS.map((P) => persona(P, true))
++// J423: the control is written with the composer on (like every Series B run); the check against Series A's control
++// reruns it with the composer off.
+ const control = PERSONAS.map((P) => persona(P, false))
++MODE.compose = false
++const controlA = PERSONAS.map((P) => persona(P, false))
++MODE.compose = true
+ 
+ /* ---------- control check: no data sources = Series A iteration 2's control, exactly ---------- */
+ const a2c = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/iteration2/control.json'), 'utf8'))
+-for (const p of control) {
++for (const p of controlA) {
+   const ref = a2c.personas.find((x) => x.id === p.id)
+   if (JSON.stringify(p.end) !== JSON.stringify(ref.end) || JSON.stringify(p.chapters) !== JSON.stringify(ref.chapters)) throw new Error(`control check failed for ${p.id}`)
+ }
+-console.log('control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas')
++console.log('control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)')
+ 
+ const usedShapes = [...new Set(main.map((p) => p.plan.key))]
+ const coverage = BO.map((a) => {
+   const planned = {}
+   for (const k of usedShapes) { const mp = mapPlan(PLANS[k]); planned[k] = Object.keys(mp).filter((n) => bosOf(mp[n]).includes(a.chapter)).map(Number) }
+-  const reached = main.filter((p) => p.chapters.some((c) => c.log.some((e) => e.id === a.id))).map((p) => p.id)
++  const reached = main.filter((p) => p.chapters.some((c) => c.log.some((e) => reaches(e, a.id)))).map((p) => p.id)
+   return { id: a.id, chapter: a.chapter, stage: a.stage, window: a.window, action: a.action, rationale: a.rationale, uiux: a.uiux, agent: AGENTS[T[a.id][0]], ui: T[a.id][1], planned, reached }
+ })
+ for (const k of usedShapes) { const n = coverage.filter((c) => c.planned[k].length).length; if (n !== 100) throw new Error(`coverage ${n}/100 for ${k}`) }
+@@ -948,7 +1284,7 @@ const vtarget = resolve(root, 'src/admin/data/simulation/seriesB-iteration1-vari
+  * to the caller. */
+ const ENGINE_ONLY = globalThis.__SIM_ENGINE_ONLY__ === true
+ export const ENGINE = {
+-  run, persona, dataOf, tally, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, seedList, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
++  run, persona, dataOf, tally, reaches, summaryOf, buildVariant, mapPlan, bosOf, PLANS, shapeKey, PERSONAS, BAD_STATES, BO, AGENTS, T, LM, AW, SEEDS, seedList, out, main, variantOut, respOf, lab, roll: (k) => roll(k), Learner, RESP_MOOD, RESP_PLAY,
+   setSeed: (s) => { SEED = s }, setMode: (m) => { MODE = { ...MODE, ...m } }, mode: () => ({ ...MODE }),
+ }
+ if (ENGINE_ONLY) {
+diff --git a/docs/simulation/board/series-b/iteration2/simulate.mjs b/docs/simulation/board/series-b/iteration2/simulate.mjs
+index 4a065cd..d88674b 100644
+--- a/docs/simulation/board/series-b/iteration2/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration2/simulate.mjs
+@@ -94,7 +94,7 @@ const CHANGE = 'When the brain has a new insight, the chapter’s After window s
+ const out = {
+   ...E.out,
+   generated: 'Series B · Iteration 2 (one change: every new insight on a card), seed "iter1", deterministic',
+-  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => e.id === c.id))).map((p) => p.id) })),
++  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => E.reaches(e, c.id)))).map((p) => p.id) })),
+   byUi: E.tally(main),
+   personas: main,
+   iteration: {
+diff --git a/docs/simulation/board/series-b/iteration3/simulate.mjs b/docs/simulation/board/series-b/iteration3/simulate.mjs
+index 7f4453d..16f72ad 100644
+--- a/docs/simulation/board/series-b/iteration3/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration3/simulate.mjs
+@@ -174,7 +174,7 @@ const CHANGE = 'Five changes at once (the product owner’s plan): real exchange
+ const out = {
+   ...E.out,
+   generated: 'Iteration 3rd (five changes: real exchanges, AI reply variety, life events, insight once, Insight agent), seed "iter1", deterministic',
+-  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => e.id === c.id || e.folded?.includes(c.id)))).map((p) => p.id) })),
++  coverage: E.out.coverage.map((c) => ({ ...c, reached: main.filter((p) => p.chapters.some((ch) => ch.log.some((e) => E.reaches(e, c.id)))).map((p) => p.id) })),
+   byUi: E.tally(main),
+   personas: main,
+   iteration: {
+diff --git a/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap b/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap
+index 0d14deb..b68b9a1 100644
+--- a/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap
++++ b/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap
+@@ -40,9 +40,9 @@ exports[`feature needs (U314, J421) > Iteration 4th: the needs it finds (a snaps
+   [
+     "tap-first",
+     "partial",
+-    14,
++    16,
+     "low",
+-    7,
++    8,
+   ],
+   [
+     "referral-size",
+diff --git a/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap b/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap
+index 9d1ea16..ee95977 100644
+--- a/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap
++++ b/src/admin/data/simulation/__snapshots__/predictionLoop.test.ts.snap
+@@ -3,22 +3,22 @@
+ exports[`prediction loop over Series B · Iteration 1 > reports the loop against the static baseline honestly (numbers pinned) 1`] = `
+ {
+   "baseline": {
+-    "brier": 0.201,
+-    "hit": 0.683,
+-    "meanP": 0.668,
++    "brier": 0.186,
++    "hit": 0.729,
++    "meanP": 0.683,
+     "moodMae": 0.71,
+-    "moodN": 80,
+-    "n": 391,
+-    "rate": 0.693,
++    "moodN": 84,
++    "n": 343,
++    "rate": 0.741,
+   },
+   "loop": {
+-    "brier": 0.197,
+-    "hit": 0.698,
+-    "meanP": 0.695,
+-    "moodMae": 0.74,
+-    "moodN": 80,
+-    "n": 391,
+-    "rate": 0.693,
++    "brier": 0.183,
++    "hit": 0.729,
++    "meanP": 0.71,
++    "moodMae": 0.73,
++    "moodN": 84,
++    "n": 343,
++    "rate": 0.741,
+   },
+ }
+ `;
+@@ -27,33 +27,33 @@ exports[`prediction loop over Series B · Iteration 1 > reports the loop against
+ [
+   [
+     1,
+-    0.212,
+-    0.211,
++    0.214,
++    0.214,
+   ],
+   [
+     6,
+-    0.166,
+-    0.185,
++    0.154,
++    0.172,
+   ],
+   [
+     11,
+-    0.187,
+-    0.175,
++    0.16,
++    0.16,
+   ],
+   [
+     16,
+-    0.232,
+-    0.225,
++    0.205,
++    0.18,
+   ],
+   [
+     21,
+-    0.183,
+-    0.206,
++    0.097,
++    0.114,
+   ],
+   [
+     26,
+-    0.193,
+-    0.228,
++    0.21,
++    0.206,
+   ],
+ ]
+ `;
+diff --git a/src/admin/data/simulation/featureNeeds.ts b/src/admin/data/simulation/featureNeeds.ts
+index cad7db2..fe3f96d 100644
+--- a/src/admin/data/simulation/featureNeeds.ts
++++ b/src/admin/data/simulation/featureNeeds.ts
+@@ -369,19 +369,23 @@ export const NEED_DEFS: NeedDef[] = [
+     id: 'answer-back',
+     name: 'Answer a question the person asks back',
+     status: 'partial',
+-    statusNote: 'People can type to Aurelia (the ask bar), but the chat is mock and the chapter playbook moves on to its next line.',
+-    code: [{ path: 'src/v14/askDock.ts', has: 'ASK_DOCK', note: 'Ask bar: a place to ask' }],
++    statusNote: 'People can type to Aurelia (the ask bar), but the chat is mock. Since J423 the simulation’s coach answers from a short written bank (simulation only); the product has no such step.',
++    code: [
++      { path: 'src/v14/askDock.ts', has: 'ASK_DOCK', note: 'Ask bar: a place to ask' },
++      { path: 'docs/simulation/board/series-b/iteration1/compose.mjs', has: 'const ANSWER_BACK', note: 'Simulation only: written answers to questions back (J423)' },
++    ],
+     metrics: ['People', 'AI'], severity: 2, basis: 'run', step: 'design',
+     restsOn: 'Persona lines from the run’s answer banks.',
+     detect: (d) => {
+       const qs = personaMessages(d).filter((m) => m.intent === 'question back')
+-      const open = qs.filter((m) => !(m.next?.reply?.rule ?? '').includes('answers what the person said'))
+-      if (!open.length) return null
++      if (!qs.length) return null
++      const bank = qs.filter((m) => !!m.next?.answersBack || (m.next?.reply?.rule ?? '').includes('answers what the person said'))
++      const open = qs.filter((m) => !bank.includes(m))
+       return {
+-        people: [...new Set(open.map((m) => m.who))], instances: open.length,
+-        line: `${plural(open.length, 'question')} back, ${open.length === qs.length ? 'none' : `${qs.length - open.length}`} answered; the next line was the playbook’s.`,
+-        detail: open.map((m) => `${nameOf(d, m.who)} ch ${m.ch}: next message “${m.next?.text ?? '—'}”`),
+-        quotes: open.slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text })),
++        people: [...new Set(qs.map((m) => m.who))], instances: qs.length,
++        line: `${plural(qs.length, 'question')} back: ${bank.length} answered by the simulation’s written bank, ${open.length} not answered; the product has no step that answers them.`,
++        detail: qs.map((m) => `${nameOf(d, m.who)} ch ${m.ch}: next message “${m.next?.text ?? '—'}”${bank.includes(m) ? ' (written answer)' : ''}`),
++        quotes: qs.slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text })),
+       }
+     },
+   },
+diff --git a/src/admin/data/simulation/iteration2.test.ts b/src/admin/data/simulation/iteration2.test.ts
+index a405ffa..a49c4f2 100644
+--- a/src/admin/data/simulation/iteration2.test.ts
++++ b/src/admin/data/simulation/iteration2.test.ts
+@@ -52,12 +52,14 @@ describe('Iteration 2nd (U310)', () => {
+     const a = attribution(run, 'asIs')
+     // U311 added rows Iteration 2nd does not measure (felt uplift): they read null, not a difference.
+     expect(a.filter((r) => r.diff !== 0 && r.diff !== null).map((r) => r.row.id)).toEqual(['seen'])
+-    expect(run.asIs.first.goal).toBe(-24.53)
+-    expect(run.asIs.first.usd).toBe(38.48)
+-    // Under the assumption, the honest result (not tuned): fewer chapters played, Maya stops earlier.
++    // J423 (natural coach turns, every iteration regenerated): goal −24.53 → −2.06, cost $38.48 → $41.03.
++    expect(run.asIs.first.goal).toBe(-2.06)
++    expect(run.asIs.first.usd).toBe(41.03)
++    // Under the assumption, the honest result (not tuned). Before J423: 2/4/4 → 2/3/5 (Maya stopped earlier); since
++    // J423: 2/4/4 → 2/4/4, and Hana is the one whose journey moves.
+     expect([run.assumed.first.flip, run.assumed.first.care, run.assumed.first.drop]).toEqual([2, 4, 4])
+-    expect([run.assumed.second.flip, run.assumed.second.care, run.assumed.second.drop]).toEqual([2, 3, 5])
+-    expect(changedPeople(run, 'assumed').map((p) => p.id)).toContain('maya')
++    expect([run.assumed.second.flip, run.assumed.second.care, run.assumed.second.drop]).toEqual([2, 4, 4])
++    expect(changedPeople(run, 'assumed').map((p) => p.id)).toContain('hana')
+     expect(run.variant.same).toBe(true)
+   })
+ 
+@@ -76,7 +78,7 @@ describe('Iteration 2nd (U310)', () => {
+     expect(c.map((x) => x.id)).toEqual(NEXT_EXPECT.map((x) => x.id))
+     expect(c.map((x) => x.verdict)).toEqual(['partly', 'met', 'met', 'met'])
+     expect(c[0].actual).toBe('42 of 44')
+-    expect(c[1].assumed).toMatch(/2\/4\/4 → 2\/3\/5/)
++    expect(c[1].assumed).toMatch(/2\/4\/4 → 2\/4\/4/)
+   })
+ 
+   it('finds what changed and proposes Iteration 3rd: one reviewed AI idea against Iteration 2nd', () => {
+@@ -92,7 +94,8 @@ describe('Iteration 2nd (U310)', () => {
+     // life events, an Insight agent.
+     expect(n.plan.slice(0, 5).map((x) => x.id)).toEqual(['real-replies', 'ai-variety', 'more-akps', 'life-events', 'insight-agent'])
+     const akpIds = new Set(d2.personas.flatMap((p) => p.chapters.flatMap((c) => [...c.akps.flatMap((a) => (a.id ? [a.id] : [])), ...c.log.flatMap((e) => e.akps)])))
+-    expect(akpIds.size).toBe(52)
++    // J423: 52 → 53 (one more chapter played brings one more AKP into a build).
++    expect(akpIds.size).toBe(53)
+     // U311: Iteration 3rd has since run (the product owner's plan, not Stage C).
+     expect(n.ran).toMatch(/Iteration 3rd/)
+     expect(nextFor('series-b-iteration-1').ran).toMatch(/Iteration 2nd/)
+diff --git a/src/admin/data/simulation/iteration3.test.ts b/src/admin/data/simulation/iteration3.test.ts
+index ae63151..4d22238 100644
+--- a/src/admin/data/simulation/iteration3.test.ts
++++ b/src/admin/data/simulation/iteration3.test.ts
+@@ -62,7 +62,9 @@ describe('Iteration 3rd (U311): real exchanges', () => {
+       const bank = intent === 'feel' ? v1.VOICES[p.id].typed : v1.ANSWERS[p.id][intent]
+       expect(Object.values(bank).flat(), `${p.id} ${e.id}`).toContain(said)
+     }
+-    expect(typed).toBeGreaterThanOrEqual(10)
++    // J423: the natural-turns composer asks fewer typed questions (at most two before a chapter, none after one goes
++    // unanswered, none the person already answered), so fewer typed replies exist to check.
++    expect(typed).toBeGreaterThanOrEqual(5)
+     expect(deflect + aside).toBeGreaterThan(0)
+     expect(typo).toBeLessThanOrEqual(Math.ceil(typed * 0.25))
+   })
+diff --git a/src/admin/data/simulation/learning.test.ts b/src/admin/data/simulation/learning.test.ts
+index c587237..536a0c2 100644
+--- a/src/admin/data/simulation/learning.test.ts
++++ b/src/admin/data/simulation/learning.test.ts
+@@ -63,7 +63,7 @@ describe('the learned-weights variant against its control (U308)', () => {
+   it('measures each run: outcomes, goal, density, velocity', () => {
+     const base = runStats(committedRun(d))
+     expect(base.outcomes).toEqual({ flip: 2, care: 4, drop: 4 })
+-    expect(base.goal).toBeCloseTo(-24.53, 1)
++    expect(base.goal).toBeCloseTo(-2.06, 1) // J423: −24.53 → −2.06 (natural coach turns: fewer questions, so fewer unanswered moments)
+     for (const arm of [v.control, v.variant]) {
+       const s = runStats(arm)
+       expect(s.outcomes.flip + s.outcomes.care + s.outcomes.drop).toBe(10)
+@@ -129,7 +129,7 @@ describe('many seeds (U309)', () => {
+     expect(rows.every((r) => r.nullCheck === 10)).toBe(true)
+     // seed iter1 with the equal split is U308's variant exactly
+     expect(rows[0].variantEqual.topShare).toBe(v.variantEqual!.topShare)
+-    expect(v.variantEqual!.topShare).toBeCloseTo(0.297, 3)
++    expect(v.variantEqual!.topShare).toBeCloseTo(0.347, 3) // J423: 0.297 → 0.347
+     expect(rows[0].variant.topShare).toBe(pickStats(v.variant, v.assumption.table).topShare)
+   })
+ 
+diff --git a/src/admin/data/simulation/naturalness.test.ts b/src/admin/data/simulation/naturalness.test.ts
+new file mode 100644
+index 0000000..c13d05f
+--- /dev/null
++++ b/src/admin/data/simulation/naturalness.test.ts
+@@ -0,0 +1,89 @@
++/**
++ * J423 / U316: the standing naturalness gate (HANDOFF §2 rule 17). Every iteration's phone threads, built by the board's
++ * own code, must pass every check in docs/simulation/board/series-b/audit/naturalness.mjs: at most two Aurelia bubbles
++ * and one question per turn, one consent per chapter, the branch following the answer, the chapter's title and length
++ * said once, no internal ids, times and day separators in order and in waking hours, the clock matching the newest
++ * message, no opener or question worn out, no persona line repeated, no broken template grammar, every question the
++ * person asks answered, no therapy-speak, every reply after a question.
++ */
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { describe, expect, it } from 'vitest'
++import d1 from './seriesB-iteration1.json'
++import d2 from './seriesB-iteration2.json'
++import d3 from './seriesB-iteration3.json'
++import d4 from './seriesB-iteration4.json'
++import { thread, type SimData } from './simulation'
++import { routineOf, stampChapter } from './timeline'
++import { VALIDITY } from './validity'
++import { clockAt, toItems, withBuilds } from './toThread'
++
++interface Lint {
++  counts: Record<string, number>
++  examples: Record<string, string[]>
++  turns: number
++  aiBubbles: number
++  failed: number
++}
++interface Gate {
++  CHECKS: Record<string, string>
++  lintRun: (d: SimData, h: unknown) => Lint
++}
++const gatePath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/audit/naturalness.mjs')).href
++const load = async () => (await import(/* @vite-ignore */ gatePath)) as Gate
++const helpers = { thread, withBuilds, toItems, clockAt, stampChapter, routineOf }
++const RUNS: [string, SimData][] = [
++  ['Iteration 1st', d1 as unknown as SimData],
++  ['Iteration 2nd', d2 as unknown as SimData],
++  ['Iteration 3rd', d3 as unknown as SimData],
++  ['Iteration 4th', d4 as unknown as SimData],
++]
++
++describe('naturalness gate', () => {
++  for (const [name, d] of RUNS) {
++    it(`${name}: every check passes`, async () => {
++      const { lintRun, CHECKS } = await load()
++      const res = lintRun(d, helpers)
++      const failing = Object.entries(res.counts).filter(([, n]) => n > 0).map(([k, n]) => `${k} (${CHECKS[k]}): ${n}\n  ${res.examples[k].join('\n  ')}`)
++      expect(failing).toEqual([])
++      expect(res.turns).toBeGreaterThan(300)
++    }, 60_000)
++  }
++
++  it('the Loop & math validity line quotes the gate', async () => {
++    const { CHECKS, lintRun } = await load()
++    expect(VALIDITY.natural.checks).toBe(Object.keys(CHECKS).length)
++    expect(VALIDITY.natural.iterations).toBe(RUNS.length)
++    expect(RUNS.reduce((n, [, d]) => n + lintRun(d, helpers).failed, 0)).toBe(VALIDITY.natural.findings)
++  }, 120_000)
++
++  it('catches the screenshot (Iteration 4th, Maya, chapter 1, as it was before J423)', async () => {
++    const { lintRun } = await load()
++    // The chapter as the engine wrote it before the composer: consent first, a "Body" answer followed by the thought
++    // script, three consent asks, the title and length three times, a late reply at 00:35 when Maya is asleep.
++    const p = structuredClone((d4 as unknown as SimData).personas.find((x) => x.id === 'maya')!)
++    const c = p.chapters[0]
++    const base = { slot: 1, window: 'Before' as const, akps: [], sys: '' }
++    const na = { t: null, kind: 'n/a' as const, rule: '' }
++    const none = { t: null, kind: 'none' as const, rule: '' }
++    c.play = { ...c.play, ok: false, attempts: [{ day: 1, p: 0.5, roll: 0.9, ok: false }] }
++    c.log = [
++      { ...base, id: '003', agent: 'Arc & Pacing', ui: 'confirm', text: 'Chapter 1 is ready: Sleep Optimization, 3 min. Start when you’re comfortable?', opts: ['Ready', 'Not now'], reply: none },
++      { ...base, id: '006', agent: 'State & Context', ui: 'chips', text: 'When the evening winds you up, is it more in your body or your thoughts?', reply: { t: 'Body', kind: 'tap', rule: '', late: 194 } },
++      { ...base, id: '007', agent: 'Front coach', ui: 'say', text: 'Tonight a slow out-breath is a brake for your body, not a test. Nothing to get right.', reply: na },
++      { ...base, id: '008', agent: 'Arc & Pacing', ui: 'confirm', text: 'A gentle breath cue leads chapter 1 (Sleep Optimization, 3 min). Okay to start?', reply: none },
++      { ...base, id: '011', agent: 'State & Context', ui: 'typed', text: 'Give the loudest thought loop a one-line label. Just the label.', reply: none },
++      { ...base, id: '012', agent: 'Front coach', ui: 'say', text: 'Whatever isn’t solved can wait for daytime. For the next 3 minutes, it’s parked.', reply: na },
++      { ...base, id: '013', agent: 'Arc & Pacing', ui: 'confirm', text: 'Ready to set the mental load aside for chapter 1, Sleep Optimization?', reply: none },
++    ] as typeof c.log
++    p.chapters = [c]
++    p.end = { outcome: 'drop', ch: 1, rule: '' }
++    const res = lintRun({ ...(d4 as unknown as SimData), personas: [p] }, helpers)
++    expect(res.counts.bubbles).toBeGreaterThan(0)
++    expect(res.counts.questions).toBeGreaterThan(0)
++    expect(res.counts.consent).toBeGreaterThan(0)
++    expect(res.counts.consentOrder).toBeGreaterThan(0)
++    expect(res.counts.branch).toBeGreaterThan(0)
++    expect(res.counts.title).toBeGreaterThan(0)
++  })
++})
+diff --git a/src/admin/data/simulation/personaVoice.test.ts b/src/admin/data/simulation/personaVoice.test.ts
+index d1429f4..c967efd 100644
+--- a/src/admin/data/simulation/personaVoice.test.ts
++++ b/src/admin/data/simulation/personaVoice.test.ts
+@@ -128,7 +128,8 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
+       if (e.reply.core) expect(e.reply.t.startsWith(e.reply.core.slice(0, 1)), `${p.id}: “${e.reply.t}”`).toBe(true)
+       n++
+     }
+-    expect(n).toBeGreaterThanOrEqual(10)
++    // J423: fewer typed questions are asked since the natural-turns composer (24 per run in Iteration 1st, was 42).
++    expect(n).toBeGreaterThanOrEqual(5)
+   })
+ 
+   it('every persona has answer banks for every intent and mood, a never-list and how they go quiet, all shown on the board', async () => {
+diff --git a/src/admin/data/simulation/seriesB.test.ts b/src/admin/data/simulation/seriesB.test.ts
+index 7996dca..a80cdf9 100644
+--- a/src/admin/data/simulation/seriesB.test.ts
++++ b/src/admin/data/simulation/seriesB.test.ts
+@@ -14,8 +14,9 @@ const P = (id: string) => d.personas.find((p) => p.id === id)!
+ describe('Series B · Iteration 1', () => {
+   it('fills every change sheet from the chapter, with no expected % and picks only when opened (J408)', () => {
+     const t = sheetTally(d)
+-    expect(t.offered).toBe(30)
+-    expect([t.diagnosis.added, t.diagnosis.shown, t.experiments.added, t.experiments.shown]).toEqual([17, 82, 3, 38])
++    // J423 (natural coach turns): one change sheet per chapter, none after an unanswered question: 30 → 22 offered.
++    expect(t.offered).toBe(22)
++    expect([t.diagnosis.added, t.diagnosis.shown, t.experiments.added, t.experiments.shown]).toEqual([13, 63, 3, 26])
+     for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
+       if (e.ui !== 'change') continue
+       const s = e.sheet!
+@@ -29,7 +30,8 @@ describe('Series B · Iteration 1', () => {
+   })
+ 
+   it('leaves every outcome as it was before the sheet was simulated (J408: 0 of 10 changed)', () => {
+-    const before = { maya: ['care', 29], tomas: ['flip', 18], siti: ['care', 6], ken: ['care', 7], lina: ['drop', 9], arjun: ['flip', 16], sofia: ['care', 11], budi: ['drop', 1], grace: ['drop', 1], hana: ['drop', 3] } as Record<string, [string, number]>
++    // J423: Ken care 7 → care 17 (natural coach turns; the sheet itself still moves nothing).
++    const before = { maya: ['care', 29], tomas: ['flip', 18], siti: ['care', 6], ken: ['care', 17], lina: ['drop', 9], arjun: ['flip', 16], sofia: ['care', 11], budi: ['drop', 1], grace: ['drop', 1], hana: ['drop', 3] } as Record<string, [string, number]>
+     for (const p of d.personas) expect([p.end.outcome, p.end.ch]).toEqual(before[p.id])
+   })
+ 
+@@ -39,9 +41,9 @@ describe('Series B · Iteration 1', () => {
+     const steps = withBuilds(c, thread(maya, c))
+     const i = steps.findIndex((s) => s.k === 'ai' && !!s.e.sheet)
+     expect(sheetAt(steps, i + 1)?.added).toEqual([])
+-    expect(sheetAt(steps, i + 2)?.added).toEqual(['WN-TB01', 'WI-LFT1'])
++    expect(sheetAt(steps, i + 2)?.added).toEqual(['WS-TQ006', 'WI-LFT3'])
+     const build = steps.find((s) => s.k === 'build' && s.reason === 'tweak')
+-    expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT1'])
++    expect(build && build.k === 'build' && build.akps.map((a) => a.id)).toEqual(['WI-LFT3'])
+   })
+ 
+   it('keeps Series B only (Series A deleted) and opens on Iteration 2nd, with Iteration 1st selectable (U310)', async () => {
+diff --git a/src/admin/data/simulation/sessionScore.test.ts b/src/admin/data/simulation/sessionScore.test.ts
+index 9796993..af72880 100644
+--- a/src/admin/data/simulation/sessionScore.test.ts
++++ b/src/admin/data/simulation/sessionScore.test.ts
+@@ -96,7 +96,8 @@ describe('two-way log and the AI’s ideas on the run (U307 A and B)', () => {
+   it('the AI’s ideas come from the data: Iteration 1 flags typed silence, unseen insights and the referral rule', () => {
+     const all = overallIdeas(d, r).map((i) => i.rule)
+     expect(all).toEqual(expect.arrayContaining(['typed-silence', 'insights-unseen', 'referral-noise']))
+-    expect(personaIdeas(d.personas[1], scoredMoments(r, 'tomas'))).toEqual([])
++    // J423: with fewer, natural questions, Tomás's few typed questions go unanswered, so typed silence shows for him too.
++    expect(personaIdeas(d.personas[1], scoredMoments(r, 'tomas')).map((i) => i.rule)).toEqual(['typed-silence'])
+     for (const p of d.personas) for (const i of personaIdeas(p, scoredMoments(r, p.id))) if (i.rule === 'referral-noise') expect(i.review?.who).toBe('Clinical lead')
+   })
+ })
+diff --git a/src/admin/data/simulation/simulation.test.ts b/src/admin/data/simulation/simulation.test.ts
+index 0a38bc3..9f58fa1 100644
+--- a/src/admin/data/simulation/simulation.test.ts
++++ b/src/admin/data/simulation/simulation.test.ts
+@@ -33,7 +33,8 @@ describe('simulation board selectors', () => {
+   it('builds a numbered thread with the player and the end', () => {
+     const p = P('budi')
+     const t = thread(p, p.chapters[0])
+-    expect(t.filter((s) => s.k === 'ai').map((s) => (s.k === 'ai' ? s.n : 0))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
++    // J423: the plan card and one question; nothing more is asked after it goes unanswered (was nine messages).
++    expect(t.filter((s) => s.k === 'ai').map((s) => (s.k === 'ai' ? s.n : 0))).toEqual([1, 2])
+     expect(t.some((s) => s.k === 'player' && !s.ok)).toBe(true)
+     expect(t[t.length - 1]).toMatchObject({ k: 'end', outcome: 'drop' })
+   })
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 4763cbc..536086f 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -78,6 +78,12 @@ export interface LogEntry {
+   /** Iteration 2: this was a typed question and is now chips with an optional “say more” field. */
+   sayMore?: boolean
+   more?: SayMore
++  /** J423: the consent after an unanswered question when the turn is full: kept for the loop, not shown in the phone. */
++  quiet?: boolean
++  /** J423: this message opens with an answer to the question the person just asked (the composer's written bank). */
++  answersBack?: boolean
++  /** J423: playbook actions said in this message (merged by the composer). */
++  merged?: string[]
+   /** Series B: this message was added by a brain decision from data sources (`missing` ask, `already-ok` check; U310 Iteration 2nd: `insight`, a card after the chapter). */
+   brain?: 'missing' | 'already-ok' | 'insight'
+   /** J408: the change sheet this message opens, filled from the chapter's context. */
+@@ -349,6 +355,14 @@ const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered',
+ const VALUES_3 = [...ALL_VALUES, 'felt-uplift', 'distinct-akps']
+ /** U313 (J420): the simulator realism fix, the same in every iteration's Changes. */
+ const REALISM_TIP = 'U313: persona replies vary in length (mostly short, sometimes two or three sentences, now and then a long one: a vent, some context, a question back, a small story), by person, mood and life events, from their own new rolls. Applied to every iteration so comparisons stay fair; text only: every play, answer, check-in, outcome and seed row is unchanged (checked against the files before the fix).'
++/**
++ * J423 / U316 (the product owner: "completely unreasonable and not natural"): every iteration regenerated with the
++ * coach's turn composer (docs/simulation/board/series-b/iteration1/compose.mjs) in both arms, every seed and the power
++ * check. Verdicts recomputed by the same rule, not chosen; before → after per iteration below.
++ */
++const NATURAL = 'Natural coach turns (all iterations, J423)'
++const NATURAL_HOW = 'One consent ask per chapter, last; at most two bubbles and one question per turn; the branch follows the answer (“Body” no longer gets the thought-loop script); nothing more asked after a question goes unanswered; a question the person answered is not asked again; the chapter named naturally (“tonight’s 3-minute wind-down”), its title never said; a question back answered; one check-in per chapter. Roll keys and persona rules unchanged. Gate: docs/simulation/board/series-b/audit/naturalness.mjs, 0 findings.'
++const NATURAL_1 = `${NATURAL_HOW} This file before → after: chapters played 97 → 107; outcomes 2/4/4 → 2/4/4 (Ken care at ch 7 → ch 17); typed answered 13 of 42 → 7 of 24; mood uplift +57 → +60; goal score −24.53 → −2.06 (fewer questions, so fewer unanswered moments: compare iterations only on the same composer); Brier 0.197 → 0.183; AI cost $38.48 → $41.03; outcomes changed by data sources 0 → 1 (Siti: the reminder moved out of the kids’ bedtime now decides her third try).`
+ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+ 
+ export const ITERATIONS: IterationEntry[] = [
+@@ -356,7 +370,7 @@ export const ITERATIONS: IterationEntry[] = [
+     id: 'series-b-iteration-4',
+     label: 'Iteration 4th',
+     ran: '18 Dec 2026 · 20 seeds · 2 attempts',
+-    model: 'One change: far more AKPs to choose from (attempt 2 with one fix). Not improved.',
++    model: 'One change: far more AKPs to choose from (attempt 2 with one fix). Not improved: worse since J423’s rerun.',
+     detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1) from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality and 20 seeds. The improvement test was written before it ran. Attempt 1 (152 AKPs, 5 to 71 per stage) was not improved; its diagnosis (72% of choices exploring) justified one fix, a shortlist of 7 per stage by evidence before the bandit, and attempt 2, still not improved. We stopped there, as agreed. Results show attempt 2; attempt 1’s numbers are in Changes. One iteration since U313 (until then two picker entries, “Iteration 4th” and “Iteration 4th (rerun)”).',
+     modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
+     metrics: ALL_METRICS,
+@@ -370,6 +384,7 @@ export const ITERATIONS: IterationEntry[] = [
+         { icon: 'assumption', text: 'Reality for a choice to matter: A-resp', tip: 'Each person’s hidden response to each AKP, from the same seeded rule as since U308, defined for every AKP id before the pool was looked at. As our rules are nothing reads the lead AKP, so that reality is reported too (nothing moves).' },
+         { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical). One generator runs both attempts and writes one file.' },
+         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
++        { icon: 'engine', text: `${NATURAL}: verdict Not better → Worse`, tip: `${NATURAL_HOW} Verdict under A-resp, before → after: Not better → Worse. Goal score better in 10 / worse in 10 → 9 / 11; felt uplift 9 / 11 → 8 / 11; StateFlips more in 4, fewer in 11 (p 0.118) → more in 2, fewer in 11 (p 0.022); safety pauses fewer in 5, more in 9 (p 0.424) → fewer in 3, more in 12 (p 0.035). Attempt 1: Not better → Worse. As our rules are: Same (unchanged). Pool and shortlist unchanged. Seed iter1 (as our rules are): goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
+       ],
+       added: [
+         { icon: 'module', text: 'Improvement test (written before)', tip: 'Results: the four checks, each with seeds and the sign test, and the verdict.' },
+@@ -402,6 +417,7 @@ export const ITERATIONS: IterationEntry[] = [
+         { icon: 'assumption', text: 'Two new labelled assumptions', tip: 'A-life (life events and their effects) and A-voice (how people answer: content and timing only, proven by a null check under all 20 seeds). A-card from Iteration 2nd is kept as the second reality.' },
+         { icon: 'engine', text: 'Shared engine: six more switches', tip: 'All off for Iterations 1st and 2nd, whose files stay byte-identical (checked by both generators).' },
+         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
++        { icon: 'engine', text: `${NATURAL}: verdict unchanged`, tip: `${NATURAL_HOW} Verdict, before → after: Not better → Not better (both realities). Goal score better in 8 / worse in 12 → 8 / 12; felt uplift 10 / 10 → 12 / 6 (p 0.238); StateFlips more in 12 / fewer in 3 → 12 / 4; safety pauses fewer in 13 / more in 4 → 13 / 3. Under A-card: goal 11 / 9 → 10 / 10, felt 11 / 9 → 14 / 5 (p 0.064), still Not better. Seed iter1: goal −3.85 → 3.33, typed 16 of 43 → 7 of 22, Brier 0.198 → 0.186, cost $39.99 → $38.85.` },
+       ],
+       added: [
+         { icon: 'module', text: 'Each change alone (ablations)', tip: 'Results: each change alone vs the control over 20 seeds, so the five changes can be told apart.' },
+@@ -432,6 +448,7 @@ export const ITERATIONS: IterationEntry[] = [
+         { icon: 'assumption', text: 'A second reality: assumption A-card', tip: 'No persona rule reads a card, so the run is also shown under a labelled assumption set before looking and hidden from the brain: +0.04 next play chance after a new insight, −0.02 after a repeat. The control (Iteration 1st) gets it too.' },
+         { icon: 'engine', text: 'Shared generator engine', tip: 'Iteration 1st’s generator is the engine with two switches, both off for Iteration 1st, whose files stay byte-identical.' },
+         { icon: 'engine', text: 'Simulator realism: reply length (all iterations)', tip: REALISM_TIP },
++        { icon: 'engine', text: `${NATURAL}: A-card verdict Not better → Worse`, tip: `${NATURAL_HOW} As our rules are: Same → Same (insights seen 5 → 42 of 44, unchanged). Under A-card, before → after: Not better → Worse (goal score better in 4 / worse in 10, p 0.18 → 2 / 11, p 0.022); seed iter1 2/4/4 → 2/3/5 (Maya) became 2/4/4 → 2/4/4 (Hana moves). Seed iter1 as our rules are: played 97 → 107, goal −24.53 → −2.06.` },
+       ],
+       added: [
+         { icon: 'module', text: 'Iteration 2nd vs 1st', tip: 'Results: reality switch, big tiles, attribution table against the control, a 20-seed dot strip with a sign test per row, who moved, the learning-variant check.' },
+@@ -454,7 +471,7 @@ export const ITERATIONS: IterationEntry[] = [
+     values: ALL_VALUES,
+     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+     variant: variant1,
+-    changes: { baseline: true, note: 'The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration.' },
++    changes: { baseline: true, note: `The first run with data sources: the baseline every later iteration is compared with. Since U313 persona replies vary in length (text only, every number unchanged), as in every iteration. Since J423, natural coach turns, as in every iteration: ${NATURAL_1}` },
+   },
+ ]
+ 
+@@ -590,8 +607,9 @@ export function thread(p: Persona, c: Chapter): Step[] {
+     if (answeredOk(e.reply)) out.push({ k: 'user', text: e.reply!.t ?? '', kind: e.reply!.kind as 'tap' | 'typed', ...(e.reply!.late ? { late: e.reply!.late } : {}) })
+     else out.push({ k: 'silent' })
+   }
+-  const before = c.log.filter((e) => e.window === 'Before')
+-  const after = c.log.filter((e) => e.window === 'After')
++  // J423: a quiet entry (a consent the composer did not send) is not in the chat.
++  const before = c.log.filter((e) => e.window === 'Before' && !e.quiet)
++  const after = c.log.filter((e) => e.window === 'After' && !e.quiet)
+   for (const e of before) {
+     // U311: the person wrote first; the coach's message answers it.
+     if (e.userFirst && e.said) out.push({ k: 'user', text: e.said, kind: 'typed' })
+diff --git a/src/admin/data/simulation/timeline.test.ts b/src/admin/data/simulation/timeline.test.ts
+index 823e39c..3d38cfc 100644
+--- a/src/admin/data/simulation/timeline.test.ts
++++ b/src/admin/data/simulation/timeline.test.ts
+@@ -35,7 +35,7 @@ describe('timeline', () => {
+     expect(clashes(ROUTINES.lina, 3 * 60)).toBe(true) // wraps midnight
+   })
+ 
+-  it('stamps every step: evening chat, chapter at the play slot on the day played, reminders on their day', () => {
++  it('stamps every step: evening chat on the day offered, the chapter at the slot (or right after “Ready”) on the day played, reminders on their day', () => {
+     const p = by('siti')
+     for (const c of p.chapters) {
+       const steps = withBuilds(c, thread(p, c))
+@@ -44,7 +44,10 @@ describe('timeline', () => {
+       steps.forEach((s, i) => {
+         if (s.k === 'player') {
+           expect(st[i].day).toBe(c.play.attempts[c.play.attempts.length - 1]?.day ?? c.brain.day)
+-          expect(st[i].at - ROUTINES.siti.play).toBeLessThan(7)
++          // J423: started with “Ready” on the day offered, it plays right after the tap; otherwise at the slot.
++          const ready = steps.findIndex((x, k) => k > 0 && x.k === 'user' && x.text === 'Ready' && steps[k - 1].k === 'ai')
++          if (ready >= 0 && c.play.attempts.length === 1) expect(st[i].at - st[ready].at).toBe(1)
++          else expect(st[i].at - ROUTINES.siti.play).toBeLessThan(7)
+         }
+         if (s.k === 'reminder') {
+           // Series B: the brain can move a reminder, so the time is the one the reminder says it was sent at.
+@@ -52,7 +55,10 @@ describe('timeline', () => {
+           if (m) expect(st[i].at).toBe(Number(m[1]) * 60 + Number(m[2]))
+         }
+       })
+-      expect(st[0].day).toBe(c.brain.day)
++      // J423: the chat is on the day the chapter was offered (its first attempt), not the plan's day.
++      expect(st[0].day).toBe(c.play.attempts[0]?.day ?? c.brain.day)
++      // and every stamp runs forward
++      for (let k = 1; k < st.length; k++) if (steps[k].k !== 'silent') expect((st[k].day - 1) * 1440 + st[k].at).toBeGreaterThanOrEqual((st[k - 1].day - 1) * 1440 + st[k - 1].at)
+     }
+   })
+ 
+diff --git a/src/admin/data/simulation/timeline.ts b/src/admin/data/simulation/timeline.ts
+index 4751f06..eea79fe 100644
+--- a/src/admin/data/simulation/timeline.ts
++++ b/src/admin/data/simulation/timeline.ts
+@@ -22,6 +22,8 @@ export interface Routine {
+   wake: Clock
+   /** The reminder time when the simulation does not state one (it does on some: "sent at 21:00"). */
+   reminder: Clock
++  /** J423: asleep from here until `wake` (may wrap midnight). A late reply never lands in this window. */
++  bed: Clock
+   /** A window when the persona cannot attend to the phone; a reminder inside it is a clash. */
+   busy?: { from: Clock; to: Clock; label: string }
+ }
+@@ -30,19 +32,19 @@ const t = (h: number, m = 0): Clock => h * 60 + m
+ 
+ /** Our assumption, written for each of the 10 personas from their job and traits. */
+ export const ROUTINES: Record<string, Routine> = {
+-  maya: { summary: 'Home from work ~19:30, in bed ~23:30, phone at 07:10', chat: t(21, 10), play: t(23, 15), wake: t(7, 10), reminder: t(21) },
+-  tomas: { summary: '16:00 slump at the office, so his chapter is a desk break; up at 06:30', chat: t(15, 45), play: t(16, 0), wake: t(6, 30), reminder: t(16) },
+-  siti: { summary: 'Kids to bed 20:30–21:30, her own time after 22:00, up at 05:45', chat: t(22, 5), play: t(22, 40), wake: t(5, 45), reminder: t(21), busy: { from: t(20, 30), to: t(21, 30), label: 'kids’ bedtime' } },
+-  ken: { summary: 'Retired; dinner by 18:30, quiet evenings, in bed ~21:30, up at 06:00', chat: t(19, 0), play: t(21, 30), wake: t(6, 0), reminder: t(21) },
+-  lina: { summary: 'Rotating night shifts 19:00–07:30; sleeps after her shift, up ~15:00', chat: t(7, 55), play: t(8, 30), wake: t(15, 0), reminder: t(21), busy: { from: t(19), to: t(7, 30), label: 'night shift' } },
+-  arjun: { summary: 'Codes late, winds down ~23:45, Oura says he wakes at 07:30', chat: t(22, 30), play: t(23, 45), wake: t(7, 30), reminder: t(21) },
+-  sofia: { summary: 'Marks papers 20:00–21:30, in bed ~22:30, up at 06:15', chat: t(21, 40), play: t(22, 30), wake: t(6, 15), reminder: t(21), busy: { from: t(20), to: t(21, 30), label: 'marking' } },
+-  budi: { summary: 'Investor calls 20:00–22:00, on the phone until midnight, up at 08:00', chat: t(23, 20), play: t(23, 50), wake: t(8, 0), reminder: t(21), busy: { from: t(20), to: t(22), label: 'investor calls' } },
+-  grace: { summary: 'Low energy after work; sofa from 20:00, in bed ~21:30, up at 07:00', chat: t(20, 5), play: t(21, 30), wake: t(7, 0), reminder: t(21) },
+-  hana: { summary: 'Library until 22:00, on her phone late, in bed ~23:50, up at 09:00', chat: t(23, 0), play: t(23, 50), wake: t(9, 0), reminder: t(21), busy: { from: t(18), to: t(22), label: 'library' } },
++  maya: { summary: 'Home from work ~19:30, in bed ~23:30, phone at 07:10', chat: t(21, 10), play: t(23, 15), wake: t(7, 10), reminder: t(21), bed: t(23, 45) },
++  tomas: { summary: '16:00 slump at the office, so his chapter is a desk break; up at 06:30', chat: t(15, 45), play: t(16, 0), wake: t(6, 30), reminder: t(16), bed: t(23, 0) },
++  siti: { summary: 'Kids to bed 20:30–21:30, her own time after 22:00, up at 05:45', chat: t(22, 5), play: t(22, 40), wake: t(5, 45), reminder: t(21), busy: { from: t(20, 30), to: t(21, 30), label: 'kids’ bedtime' }, bed: t(23, 15) },
++  ken: { summary: 'Retired; dinner by 18:30, quiet evenings, in bed ~21:30, up at 06:00', chat: t(19, 0), play: t(21, 30), wake: t(6, 0), reminder: t(21), bed: t(22, 0) },
++  lina: { summary: 'Rotating night shifts 19:00–07:30; sleeps after her shift, up ~15:00', chat: t(7, 55), play: t(8, 30), wake: t(15, 0), reminder: t(21), busy: { from: t(19), to: t(7, 30), label: 'night shift' }, bed: t(9, 15) },
++  arjun: { summary: 'Codes late, winds down ~23:45, Oura says he wakes at 07:30', chat: t(22, 30), play: t(23, 45), wake: t(7, 30), reminder: t(21), bed: t(0, 20) },
++  sofia: { summary: 'Marks papers 20:00–21:30, in bed ~22:30, up at 06:15', chat: t(21, 40), play: t(22, 30), wake: t(6, 15), reminder: t(21), busy: { from: t(20), to: t(21, 30), label: 'marking' }, bed: t(23, 15) },
++  budi: { summary: 'Investor calls 20:00–22:00, on the phone until midnight, up at 08:00', chat: t(23, 20), play: t(23, 50), wake: t(8, 0), reminder: t(21), busy: { from: t(20), to: t(22), label: 'investor calls' }, bed: t(0, 40) },
++  grace: { summary: 'Low energy after work; sofa from 20:00, in bed ~21:30, up at 07:00', chat: t(20, 5), play: t(21, 30), wake: t(7, 0), reminder: t(21), bed: t(22, 0) },
++  hana: { summary: 'Library until 22:00, on her phone late, in bed ~23:50, up at 09:00', chat: t(23, 0), play: t(23, 50), wake: t(9, 0), reminder: t(21), busy: { from: t(18), to: t(22), label: 'library' }, bed: t(0, 30) },
+ }
+ 
+-const FALLBACK: Routine = { summary: 'Evenings ~21:00, bed ~23:00, up at 07:00', chat: t(21), play: t(23), wake: t(7), reminder: t(21) }
++const FALLBACK: Routine = { summary: 'Evenings ~21:00, bed ~23:00, up at 07:00', chat: t(21), play: t(23), wake: t(7), reminder: t(21), bed: t(23, 30) }
+ export const routineOf = (p: Pick<Persona, 'id'>): Routine => ROUTINES[p.id] ?? FALLBACK
+ 
+ /** True when a reminder at `at` lands inside the persona's busy window (which may wrap midnight). */
+@@ -90,61 +92,123 @@ export const reminderTime = (text: string): Clock | null => {
+ /** The reminder's words without the bracketed day and time. */
+ export const reminderBody = (text: string) => text.replace(/\s*\((?:sent at [\d:]+, )?day \d+\)/, '')
+ 
++/** J423: the day a chapter was offered (its first attempt), which is when its chat happens. */
++export const offerDay = (c: Pick<Chapter, 'play' | 'brain'>) => c.play.attempts[0]?.day ?? c.brain.day
++
++/** True when `at` falls in the persona's sleep (from `bed` to `wake`, which may wrap midnight). */
++export function asleep(r: Routine, at: Clock): boolean {
++  const m = ((at % 1440) + 1440) % 1440
++  return r.bed <= r.wake ? m >= r.bed && m < r.wake : m >= r.bed || m < r.wake
++}
++
++const absOf = (day: number, at: Clock) => (day - 1) * 1440 + at
++const playDayOf = (c: Chapter) => c.play.attempts[c.play.attempts.length - 1]?.day ?? c.brain.day
++/** J423: a played chapter followed on the same day by the next one is that day's early chapter. */
++const isEarly = (c: Chapter, next: Chapter) => c.play.ok && offerDay(next) <= playDayOf(c)
++const earlyShift = (r: Routine) => -(r.play - r.chat + 40)
++/** When a chapter's chat starts: the routine's chat time on the day it was offered, after the day's early chapter. */
++function chatStart(p: Pick<Persona, 'id'>, chapters: Chapter[], c: Chapter): number {
++  const r = routineOf(p)
++  const next = chapters.find((x) => x.n === c.n + 1)
++  const first = offerDay(c)
++  const early = !!next && isEarly(c, next) && first === playDayOf(c)
++  let at = absOf(first, r.chat + jitter(`${p.id}:${c.n}`) + (early ? earlyShift(r) : 0))
++  const prev = chapters.find((x) => x.n === c.n - 1)
++  if (prev && isEarly(prev, c)) {
++    const pd = playDayOf(prev)
++    at = Math.max(at, absOf(pd, r.play + jitter(`${p.id}:${prev.n}:play`) + earlyShift(r)) + prev.play.minutes + 25)
++    for (const x of prev.reminders) if (reminderDay(x.text) === pd) at = Math.max(at, absOf(pd, reminderTime(x.text) ?? r.reminder) + prev.play.minutes + 25)
++  }
++  return at
++}
++
+ /**
+  * A time for every step of one chapter, in order. The rules (all our assumption):
+- * before-chapter chat from the routine's chat time, two minutes a message; the build just before the
+- * chapter is offered; reminders at the plan's reminder time on the day they say; the chapter at the
+- * routine's play slot on the day it was played; the check-in right after it; anything after that
+- * (insight, next, flip, a change of plan) the next morning at wake time.
++ * before-chapter chat from the routine's chat time on the day the chapter was offered, two minutes a message; reminders
++ * at the plan's reminder time on the day they say; the chapter at the routine's play slot on the day it was played;
++ * the check-in right after it; anything after that (insight, next, a change of plan) the next morning at wake time.
++ *
++ * J423: every stamp is a real moment, so the phone reads like one person's day:
++ * - times run forward only (a step never lands before the step above it) and a time past midnight is the next day;
++ * - a late reply before the chapter lands at the latest ten minutes before the chapter's slot;
++ * - a late reply after the chapter that would land after bedtime is read the next morning, and the morning messages
++ *   come after it;
++ * - the chat starts on the day the chapter was offered (its first attempt), not the plan's day;
++ * - when the plan gives two chapters on one day, the first of them is that day's early one: its chat and slot move
++ *   earlier (by the gap between chat and slot, plus 40 minutes), and what follows it is said that same evening instead
++ *   of the next morning, so the second chapter of the day starts after it at the usual time.
+  */
+-export function stampChapter(p: Persona, c: Chapter, steps: SimStep[]): Stamp[] {
++export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps: SimStep[]): Stamp[] {
+   const r = routineOf(p)
+   const lastTry = c.play.attempts[c.play.attempts.length - 1]
++  const first = offerDay(c)
+   const playDay = lastTry?.day ?? c.brain.day
+   const seed = `${p.id}:${c.n}`
+   const out: Stamp[] = []
+-  let day = c.brain.day
+-  let at = r.chat + jitter(seed)
++  const A = (day: number, at: Clock) => (day - 1) * 1440 + at
++  const chapters = 'chapters' in p ? p.chapters : []
++  const next = chapters.find((x) => x.n === c.n + 1)
++  const early = !!next && isEarly(c, next)
++  const shift = early ? earlyShift(r) : 0
++  const nextChat = next ? chatStart(p, chapters, next) : Infinity
++  // `now` is the absolute minute of the newest step; every stamp is max(proposed, now).
++  let now = chatStart(p, chapters, c)
+   let phase: 'before' | 'after' | 'morning' = 'before'
+-  steps.forEach((s) => {
++  const playAt = A(playDay, r.play + jitter(`${seed}:play`) + shift)
++  // A late reply before the chapter lands at the latest ten minutes before the slot on the day it was offered.
++  const offerPlayAt = A(first, r.play + jitter(`${seed}:play`) + (first === playDay ? shift : 0))
++  const morningAt = () => (early ? now : A(playDay + (r.wake < r.play ? 1 : 0), r.wake + jitter(`${seed}:wake`)))
++  // Bedtime after the chapter (the routine's bed, the next day when it is past midnight); an early chapter's evening
++  // ends before the day's second chapter starts.
++  const bedAt = early ? nextChat - 15 : A(playDay, r.bed) + (r.bed < r.play ? 1440 : 0)
++  const stamp = (x: number, clash?: string): Stamp => {
++    now = Math.max(now, x)
++    return { day: Math.floor(now / 1440) + 1, at: now % 1440, ...(clash ? { clash } : {}) }
++  }
++  const toMorning = () => {
++    if (phase !== 'morning') { phase = 'morning'; now = Math.max(now, morningAt()) }
++  }
++  let readyAt: number | null = null
++  steps.forEach((s, i) => {
+     switch (s.k) {
+       case 'reminder': {
+-        const d = reminderDay(s.text) ?? day
++        const d = reminderDay(s.text) ?? Math.floor(now / 1440) + 1
+         const when = reminderTime(s.text) ?? r.reminder
+-        out.push({ day: d, at: when, clash: clashes(r, when) ? r.busy!.label : undefined })
++        out.push(stamp(A(d, when), clashes(r, when) ? r.busy!.label : undefined))
+         return
+       }
+       case 'player':
+-        day = playDay
+-        at = r.play + jitter(`${seed}:play`)
++        // J423: a chapter started with "Ready" on the day it was offered starts right then, not at the routine's slot.
+         phase = 'after'
+-        out.push({ day, at })
+-        at += s.minutes + 1
++        out.push(stamp(readyAt !== null && playDay === first ? readyAt + 1 : playAt))
++        now += s.minutes + 1
+         return
+       case 'ai':
+-        if (phase === 'after' && s.e.window === 'After' && s.e.ui !== 'rating' && s.e.ui !== 'say') {
+-          phase = 'morning'
+-          day = playDay + (r.wake < r.play ? 1 : 0)
+-          at = r.wake + jitter(`${seed}:wake`)
+-        }
+-        out.push({ day, at })
+-        at += 2
++        if (phase === 'after' && s.e.window === 'After' && s.e.ui !== 'rating' && s.e.ui !== 'say') toMorning()
++        out.push(stamp(now))
++        now += 2
+         return
+       case 'steer':
+       case 'end':
+-        if (phase !== 'morning') {
+-          phase = 'morning'
+-          day = playDay + (r.wake < r.play ? 1 : 0)
+-          at = r.wake + jitter(`${seed}:wake`)
+-        }
+-        out.push({ day, at })
+-        at += 1
++        toMorning()
++        out.push(stamp(now))
++        now += 1
+         return
+       default:
+-        // U311: a late reply lands that many minutes later, and what follows waits for it.
+-        if (s.k === 'user' && s.late) at += s.late
+-        out.push({ day, at })
+-        at += s.k === 'user' || s.k === 'build' ? 1 : 0
++        if (s.k === 'user' && s.late) {
++          if (phase === 'before') now = Math.max(now, Math.min(now + s.late, offerPlayAt - 10))
++          else if (phase === 'after') {
++            if (now + s.late < bedAt) now += s.late
++            else if (early) now = Math.max(now, bedAt)
++            else { phase = 'morning'; now = Math.max(now, morningAt() + (s.late % 40)) }
++          } else now += s.late
++        }
++        out.push(stamp(now))
++        if (s.k === 'user' && phase === 'before' && s.text === 'Ready' && steps[i - 1]?.k === 'ai') {
++          const q = steps[i - 1]
++          if (q.k === 'ai' && q.e.ui === 'confirm') readyAt = now
++        }
++        now += s.k === 'user' || s.k === 'build' ? 1 : 0
+     }
+   })
+   return out
+diff --git a/src/admin/data/simulation/toThread.test.ts b/src/admin/data/simulation/toThread.test.ts
+index 7dec8f0..25a077c 100644
+--- a/src/admin/data/simulation/toThread.test.ts
++++ b/src/admin/data/simulation/toThread.test.ts
+@@ -87,12 +87,14 @@ describe('toItems: every action kind maps to the app’s own shapes', () => {
+     expect(live.some((x) => x.type === 'time' && /^Aurelia · 21:1\d$/.test(x.label))).toBe(true)
+   })
+ 
+-  it('shows a missed day as a gap with no chapter', () => {
++  it('shows each missed day with its own day and reminder (J423: the chat is on the day it was offered)', () => {
+     const p = by('siti')
+     const hit = all(p).find(({ c }) => c.play.attempts.length > 2)
+     if (!hit) return
+     const items = toItems(p, hit.c, hit.steps, hit.steps.length, false)
+-    expect(items.some((x) => x.type === 'gap' && /no chapter/.test(x.label))).toBe(true)
++    const days = items.filter((x) => x.type === 'day').map((x) => (x.type === 'day' ? x.label : ''))
++    expect(days.length).toBeGreaterThanOrEqual(hit.c.play.attempts.length)
++    expect(items.filter((x) => x.type === 'notice' && x.icon === 'bell').length).toBe(hit.c.play.attempts.length - 1)
+   })
+ })
+ 
+diff --git a/src/admin/data/simulation/toThread.ts b/src/admin/data/simulation/toThread.ts
+index aad1c98..bb67db6 100644
+--- a/src/admin/data/simulation/toThread.ts
++++ b/src/admin/data/simulation/toThread.ts
+@@ -8,7 +8,7 @@
+  */
+ import type { Message } from '../../../chat/thread'
+ import type { Akp, Card, ChangeSheet, Chapter, Dim, Persona, Step } from './simulation'
+-import { dayLabel, gapDays, hhmm, reminderBody, stampChapter, type Stamp } from './timeline'
++import { dayLabel, gapDays, hhmm, offerDay, reminderBody, stampChapter, type Stamp } from './timeline'
+ 
+ export type BuildReason = 'create' | 'tweak' | 'prepare'
+ export type SimStep =
+@@ -105,11 +105,12 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
+     }
+     const from = s.k === 'user' ? 'You' : 'Aurelia'
+     const speaks = s.k === 'ai' || s.k === 'user' || s.k === 'steer' || s.k === 'build'
+-    if (speaks && st && (from !== lastFrom || st.at - lastAt > 20)) {
++    const atAbs = st ? (st.day - 1) * 1440 + st.at : 0
++    if (speaks && st && (from !== lastFrom || atAbs - lastAt > 20)) {
+       items.push({ type: 'time', key: `${key}-t`, label: `${from} · ${hhmm(st.at)}` })
+       lastFrom = from
+     }
+-    if (st) lastAt = st.at
++    if (st && s.k !== 'silent') lastAt = atAbs
+     const answered = (() => {
+       const nx = steps[i + 1]
+       return !!nx && (nx.k === 'user' || nx.k === 'silent') && shown > i + 1
+@@ -185,10 +186,16 @@ export function toScreen(p: Persona, c: Chapter, steps: SimStep[], shown: number
+   }
+ }
+ 
+-/** The clock above the phone: "Day 2 · 07:10", for the newest visible step. */
++/**
++ * The clock above the phone: "Day 2 · Tue · 07:10", for the newest visible step the person can see (J423: a
++ * missing reply has no moment of its own, so it never moves the clock past the messages on screen).
++ */
+ export function clockAt(p: Persona, c: Chapter, steps: SimStep[], shown: number): string {
+-  const st = stampChapter(p, c, steps)[Math.max(0, Math.min(shown, steps.length) - 1)]
+-  return st ? `${dayLabel(st.day)} · ${hhmm(st.at)}` : dayLabel(c.brain.day)
++  const stamps = stampChapter(p, c, steps)
++  const n = Math.max(0, Math.min(shown, steps.length))
++  let st: Stamp | undefined
++  for (let i = n - 1; i >= 0 && !st; i--) if (steps[i].k !== 'silent') st = stamps[i]
++  return st ? `${dayLabel(st.day)} · ${hhmm(st.at)}` : dayLabel(offerDay(c))
+ }
+ 
+ /** The whole journey as one scrolled history: a chapter marker (tappable) before each chapter. */
+@@ -196,7 +203,7 @@ export function toAllScreen(p: Persona, chapters: SimStep[][]): SimScreen {
+   const items: SimItem[] = []
+   p.chapters.forEach((c, idx) => {
+     const steps = chapters[idx] ?? []
+-    items.push({ type: 'chapter', key: `ch-${c.n}`, ch: c.n, label: `Chapter ${c.n} · ${dayLabel(c.brain.day)}` })
++    items.push({ type: 'chapter', key: `ch-${c.n}`, ch: c.n, label: `Chapter ${c.n} · ${dayLabel(offerDay(c))}` })
+     // Ids stay unique across chapters (Aurelia's numbers restart in each one).
+     items.push(...toItems(p, c, steps, steps.length, false, undefined, 'all-', (idx + 1) * 10_000))
+   })
+diff --git a/src/admin/data/simulation/validity.ts b/src/admin/data/simulation/validity.ts
+index f6adec4..6fe6a41 100644
+--- a/src/admin/data/simulation/validity.ts
++++ b/src/admin/data/simulation/validity.ts
+@@ -6,15 +6,17 @@
+  */
+ export const VALIDITY = {
+   date: '19 Dec 2026',
+-  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records',
++  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread',
+   /** audit.json's summary. */
+   automated: { checks: 109, pass: 109, fail: 0 },
+   /** The page against the data (series-b/audit/page-probe.mjs). */
+   page: { numbers: 61, match: 61 },
+-  /** Defects found and fixed in this audit (each with before → after in the audit file). */
+-  fixed: 6,
+-  /** Found and left open, with the reason, in the audit file. */
+-  open: 4,
++  /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
++  fixed: 9,
++  /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */
++  open: 1,
++  /** J423: the naturalness gate (series-b/audit/naturalness.mjs; naturalness.test.ts runs it in `npm run check`). */
++  natural: { iterations: 4, checks: 15, findings: 0 },
+   file: 'docs/simulation/board/series-b/VALIDITY-AUDIT.md',
+   url: 'https://github.com/sandmanz26/aureliamobile/blob/web_app/docs/simulation/board/series-b/VALIDITY-AUDIT.md',
+ }
+diff --git a/src/admin/data/sourceImpact.test.ts b/src/admin/data/sourceImpact.test.ts
+index 76459c6..73a4673 100644
+--- a/src/admin/data/sourceImpact.test.ts
++++ b/src/admin/data/sourceImpact.test.ts
+@@ -29,6 +29,8 @@ describe('sourceImpact', () => {
+     expect(by('health-connect').byRule.missing.fired).toBe(3)
+     const t = impactTotals(d)
+     expect(t.personas).toBe(10)
+-    expect(t.changed).toBe(0)
++    // J423: with the natural-turns composer, the brain's reminder move (out of the kids' bedtime) now decides Siti's
++    // chapter 2 (played on the third day at p 0.67 instead of 0.57): 0 → 1 outcome changed by data sources.
++    expect(t.changed).toBe(1)
+   })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index b92455c..b513eda 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -194,13 +194,13 @@ describe('SimulationBoardPage', () => {
+     await screen.findByText(/Iteration 2nd vs 1st · one change/, {}, { timeout: 5000 })
+     const sec = screen.getByRole('region', { name: 'Against the previous iteration' })
+     expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/Changed vs Iteration 1st/)
+-    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(9)
++    expect(document.querySelectorAll('[data-sim-change-line]').length).toBe(10) // J423 adds the natural-turns line
+     expect(sec.textContent).toMatch(/5 → 42/)
+     expect(document.querySelectorAll('[data-sim-vs-row]').length).toBe(12)
+     expect(screen.getByText(/Nobody: every journey ends where it did/)).toBeTruthy()
+     fireEvent.click(screen.getByRole('radio', { name: /With assumption A-card/ }))
+     expect(document.querySelector('[data-sim-assumption-banner]')?.textContent).toMatch(/not a result/)
+-    expect(document.querySelector('[data-sim-moved]')?.textContent).toMatch(/Maya/)
++    expect(document.querySelector('[data-sim-moved]')?.textContent).toMatch(/Hana/)
+     expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
+     expect(document.querySelector('[data-sim-check="partly"]')?.textContent).toMatch(/42 of 44/)
+     fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
+@@ -264,8 +264,9 @@ describe('SimulationBoardPage', () => {
+     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
+     expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
+     const v = document.querySelector('[data-sim-iteration-verdict]')!
+-    expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-better')
+-    expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
++    // J423 (all four iterations regenerated with natural coach turns, verdicts recomputed): Not better → Worse.
++    expect(v.getAttribute('data-sim-iteration-verdict')).toBe('worse')
++    expect(v.textContent).toMatch(/Worse than Iteration 3rd/)
+     expect(v.textContent).toMatch(/20 seeds/)
+     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
+     for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/20 seeds/)
+@@ -275,7 +276,8 @@ describe('SimulationBoardPage', () => {
+     await screen.findByText(/Baseline — nothing to compare/, {}, { timeout: 5000 })
+     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-2' } })
+     await screen.findByText(/Same as Iteration 1st/, {}, { timeout: 5000 })
+-    expect(document.querySelector('[data-sim-iteration-verdict-other]')?.getAttribute('data-sim-iteration-verdict-other')).toBe('not-better')
++    // J423: under A-card, Iteration 2nd vs 1st went Not better → Worse (goal score worse in 11 of 13 seeds that differ).
++    expect(document.querySelector('[data-sim-iteration-verdict-other]')?.getAttribute('data-sim-iteration-verdict-other')).toBe('worse')
+     fireEvent.click(screen.getByRole('tab', { name: /Loop & math/ }))
+     expect(screen.getByRole('region', { name: 'How we know this works' }).textContent).toMatch(/Seeds kept at 20/)
+     expect(document.querySelectorAll('[data-sim-power-row]').length).toBe(4)
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index a239581..06f5570 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -100,7 +100,7 @@ import {
+ } from '../data/simulation/simulation'
+ import { DECISION_LABEL, dataEffect, decisionTally, sheetTally, findingsB, fmtCounts, typedRate } from '../data/simulation/seriesB'
+ import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
+-import { dayLabel, routineOf } from '../data/simulation/timeline'
++import { dayLabel, offerDay, routineOf } from '../data/simulation/timeline'
+ import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
+ import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
+ 
+@@ -980,7 +980,7 @@ function AllChapters({ p, onOpen }: { p: Persona; onOpen: (n: number) => void })
+             <li key={c.n}>
+               <button type="button" onClick={() => onOpen(c.n)} aria-label={`Chapter ${c.n}`} className="flex w-full items-center gap-6 rounded-8 border border-adm-line px-8 py-4 text-left text-12 text-adm-ink hover:bg-adm-hover">
+                 <span className={`size-8 shrink-0 rounded-2 ${STEP_BG[states[c.n - 1]]}`} aria-label={STEP_LABEL[states[c.n - 1]]} />
+-                <b className="font-semibold">Ch {c.n}</b><span className="text-adm-muted">· {dayLabel(c.brain.day)}</span>
++                <b className="font-semibold">Ch {c.n}</b><span className="text-adm-muted">· {dayLabel(offerDay(c))}</span>
+               </button>
+             </li>
+           ))}
+diff --git a/src/admin/pages/SimulationLearning.tsx b/src/admin/pages/SimulationLearning.tsx
+index 206ed69..4ee4d92 100644
+--- a/src/admin/pages/SimulationLearning.tsx
++++ b/src/admin/pages/SimulationLearning.tsx
+@@ -548,7 +548,7 @@ function ValidityLine() {
+     <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-validity>
+       <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-adm-good-ink" />
+       <b className="font-semibold text-adm-ink">Validity check · {v.date}</b>
+-      <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open</span>
++      <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open · naturalness gate: {v.natural.findings} findings in {v.natural.iterations} iterations ({v.natural.checks} checks)</span>
+       <InfoTip label="Validity check">Adversarial: it tried to break the claims, not confirm them. Checked: {v.checked}. Every number recomputed from the JSON by code written for the audit; generators re-run from a clean checkout. Defects, fixes (before → after) and what stays open are in the audit file.</InfoTip>
+       <a href={v.url} target="_blank" rel="noreferrer" className="font-semibold text-adm-ink underline decoration-adm-line underline-offset-2 hover:decoration-adm-ink">Audit file</a>
+     </p>
+-- 
+2.43.0
+

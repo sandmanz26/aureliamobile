@@ -1,0 +1,58 @@
+# J239 · Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 st
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-03 |
+| **Requested by** | Not stated in the journal row |
+| **Kind** | Ops + code |
+| **Journal** | J239 in `docs/WORK-JOURNAL.md` |
+| **Update** | U180 (`2e5dba1`) in `docs/UPDATE-LOG.md` |
+
+> Backfilled on 10 Dec 2026 from the journal row (and the update-log row where one exists). Nothing here is newer than those logs.
+
+## Original request
+
+Put AKP proposal 2.0 on production on request; web_prod fast-forwarded (carries U178 v6 still flagged off, U179, U180)
+
+## Interpretation and assumptions
+
+None recorded beyond the request as written.
+
+## What was done
+
+Admin AKP proposal 2.0 (/admin/akp-proposal-2) switched on for production (`RELEASES.akpProposal2` = true), on request, so the business owner can review it.
+
+## Files and pages touched
+
+Not listed in the logs for this request.
+
+## Staging location
+
+- Branches (from CHANGE-LOG): `web_app`, `admin_cms`, `web_prod`.
+- Flag(s) in `src/versions/releases.ts`: `RELEASES.akpProposal2`.
+
+## Goal, baseline and "done when"
+
+Not recorded for this request in the logs.
+
+## Results and numbers
+
+No before / after figures are recorded for this request in the logs.
+
+## Verification
+
+Not recorded separately in the logs for this request. The standing rule is that typecheck, lint and `npx vitest run src/guides` pass before every push.
+
+## Commits
+
+- `2e5dba1` 2026-12-03 code / content commit recorded in the update log (U180)
+- `3fcf07f` 2026-12-03 Logs U180/J239: AKP proposal 2.0 on production
+
+## Open questions and follow-ups
+
+- None recorded for this request.
+
+## Related research, reports and patches
+
+- `docs/CHANGE-LOG.md`: "2026-12-03 — AKP proposal 2.0 on production (U180, J239)"
+- `docs/update-log/patches/U180-2e5dba1.patch`

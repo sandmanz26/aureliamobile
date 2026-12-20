@@ -55,7 +55,114 @@ material. Flag for confirmation with product and business:
 | Discovery | Explore, See All | Core |
 | Community | Challenge, Challenge Detail, Leaderboard | Support |
 | Account | Profile, Invite a Friend, Notifications, My Wellness, Help | Core |
-| Admin | 15 modules, web only | Internal |
+| Admin | 18 modules, web only | Internal |
+
+### Site map
+
+Every route the web client answers, grouped the same way as the table above.
+`web_app`'s own routing (`src/App.tsx`) is the source — this is not a
+separate plan, it is that file read as a tree. Admin's 18 modules are listed
+once rather than wired individually; §03's table and `src/admin/AdminLayout.tsx`
+carry the full set.
+
+```mermaid
+graph TD
+  Root["/"] -->|redirect| Home
+
+  subgraph Auth
+    SignIn["/login"]
+    SignUp["/signup"]
+    Forgot["/forgot-password"]
+    Reset["/reset-password"]
+  end
+
+  subgraph GrpHome["Home"]
+    Home["/home"]
+  end
+
+  subgraph Cockpit["The cockpit"]
+    ChatNew["/chat"]
+    ChatThread["/chat/:slug"]
+  end
+
+  subgraph SessionSetup["Session setup"]
+    SessionSettings["/session-settings"]
+  end
+
+  subgraph Sessions["Sessions"]
+    SessionsList["/sessions"]
+    SessionDetail["/session/:slug"]
+    Recreate["/recreate/:slug"]
+    SeeAll["/see-all/:shelf"]
+  end
+
+  subgraph Playback["Playback"]
+    Player["/play/:slug"]
+  end
+
+  subgraph Discovery["Discovery"]
+    Explore["/explore"]
+  end
+
+  subgraph Community["Community"]
+    Challenge["/challenge/:slug"]
+  end
+
+  subgraph Account["Account"]
+    Profile["/profile"]
+    OtherProfile["/profile/:person"]
+    Settings["/settings"]
+    Notifications["/notifications"]
+    Help["/help"]
+    Invite["/invite"]
+    Wellness["/wellness"]
+    Credits["/credits"]
+    Upgrade["/upgrade"]
+    Progress["/progress/:slug"]
+  end
+
+  subgraph Admin["Admin — web only, 18 modules"]
+    AdminRoot["/admin/*"]
+  end
+
+  subgraph Internal["Internal"]
+    Demo["/__demo"]
+    NotFound["* (404)"]
+  end
+
+  Home --> SignIn
+  Home -->|Ask Aurelia| ChatNew
+  Home --> Explore
+  Home --> SessionsList
+  Home --> Challenge
+  SessionsList --> SessionDetail
+  SessionDetail --> Player
+  SessionDetail --> Recreate
+  Explore --> SessionDetail
+  Explore --> Challenge
+  Explore --> SeeAll
+  ChatThread --> SessionSettings
+  ChatThread --> Progress
+  ChatThread --> Player
+  Player --> Profile
+  Profile --> Settings
+  Profile --> OtherProfile
+```
+
+### Screens, as built
+
+Captured from the running app (staging, signed in as the mock account),
+mobile width — the same frame size the Figma file is drawn at. These are
+screenshots, not mockups: what is on screen is what `web_app` currently
+renders, cover art included where Unsplash resolves.
+
+| | |
+| --- | --- |
+| ![Home, signed out](screenshots/01-home-signed-out.png) **Home — signed out.** The entire pitch, no account needed: the hero ask, live sessions, Quick Start. | ![Explore](screenshots/03-explore.png) **Explore.** The browse surface — today's banner, Quick Start, live map, shelves, Trusted Creators, the one running Monthly Challenge. |
+| ![The cockpit](screenshots/07-cockpit-chat.png) **The cockpit.** A thread mid-conversation: Aurelia's diagnosis, the user's reply, a folded recommendation deck, the suggestion chips and composer. | ![Session Detail](screenshots/05-session-detail.png) **Session Detail.** Cover with Back/Share/Play floating on it, author, description, hashtags, Played/Recreated, and the Recreate shelf. |
+| ![Player](screenshots/06-player.png) **Player.** Full-bleed art, the transport floating over it, the spoken line, the pulled-up sheet underneath. | ![Sessions](screenshots/04-sessions.png) **Sessions.** The plain list — all published work, with the two-scope filter (All / Created by you). |
+| ![Challenge Detail](screenshots/08-challenge-detail.png) **Challenge Detail.** Join state, the podium, the leaderboard, and Rewards. | ![Profile](screenshots/09-profile.png) **Profile.** Stats, My Sessions / Recreated tabs, the same session card used on every shelf. |
+| ![My Wellness](screenshots/10-my-wellness.png) **My Wellness — the consent surface.** What each signal source reads, and the objective it is measured against. | ![Admin dashboard](screenshots/11-admin-dashboard.png) **Admin — Dashboard.** Platform health at a glance; every figure links to the module that owns it. Desktop only, per §03. |
 
 ---
 
@@ -75,6 +182,45 @@ material. Flag for confirmation with product and business:
    mini-player that survives navigation. No frame demonstrates it yet.
 5. **Publish.** A progress sheet resolves to "Session Published!" and the
    session appears under Recreate from Community, attributed to its creator.
+
+### The same loop, as a flowchart
+
+Including the branch that matters most for conversion — the sign-in ask
+landing on send rather than on the first keystroke (§05, Home) — and the
+four doors into the cockpit besides the hero ask itself (§06, "Four doors
+into the cockpit").
+
+```mermaid
+flowchart TD
+  Start(["Visitor opens Home"]) --> Pitch["Reads the pitch — no account needed"]
+  Pitch --> AskField["Types or speaks into &quot;Ask Aurelia..&quot;"]
+
+  AskField --> SignedIn{"Signed in?"}
+  SignedIn -->|No| HoldDraft["What they typed is held"]
+  HoldDraft --> SignInGate["Sign-in ask, on send — not on the first keystroke"]
+  SignInGate --> AuthDone["Signs in"]
+  AuthDone --> Thread["Draft lands in the thread, unchanged"]
+  SignedIn -->|Yes| Thread
+
+  OtherDoors["Other doors in:\nRecreate · Latest · a Session or Quick Start card"] --> Thread
+
+  Thread --> Diagnosis["Aurelia opens with a status read,\nthen proposes 2–3 changes — each removable"]
+  Diagnosis --> Deck{"Keep, tune, or remove\neach recommendation?"}
+  Deck --> Apply["Apply new changes (N)"]
+  Apply --> Tune["Tune per channel:\nScript · Visual · Sound"]
+  Tune --> Build["Aurelia builds the next version"]
+  Build --> Ready["Ready to play"]
+
+  Ready --> Play["Play"]
+  Play --> MiniPlayer["Walks back to the cockpit:\nplayback survives as a mini-player card"]
+  MiniPlayer -->|more changes| Diagnosis
+
+  Play --> PublishDecision{"Publish?"}
+  PublishDecision -->|Not yet| Ready
+  PublishDecision -->|Yes| PublishSheet["Publishing sheet → &quot;Session Published!&quot;"]
+  PublishSheet --> Community["Appears under Recreate from Community,\nattributed to its creator"]
+  Community -->|someone else recreates it| OtherDoors
+```
 
 ---
 
@@ -276,37 +422,6 @@ material. Flag for confirmation with product and business:
   fits; the sheet is the whole list with the one in force marked rather than
   merely tinted, and picking closes it — a filter sheet that stays open hides
   the thing it just changed.
-
-### Player Beta — a second player, switched on for a walkthrough
-
-An experimental screen, reached from the cockpit: the session that is
-loaded, or the one attached to a Recreate message, swipes between its
-current cut and the cuts behind it — one card, one info block, one
-control bar, rather than the plain player's single fixed view.
-
-- **It is a `/__demo` flag** (`player.beta`, under the Player module),
-  off by default. It started as a visitor's own Settings preference and
-  was moved into `/__demo` on request — the console decides who sees it
-  during a walkthrough, same as everything else there.
-- **It reuses the version history that already exists**, rather than
-  inventing a second one: the same cuts Progress's Chapters tab lists.
-  Swiping a card is browsing that history with a cover in front of it,
-  not a new data model.
-- **Two doors, both already in the cockpit.** The mini player card and
-  the attached-session card under a Recreate message both open the plain
-  player normally; with the flag on, both open this instead. Nothing
-  about starting or continuing playback changes — the audio deck is the
-  same one either way.
-- **`/play/...` itself redirects to the beta page when the flag is on**,
-  not only the two doors above — reaching it any other way (typed,
-  refreshed, an old bookmark) would otherwise show the plain player
-  regardless of the flag. The beta page's own "open full player" link is
-  the one exception, so tapping into a card for the real scrubber does
-  not immediately bounce back to the card it came from.
-- **A direct link is not a way around the flag.** Reaching either URL
-  with it off lands on the plain player.
-- **Not on mobile.** Web only for now, per the usual rule that new web
-  surfaces are not ported until asked for.
 
 ### Challenges
 
@@ -824,6 +939,25 @@ notice would have been a suggestion rather than a limit.
 sheet would keep the stopped composer in view behind it. Monthly and Annual are
 one segmented control rather than two buttons, because they are one choice with
 two positions.
+
+**The limit is per session; a new session is never limited** (U036, product
+owner's decision). The free plan is meant to push people to *explore* — try
+another idea — rather than polish one session indefinitely, so starting a new
+session always works and does not count. The count was already per thread;
+the notice used to say "you've reached your current creation limit … resets at
+12:00 AM", which read as the whole account being shut. It now says what is
+paused ("Edits on this session paused until …"), that a new session is free and
+uncounted, and the New Session button carries a "Free" tag.
+
+**Reply to a line, to scope an edit** (U036). Swipe right on a message (touch),
+hover and press Reply (mouse), or tap the line to show the button. The composer
+shows "Replying to Aurelia …" and the sent bubble quotes it; tapping the quote
+jumps to the original. A reply to one of Aurelia's lines is answered as an edit
+to *that part* ("Just that part — …"). Not offered while the session is paused.
+
+**The header's Play appears only once there is something to play** (U036): an
+existing session opened in the cockpit, or a build that has finished. Before,
+it showed as soon as the thread had a message and played a stand-in recording.
 
 Behind `chat.freeLimit`, which resolves like the other dotted sub-flags —
 defaulted on, gated by the `chat` module, switchable from `/__demo`.
@@ -1792,6 +1926,39 @@ before engineering meets them in QA.
 | Global | Free-tier cap reached | Only once pricing exists — but the cockpit is where a paywall lands |
 
 ---
+
+### Design v15: the ask button, You and Others, and the word “plan” (U319, J426; staging only)
+
+- **The ask on the four menus is a floating button** (Create once the hero composer has scrolled away, Discover,
+  Progress, Me). A tap opens the field with the menu's words, focused, with the mic. **Send sends**: the chat opens
+  with the typed text as the person's first message (they pressed Send once; they must not have to press it again).
+  Closing: X, a tap outside, Escape. It steps aside for another field's keyboard, any sheet or dialog, the feeling bar,
+  and Data sources opened from the chat; it never covers the floating player or the review pen.
+- **Progress has two parts: You and Others.** You is how the person has helped themselves (plan, milestones, how they
+  feel); Others is how the sessions they made and shared helped other people (times played, recreated, coins earned,
+  what individual people did with them). No ranks, positions or leaderboards. Nothing shared: “See Your Social
+  Impact” and Share a session. Figures are Example until sessions are shared for real. A session's About → Social
+  Impact stays the one-session view.
+- **“StateFlip” is an internal name** (the business owner) and never appears in consumer copy; the consumer word is
+  **plan** (Start your first plan); the last milestone is **Arrived**.
+- **Create's first screen has one primary action.** Before a plan has begun nothing sits above the hero; the way into a
+  plan is a secondary “New here? Start with two questions” under the composer, and someone new is not greeted by a
+  sample account's name.
+
+### Real check-in pilot (U317, J424; staging only, `RELEASES.checkinPilot`)
+
+After four simulated iterations the product owner chose to collect real check-ins. Requirements, as built:
+
+- **Invite only:** `/pilot?code=…`, codes made and revoked on Admin → Real check-in pilot.
+- **Consent first, in plain words:** what is collected (check-ins, chapters played and when, an optional note), what is
+  never collected (name, email, contact, location), not medical care, Get help now, how to stop and delete; 18 or over.
+- **The check-in after each chapter** of design v15, the simulator's way: a face, a word or a number (rotating), before
+  and now, an optional note of at most 280 characters. A note with a safety word shows Get help now and is never stored,
+  only a flag. Skip is always there.
+- **Delete my data** in Settings while in the pilot (server first, then the device).
+- **Reads need the pilot admin token** (`PILOT_ADMIN_TOKEN`, server side); `/admin` has no auth (P0 below).
+- **Pre-registered plan:** `docs/pilot/REAL-CHECKIN-PILOT.md` (10 to 20 people, 3 to 4 weeks, thresholds to rank,
+  stop rules, retention). Not live until recruiting, the clinical lead's review and the staging env vars are decided.
 
 ## 09 · Open gaps
 

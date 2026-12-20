@@ -1,0 +1,1485 @@
+From 96ccf90102b65c65b7d1bde4e02b02ab7a57a485 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 09:10:26 +0000
+Subject: [PATCH] AKP 3.0: JSON export contract, orphans mapped by meaning,
+ clusters matched by meaning (U240)
+
+- public/data/akp3.json + akp3.schema.json from npm run build:akp-export
+  (Zod schema -> JSON Schema; deterministic; tested against a fresh build)
+- similarity.ts: TF-IDF cosine; 383 orphans -> 119 mapped (score >= 0.2,
+  mappedBy similarity), 264 retired; fingerprint 3b4c9367 -> c75bfc19
+- simulation quality: fallback clusters matched by meaning (>= 0.17)
+- AKP backend readiness 84 -> 95, thinking 65 -> 67, READINESS_HISTORY v5
+- Download JSON / Schema links on AKP 3.0 and the Dashboard AKP card
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ package.json                                |   1 +
+ public/data/akp3.schema.json                | 509 ++++++++++++++++++++
+ scripts/akp/export-akp3.mjs                 |  24 +
+ src/admin/components/akp/AkpExportLinks.tsx |  21 +
+ src/admin/data/akp3/akp3.test.ts            |  24 +-
+ src/admin/data/akp3/akp3.ts                 |  86 +++-
+ src/admin/data/akp3/backendReadiness.ts     |   9 +-
+ src/admin/data/akp3/better.test.ts          |   9 +-
+ src/admin/data/akp3/better.ts               |   9 +-
+ src/admin/data/akp3/exportContract.test.ts  |  58 +++
+ src/admin/data/akp3/exportContract.ts       | 126 +++++
+ src/admin/data/akp3/exportFiles.ts          |   3 +
+ src/admin/data/akp3/redTeam.ts              |   6 +-
+ src/admin/data/brainReadiness.test.ts       |   6 +-
+ src/admin/data/brainReadiness.ts            |   3 +-
+ src/admin/data/elementVersions.ts           |   1 +
+ src/admin/data/similarity.ts                |  57 +++
+ src/admin/data/simulationQuality.test.ts    |  11 +-
+ src/admin/data/simulationQuality.ts         |  56 ++-
+ src/admin/pages/BrainDashboardPage.tsx      |   2 +
+ src/admin/pages/DictionaryPage.tsx          |   2 +-
+ src/admin/pages/brain/Akp3Page.tsx          |   2 +
+ 22 files changed, 992 insertions(+), 33 deletions(-)
+ create mode 100644 public/data/akp3.schema.json
+ create mode 100644 scripts/akp/export-akp3.mjs
+ create mode 100644 src/admin/components/akp/AkpExportLinks.tsx
+ create mode 100644 src/admin/data/akp3/exportContract.test.ts
+ create mode 100644 src/admin/data/akp3/exportContract.ts
+ create mode 100644 src/admin/data/akp3/exportFiles.ts
+ create mode 100644 src/admin/data/similarity.ts
+
+diff --git a/package.json b/package.json
+index dfb06a9..2f3d353 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,7 @@
+     "dev": "vite",
+     "build": "tsc -b && vite build",
+     "build:tokens": "node scripts/build-tokens.mjs",
++    "build:akp-export": "node scripts/akp/export-akp3.mjs",
+     "lint": "oxlint --deny-warnings",
+     "test": "vitest run",
+     "test:watch": "vitest",
+diff --git a/public/data/akp3.schema.json b/public/data/akp3.schema.json
+new file mode 100644
+index 0000000..e0d7ba4
+--- /dev/null
++++ b/public/data/akp3.schema.json
+@@ -0,0 +1,509 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "type": "object",
++  "properties": {
++    "version": {
++      "type": "string",
++      "const": "3.0.0"
++    },
++    "fingerprint": {
++      "type": "string",
++      "pattern": "^[0-9a-f]{8}$"
++    },
++    "generated": {
++      "type": "string",
++      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
++    },
++    "counts": {
++      "type": "object",
++      "properties": {
++        "total": {
++          "type": "integer",
++          "minimum": -9007199254740991,
++          "maximum": 9007199254740991
++        },
++        "tiers": {
++          "type": "object",
++          "propertyNames": {
++            "type": "string",
++            "enum": [
++              "core",
++              "extended",
++              "dormant"
++            ]
++          },
++          "additionalProperties": {
++            "type": "integer",
++            "minimum": -9007199254740991,
++            "maximum": 9007199254740991
++          },
++          "required": [
++            "core",
++            "extended",
++            "dormant"
++          ]
++        },
++        "reasons": {
++          "type": "object",
++          "propertyNames": {
++            "type": "string",
++            "enum": [
++              "chapter",
++              "route",
++              "workbook",
++              "chapter-kit",
++              "function-floor",
++              "extended",
++              "mapped",
++              "superseded",
++              "orphan",
++              "retired-orphan",
++              "unused-media"
++            ]
++          },
++          "additionalProperties": {
++            "type": "integer",
++            "minimum": -9007199254740991,
++            "maximum": 9007199254740991
++          },
++          "required": [
++            "chapter",
++            "route",
++            "workbook",
++            "chapter-kit",
++            "function-floor",
++            "extended",
++            "mapped",
++            "superseded",
++            "orphan",
++            "retired-orphan",
++            "unused-media"
++          ]
++        },
++        "functions": {
++          "type": "object",
++          "propertyNames": {
++            "type": "string",
++            "enum": [
++              "Wellness",
++              "Product",
++              "Business",
++              "Brand",
++              "Analysis"
++            ]
++          },
++          "additionalProperties": {
++            "type": "integer",
++            "minimum": -9007199254740991,
++            "maximum": 9007199254740991
++          },
++          "required": [
++            "Wellness",
++            "Product",
++            "Business",
++            "Brand",
++            "Analysis"
++          ]
++        }
++      },
++      "required": [
++        "total",
++        "tiers",
++        "reasons",
++        "functions"
++      ],
++      "additionalProperties": false
++    },
++    "records": {
++      "type": "array",
++      "items": {
++        "type": "object",
++        "properties": {
++          "id": {
++            "type": "string",
++            "minLength": 1,
++            "description": "AKP 3.0 id (naming v2), frozen"
++          },
++          "name": {
++            "type": "string",
++            "minLength": 1,
++            "description": "AKP 3.0 name; passes every naming rule"
++          },
++          "legacyId": {
++            "type": "string",
++            "minLength": 1,
++            "description": "The sheet id every other page uses"
++          },
++          "legacyUId": {
++            "type": "string",
++            "minLength": 1,
++            "description": "The 2.1 universal id"
++          },
++          "legacyName": {
++            "description": "The 2.1 name, when 3.0 changed it",
++            "type": "string",
++            "minLength": 1
++          },
++          "fn": {
++            "type": "string",
++            "enum": [
++              "Wellness",
++              "Product",
++              "Business",
++              "Brand",
++              "Analysis"
++            ]
++          },
++          "group": {
++            "type": "string",
++            "const": "Marketing"
++          },
++          "dimension": {
++            "type": "string",
++            "minLength": 1
++          },
++          "sub": {
++            "description": "Wellness sub-branch or Business dimension code",
++            "type": "string",
++            "minLength": 1
++          },
++          "layer": {
++            "type": "string",
++            "enum": [
++              "Outcome",
++              "Mechanism",
++              "Method",
++              "Technique",
++              "Skill",
++              "Person context",
++              "Signal"
++            ]
++          },
++          "media": {
++            "type": "string",
++            "enum": [
++              "script",
++              "voice",
++              "music",
++              "image",
++              "video"
++            ]
++          },
++          "tier": {
++            "type": "string",
++            "enum": [
++              "core",
++              "extended",
++              "dormant"
++            ]
++          },
++          "why": {
++            "type": "string",
++            "enum": [
++              "chapter",
++              "route",
++              "workbook",
++              "chapter-kit",
++              "function-floor",
++              "extended",
++              "mapped",
++              "superseded",
++              "orphan",
++              "retired-orphan",
++              "unused-media"
++            ],
++            "description": "Why the record is in its tier"
++          },
++          "evidence": {
++            "type": "string",
++            "enum": [
++              "evidence-backed",
++              "practice-based",
++              "draft"
++            ]
++          },
++          "review": {
++            "type": "string",
++            "enum": [
++              "unreviewed",
++              "reviewed",
++              "approved",
++              "retired"
++            ]
++          },
++          "flips": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 9007199254740991,
++            "description": "StateFlips served"
++          },
++          "chapters": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 9007199254740991,
++            "description": "Planned chapters it is in"
++          },
++          "mapping": {
++            "description": "A former orphan: its closest StateFlip or sub-branch by meaning",
++            "type": "object",
++            "properties": {
++              "kind": {
++                "type": "string",
++                "enum": [
++                  "stateflip",
++                  "sub-branch"
++                ]
++              },
++              "to": {
++                "type": "string",
++                "minLength": 1
++              },
++              "label": {
++                "type": "string",
++                "minLength": 1
++              },
++              "score": {
++                "type": "number",
++                "minimum": 0,
++                "maximum": 1
++              },
++              "method": {
++                "type": "string",
++                "minLength": 1
++              },
++              "mappedBy": {
++                "type": "string",
++                "const": "similarity"
++              }
++            },
++            "required": [
++              "kind",
++              "to",
++              "label",
++              "score",
++              "method",
++              "mappedBy"
++            ],
++            "additionalProperties": false
++          }
++        },
++        "required": [
++          "id",
++          "name",
++          "legacyId",
++          "legacyUId",
++          "fn",
++          "dimension",
++          "layer",
++          "tier",
++          "why",
++          "evidence",
++          "review",
++          "flips",
++          "chapters"
++        ],
++        "additionalProperties": false
++      }
++    }
++  },
++  "required": [
++    "version",
++    "fingerprint",
++    "generated",
++    "counts",
++    "records"
++  ],
++  "additionalProperties": false,
++  "title": "Aurelia AKP 3.0 catalogue",
++  "$defs": {
++    "record": {
++      "$schema": "https://json-schema.org/draft/2020-12/schema",
++      "type": "object",
++      "properties": {
++        "id": {
++          "type": "string",
++          "minLength": 1,
++          "description": "AKP 3.0 id (naming v2), frozen"
++        },
++        "name": {
++          "type": "string",
++          "minLength": 1,
++          "description": "AKP 3.0 name; passes every naming rule"
++        },
++        "legacyId": {
++          "type": "string",
++          "minLength": 1,
++          "description": "The sheet id every other page uses"
++        },
++        "legacyUId": {
++          "type": "string",
++          "minLength": 1,
++          "description": "The 2.1 universal id"
++        },
++        "legacyName": {
++          "description": "The 2.1 name, when 3.0 changed it",
++          "type": "string",
++          "minLength": 1
++        },
++        "fn": {
++          "type": "string",
++          "enum": [
++            "Wellness",
++            "Product",
++            "Business",
++            "Brand",
++            "Analysis"
++          ]
++        },
++        "group": {
++          "type": "string",
++          "const": "Marketing"
++        },
++        "dimension": {
++          "type": "string",
++          "minLength": 1
++        },
++        "sub": {
++          "description": "Wellness sub-branch or Business dimension code",
++          "type": "string",
++          "minLength": 1
++        },
++        "layer": {
++          "type": "string",
++          "enum": [
++            "Outcome",
++            "Mechanism",
++            "Method",
++            "Technique",
++            "Skill",
++            "Person context",
++            "Signal"
++          ]
++        },
++        "media": {
++          "type": "string",
++          "enum": [
++            "script",
++            "voice",
++            "music",
++            "image",
++            "video"
++          ]
++        },
++        "tier": {
++          "type": "string",
++          "enum": [
++            "core",
++            "extended",
++            "dormant"
++          ]
++        },
++        "why": {
++          "type": "string",
++          "enum": [
++            "chapter",
++            "route",
++            "workbook",
++            "chapter-kit",
++            "function-floor",
++            "extended",
++            "mapped",
++            "superseded",
++            "orphan",
++            "retired-orphan",
++            "unused-media"
++          ],
++          "description": "Why the record is in its tier"
++        },
++        "evidence": {
++          "type": "string",
++          "enum": [
++            "evidence-backed",
++            "practice-based",
++            "draft"
++          ]
++        },
++        "review": {
++          "type": "string",
++          "enum": [
++            "unreviewed",
++            "reviewed",
++            "approved",
++            "retired"
++          ]
++        },
++        "flips": {
++          "type": "integer",
++          "minimum": 0,
++          "maximum": 9007199254740991,
++          "description": "StateFlips served"
++        },
++        "chapters": {
++          "type": "integer",
++          "minimum": 0,
++          "maximum": 9007199254740991,
++          "description": "Planned chapters it is in"
++        },
++        "mapping": {
++          "description": "A former orphan: its closest StateFlip or sub-branch by meaning",
++          "type": "object",
++          "properties": {
++            "kind": {
++              "type": "string",
++              "enum": [
++                "stateflip",
++                "sub-branch"
++              ]
++            },
++            "to": {
++              "type": "string",
++              "minLength": 1
++            },
++            "label": {
++              "type": "string",
++              "minLength": 1
++            },
++            "score": {
++              "type": "number",
++              "minimum": 0,
++              "maximum": 1
++            },
++            "method": {
++              "type": "string",
++              "minLength": 1
++            },
++            "mappedBy": {
++              "type": "string",
++              "const": "similarity"
++            }
++          },
++          "required": [
++            "kind",
++            "to",
++            "label",
++            "score",
++            "method",
++            "mappedBy"
++          ],
++          "additionalProperties": false
++        }
++      },
++      "required": [
++        "id",
++        "name",
++        "legacyId",
++        "legacyUId",
++        "fn",
++        "dimension",
++        "layer",
++        "tier",
++        "why",
++        "evidence",
++        "review",
++        "flips",
++        "chapters"
++      ],
++      "additionalProperties": false
++    }
++  }
++}
+diff --git a/scripts/akp/export-akp3.mjs b/scripts/akp/export-akp3.mjs
+new file mode 100644
+index 0000000..bfeb9d0
+--- /dev/null
++++ b/scripts/akp/export-akp3.mjs
+@@ -0,0 +1,24 @@
++// Writes the AKP 3.0 export and its JSON Schema to public/data/ (U240).
++// Deterministic: the same catalogue always writes the same bytes.
++// Loads the TypeScript data modules through Vite's SSR loader, so the
++// numbers come from the one model and nothing is typed in here.
++//
++//   npm run build:akp-export
++import { mkdirSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++try {
++  const { exportFiles } = await server.ssrLoadModule('/src/admin/data/akp3/exportContract.ts')
++  const out = resolve(root, 'public/data')
++  mkdirSync(out, { recursive: true })
++  for (const [name, text] of Object.entries(exportFiles())) {
++    writeFileSync(resolve(out, name), text)
++    console.log(`wrote public/data/${name} (${(Buffer.byteLength(text) / 1024).toFixed(0)} kB)`)
++  }
++} finally {
++  await server.close()
++}
+diff --git a/src/admin/components/akp/AkpExportLinks.tsx b/src/admin/components/akp/AkpExportLinks.tsx
+new file mode 100644
+index 0000000..4399a2e
+--- /dev/null
++++ b/src/admin/components/akp/AkpExportLinks.tsx
+@@ -0,0 +1,21 @@
++import { Braces, Download } from 'lucide-react'
++import { AKP3_EXPORT_FILE, AKP3_SCHEMA_FILE } from '../../data/akp3/exportFiles'
++
++const link = 'inline-flex min-h-32 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-10 text-[13px] font-medium text-adm-ink hover:bg-adm-hover'
++
++/** Download links for the AKP 3.0 JSON export and its schema (U240): static files, never bundled. */
++export function AkpExportLinks({ note }: { note?: string }) {
++  return (
++    <div className="flex flex-wrap items-center gap-8" data-akp-export="">
++      <a href={AKP3_EXPORT_FILE} download="akp3.json" className={link}>
++        <Download size={14} aria-hidden="true" />
++        Download JSON
++      </a>
++      <a href={AKP3_SCHEMA_FILE} download="akp3.schema.json" className={link}>
++        <Braces size={14} aria-hidden="true" />
++        Schema
++      </a>
++      {note ? <span className="text-[13px] text-adm-muted">{note}</span> : null}
++    </div>
++  )
++}
+diff --git a/src/admin/data/akp3/akp3.test.ts b/src/admin/data/akp3/akp3.test.ts
+index c66db0b..a6a42d0 100644
+--- a/src/admin/data/akp3/akp3.test.ts
++++ b/src/admin/data/akp3/akp3.test.ts
+@@ -24,7 +24,7 @@ describe('AKP 3.0 (a view over the live catalogue)', async () => {
+     expect(new Set(rows.map((r) => r.legacyId))).toEqual(new Set(live.map((a) => a.id)))
+     expect(new Set(rows.map((r) => r.legacyId)).size).toBe(rows.length)
+     expect(TIERS.reduce((t, k) => t + s.byTier[k], 0)).toBe(4058)
+-    expect(s.byTier).toEqual({ core: 1549, extended: 1415, dormant: 1094 })
++    expect(s.byTier).toEqual({ core: 1549, extended: 1534, dormant: 975 })
+   })
+ 
+   it('has no id collisions and keeps both older ids', () => {
+@@ -79,19 +79,35 @@ describe('AKP 3.0 (a view over the live catalogue)', async () => {
+     const { FINDINGS, CHANGES } = await import('./redTeam')
+     const h = Object.fromEntries(healthChecks(live).map((c) => [c.id, c.count]))
+     expect([h.orphan, h.unused, h.naming]).toEqual([383, 1042, 1022])
+-    expect(s.byReason).toMatchObject({ chapter: 20, route: 625, workbook: 599, 'chapter-kit': 285, 'function-floor': 20, superseded: 34, orphan: 383, 'unused-media': 677 })
++    expect(s.byReason).toMatchObject({ chapter: 20, route: 625, workbook: 599, 'chapter-kit': 285, 'function-floor': 20, extended: 1415, mapped: 119, superseded: 34, orphan: 0, 'retired-orphan': 264, 'unused-media': 677 })
+     expect(s.coreByMedia).toMatchObject({ script: 302, voice: 105, music: 107, image: 120 })
+     expect(s.allByMedia).toMatchObject({ script: 1147, voice: 114, music: 173, image: 138 })
+-    expect(s.byTier.core + s.byTier.extended).toBe(2964)
++    expect(s.byTier.core + s.byTier.extended).toBe(3083)
+     expect(s.foundationIn).toEqual({ core: 968, extended: 16, dormant: 16 })
+     expect(new Set(live.filter((a) => a.signal).map((a) => a.signal)).size).toBe(253)
+     expect(FINDINGS.length).toBeGreaterThanOrEqual(10)
+     expect(CHANGES.length).toBe(8)
+   })
+ 
++  it('maps orphans by meaning above the threshold, retires the rest, and labels every mapping', () => {
++    expect(s.orphanMap).toMatchObject({ found: 383, mapped: 119, retired: 264, left: 0 })
++    expect(s.orphanMap.toFlip + s.orphanMap.toBranch).toBe(119)
++    for (const r of rows.filter((x) => x.why === 'mapped')) {
++      expect(r.tier).toBe('extended')
++      expect(r.mapping!.mappedBy).toBe('similarity')
++      expect(r.mapping!.score).toBeGreaterThanOrEqual(s.orphanMap.threshold)
++      if (r.mapping!.kind === 'sub-branch') expect(r.mapping!.to.startsWith(`${r.fn} · `)).toBe(true)
++    }
++    for (const r of rows.filter((x) => x.why === 'retired-orphan')) {
++      expect(r.tier).toBe('dormant')
++      expect(r.mapping).toBeUndefined()
++    }
++  })
++
+   it('is deterministic and its id map is frozen', () => {
+     const again = akp3(live.slice())
+     expect(akp3Fingerprint(again)).toBe(akp3Fingerprint(rows))
+-    expect(akp3Fingerprint(rows)).toBe('3b4c9367')
++    // U240: moved from 3b4c9367 when 119 orphans were mapped (dormant → extended); ids and names unchanged.
++    expect(akp3Fingerprint(rows)).toBe('c75bfc19')
+   })
+ })
+diff --git a/src/admin/data/akp3/akp3.ts b/src/admin/data/akp3/akp3.ts
+index 20daef0..e6f9e1e 100644
+--- a/src/admin/data/akp3/akp3.ts
++++ b/src/admin/data/akp3/akp3.ts
+@@ -23,6 +23,8 @@ import { explorerGraph } from '../akpExplorer'
+ import { BUSINESS_18 } from '../akpProposal21'
+ import { UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS, type Media, type UniversalFunction, type UniversalLayer } from '../akpUniversal'
+ import { namingV2, type NamingRow } from '../../next/naming/namingV2'
++import { SIMILARITY_METHOD, similarityIndex } from '../similarity'
++import { stateFlips } from '../stateFlips'
+ 
+ export const AKP3_PATH = '/admin/akp-3'
+ 
+@@ -37,7 +39,7 @@ export const TIER_PLAIN: Record<Tier, string> = {
+   dormant: 'Kept, not offered: nothing uses it yet. Comes back the day something links to it.',
+ }
+ 
+-export type TierReason = 'chapter' | 'route' | 'workbook' | 'chapter-kit' | 'function-floor' | 'extended' | 'superseded' | 'orphan' | 'unused-media'
++export type TierReason = 'chapter' | 'route' | 'workbook' | 'chapter-kit' | 'function-floor' | 'extended' | 'mapped' | 'superseded' | 'orphan' | 'retired-orphan' | 'unused-media'
+ export const TIER_REASON_TEXT: Record<TierReason, string> = {
+   chapter: 'Used in a planned chapter',
+   route: 'A StateFlip, its steps or its check-in marker',
+@@ -45,14 +47,39 @@ export const TIER_REASON_TEXT: Record<TierReason, string> = {
+   'chapter-kit': 'Completes a StateFlip’s chapter kit',
+   'function-floor': 'Keeps the function in the core',
+   extended: 'Live, not core',
++  mapped: 'Was an orphan; mapped by meaning',
+   superseded: 'Replaced by his workbook row',
+   orphan: 'No link in or out',
++  'retired-orphan': 'Was an orphan; no close match, retired',
+   'unused-media': 'Media AKP nothing uses',
+ }
+ export const CORE_REASONS: TierReason[] = ['chapter', 'route', 'workbook', 'chapter-kit', 'function-floor']
+ /** The media a chapter needs one of each (akps.ts CHAPTER_FAMILIES): the core must let every StateFlip fill them. */
+ export const KIT_MEDIA: Media[] = ['script', 'voice', 'music', 'image']
+-export const DORMANT_REASONS: TierReason[] = ['superseded', 'orphan', 'unused-media']
++export const DORMANT_REASONS: TierReason[] = ['superseded', 'orphan', 'retired-orphan', 'unused-media']
++
++/* ---------------------------------------------------- Orphan mapping */
++
++/**
++ * U240: an orphan (no link in or out) is mapped by meaning to the StateFlip or
++ * sub-branch of its own function whose text is closest to its name, category
++ * and description (similarity.ts), when the score reaches this threshold. Those
++ * become extended with reason "mapped"; the rest are retired (dormant). Every
++ * mapping keeps its score and method, labelled `mappedBy: 'similarity'`, and is
++ * reversible: set ORPHAN_MAPPING to false and the 383 orphans come back as they were.
++ */
++export const ORPHAN_MAPPING = true
++export const ORPHAN_THRESHOLD = 0.2
++
++export interface OrphanMapping {
++  kind: 'stateflip' | 'sub-branch'
++  /** StateFlip id, or "<function> · <sub-branch>". */
++  to: string
++  label: string
++  score: number
++  method: string
++  mappedBy: 'similarity'
++}
+ 
+ /** Every function keeps at least this many core AKPs (the Foundation's floor, kept). */
+ export const CORE_FUNCTION_MIN = 20
+@@ -127,6 +154,8 @@ export interface Akp3 {
+   /** StateFlips served and planned chapters it is in (read-only copies). */
+   flips: number
+   chapters: number
++  /** U240: a former orphan's closest StateFlip or sub-branch by meaning. Set on mapped rows only. */
++  mapping?: OrphanMapping
+ }
+ 
+ function evidenceOf(a: Akp): Evidence {
+@@ -186,6 +215,8 @@ export function akp3(list: readonly Akp[] = baseAkps()): Akp3[] {
+     }
+   })
+ 
++  if (ORPHAN_MAPPING) mapOrphans(list, rows)
++
+   // Chapter kit: for each media a chapter needs, while some StateFlip has no core AKP of that media,
+   // promote the extended AKP of that media serving most such StateFlips (ties: links, id).
+   const flipsOf = new Map(list.map((a) => [a.id, a.flips]))
+@@ -221,6 +252,44 @@ export function akp3(list: readonly Akp[] = baseAkps()): Akp3[] {
+   return rows
+ }
+ 
++/** The sub-branch an AKP 3.0 row sits in: its function and the level below the dimension (or the dimension). */
++export const branchOf = (r: Akp3) => `${r.fn} · ${r.sub ?? r.dimension}`
++
++/** Map each orphan to a StateFlip or a sub-branch of its function by meaning, or retire it. Mutates the 3.0 rows only. */
++function mapOrphans(list: readonly Akp[], rows: Akp3[]) {
++  const byId = new Map(list.map((a) => [a.id, a]))
++  const text = (r: Akp3) => {
++    const a = byId.get(r.legacyId)!
++    return `${a.name} ${a.uSub ?? ''} ${a.description}`
++  }
++  const orphans = rows.filter((r) => r.why === 'orphan')
++  if (!orphans.length) return
++  // A sub-branch is described by its linked members (never orphans, unused media or superseded rows).
++  const members = new Map<string, { fn: UniversalFunction; texts: string[] }>()
++  for (const r of rows) {
++    if (r.why === 'orphan' || r.why === 'unused-media' || r.why === 'superseded') continue
++    const k = branchOf(r)
++    if (!members.has(k)) members.set(k, { fn: r.fn, texts: [] })
++    members.get(k)!.texts.push(text(r))
++  }
++  type T = { kind: OrphanMapping['kind']; to: string; label: string; fn?: UniversalFunction }
++  const targets: { item: T; text: string }[] = [
++    ...stateFlips().map((f) => ({ item: { kind: 'stateflip' as const, to: f.id, label: f.title }, text: `${f.title} ${f.bad} ${f.good} ${f.need.label} ${f.issues.join(' ')}` })),
++    ...[...members].sort(([a], [b]) => a.localeCompare(b)).map(([k, m]) => ({ item: { kind: 'sub-branch' as const, to: k, label: k, fn: m.fn }, text: `${k} ${m.texts.join(' ')}` })),
++  ]
++  const rank = similarityIndex(targets, orphans.map(text))
++  for (const r of orphans) {
++    const best = rank(text(r), 1, (t) => (t.kind === 'sub-branch' && (t.fn !== r.fn || t.to === branchOf(r))))[0]
++    if (best && best.score >= ORPHAN_THRESHOLD) {
++      r.mapping = { kind: best.item.kind, to: best.item.to, label: best.item.label, score: best.score, method: SIMILARITY_METHOD, mappedBy: 'similarity' }
++      r.tier = 'extended'
++      r.why = 'mapped'
++    } else {
++      r.why = 'retired-orphan'
++    }
++  }
++}
++
+ let BY_LEGACY: { rows: Akp3[]; map: Map<string, Akp3> } | undefined
+ /** The 3.0 row for a sheet id; undefined for an AKP added in the admin after 3.0. */
+ export function akp3ByLegacy(legacyId: string): Akp3 | undefined {
+@@ -250,6 +319,8 @@ export interface Akp3Summary {
+   /** StateFlips that can fill a script, voice, music and image slot from the core alone, of all StateFlips. */
+   kitReady: number
+   flips: number
++  /** U240: what happened to the orphans 2.1 had (no link in or out). */
++  orphanMap: { found: number; mapped: number; toFlip: number; toBranch: number; retired: number; left: number; threshold: number }
+ }
+ 
+ const zero = <K extends string>(keys: readonly K[]) => Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>
+@@ -281,8 +352,19 @@ export function akp3Summary(list: readonly Akp[] = baseAkps()): Akp3Summary {
+   const allFlips = [...new Set(list.filter((a) => a.family === 'goal' && a.layer === 'StateFlip').flatMap((a) => a.flips))]
+   const core = rows.filter((r) => r.tier === 'core')
+   const kitReady = allFlips.filter((f) => KIT_MEDIA.every((m) => core.some((r) => r.media === m && flipsOf.get(r.legacyId)!.includes(f)))).length
++  const mappedRows = rows.filter((r) => r.why === 'mapped')
++  const orphanMap = {
++    found: byReason.mapped + byReason['retired-orphan'] + byReason.orphan,
++    mapped: mappedRows.length,
++    toFlip: mappedRows.filter((r) => r.mapping?.kind === 'stateflip').length,
++    toBranch: mappedRows.filter((r) => r.mapping?.kind === 'sub-branch').length,
++    retired: byReason['retired-orphan'],
++    left: byReason.orphan,
++    threshold: ORPHAN_THRESHOLD,
++  }
+   return {
+     kitReady,
++    orphanMap,
+     flips: allFlips.length,
+     total: rows.length,
+     byTier, byReason, byEvidence, byReview,
+diff --git a/src/admin/data/akp3/backendReadiness.ts b/src/admin/data/akp3/backendReadiness.ts
+index d9f478e..25c5cba 100644
+--- a/src/admin/data/akp3/backendReadiness.ts
++++ b/src/admin/data/akp3/backendReadiness.ts
+@@ -21,8 +21,9 @@ import { TIERS, TIER_REASON_TEXT, akp3, akp3Fingerprint, akp3Summary, type Akp3,
+  * (JSON Schema or Zod) that export is checked against.
+  */
+ export const AKP_CONTRACT = {
+-  jsonExport: false,
+-  jsonSchema: false,
++  // U240: public/data/akp3.json (npm run build:akp-export) and public/data/akp3.schema.json, checked by exportContract.test.ts.
++  jsonExport: true,
++  jsonSchema: true,
+ } as const
+ 
+ /** The StateFlip count the core should cover. */
+@@ -92,13 +93,13 @@ export function akpBackendReadiness(rows: readonly Akp3[] = akp3(), contract: {
+   const withPlan = basis.filter((b) => b?.hasChapterPlan).length
+   const contractParts = Number(contract.jsonExport) + Number(contract.jsonSchema)
+ 
+-  const kitReady = akp3Summary().kitReady
++  const { kitReady, orphanMap: om } = akp3Summary()
+ 
+   const criteria: Criterion[] = [
+     { id: 'schema', label: 'Schema completeness', value: of(complete, n), score: share(complete, n), failing: n - complete, how: `Records with every required field filled (${REQUIRED_FIELDS.join(', ')}) ÷ all records.`, lever: n - complete ? `Fill the required fields on ${fmt(n - complete)} records` : '' },
+     { id: 'ids', label: 'Unique stable ids', value: of(uniqueIds, n), score: share(uniqueIds, n), failing: n - uniqueIds, how: 'Records whose id appears once ÷ all records. The ids are pinned by a fingerprint test, so they cannot drift.', lever: n - uniqueIds ? `Give ${fmt(n - uniqueIds)} records a unique id` : '' },
+     { id: 'naming', label: 'Naming rules', value: of(named, n), score: share(named, n), failing: n - named, how: 'Names that pass every naming rule (four words or fewer, no symbols, sentence case, no abbreviations) ÷ all records.', lever: n - named ? `Rename ${fmt(n - named)} records` : '' },
+-    { id: 'orphans', label: 'No orphans', value: `${fmt(orphans)} orphans`, score: share(n - orphans, n), failing: orphans, how: 'Records linked to a StateFlip, a sub-branch or another AKP ÷ all records. An orphan has no link in or out.', lever: orphans ? `Map ${fmt(orphans)} orphans to a StateFlip or sub-branch, or retire them` : '' },
++    { id: 'orphans', label: 'No orphans', value: om.found && om.found !== orphans ? `${fmt(orphans)} orphans (${fmt(om.mapped)} mapped, ${fmt(om.retired)} retired)` : `${fmt(orphans)} orphans`, score: share(n - orphans, n), failing: orphans, how: 'Records linked to a StateFlip, a sub-branch or another AKP, or retired on purpose, ÷ all records. An orphan has no link in or out and no decision yet; former orphans are mapped by meaning (with their score) or retired as dormant.', lever: orphans ? `Map ${fmt(orphans)} orphans to a StateFlip or sub-branch, or retire them` : '' },
+     { id: 'taxonomy', label: 'Taxonomy integrity', value: of(taxOk, n), score: share(taxOk, n), failing: n - taxOk, how: 'Records whose function, layer, tier and tier reason are valid values, and Wellness and Business records with a sub-branch ÷ all records.', lever: n - taxOk ? `Fix the taxonomy on ${fmt(n - taxOk)} records` : '' },
+     { id: 'duplicates', label: 'No duplicates', value: `${fmt(dupes)} duplicated`, score: share(n - dupes, n), failing: dupes, how: 'Records whose name is unique inside its function and dimension ÷ all records.', lever: dupes ? `Merge or rename ${fmt(dupes)} duplicated records` : '' },
+     { id: 'coverage', label: 'Core covers every StateFlip', value: of(kitReady, FLIPS_PLANNED), score: share(kitReady, FLIPS_PLANNED), failing: FLIPS_PLANNED - kitReady, how: `StateFlips that find a script, voice, music and image AKP in the core ÷ the ${FLIPS_PLANNED} StateFlips.`, lever: FLIPS_PLANNED - kitReady ? `Cover ${fmt(FLIPS_PLANNED - kitReady)} StateFlips from the core` : '' },
+diff --git a/src/admin/data/akp3/better.test.ts b/src/admin/data/akp3/better.test.ts
+index f511a9b..a4b2159 100644
+--- a/src/admin/data/akp3/better.test.ts
++++ b/src/admin/data/akp3/better.test.ts
+@@ -18,14 +18,15 @@ describe('AKP 2.1 against 3.0, like for like (U239)', () => {
+   it('duplicates fall to 0 and orphans are the same AKPs on both sides', () => {
+     expect(Number(row('duplicates').before.replace(/,/g, ''))).toBeGreaterThan(0)
+     expect(row('duplicates').after).toBe('0')
+-    expect(row('orphans').before).toContain(s.byReason.orphan.toLocaleString('en-US'))
+-    expect(row('orphans').after).toContain(s.byReason.orphan.toLocaleString('en-US'))
++    expect(row('orphans').before).toContain('383')
++    expect(row('orphans').after).toBe(`0: ${s.orphanMap.mapped} mapped by meaning, ${s.orphanMap.retired} retired`)
++    expect(s.orphanMap.mapped + s.orphanMap.retired).toBe(383)
+   })
+ 
+-  it('covers all 125 StateFlips from the core, and carries the backend score of 84', () => {
++  it('covers all 125 StateFlips from the core, and carries the backend score of 95', () => {
+     expect(row('coverage').after).toBe('125 of 125 from the core alone')
+     expect(b.backend.score).toBe(akpBackendReadiness().score)
+-    expect(b.backend.score).toBe(84)
++    expect(b.backend.score).toBe(95)
+     expect(b.backend.checks).toHaveLength(10)
+   })
+ 
+diff --git a/src/admin/data/akp3/better.ts b/src/admin/data/akp3/better.ts
+index 3c48156..600efb2 100644
+--- a/src/admin/data/akp3/better.ts
++++ b/src/admin/data/akp3/better.ts
+@@ -62,7 +62,7 @@ export function better(): Better {
+       { id: 'ids', what: 'Ids safe from renumbering', before: 'No: one new AKP renumbered every id after it', after: `Yes: frozen and pinned (${akp3Fingerprint(rows) ? 'fingerprint' : 'none'})`, why: `${fmt(s.idsChanged)} ids changed once, to the naming v2 pattern, and will not move again; a new AKP takes the next free number.` },
+       { id: 'tiers', what: 'Tiers', before: `None: all ${fmt(live)} live AKPs equal`, after: `Core ${fmt(s.byTier.core)} · extended ${fmt(s.byTier.extended)} · dormant ${fmt(s.byTier.dormant)}`, why: 'The planner and chapter builder choose from the core first, the extended set is the fallback and dormant AKPs are never offered.' },
+       { id: 'offered', what: 'AKPs offered to the chapter builder', before: fmt(live), after: `${fmt(offered)}, core first`, why: `A script slot now starts from ${fmt(s.coreByMedia.script)} core scripts instead of ${fmt(s.allByMedia.script)}.` },
+-      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.byReason.orphan)}, offered like any other AKP`, after: `${fmt(s.byReason.orphan)}, set aside as dormant`, why: 'The same AKPs, found the same way. 3.0 stops them reaching a chapter; it does not map them yet.' },
++      { id: 'orphans', what: 'Orphans (no link in or out)', before: `${fmt(s.orphanMap.found)}, offered like any other AKP`, after: `${fmt(s.orphanMap.left)}: ${fmt(s.orphanMap.mapped)} mapped by meaning, ${fmt(s.orphanMap.retired)} retired`, why: `The same ${fmt(s.orphanMap.found)} AKPs. Each was compared by meaning with every StateFlip and sub-branch; ${fmt(s.orphanMap.mapped)} scored ${s.orphanMap.threshold} or more and now link to one (${fmt(s.orphanMap.toFlip)} to a StateFlip, ${fmt(s.orphanMap.toBranch)} to a sub-branch), each with its score. The rest are retired as dormant, kept and searchable.` },
+       { id: 'duplicates', what: 'Duplicate names in one dimension', before: fmt(dupBefore), after: fmt(dupAfter), why: 'Every AKP can be told apart by name inside its dimension.' },
+       { id: 'coverage', what: `StateFlips a chapter can be built for from a small set`, before: `Only by searching all ${fmt(live)} AKPs`, after: `${fmt(s.kitReady)} of ${fmt(s.flips)} from the core alone`, why: 'Every StateFlip finds a script, voice, music and image AKP among the core.' },
+       { id: 'taxonomy', what: 'Business dimensions (empty ones)', before: `${biz + 2} (2)`, after: `${biz} (${bizEmpty})`, why: 'The two empty ones fold into Brand, where their rows already were. Marketing is a named group inside Brand; a chapter’s stage is a Phase, so layer means one thing.' },
+@@ -149,13 +149,14 @@ export function concerns(): Concern[] {
+ export function stillOpen(): { title: string; status: string }[] {
+   const s = akp3Summary()
+   const b = akpBackendReadiness()
+-  const orphans = b.criteria.find((c) => c.id === 'orphans')!
++  const chapters = b.criteria.find((c) => c.id === 'chapters')!
+   const contract = b.criteria.find((c) => c.id === 'contract')!
+   return [
+     { title: 'Expert review', status: `${fmt(s.byReview.reviewed + s.byReview.approved)} of ${fmt(s.byTier.core)} core AKPs reviewed; the workflow is ready.` },
+     { title: 'Evidence', status: `${fmt(s.byEvidence['evidence-backed'])} AKPs cite a published study; ${fmt(s.byEvidence['practice-based'])} come from your workbooks.` },
+     { title: 'Safety list', status: 'No AKP carries contraindications yet.' },
+-    { title: 'Export for the backend', status: `${contract.value}: a JSON export and its schema would add the most to the backend score.` },
+-    { title: 'Orphans', status: `${orphans.value}, set aside as dormant, still to be mapped or retired.` },
++    { title: 'Export for the backend', status: `${contract.value}: both are published and checked against each other; the backend has not consumed them yet.` },
++    { title: 'Orphan mapping', status: `${fmt(s.orphanMap.mapped)} former orphans mapped by meaning, not by a person; each keeps its score and can be undone. ${fmt(s.orphanMap.retired)} retired.` },
++    { title: 'Chapter plans', status: `${chapters.value}: only sleep names its AKPs per chapter.` },
+   ]
+ }
+diff --git a/src/admin/data/akp3/exportContract.test.ts b/src/admin/data/akp3/exportContract.test.ts
+new file mode 100644
+index 0000000..be7d8f3
+--- /dev/null
++++ b/src/admin/data/akp3/exportContract.test.ts
+@@ -0,0 +1,58 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { akp3, akp3Fingerprint } from './akp3'
++import { AKP_CONTRACT } from './backendReadiness'
++import { Akp3CatalogueSchema, Akp3RecordSchema, akp3Export, akp3JsonSchema, exportFiles } from './exportContract'
++
++const file = (name: string) => readFileSync(resolve(__dirname, '../../../../public/data', name), 'utf8')
++
++describe('AKP 3.0 JSON export contract (U240)', () => {
++  const built = exportFiles()
++
++  it('the export validates against its schema, every record too', () => {
++    const parsed = Akp3CatalogueSchema.safeParse(JSON.parse(built['akp3.json']))
++    expect(parsed.success ? [] : parsed.error.issues.slice(0, 3)).toEqual([])
++    for (const r of akp3Export().records) expect(Akp3RecordSchema.safeParse(r).success).toBe(true)
++  })
++
++  it('a broken record fails the schema', () => {
++    const r = akp3Export().records[0]
++    expect(Akp3RecordSchema.safeParse({ ...r, tier: 'gold' }).success).toBe(false)
++    expect(Akp3RecordSchema.safeParse({ ...r, extra: 1 }).success).toBe(false)
++    expect(Akp3RecordSchema.safeParse({ ...r, id: '' }).success).toBe(false)
++  })
++
++  it('is deterministic: two builds give the same bytes', () => {
++    const again = exportFiles()
++    expect(again['akp3.json']).toBe(built['akp3.json'])
++    expect(again['akp3.schema.json']).toBe(built['akp3.schema.json'])
++    expect(JSON.stringify(akp3Export(akp3().slice()))).toBe(JSON.stringify(akp3Export()))
++  })
++
++  it('the committed files equal a fresh build (run npm run build:akp-export after a data change)', () => {
++    expect(file('akp3.json') === built['akp3.json']).toBe(true)
++    expect(file('akp3.schema.json')).toBe(built['akp3.schema.json'])
++  })
++
++  it('the envelope carries the fingerprint and counts that add up', () => {
++    const e = akp3Export()
++    expect(e.fingerprint).toBe(akp3Fingerprint())
++    expect(e.records).toHaveLength(e.counts.total)
++    expect(Object.values(e.counts.tiers).reduce((a, b) => a + b, 0)).toBe(e.counts.total)
++    expect(Object.values(e.counts.reasons).reduce((a, b) => a + b, 0)).toBe(e.counts.total)
++    expect(Object.values(e.counts.functions).reduce((a, b) => a + b, 0)).toBe(e.counts.total)
++    expect(new Set(e.records.map((r) => r.id)).size).toBe(e.counts.total)
++  })
++
++  it('the JSON Schema describes the record and the envelope', () => {
++    const s = akp3JsonSchema() as { type: string; required: string[]; $defs: { record: { required: string[] } } }
++    expect(s.type).toBe('object')
++    expect(s.required).toEqual(expect.arrayContaining(['version', 'fingerprint', 'generated', 'counts', 'records']))
++    expect(s.$defs.record.required).toEqual(expect.arrayContaining(['id', 'name', 'legacyId', 'fn', 'tier', 'why']))
++  })
++
++  it('the backend readiness contract flags are on because both files exist', () => {
++    expect(AKP_CONTRACT).toEqual({ jsonExport: true, jsonSchema: true })
++  })
++})
+diff --git a/src/admin/data/akp3/exportContract.ts b/src/admin/data/akp3/exportContract.ts
+new file mode 100644
+index 0000000..96dfeec
+--- /dev/null
++++ b/src/admin/data/akp3/exportContract.ts
+@@ -0,0 +1,126 @@
++/**
++ * The AKP 3.0 JSON export contract (U240): what the backend team consumes.
++ *
++ * One Zod schema per shape (a record, and the catalogue envelope around all
++ * records), the JSON Schema generated from it, and the export itself, built
++ * from the AKP 3.0 rows. `npm run build:akp-export` writes both files to
++ * public/data/; exportContract.test.ts checks the committed files against a
++ * fresh build, so a data change that is not re-exported fails the tests.
++ *
++ * Never import this module from a page: the export is a static file served
++ * from /data/, not part of the app bundle.
++ */
++
++import { z } from 'zod'
++import { MEDIA, UNIVERSAL_FUNCTIONS, UNIVERSAL_LAYERS } from '../akpUniversal'
++import { EVIDENCE, REVIEWS, TIERS, TIER_REASON_TEXT, akp3, akp3Fingerprint, akp3Summary, type Akp3, type TierReason } from './akp3'
++
++/** Bump when the shape changes (not when the data does: the fingerprint says that). */
++export const AKP3_EXPORT_VERSION = '3.0.0'
++/** The date the committed export was generated. Fixed, so the export is deterministic; change it when you re-export changed data. */
++export const AKP3_EXPORT_DATE = '2026-12-09'
++export { AKP3_EXPORT_FILE, AKP3_SCHEMA_FILE } from './exportFiles'
++
++const nonEmpty = z.string().min(1)
++const REASONS = Object.keys(TIER_REASON_TEXT) as [TierReason, ...TierReason[]]
++
++export const Akp3MappingSchema = z.object({
++  kind: z.enum(['stateflip', 'sub-branch']),
++  to: nonEmpty,
++  label: nonEmpty,
++  score: z.number().min(0).max(1),
++  method: nonEmpty,
++  mappedBy: z.literal('similarity'),
++}).strict()
++
++export const Akp3RecordSchema = z.object({
++  id: nonEmpty.describe('AKP 3.0 id (naming v2), frozen'),
++  name: nonEmpty.describe('AKP 3.0 name; passes every naming rule'),
++  legacyId: nonEmpty.describe('The sheet id every other page uses'),
++  legacyUId: nonEmpty.describe('The 2.1 universal id'),
++  legacyName: nonEmpty.optional().describe('The 2.1 name, when 3.0 changed it'),
++  fn: z.enum(UNIVERSAL_FUNCTIONS as [string, ...string[]]),
++  group: z.literal('Marketing').optional(),
++  dimension: nonEmpty,
++  sub: nonEmpty.optional().describe('Wellness sub-branch or Business dimension code'),
++  layer: z.enum(UNIVERSAL_LAYERS as [string, ...string[]]),
++  media: z.enum(MEDIA as [string, ...string[]]).optional(),
++  tier: z.enum(TIERS as [string, ...string[]]),
++  why: z.enum(REASONS).describe('Why the record is in its tier'),
++  evidence: z.enum(EVIDENCE as [string, ...string[]]),
++  review: z.enum(REVIEWS as [string, ...string[]]),
++  flips: z.number().int().min(0).describe('StateFlips served'),
++  chapters: z.number().int().min(0).describe('Planned chapters it is in'),
++  mapping: Akp3MappingSchema.optional().describe('A former orphan: its closest StateFlip or sub-branch by meaning'),
++}).strict()
++
++export const Akp3CatalogueSchema = z.object({
++  version: z.literal(AKP3_EXPORT_VERSION),
++  fingerprint: z.string().regex(/^[0-9a-f]{8}$/),
++  generated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
++  counts: z.object({
++    total: z.number().int(),
++    tiers: z.record(z.enum(TIERS as [string, ...string[]]), z.number().int()),
++    reasons: z.record(z.enum(REASONS), z.number().int()),
++    functions: z.record(z.enum(UNIVERSAL_FUNCTIONS as [string, ...string[]]), z.number().int()),
++  }).strict(),
++  records: z.array(Akp3RecordSchema),
++}).strict()
++
++export type Akp3Record = z.infer<typeof Akp3RecordSchema>
++export type Akp3Catalogue = z.infer<typeof Akp3CatalogueSchema>
++
++/** One record, fields in a fixed order; the 3.0 working flags (idChanged, nameFixed) are left out. */
++export function toRecord(r: Akp3): Akp3Record {
++  return {
++    id: r.id,
++    name: r.name,
++    legacyId: r.legacyId,
++    legacyUId: r.legacyUId,
++    ...(r.legacyName ? { legacyName: r.legacyName } : {}),
++    fn: r.fn,
++    ...(r.group ? { group: r.group } : {}),
++    dimension: r.dimension,
++    ...(r.sub ? { sub: r.sub } : {}),
++    layer: r.layer,
++    ...(r.media ? { media: r.media } : {}),
++    tier: r.tier,
++    why: r.why,
++    evidence: r.evidence,
++    review: r.review,
++    flips: r.flips,
++    chapters: r.chapters,
++    ...(r.mapping ? { mapping: { ...r.mapping } } : {}),
++  }
++}
++
++/** The whole export: deterministic, catalogue order. */
++export function akp3Export(rows: readonly Akp3[] = akp3()): Akp3Catalogue {
++  const s = akp3Summary()
++  return {
++    version: AKP3_EXPORT_VERSION,
++    fingerprint: akp3Fingerprint(rows),
++    generated: AKP3_EXPORT_DATE,
++    counts: {
++      total: rows.length,
++      tiers: { ...s.byTier },
++      reasons: { ...s.byReason },
++      functions: Object.fromEntries(s.byFunction.map((f) => [f.fn, f.total])),
++    },
++    records: rows.map(toRecord),
++  }
++}
++
++/** The JSON Schema (draft 2020-12) of the catalogue, with the record schema under $defs. */
++export function akp3JsonSchema(): Record<string, unknown> {
++  const schema = z.toJSONSchema(Akp3CatalogueSchema, { target: 'draft-2020-12' }) as Record<string, unknown>
++  return { ...schema, title: 'Aurelia AKP 3.0 catalogue', $defs: { record: z.toJSONSchema(Akp3RecordSchema, { target: 'draft-2020-12' }) } }
++}
++
++/** The two files exactly as committed: the export compact (one line, smaller), the schema indented, each with a trailing newline. */
++export function exportFiles(): { 'akp3.json': string; 'akp3.schema.json': string } {
++  return {
++    'akp3.json': `${JSON.stringify(akp3Export())}\n`,
++    'akp3.schema.json': `${JSON.stringify(akp3JsonSchema(), null, 2)}\n`,
++  }
++}
+diff --git a/src/admin/data/akp3/exportFiles.ts b/src/admin/data/akp3/exportFiles.ts
+new file mode 100644
+index 0000000..323bff1
+--- /dev/null
++++ b/src/admin/data/akp3/exportFiles.ts
+@@ -0,0 +1,3 @@
++/** Where the AKP 3.0 export and its JSON Schema are served (U240). Kept apart from exportContract.ts so pages can link the files without bundling the export code. */
++export const AKP3_EXPORT_FILE = '/data/akp3.json'
++export const AKP3_SCHEMA_FILE = '/data/akp3.schema.json'
+diff --git a/src/admin/data/akp3/redTeam.ts b/src/admin/data/akp3/redTeam.ts
+index b7f5c1e..0b27573 100644
+--- a/src/admin/data/akp3/redTeam.ts
++++ b/src/admin/data/akp3/redTeam.ts
+@@ -54,7 +54,7 @@ export const FINDINGS: Finding[] = [
+     id: 'RT06', angle: 'Data and analyst', severity: 'high',
+     title: 'A quarter of the catalogue is connected to nothing',
+     evidence: '383 orphans (no link in or out) and 1,042 media AKPs that no StateFlip or chapter uses; with the 34 superseded drafts, 1,094 different AKPs.',
+-    fix: 'Marked dormant, not deleted: 34 superseded, 383 orphans, 677 unused media. They stay searchable and come back when something links to them.',
++    fix: 'Marked dormant, not deleted: 34 superseded, 677 unused media and 264 orphans with no close match (retired). The other 119 orphans are mapped by meaning to a StateFlip or sub-branch, each with its score, and kept as extended. Dormant AKPs stay searchable and come back when something links to them.',
+   },
+   {
+     id: 'RT07', angle: 'Data and analyst', severity: 'high',
+@@ -110,9 +110,9 @@ export const FINDINGS: Finding[] = [
+ export const CHANGES: { what: string; before: string; after: string }[] = [
+   { what: 'Names that break a naming rule', before: '2,601', after: '0' },
+   { what: 'Ids pinned against renumbering', before: 'No', after: 'Yes (2,642 changed once)' },
+-  { what: 'AKPs offered to the selector', before: '4,024', after: '2,964 (1,549 core first)' },
++  { what: 'AKPs offered to the selector', before: '4,024', after: '3,083 (1,549 core first)' },
+   { what: 'Script AKPs per chapter slot', before: '1,147', after: '302 core' },
+-  { what: 'AKPs marked dormant', before: '0', after: '1,094' },
++  { what: 'AKPs marked dormant', before: '0', after: '975' },
+   { what: 'Business dimensions (empty)', before: '18 (2)', after: '16 (0)' },
+   { what: 'AKPs citing a study', before: 'Not stated', after: '0, stated' },
+   { what: 'AKPs reviewed', before: '0', after: '0, with a workflow' },
+diff --git a/src/admin/data/brainReadiness.test.ts b/src/admin/data/brainReadiness.test.ts
+index d39ebdd..376df5c 100644
+--- a/src/admin/data/brainReadiness.test.ts
++++ b/src/admin/data/brainReadiness.test.ts
+@@ -121,7 +121,8 @@ describe('AKP readiness for the backend (U233)', () => {
+     expect(b.criteria.map((c) => c.id)).toEqual(['schema', 'ids', 'naming', 'orphans', 'taxonomy', 'duplicates', 'coverage', 'contract', 'fingerprint', 'chapters'])
+     expect(b.score).toBe(Math.round(b.criteria.reduce((t, c) => t + c.score, 0) / 10))
+     expect(b.criteria.find((c) => c.id === 'orphans')!.failing).toBe(brainFacts().akpOrphan)
+-    expect(b.criteria.find((c) => c.id === 'contract')!.score).toBe(0)
++    expect(b.criteria.find((c) => c.id === 'contract')!.score).toBe(100)
++    expect(b.criteria.find((c) => c.id === 'orphans')!.score).toBe(100)
+   })
+   it('review and evidence are never scored, never a blocker or a lever', () => {
+     const words = /review|evidence/i
+@@ -135,7 +136,8 @@ describe('AKP readiness for the backend (U233)', () => {
+   it('levers are engineering steps for the criteria that fail, biggest first', () => {
+     expect(a.levers.length).toBe(b.criteria.filter((c) => c.score < 100).length)
+     for (let i = 1; i < a.levers.length; i++) expect(a.levers[i - 1].points).toBeGreaterThanOrEqual(a.levers[i].points)
+-    expect(a.levers.some((l) => /orphans/.test(l.title))).toBe(true)
++    expect(a.levers.some((l) => /orphans/.test(l.title))).toBe(false)
++    expect(a.levers.some((l) => /chapter plans/.test(l.title))).toBe(true)
+   })
+   it('lists the validation checklist and what AKP covers as information', () => {
+     expect(a.validation.map((v) => v.id)).toEqual(['review', 'evidence', 'safety', 'chapters'])
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index 463de03..f1a98ca 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -238,7 +238,7 @@ export const THINKING_REAL = new Set<DimensionId>(['knowledge'])
+  * numbers with a one-line reason; change them with the reason.
+  */
+ export const READINESS_CONFIG: ReadinessConfig = {
+-  version: 'v4',
++  version: 'v5',
+   lastReviewed: '2026-12-09',
+   weights: {
+     knowledge: 0.14,
+@@ -332,6 +332,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v2', date: '2026-12-09', real: 14, built: 49, note: 'Knowledge base real side is now AKP backend readiness; review and evidence no longer count.' },
+   { version: 'v3', date: '2026-12-09', real: 2, built: 49, thinking: 65, note: 'Split in two: model thinking readiness (AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (real side only, the knowledge base excluded so nothing counts twice).' },
+   { version: 'v4', date: '2026-12-09', real: 2, built: 49, thinking: 65, quality: 66, note: 'A third headline number, simulation quality: how satisfied the 1,000 simulated persona agents are with their StateFlip and chapters, on five criteria. It reads no readiness score and neither of the other two reads it.' },
++  { version: 'v5', date: '2026-12-09', real: 2, built: 49, thinking: 67, quality: 66, note: 'AKP backend readiness 84 → 95: the AKP 3.0 records ship as a JSON export with a JSON Schema, and the 383 orphans are mapped by meaning (119) or retired (264). Persona clusters with no shared keyword are matched to a StateFlip by meaning (31 agents); simulation quality stays 66. Production readiness does not read the knowledge base, so it stays 2.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index 30e97d4..abc1cda 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -192,6 +192,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/akp-3',
+     name: 'AKP 3.0',
+     history: [
++      { version: 'v3 · final', date: '2026-12-09', uid: 'U240', change: 'A JSON export of every record with its JSON Schema (download links here and on the Dashboard); the 383 orphans mapped by meaning (119, each with its score) or retired (264). Core 1,549 / extended 1,534 / dormant 975; backend readiness 84 → 95.' },
+       { version: 'v2 · final', date: '2026-12-09', uid: 'U239', change: 'What is better than before: 2.1 against 3.0 like for like (naming, ids, tiers, AKPs offered, orphans, duplicates, StateFlip coverage, Business dimensions, evidence), the backend score with its ten checks, each of the business owner’s earlier concerns with what 3.0 changes and what is still open, and the open items (review, evidence, safety list, export, orphans) as information only.' },
+       { version: 'v1 · final', date: '2026-12-08', uid: 'U223', change: 'AKP 3.0, final: 2.1 after the red team. Core 1,549 / extended 1,415 / dormant 1,094; naming v2 adopted (2,642 ids, 2,601 names); evidence and review fields; Business in 16 dimensions; Marketing inside Brand; Phase for chapter stages.' },
+     ],
+diff --git a/src/admin/data/similarity.ts b/src/admin/data/similarity.ts
+new file mode 100644
+index 0000000..91ccb1a
+--- /dev/null
++++ b/src/admin/data/similarity.ts
+@@ -0,0 +1,57 @@
++/**
++ * Deterministic text similarity by meaning (U240): TF-IDF over stemmed words,
++ * compared by cosine. No network, no model, no randomness: the same texts
++ * always give the same scores. Used to map AKP 3.0 orphans to a StateFlip or a
++ * sub-branch, and to match persona clusters to StateFlips in the simulation
++ * quality scorer. Every match it makes is labelled `similarity` with its score.
++ */
++
++import { tokens } from './stateFlips'
++
++export const SIMILARITY_METHOD = 'TF-IDF cosine over stemmed words'
++
++export interface Target<T> { item: T; text: string }
++export interface Match<T> { item: T; score: number }
++
++/** Counts of each stemmed word in a text (stop words dropped, as everywhere else). */
++function bag(text: string): Map<string, number> {
++  const out = new Map<string, number>()
++  for (const w of text.split(/\s+/)) for (const t of tokens(w)) out.set(t, (out.get(t) ?? 0) + 1)
++  return out
++}
++
++/**
++ * An index over targets. IDF is computed over the targets and the queries
++ * together (`corpus`), so a word common to every text weighs little.
++ */
++export function similarityIndex<T>(targets: readonly Target<T>[], queries: readonly string[] = []) {
++  const docs = [...targets.map((t) => bag(t.text)), ...queries.map(bag)]
++  const df = new Map<string, number>()
++  for (const d of docs) for (const k of d.keys()) df.set(k, (df.get(k) ?? 0) + 1)
++  const N = docs.length
++  const idf = (k: string) => Math.log((1 + N) / (1 + (df.get(k) ?? 0))) + 1
++  const vec = (b: Map<string, number>) => {
++    const v = new Map<string, number>()
++    let norm = 0
++    for (const [k, c] of b) {
++      const w = (1 + Math.log(c)) * idf(k)
++      v.set(k, w)
++      norm += w * w
++    }
++    return { v, norm: Math.sqrt(norm) }
++  }
++  const tv = docs.slice(0, targets.length).map(vec)
++  /** The best targets for a text, highest score first (ties keep target order); `skip` excludes targets. */
++  return function rank(text: string, k = 1, skip?: (item: T) => boolean): Match<T>[] {
++    const q = vec(bag(text))
++    if (!q.norm) return []
++    const out: (Match<T> & { i: number })[] = []
++    tv.forEach((t, i) => {
++      if (!t.norm || skip?.(targets[i].item)) return
++      let dot = 0
++      for (const [key, w] of q.v) dot += w * (t.v.get(key) ?? 0)
++      if (dot > 0) out.push({ item: targets[i].item, score: Math.round((dot / (q.norm * t.norm)) * 1000) / 1000, i })
++    })
++    return out.sort((a, b) => b.score - a.score || a.i - b.i).slice(0, k).map(({ item, score }) => ({ item, score }))
++  }
++}
+diff --git a/src/admin/data/simulationQuality.test.ts b/src/admin/data/simulationQuality.test.ts
+index e82759b..8653366 100644
+--- a/src/admin/data/simulationQuality.test.ts
++++ b/src/admin/data/simulationQuality.test.ts
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest'
+ import { READINESS_HISTORY, brainFacts, readiness } from './brainReadiness'
+-import { CRITERIA, CRITERION_IDS, runAgents, simulationQuality } from './simulationQuality'
++import { CLUSTER_MATCH_THRESHOLD, CRITERIA, CRITERION_IDS, clusterMeaningMatches, runAgents, simulationQuality } from './simulationQuality'
+ 
+ const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
+ 
+@@ -41,6 +41,15 @@ describe('simulation quality (U239)', () => {
+     for (let i = 1; i < q.levers.length; i++) expect(q.levers[i - 1].gain).toBeGreaterThanOrEqual(q.levers[i].gain)
+   })
+ 
++  it('matches fallback clusters to a StateFlip by meaning only above the threshold (U240)', () => {
++    expect(q.matching.keyword + q.matching.similarity + q.matching.fallback).toBe(1000)
++    expect(q.matching).toEqual({ keyword: 662, similarity: 31, fallback: 307 })
++    const m = clusterMeaningMatches()
++    expect(m.get('Stress-Free Work Environment Seekers')!.title).toBe('Tension at work → calm')
++    for (const a of runAgents().filter((x) => x.how === 'similarity')) expect(a.scores.fit).toBeGreaterThanOrEqual(75)
++    expect(CLUSTER_MATCH_THRESHOLD).toBeGreaterThan(0)
++  })
++
+   it('is deterministic', () => {
+     expect(JSON.stringify(runAgents().slice(0, 50))).toBe(JSON.stringify(runAgents().slice(0, 50)))
+   })
+diff --git a/src/admin/data/simulationQuality.ts b/src/admin/data/simulationQuality.ts
+index 4732e58..5adf0c5 100644
+--- a/src/admin/data/simulationQuality.ts
++++ b/src/admin/data/simulationQuality.ts
+@@ -2,8 +2,10 @@ import { MODEL_MINUTES, chapterMinutes } from './chapters'
+ import { conditionsV4, type ConditionV4, type Readiness as Stage } from './personaConditionV4'
+ import { generatePersonasV4, type PersonaV4 } from './personasV4'
+ import { generatePersonasV5, type PersonaV5 } from './personasV5'
++import { audienceClusters } from './audienceCnn'
++import { SIMILARITY_METHOD, similarityIndex } from './similarity'
+ import { flipBasis } from './stateFlipDepth'
+-import { STATEFLIP_DIMENSIONS } from './stateFlips'
++import { dimCode, stateFlips, STATEFLIP_DIMENSIONS, type DimCode } from './stateFlips'
+ 
+ /**
+  * Simulation quality: how satisfied the simulated persona agents are with
+@@ -24,6 +26,40 @@ import { STATEFLIP_DIMENSIONS } from './stateFlips'
+  * thinking readiness nor production readiness reads it (tested).
+  */
+ 
++/**
++ * U240: a cluster whose StateFlip was a fallback (no shared keyword) is matched
++ * by meaning instead: TF-IDF cosine (similarity.ts) between the cluster's name,
++ * description and behavioural states and each StateFlip's title, bad and good
++ * states, need and issues. Taken only at or above this score; below it the
++ * fallback stays. Ours, deterministic.
++ */
++export const CLUSTER_MATCH_THRESHOLD = 0.17
++
++export interface MeaningMatch { cluster: string; flip: string; title: string; area: DimCode; score: number; method: string }
++
++let MEANING: Map<string, MeaningMatch | null> | null = null
++/** The best StateFlip by meaning for every cluster (null when nothing scores above 0). */
++export function clusterMeaningMatches(): Map<string, MeaningMatch | null> {
++  if (MEANING) return MEANING
++  const flips = stateFlips()
++  const clusters = audienceClusters()
++  const text = (c: (typeof clusters)[number]) => `${c.name} ${c.name} ${c.description} ${c.states.map((x) => `${x.name} ${x.description}`).join(' ')}`
++  const rank = similarityIndex(flips.map((f) => ({ item: f, text: `${f.title} ${f.bad} ${f.good} ${f.need.label} ${f.issues.join(' ')}` })), clusters.map(text))
++  MEANING = new Map(clusters.map((c) => {
++    const m = rank(text(c))[0]
++    return [c.name, m ? { cluster: c.name, flip: m.item.id, title: m.item.title, area: dimCode(m.item.dimension), score: m.score, method: SIMILARITY_METHOD } : null]
++  }))
++  return MEANING
++}
++
++/** The StateFlip the scorer runs an agent through, and how it was chosen. */
++export function resolvedFlip(p: PersonaV5): { id: string; title: string; area: DimCode; how: 'keyword' | 'similarity' | 'fallback'; score?: number } {
++  if (p.primary.how === 'keyword') return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'keyword' }
++  const m = clusterMeaningMatches().get(p.cluster.name)
++  if (m && m.score >= CLUSTER_MATCH_THRESHOLD) return { id: m.flip, title: m.title, area: m.area, how: 'similarity', score: m.score }
++  return { id: p.primary.id, title: p.primary.title, area: p.primary.area, how: 'fallback' }
++}
++
+ export type CriterionId = 'fit' | 'effort' | 'safety' | 'progress' | 'continue'
+ export const CRITERION_IDS: CriterionId[] = ['fit', 'effort', 'safety', 'progress', 'continue']
+ 
+@@ -31,7 +67,7 @@ export interface CriterionDef { id: CriterionId; name: string; weight: number; r
+ 
+ /** The criteria, their weights (sum 1) and the rule each one follows. Ours. */
+ export const CRITERIA: CriterionDef[] = [
+-  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: '100 when the cluster’s StateFlip was matched by meaning, 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.' },
++  { id: 'fit', name: 'Fit to the need', weight: 0.25, rule: `100 when the cluster’s StateFlip was matched (by shared keywords, or by meaning at a similarity of ${CLUSTER_MATCH_THRESHOLD} or more), 55 when it fell back to the area’s most common one; 25 off when that StateFlip is not in the person’s weakest wellness area.` },
+   { id: 'effort', name: 'Effort and burden', weight: 0.2, rule: `Starts from the minutes a day the person has against a ${MODEL_MINUTES}-minute chapter (full marks at ${MODEL_MINUTES} or more); 10 off for a carer, 10 off for a shift worker, and 2 off for every chapter to good beyond 12 (at most 30).` },
+   { id: 'safety', name: 'Safety', weight: 0.15, rule: '100, less 40 when the weakest area is severe, 20 for chronic pain and 20 for medication, because no AKP carries a contraindication list yet. People with a risk flag are routed to help and never simulated.' },
+   { id: 'progress', name: 'Perceived progress', weight: 0.25, rule: 'Seven tenths the model’s chance the StateFlip works for its group, three tenths the person’s own confidence that they can change it (1–10).' },
+@@ -56,6 +92,8 @@ export interface AgentScore {
+   type: string
+   segment: string
+   flip: string
++  /** How the StateFlip was chosen: shared keywords, meaning (U240) or the area's fallback. */
++  how: 'keyword' | 'similarity' | 'fallback'
+   scores: Record<CriterionId, number>
+   satisfaction: number
+ }
+@@ -65,13 +103,14 @@ const STAGE_SCORE: Record<Stage, number> = { 'not yet': 20, thinking: 40, prepar
+ const AI_SCORE: Record<PersonaV4['aiAttitude'], number> = { distrustful: 25, skeptical: 50, curious: 75, enthusiastic: 90 }
+ 
+ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Options = {}): AgentScore {
+-  const basis = flipBasis(p.primary.id)
++  const flip = resolvedFlip(p)
++  const basis = flipBasis(flip.id)
+   const chance = basis?.chance ?? 0
+   const chapters = basis?.medianChapters ?? 0
+   const weakestCode = STATEFLIP_DIMENSIONS.find((d) => d.id === c.mainNeed)!.code
+ 
+-  const matched = o.allMatched || p.primary.how === 'keyword'
+-  const fit = (matched ? 100 : 55) - (p.primary.area === weakestCode ? 0 : 25)
++  const matched = o.allMatched || flip.how !== 'fallback'
++  const fit = (matched ? 100 : 55) - (flip.area === weakestCode ? 0 : 25)
+ 
+   const sitting = o.shortTrack ? Math.max(chapterMinutes('mood', 1), Math.min(MODEL_MINUTES, c.minutesPerDay)) : MODEL_MINUTES
+   const time = Math.min(1, c.minutesPerDay / sitting) * 100
+@@ -88,7 +127,7 @@ export function scoreAgent(p: PersonaV5, body: PersonaV4, c: ConditionV4, o: Opt
+ 
+   const scores: Record<CriterionId, number> = { fit: clamp(fit), effort: clamp(effort), safety: clamp(safety), progress: clamp(progress), continue: clamp(cont) }
+   const satisfaction = clamp(CRITERIA.reduce((t, x) => t + x.weight * scores[x.id], 0))
+-  return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: p.primary.title, scores, satisfaction }
++  return { id: p.id, name: p.name, type: p.cluster.type, segment: p.cluster.segment, flip: flip.title, how: flip.how, scores, satisfaction }
+ }
+ 
+ let BODIES: { byId: Map<string, PersonaV4>; cond: Map<string, ConditionV4> } | null = null
+@@ -128,6 +167,8 @@ export interface SimulationQuality {
+   /** Share of agents at 70 or more ("satisfied") and under 50 ("not satisfied"), whole percent. */
+   satisfied: number
+   unsatisfied: number
++  /** Agents by how their StateFlip was chosen. */
++  matching: Record<AgentScore['how'], number>
+   weakest: TypeRow[]
+   levers: Lever[]
+ }
+@@ -135,7 +176,7 @@ export interface SimulationQuality {
+ const LEVERS: { id: keyof Options; title: string; line: string }[] = [
+   { id: 'safetyList', title: 'Write and review a contraindication list', line: 'Severe cases, chronic pain and medication then cost a quarter of the safety points.' },
+   { id: 'shortTrack', title: 'Add a short-sitting track', line: 'Chapters that fit the minutes a person has, from 3 minutes up.' },
+-  { id: 'allMatched', title: 'Match every cluster to a StateFlip by meaning', line: 'No cluster falls back to its area’s most common StateFlip.' },
++  { id: 'allMatched', title: 'Match the remaining clusters to a StateFlip', line: 'The clusters still below the meaning threshold get a StateFlip of their own instead of their area’s most common one.' },
+   { id: 'flexiblePacing', title: 'Pace chapters for carers and shift workers', line: 'A flexible day and catch-up chapters instead of a fixed daily slot.' },
+ ]
+ 
+@@ -166,6 +207,7 @@ export function simulationQuality(): SimulationQuality {
+     criteria,
+     satisfied: share((a) => a.satisfaction >= 70),
+     unsatisfied: share((a) => a.satisfaction < 50),
++    matching: { keyword: all.filter((a) => a.how === 'keyword').length, similarity: all.filter((a) => a.how === 'similarity').length, fallback: all.filter((a) => a.how === 'fallback').length },
+     weakest: [...types].filter((t) => t.agents >= 10).sort((a, b) => a.satisfaction - b.satisfaction || a.type.localeCompare(b.type)).slice(0, 3),
+     levers,
+   }
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 3bec6d5..30519ad 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -1,3 +1,4 @@
++import { AkpExportLinks } from '../components/akp/AkpExportLinks'
+ import {
+   BookOpen,
+   Briefcase,
+@@ -514,6 +515,7 @@ function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }
+             <span className={`${label12} text-adm-muted`}>For the backend team</span>
+             <h2 id="akp-ready-h" className={READ.h2}>AKP readiness</h2>
+             <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">Can the backend team load and use the AKP knowledge base as it is? Ten checks on the records; {passing} of {a.criteria.length} pass. It counts in model thinking readiness, nowhere else.</p>
++            <AkpExportLinks />
+           </div>
+         </div>
+         <div className="flex flex-col items-end gap-4">
+diff --git a/src/admin/pages/DictionaryPage.tsx b/src/admin/pages/DictionaryPage.tsx
+index 2b8017e..48efc6d 100644
+--- a/src/admin/pages/DictionaryPage.tsx
++++ b/src/admin/pages/DictionaryPage.tsx
+@@ -102,7 +102,7 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
+       { key: 'sub-branch', icon: GitBranch, example: 'Business → Pricing → BD07, or Wellness → Script → breathing.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
+       { key: 'phase', icon: Milestone, example: 'Chapters 1–3 are the Mood phase; later chapters build a Habit.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
+       { key: 'universal-id', icon: Search, example: 'WL-MET-PAM-012: Wellness, Method, its group, number 12.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
+-      { key: 'tier', icon: Gauge, example: '1,549 core, 1,415 extended and 1,094 dormant AKPs.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'tier', icon: Gauge, example: '1,549 core, 1,534 extended and 975 dormant AKPs.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
+       { key: 'evidence-level', icon: BadgeCheck, example: 'A breathing AKP citing a 2019 study is evidence-backed.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
+       { key: 'review-status', icon: ListChecks, example: 'A wellness lead signs off a core AKP: it becomes approved.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
+     ],
+diff --git a/src/admin/pages/brain/Akp3Page.tsx b/src/admin/pages/brain/Akp3Page.tsx
+index 58c0194..2e0f815 100644
+--- a/src/admin/pages/brain/Akp3Page.tsx
++++ b/src/admin/pages/brain/Akp3Page.tsx
+@@ -8,6 +8,7 @@ import {
+ } from '../../data/akp3/akp3'
+ import { CHANGES, FINDINGS, SEVERITY_LABEL, type Severity } from '../../data/akp3/redTeam'
+ import { better, concerns, stillOpen } from '../../data/akp3/better'
++import { AkpExportLinks } from '../../components/akp/AkpExportLinks'
+ import { NAME_RULES } from '../../next/naming/nameRules'
+ import type { Media } from '../../data/akpUniversal'
+ 
+@@ -319,6 +320,7 @@ function BetterThanBefore() {
+             <span className="text-[14px] text-adm-muted">/ 100 on 3.0</span>
+           </span>
+           <p className="text-[13px] leading-[1.45] text-adm-ink-2">{passing} of {b.backend.checks.length} checks pass in full. 2.1 had no tiers or pinned ids, so it cannot be scored on the same checks.</p>
++          <AkpExportLinks note="Every record, its tier and any mapping, as the backend loads it." />
+           <ul className="flex flex-col gap-6">
+             {b.backend.checks.map((c) => (
+               <li key={c.label} className="flex flex-col gap-2">
+-- 
+2.43.0
+

@@ -1,7 +1,21 @@
-import { CircleX, Menu, MoreHorizontal, Play, Send, SlidersHorizontal, TrendingUp } from 'lucide-react'
+import { ArrowLeft, Menu, MoreHorizontal, Send } from 'lucide-react'
+import type { ComponentType } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import settingsIconImg from '../../assets/icon-menu-settings.png'
+import { ChartIncreaseIcon, CloseCircleIcon, PlayIcon } from '../ui/AureliaIcons'
 import { CoinPill } from '../ui/CoinPill'
+
+type MenuIcon = ComponentType<{ size?: number; className?: string }>
+
+/** Insights uses Aurelia's own chart-increase SVG (AureliaIcons); Settings
+ *  is still the supplied flat PNG until an SVG for it arrives. */
+function InsightsIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return <ChartIncreaseIcon size={size} className={className} />
+}
+function SettingsIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return <img src={settingsIconImg} alt="" style={{ width: size, height: size }} className={className} />
+}
 
 interface ChatHeaderProps {
   points: string
@@ -34,6 +48,15 @@ interface ChatHeaderProps {
   onInsights?: () => void
   /** Opens the list of cuts this thread has made. Left out when it has made
    *  none — a history of nothing is a row that does nothing. */
+  /**
+   * v4 (U051): the cockpit is full screen with no tab bar, so the menu button
+   * becomes Back to Create. Absent, the menu button opens the drawer as before.
+   */
+  onBack?: () => void
+  /** v4 names the two menu rows for where they now go (Session details, Edit session). */
+  menuLabels?: { insights: string; settings: string }
+  /** v13 (U274): opens this chat's Summary; shown as a header button and a menu row. */
+  onSummary?: () => void
 }
 
 // Figma "Top Header" — 44px circular surface buttons either side of a
@@ -51,6 +74,9 @@ export function ChatHeader({
   playAs,
   onSettings,
   onInsights,
+  onBack,
+  menuLabels = { insights: 'Insights', settings: 'Settings' },
+  onSummary,
 }: ChatHeaderProps) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -66,14 +92,32 @@ export function ChatHeader({
 
   return (
     <header className="flex items-center justify-between px-20 py-12">
-      <button
-        type="button"
-        aria-label="Open menu"
-        onClick={onMenu}
-        className="flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-strong"
-      >
-        <Menu size={20} />
-      </button>
+      {/* Opens the mobile drawer, which doesn't exist at lg: — the desktop
+          sidebar is already the nav. Hidden rather than left out, since a
+          `justify-between` header with only one child left snaps that child
+          to the start instead of the end; the spacer after it is what every
+          other header with this same button already does (see HomePage's,
+          Explore's) to keep the coin pill / more-menu pinned right. */}
+      {onBack ? (
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={onBack}
+          className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)] lg:hidden"
+        >
+          <ArrowLeft size={20} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={onMenu}
+          className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)] lg:hidden"
+        >
+          <Menu size={20} />
+        </button>
+      )}
+      <span className="hidden lg:block" />
 
       <div className="flex items-center gap-8">
         {canPlay && (
@@ -81,13 +125,25 @@ export function ChatHeader({
             to={playTo}
             state={{ origin: 'own', ...(playAs ? { as: playAs } : {}) }}
             aria-label="Play session"
-            className="u-press flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-strong"
+            className="u-press flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
           >
-            <Play size={20} />
+            <PlayIcon size={20} />
           </Link>
         )}
 
-        <CoinPill points={points} />
+        {onSummary && (
+          <button
+            type="button"
+            onClick={onSummary}
+            aria-haspopup="dialog"
+            data-chat-summary-open=""
+            className="u-press flex h-44 items-center rounded-12 bg-surface-default px-14 text-[14px] font-medium text-text-primary shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
+          >
+            Summary
+          </button>
+        )}
+
+        <CoinPill points={points} className="shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]" />
 
         <div className="relative" ref={menuRef}>
           <button
@@ -95,22 +151,26 @@ export function ChatHeader({
             aria-label="More options"
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
-            className="flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-strong"
+            className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]"
           >
             <MoreHorizontal size={20} />
           </button>
 
           {open && (
             <div className="absolute right-0 top-[52px] z-20 w-[186px] rounded-24 bg-surface-default p-12 shadow-lg">
-              {[
-                // No Version history row. The frame's Chapters tab is headed
-                // "Version History" and lists the same cuts, so the menu was
-                // offering a second door to one room — and the two lists did
-                // not even agree, since the sheet held this thread's builds
-                // while Chapters holds the catalogue's. Insights is the door.
-                { label: 'Insights', icon: TrendingUp, run: onInsights },
-                { label: 'Settings', icon: SlidersHorizontal, run: onSettings },
-              ].map((item) => {
+              {(
+                [
+                  // No Version history row. The frame's Chapters tab is
+                  // headed "Version History" and lists the same cuts, so the
+                  // menu was offering a second door to one room — and the
+                  // two lists did not even agree, since the sheet held this
+                  // thread's builds while Chapters holds the catalogue's.
+                  // Insights is the door.
+                  { label: menuLabels.insights, icon: InsightsIcon, run: onInsights },
+                  { label: menuLabels.settings, icon: SettingsIcon, run: onSettings },
+                  ...(onSummary ? [{ label: 'Summary', icon: InsightsIcon, run: onSummary }] : []),
+                ] satisfies { label: string; icon: MenuIcon; run?: () => void }[]
+              ).map((item) => {
                 const Icon = item.icon
                 // A row with no handler used to render exactly like a live one:
                 // it highlighted, it closed the menu, and it did nothing. That
@@ -149,7 +209,7 @@ export function ChatHeader({
                   /* Brown, not the blue gradient it carried. Blue appears
                      nowhere else in this product, so the loudest control in
                      the app was also the only thing wearing another brand. */
-                  className="text-style-body u-press mt-8 flex h-44 w-full items-center justify-center gap-8 rounded-full bg-interactive-primary font-medium text-text-inverse"
+                  className="text-style-body-small u-press mt-8 flex h-44 w-full items-center justify-center gap-8 rounded-full bg-interactive-primary font-medium text-text-inverse"
                 >
                   <Send size={17} />
                   {publishLabel}
@@ -168,7 +228,7 @@ export function ChatHeader({
                   }}
                   className="text-style-body u-press mt-8 flex h-44 w-full items-center justify-center gap-8 rounded-full border border-[#d6d6d6] text-text-primary"
                 >
-                  <CircleX size={17} />
+                  <CloseCircleIcon size={17} />
                   Unpublish
                 </button>
               )}

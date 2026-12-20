@@ -1,0 +1,1086 @@
+From 74212cfbd4ce86d072e15e965a869d69c01514f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 01:12:58 +0000
+Subject: [PATCH] Predictions page: Product, Wellness, Business forecasts,
+ feature ranking, per-1,000 lens (U251)
+
+A51, A1, A5, A59 on staging (RELEASES.brainPredict). Targets from productGoals.ts.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/App.tsx                               |   3 +
+ src/admin/AdminLayout.tsx                 |   4 +-
+ src/admin/components/Per1000Strip.tsx     |  38 +++
+ src/admin/data/elementVersions.ts         |   7 +
+ src/admin/data/ownerAsks.ts               |   9 +
+ src/admin/data/pageHelp.ts                |   6 +
+ src/admin/data/perThousand.ts             |  90 ++++++
+ src/admin/data/predictions.test.ts        |  96 ++++++
+ src/admin/data/predictions.ts             | 372 ++++++++++++++++++++++
+ src/admin/pages/BrainDashboardPage.tsx    |   3 +
+ src/admin/pages/brain/PredictionsPage.tsx | 290 +++++++++++++++++
+ src/versions/releases.ts                  |   2 +
+ 12 files changed, 919 insertions(+), 1 deletion(-)
+ create mode 100644 src/admin/components/Per1000Strip.tsx
+ create mode 100644 src/admin/data/perThousand.ts
+ create mode 100644 src/admin/data/predictions.test.ts
+ create mode 100644 src/admin/data/predictions.ts
+ create mode 100644 src/admin/pages/brain/PredictionsPage.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 374d932..23bbc54 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -89,6 +89,7 @@ const SettingsPage = lazy(() => import('./admin/pages/SettingsPage').then((m) =>
+ const UserJourneyPage = lazy(() => import('./admin/pages/UserJourneyPage').then((m) => ({ default: m.UserJourneyPage })))
+ const BusinessFunnelPage = lazy(() => import('./admin/pages/BusinessFunnelPage').then((m) => ({ default: m.BusinessFunnelPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
++const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
+ const ProductGoalsPage = lazy(() => import('./admin/pages/ProductGoalsPage').then((m) => ({ default: m.ProductGoalsPage })))
+ const WhatsNextPage = lazy(() => import('./admin/pages/WhatsNextPage').then((m) => ({ default: m.WhatsNextPage })))
+ const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').then((m) => ({ default: m.FeatureReviewPage })))
+@@ -306,6 +307,8 @@ export default function App() {
+             {RELEASES.roadmap && <Route path="roadmap" element={<RoadmapPage />} />}
+             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+             {RELEASES.productGoals && <Route path="product-goals" element={<ProductGoalsPage />} />}
++            {/* U251 (A51, A1, A5, A59): staging only (RELEASES). */}
++            {RELEASES.brainPredict && <Route path="predictions" element={<PredictionsPage />} />}
+             {RELEASES.whatsNext && <Route path="whats-next" element={<WhatsNextPage />} />}
+             {RELEASES.featureReview && <Route path="feature-review" element={<FeatureReviewPage />} />}
+             {RELEASES.commandCenter && <Route path="command-center" element={<CommandCenterPage />} />}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 548d8db..b2ff92f 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -54,7 +54,7 @@ import {
+   X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+-import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target, Crosshair } from 'lucide-react'
++import { ClipboardCheck, Gauge, GitCompareArrows, Milestone, Network, Plug, Share2, Swords, Target, Crosshair, Dices } from 'lucide-react'
+ import { Suspense, useEffect, useRef, useState } from 'react'
+ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+@@ -279,6 +279,7 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/back-office': LayoutGrid,
+   '/admin/brain-dashboard': Gauge,
+   '/admin/product-goals': Crosshair,
++  '/admin/predictions': Dices,
+   '/admin/reports/b2b2c': Handshake,
+   '/admin/reports/competitors': Swords,
+   '/admin/reports/metrics': Calculator,
+@@ -330,6 +331,7 @@ const NAV2: NavGroup[] = [
+     items: [
+       ...(RELEASES.brainDashboard ? [{ to: '/admin/brain-dashboard', label: 'Dashboard', flag: 'admin', hint: 'How ready the AI brain is for the real market, what blocks it, and everything behind it' }] : []),
+       ...(RELEASES.productGoals ? [{ to: '/admin/product-goals', label: 'Product goals', flag: 'admin', hint: 'The North Star, the metric tree and a target for every phase; which features move each goal' }] : []),
++      ...(RELEASES.brainPredict ? [{ to: '/admin/predictions', label: 'Predictions', flag: 'admin', hint: 'Product, Wellness and Business forecast with ranges and the chance of each target; features ranked; cost and output per 1,000 sessions' }] : []),
+       ...(RELEASES.roadmap ? [{ to: '/admin/roadmap', label: 'Roadmap', flag: 'admin', hint: 'The proposed path from prototype to market: phases, gates, worst-case branches, marketing and the next two weeks' }] : []),
+       ...(RELEASES.whatsNext ? [{ to: '/admin/whats-next', label: 'What’s next', flag: 'admin', hint: 'What to build next and why: our own data, competitors, detailed feature specs and draft scripts' }] : []),
+       ...(RELEASES.featureReview ? [{ to: '/admin/feature-review', label: 'Feature review', flag: 'admin', hint: 'The app’s features walked through by personas and the AI brain’s models: what to build, improve or remove' }] : []),
+diff --git a/src/admin/components/Per1000Strip.tsx b/src/admin/components/Per1000Strip.tsx
+new file mode 100644
+index 0000000..64d9e4f
+--- /dev/null
++++ b/src/admin/components/Per1000Strip.tsx
+@@ -0,0 +1,38 @@
++import { Link } from 'react-router-dom'
++import { READ } from './read/type'
++import { perThousandView } from '../data/perThousand'
++
++const usd = (x: number) => (x >= 100 ? `$${Math.round(x).toLocaleString('en-US')}` : `$${x.toFixed(2)}`)
++const num = (x: number) => Math.round(x).toLocaleString('en-US')
++
++/** The Dashboard's per-1,000 strip (U251, A59): therapeutic output per dollar across the Causal AI stages, our model. */
++export function Per1000Strip() {
++  const v = perThousandView()
++  const [s1, , s3] = v.model
++  const tiles = [
++    { label: 'StateFlips per $1,000 of AI', value: `${num(s1.flipsPerUsd1000)} → ${num(s3.flipsPerUsd1000)}`, note: `Stage 1 → 3 · plan ${num(v.plan[0].flipsPerUsd1000)} → ${num(v.plan[2].flipsPerUsd1000)}` },
++    { label: 'Cost per 1,000 sessions', value: `${usd(s1.per1000Sessions.cost)} → ${usd(s3.per1000Sessions.cost)}`, note: 'One session = one chapter played' },
++    { label: 'StateFlips per 1,000 sessions', value: `${num(s1.per1000Sessions.flips)} → ${num(s3.per1000Sessions.flips)}`, note: 'Fewer chapters, higher chance' },
++    { label: 'StateFlips per 1,000 sign-ups', value: `${num(s1.per1000Signups.flips)} → ${num(s3.per1000Signups.flips)}`, note: `At ${Math.round(v.activation * 100)}% activation, simulated` },
++  ]
++  return (
++    <section aria-labelledby="per1000-h" data-per1000-strip="" className="flex flex-col gap-10">
++      <div className="flex flex-wrap items-end justify-between gap-8 border-b border-adm-line pb-8">
++        <div className="flex flex-col gap-2">
++          <span className={READ.eyebrow}>Per 1,000 · simulated</span>
++          <h2 id="per1000-h" className={READ.h2Compact}>Output per dollar rises {v.modelGain.toFixed(1)}× with Causal AI</h2>
++        </div>
++        <Link to="/admin/predictions#per-1000" className="text-[14px] font-semibold text-adm-info-ink underline">Per 1,000 in full</Link>
++      </div>
++      <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
++        {tiles.map((t) => (
++          <div key={t.label} className="flex min-w-0 flex-col gap-4 rounded-12 border border-adm-line bg-adm-surface p-12">
++            <span className="text-[13px] font-semibold leading-[1.3] text-adm-ink">{t.label}</span>
++            <span className="text-[20px] font-semibold leading-none tabular-nums text-adm-ink">{t.value}</span>
++            <span className="text-[13px] text-adm-muted">{t.note}</span>
++          </div>
++        ))}
++      </div>
++    </section>
++  )
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index fe33d8b..24c488c 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -30,6 +30,13 @@ export interface ElementVersion {
+ }
+ 
+ export const ELEMENT_VERSIONS: ElementVersion[] = [
++  {
++    key: '/admin/predictions',
++    name: 'Predictions',
++    history: [
++      { version: 'v1', date: '2026-12-10', uid: 'U251', change: 'Product, Wellness and Business forecast over the roadmap phases with ranges, drivers and the chance of each target; every feature ranked against the targets with a pick-and-see selector; cost and output per 1,000 sessions, StateFlips and sign-ups.' },
++    ],
++  },
+   {
+     key: '/admin/reports/buyer-agent',
+     name: 'Buyer agent report',
+diff --git a/src/admin/data/ownerAsks.ts b/src/admin/data/ownerAsks.ts
+index 6da66ac..30fbfe5 100644
+--- a/src/admin/data/ownerAsks.ts
++++ b/src/admin/data/ownerAsks.ts
+@@ -90,6 +90,15 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
+     : {}),
+   // U218 (J305): staging only, so linked only where the page exists.
+   ...(RELEASES.akpExplorer ? { A37: { to: '/admin/akp-explorer', label: 'AKP Explorer' } } : {}),
++  // U251: staging only, so linked only where the page exists.
++  ...(RELEASES.brainPredict
++    ? {
++        A1: { to: '/admin/predictions', label: 'Predictions' },
++        A51: { to: '/admin/predictions', label: 'Predictions' },
++        A5: { to: '/admin/predictions#features', label: 'Predictions · Features' },
++        A59: { to: '/admin/predictions#per-1000', label: 'Predictions · Per 1,000' },
++      }
++    : {}),
+ }
+ 
+ export function statusOf(text: string): AskStatus {
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 1c14930..d2e3c7e 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -95,6 +95,12 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     what: 'Plain meanings of every word used across the admin.',
+     how: ['Search, or switch between By topic and A–Z.', 'Each row has one line and an everyday example; tap it for the full meaning and where it is used.'],
+   },
++  '/admin/predictions': {
++    what: 'Product, Wellness and Business forecast the same way: a range for each roadmap phase, what drives it and the chance of reaching each target. Then which features raise that chance, and what 1,000 sessions buy.',
++    how: ['Read the four key facts first.', 'In each forecast row the coloured bar is the likely range, the dark tick the most likely value and the dashed line the target; tap a row for its drivers.', 'Tick features in the selector to see the chance change.', 'Per 1,000 switches between our model and the business owner’s plan.'],
++    terms: [['Simulated', 'From buyer or persona agents, or the StateFlips model: synthetic people, not real ones.'], ['Chance', 'The share of 2,000 simulated draws in which the target is reached.'], ['Session', 'One chapter played.'], ['StateFlip won', 'A person who reaches the good state.']],
++    note: 'Targets come from Product goals. Nothing here is measured on real people; the simulated → real gap and the feature uplifts are our assumptions.',
++  },
+   '/admin/ai-brain': {
+     what: 'Everything the AI knows, in one picture: the five functions (Wellness, Product, Business, Brand, Analysis), their targets, and how far each target is reached.',
+     how: ['Read the top line first: it says how many StateFlips and AKPs exist.', 'Each card links to the page with the detail.'],
+diff --git a/src/admin/data/perThousand.ts b/src/admin/data/perThousand.ts
+new file mode 100644
+index 0000000..996661b
+--- /dev/null
++++ b/src/admin/data/perThousand.ts
+@@ -0,0 +1,90 @@
++/**
++ * The "per 1,000" lens (U251; ask A59, staging only behind RELEASES.brainPredict).
++ * Like CPM in advertising: every key operation read per 1,000 sessions, per
++ * 1,000 won StateFlips and per 1,000 sign-ups, so "does therapeutic output per
++ * dollar rise as Causal AI and the AKP base grow?" has one answer.
++ *
++ * One model, nothing new invented:
++ *   session         one chapter played (the StateFlips model counts chapters
++ *                   played per starter, drop-outs included)
++ *   StateFlip won   a starter who reaches the good state (its chance)
++ *   cost            chapters played × the cost per chapter at the stage
++ *                   (Cost report, Balanced, 10 minutes); so cost per StateFlip
++ *                   is the same figure the Cost report and the AI brain show
++ *   value           $19.99 per StateFlip won (the spec's pay-per-flip anchor)
++ *   sign-up → start activation now (buyer agent v3, productGoalsLive): the
++ *                   share of sign-ups who hear a first chapter
++ * Rows: our StateFlips model (sleep group) at Causal AI stages 1–3, and the
++ * business owner's plan ($4.98 → $2.04 → $0.58 per StateFlip, 42 / 32 / 22
++ * chapters, 54 / 74.5 / 89%) beside it. The stages stand for both growths the
++ * plan ties together: more sessions learned (Causal AI) and a denser AKP base
++ * (density 0.22 → 0.61 → 0.91).
++ */
++
++import { STAGES, revenue, type Stage } from './costModel'
++import { planFlip, sleepFlip } from './flipModel'
++import { currentValues } from './productGoalsLive'
++
++export const VALUE_PER_FLIP = revenue('flip', 0, 1)
++export const STAGE_IDS: Stage[] = [1, 2, 3]
++
++export interface Per1000 {
++  id: string
++  label: string
++  source: 'model' | 'plan'
++  stage: Stage
++  /** Per starter. */
++  chaptersPlayed: number
++  chance: number
++  costPerFlip: number
++  costPerSession: number
++  per1000Sessions: { cost: number; flips: number; value: number }
++  per1000Flips: { cost: number; sessions: number; value: number }
++  per1000Signups: { starters: number; sessions: number; cost: number; flips: number; value: number }
++  /** StateFlips won per $1,000 of AI cost: therapeutic output per dollar. */
++  flipsPerUsd1000: number
++  /** Value returned per $1 of AI cost. */
++  valuePerUsd: number
++}
++
++function lens(id: string, label: string, source: 'model' | 'plan', stage: Stage, chaptersPlayed: number, chance: number, costPerFlip: number, activation: number): Per1000 {
++  const costPerStarter = costPerFlip * chance
++  const costPerSession = costPerStarter / chaptersPlayed
++  const flipsPerSession = chance / chaptersPlayed
++  const starters = 1000 * activation
++  return {
++    id, label, source, stage, chaptersPlayed, chance, costPerFlip, costPerSession,
++    per1000Sessions: { cost: 1000 * costPerSession, flips: 1000 * flipsPerSession, value: 1000 * flipsPerSession * VALUE_PER_FLIP },
++    per1000Flips: { cost: 1000 * costPerFlip, sessions: (1000 * chaptersPlayed) / chance, value: 1000 * VALUE_PER_FLIP },
++    per1000Signups: { starters, sessions: starters * chaptersPlayed, cost: starters * costPerStarter, flips: starters * chance, value: starters * chance * VALUE_PER_FLIP },
++    flipsPerUsd1000: 1000 / costPerFlip,
++    valuePerUsd: VALUE_PER_FLIP / costPerFlip,
++  }
++}
++
++export interface PerThousandView {
++  activation: number
++  model: Per1000[]
++  plan: Per1000[]
++  /** Output per dollar, stage 3 ÷ stage 1. */
++  modelGain: number
++  planGain: number
++}
++
++let VIEW: PerThousandView | null = null
++
++export function perThousandView(): PerThousandView {
++  if (VIEW) return VIEW
++  const activation = currentValues().activation.value ?? 0
++  const model = STAGE_IDS.map((s) => {
++    const f = sleepFlip(s)
++    return lens(`model-${s}`, `Our model, ${STAGES[s].name}`, 'model', s, f.chaptersPlayed, f.chance, f.costPerFlip, activation)
++  })
++  const plan = STAGE_IDS.map((s) => {
++    const p = planFlip(s)
++    // The plan states chapters per StateFlip won, so sessions per won StateFlip = its chapters.
++    return lens(`plan-${s}`, `Plan, ${STAGES[s].name}`, 'plan', s, p.chapters * p.chance, p.chance, p.costPerFlip, activation)
++  })
++  VIEW = { activation, model, plan, modelGain: model[2].flipsPerUsd1000 / model[0].flipsPerUsd1000, planGain: plan[2].flipsPerUsd1000 / plan[0].flipsPerUsd1000 }
++  return VIEW
++}
+diff --git a/src/admin/data/predictions.test.ts b/src/admin/data/predictions.test.ts
+new file mode 100644
+index 0000000..96d5535
+--- /dev/null
++++ b/src/admin/data/predictions.test.ts
+@@ -0,0 +1,96 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { goal } from './productGoals'
++import { CORE, CORE_IDS, DRAWS, FUNCTIONS, candidates, drivers, evaluateSet, phaseForecast, presets, rankFeatures, targetText } from './predictions'
++import { perThousandView, VALUE_PER_FLIP } from './perThousand'
++import { STAGES } from './costModel'
++
++const inUnit = (x: number) => x >= 0 && x <= 1
++
++describe('predictions (A51, A1, A5)', { timeout: 120_000 }, () => {
++  it('covers Product, Wellness and Business with core metrics that exist in productGoals', () => {
++    expect(FUNCTIONS).toEqual(['product', 'wellness', 'business'])
++    for (const f of FUNCTIONS) expect(CORE[f].length).toBeGreaterThan(0)
++    for (const id of CORE_IDS) expect(goal(id).id).toBe(id)
++  })
++
++  it('reads every target from productGoals and defines none of its own', () => {
++    const src = readFileSync(resolve(process.cwd(), 'src/admin/data/predictions.ts'), 'utf8')
++    expect(src).not.toMatch(/target\s*:\s*[0-9]/)
++    for (const id of CORE_IDS) {
++      const g = goal(id)
++      const t = g.unit === 'share' ? `${Math.round(g.target * 1000) / 10}%` : g.unit === 'usd' ? `$${g.target.toFixed(2)}` : `${g.target}`
++      expect(targetText(id)).toBe(t)
++    }
++    expect(goal('cost-flip').target).toBe(STAGES[1].specCostPerFlip)
++  })
++
++  it('keeps every probability in [0, 1] and every band ordered', () => {
++    for (const p of phaseForecast()) {
++      const r = p.result
++      expect(inUnit(r.mean) && inUnit(r.all) && inUnit(r.northStar.chance)).toBe(true)
++      for (const f of FUNCTIONS) expect(inUnit(r.functions[f])).toBe(true)
++      for (const id of CORE_IDS) {
++        const b = r.metrics[id]
++        expect(inUnit(b.chance)).toBe(true)
++        expect(b.low).toBeLessThanOrEqual(b.mid)
++        expect(b.mid).toBeLessThanOrEqual(b.high)
++      }
++    }
++    for (const c of candidates()) expect(inUnit(c.chance)).toBe(true)
++    for (const r of rankFeatures()) {
++      if (r.own) expect(inUnit(r.own.with) && inUnit(r.own.without)).toBe(true)
++      if (r.gapClosed !== null) expect(inUnit(r.gapClosed)).toBe(true)
++    }
++  })
++
++  it('is deterministic', () => {
++    const ids = presets()[1].ids
++    expect(evaluateSet(ids)).toEqual(evaluateSet(ids))
++    expect(JSON.stringify(rankFeatures().map((r) => r.candidate.id))).toBe(JSON.stringify(rankFeatures().map((r) => r.candidate.id)))
++    expect(DRAWS).toBe(2000)
++  })
++
++  it('never lowers a chance by shipping more (common random numbers)', () => {
++    const none = evaluateSet([])
++    const all = evaluateSet(candidates().map((c) => c.id))
++    for (const id of CORE_IDS) expect(all.metrics[id].chance).toBeGreaterThanOrEqual(none.metrics[id].chance)
++    const fc = phaseForecast()
++    expect(fc.map((p) => p.shipped)).toEqual([...fc.map((p) => p.shipped)].sort((a, b) => a - b))
++  })
++
++  it('merges duplicate features and leaves out items already shipped in the simulation', () => {
++    const ids = candidates().map((c) => c.id)
++    expect(new Set(ids).size).toBe(ids.length)
++    for (const dup of ['generate', 'recap', 'nudge', 'coins', 'share', 'onboarding']) expect(ids).not.toContain(dup)
++  })
++
++  it('names drivers for every core metric', () => {
++    for (const id of CORE_IDS) expect(drivers(id).length).toBeGreaterThan(0)
++  })
++})
++
++describe('per 1,000 (A59)', () => {
++  const v = perThousandView()
++  it('reconciles each per-1,000 figure with its per-unit one', () => {
++    for (const l of [...v.model, ...v.plan]) {
++      expect(l.per1000Flips.cost).toBeCloseTo(1000 * l.costPerFlip, 6)
++      expect(l.per1000Flips.value).toBeCloseTo(1000 * VALUE_PER_FLIP, 6)
++      expect(l.per1000Sessions.cost).toBeCloseTo(1000 * l.costPerSession, 6)
++      expect(l.per1000Sessions.flips * l.per1000Flips.sessions).toBeCloseTo(1e6, 3)
++      expect(l.per1000Signups.flips).toBeCloseTo(l.per1000Signups.starters * l.chance, 6)
++    }
++  })
++  it('uses the plan’s cost per StateFlip, $4.98 → $0.58', () => {
++    expect(v.plan.map((l) => l.costPerFlip)).toEqual([4.98, 2.04, 0.58])
++  })
++  it('shows therapeutic output per dollar rising with the Causal AI stage, in the model and the plan', () => {
++    for (const rows of [v.model, v.plan]) {
++      expect(rows[1].flipsPerUsd1000).toBeGreaterThan(rows[0].flipsPerUsd1000)
++      expect(rows[2].flipsPerUsd1000).toBeGreaterThan(rows[1].flipsPerUsd1000)
++    }
++    expect(v.modelGain).toBeGreaterThan(1)
++    expect(v.planGain).toBeGreaterThan(1)
++  })
++})
+diff --git a/src/admin/data/predictions.ts b/src/admin/data/predictions.ts
+new file mode 100644
+index 0000000..b6badca
+--- /dev/null
++++ b/src/admin/data/predictions.ts
+@@ -0,0 +1,372 @@
++/**
++ * Predictions (U251; asks A51, A1, A5; staging only behind RELEASES.brainPredict).
++ * Admin → Overview → Predictions. Report: docs/research/predictions-per-1000.md.
++ *
++ * One method for the three functions' core metrics, "in the same manner as
++ * wellness": a start value, what moves it, a forecast over the roadmap phases
++ * as a range, and the chance of reaching each target.
++ *
++ *   Targets   productGoals.ts only (goal(id).target, the pilot's Gate 1). This
++ *             module defines no target of its own (predictions.test.ts).
++ *   Start     productGoalsLive.currentValues(): buyer agent v3 × production v3
++ *             for the funnel, the StateFlips model for wellness and cost.
++ *   Gap       a simulated value is not a real one. Funnel readings come from
++ *             synthetic buyers, so each draw multiplies them by a factor from a
++ *             triangular range 0.6 / 0.9 / 1.15 (ours: synthetic people tend to
++ *             over-state); model values by 0.8 / 1 / 1.2.
++ *   Features  every feature on What's next and every build / improve item on
++ *             the feature review (four duplicates merged; items already
++ *             shipped in the simulation left out, since today's values carry
++ *             them). Each moves its goal by its assumed uplift range in points
++ *             with a chance of delivering it. That chance comes from the
++ *             persona agents: the feature review's persona score where the
++ *             feature has one, else the persona simulation's quality gain where
++ *             its levers can be re-run, else 50% (unknown).
++ *   Phases    a feature reaches people in the phase its horizon or priority
++ *             names (Now / Must → closed pilot, Next / Should → soft launch,
++ *             Later / Could → scale). The StateFlip chance and its cost follow
++ *             the Causal AI stage (stage 2 in scale and monetise; our reading
++ *             of "10,000+ sessions").
++ *
++ * 2,000 seeded draws with the same random numbers for every feature set, so a
++ * difference between sets comes from the features alone, and every output is
++ * deterministic. Low / high are the 10th and 90th percentiles.
++ */
++
++import { goal, PHASE_IDS, PHASE_NAME, NORTH_STAR, type Goal, type MetricId, type PhaseId } from './productGoals'
++import { currentValues, qualityWith } from './productGoalsLive'
++import { NEXT_FEATURES, type Horizon } from './whatsNext'
++import { FEATURES as REVIEWED, RECOMMENDATIONS, featureScore, type Priority } from './featureReview'
++import { simulationQuality } from './simulationQuality'
++import { sleepFlip } from './flipModel'
++
++/* ------------------------------------------------------------ Functions and core metrics */
++
++export type FunctionId = 'product' | 'wellness' | 'business'
++export const FUNCTION_LABEL: Record<FunctionId, string> = { product: 'Product', wellness: 'Wellness', business: 'Business' }
++export const CORE: Record<FunctionId, MetricId[]> = {
++  product: ['activation', 'completion', 'd7', 'd30'],
++  wellness: ['felt', 'stateflip'],
++  business: ['plus', 'cap', 'ellis', 'cost-flip'],
++}
++export const FUNCTIONS: FunctionId[] = ['product', 'wellness', 'business']
++export const CORE_IDS: MetricId[] = FUNCTIONS.flatMap((f) => CORE[f])
++export const functionOf = (id: MetricId): FunctionId => FUNCTIONS.find((f) => CORE[f].includes(id))!
++
++/* ------------------------------------------------------------ Constants (ours, labelled) */
++
++export const SEED = 20251
++export const DRAWS = 2000
++/** Simulated → real factor (low, most likely, high) for buyer-agent readings. */
++export const AGENT_GAP: [number, number, number] = [0.6, 0.9, 1.15]
++/** Model values (StateFlip chance, cost): ±20%. */
++export const MODEL_GAP: [number, number, number] = [0.8, 1, 1.2]
++/** Delivery chance when no persona agent has scored the feature. */
++export const UNKNOWN_CHANCE = 0.5
++/** The Causal AI stage in each phase (our reading of the stage thresholds against the roadmap). */
++export const PHASE_STAGE: Record<PhaseId, 1 | 2> = { p0: 1, p1: 1, p2: 1, p3: 2 }
++const HORIZON_PHASE: Record<Horizon, PhaseId> = { Now: 'p1', Next: 'p2', Later: 'p3' }
++const PRIORITY_PHASE: Record<Priority, PhaseId> = { Must: 'p1', Should: 'p2', Could: 'p3' }
++
++/** Feature-review items that are the same feature as a What's next one (merged, What's next kept). */
++const SAME_AS: Record<string, string> = { generate: 'first-chapter', safety: 'safety', recap: 'wrapped', nudge: 'pacing' }
++/** What's next features that improve a feature the persona review already scored. */
++const REVIEW_LINK: Record<string, string> = { checkin: 'chapter', pacing: 'reminder', proactive: 'sources', wrapped: 'story', nudge: 'reminder' }
++
++/* ------------------------------------------------------------ Random */
++
++export function rng(seed: number) {
++  let a = seed >>> 0
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0
++    let t = a
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++
++export function triangular(u: number, lo: number, mid: number, hi: number): number {
++  if (hi <= lo) return mid
++  const f = (mid - lo) / (hi - lo)
++  return u < f ? lo + Math.sqrt(u * (hi - lo) * (mid - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - mid))
++}
++
++export const quantile = (sorted: number[], q: number) => {
++  if (!sorted.length) return NaN
++  const i = (sorted.length - 1) * q
++  const a = Math.floor(i)
++  const b = Math.ceil(i)
++  return sorted[a] + (sorted[b] - sorted[a]) * (i - a)
++}
++
++/* ------------------------------------------------------------ Candidate features */
++
++export type ChanceSource = 'persona review' | 'persona simulation' | 'unknown'
++export interface Candidate {
++  id: string
++  title: string
++  from: ("What's next" | 'Feature review')[]
++  metric: MetricId
++  /** Assumed uplift in points (shares) on its goal. */
++  uplift: [number, number]
++  phase: PhaseId
++  /** Chance it delivers its uplift, from the persona agents. */
++  chance: number
++  chanceSource: ChanceSource
++  chanceNote: string
++  effort: [number, number]
++  backend: boolean
++  /** True when its goal is one of the core metrics (else it is ranked but cannot move a core target). */
++  core: boolean
++}
++
++const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
++const round2 = (x: number) => Math.round(x * 100) / 100
++
++let CANDS: Candidate[] | null = null
++
++export function candidates(): Candidate[] {
++  if (CANDS) return CANDS
++  const q0 = simulationQuality().score
++  const reviewed = (id: string | undefined) => (id ? REVIEWED.find((f) => f.id === id) : undefined)
++  const fromReview = (id: string | undefined): Pick<Candidate, 'chance' | 'chanceSource' | 'chanceNote'> | null => {
++    const r = reviewed(id)
++    if (!r) return null
++    const s = featureScore(r)
++    return { chance: round2(s / 100), chanceSource: 'persona review', chanceNote: `Six review personas score ${r.name.replace(/[“”]/g, "")} ${s} of 100` }
++  }
++  const out: Candidate[] = NEXT_FEATURES.map((f) => {
++    const merged = Object.entries(SAME_AS).filter(([, to]) => to === f.id).map(([from]) => from)
++    let c = fromReview(REVIEW_LINK[f.id])
++    if (!c && f.loop.simLevers?.length) {
++      const after = qualityWith(f.loop.simLevers)
++      c = { chance: round2(clamp(UNKNOWN_CHANCE + (after - q0) / 20, 0.3, 0.85)), chanceSource: 'persona simulation', chanceNote: `1,000 persona agents: simulation quality ${q0} → ${after} with it on` }
++    }
++    return {
++      id: f.id, title: f.title, from: merged.length ? ["What's next", 'Feature review'] : ["What's next"], metric: f.metric, uplift: f.uplift, phase: HORIZON_PHASE[f.horizon],
++      ...(c ?? { chance: UNKNOWN_CHANCE, chanceSource: 'unknown' as const, chanceNote: 'No persona agent has scored it yet' }),
++      effort: f.effort, backend: f.backend, core: CORE_IDS.includes(f.metric),
++    }
++  })
++  for (const r of RECOMMENDATIONS) {
++    if (r.kind === 'remove' || SAME_AS[r.id] || r.status === 'shipped-sim') continue
++    const c = fromReview(r.feature ?? REVIEW_LINK[r.id])
++    out.push({
++      id: r.id, title: r.title, from: ['Feature review'], metric: r.metric, uplift: r.uplift, phase: PRIORITY_PHASE[r.priority],
++      ...(c ?? { chance: UNKNOWN_CHANCE, chanceSource: 'unknown' as const, chanceNote: 'No persona agent has scored it yet' }),
++      effort: r.effort, backend: r.backend, core: CORE_IDS.includes(r.metric),
++    })
++  }
++  CANDS = out
++  return out
++}
++
++/* ------------------------------------------------------------ The draws */
++
++interface Draws {
++  /** Gap factor per draw and core metric. */
++  gap: number[][]
++  /** Per draw and candidate: the uplift delivered in points (0 when it does not deliver). */
++  lift: number[][]
++}
++
++let DRAWN: Draws | null = null
++
++function draws(): Draws {
++  if (DRAWN) return DRAWN
++  const r = rng(SEED)
++  const cs = candidates()
++  const gap: number[][] = []
++  const lift: number[][] = []
++  for (let d = 0; d < DRAWS; d++) {
++    gap.push(CORE_IDS.map((id) => {
++      const g = currentValues()[id].kind === 'simulated' && id !== 'stateflip' && id !== 'cost-flip' ? AGENT_GAP : MODEL_GAP
++      return triangular(r(), g[0], g[1], g[2])
++    }))
++    lift.push(cs.map((c) => {
++      const delivers = r() < c.chance
++      const size = c.uplift[0] + r() * (c.uplift[1] - c.uplift[0])
++      return delivers ? size : 0
++    }))
++  }
++  DRAWN = { gap, lift }
++  return DRAWN
++}
++
++/** The start value of a core metric at a Causal AI stage (wellness and cost follow the stage). */
++const STARTS = new Map<string, number>()
++function startAt(id: MetricId, stage: 1 | 2): number {
++  const key = `${id}:${stage}`
++  let v = STARTS.get(key)
++  if (v === undefined) {
++    v = id === 'stateflip' ? sleepFlip(stage).chance : id === 'cost-flip' ? sleepFlip(stage).costPerFlip : currentValues()[id].value ?? 0
++    STARTS.set(key, v)
++  }
++  return v
++}
++
++const GOALS_BY_ID = CORE_IDS.map((id) => goal(id))
++const meets = (g: Goal, v: number) => (g.better === 'up' ? v >= g.target : v <= g.target)
++
++/** Value of every core metric in one draw, with a set of shipped candidates. */
++function valuesIn(d: number, shipped: boolean[], stage: 1 | 2): number[] {
++  const D = draws()
++  const cs = candidates()
++  return CORE_IDS.map((id, m) => {
++    const g = GOALS_BY_ID[m]
++    let v = startAt(id, stage) * D.gap[d][m]
++    for (let i = 0; i < cs.length; i++) if (shipped[i] && cs[i].metric === id) v += (g.unit === 'share' ? D.lift[d][i] / 100 : D.lift[d][i]) * (g.better === 'up' ? 1 : -1)
++    return g.unit === 'share' ? clamp(v, 0, 1) : Math.max(0, v)
++  })
++}
++
++export interface Band { low: number; mid: number; high: number; chance: number }
++
++export interface SetResult {
++  /** Per core metric. */
++  metrics: Record<MetricId, Band>
++  /** Per function: mean chance across its metrics. */
++  functions: Record<FunctionId, number>
++  /** Mean chance across the ten core targets. */
++  mean: number
++  /** Chance that every core target is met in the same draw. */
++  all: number
++  /** Expected number of core targets met. */
++  expectedMet: number
++  northStar: Band
++}
++
++function summarise(vals: number[][]): SetResult {
++  const metrics = {} as Record<MetricId, Band>
++  const metCount = vals.map(() => 0)
++  CORE_IDS.forEach((id, m) => {
++    const g = goal(id)
++    const xs = vals.map((v) => v[m])
++    let hit = 0
++    xs.forEach((x, d) => { if (meets(g, x)) { hit++; metCount[d]++ } })
++    const s = [...xs].sort((a, b) => a - b)
++    metrics[id] = { low: quantile(s, 0.1), mid: quantile(s, 0.5), high: quantile(s, 0.9), chance: hit / xs.length }
++  })
++  const functions = Object.fromEntries(FUNCTIONS.map((f) => [f, CORE[f].reduce((t, id) => t + metrics[id].chance, 0) / CORE[f].length])) as Record<FunctionId, number>
++  const iD7 = CORE_IDS.indexOf('d7')
++  const iFelt = CORE_IDS.indexOf('felt')
++  const ns = vals.map((v) => 1000 * v[iD7] * v[iFelt])
++  const nsSorted = [...ns].sort((a, b) => a - b)
++  return {
++    metrics,
++    functions,
++    mean: CORE_IDS.reduce((t, id) => t + metrics[id].chance, 0) / CORE_IDS.length,
++    all: metCount.filter((n) => n === CORE_IDS.length).length / vals.length,
++    expectedMet: metCount.reduce((a, b) => a + b, 0) / vals.length,
++    northStar: { low: quantile(nsSorted, 0.1), mid: quantile(nsSorted, 0.5), high: quantile(nsSorted, 0.9), chance: ns.filter((x) => x >= NORTH_STAR.target).length / ns.length },
++  }
++}
++
++/** The chance to reach the targets if exactly these candidates ship (the pilot's stage). */
++export function evaluateSet(ids: string[], stage: 1 | 2 = 1): SetResult {
++  const cs = candidates()
++  const shipped = cs.map((c) => ids.includes(c.id))
++  const vals: number[][] = []
++  for (let d = 0; d < DRAWS; d++) vals.push(valuesIn(d, shipped, stage))
++  return summarise(vals)
++}
++
++/* ------------------------------------------------------------ Forecast over the phases */
++
++export interface PhaseForecast { phase: PhaseId; name: string; stage: 1 | 2; shipped: number; result: SetResult }
++
++let FORECAST: PhaseForecast[] | null = null
++
++/** Every planned candidate shipping in its phase; values at each phase's exit. */
++export function phaseForecast(): PhaseForecast[] {
++  if (FORECAST) return FORECAST
++  const cs = candidates()
++  FORECAST = PHASE_IDS.map((p) => {
++    const by = PHASE_IDS.indexOf(p)
++    const ids = p === 'p0' ? [] : cs.filter((c) => PHASE_IDS.indexOf(c.phase) <= by).map((c) => c.id)
++    return { phase: p, name: PHASE_NAME[p], stage: PHASE_STAGE[p], shipped: ids.length, result: evaluateSet(ids, PHASE_STAGE[p]) }
++  })
++  return FORECAST
++}
++
++/* ------------------------------------------------------------ Drivers */
++
++export interface Driver { id: string; label: string; kind: 'start' | 'gap' | 'feature' | 'stage'; /** Expected effect in the metric's own unit (points for shares). */ effect: number; note: string }
++
++/** What moves a core metric between today and the end of the roadmap, largest first. */
++export function drivers(id: MetricId): Driver[] {
++  const g = goal(id)
++  const share = g.unit === 'share'
++  const k = share ? 100 : 1
++  const start = startAt(id, 1)
++  const gapRange = currentValues()[id].kind === 'simulated' && id !== 'stateflip' && id !== 'cost-flip' ? AGENT_GAP : MODEL_GAP
++  const gapMean = (gapRange[0] + gapRange[1] + gapRange[2]) / 3
++  const out: Driver[] = [
++    { id: 'gap', label: gapRange === AGENT_GAP ? 'Simulated → real gap (buyer agents)' : 'Model uncertainty', kind: 'gap', effect: start * (gapMean - 1) * k, note: `Each draw multiplies today’s value by ${gapRange[0]}–${gapRange[2]} (most likely ${gapRange[1]})` },
++  ]
++  if (id === 'stateflip' || id === 'cost-flip') {
++    const s2 = startAt(id, 2)
++    out.push({ id: 'stage', label: 'Causal AI stage 2 (10,000+ sessions)', kind: 'stage', effect: (s2 - start) * k, note: 'The StateFlips model at stage 2: more uplift a chapter, lower cost' })
++  }
++  for (const c of candidates().filter((c) => c.metric === id)) {
++    const mid = (c.uplift[0] + c.uplift[1]) / 2
++    out.push({ id: c.id, label: c.title, kind: 'feature', effect: mid * c.chance * (g.better === 'up' ? 1 : -1), note: `${c.uplift[0]}–${c.uplift[1]} points × ${Math.round(c.chance * 100)}% chance it delivers (${c.chanceSource})` })
++  }
++  return out.sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect))
++}
++
++/* ------------------------------------------------------------ Feature ranking (A5) */
++
++export interface Ranked {
++  candidate: Candidate
++  /** Points of mean chance across the core targets it adds when everything else on the plan ships (leave one out). */
++  gain: number
++  /** Points of mean chance it adds on its own, over nothing shipping. */
++  alone: number
++  /** Its own goal's chance with the whole plan, and without it. */
++  own: { with: number; without: number } | null
++  /** Share of its goal's gap to target its expected lift closes (0–1). */
++  gapClosed: number | null
++}
++
++let RANKED: Ranked[] | null = null
++
++export function rankFeatures(): Ranked[] {
++  if (RANKED) return RANKED
++  const cs = candidates()
++  const allIds = cs.map((c) => c.id)
++  const all = evaluateSet(allIds)
++  const none = evaluateSet([])
++  RANKED = cs.map((c) => {
++    const without = evaluateSet(allIds.filter((x) => x !== c.id))
++    const alone = evaluateSet([c.id])
++    let gapClosed: number | null = null
++    if (c.core) {
++      const g = goal(c.metric)
++      const start = startAt(c.metric, 1)
++      const gap = Math.abs(g.target - start)
++      const effect = ((c.uplift[0] + c.uplift[1]) / 2) * c.chance / (g.unit === 'share' ? 100 : 1)
++      gapClosed = gap > 0 ? clamp(effect / gap, 0, 1) : 1
++    }
++    return { candidate: c, gain: all.mean - without.mean, alone: alone.mean - none.mean, own: c.core ? { with: all.metrics[c.metric].chance, without: without.metrics[c.metric].chance } : null, gapClosed }
++  }).sort((a, b) => b.gain - a.gain || (b.gapClosed ?? -1) - (a.gapClosed ?? -1) || a.candidate.id.localeCompare(b.candidate.id))
++  return RANKED
++}
++
++/** Preset feature sets for the selector. */
++export function presets(): { id: string; label: string; ids: string[] }[] {
++  const r = rankFeatures()
++  const cs = candidates()
++  return [
++    { id: 'none', label: 'Nothing new', ids: [] },
++    { id: 'top3', label: 'Top 3', ids: r.slice(0, 3).map((x) => x.candidate.id) },
++    { id: 'pilot', label: 'Closed-pilot plan', ids: cs.filter((c) => c.phase === 'p1').map((c) => c.id) },
++    { id: 'all', label: 'Everything', ids: cs.map((c) => c.id) },
++  ]
++}
++
++export const targetText = (id: MetricId) => {
++  const g = goal(id)
++  return g.unit === 'share' ? `${Math.round(g.target * 1000) / 10}%` : g.unit === 'usd' ? `$${g.target.toFixed(2)}` : `${g.target}`
++}
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 1e8d2c8..42e0de2 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -22,6 +22,7 @@ import type { CSSProperties, ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
+ import { GoalsStrip } from '../components/GoalsStrip'
++import { Per1000Strip } from '../components/Per1000Strip'
+ import { RELEASES } from '../../versions/releases'
+ import { Chip, DetailDrawer, Disclosure } from '../components/read'
+ import { READ } from '../components/read/type'
+@@ -855,6 +856,8 @@ export function BrainDashboardPage() {
+ 
+       {RELEASES.productGoals && <GoalsStrip />}
+ 
++      {RELEASES.brainPredict && <Per1000Strip />}
++
+       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
+         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
+         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+diff --git a/src/admin/pages/brain/PredictionsPage.tsx b/src/admin/pages/brain/PredictionsPage.tsx
+new file mode 100644
+index 0000000..9077259
+--- /dev/null
++++ b/src/admin/pages/brain/PredictionsPage.tsx
+@@ -0,0 +1,290 @@
++import { TrendingUp } from 'lucide-react'
++import { useMemo, useState } from 'react'
++import { Chip, DetailDrawer, DetailList, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../../components/read'
++import { READ } from '../../components/read/type'
++import { goal, NORTH_STAR, PHASE_NAME, type MetricId } from '../../data/productGoals'
++import { currentValues, formatValue } from '../../data/productGoalsLive'
++import {
++  AGENT_GAP, CORE, DRAWS, FUNCTION_LABEL, FUNCTIONS, MODEL_GAP, PHASE_STAGE, UNKNOWN_CHANCE,
++  candidates, drivers, evaluateSet, phaseForecast, presets, rankFeatures, targetText, type Band, type FunctionId,
++} from '../../data/predictions'
++import { perThousandView, VALUE_PER_FLIP, type Per1000 } from '../../data/perThousand'
++
++/**
++ * Admin → Overview → Predictions (U251; A51, A1, A5, A59; staging only,
++ * RELEASES.brainPredict). Data: data/predictions.ts and data/perThousand.ts.
++ * Targets come from productGoals.ts only. Everything here is simulated.
++ */
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const usd = (x: number) => (x >= 100 ? `$${Math.round(x).toLocaleString('en-US')}` : `$${x.toFixed(2)}`)
++const num = (x: number) => Math.round(x).toLocaleString('en-US')
++const fmt = (id: MetricId, v: number) => formatValue(goal(id), v)
++const FN_COLOR: Record<FunctionId, string> = { product: 'bg-adm-s1', wellness: 'bg-adm-s3', business: 'bg-adm-s4' }
++
++/** A range bar: the band over a scale from 0 to max, with the target as a dashed line. */
++function BandBar({ id, b, max }: { id: MetricId; b: Band; max: number }) {
++  const g = goal(id)
++  const x = (v: number) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`
++  return (
++    <span className="relative block h-8 w-full rounded-full bg-adm-hover" aria-hidden="true">
++      <span className="absolute inset-y-0 rounded-full bg-adm-s1/45" style={{ left: x(b.low), width: `calc(${x(b.high)} - ${x(b.low)})` }} />
++      <span className="absolute -inset-y-2 w-2 bg-adm-ink" style={{ left: x(b.mid) }} />
++      <span className="absolute -inset-y-4 border-l-2 border-dashed border-adm-s2" style={{ left: x(g.target) }} />
++    </span>
++  )
++}
++
++function MetricRow({ id, onOpen }: { id: MetricId; onOpen: (id: MetricId) => void }) {
++  const fc = phaseForecast()
++  const g = goal(id)
++  const now = currentValues()[id]
++  const max = Math.max(g.target, ...fc.map((p) => p.result.metrics[id].high)) * 1.1
++  return (
++    <button type="button" data-metric={id} onClick={() => onOpen(id)} className="grid w-full min-w-0 grid-cols-1 gap-8 border-b border-adm-line px-4 py-10 text-left last:border-0 hover:bg-adm-hover lg:grid-cols-[220px_repeat(4,minmax(0,1fr))] lg:gap-12">
++      <span className="flex min-w-0 flex-col gap-2">
++        <span className="text-[14px] font-semibold leading-[1.35] text-adm-ink">{g.label}</span>
++        <span className="text-[13px] text-adm-muted">Now {now.value === null ? '—' : fmt(id, now.value)} · target {targetText(id)}</span>
++      </span>
++      <span className="grid min-w-0 grid-cols-2 gap-8 lg:contents">
++        {fc.map((p) => {
++          const b = p.result.metrics[id]
++          return (
++            <span key={p.phase} className="flex min-w-0 flex-col gap-4">
++              <span className="text-[13px] text-adm-muted lg:hidden">{p.name}</span>
++              <span className="text-[14px] tabular-nums text-adm-ink">{fmt(id, b.low)}–{fmt(id, b.high)}</span>
++              <BandBar id={id} b={b} max={max} />
++              <span className="text-[13px] tabular-nums text-adm-ink-2">{pct(b.chance)} chance</span>
++            </span>
++          )
++        })}
++      </span>
++    </button>
++  )
++}
++
++function DriverDrawer({ id, onClose }: { id: MetricId | null; onClose: () => void }) {
++  const g = id ? goal(id) : null
++  const ds = id ? drivers(id) : []
++  const unit = g?.unit === 'share' ? 'points' : g?.unit === 'usd' ? 'dollars' : ''
++  return (
++    <DetailDrawer open={!!g} title={g?.label ?? ''} kicker="Drivers" icon={<TrendingUp size={20} />} meta={<Chip tone="warning">Simulated</Chip>} onClose={onClose}>
++      {g && id && (
++        <DetailList
++          rows={[
++            { label: 'Target', value: `${targetText(id)} (closed pilot, from Product goals)` },
++            { label: 'Now', value: `${currentValues()[id].note}` },
++            {
++              label: `What moves it (expected, ${unit})`,
++              value: (
++                <ul className="flex flex-col gap-6">
++                  {ds.map((d) => (
++                    <li key={d.id} className="flex flex-col gap-2">
++                      <span className="flex justify-between gap-12"><span className="font-semibold text-adm-ink">{d.label}</span><span className="tabular-nums">{d.effect >= 0 ? '+' : '−'}{Math.abs(d.effect).toFixed(g.unit === 'usd' ? 2 : 1)}</span></span>
++                      <span className="text-[13px] text-adm-muted">{d.note}</span>
++                    </li>
++                  ))}
++                </ul>
++              ),
++            },
++          ]}
++        />
++      )}
++    </DetailDrawer>
++  )
++}
++
++function Selector() {
++  const cs = candidates()
++  const ps = presets()
++  const [picked, setPicked] = useState<string[]>(ps[1].ids)
++  const r = useMemo(() => evaluateSet(picked), [picked])
++  const toggle = (id: string) => setPicked((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]))
++  return (
++    <div className={`${READ.card} flex min-w-0 flex-col gap-12 p-16`} data-selector="">
++      <div className="flex flex-wrap gap-6">
++        {ps.map((p) => (
++          <button key={p.id} type="button" onClick={() => setPicked(p.ids)} className="rounded-full border border-adm-line px-10 py-4 text-[13px] font-semibold text-adm-ink-2 hover:bg-adm-hover">{p.label}</button>
++        ))}
++      </div>
++      <fieldset className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
++        <legend className="sr-only">Features that ship</legend>
++        {cs.map((c) => (
++          <label key={c.id} className="flex min-w-0 items-start gap-8 rounded-8 px-4 py-4 text-[14px] leading-[1.35] text-adm-ink hover:bg-adm-hover">
++            <input type="checkbox" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} className="mt-2 size-16 shrink-0 accent-[var(--color-adm-s1)]" />
++            <span className="min-w-0">{c.title}</span>
++          </label>
++        ))}
++      </fieldset>
++      <div className="grid min-w-0 grid-cols-2 gap-8 border-t border-adm-line pt-12 lg:grid-cols-5" aria-live="polite">
++        <div className="flex flex-col gap-2"><span className="text-[24px] font-semibold tabular-nums text-adm-ink">{pct(r.mean)}</span><span className="text-[13px] text-adm-muted">average chance per target</span></div>
++        <div className="flex flex-col gap-2"><span className="text-[24px] font-semibold tabular-nums text-adm-ink">{r.expectedMet.toFixed(1)}</span><span className="text-[13px] text-adm-muted">of {CORE.product.length + CORE.wellness.length + CORE.business.length} targets met, expected</span></div>
++        {FUNCTIONS.map((f) => (
++          <div key={f} className="flex flex-col gap-2"><span className="text-[24px] font-semibold tabular-nums text-adm-ink">{pct(r.functions[f])}</span><span className="text-[13px] text-adm-muted">{FUNCTION_LABEL[f]}</span></div>
++        ))}
++      </div>
++      <p className="text-[13px] text-adm-muted">Chance all ten are met at once: {r.all < 0.005 ? 'under 1%' : pct(r.all)}. North Star {num(r.northStar.low)}–{num(r.northStar.high)} per 1,000 sign-ups (target {NORTH_STAR.target}). Closed-pilot stage; simulated.</p>
++    </div>
++  )
++}
++
++function Ranking() {
++  const rows = rankFeatures()
++  return (
++    <ol className="flex min-w-0 flex-col rounded-12 border border-adm-line bg-adm-surface" data-ranking="">
++      {rows.map((r, i) => {
++        const c = r.candidate
++        return (
++          <li key={c.id} className="grid min-w-0 grid-cols-[24px_minmax(0,1fr)] gap-x-8 gap-y-4 border-b border-adm-line px-12 py-10 last:border-0 lg:grid-cols-[24px_minmax(0,1fr)_180px_160px]">
++            <span className="text-[14px] font-semibold tabular-nums text-adm-muted">{i + 1}</span>
++            <span className="flex min-w-0 flex-col gap-2">
++              <span className="text-[14px] font-semibold text-adm-ink">{c.title}</span>
++              <span className="text-[13px] text-adm-muted">{goal(c.metric).label} · +{c.uplift[0]}–{c.uplift[1]} points · {PHASE_NAME[c.phase]} · {c.from.join(' + ')}</span>
++            </span>
++            <span className="col-start-2 flex flex-col gap-2 lg:col-start-auto">
++              <span className="text-[14px] tabular-nums text-adm-ink">{pct(c.chance)} delivers</span>
++              <span className="text-[13px] text-adm-muted">{c.chanceNote}</span>
++            </span>
++            <span className="col-start-2 flex flex-col gap-2 lg:col-start-auto">
++              <span className="text-[14px] tabular-nums text-adm-ink">{r.own ? `${pct(r.own.without)} → ${pct(r.own.with)}` : 'Not a core target'}</span>
++              <span className="text-[13px] text-adm-muted">{r.own ? `its goal, without → with it (+${(r.gain * 100).toFixed(1)} pts overall)` : 'Moves safety or quality'}</span>
++            </span>
++          </li>
++        )
++      })}
++    </ol>
++  )
++}
++
++function Per1000Table({ rows }: { rows: Per1000[] }) {
++  const cols: { label: string; get: (l: Per1000) => string }[] = [
++    { label: 'Cost / 1,000 sessions', get: (l) => usd(l.per1000Sessions.cost) },
++    { label: 'StateFlips won / 1,000 sessions', get: (l) => num(l.per1000Sessions.flips) },
++    { label: 'Value / 1,000 sessions', get: (l) => usd(l.per1000Sessions.value) },
++    { label: 'Cost / 1,000 StateFlips', get: (l) => usd(l.per1000Flips.cost) },
++    { label: 'Sessions / 1,000 StateFlips', get: (l) => num(l.per1000Flips.sessions) },
++    { label: 'StateFlips / 1,000 sign-ups', get: (l) => num(l.per1000Signups.flips) },
++    { label: 'Cost / 1,000 sign-ups', get: (l) => usd(l.per1000Signups.cost) },
++    { label: 'StateFlips per $1,000', get: (l) => num(l.flipsPerUsd1000) },
++  ]
++  return (
++    <>
++      <div className="hidden min-w-0 overflow-x-auto rounded-12 border border-adm-line bg-adm-surface lg:block">
++        <table className="w-full border-collapse text-left text-[14px]">
++          <thead>
++            <tr className="border-b border-adm-line">
++              <th scope="col" className="px-12 py-8 font-semibold text-adm-ink-2">Stage</th>
++              {cols.map((c) => <th key={c.label} scope="col" className="px-8 py-8 text-right font-semibold text-adm-ink-2">{c.label}</th>)}
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map((l) => (
++              <tr key={l.id} className="border-b border-adm-line last:border-0">
++                <th scope="row" className="px-12 py-6 font-semibold text-adm-ink">{l.label}</th>
++                {cols.map((c) => <td key={c.label} className="px-8 py-6 text-right tabular-nums text-adm-ink-2">{c.get(l)}</td>)}
++              </tr>
++            ))}
++          </tbody>
++        </table>
++      </div>
++      <div className="flex flex-col gap-8 lg:hidden">
++        {rows.map((l) => (
++          <div key={l.id} className={`${READ.card} p-12`}>
++            <span className="text-[14px] font-semibold text-adm-ink">{l.label}</span>
++            <dl className="mt-6 grid grid-cols-2 gap-x-12 gap-y-4">
++              {cols.map((c) => (
++                <div key={c.label} className="flex min-w-0 flex-col"><dt className="text-[13px] text-adm-muted">{c.label}</dt><dd className="text-[14px] tabular-nums text-adm-ink">{c.get(l)}</dd></div>
++              ))}
++            </dl>
++          </div>
++        ))}
++      </div>
++    </>
++  )
++}
++
++export function PredictionsPage() {
++  const [open, setOpen] = useState<MetricId | null>(null)
++  const [lensSrc, setLensSrc] = useState<'model' | 'plan'>('model')
++  const fc = phaseForecast()
++  const pt = perThousandView()
++  const top = rankFeatures().slice(0, 3)
++  const topSet = useMemo(() => evaluateSet(top.map((r) => r.candidate.id)), [top])
++  const last = fc[fc.length - 1].result
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="Predictions"
++        purpose="Product, Wellness and Business forecast the same way: a range per roadmap phase, what drives it and the chance of reaching each target. Then which features raise that chance, and what each 1,000 sessions buys."
++        meta={<Chip tone="warning">Simulated</Chip>}
++      />
++
++      <KeyFacts>
++        <KeyFact value={`${pct(fc[0].result.mean)} → ${pct(last.mean)}`} label="Average chance per target" note="Today → end of the roadmap" />
++        <KeyFact value={`${num(fc[1].result.northStar.low)}–${num(fc[2].result.northStar.high)}`} label="North Star, pilot to soft launch" note={`Target ${NORTH_STAR.target} per 1,000 sign-ups`} />
++        <KeyFact value={pct(topSet.mean)} label="If the top 3 ship" note="The three ranked first below" />
++        <KeyFact value={`${num(pt.model[0].flipsPerUsd1000)} → ${num(pt.model[2].flipsPerUsd1000)}`} label="StateFlips per $1,000 of AI" note="Causal AI stage 1 → 3, our model" />
++      </KeyFacts>
++
++      <Section id="forecast" eyebrow="Forecast" title="Each function over the roadmap" summary={`Range = 10th to 90th percentile of ${DRAWS.toLocaleString('en-US')} simulated draws; tick = most likely; dashed line = target. Tap a metric for its drivers.`}>
++        <div className="hidden min-w-0 grid-cols-[220px_repeat(4,minmax(0,1fr))] gap-12 px-4 text-[13px] font-semibold text-adm-ink-2 lg:grid">
++          <span>Metric</span>
++          {fc.map((p) => <span key={p.phase}>{p.name}{PHASE_STAGE[p.phase] === 2 ? ' · Causal AI stage 2' : ''}</span>)}
++        </div>
++        {FUNCTIONS.map((f) => (
++          <div key={f} className="flex min-w-0 flex-col gap-4" data-function={f}>
++            <div className="flex items-center gap-8">
++              <span aria-hidden="true" className={`size-10 rounded-full ${FN_COLOR[f]}`} />
++              <h3 className={READ.h2Compact}>{FUNCTION_LABEL[f]}</h3>
++              <span className="text-[13px] text-adm-muted">{pct(fc[1].result.functions[f])} at the pilot → {pct(last.functions[f])} at scale</span>
++            </div>
++            <div className="min-w-0 rounded-12 border border-adm-line bg-adm-surface px-8">
++              {CORE[f].map((id) => <MetricRow key={id} id={id} onOpen={setOpen} />)}
++            </div>
++          </div>
++        ))}
++      </Section>
++
++      <Section id="features" eyebrow="Features" title="Which features raise the chance" summary="Every feature from What’s next and the feature review, ranked by what it adds when the rest of the plan ships. The chance each one delivers comes from the persona agents.">
++        <Ranking />
++        <h3 className={READ.h2Compact}>Pick features, see the chance</h3>
++        <Selector />
++      </Section>
++
++      <Section
++        id="per-1000"
++        eyebrow="Per 1,000"
++        title="What 1,000 sessions buy"
++        summary={`Like CPM: cost, StateFlips won and value (at ${usd(VALUE_PER_FLIP)} per StateFlip) per 1,000 sessions, per 1,000 won StateFlips and per 1,000 sign-ups. Output per dollar rises ${pt.modelGain.toFixed(1)}× from stage 1 to 3 in our model, ${pt.planGain.toFixed(1)}× in the plan.`}
++        actions={
++          <div className="flex gap-4" role="group" aria-label="Source">
++            {(['model', 'plan'] as const).map((s) => (
++              <button key={s} type="button" aria-pressed={lensSrc === s} onClick={() => setLensSrc(s)} className={`rounded-full border px-10 py-4 text-[13px] font-semibold ${lensSrc === s ? 'border-adm-s1/60 bg-adm-s1/10 text-adm-info-ink' : 'border-adm-line text-adm-ink-2 hover:bg-adm-hover'}`}>{s === 'model' ? 'Our model' : 'The plan'}</button>
++            ))}
++          </div>
++        }
++      >
++        <Per1000Table rows={lensSrc === 'model' ? pt.model : pt.plan} />
++        <p className={READ.caption}>
++          {lensSrc === 'model'
++            ? `Our StateFlips model, sleep group: chapters played per starter (drop-outs count what they used) × cost per chapter. Sign-ups → starters at ${pct(pt.activation)} (activation now, simulated).`
++            : 'The business owner’s plan: $4.98 → $2.04 → $0.58 per StateFlip, 42 / 32 / 22 chapters, 54 / 74.5 / 89% success. Each stage stands for more sessions learned and a denser AKP base.'}
++        </p>
++      </Section>
++
++      <Disclosure label="How it is calculated" hint="Method and assumptions">
++        <ul className="flex list-disc flex-col gap-6 pl-18 text-[14px] leading-[1.5] text-adm-ink-2">
++          <li>Targets come from Product goals only (the closed pilot’s Gate 1); this page sets none.</li>
++          <li>Start values: buyer agents (agent v3 × production v3) for the funnel, the StateFlips model for the StateFlip chance and its cost.</li>
++          <li>Simulated is not real: each draw multiplies a buyer-agent value by {AGENT_GAP[0]}–{AGENT_GAP[2]} (most likely {AGENT_GAP[1]}), a model value by {MODEL_GAP[0]}–{MODEL_GAP[2]}. Our assumption.</li>
++          <li>Each feature moves its goal by its assumed range with the chance it delivers: the feature review’s persona score, else the persona simulation’s quality gain, else {pct(UNKNOWN_CHANCE)}.</li>
++          <li>Features reach people in the phase their horizon or priority names; the StateFlip chance and cost follow Causal AI stage 2 in scale and monetise.</li>
++          <li>The same random draws serve every feature set, so a difference comes from the features alone. Nothing here is measured on real people.</li>
++        </ul>
++      </Disclosure>
++
++      <DriverDrawer id={open} onClose={() => setOpen(null)} />
++    </ReadPage>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 8361d7d..2891cda 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -134,4 +134,6 @@ export const RELEASES = {
+   whatsNext: BUILD.environment !== 'production',
+   /** Admin → Overview → Product goals (U249): the North Star, the metric tree with targets per phase, the feature loop on What's next and the Goals strip on the Dashboard. Staging only until asked. */
+   productGoals: BUILD.environment !== 'production',
++  /** Admin → Overview → Predictions (U251; A51, A1, A5, A59): Product, Wellness and Business forecast over the roadmap phases with ranges, drivers and the chance of each target (targets from productGoals.ts); features ranked against the targets with a pick-and-see selector; the per-1,000 lens on the Dashboard too. Simulated. Staging only until asked. */
++  brainPredict: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

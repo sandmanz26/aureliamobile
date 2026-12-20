@@ -1,7 +1,11 @@
-import { ArrowLeft, ArrowRight, Clock, Play, Share2, Trophy, Users } from 'lucide-react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, ChevronRight, Clock, Play, Podium as PodiumIcon, Share2, Trophy, Users } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { useUiVersion } from '../versions/useUiVersion'
+import { PageMeta } from '../components/PageMeta'
 import { CoverImage } from '../components/ui/CoverImage'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
+import { RewardsSheet } from '../components/ui/RewardsSheet'
 import { SessionGridCard } from '../components/ui/SessionGridCard'
 import type { CoverKey } from '../lib/photos'
 import type { Contender } from '../lib/challenges'
@@ -85,7 +89,7 @@ function Podium({ top }: { top: Contender[] }) {
 
   return (
     <div
-      className="relative flex items-end justify-center gap-8 overflow-hidden rounded-24 px-12 pt-16"
+      className="relative flex items-end justify-center gap-8 overflow-hidden rounded-24 px-12 pt-24"
       style={{ background: 'linear-gradient(170deg, #ffe6a8, #ff9a1f)' }}
     >
       {columns.map(({ contender, height, size, label }) => {
@@ -94,9 +98,14 @@ function Podium({ top }: { top: Contender[] }) {
         return (
           <div key={contender.rank} className={`flex min-w-0 flex-1 flex-col items-center ${label}`}>
             <span className="text-style-body-small font-semibold text-text-primary">{contender.rank}</span>
-            <span className="relative mt-6 rounded-full bg-surface-default p-3 shadow-md">
+            <Link
+              to={`/play/${session.slug}`}
+              state={{ origin: 'community' }}
+              aria-label={`Play ${session.title}`}
+              className="relative mt-6 rounded-full bg-surface-default p-3 shadow-md"
+            >
               <CoverDisc photo={session.photo} size={size} alt={session.title} />
-            </span>
+            </Link>
             {/* The count sits on the cover's edge, as the design overlaps it. */}
             <span className="-mt-13 relative z-10">
               <PlaysPill plays={contender.plays} dark />
@@ -121,55 +130,73 @@ export function ChallengeDetailPage() {
   const { slug } = useParams()
   const navigate = useNavigate()
   const challenge = findChallenge(slug)
+  const [rewardsOpen, setRewardsOpen] = useState(false)
+  const podiumRef = useRef<HTMLDivElement>(null)
 
+  const v5 = useUiVersion() >= 5
   if (!challenge) return <Navigate to="/sessions" replace />
 
   const podium = challenge.leaderboard.slice(0, 3)
   const ranked = challenge.leaderboard.slice(3)
   const sessions = challenge.sessionSlugs.map(findSession).filter((session) => session !== undefined)
+  // Once it's over there is nothing left to join — the board is already
+  // decided, and the one thing the screen can still do is point at it.
+  const hasEnded = challenge.endsInDays <= 0
 
   return (
-    <div className="flex min-h-[calc(100vh-54px)] flex-col bg-background-default lg:min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background-default">
+      <PageMeta title={challenge.title} />
       {/* Hero, with the sheet below overlapping it. */}
       <div className="relative">
-        <div className="relative aspect-[402/300] w-full overflow-hidden">
+        {/* `-mt`/`h-[calc(...)]` carries the photo into the status-bar
+            clearance AppLayout adds above every page (see SessionDetailPage's
+            own cover for the same trick): the box grows 30px taller and
+            bleeds upward by the same 30, so the bottom edge — where the
+            sheet overlaps it — stays put while the top reaches the true top
+            of the viewport instead of leaving `bg-background-default`
+            showing through above the back/coin/share row. */}
+        <div className="relative -mt-[30px] aspect-[402/300] h-[calc(100vw*300/402+30px)] w-full overflow-hidden lg:mt-0 lg:h-auto">
           <CoverImage photo={challenge.photo} gradient={challenge.gradient} width={820} height={620} scrim={false} />
           <div className="relative flex items-center justify-between gap-12 px-20 pt-16">
             <button
               type="button"
               aria-label="Back"
               onClick={() => navigate(-1)}
-              className="u-press flex size-40 items-center justify-center rounded-full bg-surface-default text-icon-strong shadow-sm"
+              className="u-press flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-sm"
             >
               <ArrowLeft size={20} />
             </button>
             <div className="flex items-center gap-8">
-              <CoinPill points="1,323" className="shadow-sm" />
+              <CoinPill always points="1,323" className="shadow-sm" />
               <button
                 type="button"
                 aria-label="Share challenge"
-                className="flex size-40 items-center justify-center rounded-full bg-surface-default text-icon-strong shadow-sm"
+                className="flex size-40 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-sm"
               >
                 <Share2 size={18} />
               </button>
             </div>
           </div>
+
+          {/* Floats inside the photo itself, not on the seam — dark and
+              translucent like every other control that floats directly over
+              a photo (the Play glyphs on `SessionGridCard` and `CoverDisc`).
+              `bottom-34` clears the sheet (which overlaps the hero by 24) by
+              about 10px — close, the way the reference has it, not the 56px
+              gap the previous pass over-corrected to. */}
+          <button
+            type="button"
+            onClick={() => setRewardsOpen(true)}
+            className="text-style-label u-press absolute bottom-34 left-20 flex h-44 items-center gap-8 rounded-12 bg-black/45 px-16 text-text-inverse shadow-md backdrop-blur-sm"
+          >
+            <PodiumIcon size={16} />
+            Rewards
+            <ChevronRight size={15} />
+          </button>
         </div>
 
         <div className="relative -mt-24 rounded-t-24 bg-background-default pt-24">
-          {/* Sits on the seam, as in the design. It is a labelled way in rather
-              than a bare glyph — "what do I get for this" is the first thing a
-              challenge has to answer, and an unlabelled chart icon does not. */}
-          <button
-            type="button"
-            className="text-style-label u-press absolute -top-22 left-20 flex h-44 items-center gap-8 rounded-full bg-espresso-800/85 px-16 text-text-inverse shadow-md backdrop-blur-sm"
-          >
-            <Trophy size={16} />
-            Rewards
-            <ArrowRight size={15} />
-          </button>
-
-          <div className="mx-auto w-full max-w-[402px] px-20 pb-140 lg:max-w-[720px] lg:px-24">
+          <div className="mx-auto w-full max-w-[402px] px-20 pb-32 lg:max-w-[960px] lg:px-24">
             <div className="flex flex-wrap gap-8">
               <span className="text-style-label inline-flex h-34 items-center gap-6 rounded-full border border-border-subtle px-14 text-text-primary">
                 <Users size={13} />
@@ -177,19 +204,52 @@ export function ChallengeDetailPage() {
               </span>
               <span className="text-style-label inline-flex h-34 items-center gap-6 rounded-full border border-border-subtle px-14 text-text-primary">
                 <Clock size={13} />
-                Ends in {challenge.endsInDays} days
+                {hasEnded ? 'Ended' : `Ends in ${challenge.endsInDays} ${challenge.endsInDays === 1 ? 'day' : 'days'}`}
               </span>
             </div>
 
             <h1 className="text-style-title-large mt-16 text-text-primary">{challenge.title}</h1>
             <p className="text-style-body mt-8 text-text-secondary">{challenge.summary}</p>
 
+            {v5 ? (
+              /* v5 (U053): a shared journey, not a contest. All three
+                 interviewed users disliked competing on wellbeing ("a strange
+                 mix of wanting to win vs caring about someone's wellbeing"),
+                 so there is no podium, rank, play count or trend: only who
+                 is in and what they made for it. */
+              <section className="mt-24" aria-label="Made for this journey">
+                <h2 className="text-style-body text-text-primary">Made for this journey</h2>
+                <p className="text-style-body-small mt-4 font-light! text-text-secondary">
+                  {challenge.leaderboard.length === 0
+                    ? 'Nobody has shared a session yet. Join, and yours can be the first.'
+                    : `${challenge.leaderboard.length} people have shared a session. No rankings — just what helped them.`}
+                </p>
+                <div className="mt-8 flex flex-col divide-y divide-border-subtle">
+                  {challenge.leaderboard.map((contender) => {
+                    const session = findSession(contender.sessionSlug)
+                    if (!session) return null
+                    return (
+                      <div key={contender.rank} className="flex items-center gap-10 py-14">
+                        <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} aria-label={`Play ${session.title}`}>
+                          <CoverDisc photo={session.photo} size={40} alt={session.title} />
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-style-body-small truncate font-medium text-text-primary">{session.title}</p>
+                          <p className="text-style-caption truncate text-text-secondary">by {contender.creator}</p>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            ) : (
+            <>
             {/* A challenge that has just opened has no board, and `Podium`
                 would render its gradient block with nothing standing on it —
                 a trophy plinth for nobody. The empty state says what is
                 actually true and what would change it. */}
             {podium.length === 0 ? (
-              <div className="mt-24 flex flex-col items-center gap-8 rounded-24 border border-border-subtle px-20 py-32 text-center">
+              <div ref={podiumRef} className="mt-24 scroll-mt-20 flex flex-col items-center gap-8 rounded-24 border border-border-subtle px-20 py-32 text-center">
                 <span className="flex size-56 items-center justify-center rounded-full bg-background-elevated">
                   <Trophy size={24} className="text-icon-secondary" />
                 </span>
@@ -199,7 +259,7 @@ export function ChallengeDetailPage() {
                 </p>
               </div>
             ) : (
-              <div className="mt-24">
+              <div ref={podiumRef} className="mt-24 scroll-mt-20">
                 <Podium top={podium} />
               </div>
             )}
@@ -213,7 +273,9 @@ export function ChallengeDetailPage() {
                     <span className="text-style-body-small w-14 shrink-0 tabular-nums text-text-secondary">
                       {contender.rank}
                     </span>
-                    <CoverDisc photo={session.photo} size={40} alt={session.title} />
+                    <Link to={`/play/${session.slug}`} state={{ origin: 'community' }} aria-label={`Play ${session.title}`}>
+                      <CoverDisc photo={session.photo} size={40} alt={session.title} />
+                    </Link>
                     <div className="min-w-0 flex-1">
                       <p className="text-style-body-small truncate font-medium text-text-primary">{session.title}</p>
                       <p className="text-style-caption truncate text-text-secondary">by {contender.creator}</p>
@@ -224,6 +286,8 @@ export function ChallengeDetailPage() {
                 )
               })}
             </div>
+            </>
+            )}
 
             {sessions.length === 0 ? (
               <section className="mt-32">
@@ -242,7 +306,7 @@ export function ChallengeDetailPage() {
                 <div className="-mx-20 mt-16 flex gap-12 overflow-x-auto px-20 pb-4 lg:-mx-24 lg:px-24">
                   {sessions.map((session) => (
                     <div key={session.slug} className="w-[234px] shrink-0">
-                      <SessionGridCard session={session} className="aspect-[234/351] w-full" />
+                      <SessionGridCard session={session} className="aspect-[4/5] w-full" />
                     </div>
                   ))}
                 </div>
@@ -252,14 +316,22 @@ export function ChallengeDetailPage() {
         </div>
       </div>
 
-      {/* The one action the screen exists for, reachable from anywhere on it. */}
-      <div className="sticky bottom-0 border-t border-border-subtle bg-background-default/95 px-20 py-12 backdrop-blur lg:px-24">
-        <div className="mx-auto w-full max-w-[402px] lg:max-w-[720px]">
+      {/* The one action the screen exists for, reachable from anywhere on it.
+          `pb` adds the device's own home-indicator inset on top of the 12
+          the design sets — without it the button's bottom edge sits right
+          under that bar on a real phone, same fix as PlayerPage's transport. */}
+      <div className="sticky bottom-0 border-t border-border-subtle bg-background-default/95 px-20 pb-[calc(12px+env(safe-area-inset-bottom))] pt-12 backdrop-blur lg:px-24">
+        <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
           <button
             type="button"
-            className="text-style-body u-press flex h-56 w-full items-center justify-center rounded-full bg-button-primary-background font-semibold text-button-primary-foreground"
+            onClick={() =>
+              hasEnded
+                ? podiumRef.current?.scrollIntoView({ behavior: 'smooth' })
+                : navigate('/chat', { state: { challenge: { title: challenge.title } } })
+            }
+            className="text-style-body u-press flex h-56 w-full items-center justify-center rounded-12 bg-button-primary-background font-semibold text-button-primary-foreground"
           >
-            Join Challenge
+            {hasEnded ? 'View Winners' : 'Join Challenge'}
           </button>
           {challenge.yourDay !== null && (
             <p className="text-style-caption mt-8 text-center text-text-secondary">
@@ -268,6 +340,8 @@ export function ChallengeDetailPage() {
           )}
         </div>
       </div>
+
+      {rewardsOpen && <RewardsSheet rewards={challenge.rewards} onClose={() => setRewardsOpen(false)} />}
     </div>
   )
 }

@@ -1,0 +1,2009 @@
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index c0d232c..b8f6cc5 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -53,6 +53,13 @@ A persona types the way a real person types in a chat app:
+ Wording is content only: lines are picked with the same seeded roll values, so plays, answers and outcomes do not
+ move. If a wording change would ever feed a rule (for example text-based classification), report it; do not tune.
+ 
++**Answers fit the question (U307 / J413).** A persona's typed reply answers what was asked. Each typed question has an
++intent (`INTENT_OF` in `series-b/iteration1/voices.mjs`: feel 001, label 011, cue 072, boundary 082, data DS-missing)
++and each persona has an answer bank per intent and mood (`ANSWERS`), in their own voice, including deflections
++("idk", "don't have one") where a real person would give one. `REALISM` holds what each would never type and how
++they go quiet; both are shown on Data used → Persona voice. `personaVoice.test.ts` fails if a reply is not from the
++bank of its question's intent. Same roll values: 10 replies changed wording, 0 outcomes moved.
++
+ **Checklist before a run ships**
+ 
+ 1. Every persona has a voice profile and a one-line summary.
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index 2a7f467..2a5b7f2 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -21,7 +21,7 @@ import { T, AGENTS, slotOf } from '../../v4/templates.mjs'
+ import { PERSONAS } from '../../v4/personas.mjs'
+ import { BAD_STATES } from '../../iteration2/badStates.mjs'
+ import { SOURCES } from './sources.mjs'
+-import { VOICES, pickLine } from './voices.mjs'
++import { VOICES, ANSWERS, INTENT_OF, REALISM, pickLine } from './voices.mjs'
+ 
+ const here = dirname(fileURLToPath(import.meta.url))
+ const v4 = resolve(here, '../../v4')
+@@ -211,7 +211,13 @@ function run(P, plan, playbook, data = null) {
+   // so only words change; the note after a mood chip has its own roll key and changes no other roll.
+   const V = data ? VOICES[P.id] : null
+   const used = new Map()
+-  const typedLine = (sent, r) => V ? pickLine(V.typed[sent], r, used) : P.bank.typed[sent][Math.floor(r * 2)]
++  // J413 / U307: the bank is picked by what the question asks (INTENT_OF), then by mood; same roll value r.
++  const bankOf = (id, sent) => {
++    const intent = INTENT_OF[id]
++    if (!intent) throw new Error(`typed question ${id} has no intent`)
++    return intent === 'feel' ? V.typed[sent] : ANSWERS[P.id][intent][sent]
++  }
++  const typedLine = (id, sent, r) => V ? pickLine(bankOf(id, sent), r, used) : P.bank.typed[sent][Math.floor(r * 2)]
+   const ratingReply = (b, aft, d, key) => {
+     const k = d >= 1 ? 'pos' : d <= -1 ? 'neg' : 'neu'
+     if (!V) return `${b} → ${aft} · ${P.bank.note[k]}`
+@@ -274,7 +280,7 @@ function run(P, plan, playbook, data = null) {
+       const r = roll(`${P.id}|${ch}|missing`)
+       const ok = r < P.talk
+       const e = { id: 'DS-missing', slot: 1, window: 'Before', agent: 'State & Context', ui: 'typed', text: bd.missing, akps: [], brain: 'missing' }
+-      e.reply = ok ? { t: typedLine(sent, roll(`${P.id}|${ch}|missing|txt`)), kind: 'typed', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk } : { t: null, kind: 'none', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk }
++      e.reply = ok ? { t: typedLine('DS-missing', sent, roll(`${P.id}|${ch}|missing|txt`)), kind: 'typed', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk } : { t: null, kind: 'none', rule: `typed question (data ask): answers if roll < talk ${P.talk}`, roll: r, thr: P.talk }
+       e.sys = `data missing → typed ask → ${ok ? 'answered' : 'no reply'}`
+       if (!ok) unansweredBefore++
+       log.push(e)
+@@ -324,7 +330,7 @@ function run(P, plan, playbook, data = null) {
+         log.push(e); continue
+       }
+       const ok = r < thr
+-      if (ui === 'typed' && ok) reply = typedLine(sent, roll(`${P.id}|${ch}|${a.id}|txt`))
++      if (ui === 'typed' && ok) reply = typedLine(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`))
+       if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
+       if (sayMore && ok) {
+         const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
+@@ -458,7 +464,7 @@ const persona = (P, withData) => {
+   const r = run(P, plan, 'iter1', data)
+   return {
+     ...P, bank: undefined,
+-    ...(withData ? { voice: { line: VOICES[P.id].line, profile: VOICES[P.id].profile } } : {}),
++    ...(withData ? { voice: { line: VOICES[P.id].line, profile: VOICES[P.id].profile, never: REALISM[P.id].never, quiet: REALISM[P.id].quiet, examples: { feel: VOICES[P.id].typed.neu[0], label: ANSWERS[P.id].label.neu[0], cue: ANSWERS[P.id].cue.neu[0], boundary: ANSWERS[P.id].boundary.neu[0] } } } : {}),
+     badState: { flipId: b.flipId, severity: b.severity, trigger: b.trigger, triggerLabel: plan.triggerLabel, why: b.why },
+     plan: { key: plan.key, flip: plan.flip, title: plan.title, flipChapter: plan.flipChapter, planChapters: plan.planChapters, days: plan.days, start: plan.start, difficulty: plan.difficulty },
+     ...(withData ? { sources: SOURCES[P.id].sources, consent: SOURCES[P.id].consent, sourcesWhy: SOURCES[P.id].why, ...(SOURCES[P.id].syncGap ? { syncGap: SOURCES[P.id].syncGap } : {}) } : {}),
+diff --git a/docs/simulation/board/series-b/iteration1/voices.mjs b/docs/simulation/board/series-b/iteration1/voices.mjs
+index 8418e5a..cc150d7 100644
+--- a/docs/simulation/board/series-b/iteration1/voices.mjs
++++ b/docs/simulation/board/series-b/iteration1/voices.mjs
+@@ -134,3 +134,93 @@ export function pickLine(bank, r, used) {
+   used.set(bank, seen)
+   return bank[i]
+ }
++
++/* ---------- answers by question intent (J413 / U307) ----------
++ * The business owner's typed questions ask different things, so a reply is picked from the bank for WHAT WAS ASKED,
++ * then by how the last chapter went (pos / neu / neg). Before U307 every typed question drew from `typed` (a mood
++ * bank), so Hana answered "Give the loudest thought loop a one-line label" with "Library till late".
++ *   feel      001  "When [bad state] last showed up, what was it like?"      -> VOICES[id].typed (unchanged)
++ *   label     011  "Give the loudest thought loop a one-line label."
++ *   cue       072  "Name your own reset cue, in a word or two."
++ *   boundary  082  "What's your own boundary phrase?"
++ *   data      DS-missing  "No readings for 3 days. How have your nights been?"
++ * Same roll values as before: only which bank the words come from changed (personaVoice.test.ts checks every typed
++ * reply in the run is in the bank of its question's intent). Deflecting ("idk", "don't have one") is a real answer. */
++export const INTENT_OF = { '001': 'feel', '011': 'label', '072': 'cue', '082': 'boundary', 'DS-missing': 'data' }
++
++export const ANSWERS = {
++  maya: {
++    label: { pos: ['the deadline thing, quieter now', 'work, less loud'], neu: ['the launch', 'idk, work', 'the slack pings'], neg: ['did i mess up the review', 'everything i didnt finish', 'the deadline. always'] },
++    cue: { pos: ['tea', 'window'], neu: ['idk. lamp off?', 'headphones'], neg: ['no idea tbh', 'cant think of one'] },
++    boundary: { pos: ['its done for today', 'tomorrow maya'], neu: ['logging off', 'laptop shut, done'], neg: ['idk', 'doesnt work for me tbh'] },
++    data: { pos: ['bit better actually', 'asleep before one twice'], neu: ['late, like usual', 'same as ever'], neg: ['bad. awake till late', 'not great tbh'] },
++  },
++  tomas: {
++    label: { pos: ['The inbox, smaller today.', 'Targets. Less of it.'], neu: ['Quarter numbers.', 'Email.'], neg: ['Missing target.', 'What the boss will say.'] },
++    cue: { pos: ['Coffee.', 'Walk.'], neu: ['Door shut.', 'Jaw.'], neg: ['Don’t have one.', 'Skip.'] },
++    boundary: { pos: ['Done for today.', 'Tomorrow’s problem.'], neu: ['Later.', 'Not now.'], neg: ['Doesn’t work in sales.', 'None.'] },
++    data: { pos: ['Slept fine.', 'Better than usual.'], neu: ['Normal nights.', 'Up early as usual.'], neg: ['Short nights.', 'Badly.'] },
++  },
++  siti: {
++    label: { pos: ['money, but less', 'school stuff'], neu: ['the what ifs', 'bills', 'did i lock the door'], neg: ['what if something happens to them', 'money money money'] },
++    cue: { pos: ['kettle', 'kids asleep'], neu: ['deep breath i guess', 'hands on the sink'], neg: ['no time for that', 'dunno'] },
++    boundary: { pos: ['tomorrow siti', 'enough for today'], neu: ['it can wait', 'later'], neg: ['doesnt stop it', 'not really'] },
++    data: { pos: ['ok, kids slept too', 'better'], neu: ['up with the little one', 'the usual'], neg: ['up at two worrying', 'not good'] },
++  },
++  ken: {
++    label: { pos: ['The empty chair, less so today.', 'Old memories, the kind ones.'], neu: ['The quiet house.', 'What she would have said.'], neg: ['Being on my own.', 'That I should have done more.'] },
++    cue: { pos: ['The kettle.', 'My coat and the door.'], neu: ['The radio, perhaps.', 'A walk.'], neg: ['I am not sure I have one.', 'I will think about it.'] },
++    boundary: { pos: ['That will keep till morning.', 'Enough for one day.'], neu: ['Leave it for tomorrow.', 'That is for another day.'], neg: ['I do not think that works for me.', 'I cannot quite do that.'] },
++    data: { pos: ['I slept a little better.', 'Quite well, for once.'], neu: ['Much the same as ever.', 'I wake early, as always.'], neg: ['Poorly, I am afraid.', 'Up in the small hours again.'] },
++  },
++  lina: {
++    label: { pos: ['rota', 'not much'], neu: ['the rota', 'sleep'], neg: ['will i sleep before next shift', 'the rota again'] },
++    cue: { pos: ['shower', 'scrubs off'], neu: ['blackout blinds', 'car park'], neg: ['none', 'no'] },
++    boundary: { pos: ['off duty', 'shift over'], neu: ['not my shift', 'handover done'], neg: ['doesnt work', 'nah'] },
++    data: { pos: ['not bad', 'ok actually'], neu: ['nights', 'didnt sync'], neg: ['awful', 'barely slept'] },
++  },
++  arjun: {
++    label: { pos: ['The deploy. Less now.', 'Tomorrow’s standup.'], neu: ['The three am check.', 'Sprint review.'], neg: ['Whether I’ll wake at three again.', 'The on-call pager.'] },
++    cue: { pos: ['Phone face down.', 'Lights off.'], neu: ['Alarm set.', 'Laptop shut.'], neg: ['Not sure it matters.', 'Haven’t got one.'] },
++    boundary: { pos: ['Ticket closed.', 'Ship it tomorrow.'], neu: ['Out of office.', 'That’s a tomorrow task.'], neg: ['Doesn’t stick.', 'Not really my style.'] },
++    data: { pos: ['Asleep by eleven, up at six.', 'Better than last week.'], neu: ['Woke once around three.', 'Average night.'], neg: ['Awake at three again.', 'Poor. Short night.'] },
++  },
++  sofia: {
++    label: { pos: ['marking', 'nothing'], neu: ['reports', 'the noise'], neg: ['the head', 'parents evening'] },
++    cue: { pos: ['silence', 'door'], neu: ['earplugs', 'car'], neg: ['none', 'skip'] },
++    boundary: { pos: ['bell rang', 'done'], neu: ['not now', 'school’s out'], neg: ['no', 'pass'] },
++    data: { pos: ['fine', 'slept'], neu: ['ok', 'short'], neg: ['bad', 'late'] },
++  },
++  budi: {
++    label: { pos: ['runway lol', 'the round'], neu: ['fundraising', 'is this even working'], neg: ['we run out of cash', 'everything rn'] },
++    cue: { pos: ['coffee lol', 'close tabs'], neu: ['idk walk', 'hoodie up'], neg: ['skip', 'dont have one'] },
++    boundary: { pos: ['ship tmrw', 'later lol'], neu: ['not today', 'eh fine'], neg: ['doesnt work for founders', 'nope'] },
++    data: { pos: ['better ish', 'slept fine'], neu: ['late as usual', 'dunno didnt track'], neg: ['barely', 'up all night coding'] },
++  },
++  grace: {
++    label: { pos: ['Not as loud.', 'Work, a bit.'], neu: ['That I’m behind.', 'Everything.'], neg: ['That nothing will change.', 'All of it.'] },
++    cue: { pos: ['Tea.', 'Curtains open.'], neu: ['Not sure.', 'Blanket.'], neg: ['Nothing.', 'Can’t think.'] },
++    boundary: { pos: ['Tomorrow.', 'That’s enough.'], neu: ['Maybe later.', 'Leave it.'], neg: ['Can’t.', 'No.'] },
++    data: { pos: ['A bit better.', 'Slept more.'], neu: ['As usual.', 'Up and down.'], neg: ['Badly.', 'Not well.'] },
++  },
++  hana: {
++    label: { pos: ['Missing home, less tonight', 'Everyone has friends here'], neu: ['Am I fitting in', 'Group chat silence'], neg: ['Everyone’s moving on without me', 'I don’t belong here'] },
++    cue: { pos: ['Call mum', 'Tea and fairy lights :)'], neu: ['Music on', 'Window open'], neg: ['Not sure tbh', 'No idea yet'] },
++    boundary: { pos: ['Tomorrow is a new day!', 'Enough studying'], neu: ['Phone down', 'It can wait till morning'], neg: ['Doesn’t really work for me', 'Hmm not sure'] },
++    data: { pos: ['Slept okay actually', 'Bit better this week'], neu: ['On and off', 'Late again, phone'], neg: ['Up late, overthinking', 'Not great :('] },
++  },
++}
++
++/** What each persona would never type, and how they go quiet: the other half of the realism brief (shown on Data used). */
++export const REALISM = {
++  maya: { never: ['Capital letters and full stops', 'Long explanations', 'Thanks or praise'], quiet: 'Ignores most typed questions; answers when it is short.' },
++  tomas: { never: ['Feelings words', 'Emoji', 'Small talk'], quiet: 'Skips anything that feels like therapy talk.' },
++  siti: { never: ['More than one line', 'Replies after the kids’ bedtime alert', 'Formal words'], quiet: 'Answers later or not at all when the house is busy.' },
++  ken: { never: ['Slang or emoji', 'One-word replies to an open question', 'Talk about apps'], quiet: 'Answers most questions, slowly, in full sentences.' },
++  lina: { never: ['Chatting', 'Punctuation', 'Anything after a night shift'], quiet: 'Mostly silent; one or two words when she does reply.' },
++  arjun: { never: ['Vague feelings', 'Emoji', 'Praise'], quiet: 'Replies with times and facts, sometimes “not sure”.' },
++  sofia: { never: ['More than three words', 'Questions back', 'Exclamation marks'], quiet: 'Taps rather than types; often silent.' },
++  budi: { never: ['Perfect spelling', 'Long answers', 'Earnest tone'], quiet: 'Fast and sceptical; may test the app instead of answering.' },
++  grace: { never: ['Many words', 'Cheerful tone', 'Detail'], quiet: 'Very low energy: often no reply.' },
++  hana: { never: ['Cold one-word replies', 'Jargon', 'Formal tone'], quiet: 'Chatty at night, quiet in the day.' },
++}
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index 80041f9..fa4c969 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -448,8 +448,12 @@ export function configForV9(base: ReadinessConfig): ReadinessConfig {
+ 
+ /** The approved features shipped (sim) on production's design (v5): U260's configuration. */
+ export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
+-/** Today's configuration: v9 with 125/125 chapter plans and AKP strategic intelligence. */
+-export const READINESS_CONFIG: ReadinessConfig = configForV9(configForV10(READINESS_CONFIG_V5))
++/**
++ * Today's configuration: v9's judgements, reviewed again on 18 Dec 2026 (v10, U307) when the brain gained its metric
++ * registry, goal score and own ideas. Nothing in the judgements changed (they measure simulated runs, they are not a
++ * readiness fact), so the scores are v9's; the review is recorded so the history says the AI change was looked at.
++ */
++export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v10', lastReviewed: '2026-12-18' }
+ 
+ /** One entry per review of the model. Append, never rewrite; the dashboard draws the trend from it. */
+ export const READINESS_HISTORY: { version: string; date: string; real: number; built: number; thinking?: number; quality?: number; note: string }[] = [
+@@ -462,6 +466,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v7', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 77, note: 'Scored on design v10, the current design with the approved features on screen (U262), instead of production v3 (staging v5). Design-side judgements re-made for the product, safety, measurement and brain design; simulation quality 74 → 77 from what the v10 screens add, mock screens (example data, no real generation) at half weight. Production readiness stays 2: v10 is on staging and nothing real changed.' },
+   { version: 'v8', date: '2026-12-11', real: 2, built: 53, thinking: 70, quality: 79, note: 'Scored on design v11, the new current design: v10 plus the market-validation UX (your week, welcome back, a reminder that learns the hour, the change after each chapter and why, Plus offered at the value moment with a 7-day trial, indirect crisis phrases routed to help). Simulation quality 77 → 79 from what the v11 screens add (V11_SCREEN_CREDITS; the reminder is mock, half weight). Production readiness stays 2: v11 is on staging and nothing real changed.' },
+   { version: 'v9', date: '2026-12-13', real: 2, built: 73, thinking: 96, quality: 79, note: 'AKP backend readiness 95 → 100 via deterministic, safety-filtered chapter plans across all 125 StateFlips (7 hand-curated + 118 model-composed drafts prioritized by persona demand for wellness review). Model thinking readiness 70 → 96 with AKP 3.0 structural checks (10/10), zero-fallback semantic matching (1,000/1,000), AKP attribution × unit economics & cover-caching ROI, 12-dimension Wellness Identity audit, 3-layer outcome triangulation blueprint and 6-gate Pilot Launch Tracker. Production readiness stays honestly at 2: REAL_WORLD is unchanged pending backend and real pilot users.' },
++  { version: 'v10', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U307): the brain gained a metric registry (src/brain/metrics.ts), a goal score per moment against its own forecast (goalScore.ts) and its own improvement ideas (ideas.ts). All three measure or propose on simulated runs; none is a readiness fact (no new plan, AKP, persona, judge, recommendation or real-world use), so thinking, production and quality are unchanged. The first real change would be a pilot measuring these metrics on real check-ins.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/simulation/nextIteration.test.ts b/src/admin/data/simulation/nextIteration.test.ts
+new file mode 100644
+index 0000000..7a1f5dd
+--- /dev/null
++++ b/src/admin/data/simulation/nextIteration.test.ts
+@@ -0,0 +1,21 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { NEXT_EXPECT, NEXT_PLAN, nextNow } from './nextIteration'
++import { runLoop } from './predictionLoop'
++import type { SimData } from './simulation'
++
++const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
++
++describe('Next iteration (U307)', () => {
++  it('shows now for every expectation, read from Iteration 1', () => {
++    const now = nextNow(d, runLoop(d))
++    for (const x of NEXT_EXPECT) expect(now[x.id], x.id).toBeTruthy()
++    expect(now.insights).toBe('5/44')
++    expect(now.outcomes).toBe('2/4/4')
++  })
++  it('tests one change in Iteration 2; the rest are later or someone else’s decision', () => {
++    expect(NEXT_PLAN.filter((x) => x.when === 'Iteration 2')).toHaveLength(1)
++    for (const x of NEXT_PLAN) expect(x.detail.length).toBeGreaterThan(x.short.length)
++  })
++})
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+new file mode 100644
+index 0000000..aa10ec5
+--- /dev/null
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -0,0 +1,78 @@
++import { goalSummary } from '../../../brain/goalScore'
++import type { LoopResult } from './predictionLoop'
++import { decisionTally, fmtCounts } from './seriesB'
++import { outcomeCounts, type SimData } from './simulation'
++
++/**
++ * Simulation Board → Next iteration (U307, J413): what we expect Series B · Iteration 2 to show, and what we plan.
++ * Expectations are written BEFORE the run from how the engine works today; they are not results. `nextNow` reads the
++ * current value of each from Iteration 1 so the card shows now → expected.
++ */
++
++export interface Expect { id: string; metric: string; expect: string; dir: 'up' | 'same' | 'down'; short: string; why: string }
++
++export const NEXT_EXPECT: Expect[] = [
++  {
++    id: 'insights', metric: 'Insights seen', expect: 'all', dir: 'up', short: 'Every new insight on a card',
++    why: 'Today an insight only reaches the person when the playbook happens to have an insight card in that chapter. Iteration 2 adds a card in the chapter each new insight fires, so by construction every insight is seen.',
++  },
++  {
++    id: 'outcomes', metric: 'Outcomes', expect: 'same', dir: 'same', short: 'Goal / safety / stopped',
++    why: 'A card’s text feeds no persona rule: plays, replies and check-ins are rolled on the persona’s traits, not on what the card says. So the outcomes should not move. If they do, the engine changed and we say so.',
++  },
++  {
++    id: 'felt', metric: 'Feels better', expect: 'same', dir: 'same', short: 'Check-ins after > before',
++    why: 'Check-in numbers come from the persona’s own lift and dice, which no card reads. Expect the same share; a real person might feel seen, a simulated one cannot.',
++  },
++  {
++    id: 'goal', metric: 'Goal score, all', expect: '≈ same', dir: 'same', short: 'Moments vs forecast',
++    why: 'A card is a statement, not a question, so it adds no moment to score and changes no outcome. The brain’s forecasts stay the same. Expect the same total, give or take nothing.',
++  },
++]
++
++export interface PlanItem { id: string; kind: 'change' | 'variant' | 'fix' | 'gap'; title: string; short: string; detail: string; when: string }
++
++export const NEXT_PLAN: PlanItem[] = [
++  {
++    id: 'insight-card', kind: 'change', title: 'Every new insight on a card', short: 'The one change in Iteration 2.', when: 'Iteration 2',
++    detail: 'When decideFromSignals fires a new insight, the chapter it fires in shows it on an insight card. Same 10 personas, same seed; compared with Iteration 1 and the no-data control, with the prediction loop, goal score and cost beside it.',
++  },
++  {
++    id: 'loop-decides', kind: 'variant', title: 'Loop feeds decisions', short: 'The brain’s estimate picks the reminder hour and question type.', when: 'Variant, later',
++    detail: 'A separate labelled variant: the per-person estimate (for example “typed answers unlikely”) changes what the coach does: chips instead of a typed question, or the reminder at the hour they play. Reality still comes from the persona. Compared against Iteration 2, never mixed into it.',
++  },
++  {
++    id: 'answers-fit', kind: 'fix', title: 'Answers fit the question', short: 'Typed replies picked by what was asked.', when: 'Done · U307',
++    detail: 'Before U307 every typed answer came from one mood bank, so a persona could answer “label the loudest thought” with “Library till late”. Each persona now has answers per question intent in their own voice. Same dice: 10 replies changed wording, 0 outcomes moved.',
++  },
++  {
++    id: 'garmin', kind: 'gap', title: 'Stress rules never fire', short: 'Nobody has a source with stress or energy.', when: 'Later',
++    detail: 'No persona has Garmin (or another source with a stress or body-battery signal), so the stress and energy rules cannot fire. Give one persona Garmin, where their story allows it, as its own labelled run.',
++  },
++  {
++    id: 'referral', kind: 'gap', title: 'Referral fires on noise', short: '“Falling three check-ins” pauses people on small dips.', when: 'Clinical lead',
++    detail: 'The brain’s rule refers someone after three falling check-ins; on simulated noise it pauses four of ten people. The threshold is the clinical lead’s decision, not ours to tune.',
++  },
++  {
++    id: 'chat-cost', kind: 'gap', title: 'Chat turns not priced', short: 'Cost counts chapters only.', when: 'Later',
++    detail: 'The cost model prices a chapter (script, voice, music, image). The chat agents’ own turns have no price in it yet, so cost per chapter here is a floor.',
++  },
++  {
++    id: 'harness', kind: 'gap', title: 'Agent harness', short: 'Real agents on the graph: not built.', when: 'Later',
++    detail: 'The graph shows who hands off to whom; running the real agents on it (the harness) is a later step.',
++  },
++]
++
++/** Iteration 1's value of each expectation, for “now → expected”. */
++export function nextNow(d: SimData, r: LoopResult): Record<string, string> {
++  const ins = decisionTally(d).find((x) => x.type === 'insight')
++  const checks = d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((e) => e.ui === 'rating' && e.checkin && !e.reply?.rule.startsWith('merged')).map((e) => e.checkin!)))
++  const better = checks.filter((x) => x.after > x.before).length
++  const g = goalSummary(r.loop).score
++  return {
++    insights: ins ? `${ins.shown}/${ins.fired}` : '–',
++    outcomes: fmtCounts(outcomeCounts(d)),
++    felt: checks.length ? `${Math.round((better / checks.length) * 100)}%` : '–',
++    goal: `${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(g)}`,
++  }
++}
+diff --git a/src/admin/data/simulation/personaVoice.test.ts b/src/admin/data/simulation/personaVoice.test.ts
+index 753de25..7e634e4 100644
+--- a/src/admin/data/simulation/personaVoice.test.ts
++++ b/src/admin/data/simulation/personaVoice.test.ts
+@@ -13,7 +13,11 @@ type Voice = { line: string; profile: Record<string, string>; noteRate: number;
+ 
+ const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
+ const voicesPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/voices.mjs')).href
+-const loadVoices = async () => ((await import(/* @vite-ignore */ voicesPath)) as { VOICES: Record<string, Voice> }).VOICES
++type Mod = { VOICES: Record<string, Voice>; ANSWERS: Record<string, Record<string, Bank>>; INTENT_OF: Record<string, string>; REALISM: Record<string, { never: string[]; quiet: string }> }
++const loadMod = async () => (await import(/* @vite-ignore */ voicesPath)) as Mod
++const loadVoices = async () => (await loadMod()).VOICES
++/** Every bank a persona types from: feel (the old typed bank), the intent banks (U307) and the mood-chip notes. */
++const banksOf = (m: Mod, id: string): Bank[] => [m.VOICES[id].typed, m.VOICES[id].note, ...Object.values(m.ANSWERS[id] ?? {})]
+ 
+ /** Words a person would not type to a wellness app: its metrics and catalogue, therapy jargon, and praise or thanks. */
+ const BANNED = [
+@@ -50,9 +54,9 @@ describe('persona voice (standing rule J411)', () => {
+   })
+ 
+   it('keeps every bank line short, digit-free, neutral and jargon-free, with no AKP name', async () => {
+-    const V = await loadVoices()
++    const m = await loadMod()
+     const names = akps().map((a) => a.name.toLowerCase()).filter((n) => n.length > 5)
+-    for (const [id, v] of Object.entries(V)) for (const bank of [v.typed, v.note]) for (const line of Object.values(bank).flat()) {
++    for (const id of Object.keys(m.VOICES)) for (const bank of banksOf(m, id)) for (const line of Object.values(bank).flat()) {
+       const where = `${id}: “${line}”`
+       expect(line.length, where).toBeLessThanOrEqual(MAX_CHARS)
+       expect(/\d/.test(line), `${where} has a number`).toBe(false)
+@@ -62,9 +66,9 @@ describe('persona voice (standing rule J411)', () => {
+   }, 30_000)
+ 
+   it('varies: no line twice in one bank, and no sentence of 3+ words shared by two personas', async () => {
+-    const V = await loadVoices()
++    const m = await loadMod()
+     const owner = new Map<string, string>()
+-    for (const [id, v] of Object.entries(V)) for (const bank of [v.typed, v.note]) for (const xs of Object.values(bank)) {
++    for (const id of Object.keys(m.VOICES)) for (const bank of banksOf(m, id)) for (const xs of Object.values(bank)) {
+       expect(new Set(xs).size, `${id} repeats a line`).toBe(xs.length)
+       for (const x of xs) {
+         if (x.split(/\s+/).length < 3) continue
+@@ -93,4 +97,30 @@ describe('persona voice (standing rule J411)', () => {
+     const bare = ratings.filter((t) => !t.includes(' · ')).length
+     expect(bare / ratings.length).toBeGreaterThan(0.4)
+   })
++
++  it('answers what was asked: every typed reply comes from the bank of its question’s intent (J413 / U307)', async () => {
++    const m = await loadMod()
++    let n = 0
++    for (const p of d.personas) for (const c of p.chapters) for (const e of c.log) {
++      if (e.ui !== 'typed' || !e.reply?.t) continue
++      const intent = m.INTENT_OF[e.id]
++      expect(intent, `${p.id} ${e.id} has no intent`).toBeTruthy()
++      const bank = intent === 'feel' ? m.VOICES[p.id].typed : m.ANSWERS[p.id][intent]
++      expect(Object.values(bank).flat(), `${p.id} answered ${e.id} (${intent}) with “${e.reply.t}”`).toContain(e.reply.t)
++      n++
++    }
++    expect(n).toBeGreaterThanOrEqual(10)
++  })
++
++  it('every persona has answer banks for every intent and mood, a never-list and how they go quiet, all shown on the board', async () => {
++    const m = await loadMod()
++    const intents = [...new Set(Object.values(m.INTENT_OF))].filter((x) => x !== 'feel')
++    for (const p of d.personas) {
++      for (const i of intents) for (const k of ['pos', 'neu', 'neg'] as const) expect(m.ANSWERS[p.id][i][k].length, `${p.id} ${i} ${k}`).toBeGreaterThanOrEqual(2)
++      expect(m.REALISM[p.id].never.length).toBeGreaterThanOrEqual(3)
++      expect(p.voice?.never).toEqual(m.REALISM[p.id].never)
++      expect(p.voice?.quiet).toBe(m.REALISM[p.id].quiet)
++      expect(Object.keys(p.voice?.examples ?? {})).toEqual(['feel', 'label', 'cue', 'boundary'])
++    }
++  })
+ })
+diff --git a/src/admin/data/simulation/predictionLoop.ts b/src/admin/data/simulation/predictionLoop.ts
+index dcbb749..b03d36b 100644
+--- a/src/admin/data/simulation/predictionLoop.ts
++++ b/src/admin/data/simulation/predictionLoop.ts
+@@ -9,7 +9,8 @@ import {
+   type Prediction,
+   type Score,
+ } from '../../../brain/analysis'
+-import { GOALS, type MetricId } from '../productGoals'
++import { metric } from '../../../brain/metrics'
++import type { MetricId } from '../productGoals'
+ import type { Chapter, LogEntry, Persona, SimData } from './simulation'
+ 
+ /**
+@@ -24,7 +25,7 @@ import type { Chapter, LogEntry, Persona, SimData } from './simulation'
+ 
+ const isMerged = (e: LogEntry) => !!e.reply?.rule.startsWith('merged chapter')
+ 
+-function kindOf(e: LogEntry): EngagementKind | null {
++export function kindOf(e: LogEntry): EngagementKind | null {
+   if (!e.reply || e.reply.kind === 'n/a' || isMerged(e)) return null
+   if (e.ui === 'confirm') return 'play'
+   if (e.ui === 'typed') return 'reply-typed'
+@@ -119,12 +120,12 @@ export interface MetricRow { id: MetricId; label: string; target: number; value:
+ const playedDays = (p: Persona) => p.chapters.filter((c) => c.play.ok).map((c) => c.play.attempts.at(-1)!.day)
+ 
+ /**
+- * The product goals (Admin → Product goals, productGoals.ts) the simulation can stand in for, computed from the run.
+- * Each mapping is ours and stated in `how`; the targets are the product goals' own numbers, never re-set here.
++ * The product goals the simulation can stand in for, computed from the run. Names, targets and the mapping text
++ * (`how` = the registry's `sim`) come from the AI brain's metric registry (src/brain/metrics.ts, U307), which reads
++ * its targets from Admin → Product goals; nothing is re-set here.
+  */
+ export function metricsVsTargets(d: SimData): MetricRow[] {
+   const ps = d.personas
+-  const goal = (id: MetricId) => GOALS.find((g) => g.id === id)!
+   const share = (k: number, n: number) => (n ? Math.round((k / n) * 1000) / 1000 : 0)
+   const act = ps.filter((p) => p.chapters[0]?.play.attempts[0]?.ok).length
+   const checks = ps.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((e) => e.ui === 'rating' && e.checkin && !isMerged(e)).map((e) => e.checkin!)))
+@@ -134,13 +135,16 @@ export function metricsVsTargets(d: SimData): MetricRow[] {
+   const d30 = ps.filter((p) => playedDays(p).some((x) => x >= 31)).length
+   const perWeek = ps.map((p) => { const ds = playedDays(p); return ds.length ? ds.length / Math.max(1, Math.ceil(Math.max(...ds) / 7)) : 0 }).sort((a, b) => a - b)
+   const median = perWeek.length ? (perWeek[(perWeek.length - 1) >> 1] + perWeek[perWeek.length >> 1]) / 2 : 0
+-  const row = (id: MetricId, value: number, unit: 'share' | 'count', how: string, n: string): MetricRow => ({ id, label: goal(id).label, target: goal(id).target, value, unit, how, n })
++  const row = (id: MetricId, value: number, unit: 'share' | 'count', n: string): MetricRow => {
++    const m = metric(id)!
++    return { id, label: m.name, target: m.target as number, value, unit, how: m.sim, n }
++  }
+   return [
+-    row('activation', share(act, ps.length), 'share', 'Played chapter 1 on the first day it was offered.', `${act}/${ps.length} people`),
+-    row('felt', share(better, checks.length), 'share', 'Check-ins where after is higher than before.', `${better}/${checks.length} check-ins`),
+-    row('stateflip', share(flips, ps.length), 'share', 'Reached the StateFlip chapter of their plan.', `${flips}/${ps.length} people`),
+-    row('d7', share(d7, ps.length), 'share', 'Played a chapter on day 8 or later.', `${d7}/${ps.length} people`),
+-    row('d30', share(d30, ps.length), 'share', 'Played a chapter on day 31 or later.', `${d30}/${ps.length} people`),
+-    row('chapters-week', Math.round(median * 10) / 10, 'count', 'Median chapters played per active week.', `${ps.length} people`),
++    row('activation', share(act, ps.length), 'share', `${act}/${ps.length} people`),
++    row('felt', share(better, checks.length), 'share', `${better}/${checks.length} check-ins`),
++    row('stateflip', share(flips, ps.length), 'share', `${flips}/${ps.length} people`),
++    row('d7', share(d7, ps.length), 'share', `${d7}/${ps.length} people`),
++    row('d30', share(d30, ps.length), 'share', `${d30}/${ps.length} people`),
++    row('chapters-week', Math.round(median * 10) / 10, 'count', `${ps.length} people`),
+   ]
+ }
+diff --git a/src/admin/data/simulation/sessionScore.test.ts b/src/admin/data/simulation/sessionScore.test.ts
+new file mode 100644
+index 0000000..23f7619
+--- /dev/null
++++ b/src/admin/data/simulation/sessionScore.test.ts
+@@ -0,0 +1,75 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { total } from '../costModel'
++import { costPerFlipAt, mediaCostAt } from '../chapters'
++import { runLoop } from './predictionLoop'
++import { chapterCost, costSummary, costUpTo, deskTotals, goalByPerson, logRows, MODEL_PER_CHAPTER, MODEL_PER_FLIP, overallIdeas, personaIdeas, scoredMoments, sessionMap } from './sessionScore'
++import type { SimData } from './simulation'
++
++const d = JSON.parse(readFileSync(resolve(__dirname, 'seriesB-iteration1.json'), 'utf8')) as SimData
++const r = runLoop(d)
++
++describe('goal score, AI cost and wellness map per session (U307)', () => {
++  it('scores every brain moment; the running line ends at the person’s total', () => {
++    for (const p of d.personas) {
++      const ms = scoredMoments(r, p.id)
++      expect(ms.length).toBe(r.loop.filter((x) => x.person === p.id).length)
++      const sum = Math.round(ms.reduce((s, x) => s + x.s.points, 0) * 100) / 100
++      expect(ms.at(-1)?.running ?? 0).toBeCloseTo(sum, 1)
++    }
++    expect(goalByPerson(d, r)).toHaveLength(10)
++  })
++
++  it('reuses the cost model’s prices, not new ones ($0.47 at 10 min, $26.46 per flip)', () => {
++    expect(MODEL_PER_CHAPTER).toBeCloseTo(total(mediaCostAt(10)), 10)
++    expect(MODEL_PER_CHAPTER.toFixed(2)).toBe('0.47')
++    expect(MODEL_PER_FLIP).toBeCloseTo(costPerFlipAt(total(mediaCostAt(10))), 10)
++    expect(MODEL_PER_FLIP.toFixed(2)).toBe('26.46')
++    const c = d.personas[0].chapters[0]
++    expect(chapterCost(c).usd).toBeCloseTo(chapterCost(c).builds * total(mediaCostAt(c.play.minutes)), 10)
++  })
++
++  it('cost adds up: per person, per chapter, per StateFlip', () => {
++    const s = costSummary(d)
++    expect(s.total).toBeCloseTo(s.rows.reduce((a, b) => a + b.usd, 0), 10)
++    expect(s.flips).toBe(d.personas.filter((p) => p.end.outcome === 'flip').length)
++    expect(s.perFlip).toBeCloseTo(s.total / s.flips, 10)
++    const p = d.personas[0]
++    expect(costUpTo(p, p.chapters.length)).toBeCloseTo(s.rows[0].usd, 10)
++  })
++
++  it('wellness map: lights a block only after a better check-in, never before its chapter', () => {
++    const p = d.personas.find((x) => x.id === 'tomas')!
++    const ms = scoredMoments(r, p.id)
++    const all = sessionMap(p, ms)
++    expect(all.bad[0].id).toBe('stress')
++    expect(all.blocks.length).toBeGreaterThan(0)
++    for (const b of all.blocks) expect(b.lit).toBe(b.better > 0)
++    expect(sessionMap(p, ms, 0).blocks).toHaveLength(0)
++    expect(all.reached).toBe(true)
++  })
++})
++
++describe('two-way log and the AI’s ideas on the run (U307 A and B)', () => {
++  it('logs AI actions and the person’s moments; only the person’s moments score, AI rows are 0', () => {
++    for (const p of d.personas) {
++      const ms = scoredMoments(r, p.id)
++      const rows = logRows(p, ms)
++      expect(rows.filter((x) => x.who === 'user')).toHaveLength(ms.length)
++      for (const x of rows) if (x.who === 'ai') expect(x.points).toBe(0)
++      expect(rows.at(-1)?.running ?? 0).toBeCloseTo(ms.at(-1)?.running ?? 0, 5)
++      const t = deskTotals(rows, rows.length)
++      expect(Object.values(t).reduce((a, b) => a + b, 0)).toBeCloseTo(ms.reduce((s, m) => s + m.s.points, 0), 1)
++    }
++    const tomas = logRows(d.personas[1], scoredMoments(r, 'tomas'))
++    expect(tomas.some((x) => x.mark === 'insight')).toBe(true)
++    expect(tomas.some((x) => x.label === 'AKP swapped')).toBe(true)
++  })
++  it('the AI’s ideas come from the data: Iteration 1 flags typed silence, unseen insights and the referral rule', () => {
++    const all = overallIdeas(d, r).map((i) => i.rule)
++    expect(all).toEqual(expect.arrayContaining(['typed-silence', 'insights-unseen', 'referral-noise']))
++    expect(personaIdeas(d.personas[1], scoredMoments(r, 'tomas'))).toEqual([])
++    for (const p of d.personas) for (const i of personaIdeas(p, scoredMoments(r, p.id))) if (i.rule === 'referral-noise') expect(i.review?.who).toBe('Clinical lead')
++  })
++})
+diff --git a/src/admin/data/simulation/sessionScore.ts b/src/admin/data/simulation/sessionScore.ts
+new file mode 100644
+index 0000000..9a429e6
+--- /dev/null
++++ b/src/admin/data/simulation/sessionScore.ts
+@@ -0,0 +1,257 @@
++import { goalLine, goalSummary, momentScore, type MomentScore } from '../../../brain/goalScore'
++import { emptyKinds, mergeInputs, proposeIdeas, type Idea, type IdeaInput } from '../../../brain/ideas'
++import type { Prediction } from '../../../brain/analysis'
++import { costPerFlipAt, mediaCostAt, MODEL_MINUTES } from '../chapters'
++import { total } from '../costModel'
++import { LINKS, node, type HealingLink, type HealingNode } from '../healingMap'
++import { kindOf, type LoopResult } from './predictionLoop'
++import type { Chapter, Goal, Persona, SimData } from './simulation'
++
++/**
++ * Simulation Board (U307, J413): the goal score, the AI cost and the wellness map, per session.
++ * Reads the committed iteration and the brain's loop; changes nothing in either.
++ */
++
++/** Display helpers: dollars, and a signed number with a real minus. */
++export const usd = (x: number) => `$${x.toFixed(2)}`
++export const signed = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100) / 100)}`
++
++/* ------------------------------------------------------------ goal score per moment */
++
++export interface ScoredMoment extends Prediction { s: MomentScore; running: number }
++
++export function scoredMoments(r: LoopResult, personId: string): ScoredMoment[] {
++  const xs = r.loop.filter((x) => x.person === personId)
++  const line = goalLine(xs)
++  return xs.map((x, i) => ({ ...x, s: momentScore(x), running: line[i] }))
++}
++
++export function goalByPerson(d: SimData, r: LoopResult): { id: string; name: string; outcome: Persona['end']['outcome']; line: number[]; score: number; up: number; down: number; n: number }[] {
++  return d.personas.map((p) => {
++    const xs = r.loop.filter((x) => x.person === p.id)
++    return { id: p.id, name: p.name, outcome: p.end.outcome, line: goalLine(xs), ...goalSummary(xs) }
++  })
++}
++
++/* ------------------------------------------------------------ AI cost per chapter */
++
++/**
++ * The cost model's price, reused (no new prices): chapters.ts mediaCostAt(minutes), Balanced preset, stage 1, at the
++ * chapter's own length. ASSUMPTIONS (labelled): a chapter is built once when it is offered, played or not (the board's
++ * build events), and a swap tweak rebuilds it once more. Chat turns are not priced: the cost model has no price for them.
++ */
++export const chapterPrice = (minutes: number) => total(mediaCostAt(minutes))
++export const MODEL_PER_CHAPTER = chapterPrice(MODEL_MINUTES)
++export const MODEL_PER_FLIP = costPerFlipAt(MODEL_PER_CHAPTER)
++
++export interface ChapterCost { ch: number; minutes: number; builds: number; usd: number; played: boolean }
++
++export function chapterCost(c: Chapter): ChapterCost {
++  const rebuilds = c.log.filter((e) => e.ui === 'change' && e.swap).length
++  const builds = 1 + rebuilds
++  return { ch: c.n, minutes: c.play.minutes, builds, usd: builds * chapterPrice(c.play.minutes), played: c.play.ok }
++}
++
++export const personaCosts = (p: Persona) => p.chapters.map(chapterCost)
++
++export interface CostSummary {
++  rows: { id: string; name: string; usd: number; chapters: number; played: number; flip: boolean }[]
++  total: number
++  flips: number
++  perFlip: number | null
++  perChapter: number
++  perPlayed: number
++  chapters: number
++}
++
++export function costSummary(d: SimData): CostSummary {
++  const rows = d.personas.map((p) => {
++    const cs = personaCosts(p)
++    return { id: p.id, name: p.name, usd: cs.reduce((s, c) => s + c.usd, 0), chapters: cs.length, played: cs.filter((c) => c.played).length, flip: p.end.outcome === 'flip' }
++  })
++  const sum = rows.reduce((s, r) => s + r.usd, 0)
++  const chapters = rows.reduce((s, r) => s + r.chapters, 0)
++  const played = rows.reduce((s, r) => s + r.played, 0)
++  const flips = rows.filter((r) => r.flip).length
++  return { rows, total: sum, flips, perFlip: flips ? sum / flips : null, perChapter: chapters ? sum / chapters : 0, perPlayed: played ? sum / played : 0, chapters }
++}
++
++/** Cost so far, up to and including chapter `ch` of this person. */
++export const costUpTo = (p: Persona, ch: number) => personaCosts(p).filter((c) => c.ch <= ch).reduce((s, c) => s + c.usd, 0)
++
++/* ------------------------------------------------------------ wellness map per session */
++
++/**
++ * Our mapping (labelled on the board) from what a chapter contains to the Wellness Map's nodes (healingMap.ts):
++ * the bad state of the goal, the building block each lead practice or tweak is closest to, and the good state.
++ */
++export const BAD_OF: Record<Goal, string> = { sleep: 'poor-sleep', stress: 'stress', anxiety: 'racing-mind', 'low-mood': 'low-mood' }
++export const GOOD_OF: Record<Goal, string> = { sleep: 'deep-sleep', stress: 'calm', anxiety: 'calm', 'low-mood': 'lighter-mood' }
++export const TRIGGER_BAD: Record<string, string> = { 'body-tension': 'wired-body', withdrawal: 'lonely', 'racing-mind': 'racing-mind' }
++export const BLOCK_OF_LEAD: Record<string, string> = {
++  'Breathing techniques': 'longer-exhale', Calmness: 'steady-pulse', 'Grounding and centering': 'body-scan', 'Physical grounding ritual': 'body-scan',
++  'Gratitude practices': 'gratitude', 'Joyful vitality': 'warm-light', 'Reflective journaling': 'gentle-noting', 'Self-Compassion': 'kind-words', 'Three good things': 'gratitude',
++  'Breath Synchronization': 'slow-breath', 'Mind-Body Synchronization': 'body-scan', 'Paradoxical intention for sleep': 'gentle-noting', 'Relaxation Routines': 'body-scan',
++  'Respiratory Awareness': 'slow-breath', 'Sleep Hygiene': 'warm-dim', 'Sleep Optimization': 'voice-fades', 'Sleep Quality': 'warm-dim', 'Stress Recovery': 'longer-exhale',
++  'Stress recovery': 'longer-exhale', 'Emotional regulation': 'longer-exhale', 'Emotional stability states': 'steady-pulse', 'Masterful letting go': 'gentle-noting',
++  'Progressive relaxation': 'body-scan', 'Resilience building': 'steady-pulse',
++}
++export const BLOCK_OF_TWEAK: Record<string, string> = {
++  'Pink noise': 'no-melody', '110 words a minute': 'fewer-words', 'Low warm baritone': 'low-tones', 'Tempo 55 BPM': 'low-tones', 'Tempo 66 BPM': 'steady-pulse',
++  'Felt piano': 'steady-pulse', 'Extended exhale 4 in 6 out': 'longer-exhale', 'Clear mid-range': 'fewer-words',
++}
++
++export interface MapBlock { node: HealingNode; chapters: number[]; better: number; checks: number; points: number; lit: boolean; from: 'lead' | 'tweak' | 'both' }
++export interface SessionMap {
++  bad: HealingNode[]
++  good: HealingNode[]
++  blocks: MapBlock[]
++  links: (HealingLink | { from: string; to: string; provenance: 'none' })[]
++  litGood: string[]
++  reached: boolean
++}
++
++/**
++ * The person's own map up to chapter `upTo`. A block lights when a played chapter that used it had a better check-in
++ * after than before; its points are the goal-score points of that chapter's moments. Association, not cause.
++ */
++export function sessionMap(p: Persona, moments: ScoredMoment[], upTo = Infinity): SessionMap {
++  const bad = [BAD_OF[p.flip], p.badState?.trigger ? TRIGGER_BAD[p.badState.trigger] : undefined].filter((x, i, a): x is string => !!x && a.indexOf(x) === i).map((id) => node(id)!)
++  const goodIds = [GOOD_OF[p.flip]]
++  const m = new Map<string, MapBlock>()
++  const add = (id: string | undefined, c: Chapter, from: 'lead' | 'tweak') => {
++    if (!id) return
++    const n = node(id)
++    if (!n) return
++    const b = m.get(id) ?? { node: n, chapters: [], better: 0, checks: 0, points: 0, lit: false, from }
++    if (b.from !== from) b.from = 'both'
++    if (!b.chapters.includes(c.n)) {
++      b.chapters.push(c.n)
++      const ck = c.log.find((e) => e.ui === 'rating' && e.checkin)?.checkin
++      if (c.play.ok && ck) { b.checks++; if (ck.after > ck.before) b.better++ }
++      b.points += moments.filter((x) => x.chapter === c.n).reduce((s, x) => s + x.s.points, 0)
++    }
++    b.lit = b.better > 0
++    m.set(id, b)
++  }
++  for (const c of p.chapters) {
++    if (c.n > upTo || !c.play.ok) continue
++    add(BLOCK_OF_LEAD[c.steered.lead ?? c.brain.lead], c, 'lead')
++    for (const t of p.tweaks) if (t.ch <= c.n) add(BLOCK_OF_TWEAK[t.name], c, 'tweak')
++  }
++  const blocks = [...m.values()].map((b) => ({ ...b, points: Math.round(b.points * 100) / 100 })).sort((a, b) => b.chapters.length - a.chapters.length)
++  for (const b of blocks) for (const l of LINKS) if (l.from === b.node.id && node(l.to)?.ring === 'good' && !goodIds.includes(l.to) && goodIds.length < 3) goodIds.push(l.to)
++  const good = goodIds.map((id) => node(id)!)
++  const links: SessionMap['links'] = []
++  for (const b of blocks) {
++    for (const s of bad) links.push(LINKS.find((l) => l.from === s.id && l.to === b.node.id) ?? { from: s.id, to: b.node.id, provenance: 'none' })
++    for (const g of good) { const l = LINKS.find((x) => x.from === b.node.id && x.to === g.id); if (l) links.push(l) }
++  }
++  const litGood = good.filter((g) => blocks.some((b) => b.lit && links.some((l) => l.from === b.node.id && l.to === g.id))).map((g) => g.id)
++  return { bad, good, blocks, links, litGood, reached: p.end.outcome === 'flip' && upTo >= p.end.ch }
++}
++
++/* ------------------------------------------------------------ the two-way log (U307 addendum) */
++
++/**
++ * One row of the real-time log, either way: what the AI did (an insight made, an uplift such as an AKP swapped, a
++ * reminder moved, a chapter shortened or a change sheet built, a coach message, a build) or what the person did.
++ * Only the person's moments are scored (weight × outcome vs forecast); an AI row scores 0 by definition and the
++ * person's reaction right after it carries the score. No AI row is credited with the reaction: that would claim cause.
++ */
++export type RowMark = 'insight' | 'uplift' | null
++export interface LogRow {
++  who: 'ai' | 'user'
++  agent: string
++  chapter: number
++  day: number
++  label: string
++  why: string
++  detail: string
++  points: number
++  running: number
++  mark: RowMark
++  moment?: ScoredMoment
++}
++
++const SOURCE_LABEL: Record<string, string> = { 'apple-health': 'Apple Health', 'health-connect': 'Health Connect', garmin: 'Garmin', todoist: 'Todoist', 'google-calendar': 'Google Calendar' }
++const srcText = (vs: { source: string }[]) => [...new Set(vs.map((v) => SOURCE_LABEL[v.source] ?? v.source))].join(', ') || 'no data'
++
++/** The desk: the coach and the agents that act in a chapter (Safety & Scope only speaks when a safety rule fires). */
++export const DESK = ['Front coach', 'State & Context', 'Arc & Pacing', 'AKP & Lego', 'Audio & Cache', 'Flip Evaluator', 'Reminder'] as const
++
++export function logRows(p: Persona, moments: ScoredMoment[]): LogRow[] {
++  const rows: LogRow[] = []
++  let k = 0
++  let running = 0
++  const ai = (c: Chapter, agent: string, label: string, why: string, detail: string, mark: RowMark = null) =>
++    rows.push({ who: 'ai', agent, chapter: c.n, day: c.play.attempts[0]?.day ?? c.brain.day, label, why, detail, points: 0, running, mark })
++  for (const c of p.chapters) {
++    for (const x of c.data?.decisions ?? []) {
++      const from = srcText(x.values)
++      if (x.type === 'insight') ai(c, 'State & Context', 'Insight made', `${x.shown ? 'Shown on a card' : 'Not shown'} · from ${from}`, `${x.text} Rule ${x.rule}. ${x.effect}.`, 'insight')
++      else if (x.type === 'dose-down') ai(c, 'Arc & Pacing', 'Chapter shortened', `From ${from}`, `${x.text} ${x.effect}.`, 'uplift')
++      else if (x.type === 'reminder') ai(c, 'Reminder', 'Reminder moved', `From ${from}`, `${x.text} ${x.effect}.`, 'uplift')
++      else if (x.type === 'missing') ai(c, 'State & Context', 'Asked for missing data', 'No readings for 3 days', x.text, null)
++      else ai(c, 'State & Context', 'Saw they were already ok', `From ${from}`, `${x.text} ${x.effect}.`, null)
++    }
++    for (const r of c.reminders) ai(c, r.agent, 'Reminder sent', r.text.slice(0, 48), r.text)
++    let built = false
++    for (const e of c.log) {
++      if (e.ui === 'change' && e.sheet?.opened) ai(c, 'AKP & Lego', 'Change sheet built', `${e.sheet.diagnosis.length + e.sheet.experiments.length} options for this chapter`, e.sheet.context, 'uplift')
++      if (kindOf(e)) {
++        const m = moments[k++]
++        if (m) {
++          running = m.running
++          rows.push({ who: 'user', agent: m.agent, chapter: c.n, day: m.day, label: e.text.slice(0, 80), why: m.s.why, detail: m.s.detail, points: m.s.points, running, mark: null, moment: m })
++        }
++        if (e.ui === 'confirm' && !built && c.play.ok) {
++          built = true
++          ai(c, 'Audio & Cache', 'Chapter built', `${c.play.minutes} min · ${c.steered.lead ?? c.brain.lead}`, 'Script, voice, music and image made for this chapter (AKP & Lego picks, Audio & Cache renders).')
++        }
++        if (e.swap) ai(c, 'AKP & Lego', 'AKP swapped', `${e.swap.dim}: ${e.swap.name}`, `The person picked a change; the next build uses ${e.swap.name} (${e.swap.dim}).`, 'uplift')
++      } else if (!e.reply?.rule.startsWith('merged')) {
++        ai(c, e.agent, e.ui === 'insight' ? 'Insight card shown' : e.ui === 'data' ? 'Data card shown' : e.ui === 'flip' ? 'StateFlip check' : e.ui === 'next' ? 'Next chapter queued' : 'Coach message', e.text.slice(0, 60), e.text, e.ui === 'insight' ? 'insight' : null)
++      }
++    }
++  }
++  return rows
++}
++
++/** Each desk member's running total of the scores of the moments they asked for, up to row `upTo`. */
++export function deskTotals(rows: LogRow[], upTo: number): Record<string, number> {
++  const t: Record<string, number> = Object.fromEntries(DESK.map((a) => [a, 0]))
++  for (const r of rows.slice(0, upTo)) if (r.who === 'user') t[r.agent] = Math.round(((t[r.agent] ?? 0) + r.points) * 100) / 100
++  return t
++}
++
++/* ------------------------------------------------------------ the AI's own ideas (U307 Stage B) */
++
++/** What the brain's Analysis reads for its ideas: only the scored moments and its own decisions, never a roll or trait. */
++export function ideaInput(p: Persona, moments: ScoredMoment[]): IdeaInput {
++  const kinds = emptyKinds()
++  for (const m of moments) {
++    const k = kinds[m.kind]
++    k.n++
++    if (m.actual) k.yes++
++    k.score = Math.round((k.score + m.s.points) * 100) / 100
++    if (!m.actual && !k.chapters.includes(m.chapter)) k.chapters.push(m.chapter)
++  }
++  const ins = p.chapters.flatMap((c) => (c.data?.decisions ?? []).filter((x) => x.type === 'insight').map((x) => ({ c: c.n, shown: x.shown })))
++  const down = moments.filter((m) => m.kind === 'checkin' && m.moodDelta != null && m.moodDelta < 0)
++  return {
++    id: p.id, name: p.name, kinds,
++    insights: { fired: ins.length, shown: ins.filter((x) => x.shown).length, chapters: [...new Set(ins.filter((x) => !x.shown).map((x) => x.c))] },
++    moodDown: { n: down.length, score: Math.round(down.reduce((s, m) => s + m.s.points, 0) * 100) / 100, chapters: down.map((m) => m.chapter) },
++    paused: p.end.outcome === 'care',
++  }
++}
++
++export const personaIdeas = (p: Persona, moments: ScoredMoment[]): Idea[] => proposeIdeas(ideaInput(p, moments))
++
++/** The overall list: the ideas for everyone together, each with the people it also fired for. */
++export function overallIdeas(d: SimData, r: LoopResult): (Idea & { people: string[] })[] {
++  const inputs = d.personas.map((p) => ideaInput(p, scoredMoments(r, p.id)))
++  const per = inputs.map((x) => ({ name: x.name, rules: new Set(proposeIdeas(x, 7).map((i) => i.rule)) }))
++  return proposeIdeas(mergeInputs(inputs), 5).map((i) => ({ ...i, people: per.filter((x) => x.rules.has(i.rule)).map((x) => x.name) }))
++}
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index fb7cf12..5437c05 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -139,7 +139,14 @@ export interface Persona {
+   sourcesWhy?: string
+   syncGap?: string
+   /** Series B (J411): how this persona types, one plain line plus the profile behind the ⓘ (voices.mjs). */
+-  voice?: { line: string; profile: Record<string, string> }
++  voice?: {
++    line: string
++    profile: Record<string, string>
++    /** J413 / U307: what they would never type, how they go quiet, and one example answer per question intent. */
++    never?: string[]
++    quiet?: string
++    examples?: Record<string, string>
++  }
+ }
+ 
+ /** A persona's bad state for planForBadState (src/admin/data/badStatePlan.ts). */
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index fbc53f0..396030b 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -89,7 +89,41 @@ describe('SimulationBoardPage', () => {
+     fireEvent.click(screen.getByRole('button', { name: 'All moments' }))
+     const rows = document.querySelectorAll('[data-sim-log-row]')
+     expect(rows.length).toBeGreaterThan(20)
+-    expect(rows[0].textContent).toMatch(/\d+% → /)
++    expect(document.querySelector('[data-sim-log-row="user"]')!.textContent).toMatch(/\d+% → /)
++    expect(document.querySelectorAll('[data-sim-log-row="ai"]').length).toBeGreaterThan(5)
++    for (const r of document.querySelectorAll('[data-sim-log-row="ai"] [data-sim-points]')) expect(r.textContent).toBe('0')
++    expect(document.querySelectorAll('[data-sim-desk] li').length).toBe(7)
++    expect(document.querySelectorAll('[data-sim-mark]').length).toBeGreaterThan(0)
++    expect(screen.getByRole('region', { name: /The AI’s own ideas · Maya/ })).toBeTruthy()
+     expect(screen.getByRole('region', { name: 'Agent graph' }).textContent).toMatch(/Harness · later/)
+   })
++
++  it('scores each moment and counts AI cost per chapter in the log, and lights the wellness map (U307)', async () => {
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Real-time log' }, { timeout: 5000 })
++    fireEvent.click(screen.getByRole('button', { name: 'All moments' }))
++    const pts = [...document.querySelectorAll('[data-sim-points]')].map((x) => x.textContent ?? '')
++    expect(pts.length).toBe(document.querySelectorAll('[data-sim-log-row]').length)
++    expect(pts.some((t) => t.startsWith('+')) && pts.some((t) => t.startsWith('−'))).toBe(true)
++    expect(document.querySelectorAll('[data-sim-log-chapter]').length).toBeGreaterThan(5)
++    expect(document.querySelector('[data-sim-chapter-cost]')?.textContent).toMatch(/^\$\d+\.\d\d$/)
++    expect(document.querySelector('[data-sim-cost-now]')?.textContent).toMatch(/^\$\d+\.\d\d$/)
++    expect(document.querySelector('[data-sim-goalchart]')).toBeTruthy()
++    expect(screen.getByRole('region', { name: 'Wellness map for this session' }).textContent).toMatch(/Association, not cause/)
++  })
++
++  it('has a Next iteration tab with expectations and the plan, and Data used shows voices and the metric registry', async () => {
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=next']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'What we expect' }, { timeout: 5000 })
++    expect(screen.getByRole('tab', { name: /Next iteration/ }).getAttribute('aria-selected')).toBe('true')
++    expect(document.querySelectorAll('[data-sim-expect]').length).toBe(4)
++    expect(document.querySelectorAll('[data-sim-idea]').length).toBeGreaterThanOrEqual(3)
++    expect(document.querySelectorAll('[data-sim-review]').length).toBeGreaterThan(0)
++    expect(document.querySelectorAll('[data-sim-plan]').length).toBeGreaterThanOrEqual(5)
++    fireEvent.click(screen.getByRole('tab', { name: /Data used/ }))
++    expect(document.querySelectorAll('[data-sim-voice-card]').length).toBe(10)
++    expect(screen.getByRole('region', { name: 'Metrics in the AI brain' })).toBeTruthy()
++    fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
++    expect(document.querySelectorAll('[data-sim-person-score]').length).toBe(10)
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 9f2b30a..e36576c 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -48,6 +48,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
+ import { PageHeader } from '../components/ui'
+ import { useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
++import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
++import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
++import { runLoop } from '../data/simulation/predictionLoop'
+ import {
+   GOALS,
+   DEFAULT_ITERATION,
+@@ -1073,11 +1076,12 @@ function PersonaDetail({ d, p, startCh, view, setView }: { d: SimData; p: Person
+   )
+ }
+ 
+-export type SimTab = 'results' | 'simulation' | 'data'
++export type SimTab = 'results' | 'simulation' | 'data' | 'next'
+ const TABS: { id: SimTab; label: string; icon: LucideIcon }[] = [
+   { id: 'results', label: 'Results', icon: ChartColumn },
+   { id: 'simulation', label: 'Simulation', icon: Play },
+   { id: 'data', label: 'Data used', icon: Database },
++  { id: 'next', label: 'Next iteration', icon: SkipForward },
+ ]
+ 
+ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+@@ -1108,6 +1112,8 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+   const [logCh, setLogCh] = useState(1)
+   const detailRef = useRef<HTMLDivElement>(null)
+   const byId = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
++  const loop = useMemo(() => runLoop(d), [d])
++  const moments = useMemo(() => scoredMoments(loop, p.id), [loop, p.id])
+ 
+   const pick = (id: string, ch = 1) => {
+     setSel((x) => ({ pid: id, ch, nonce: x.nonce + 1 }))
+@@ -1134,6 +1140,7 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+           </div>
+         </section>
+         <GoalsVsRun d={d} />
++        <ScoreAndCost d={d} r={loop} onPick={(id) => pick(id)} />
+         <Predictions d={d} />
+         {d.series === 'B' && <SeriesBSummary d={d} onPick={(id, ch) => pick(id, ch)} />}
+       </div>
+@@ -1152,16 +1159,19 @@ function Board({ d, iterationLabel, tab, setTab }: { d: SimData; iterationLabel:
+           <RealtimeLog key={p.id} d={d} p={p} onChapter={setLogCh} />
+           <AgentGraph p={p} ch={logCh} />
+         </section>
++        <SessionWellnessMap p={p} moments={moments} upTo={logCh} />
++        <AiIdeas ideas={personaIdeas(p, moments)} title={`The AI’s own ideas · ${p.name}`} />
+         <HowBuilt d={d} p={p} />
+       </div>
+     )}
+     {tab === 'data' && <DataUsed d={d} />}
++    {tab === 'next' && <NextIteration d={d} r={loop} />}
+     </div>
+     </BoContext.Provider>
+   )
+ }
+ 
+-const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data'
++const isTab = (x: string | null): x is SimTab => x === 'results' || x === 'simulation' || x === 'data' || x === 'next'
+ 
+ export function SimulationBoardPage() {
+   const [params, setParams] = useSearchParams()
+diff --git a/src/admin/pages/SimulationInfoTip.tsx b/src/admin/pages/SimulationInfoTip.tsx
+new file mode 100644
+index 0000000..e7bb9d0
+--- /dev/null
++++ b/src/admin/pages/SimulationInfoTip.tsx
+@@ -0,0 +1,27 @@
++import { Info } from 'lucide-react'
++import { useState, type ReactNode } from 'react'
++
++/** The board's ⓘ: the long sentence lives behind it (U306; own file since U307 so the board's parts can share it). */
++export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
++  const [open, setOpen] = useState(false)
++  return (
++    <span className="relative inline-flex">
++      <button
++        type="button"
++        aria-label={`What “${label}” means`}
++        aria-expanded={open}
++        onClick={() => setOpen((o) => !o)}
++        onBlur={() => setOpen(false)}
++        className="inline-flex size-16 items-center justify-center rounded-full text-adm-muted hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1"
++      >
++        <Info size={13} aria-hidden="true" />
++      </button>
++      {open && (
++        <span role="tooltip" className="absolute left-1/2 top-20 z-20 w-[240px] -translate-x-1/2 rounded-8 border border-adm-line bg-adm-surface px-10 py-8 text-left text-12 font-normal normal-case leading-[1.45] tracking-normal text-adm-ink shadow-lg">
++          {children}
++        </span>
++      )}
++    </span>
++  )
++}
++
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+new file mode 100644
+index 0000000..bbf0f4a
+--- /dev/null
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -0,0 +1,359 @@
++import {
++  ArrowDownRight,
++  ArrowUpRight,
++  Beaker,
++  Bug,
++  CircleCheck,
++  CircleDollarSign,
++  CircleX,
++  Coins,
++  FlaskConical,
++  Lightbulb,
++  Map as MapIcon,
++  MessageCircle,
++  Ruler,
++  Sparkles,
++  Target,
++  TrendingUp,
++  Wrench,
++  type LucideIcon,
++} from 'lucide-react'
++import { useMemo } from 'react'
++import { MOOD_CAP, MOOD_WEIGHT, SCORE_WEIGHTS } from '../../brain/goalScore'
++import type { Idea } from '../../brain/ideas'
++import { KIND_LABEL, type EngagementKind } from '../../brain/analysis'
++import { METRICS, METRIC_GROUP_LABEL, fmtMetric, metric, type MetricGroup } from '../../brain/metrics'
++import { PROVENANCE_TEXT } from '../data/healingMap'
++import { NEXT_EXPECT, NEXT_PLAN, nextNow, type Expect } from '../data/simulation/nextIteration'
++import type { LoopResult } from '../data/simulation/predictionLoop'
++import { MODEL_PER_CHAPTER, MODEL_PER_FLIP, costSummary, goalByPerson, overallIdeas, sessionMap, signed, usd, type LogRow, type ScoredMoment } from '../data/simulation/sessionScore'
++import type { Persona, SimData } from '../data/simulation/simulation'
++import { InfoTip } from './SimulationInfoTip'
++
++/**
++ * Simulation Board (U307, J413): the goal score chart and the AI cost ticker (in the real-time log), the per-session
++ * wellness map, the overall score and cost on Results, the brain's metric registry and the Next iteration tab.
++ */
++
++const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
++const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
++const tone = (x: number) => (x > 0 ? 'text-adm-good-ink' : x < 0 ? 'text-adm-critical-ink' : 'text-adm-muted')
++
++/* ------------------------------------------------------------ the goal score line */
++
++/** A running score line around 0: green above, red below, like a balance chart. `upTo` = points visible. */
++export function GoalScoreChart({ line, upTo = line.length, w = 360, h = 96, label, marks = [], hi = null, onHi }: { line: number[]; upTo?: number; w?: number; h?: number; label: string; marks?: { i: number; kind: 'insight' | 'uplift'; title: string }[]; hi?: number | null; onHi?: (i: number | null) => void }) {
++  const pts = line.slice(0, Math.max(0, upTo))
++  const n = Math.max(line.length, 2)
++  const span = Math.max(1, ...line.map((v) => Math.abs(v)))
++  const T = 6, B = 6
++  const x = (i: number) => (i / (n - 1)) * w
++  const y = (v: number) => T + ((span - v) / (2 * span)) * (h - T - B)
++  const path = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
++  const area = pts.length ? `${path} L${x(pts.length - 1).toFixed(1)},${y(0)} L0,${y(0)} Z` : ''
++  const last = pts.at(-1)
++  const id = `gs-${label.replace(/\W+/g, '')}`
++  return (
++    <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full" role="img" aria-label={`${label}: goal score ${last === undefined ? 'not started' : signed(last)} after ${pts.length} moments`} data-sim-goalchart>
++      <defs>
++        <clipPath id={`${id}-up`}><rect x={0} y={0} width={w} height={y(0)} /></clipPath>
++        <clipPath id={`${id}-dn`}><rect x={0} y={y(0)} width={w} height={h - y(0)} /></clipPath>
++      </defs>
++      <line x1={0} x2={w} y1={y(0)} y2={y(0)} className="stroke-adm-axis" strokeDasharray="3 3" strokeWidth={1} />
++      {area && <path d={area} clipPath={`url(#${id}-up)`} className="fill-adm-good" opacity={0.18} />}
++      {area && <path d={area} clipPath={`url(#${id}-dn)`} className="fill-adm-critical" opacity={0.18} />}
++      {path && <path d={path} fill="none" clipPath={`url(#${id}-up)`} className="stroke-adm-good-ink" strokeWidth={1.75} strokeLinejoin="round" />}
++      {path && <path d={path} fill="none" clipPath={`url(#${id}-dn)`} className="stroke-adm-critical-ink" strokeWidth={1.75} strokeLinejoin="round" />}
++      {marks.map((m) => (
++        <circle key={m.i} cx={x(m.i)} cy={y(line[m.i])} r={hi === m.i ? 5.5 : 3.5} strokeWidth={hi === m.i ? 2 : 1} className={`${m.kind === 'insight' ? 'fill-adm-gold' : 'fill-adm-s1'} cursor-pointer stroke-adm-surface`} onMouseEnter={() => onHi?.(m.i)} onClick={() => onHi?.(m.i)} data-sim-mark={m.kind}>
++          <title>{m.title}</title>
++        </circle>
++      ))}
++      {hi !== null && hi < pts.length && <line x1={x(hi)} x2={x(hi)} y1={0} y2={h} className="stroke-adm-s1" strokeWidth={1} opacity={0.5} />}
++      {last !== undefined && <circle cx={x(pts.length - 1)} cy={y(last)} r={3.5} className={last >= 0 ? 'fill-adm-good-ink' : 'fill-adm-critical-ink'} />}
++    </svg>
++  )
++}
++
++const WEIGHTS_TIP = (
++  <>
++    Each moment: weight × (what happened − the brain’s forecast), plus mood change vs forecast on a check-in. Weights
++    (assumptions, not tuned): {(Object.keys(SCORE_WEIGHTS) as EngagementKind[]).map((k) => `${KIND_LABEL[k].toLowerCase()} ${SCORE_WEIGHTS[k]}`).join(', ')}; mood {MOOD_WEIGHT} a point, capped at ±{MOOD_CAP}. Above 0 = ahead of forecast. The person’s choices never read the score.
++  </>
++)
++
++/** The headline goal score with its line (dots = AI insights and uplifts, linked to the log rows) and the AI cost so far. */
++export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows: LogRow[]; shown: number; hi: number | null; onHi: (i: number | null) => void; cost: number; ch: number; name: string }) {
++  const line = useMemo(() => rows.map((m) => m.running), [rows])
++  const now = line[Math.min(shown, line.length) - 1] ?? 0
++  const last = [...rows.slice(0, shown)].reverse().find((r) => r.who === 'user')
++  const marks = rows.map((r, i) => (r.mark && i < shown ? { i, kind: r.mark, title: `${r.label}: ${r.why}` } : null)).filter((x): x is { i: number; kind: 'insight' | 'uplift'; title: string } => !!x)
++  return (
++    <div className="mt-8 grid gap-8 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" data-sim-live>
++      <div className="rounded-8 border border-adm-line px-10 py-8">
++        <p className={HEAD}><TrendingUp size={12} aria-hidden="true" /> Goal score<InfoTip label="Goal score">{WEIGHTS_TIP} Dots on the line: gold = an insight the AI made, blue = an uplift (AKP swapped, reminder moved, chapter shortened, change sheet built). Hover a dot or click a log row to link the two.</InfoTip></p>
++        <p className="mt-2 flex flex-wrap items-baseline gap-8">
++          <span className={`text-[28px] font-semibold leading-none tabular-nums ${tone(now)}`} data-sim-goal-now>{now === 0 ? '0' : signed(now)}</span>
++          <span className="text-12 text-adm-muted">{now > 0 ? '↑' : now < 0 ? '↓' : '·'} from 0</span>
++          {last && <span className={`text-12 tabular-nums ${tone(last.points)}`}>{last.points > 0 ? <ArrowUpRight size={12} className="inline" aria-hidden="true" /> : last.points < 0 ? <ArrowDownRight size={12} className="inline" aria-hidden="true" /> : null} {signed(last.points)} · {last.why}</span>}
++        </p>
++        <div className="mt-6"><GoalScoreChart line={line} upTo={shown} label={`${name} goal score`} marks={marks} hi={hi} onHi={onHi} /></div>
++      </div>
++      <div className="rounded-8 border border-adm-line px-10 py-8" data-sim-cost>
++        <p className={HEAD}><Coins size={12} aria-hidden="true" /> AI cost so far<InfoTip label="AI cost so far">The cost model’s price per chapter (Admin → Cost: Balanced preset, stage 1, priced at the chapter’s own minutes; ${MODEL_PER_CHAPTER.toFixed(2)} at 10 minutes). Estimate. A chapter is counted when it is built (offered), a swap tweak builds it again. Chat turns are not priced (no price in the model).</InfoTip></p>
++        <p className="mt-2 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-cost-now>{usd(cost)}</p>
++        <p className="mt-4 text-12 text-adm-ink-2">to chapter {ch} · <span className="rounded-full bg-adm-warning/18 px-6 py-1 text-11">Estimate</span></p>
++      </div>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Results: score and cost overall */
++
++export function ScoreAndCost({ d, r, onPick }: { d: SimData; r: LoopResult; onPick: (id: string) => void }) {
++  const people = useMemo(() => goalByPerson(d, r), [d, r])
++  const cost = useMemo(() => costSummary(d), [d])
++  const total = Math.round(people.reduce((s, p) => s + p.score, 0) * 100) / 100
++  const ahead = people.filter((p) => p.score > 0).length
++  const target = metric('cost-flip')!.target!
++  const maxUsd = Math.max(...cost.rows.map((x) => x.usd))
++  return (
++    <section aria-label="Goal score and AI cost" className="space-y-12" data-sim-scorecost>
++      <h2 className={HEAD}><Target size={12} aria-hidden="true" /> Goal score and AI cost<InfoTip label="Goal score and AI cost">{WEIGHTS_TIP} Cost: the cost model’s estimate per chapter, reused.</InfoTip></h2>
++      <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
++        <Big icon={TrendingUp} label="Goal score, all" value={signed(total)} cls={tone(total)} sub={`${ahead} of ${people.length} ahead of forecast`} />
++        <Big icon={Coins} label="AI cost, all" value={usd(cost.total)} sub={`${cost.chapters} chapters built`} est />
++        <Big icon={CircleDollarSign} label="Per chapter" value={usd(cost.perChapter)} sub={`model ${usd(MODEL_PER_CHAPTER)} at 10 min`} est tip="Average over every chapter built. Simulated chapters are 3 to 8 minutes, so cheaper than the model’s 10-minute chapter." />
++        <Big icon={Target} label="Per StateFlip" value={cost.perFlip === null ? '–' : usd(cost.perFlip)} cls={cost.perFlip !== null && cost.perFlip <= target ? 'text-adm-good-ink' : 'text-adm-critical-ink'} sub={`target ${usd(target)} · model ${usd(MODEL_PER_FLIP)}`} est tip={`All ten people’s cost ÷ ${cost.flips} StateFlips reached. Target from Product goals (stage 1). The model’s ${usd(MODEL_PER_FLIP)} assumes 10-minute chapters and its own chance.`} />
++        <Big icon={CircleDollarSign} label="Per played chapter" value={usd(cost.perPlayed)} sub="built ÷ played" est />
++      </div>
++      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
++        <ul className="grid grid-cols-2 gap-8 md:grid-cols-5" aria-label="Goal score by person">
++          {people.map((p) => (
++            <li key={p.id}>
++              <button type="button" onClick={() => onPick(p.id)} className={`${CARD} block w-full text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1`} data-sim-person-score>
++                <span className="flex items-baseline justify-between gap-4 text-12"><b className="truncate text-adm-ink">{p.name}</b><span className={`tabular-nums font-semibold ${tone(p.score)}`}>{signed(p.score)}</span></span>
++                <span className="mt-4 block"><GoalScoreChart line={p.line} w={160} h={40} label={`${p.name}`} /></span>
++                <span className="mt-2 block text-11 text-adm-muted">{p.up}↑ {p.down}↓ · {p.outcome === 'flip' ? 'StateFlip' : p.outcome === 'care' ? 'safety pause' : 'stopped'}</span>
++              </button>
++            </li>
++          ))}
++        </ul>
++        <div className={CARD}>
++          <p className={HEAD}><Coins size={12} aria-hidden="true" /> Cost per person</p>
++          <ul className="mt-8 space-y-4 text-12" aria-label="AI cost per person">
++            {[...cost.rows].sort((a, b) => b.usd - a.usd).map((x) => (
++              <li key={x.id} className="grid grid-cols-[64px_minmax(0,1fr)_56px] items-center gap-8">
++                <span className="truncate text-adm-ink-2">{x.name}</span>
++                <span className="h-8 rounded-full bg-adm-hover"><span className={`block h-8 rounded-full ${x.flip ? 'bg-adm-good' : 'bg-adm-s1'}`} style={{ width: `${(x.usd / maxUsd) * 100}%` }} /></span>
++                <span className="text-right tabular-nums text-adm-ink">{usd(x.usd)}</span>
++              </li>
++            ))}
++          </ul>
++          <p className="mt-6 text-11 text-adm-muted">Green = reached the StateFlip · {cost.chapters} chapters</p>
++        </div>
++      </div>
++    </section>
++  )
++}
++
++function Big({ icon: Icon, label, value, sub, cls = 'text-adm-ink', est, tip }: { icon: LucideIcon; label: string; value: string; sub?: string; cls?: string; est?: boolean; tip?: string }) {
++  return (
++    <div className={`${CARD} min-w-0`}>
++      <p className={HEAD}><Icon size={12} aria-hidden="true" /> {label}{tip && <InfoTip label={label}>{tip}</InfoTip>}{est && <span className="ml-auto rounded-full bg-adm-warning/18 px-6 py-1 text-[10px] normal-case tracking-normal text-adm-ink">Estimate</span>}</p>
++      <p className={`mt-6 text-[26px] font-semibold leading-none tabular-nums tracking-[-0.02em] ${cls}`}>{value}</p>
++      {sub && <p className="mt-4 text-12 text-adm-ink-2">{sub}</p>}
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ wellness map per session */
++
++export function SessionWellnessMap({ p, moments, upTo }: { p: Persona; moments: ScoredMoment[]; upTo: number }) {
++  const m = useMemo(() => sessionMap(p, moments, upTo), [p, moments, upTo])
++  const W = 640, rowH = 34
++  const rows = Math.max(m.bad.length, m.blocks.length, m.good.length, 1)
++  const H = rows * rowH + 16
++  const X = { bad: 8, block: 236, good: 464 }, BW = 168
++  const yOf = (i: number, n: number) => 8 + ((rows - n) * rowH) / 2 + i * rowH + rowH / 2
++  const pos = new Map<string, { x: number; y: number }>()
++  m.bad.forEach((n, i) => pos.set(n.id, { x: X.bad, y: yOf(i, m.bad.length) }))
++  m.blocks.forEach((b, i) => pos.set(b.node.id, { x: X.block, y: yOf(i, m.blocks.length) }))
++  m.good.forEach((n, i) => pos.set(n.id, { x: X.good, y: yOf(i, m.good.length) }))
++  const lit = new Set(m.blocks.filter((b) => b.lit).map((b) => b.node.id))
++  return (
++    <section aria-label="Wellness map for this session" className={`${CARD} min-w-0`} data-sim-wellmap>
++      <p className={HEAD}>
++        <MapIcon size={12} aria-hidden="true" /> Wellness map · {p.name} · to chapter {upTo}
++        <InfoTip label="Wellness map">The Wellness Map (Admin → Product lab) for this person: their bad state, the building blocks their chapters used (our mapping from lead practice and tweaks), and the good states those blocks lead to. A block lights up when a chapter that used it was followed by a better check-in; the number is the goal-score points of those chapters. Simulated, and association only: it does not show that a block caused the change.</InfoTip>
++        {m.reached && <span className="ml-auto inline-flex items-center gap-4 rounded-full bg-adm-good/20 px-8 py-1 normal-case tracking-normal text-adm-good-ink"><Sparkles size={11} aria-hidden="true" /> StateFlip reached</span>}
++      </p>
++      {m.blocks.length === 0 ? (
++        <p className="mt-8 text-12 text-adm-muted">No chapter played yet, so nothing on the path.</p>
++      ) : (
++        <svg viewBox={`0 0 ${W} ${H}`} className="mt-8 block h-auto w-full" role="img" aria-label={`Path: ${m.bad.map((n) => n.label).join(', ')} → ${m.blocks.map((b) => `${b.node.label} ${b.better}/${b.checks}`).join(', ')} → ${m.good.map((n) => n.label).join(', ')}`}>
++          {m.links.map((l, i) => {
++            const a = pos.get(l.from), b = pos.get(l.to)
++            if (!a || !b) return null
++            const on = l.provenance !== 'none' && (lit.has(l.from) || lit.has(l.to))
++            const x1 = a.x + BW, x2 = b.x, mx = (x1 + x2) / 2
++            return <path key={i} d={`M${x1},${a.y} C${mx},${a.y} ${mx},${b.y} ${x2},${b.y}`} fill="none" strokeWidth={on ? 2 : 1} strokeDasharray={l.provenance === 'none' ? '2 4' : l.provenance === 'sample' ? '6 3' : undefined} className={on ? 'stroke-adm-good-ink' : 'stroke-adm-line'} opacity={on ? 0.9 : 0.8}><title>{l.provenance === 'none' ? 'No link on the Wellness Map' : PROVENANCE_TEXT[l.provenance]}</title></path>
++          })}
++          {m.bad.map((n) => <Node key={n.id} x={X.bad} y={pos.get(n.id)!.y} w={BW} label={n.label} kind="bad" />)}
++          {m.blocks.map((b) => <Node key={b.node.id} x={X.block} y={pos.get(b.node.id)!.y} w={BW} label={b.node.label} kind={b.lit ? 'lit' : 'dim'} note={`${b.better}/${b.checks} · ${signed(b.points)}`} title={`${b.node.label}: chapters ${b.chapters.join(', ')}; ${b.better} of ${b.checks} check-ins better; goal score ${signed(b.points)}; from ${b.from === 'both' ? 'lead practice and tweak' : b.from === 'lead' ? 'lead practice' : 'tweak'}.`} />)}
++          {m.good.map((n) => <Node key={n.id} x={X.good} y={pos.get(n.id)!.y} w={BW} label={n.label} kind={m.litGood.includes(n.id) ? 'good' : 'dim'} />)}
++        </svg>
++      )}
++      <p className="mt-6 flex flex-wrap gap-x-12 gap-y-2 text-11 text-adm-muted">
++        <span>Bad state → building block → good state</span>
++        <span>─ research · ╌ design sample · ┈ no link on the map</span>
++        <span>better check-ins / check-ins · goal-score points</span>
++        <span className="rounded-full bg-adm-warning/18 px-6 text-adm-ink">Association, not cause</span>
++      </p>
++    </section>
++  )
++}
++
++function Node({ x, y, w, label, kind, note, title }: { x: number; y: number; w: number; label: string; kind: 'bad' | 'lit' | 'dim' | 'good'; note?: string; title?: string }) {
++  const fill = kind === 'bad' ? 'fill-adm-critical/15 stroke-adm-critical-ink' : kind === 'lit' || kind === 'good' ? 'fill-adm-good/20 stroke-adm-good-ink' : 'fill-adm-surface stroke-adm-line'
++  return (
++    <g>
++      {title && <title>{title}</title>}
++      <rect x={x} y={y - 13} width={w} height={26} rx={13} className={fill} strokeWidth={1.25} />
++      <text x={x + 12} y={y + 4} className="fill-adm-ink text-[12px] font-semibold">{label}</text>
++      {note && <text x={x + w - 10} y={y + 4} textAnchor="end" className="fill-adm-muted text-[10px] tabular-nums">{note}</text>}
++    </g>
++  )
++}
++
++/* ------------------------------------------------------------ the brain's metric registry (Data used) */
++
++export function MetricRegistry() {
++  const groups: MetricGroup[] = ['wellness', 'product', 'cost', 'brain']
++  return (
++    <section aria-label="Metrics in the AI brain" className="min-w-0" data-sim-metrics>
++      <h2 className={HEAD}><Ruler size={12} aria-hidden="true" /> Metrics in the AI brain · {METRICS.length}<InfoTip label="Metrics in the AI brain">One registry in the brain (src/brain/metrics.ts). Targets come from Admin → Product goals; “no target” means none is agreed. ⓘ on each: what it means, how it is computed, and which simulated number stands for it here (our mapping).</InfoTip></h2>
++      <div className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++        {groups.map((g) => (
++          <div key={g} className={CARD}>
++            <p className={HEAD}>{METRIC_GROUP_LABEL[g]}</p>
++            <ul className="mt-6 space-y-4 text-12">
++              {METRICS.filter((m) => m.group === g).map((m) => (
++                <li key={m.id} className="flex items-center gap-6">
++                  <span className="min-w-0 flex-1 truncate text-adm-ink">{m.name}</span>
++                  <span className="shrink-0 tabular-nums text-adm-muted">{m.target === null ? 'no target' : `${m.better === 'down' ? '≤' : '≥'} ${fmtMetric(m, m.target)}`}</span>
++                  <InfoTip label={m.name}><b>{m.definition}</b> {m.formula} <span className="mt-4 block">Simulated as: {m.sim}</span><span className="mt-4 block text-adm-muted">Target: {m.targetFrom}.</span></InfoTip>
++                </li>
++              ))}
++            </ul>
++          </div>
++        ))}
++      </div>
++    </section>
++  )
++}
++
++/* ------------------------------------------------------------ persona voice (Data used) */
++
++export function PersonaVoices({ d }: { d: SimData }) {
++  return (
++    <section aria-label="Persona voice" className="min-w-0" data-sim-voices>
++      <h2 className={HEAD}><MessageCircle size={12} aria-hidden="true" /> Persona voice · how each one types<InfoTip label="Persona voice">Standing rule: personas type like real people in a chat app: short, casual, neutral, in their own voice, no thanks, no coach words, no metrics, and silence when that is what they would do. Each typed answer is picked for what the question asked (a feeling, a label, a cue, a phrase, a night), then by how the last chapter went. Same dice as before, so no outcome moved.</InfoTip></h2>
++      <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
++        {d.personas.map((p) => p.voice && (
++          <li key={p.id} className={`${CARD} min-w-0`} data-sim-voice-card>
++            <p className="flex items-center gap-4 text-12"><b className="text-adm-ink">{p.name}</b><InfoTip label={`${p.name}’s voice`}>{Object.entries(p.voice.profile).map(([k, v]) => <span key={k} className="block"><b>{k}:</b> {v}</span>)}{p.voice.quiet && <span className="mt-4 block"><b>Silence:</b> {p.voice.quiet}</span>}</InfoTip></p>
++            <p className="mt-2 text-11 text-adm-ink-2">{p.voice.line}</p>
++            {p.voice.examples && (
++              <ul className="mt-6 space-y-2">
++                {Object.entries(p.voice.examples).slice(0, 3).map(([k, v]) => <li key={k} className="truncate rounded-[10px] bg-adm-hover px-8 py-2 text-11 text-adm-ink" title={k}>“{v}”</li>)}
++              </ul>
++            )}
++            {p.voice.never && <p className="mt-6 flex items-start gap-4 text-11 text-adm-muted"><CircleX size={11} className="mt-2 shrink-0" aria-hidden="true" /><span>Never: {p.voice.never.join(' · ')}</span></p>}
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
++
++/* ------------------------------------------------------------ Next iteration tab */
++
++const EXPECT_ICON: Record<Expect['dir'], LucideIcon> = { up: ArrowUpRight, same: Target, down: ArrowDownRight }
++const PLAN_ICON: Record<string, LucideIcon> = { change: Lightbulb, variant: FlaskConical, fix: Wrench, gap: Bug }
++
++export function NextIteration({ d, r }: { d: SimData; r: LoopResult }) {
++  const now = useMemo(() => nextNow(d, r), [d, r])
++  const ideas = useMemo(() => overallIdeas(d, r), [d, r])
++  return (
++    <div className="mt-16 space-y-20" data-sim-next>
++      <AiIdeas ideas={ideas} title="The AI’s own ideas · everyone" people />
++      <section aria-label="What we expect" className="min-w-0">
++        <h2 className={HEAD}><Beaker size={12} aria-hidden="true" /> What we expect in Series B · Iteration 2<InfoTip label="What we expect">Expectations written before the run, from how the engine works today. They are not results; Iteration 2 will be scored against them, and a miss is reported as a miss.</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">Expectations, not results</span></h2>
++        <ul className="mt-8 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
++          {NEXT_EXPECT.map((x) => {
++            const I = EXPECT_ICON[x.dir]
++            return (
++              <li key={x.id} className={`${CARD} min-w-0`} data-sim-expect>
++                <p className={HEAD}><I size={12} aria-hidden="true" className={x.dir === 'up' ? 'text-adm-good-ink' : x.dir === 'down' ? 'text-adm-critical-ink' : ''} /> {x.metric}<InfoTip label={x.metric}>{x.why}</InfoTip></p>
++                <p className="mt-6 flex items-baseline gap-6 tabular-nums">
++                  <span className="text-[20px] font-semibold leading-none text-adm-muted">{now[x.id] ?? '–'}</span>
++                  <span className="text-adm-muted">→</span>
++                  <span className="text-[24px] font-semibold leading-none text-adm-ink">{x.expect}</span>
++                </p>
++                <p className="mt-4 text-12 text-adm-ink-2">{x.short}</p>
++              </li>
++            )
++          })}
++        </ul>
++      </section>
++      <section aria-label="What we plan" className="min-w-0">
++        <h2 className={HEAD}><Wrench size={12} aria-hidden="true" /> What we plan<InfoTip label="What we plan">One change at a time keeps the effect readable: Iteration 2 tests the first card only. The variant and the fixes run as their own labelled runs after it, each against the same control. Stage C (planned, not built): each later iteration tests one of the AI’s own ideas above against a control, and only after a person has reviewed the ones flagged.</InfoTip></h2>
++        <ol className="mt-8 grid gap-8 lg:grid-cols-2">
++          {NEXT_PLAN.map((x, i) => {
++            const I = PLAN_ICON[x.kind] ?? Lightbulb
++            return (
++              <li key={x.id} className={`${CARD} flex items-start gap-10`} data-sim-plan>
++                <span className={`inline-flex size-28 shrink-0 items-center justify-center rounded-full ${i === 0 ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><I size={14} aria-hidden="true" /></span>
++                <span className="min-w-0 flex-1">
++                  <span className="flex items-center gap-6 text-13 font-semibold text-adm-ink">{x.title}<InfoTip label={x.title}>{x.detail}</InfoTip></span>
++                  <span className="mt-2 block text-12 text-adm-ink-2">{x.short}</span>
++                </span>
++                <span className={`shrink-0 rounded-full px-8 py-1 text-11 font-medium ${x.when === 'Iteration 2' ? 'bg-adm-good/20 text-adm-good-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{x.when}</span>
++              </li>
++            )
++          })}
++        </ol>
++      </section>
++      <p className="flex items-center gap-6 text-12 text-adm-muted"><CircleCheck size={13} aria-hidden="true" /> Same 10 personas, same seed, same control. Not run yet.</p>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ the AI's own ideas (Stage B) */
++
++const IDEAS_TIP = 'The brain’s Analysis reads repeated red scores and gaps and writes up to three proposals: the gap, the evidence, a change to the plan or the coach’s reasoning, and the expected effect (an expectation, not a result). Fixed rules, generated from the data, not hand-written. The AI proposes, it never decides: anything touching the practice, the dose or safety needs a person to review it. Next (Stage C, not built): test one proposal per iteration against a control.'
++
++export function AiIdeas({ ideas, title, people }: { ideas: (Idea & { people?: string[] })[]; title: string; people?: boolean }) {
++  return (
++    <section aria-label={title} className={`${CARD} min-w-0`} data-sim-ideas>
++      <p className={HEAD}><Lightbulb size={12} aria-hidden="true" /> {title}<InfoTip label={title}>{IDEAS_TIP}</InfoTip><span className="ml-auto rounded-full bg-adm-warning/18 px-8 py-1 normal-case tracking-normal text-adm-ink">AI proposes · people decide</span></p>
++      {ideas.length === 0 ? (
++        <p className="mt-8 text-12 text-adm-muted">No repeated gap found: nothing to propose.</p>
++      ) : (
++        <ol className="mt-8 grid gap-8 lg:grid-cols-3">
++          {ideas.map((i) => (
++            <li key={i.rule} className="min-w-0 rounded-8 border border-adm-line px-10 py-8" data-sim-idea={i.rule}>
++              <p className="flex items-center gap-6 text-13 font-semibold text-adm-ink"><Bug size={13} className="shrink-0 text-adm-critical-ink" aria-hidden="true" /><span className="min-w-0 truncate">{i.gap}</span><InfoTip label={i.gap}>{i.evidence.metric}.{i.evidence.chapters.length ? ` Chapters ${i.evidence.chapters.slice(0, 12).join(', ')}${i.evidence.chapters.length > 12 ? '…' : ''}.` : ''} Goal score of these moments {signed(i.evidence.score) || '0'}.{people && i.people ? ` Also fires for: ${i.people.join(', ') || 'nobody alone, only all together'}.` : ''}</InfoTip></p>
++              <p className="mt-4 flex items-baseline gap-6 text-12"><span className={`tabular-nums font-semibold ${tone(i.evidence.score)}`}>{signed(i.evidence.score) || '0'}</span><span className="truncate text-adm-muted">{i.evidence.metric}</span></p>
++              <p className="mt-6 flex items-start gap-6 text-12 text-adm-ink"><Wrench size={12} className="mt-2 shrink-0 text-adm-info-ink" aria-hidden="true" />{i.change}</p>
++              <p className="mt-4 flex items-center gap-6 text-11 text-adm-ink-2"><ArrowUpRight size={11} aria-hidden="true" />{i.expect}</p>
++              {i.review && <p className="mt-6 inline-flex items-center gap-4 rounded-full bg-adm-critical/12 px-8 py-1 text-11 font-medium text-adm-critical-ink" title={i.review.why} data-sim-review>Needs human review · {i.review.who}</p>}
++              {people && i.people && <p className="mt-6 text-11 text-adm-muted">{i.people.length ? `${i.people.length} people` : 'All together only'}</p>}
++            </li>
++          ))}
++        </ol>
++      )}
++    </section>
++  )
++}
+diff --git a/src/admin/pages/SimulationTabs.tsx b/src/admin/pages/SimulationTabs.tsx
+index 6c6d432..9e49bcd 100644
+--- a/src/admin/pages/SimulationTabs.tsx
++++ b/src/admin/pages/SimulationTabs.tsx
+@@ -10,7 +10,6 @@ import {
+   Database,
+   Dices,
+   Gauge,
+-  Info,
+   ListChecks,
+   MessageCircle,
+   Mic,
+@@ -35,7 +34,10 @@ import { Link } from 'react-router-dom'
+ import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
+ import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
+ import type { Dim, Persona, SimData } from '../data/simulation/simulation'
++import { DESK, costUpTo, deskTotals, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
++import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
+ import { prefersReducedMotion } from '../data/simulation/autoplay'
++import { InfoTip } from './SimulationInfoTip'
+ 
+ /**
+  * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
+@@ -43,28 +45,7 @@ import { prefersReducedMotion } from '../data/simulation/autoplay'
+  * the long sentence is always behind an ⓘ.
+  */
+ 
+-export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+-  const [open, setOpen] = useState(false)
+-  return (
+-    <span className="relative inline-flex">
+-      <button
+-        type="button"
+-        aria-label={`What “${label}” means`}
+-        aria-expanded={open}
+-        onClick={() => setOpen((o) => !o)}
+-        onBlur={() => setOpen(false)}
+-        className="inline-flex size-16 items-center justify-center rounded-full text-adm-muted hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1"
+-      >
+-        <Info size={13} aria-hidden="true" />
+-      </button>
+-      {open && (
+-        <span role="tooltip" className="absolute left-1/2 top-20 z-20 w-[240px] -translate-x-1/2 rounded-8 border border-adm-line bg-adm-surface px-10 py-8 text-left text-12 font-normal normal-case leading-[1.45] tracking-normal text-adm-ink shadow-lg">
+-          {children}
+-        </span>
+-      )}
+-    </span>
+-  )
+-}
++export { InfoTip }
+ 
+ const HEAD = 'flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted'
+ const CARD = 'rounded-8 border border-adm-line bg-adm-surface px-12 py-10'
+@@ -272,57 +253,107 @@ const kindVerb = (x: Prediction) => {
+ 
+ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onChapter: (ch: number) => void }) {
+   const r = useLoop(d)
+-  const rows = useMemo(() => r.loop.filter((x) => x.person === p.id), [r, p.id])
++  const moments = useMemo(() => scoredMoments(r, p.id), [r, p.id])
++  const rows = useMemo(() => logRows(p, moments), [p, moments])
++  const costs = useMemo(() => new Map(personaCosts(p).map((c) => [c.ch, c])), [p])
+   const bo = useMemo(() => new Map(d.coverage.map((c) => [c.id, c])), [d])
+   const [shown, setShown] = useState(1)
+   const [playing, setPlaying] = useState(!prefersReducedMotion())
++  const [hi, setHi] = useState<number | null>(null)
+   const box = useRef<HTMLOListElement>(null)
+   const done = shown >= rows.length
+   useEffect(() => {
+     if (!playing || done) return
+-    const t = setTimeout(() => setShown((n) => n + 1), 900)
++    const t = setTimeout(() => setShown((n) => n + 1), 700)
+     return () => clearTimeout(t)
+   }, [playing, shown, done])
+   const cur = rows[Math.min(shown, rows.length) - 1]
+   useEffect(() => { if (cur) onChapter(cur.chapter) }, [cur, onChapter])
+-  useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight }, [shown])
++  useEffect(() => { const el = box.current; if (el && hi === null) el.scrollTop = el.scrollHeight }, [shown, hi])
++  useEffect(() => {
++    if (hi === null) return
++    box.current?.querySelector<HTMLElement>(`[data-row="${hi}"]`)?.scrollIntoView?.({ block: 'nearest' })
++  }, [hi])
+   const vis = rows.slice(0, shown)
+-  const hits = vis.filter((x) => x.hit).length
++  const users = vis.filter((x) => x.who === 'user')
++  const hits = users.filter((x) => x.moment!.hit).length
+   return (
+     <section aria-label="Real-time log" className={`${CARD} min-w-0`} data-sim-log>
+       <div className="flex flex-wrap items-center justify-between gap-8">
+         <p className={HEAD}>
+-          <ScrollText size={12} aria-hidden="true" /> Real-time log · {p.name}
+-          <InfoTip label="Real-time log">Each moment as it happens: the brain’s guess first, then what {p.name} did, ✓ when the guess was right. ⓘ on a row says why the moment is built that way and what the guess was based on.</InfoTip>
++          <ScrollText size={12} aria-hidden="true" /> Real-time log · {p.name} · both ways
++          <InfoTip label="Real-time log">Both sides, in order: what the AI did (insight made, uplift such as an AKP swapped, a reminder moved, a chapter shortened or a change sheet built, coach messages, builds), then what {p.name} did. Only {p.name}’s moments are scored, against the brain’s forecast: green +, red −. AI rows score 0 (grey): the reaction after them carries the score, and we do not credit the AI with it (that would claim cause).</InfoTip>
+         </p>
+         <div className="flex items-center gap-8 text-12 text-adm-ink-2">
+-          <span className="tabular-nums" data-sim-log-count>{shown}/{rows.length} · <b className="text-adm-ink">{vis.length ? pct(hits / vis.length) : '–'}</b> right</span>
++          <span className="tabular-nums" data-sim-log-count>{shown}/{rows.length} · <b className="text-adm-ink">{users.length ? pct(hits / users.length) : '–'}</b> right</span>
+           <button type="button" onClick={() => (done ? (setShown(1), setPlaying(true)) : setPlaying((x) => !x))} aria-label={playing && !done ? 'Pause log' : 'Play log'} className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
+             {playing && !done ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+           </button>
+           <button type="button" onClick={() => { setShown(rows.length); setPlaying(false) }} className="h-28 rounded-8 border border-adm-line px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">All moments</button>
+         </div>
+       </div>
+-      <ol ref={box} className="mt-8 max-h-[300px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
++      <AgentDesk rows={rows} shown={shown} active={playing && !done ? cur?.agent : undefined} />
++      <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} cost={cur ? costUpTo(p, cur.chapter) : 0} ch={cur?.chapter ?? 1} name={p.name} />
++      <ol ref={box} className="mt-8 max-h-[320px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
+         {vis.map((x, i) => {
+           const A = AGENT_ICONS[x.agent] ?? MessageCircle
+-          const row = bo.get(String(x.ref?.action ?? ''))
++          const m = x.moment
++          const row = m ? bo.get(String(m.ref?.action ?? '')) : undefined
++          const cc = i === 0 || vis[i - 1].chapter !== x.chapter ? costs.get(x.chapter) : undefined
++          const live = i === vis.length - 1 && playing
+           return (
+-            <li key={i} className={`grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-8 rounded-8 px-8 py-4 text-12 ${i === vis.length - 1 && playing ? 'bg-adm-s1/10' : 'hover:bg-adm-hover'}`} data-sim-log-row>
++            <li key={i} className="contents">
++            {cc && (
++              <p className="mt-4 flex items-center gap-8 rounded-8 bg-adm-hover px-8 py-2 text-11 font-semibold text-adm-ink-2" data-sim-log-chapter>
++                <span>Chapter {cc.ch}</span>
++                <span className="font-normal text-adm-muted">{cc.minutes} min{cc.builds > 1 ? ` · ${cc.builds} builds` : ''}{cc.played ? '' : ' · not played'}</span>
++                <span className="ml-auto tabular-nums" data-sim-chapter-cost>{usd(cc.usd)}</span>
++              </p>
++            )}
++            <div
++              data-row={i}
++              onClick={() => setHi(hi === i ? null : i)}
++              className={`grid cursor-pointer grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-8 rounded-8 px-8 py-4 text-12 ${hi === i ? 'bg-adm-s1/20 ring-1 ring-adm-s1' : live ? 'bg-adm-s1/10' : 'hover:bg-adm-hover'}`}
++              data-sim-log-row={x.who}
++            >
+               <span className="tabular-nums text-adm-muted">D{x.day} · ch{x.chapter}</span>
+               <span className="flex min-w-0 items-center gap-6">
+-                <A size={13} className="shrink-0 text-adm-muted" aria-label={x.agent} />
+-                <span className="truncate text-adm-ink">{KIND_LABEL[x.kind]}</span>
+-                <span className="shrink-0 tabular-nums text-adm-ink-2">{pct(x.p)} → {kindVerb(x)}{x.moodDelta != null ? ` (${x.moodDelta >= 0 ? '+' : ''}${x.moodDelta})` : ''}</span>
++                <A size={13} className={`shrink-0 ${x.who === 'ai' ? 'text-adm-info-ink' : 'text-adm-muted'}`} aria-label={x.agent} />
++                {x.who === 'ai' ? (
++                  <>
++                    <span className={`shrink-0 rounded-full px-6 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] ${x.mark === 'insight' ? 'bg-adm-gold/25 text-adm-ink' : x.mark === 'uplift' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-muted'}`}>AI</span>
++                    <span className="shrink-0 font-medium text-adm-ink">{x.label}</span>
++                    <span className="truncate text-adm-ink-2">{x.why}</span>
++                  </>
++                ) : (
++                  <>
++                    <span className="shrink-0 rounded-full bg-adm-hover px-6 py-1 text-[10px] font-semibold uppercase tracking-[0.06em] text-adm-ink-2">{p.name}</span>
++                    <span className="truncate text-adm-ink">{KIND_LABEL[m!.kind]}</span>
++                    <span className="shrink-0 tabular-nums text-adm-ink-2">{pct(m!.p)} → {kindVerb(m!)}{m!.moodDelta != null ? ` (${m!.moodDelta >= 0 ? '+' : ''}${m!.moodDelta})` : ''}</span>
++                  </>
++                )}
+               </span>
+               <span className="flex items-center gap-4">
+-                {x.hit ? <Check size={14} className="text-adm-good-ink" aria-label="right" /> : <X size={14} className="text-adm-critical-ink" aria-label="wrong" />}
+-                <InfoTip label={`moment ${i + 1}`}>
+-                  <span className="block font-semibold">{WHY_SHORT[x.kind]}</span>
+-                  {row && <span className="mt-4 block text-adm-ink-2">Playbook {row.id}: {row.rationale}</span>}
+-                  <span className="mt-4 block text-adm-ink-2">{x.agent} · day {x.day}, chapter {x.chapter}. Guess {pct(x.p)} from a starting {pct(PRIORS[x.kind])} and {p.name}’s past {KIND_LABEL[x.kind].toLowerCase()} moments. Error {x.brier}.{x.moodP !== undefined ? ` Mood change guessed ${x.moodP >= 0 ? '+' : ''}${x.moodP}, off by ${x.moodErr}.` : ''}</span>
++                <span className={`min-w-[44px] rounded-full px-6 py-1 text-center text-11 font-semibold tabular-nums ${x.points > 0 ? 'bg-adm-good/20 text-adm-good-ink' : x.points < 0 ? 'bg-adm-critical/15 text-adm-critical-ink' : 'bg-adm-hover text-adm-muted'}`} title={x.why} data-sim-points>{x.who === 'ai' || x.points === 0 ? '0' : signed(x.points)}</span>
++                {m ? (m.hit ? <Check size={14} className="text-adm-good-ink" aria-label="forecast right" /> : <X size={14} className="text-adm-critical-ink" aria-label="forecast wrong" />) : <span className="inline-block w-14" aria-hidden="true" />}
++                <InfoTip label={`row ${i + 1}`}>
++                  {m ? (
++                    <>
++                      <span className="block font-semibold">{WHY_SHORT[m.kind]}</span>
++                      {row && <span className="mt-4 block text-adm-ink-2">Playbook {row.id}: {row.rationale}</span>}
++                      <span className="mt-4 block text-adm-ink-2">{m.agent} · day {m.day}, chapter {m.chapter}. Guess {pct(m.p)} from a starting {pct(PRIORS[m.kind])} and {p.name}’s past {KIND_LABEL[m.kind].toLowerCase()} moments. Error {m.brier}.{m.moodP !== undefined ? ` Mood change guessed ${m.moodP >= 0 ? '+' : ''}${m.moodP}, off by ${m.moodErr}.` : ''}</span>
++                      <span className="mt-4 block"><b>Goal score {signed(m.s.points)}:</b> {m.s.why}. {m.s.detail} Running {signed(m.running)}.</span>
++                    </>
++                  ) : (
++                    <>
++                      <span className="block font-semibold">{x.agent} · {x.label}</span>
++                      <span className="mt-4 block text-adm-ink-2">{x.detail}</span>
++                      <span className="mt-4 block">Scores 0: an AI action is not scored; {p.name}’s next moment is.</span>
++                    </>
++                  )}
+                 </InfoTip>
+               </span>
++            </div>
+             </li>
+           )
+         })}
+@@ -331,6 +362,27 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+   )
+ }
+ 
++/** The coach and the agents, each with the running score of the moments they asked for; the one acting now is lit. */
++function AgentDesk({ rows, shown, active }: { rows: LogRow[]; shown: number; active?: string }) {
++  const t = deskTotals(rows, shown)
++  return (
++    <ul className="mt-8 flex flex-wrap gap-6" aria-label="Agent desk" data-sim-desk>
++      {DESK.map((a) => {
++        const A = AGENT_ICONS[a] ?? MessageCircle
++        const on = a === active
++        const v = t[a] ?? 0
++        return (
++          <li key={a} className={`flex items-center gap-6 rounded-full border px-6 py-2 text-11 ${on ? 'border-adm-s1 bg-adm-s1/15' : 'border-adm-line'}`} data-sim-desk-agent={on ? 'active' : 'idle'} title={`${a}: running score of the moments it asked for`}>
++            <span className={`inline-flex size-22 items-center justify-center rounded-full ${on ? 'bg-adm-s1-solid text-adm-on-solid' : a === 'Front coach' ? 'bg-adm-s1/15 text-adm-info-ink' : 'bg-adm-hover text-adm-ink-2'}`}><A size={12} aria-hidden="true" /></span>
++            <span className="font-medium text-adm-ink">{a}</span>
++            <span className={`tabular-nums font-semibold ${v > 0 ? 'text-adm-good-ink' : v < 0 ? 'text-adm-critical-ink' : 'text-adm-muted'}`}>{v === 0 ? '0' : signed(v)}</span>
++          </li>
++        )
++      })}
++    </ul>
++  )
++}
++
+ /** The graph: who hands off to whom in one chapter (coach and agents), plus the roster. The harness is not built yet. */
+ export function AgentGraph({ p, ch }: { p: Persona; ch: number }) {
+   const c = p.chapters.find((x) => x.n === ch) ?? p.chapters[0]
+@@ -420,6 +472,10 @@ export function DataUsed({ d }: { d: SimData }) {
+         </div>
+       </section>
+ 
++      <PersonaVoices d={d} />
++
++      <MetricRegistry />
++
+       <div className="grid gap-16 lg:grid-cols-2">
+         <section aria-label="Data sources used" className="min-w-0">
+           <h2 className={HEAD}><Database size={12} aria-hidden="true" /> Data sources<InfoTip label="Data sources">Which person has which source is our assumption, read from their story. Every signal is simulated. Open a source for what it lets the brain do and its impact on AKPs and wellness.</InfoTip></h2>
+@@ -501,7 +557,10 @@ const RULES: { t: string; kind: 'rule' | 'assumed'; icon: LucideIcon; more: stri
+   { t: 'No chapter skipped', kind: 'rule', icon: ListChecks, more: 'Every person runs every chapter of their plan until the StateFlip, safety or stopping. All 100 playbook actions are planned for every plan.' },
+   { t: 'Reality from the persona only', kind: 'rule', icon: Dices, more: 'Replies, plays and check-ins come from each persona’s traits and seeded rolls. The brain’s predictions never feed them.' },
+   { t: 'No tuning to look good', kind: 'rule', icon: Target, more: 'Priors and rules are set before the run and kept when the result is worse (the mood guess is).' },
+-  { t: 'Voice of a real person', kind: 'rule', icon: MessageCircle, more: 'Persona text is plain and neutral, the way a real person types: short, no therapy words, no performing.' },
++  { t: 'Voice of a real person', kind: 'rule', icon: MessageCircle, more: 'Persona text is plain and neutral, the way a real person types: short, no therapy words, no performing. Each typed answer answers what was asked (answer banks per question intent, U307).' },
++  { t: 'Goal score weights', kind: 'assumed', icon: Target, more: 'Play 3, typed answer 1, chip 1, rating 1, adds a change 0.5; mood 1 a point vs forecast, capped at ±3. Set before any result, not tuned.' },
++  { t: 'AI cost per chapter', kind: 'assumed', icon: Database, more: 'The cost model’s estimate (Balanced, stage 1) at each chapter’s own minutes; one build per chapter offered, one more per swap tweak; chat turns not priced.' },
++  { t: 'Wellness map mapping', kind: 'assumed', icon: Route, more: 'Which building block each lead practice and tweak stands for is our mapping; a lit block shows association with a better check-in, not cause.' },
+   { t: 'Starting guesses', kind: 'assumed', icon: Brain, more: `Before knowing a person: play ${pct(PRIORS.play)}, typed answer ${pct(PRIORS['reply-typed'])}, chip ${pct(PRIORS['reply-chips'])}, rating ${pct(PRIORS.checkin)}, adds a change ${pct(PRIORS.suggestion)}, mood +${MOOD_PRIOR}. Weight ${PRIOR_WEIGHT} (yes/no) and ${MOOD_PRIOR_WEIGHT} (mood) past moments.` },
+   { t: 'Who has which source', kind: 'assumed', icon: Database, more: d0note },
+   { t: 'Talk, tap and play chances', kind: 'assumed', icon: Users, more: 'Each persona’s chance to type, tap and play, and the wording of each message.' },
+diff --git a/src/brain/goalScore.test.ts b/src/brain/goalScore.test.ts
+new file mode 100644
+index 0000000..e76439d
+--- /dev/null
++++ b/src/brain/goalScore.test.ts
+@@ -0,0 +1,32 @@
++import { describe, expect, it } from 'vitest'
++import type { Prediction } from './analysis'
++import { goalLine, goalSummary, momentScore, MOOD_CAP, SCORE_WEIGHTS } from './goalScore'
++
++const base: Prediction = { person: 'x', chapter: 1, day: 1, agent: 'Front coach', kind: 'play', actual: true, p: 0.75, hit: true, brier: 0.063 }
++
++describe('goal score (U307)', () => {
++  it('is green when the step toward the goal happens and red when it does not, scaled by the forecast', () => {
++    expect(momentScore(base).points).toBe(0.75) // 3 × (1 − 0.75)
++    expect(momentScore({ ...base, actual: false }).points).toBe(-2.25) // 3 × (0 − 0.75)
++    expect(momentScore({ ...base, kind: 'suggestion', p: 0.4 }).points).toBe(0.3)
++  })
++
++  it('a moment exactly as forecast scores 0; a surprise moves it', () => {
++    expect(momentScore({ ...base, p: 1 }).points).toBe(0)
++    expect(momentScore({ ...base, p: 0 }).points).toBe(SCORE_WEIGHTS.play)
++  })
++
++  it('adds the mood change against the forecast mood change, capped', () => {
++    const c = { ...base, kind: 'checkin' as const, p: 0.7, moodDelta: 3, moodP: 1, moodErr: 2 }
++    expect(momentScore(c).parts).toEqual({ engagement: 0.3, mood: 2 })
++    expect(momentScore({ ...c, moodDelta: -9 }).parts.mood).toBe(-MOOD_CAP)
++    expect(momentScore(c).why).toBe('Mood +3 vs +1 forecast')
++    expect(momentScore(base).why).toBe('Played · forecast 75%')
++  })
++
++  it('the line is the running sum, and the summary counts ups and downs', () => {
++    const xs = [base, { ...base, actual: false }, { ...base, p: 1 }]
++    expect(goalLine(xs)).toEqual([0.75, -1.5, -1.5])
++    expect(goalSummary(xs)).toEqual({ score: -1.5, up: 1, down: 1, n: 3 })
++  })
++})
+diff --git a/src/brain/goalScore.ts b/src/brain/goalScore.ts
+new file mode 100644
+index 0000000..48b9b6f
+--- /dev/null
++++ b/src/brain/goalScore.ts
+@@ -0,0 +1,72 @@
++/**
++ * The goal score (U307, J413): every moment between the AI agents and a person, scored against what the brain
++ * forecast for it, toward the person's StateFlip.
++ *
++ *   points = weight(kind) × (outcome − forecast)                        outcome 1 = the step toward the goal happened
++ *          + MOOD_WEIGHT × clamp(mood change − forecast mood change)    only on an answered check-in
++ *
++ * Green (+) when the moment went better for the goal than the brain expected, red (−) when worse, 0 when it went
++ * exactly as forecast. The running sum is the goal score: above 0 the person is ahead of the brain's forecast.
++ * A moment that happens as expected earns little; a surprise in either direction moves the line.
++ *
++ * It reads only a Prediction (what the brain forecast and what then happened). The outcome comes from the person,
++ * never from the forecast, so the score cannot make itself look good. Nothing reads it back into a decision.
++ *
++ * ASSUMPTIONS (labelled on the board, set before looking at any result, not tuned): the weights. Playing the chapter
++ * counts most (it is the step that moves a StateFlip), answers and ratings count 1, adding a change 0.5, and each mood
++ * point above or below the forecast counts 1, capped at 3. Pure; tested in goalScore.test.ts.
++ */
++import type { EngagementKind, Prediction } from './analysis'
++
++export const SCORE_WEIGHTS: Record<EngagementKind, number> = { play: 3, 'reply-typed': 1, 'reply-chips': 1, checkin: 1, suggestion: 0.5 }
++export const MOOD_WEIGHT = 1
++export const MOOD_CAP = 3
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const signed = (x: number) => `${x >= 0 ? '+' : ''}${x}`
++
++const DID: Record<EngagementKind, [string, string]> = {
++  play: ['Played', 'Not played'],
++  'reply-typed': ['Answered', 'No reply'],
++  'reply-chips': ['Tapped', 'No tap'],
++  checkin: ['Rated', 'No rating'],
++  suggestion: ['Added a change', 'No change'],
++}
++
++export interface MomentScore {
++  /** Points for this moment, two decimals. */
++  points: number
++  /** The engagement part and the mood part, for the ⓘ. */
++  parts: { engagement: number; mood: number }
++  /** One short line: what happened against the forecast. */
++  why: string
++  /** The full sum, for the ⓘ. */
++  detail: string
++}
++
++export function momentScore(x: Prediction): MomentScore {
++  const w = SCORE_WEIGHTS[x.kind]
++  const engagement = r2(w * ((x.actual ? 1 : 0) - x.p))
++  const hasMood = x.moodDelta != null && x.moodP !== undefined
++  const moodGap = hasMood ? clamp((x.moodDelta as number) - (x.moodP as number), -MOOD_CAP, MOOD_CAP) : 0
++  const mood = r2(MOOD_WEIGHT * moodGap)
++  const points = r2(engagement + mood)
++  const did = DID[x.kind][x.actual ? 0 : 1]
++  const why = hasMood ? `Mood ${signed(x.moodDelta as number)} vs ${signed(x.moodP as number)} forecast` : `${did} · forecast ${pct(x.p)}`
++  const detail = `${w} × (${x.actual ? 1 : 0} − ${x.p}) = ${signed(engagement)}${hasMood ? `; mood ${MOOD_WEIGHT} × (${x.moodDelta} − ${x.moodP}) = ${signed(mood)}` : ''}; total ${signed(points)}.`
++  return { points, parts: { engagement, mood }, why, detail }
++}
++
++/** The running goal score after each moment (the line on the chart). */
++export function goalLine(xs: Prediction[]): number[] {
++  let s = 0
++  return xs.map((x) => (s = r2(s + momentScore(x).points)))
++}
++
++/** Summary of a run of moments: final score, how many went up and down. */
++export function goalSummary(xs: Prediction[]): { score: number; up: number; down: number; n: number } {
++  const pts = xs.map((x) => momentScore(x).points)
++  return { score: r2(pts.reduce((a, b) => a + b, 0)), up: pts.filter((p) => p > 0).length, down: pts.filter((p) => p < 0).length, n: pts.length }
++}
+diff --git a/src/brain/ideas.test.ts b/src/brain/ideas.test.ts
+new file mode 100644
+index 0000000..0e02d4a
+--- /dev/null
++++ b/src/brain/ideas.test.ts
+@@ -0,0 +1,45 @@
++import { describe, expect, it } from 'vitest'
++import { emptyKinds, mergeInputs, proposeIdeas, RULES, type IdeaInput } from './ideas'
++
++const base = (): IdeaInput => ({ id: 'x', name: 'X', kinds: emptyKinds(), insights: { fired: 0, shown: 0, chapters: [] }, moodDown: { n: 0, score: 0, chapters: [] }, paused: false })
++
++describe('the AI’s own ideas (U307 Stage B)', () => {
++  it('proposes nothing when there is no repeated gap', () => {
++    expect(proposeIdeas(base())).toEqual([])
++  })
++  it('turns a gap into a proposal with evidence and an expectation', () => {
++    const x = base()
++    x.kinds['reply-typed'] = { n: 5, yes: 1, score: -2.5, chapters: [1, 3] }
++    const [i] = proposeIdeas(x)
++    expect(i.rule).toBe('typed-silence')
++    expect(i.evidence).toEqual({ metric: '1/5 typed answered (20%)', chapters: [1, 3], score: -2.5 })
++    expect(i.expect).toMatch(/expectation/)
++    expect(i.review).toBeNull()
++  })
++  it('flags anything touching the practice, dose or safety for a person to review', () => {
++    const x = base()
++    x.kinds.play = { n: 4, yes: 1, score: -6, chapters: [2] }
++    x.moodDown = { n: 3, score: -3, chapters: [4, 5, 6] }
++    x.paused = true
++    const ideas = proposeIdeas(x)
++    expect(ideas.map((i) => i.rule)).toEqual(['skipped-plays', 'mood-falling', 'referral-noise'])
++    for (const i of ideas) expect(i.review).not.toBeNull()
++    expect(ideas.find((i) => i.rule === 'referral-noise')!.review!.who).toBe('Clinical lead')
++  })
++  it('keeps at most three, most negative first, and is deterministic', () => {
++    const x = base()
++    x.kinds['reply-typed'] = { n: 5, yes: 0, score: -1, chapters: [] }
++    x.kinds['reply-chips'] = { n: 6, yes: 1, score: -4, chapters: [] }
++    x.kinds.suggestion = { n: 4, yes: 0, score: -0.5, chapters: [] }
++    x.insights = { fired: 6, shown: 1, chapters: [] }
++    expect(proposeIdeas(x).map((i) => i.rule)).toEqual(['chips-silence', 'typed-silence', 'sheet-unused'])
++    expect(proposeIdeas(x)).toEqual(proposeIdeas(x))
++    expect(RULES.every((r) => r.threshold.length > 0)).toBe(true)
++  })
++  it('merges people for the overall list', () => {
++    const a = base(), b = base()
++    a.kinds.play = { n: 2, yes: 1, score: -1, chapters: [1] }
++    b.kinds.play = { n: 2, yes: 0, score: -2, chapters: [1] }
++    expect(mergeInputs([a, b]).kinds.play).toEqual({ n: 4, yes: 1, score: -3, chapters: [] })
++  })
++})
+diff --git a/src/brain/ideas.ts b/src/brain/ideas.ts
+new file mode 100644
+index 0000000..df22ddb
+--- /dev/null
++++ b/src/brain/ideas.ts
+@@ -0,0 +1,126 @@
++/**
++ * The AI's own ideas (U307 Stage B, J413): the brain's Analysis reads repeated red scores and gaps in what happened
++ * and writes up to three improvement proposals per person and overall. Each says the gap, the evidence (chapters,
++ * the metric, the goal-score sum of those moments), the proposed change to the plan or the coach's reasoning, the
++ * expected effect (an expectation, never a result) and whether it needs human review.
++ *
++ * The AI proposes; it never decides. Anything that touches the therapeutic approach (the practice, the dose) or
++ * safety is flagged "needs human review" (wellness reviewer or clinical lead). Nothing here changes a plan.
++ *
++ * Generated from the data by fixed rules: same input, same ideas. ASSUMPTIONS (labelled, set before looking, not
++ * tuned): the thresholds in RULES. Stage C (later, not built): test one proposal per iteration against a control.
++ * Pure; tested in ideas.test.ts.
++ */
++import type { EngagementKind } from './analysis'
++
++export interface KindStat { n: number; yes: number; score: number; chapters: number[] }
++export interface IdeaInput {
++  id: string
++  name: string
++  kinds: Record<EngagementKind, KindStat>
++  /** Insights the brain made from data, and how many reached the person on a card. */
++  insights: { fired: number; shown: number; chapters: number[] }
++  /** Check-ins where the mood after was lower than before. */
++  moodDown: { n: number; score: number; chapters: number[] }
++  /** Paused for safety (the referral rule fired). */
++  paused: boolean
++}
++
++export type IdeaRule = 'typed-silence' | 'chips-silence' | 'skipped-plays' | 'sheet-unused' | 'insights-unseen' | 'mood-falling' | 'referral-noise'
++export interface Idea {
++  rule: IdeaRule
++  scope: string
++  gap: string
++  evidence: { metric: string; chapters: number[]; score: number }
++  change: string
++  expect: string
++  review: null | { who: 'Wellness reviewer' | 'Clinical lead'; why: string }
++}
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const r2 = (x: number) => Math.round(x * 100) / 100
++const rate = (k: KindStat) => (k.n ? k.yes / k.n : 1)
++
++/** The rules, with their thresholds (ASSUMPTIONS). Each returns an idea or null. */
++export const RULES: { id: IdeaRule; threshold: string; make: (x: IdeaInput) => Omit<Idea, 'rule' | 'scope'> | null }[] = [
++  {
++    id: 'typed-silence', threshold: 'At least 2 typed questions, under 34% answered',
++    make: (x) => {
++      const k = x.kinds['reply-typed']
++      if (k.n < 2 || rate(k) >= 0.34) return null
++      return { gap: 'Typed questions go unanswered', evidence: { metric: `${k.yes}/${k.n} typed answered (${pct(rate(k))})`, chapters: k.chapters, score: r2(k.score) }, change: 'Ask with answer chips and an optional “say more”, instead of an open typed question.', expect: 'More replies (expectation)', review: null }
++    },
++  },
++  {
++    id: 'chips-silence', threshold: 'At least 4 chip questions, under 50% tapped',
++    make: (x) => {
++      const k = x.kinds['reply-chips']
++      if (k.n < 4 || rate(k) >= 0.5) return null
++      return { gap: 'Quick questions are skipped', evidence: { metric: `${k.yes}/${k.n} chips tapped (${pct(rate(k))})`, chapters: k.chapters, score: r2(k.score) }, change: 'Ask fewer questions in a chapter: one, then stop.', expect: 'Fewer misses per chapter (expectation)', review: null }
++    },
++  },
++  {
++    id: 'skipped-plays', threshold: 'At least 3 chapters offered, under 70% played',
++    make: (x) => {
++      const k = x.kinds.play
++      if (k.n < 3 || rate(k) >= 0.7) return null
++      return { gap: 'Chapters are offered and not played', evidence: { metric: `${k.yes}/${k.n} played (${pct(rate(k))})`, chapters: k.chapters, score: r2(k.score) }, change: 'Offer the chapter at the hour they last played, and shorter on the days they skipped.', expect: 'More chapters played (expectation)', review: { who: 'Wellness reviewer', why: 'A shorter chapter changes the dose of the practice.' } }
++    },
++  },
++  {
++    id: 'sheet-unused', threshold: 'At least 3 change sheets, under 25% used',
++    make: (x) => {
++      const k = x.kinds.suggestion
++      if (k.n < 3 || rate(k) >= 0.25) return null
++      return { gap: 'The change sheet is rarely used', evidence: { metric: `${k.yes}/${k.n} sheets used (${pct(rate(k))})`, chapters: k.chapters, score: r2(k.score) }, change: 'Offer one recommended change as a single tap; keep the full sheet behind it.', expect: 'More chapters tuned to the person (expectation)', review: null }
++    },
++  },
++  {
++    id: 'insights-unseen', threshold: 'At least 3 insights made, under half shown',
++    make: (x) => {
++      const i = x.insights
++      if (i.fired < 3 || i.shown / i.fired >= 0.5) return null
++      return { gap: 'Insights never reach the person', evidence: { metric: `${i.shown}/${i.fired} insights on a card`, chapters: i.chapters, score: 0 }, change: 'Show each new insight on a card in the chapter it is made.', expect: 'Every insight seen; outcomes likely unchanged (expectation)', review: null }
++    },
++  },
++  {
++    id: 'mood-falling', threshold: 'At least 3 check-ins where mood fell',
++    make: (x) => {
++      const m = x.moodDown
++      if (m.n < 3) return null
++      return { gap: 'Mood falls after several chapters', evidence: { metric: `${m.n} check-ins lower after than before`, chapters: m.chapters, score: r2(m.score) }, change: 'Review the lead practice for this bad state and try the next one in the plan’s order.', expect: 'Fewer falling check-ins (expectation)', review: { who: 'Wellness reviewer', why: 'Changing the practice changes the therapeutic approach.' } }
++    },
++  },
++  {
++    id: 'referral-noise', threshold: 'Paused for safety',
++    make: (x) => {
++      if (!x.paused) return null
++      return { gap: 'Paused for safety on small dips', evidence: { metric: 'Referral rule fired (three falling check-ins)', chapters: x.moodDown.chapters, score: r2(x.moodDown.score) }, change: 'Check the referral threshold against the size of the dips, not only their count.', expect: 'Fewer pauses on noise (expectation)', review: { who: 'Clinical lead', why: 'A safety rule: only the clinical lead decides.' } }
++    },
++  },
++]
++
++/** Up to `max` ideas, the most negative evidence first (ties keep rule order). */
++export function proposeIdeas(x: IdeaInput, max = 3): Idea[] {
++  const out: Idea[] = []
++  for (const r of RULES) {
++    const i = r.make(x)
++    if (i) out.push({ rule: r.id, scope: x.name, ...i })
++  }
++  return out.map((i, k) => ({ i, k })).sort((a, b) => a.i.evidence.score - b.i.evidence.score || a.k - b.k).slice(0, max).map((x) => x.i)
++}
++
++const emptyKind = (): KindStat => ({ n: 0, yes: 0, score: 0, chapters: [] })
++export const emptyKinds = (): Record<EngagementKind, KindStat> => ({ play: emptyKind(), 'reply-typed': emptyKind(), 'reply-chips': emptyKind(), checkin: emptyKind(), suggestion: emptyKind() })
++
++/** Everyone together, for the overall list: counts summed, chapters left out (they are per person). */
++export function mergeInputs(xs: IdeaInput[], name = 'Everyone'): IdeaInput {
++  const kinds = emptyKinds()
++  for (const x of xs) for (const k of Object.keys(kinds) as EngagementKind[]) { kinds[k].n += x.kinds[k].n; kinds[k].yes += x.kinds[k].yes; kinds[k].score += x.kinds[k].score }
++  return {
++    id: 'all', name, kinds,
++    insights: { fired: xs.reduce((s, x) => s + x.insights.fired, 0), shown: xs.reduce((s, x) => s + x.insights.shown, 0), chapters: [] },
++    moodDown: { n: xs.reduce((s, x) => s + x.moodDown.n, 0), score: xs.reduce((s, x) => s + x.moodDown.score, 0), chapters: [] },
++    paused: xs.some((x) => x.paused),
++  }
++}
+diff --git a/src/brain/metrics.test.ts b/src/brain/metrics.test.ts
+new file mode 100644
+index 0000000..0dd1ba2
+--- /dev/null
++++ b/src/brain/metrics.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from 'vitest'
++import { GOALS } from '../admin/data/productGoals'
++import { fmtMetric, metric, METRICS, status } from './metrics'
++
++describe('brain metric registry (U307)', () => {
++  it('has unique ids, a definition, formula and simulated stand-in for each', () => {
++    expect(new Set(METRICS.map((m) => m.id)).size).toBe(METRICS.length)
++    for (const m of METRICS) for (const k of ['name', 'definition', 'formula', 'source', 'sim', 'targetFrom'] as const) expect(m[k], `${m.id}.${k}`).toBeTruthy()
++  })
++
++  it('takes every product target from Product goals and invents none', () => {
++    for (const m of METRICS) {
++      if (m.goal) expect(m.target).toBe(GOALS.find((g) => g.id === m.goal)!.target)
++      else expect(m.target, m.id).toBeNull()
++    }
++  })
++
++  it('covers the MVP goals the board scores, in all four groups', () => {
++    for (const id of ['activation', 'felt', 'stateflip', 'd7', 'd30', 'chapters-week', 'cost-flip', 'goal-score', 'cost-chapter']) expect(metric(id), id).toBeTruthy()
++    expect(new Set(METRICS.map((m) => m.group))).toEqual(new Set(['wellness', 'product', 'cost', 'brain']))
++  })
++
++  it('formats and judges by direction', () => {
++    const cost = metric('cost-flip')!
++    expect(status(cost, cost.target! - 1)).toBe('met')
++    expect(status(cost, cost.target! + 1)).toBe('missed')
++    expect(status(metric('goal-score')!, 3)).toBe('none')
++    expect(fmtMetric(cost, 4.5)).toBe('$4.50')
++    expect(fmtMetric(metric('felt')!, 0.6)).toBe('60%')
++  })
++})
+diff --git a/src/brain/metrics.ts b/src/brain/metrics.ts
+new file mode 100644
+index 0000000..c5bfa91
+--- /dev/null
++++ b/src/brain/metrics.ts
+@@ -0,0 +1,118 @@
++/**
++ * The AI brain's metric registry (U307, J413): the wellness metrics and the product MVP metrics in one place, so the
++ * Simulation Board's Results, the brain's Analysis and the goal score read the same definitions.
++ *
++ * Targets are never set here. A product metric takes its target from Admin → Product goals (`productGoals.ts`
++ * GOALS, the one canonical set); a metric with no agreed target says so (`target: null`) instead of inventing one.
++ * Each entry also says, in `sim`, which simulated number stands for it on the Simulation Board: that mapping is ours
++ * and is the part to challenge. Pure, no React; tested in metrics.test.ts.
++ */
++import { GOALS, type MetricId } from '../admin/data/productGoals'
++
++export type MetricGroup = 'wellness' | 'product' | 'cost' | 'brain'
++export type MetricUnit = 'share' | 'count' | 'usd' | 'points' | 'brier'
++
++export interface BrainMetric {
++  id: string
++  name: string
++  group: MetricGroup
++  /** What it means, one plain sentence. */
++  definition: string
++  /** How it is computed. */
++  formula: string
++  unit: MetricUnit
++  better: 'up' | 'down'
++  /** The target, or null when nobody has agreed one. */
++  target: number | null
++  /** Where the target comes from. */
++  targetFrom: string
++  /** Where a real value will come from. */
++  source: string
++  /** Which simulated number stands for it on the Simulation Board (our mapping), or why it cannot be simulated. */
++  sim: string
++  /** The product goal it reads its target from, if any. */
++  goal?: MetricId
++}
++
++const goal = (id: MetricId) => GOALS.find((g) => g.id === id)!
++const fromGoal = (id: MetricId, group: MetricGroup, sim: string, name?: string): BrainMetric => {
++  const g = goal(id)
++  return {
++    id,
++    name: name ?? g.label,
++    group,
++    definition: g.definition,
++    formula: g.formula,
++    unit: g.unit === 'score' ? 'points' : g.unit,
++    better: g.better,
++    target: g.target,
++    targetFrom: 'Admin → Product goals (closed pilot target)',
++    source: g.source,
++    sim,
++    goal: id,
++  }
++}
++
++export const METRICS: BrainMetric[] = [
++  /* wellness: does the person get better */
++  fromGoal('felt', 'wellness', 'Check-ins where the mood after the chapter is higher than before (0–10 chips).'),
++  fromGoal('stateflip', 'wellness', 'People who played every chapter of their plan and reached the StateFlip.'),
++  {
++    id: 'mood-change', name: 'Mood change per chapter', group: 'wellness',
++    definition: 'How much a chapter lifts the person’s mood, on the check-in they give.',
++    formula: 'Mean of (after − before) over answered check-ins.', unit: 'points', better: 'up', target: null,
++    targetFrom: 'No target agreed', source: 'The check-in after each chapter.', sim: 'The same, from the simulated check-ins.',
++  },
++  {
++    id: 'goal-score', name: 'Goal score', group: 'wellness',
++    definition: 'Running total of how each moment went against what the brain forecast for it, toward the StateFlip. Above 0 = ahead of forecast.',
++    formula: 'Sum of moment points (src/brain/goalScore.ts): weight × (what happened − forecast), plus mood change vs forecast.',
++    unit: 'points', better: 'up', target: null, targetFrom: 'No target: a direction, read against 0',
++    source: 'Every engagement and check-in, once real.', sim: 'Computed on every simulated moment.',
++  },
++  /* product MVP: do they start and come back */
++  fromGoal('activation', 'product', 'Played chapter 1 on the first day it was offered.'),
++  fromGoal('d7', 'product', 'Played a chapter on day 8 or later.'),
++  fromGoal('d30', 'product', 'Played a chapter on day 31 or later.'),
++  fromGoal('chapters-week', 'product', 'Median chapters played per active week.'),
++  /* cost: what the AI costs us */
++  {
++    id: 'cost-chapter', name: 'AI cost per chapter', group: 'cost',
++    definition: 'What it costs to make one chapter: script, voice, music and image (Balanced preset, stage 1).',
++    formula: 'chapters.ts mediaCostAt(minutes): the cost model priced at the chapter’s own length. $0.47 at 10 minutes.',
++    unit: 'usd', better: 'down', target: null, targetFrom: 'No target; an estimate from the cost model',
++    source: 'Supplier bills per chapter, once real.', sim: 'Each simulated chapter priced at its own minutes; a swap rebuild costs one more build.',
++  },
++  fromGoal('cost-flip', 'cost', 'Total simulated AI cost of all ten people ÷ StateFlips reached.'),
++  /* brain: does the brain know what will happen */
++  {
++    id: 'right-calls', name: 'Right calls', group: 'brain',
++    definition: 'How often the brain’s yes/no forecast for a moment matched what the person did.',
++    formula: 'Share of predictions where (forecast ≥ 50%) equals the outcome.', unit: 'share', better: 'up', target: null,
++    targetFrom: 'No target; read against the static guess', source: 'Every engagement, once real.', sim: 'Every simulated moment.',
++  },
++  {
++    id: 'brier', name: 'Forecast error (Brier)', group: 'brain',
++    definition: 'How far the brain’s forecasts were from what happened. 0 is perfect, 0.25 a coin at 50%.',
++    formula: 'Mean of (forecast − outcome)².', unit: 'brier', better: 'down', target: null,
++    targetFrom: 'No target; must beat the static guess', source: 'Every engagement, once real.', sim: 'Every simulated moment.',
++  },
++]
++
++export const METRIC_GROUP_LABEL: Record<MetricGroup, string> = { wellness: 'Wellness', product: 'Product MVP', cost: 'AI cost', brain: 'Brain' }
++export const metric = (id: string) => METRICS.find((m) => m.id === id)
++
++/** A value in the metric's unit, for display. */
++export function fmtMetric(m: BrainMetric, v: number | null): string {
++  if (v === null) return '–'
++  if (m.unit === 'share') return `${Math.round(v * 100)}%`
++  if (m.unit === 'usd') return `$${v.toFixed(2)}`
++  if (m.unit === 'brier') return v.toFixed(3)
++  return `${Math.round(v * 10) / 10}`
++}
++
++/** Met, missed, or no target. Lower-is-better metrics are met at or under the target. */
++export function status(m: BrainMetric, v: number | null): 'met' | 'missed' | 'none' {
++  if (m.target === null || v === null) return 'none'
++  return (m.better === 'up' ? v >= m.target : v <= m.target) ? 'met' : 'missed'
++}

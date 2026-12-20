@@ -1,0 +1,116 @@
+<title>Aurelia simulation board</title>
+<meta name="claude:search" content="Iteration 1 of a wellness coaching simulation: ten simulated personas, each with their full chat with the Aurelia coach, chapter by chapter. Every reply is annotated with the agent that sent it, the approach and the interface component shown; each persona ends with an outcome and why. Like a set of annotated user-test transcripts or a conversation design review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#15100b);--card:light-dark(#fff,#221a13);--soft:light-dark(#fbf5e6,#2b2118);--ink:light-dark(#2b1d14,#f6efe4);--mute:light-dark(#7a6858,#bba98f);--line:light-dark(#eee3d0,#3a2e22);--gold:#f2b705;--orange:#ff881b;--good:light-dark(#2f7d50,#6fd39a);--warn:light-dark(#b45309,#fbbf6b);--bad:light-dark(#b9381a,#ff9a7b);--care:light-dark(#5b4bb0,#b6a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mulish,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#ffe682,#f2b705 60%,#ff881b);color:#2b1d14;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 8px;font-weight:800}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.tag{display:inline-block;background:#2b1d14;color:#ffe682;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sum div{background:rgba(255,253,248,.85);border-radius:14px;padding:10px 14px}.sum b{font-size:24px;margin-right:6px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pc{text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:44px}
+.pc b{font-size:16px}.pc .m{display:block;font-size:13px;color:var(--mute)}
+.pc[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-top:6px}
+.b-flip{background:light-dark(#dff3e6,#1f3a2a);color:var(--good)}.b-going{background:light-dark(#fff3cc,#3a3018);color:var(--warn)}.b-drop{background:light-dark(#fde4dc,#3e1f17);color:var(--bad)}.b-care{background:light-dark(#e8e4fb,#28224a);color:var(--care)}
+.profile{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin:22px 0 10px}
+.box{background:var(--soft);border-radius:18px;padding:16px 18px}
+.pill{display:inline-block;font-size:13px;background:var(--card);border-radius:999px;padding:3px 10px;margin:4px 4px 0 0}
+.legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;font-size:13px;font-weight:800;color:var(--mute);margin:18px 0 6px}
+.chap{margin:22px 0 6px;display:flex;align-items:center;gap:10px}
+.chap span{background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.chap b{font-size:17px}
+.chap::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin:8px 0}
+.chat{display:flex;flex-direction:column}
+.bu{max-width:88%;border-radius:18px;padding:10px 14px;font-size:15px}
+.ai .bu{background:var(--card);border:1px solid var(--line);border-top-left-radius:6px;align-self:flex-start}
+.u .chat{align-items:flex-end}.u .bu{background:#2b1d14;color:#fffdf8;border-top-right-radius:6px}
+.who{font-size:12px;font-weight:800;color:var(--mute);margin-bottom:3px}
+.u .who{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px}
+.ui{margin-top:8px;border-radius:14px;padding:10px 12px;font-size:13px}
+.ui-data{background:var(--soft)}.ui-insight{background:light-dark(#fff7d6,#3a3018)}.ui-next{background:#2b1d14;color:#ffe682}.ui-flip{background:linear-gradient(135deg,#ffe682,#ff881b);color:#2b1d14;font-weight:800}.ui-care{background:light-dark(#efecfd,#28224a)}.ui-plan{background:var(--soft)}.ui-input{border:1px dashed var(--line);color:var(--mute)}
+.note{border-left:3px solid var(--gold);padding:6px 12px;font-size:14px;background:var(--card)}
+.note b{display:block;font-size:13px;color:var(--orange)}
+.think{font-size:14px;color:var(--mute);font-style:italic;padding:6px 0}
+.play{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700}
+.sys{grid-column:1/-1;font-size:14px;color:var(--mute);text-align:center;padding:4px 0}
+.out{margin-top:22px;border-radius:18px;padding:16px 18px}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.find ul{margin:6px 0 0;padding-left:18px}.find li{margin:8px 0}
+.nextb{margin-top:16px;background:linear-gradient(135deg,#ffe682,#f2b705 60%,#ff881b);color:#2b1d14;border-radius:18px;padding:16px 18px}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:720px){.profile,.row,.legend{grid-template-columns:1fr}.legend span:last-child{display:none}.row{gap:6px}.bu{max-width:100%}}
+</style>
+
+<header class="band hero"><div class="wrap">
+<span class="tag">Simulation · iteration 1 · not real users</span>
+<h1>Ten people talk to Aurelia: what they said, what Aurelia answered, and why</h1>
+<p>Each persona’s chat is role-played chapter by chapter on the AI brain’s 40-chapter plans. Every Aurelia reply shows which agent sent it, the approach and the screen element it used.</p>
+<div class="sum" id="sum"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Pick a persona</h2>
+<div class="people" id="people"></div>
+<div id="detail"></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>What the 10 chats tell us</h2>
+<div class="find" id="find"></div>
+<div class="nextb" id="next"></div>
+<p class="small" style="margin-top:14px">How this was made: the playbook follows the business owner’s coach-guided pattern (3 actions before a chapter, 2 after, across Mood, Habit and Skill), with insight cards, one-tap tweaks, data checks and the safety guard. Chats are written as each persona would plausibly react. Chapter timing comes from the AI brain’s plans. These are design probes, not measurements.</p>
+</div></section>
+
+<script>/*DATA*/</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OUT={flip:['b-flip','Reached StateFlip'],going:['b-going','Still going'],drop:['b-drop','Dropped'],care:['b-care','Routed to care']};
+let cur=PERSONAS[0].id;
+try{const h=location.hash.slice(1);if(PERSONAS.some(p=>p.id===h))cur=h}catch(e){}
+const cnt=k=>PERSONAS.filter(p=>p.outcome===k).length;
+$('sum').innerHTML=['flip','going','drop','care'].map(k=>`<div><b>${cnt(k)}</b>${OUT[k][1]}</div>`).join('');
+function ui(m){const o=(m.opt||[]).map(x=>`<span>${esc(x)}</span>`).join('');
+ switch(m.ui){case'chips':case'change':return`<div class="chips">${o}</div>`;
+ case'data':return`<div class="ui ui-data">Data card · from connected device</div>`;
+ case'insight':return`<div class="ui ui-insight">Insight card</div>`;
+ case'next':return`<div class="ui ui-next">Next-chapter card · Play</div>`;
+ case'flip':return`<div class="ui ui-flip">Great progress · StateFlip card</div>`;
+ case'care':return`<div class="ui ui-care">Get help now · helplines and GP</div>`;
+ case'plan':return`<div class="ui ui-plan">Plan card</div>`;
+ case'input':return`<div class="ui ui-input">Typing field</div>`;}return''}
+const UILAB={chips:'Choice chips',change:'One-tap tweak chips',data:'Data card',insight:'Insight card',next:'Next-chapter card',flip:'StateFlip card',care:'Get-help card',plan:'Plan card',input:'Typed answer'};
+function msg(m,p){if(m.w==='play')return`<div class="play">▶ ${esc(m.t)} · ${m.min} min</div>`;
+ if(m.w==='sys')return`<div class="sys">${esc(m.t)}</div>`;
+ if(m.w==='u')return`<div class="row u"><div class="chat"><div class="who">${esc(p.name)}</div><div class="bu">${esc(m.t)}</div></div><div class="think">${m.th?'Thinks: “'+esc(m.th)+'”':''}</div></div>`;
+ return`<div class="row ai"><div class="chat"><div class="who">Aurelia</div><div class="bu">${esc(m.t)}${ui(m)}</div></div><div class="note"><b>${esc(m.ag)}${m.ui?' · '+UILAB[m.ui]:''}</b>${esc(m.ap)}</div></div>`}
+function render(){
+ $('people').innerHTML=PERSONAS.map(p=>`<button class="pc" data-id="${p.id}" aria-pressed="${p.id===cur}"><b>${esc(p.name)}, ${p.age}</b><span class="m">${esc(p.flip)}</span><span class="badge ${OUT[p.outcome][0]}">${esc(p.outLine)}</span></button>`).join('');
+ const p=PERSONAS.find(x=>x.id===cur);
+ $('detail').innerHTML=`<div class="profile"><div class="box"><h2>${esc(p.name)}, ${p.age} · ${esc(p.job)}</h2><p><b>Goal:</b> ${esc(p.flip)}<br><b>Starting point:</b> ${esc(p.start)}</p>${p.traits.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
+ <div class="box"><span class="badge ${OUT[p.outcome][0]}">${esc(OUT[p.outcome][1])}</span><h3 style="margin-top:8px">${esc(p.outLine)}</h3><p style="margin:0">${esc(p.why)}</p></div></div>
+ <div class="legend"><span>The chat, as it appears in the app</span><span>Behind it: which agent, what approach</span></div>`+
+ p.ch.map(c=>`<div class="chap"><span>Chapter ${c.n}</span><b>${esc(c.title)}</b></div>`+c.msgs.map(m=>msg(m,p)).join('')).join('')+
+ `<div class="out box"><h3>Outcome</h3><p style="margin:0">${esc(p.why)}</p></div>`;
+ $('people').querySelectorAll('.pc').forEach(b=>b.onclick=()=>{cur=b.dataset.id;try{history.replaceState(null,'','#'+cur)}catch(e){}render();$('detail').scrollIntoView({behavior:'smooth',block:'start'})})}
+$('find').innerHTML=`<div class="box" style="background:var(--card)"><h3>What worked</h3><ul>${FINDINGS.worked.map(([a,b])=>`<li><b>${esc(a)}.</b> ${esc(b)}</li>`).join('')}</ul></div><div class="box" style="background:var(--card)"><h3>What lost people</h3><ul>${FINDINGS.failed.map(([a,b])=>`<li><b>${esc(a)}.</b> ${esc(b)}</li>`).join('')}</ul></div>`;
+$('next').innerHTML=`<h3>Next: iteration 2</h3><p style="margin:0">${esc(FINDINGS.next)}</p>`;
+render();
+}
+</script>

@@ -1,0 +1,93 @@
+{
+ "id": "J440",
+ "iteration": "8th, attempt 1",
+ "written": "20 Dec 2026, before any discovery or confirmation run of this attempt and before its power check ran; committed and pushed alone (after step 0 and the assumption A-cohort, each in its own commit)",
+ "request": "The product owner (20 Dec 2026, translated): run iterations up to the 10th; if a result is bad, repeat with different parameters until it is good; nothing needs asking. Read by the lead (D-7-good): good = Better under rule v3.1 against the current best product (the 7th attempt 1) on fresh discovery seeds AND on fresh confirmation seeds; each attempt a new pre-registered product change; at most three attempts for the 8th.",
+ "engine": "re-frozen J440 (step 0: words and display only, outcome-identical)",
+ "rule": {
+  "version": 3,
+  "amendment": "3.1",
+  "careGuard": "rate",
+  "alpha": 0.05,
+  "moodMargin": 0.05,
+  "coPrimaries": [
+   "mood",
+   "played"
+  ],
+  "guards": [
+   "end",
+   "care"
+  ],
+  "source": "src/admin/data/simulation/verdict.ts RULE3_1 / judge31"
+ },
+ "o84": "Decided J440 by the lead as head of product: from the 8th each step is judged primarily under A-resp (each person responds differently to each practice), our rules reported as the null check; A-resp is an assumption the real pilot must verify (log which practice each check-in follows).",
+ "baseline": "the 7th attempt 1 (J439): 5th attempt 2 + learner L-v3 (iteration7/attempts.mjs ATTEMPTS[1])",
+ "hypothesis": "The learner is far from the best practice (lead hidden response 0.12-0.13 of about 0.37), but not for lack of check-in detail: on development seeds a full-resolution check-in or a reading after every played chapter barely moves mood (0.767 and 0.773 against 0.773 / 0.769), while knowing each practice shared part (what works for people in general) would give 0.998. A cohort of ten cannot learn that shared part; a coach that keeps what it learned from earlier people with the same needs can. Starting each person from that population prior should lift mood per person and hold retention.",
+ "treatment": {
+  "change": "a population prior: the same learner (L-v3) first carries 3 earlier cohorts of the same ten needs through the same product, then the measured ten; nothing else",
+  "cohorts": 3,
+  "earlierPeople": 30,
+  "learner": {
+   "id": "L-v3",
+   "file": "src/admin/data/simulation/personLearner3.ts",
+   "OPTIMISM": 0.25,
+   "stay": "none",
+   "estimate": "L-v2's (personLearner.ts: the same reward, model, priors, SIGMA, TAU_SHARED, TAU_PERSON)",
+   "choice": "the highest posterior mean + OPTIMISM x sd; ties broken by the caller's Thompson uniforms (the same ts2 keys, no new roll)"
+  },
+  "simulated": "iteration8/attempts.mjs: earlier cohort k under seed <seed>~w<k> (their own days, answers, play, life events), the practice shared part of A-resp read under the measured seed, their own part under theirs; the learner keeps them under ids <id>~w<k>; the measured people, rolls and product unchanged",
+  "hooks": "the baseline (5th attempt 2), unchanged"
+ },
+ "development": "Chosen on development seeds dev8-001 ... dev8-080 (A-resp, the 7th product), never used for a verdict: finer check-in reading 0.767 vs 0.773 (dev8-001...030); a reading after every played chapter 0.773 vs 0.769, shared part known (oracle) 0.998, person oracle 1.170 (dev8-001...020); earlier cohorts 1, 2, 3, 5: 0.809, 0.851, 0.866, 0.878 vs 0.769 (dev8-001...020); 3 cohorts 0.857 vs 0.790 on dev8-041...080 (rule v3.1 Better at 40: mood 30/10, median +0.078; retention 20/15); 2 cohorts with nothing transferring 0.721 vs 0.769.",
+ "assumptions": [
+  "A-cohort"
+ ],
+ "assumptionsNote": "A-cohort (registered in its own commit before this file): the 30 earlier people are like these ten (same needs and profiles, their own responses re-rolled) and live in the same world (a practice shared part of A-resp is the same for them). Sensitivity reading at zero: earlier people whose practices shared parts are re-rolled too (nothing they taught carries), discovery seeds, A-resp, reported, never judged.",
+ "reality": {
+  "judged": "assumed",
+  "why": "O84 (decided J440): A-resp is the primary reading from the 8th; as our rules are no rule reads which practice leads, so the arms end identically by construction, checked on every seed",
+  "asIs": "reported beside it as the null check: every play, check-in value and end equal to the baseline on every seed, or the run stops"
+ },
+ "sensitivity": {
+  "assumption": "A-cohort",
+  "at": "zero (transfer: false)",
+  "seeds": "the discovery seeds",
+  "reality": "assumed",
+  "judged": false
+ },
+ "arms": [
+  "base (the 7th attempt 1)",
+  "attempt1 (the 7th attempt 1 + the population prior from 3 earlier cohorts)"
+ ],
+ "power": {
+  "script": "iteration8/power.mjs --attempt 1",
+  "seeds": "pw8a1-001 ... pw8a1-200 (fresh)",
+  "arms": {
+   "t": "attempt 1 vs base, A-resp, resampled with replacement",
+   "null": "A/A: base vs base with an independent stream of Thompson draws (salt ~aa), A-resp, read by the exact null: N seeds without replacement, each pair arms swapped with probability 1/2 (J440 step 0); the bootstrap null reported beside it"
+  },
+  "resamples": 2000,
+  "ns": [
+   20,
+   30,
+   40,
+   50,
+   60,
+   80,
+   100
+  ],
+  "bars": "attempt 1 called Better by rule v3.1 in >= 80% of resamples; the exact A/A null Better in <= 5%",
+  "adopt": "the smallest N of 20, 30, 40, 50, 60, 80, 100 where both bars hold; else 100, labelled underpowered",
+  "out": "src/admin/data/simulation/seriesB-power8a1.json"
+ },
+ "seeds": {
+  "discovery": "it8a1d-001 ... it8a1d-N",
+  "confirmation": "it8a1c-001 ... it8a1c-N",
+  "N": "the power check adopted count (both sets the same size), every seed fresh (never in a committed iteration, power check or the step 0 A/A pools); the earlier cohorts seeds derived from them (<seed>~w1 ... ~w3)"
+ },
+ "good": "Better by rule v3.1 (A-resp) on the discovery seeds AND, run after, on the confirmation seeds. Anything else is reported as not good; the confirmation runs whatever discovery shows, and both verdicts are shown.",
+ "luckyPass": "An attempt passes only when two independent fresh sets each call it Better at alpha 0.05 (Holm), so a change with no effect passes with probability about 0.05 x 0.05 per attempt (less, since Better needs the right direction); three attempts at most keep it under about 1%. Seeds, analysis, assumed effects and the rule are fixed here; no seed or person is dropped and nothing is re-run on other seeds.",
+ "expected": "discovery: Better (mood per person better in about 70% of seeds, median about +0.06 to +0.08; retention held; guards held); sensitivity (A-cohort at zero): no gain, likely not better or worse on mood; as our rules are: Same (identical by construction). Confirmation: Better with about the power check probability.",
+ "next": "If attempt 1 is not good: attempt 2 is pre-registered as a different hypothesis, never this prior with another cohort count or on other seeds.",
+ "reported": "mood per person, retention (chapters played per person), end outcome, pause rate and count, cost (never judged; the measured people only), the lead hidden response (A-resp, diagnostic), the sensitivity reading, feature and UI needs over the discovery seeds (as our rules are, the board convention)"
+}

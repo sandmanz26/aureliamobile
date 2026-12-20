@@ -1,0 +1,548 @@
+commit 510de2c6ec108a152b21d26920f65ff1c0ecc92c
+Author: Claude <noreply@anthropic.com>
+Date:   Sun Nov 29 15:40:23 2026 +0000
+
+    Buyer agent report: every buyer test on the Summary, newest first, each opening a drawer (U164, J220)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/admin/data/buyerTestList.test.ts b/src/admin/data/buyerTestList.test.ts
+new file mode 100644
+index 0000000..9b91a73
+--- /dev/null
++++ b/src/admin/data/buyerTestList.test.ts
+@@ -0,0 +1,52 @@
++import { describe, expect, it } from 'vitest'
++import { BUYER_RUNS, priceRange } from './buyerRuns'
++import { v8Tallies } from './buyerRunV8'
++import { v9Tallies } from './buyerRunV9'
++import { buyerTests } from './buyerTestList'
++
++describe('buyer test list (U164)', () => {
++  const tests = buyerTests()
++
++  it('lists every run, newest first, with test 9 marked latest', () => {
++    expect(tests.map((t) => t.version)).toEqual([...BUYER_RUNS.map((r) => r.version), 8, 9].reverse())
++    expect(tests[0].version).toBe(9)
++    expect(tests.filter((t) => t.latest).map((t) => t.version)).toEqual([9])
++  })
++
++  it('every test has a non-empty "made of" and "changed"; test 1 says first test', () => {
++    for (const t of tests) {
++      expect(t.what.length).toBeGreaterThan(10)
++      expect(t.madeOf.length).toBeGreaterThanOrEqual(6)
++      for (const m of t.madeOf) expect(m.value.length, `test ${t.version} ${m.label}`).toBeGreaterThan(3)
++      expect(t.changed.lines.length).toBeGreaterThan(0)
++      expect(t.objections.length).toBeGreaterThan(0)
++      expect(t.full.to.length).toBeGreaterThan(3)
++    }
++    const first = tests.find((t) => t.version === 1)!
++    expect(first.changed.first).toBe(true)
++    expect(first.changed.lines[0].text).toMatch(/first test/)
++    expect(first.delta).toBeNull()
++    expect(tests.filter((t) => t.version !== 1).every((t) => !t.changed.first && t.delta && t.previous)).toBe(true)
++    expect(tests.find((t) => t.version === 9)!.madeOf.find((m) => m.label === 'AKPs used')!.value).toMatch(/^\d+ catalogue AKPs/)
++  })
++
++  it('numbers equal the run data', () => {
++    for (const run of BUYER_RUNS) {
++      const t = tests.find((x) => x.version === run.version)!
++      expect(t.panel.size).toBe(run.answers.length)
++      expect(t.tryB).toEqual({ k: run.answers.filter((a) => a.tries === 'yes').length, n: run.answers.length })
++      expect(t.payB).toEqual({ k: run.answers.filter((a) => a.pays === 'yes').length, n: run.answers.length })
++      const band = priceRange(run.answers)
++      expect(t.fair).toEqual({ low: band.low, high: band.high })
++    }
++    const x8 = v8Tallies()
++    const x9 = v9Tallies()
++    const t8 = tests.find((t) => t.version === 8)!
++    const t9 = tests.find((t) => t.version === 9)!
++    expect([t8.panel.size, t8.tryB.k, t8.payB.k, t8.payA!.k]).toEqual([x8.n, x8.tryB.yes, x8.payB.yes, x8.payA.yes])
++    expect([t9.panel.size, t9.tryB.k, t9.payB.k, t9.payA!.k, t9.panel.excluded]).toEqual([x9.n, x9.tryB.yes, x9.payB.yes, x9.payA.yes, x9.excluded])
++    const share = (c: { k: number; n: number }) => c.k / c.n
++    expect(t9.delta!.pay).toBeCloseTo(Math.round((share(t9.payB) - share(t8.payB)) * 1000) / 10, 5)
++    expect(t9.changed.flips!.count).toBe(x9.payUp.length + x9.payDown.length)
++  })
++})
+diff --git a/src/admin/data/buyerTestList.ts b/src/admin/data/buyerTestList.ts
+new file mode 100644
+index 0000000..ff94cc1
+--- /dev/null
++++ b/src/admin/data/buyerTestList.ts
+@@ -0,0 +1,229 @@
++import { BUYER_RUNS, THEME_LABEL, priceRange, themeCounts, type BuyerRun } from './buyerRuns'
++import { V8_DATE, V8_OBJECTION_LABEL, V8_OFFER_A, V8_OFFER_B_TEMPLATE, V8_PRICE, V8_RULES, v8Change, v8Tallies } from './buyerRunV8'
++import { V9_DATE, V9_OBJECTION_LABEL, V9_OFFER_A, V9_OFFER_B_TEMPLATE, V9_RULES, runV9, v9Change, v9Tallies } from './buyerRunV9'
++import { SEED_V4 } from './personasV4'
++import { V8_CHANGE, V9_CHANGE, offersOf, runChange } from './runChanges'
++
++/*
++ * The buyer tests as one list (U164, J220): the Summary of the Buyer agent
++ * report shows every test newest first, and a row opens a drawer with that
++ * test's summary, what it is made of and what changed from the test before.
++ * Every number is read from the run data (buyerRuns*, buyerRunV8/V9,
++ * runChanges); nothing here is typed by hand except the plain-English
++ * labels.
++ */
++
++export interface Count {
++  k: number
++  n: number
++}
++
++export interface BuyerTestModel {
++  version: number
++  /** The test this one is compared with (5 follows 3: test 4 walked screens and asked no buyers). */
++  previous: number | null
++  date: string
++  latest: boolean
++  /** One line: what was tested. */
++  what: string
++  offers: { a?: string; b: string }
++  panel: { size: number; total: number; excluded: number; note: string }
++  /** The tested offer (B). */
++  tryB: Count
++  payB: Count
++  tryA: Count | null
++  payA: Count | null
++  /** Median "a bargain" to median "getting expensive", in US dollars; null when the test fixed the price and did not ask. */
++  fair: { low: number; high: number } | null
++  /** Change against the previous test's B, in points (share × 100, one decimal). */
++  delta: { try: number; pay: number; likeForLike: boolean } | null
++  objections: { label: string; count: number; n: number }[]
++  madeOf: { label: string; value: string }[]
++  changed: { first: boolean; lines: { label: string; text: string }[]; warnings: string[]; flips: { count: number; note: string } | null }
++  full: { to: string; label: string }
++}
++
++const share = (c: Count) => (c.n ? c.k / c.n : 0)
++const pts = (a: Count, b: Count) => Math.round((share(b) - share(a)) * 1000) / 10
++const one = (title: string) => (title.includes('·') ? title.split('·').slice(1).join('·').trim() : title)
++const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
++
++function tallyOld(run: BuyerRun) {
++  const n = run.answers.length
++  const yes = (k: 'tries' | 'pays') => run.answers.filter((a) => a[k] === 'yes').length
++  const ctl = run.answers.filter((a) => a.control)
++  const ctlYes = (k: 'tries' | 'pays') => ctl.filter((a) => a.control![k] === 'yes').length
++  return {
++    tryB: { k: yes('tries'), n },
++    payB: { k: yes('pays'), n },
++    tryA: ctl.length ? { k: ctlYes('tries'), n: ctl.length } : null,
++    payA: ctl.length ? { k: ctlYes('pays'), n: ctl.length } : null,
++  }
++}
++
++function oldModel(run: BuyerRun): BuyerTestModel {
++  const t = tallyOld(run)
++  const band = priceRange(run.answers)
++  const offers = offersOf(run.version)
++  const change = runChange(run.version)
++  const tryH = change?.headlines.find((h) => h.id === 'tryB')
++  const payH = change?.headlines.find((h) => h.id === 'payB')
++  const fairH = change?.headlines.find((h) => h.id === 'fairHigh')
++  const flipIds = new Set([...(tryH?.flips ?? []), ...(payH?.flips ?? [])].map((f) => f.personaId))
++  const price = run.prices
++    ? `${run.defaultPrice?.label ?? `$${run.stimulus.priceUsd}`} by default; local prices in ${Object.keys(run.prices).length} countries`
++    : `$${run.stimulus.priceUsd} a month`
++  const vars = run.variables?.map((v) => v.label).join(', ')
++  return {
++    version: run.version,
++    previous: change?.previous ?? null,
++    date: run.date,
++    latest: false,
++    what: upper(one(run.title)),
++    offers,
++    panel: { size: run.panel.size, total: run.panel.size, excluded: 0, note: `${run.panel.size} simulated people from persona generator ${run.generator} (seed ${run.panel.seed}). No risk screen yet: nobody was left out.` },
++    ...t,
++    fair: { low: band.low, high: band.high },
++    delta: tryH && payH ? { try: Math.round(tryH.delta * 1000) / 10, pay: Math.round(payH.delta * 1000) / 10, likeForLike: tryH.likeForLike && payH.likeForLike } : null,
++    objections: themeCounts(run.answers)
++      .slice(0, 3)
++      .map(([th, c]) => ({ label: THEME_LABEL[th], count: c, n: run.answers.length })),
++    madeOf: [
++      { label: 'Persona set', value: `Persona generator ${run.generator}, seed ${run.panel.seed}, ${run.panel.size} people` },
++      { label: 'Variables used', value: vars ? `The profile, plus ${vars}` : 'The persona profile only (no extra variables yet)' },
++      { label: 'Rules version', value: run.version <= 3 ? 'Answers written by hand by the agent (cannot be replayed)' : `Written rules in buyerPlay.ts, level ${run.version}${change?.declaration.reproducible ? ' (replayable)' : ''}` },
++      { label: 'Offer elements', value: `${run.control ? `A: ${run.control.name}. ` : ''}B: ${run.stimulus.name}${run.stimulus.offer.length ? ` (${run.stimulus.offer.join('; ')})` : ''}` },
++      { label: 'AKPs used', value: 'None (AKPs first appear in test 9)' },
++      { label: 'Price', value: price },
++      { label: 'Sources', value: run.references?.length ? run.references.map((r) => r.title).join('; ') : 'None recorded: the agent read the offer and the personas only' },
++    ],
++    changed: change
++      ? {
++          first: false,
++          lines: [
++            { label: 'Offer', text: change.declaration.offer.note },
++            { label: 'Panel', text: change.declaration.panel.note },
++            { label: 'Rules', text: change.declaration.rules.note },
++            ...[tryH, payH, fairH].filter((h) => !!h).map((h) => ({ label: h.label, text: h.why })),
++          ],
++          warnings: change.notLikeForLike,
++          flips: {
++            count: flipIds.size,
++            note: flipIds.size
++              ? `${flipIds.size} people changed their would-try or would-pay answer, replayed person by person.`
++              : change.panel.samePeople
++                ? 'Nobody changed answer on the measured headlines.'
++                : 'Different people from the test before, so no one person can be followed across.',
++          },
++        }
++      : { first: true, lines: [{ label: 'First test', text: 'This is the first test: there is nothing before it to compare with.' }], warnings: [], flips: null },
++    full: { to: `/admin/buyer-agent?v=${run.version}`, label: `Every answer in test ${run.version}` },
++  }
++}
++
++function v8Model(prev: BuyerTestModel): BuyerTestModel {
++  const x = v8Tallies()
++  const c = v8Change()
++  const tryB = { k: x.tryB.yes, n: x.n }
++  const payB = { k: x.payB.yes, n: x.n }
++  return {
++    version: 8,
++    previous: 7,
++    date: V8_DATE,
++    latest: false,
++    what: 'A journey named after each person’s own StateFlip, free first week, then $10/month, against v7’s best offer',
++    offers: { a: V8_OFFER_A.name, b: V8_OFFER_B_TEMPLATE },
++    panel: { size: x.n, total: x.total, excluded: x.excluded, note: `${x.n} of ${x.total} people in persona set v4 (seed ${SEED_V4}); the ${x.excluded} risk-flagged get Need help now? and no offer.` },
++    tryB,
++    payB,
++    tryA: { k: x.tryA.yes, n: x.n },
++    payA: { k: x.payA.yes, n: x.n },
++    fair: null,
++    delta: { try: pts(prev.tryB, tryB), pay: pts(prev.payB, payB), likeForLike: false },
++    objections: x.objectionsB.slice(0, 3).map(([k, n]) => ({ label: V8_OBJECTION_LABEL[k], count: n, n: x.n })),
++    madeOf: [
++      { label: 'Persona set', value: `Persona set v4, seed ${SEED_V4}: ${x.total} people, ${x.excluded} risk-flagged left out` },
++      { label: 'Variables used', value: 'Need, urgency, readiness, scepticism and time (conditionForBuyer), the StateFlip matched to their main need, their chance to reach it, price load and language' },
++      { label: 'Rules version', value: `Test 8 rules (buyerRunV8.ts): ${V8_RULES.map((r) => r.label.toLowerCase()).join(', ')}` },
++      { label: 'Offer elements', value: `A: ${V8_OFFER_A.name}. B: their own StateFlip named, their chance to reach it shown, a free first week, then $${V8_PRICE}/month` },
++      { label: 'AKPs used', value: 'None (AKPs first appear in test 9)' },
++      { label: 'Price', value: `$${V8_PRICE} a month after a free week, for everyone (fair price not asked)` },
++      { label: 'Sources', value: 'Persona set v4, the StateFlips catalogue and the StateFlip formulas' },
++    ],
++    changed: {
++      first: false,
++      lines: [
++        { label: 'Offer', text: V8_CHANGE.offer.note },
++        { label: 'Panel', text: V8_CHANGE.panel.note },
++        { label: 'Rules', text: V8_CHANGE.rules.note },
++        { label: 'Numbers', text: c.lines[3] },
++        { label: 'Effect of B', text: c.lines[4] },
++      ],
++      warnings: [`Not like for like with test 7: new people (set v4) and new rules, so the change from test 7 cannot be split. Would try B ${prev.tryB.k} of ${prev.tryB.n} → ${tryB.k} of ${tryB.n} compares different offers.`],
++      flips: { count: x.payUp.length + x.payDown.length, note: `Between A and B on the same people: ${x.payUp.length} pay more readily on B, ${x.payDown.length} less. Test 7’s people are not in set v4, so nobody can be followed from test 7.` },
++    },
++    full: { to: '?tab=detail#test-8', label: 'Test 8 in Detail' },
++  }
++}
++
++function v9Model(prev: BuyerTestModel): BuyerTestModel {
++  const x = v9Tallies()
++  const c = v9Change()
++  const tryB = { k: x.tryB.yes, n: x.n }
++  const payB = { k: x.payB.yes, n: x.n }
++  const roles = [...new Set(runV9().answers.flatMap((a) => a.chapter.pieces.map((p) => p.role.toLowerCase())))]
++  return {
++    version: 9,
++    previous: 8,
++    date: V9_DATE,
++    latest: false,
++    what: 'The same StateFlip journey, with each person’s own first chapter built from AKPs shown before the free week',
++    offers: { a: V9_OFFER_A, b: V9_OFFER_B_TEMPLATE },
++    panel: { size: x.n, total: x.total, excluded: x.excluded, note: `${x.n} of ${x.total} people in persona set v4 (seed ${SEED_V4}), the same people as test 8; the ${x.excluded} risk-flagged get Need help now? and no offer.` },
++    tryB,
++    payB,
++    tryA: { k: x.tryA.yes, n: x.n },
++    payA: { k: x.payA.yes, n: x.n },
++    fair: null,
++    delta: { try: pts(prev.tryB, tryB), pay: pts(prev.payB, payB), likeForLike: false },
++    objections: x.objectionsB.slice(0, 3).map(([k, n]) => ({ label: V9_OBJECTION_LABEL[k], count: n, n: x.n })),
++    madeOf: [
++      { label: 'Persona set', value: `Persona set v4, seed ${SEED_V4}: ${x.total} people, ${x.excluded} risk-flagged left out (as test 8)` },
++      { label: 'Variables used', value: 'Test 8’s variables, plus each person’s Wellness Identity (archetype, voice, tempo, palette, regulation style) and their daily session length' },
++      { label: 'Rules version', value: `Test 9 rules (buyerRunV9.ts): ${V9_RULES.map((r) => r.label.toLowerCase()).join(', ')}` },
++      { label: 'Offer elements', value: 'A: test 8’s B. B: the same journey, plus a preview of their own first chapter (same price, same free week)' },
++      { label: 'AKPs used', value: `${x.akpsUsed} catalogue AKPs in ${x.distinctPreviews} different first-chapter previews, one per role: ${roles.join(', ')}` },
++      { label: 'Price', value: `$${V8_PRICE} a month after a free week, unchanged from test 8 (fair price not asked)` },
++      { label: 'Sources', value: 'Persona set v4, the AKP catalogue and the assembly rules (akpAssembly.ts), the StateFlips catalogue' },
++    ],
++    changed: {
++      first: false,
++      lines: [
++        { label: 'Offer', text: V9_CHANGE.offer.note },
++        { label: 'Panel', text: V9_CHANGE.panel.note },
++        { label: 'Rules', text: V9_CHANGE.rules.note },
++        { label: 'Like for like', text: c.lines[3] },
++        { label: 'Effect of the preview', text: c.lines[4] },
++      ],
++      warnings: [`B is a new offer, so “would pay B” ${prev.payB.k} → ${payB.k} compares two different offers. The like-for-like comparison is A, which is test 8’s B person by person.`],
++      flips: { count: x.payUp.length + x.payDown.length, note: `From test 8’s B (= A here) to test 9’s B, the same people: ${x.payUp.length} pay more readily, ${x.payDown.length} less.` },
++    },
++    full: { to: '?tab=detail#test-9', label: 'Test 9 in Detail' },
++  }
++}
++
++let CACHE: BuyerTestModel[] | undefined
++
++/** Every buyer test, newest first; the first one is marked latest. */
++export function buyerTests(): BuyerTestModel[] {
++  if (CACHE) return CACHE
++  const old = BUYER_RUNS.map(oldModel)
++  const t8 = v8Model(old[old.length - 1])
++  const t9 = v9Model(t8)
++  const all = [...old, t8, t9].reverse()
++  all[0] = { ...all[0], latest: true }
++  return (CACHE = all)
++}
++
++export const pctOf = (c: Count) => `${Math.round(share(c) * 100)}%`
++export const usd = (v: number) => `$${v % 1 ? v.toFixed(2) : v}`
+diff --git a/src/admin/pages/reports/BuyerAgentReportPage.tsx b/src/admin/pages/reports/BuyerAgentReportPage.tsx
+index 63d5739..195eb2f 100644
+--- a/src/admin/pages/reports/BuyerAgentReportPage.tsx
++++ b/src/admin/pages/reports/BuyerAgentReportPage.tsx
+@@ -19,6 +19,7 @@ import { Details, SummaryBlock } from './ReportSummary'
+ import { DataSources } from './DataSources'
+ import { BuyerTest8, Test8Line } from './BuyerTest8'
+ import { BuyerTest9, Test9Line } from './BuyerTest9'
++import { BuyerTestList } from './BuyerTestList'
+ import { LatestChangeAside } from '../buyer/RunChanges'
+ import { BUYER_RUNS } from '../../data/buyerRuns'
+ import { SuccessTrend, WhatMoves } from './SummaryCharts'
+@@ -77,7 +78,14 @@ function BuyerAgentReport() {
+         }
+       />
+ 
+-      <PageTabs summary={<ReportHeaderCard route="/admin/reports/buyer-agent" brief={brief} />}>
++      <PageTabs
++        summary={
++          <>
++            <ReportHeaderCard route="/admin/reports/buyer-agent" brief={brief} />
++            {RELEASES.buyerTestList && <BuyerTestList />}
++          </>
++        }
++      >
+       {!RELEASES.adminNav2 && fullSummary}
+       <Test9Line />
+       <Test8Line />
+diff --git a/src/admin/pages/reports/BuyerTestList.tsx b/src/admin/pages/reports/BuyerTestList.tsx
+new file mode 100644
+index 0000000..1494028
+--- /dev/null
++++ b/src/admin/pages/reports/BuyerTestList.tsx
+@@ -0,0 +1,192 @@
++import { ArrowDown, ArrowRight, ArrowUp, Minus, PanelRightOpen } from 'lucide-react'
++import { useMemo, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { Panel } from '../../components/ui'
++import { buyerTests, pctOf, usd, type BuyerTestModel } from '../../data/buyerTestList'
++import { useDetail } from './DetailDrawer'
++
++/*
++ * Buyer agent report → Summary: every buyer test, newest first (U164, J220).
++ * A row opens the shared reports drawer with that test's summary, what it
++ * is made of and what changed from the test before, then "View full
++ * detail". Every figure comes from data/buyerTestList.ts.
++ */
++
++const fmtDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
++
++function Delta({ v, label }: { v: number; label: string }) {
++  const Icon = v > 0 ? ArrowUp : v < 0 ? ArrowDown : Minus
++  const tone = v > 0 ? 'text-adm-good-ink' : v < 0 ? 'text-adm-critical-ink' : 'text-adm-muted'
++  return (
++    <span className={`inline-flex items-center gap-2 tabular-nums ${tone}`}>
++      <Icon size={12} aria-hidden="true" />
++      <span className="sr-only">{v > 0 ? 'up' : v < 0 ? 'down' : 'no change'} </span>
++      {Math.abs(v)} pts <span className="text-adm-muted">{label}</span>
++    </span>
++  )
++}
++
++function Section({ title, children }: { title: string; children: ReactNode }) {
++  return (
++    <section className="flex flex-col gap-6 border-t border-adm-line pt-10">
++      <h3 className="text-12 font-semibold text-adm-ink">{title}</h3>
++      {children}
++    </section>
++  )
++}
++
++function Rows({ rows }: { rows: { label: string; text: string }[] }) {
++  return (
++    <dl className="flex flex-col gap-6 text-12">
++      {rows.map((r) => (
++        <div key={r.label} className="flex min-w-0 flex-col gap-2">
++          <dt className="font-semibold text-adm-ink-2">{r.label}</dt>
++          <dd className="break-words text-adm-ink">{r.text}</dd>
++        </div>
++      ))}
++    </dl>
++  )
++}
++
++function FullDetail({ t }: { t: BuyerTestModel }) {
++  const cls = 'inline-flex items-center gap-6 self-start rounded-8 bg-adm-ink px-12 py-8 text-13 font-medium text-adm-surface hover:opacity-90'
++  const body = (
++    <>
++      View full detail <ArrowRight size={14} aria-hidden="true" />
++    </>
++  )
++  return (
++    <div className="flex flex-wrap items-center gap-8 border-t border-adm-line pt-12">
++      {t.full.to.startsWith('/') ? (
++        <Link to={t.full.to} data-full-detail className={cls}>
++          {body}
++        </Link>
++      ) : (
++        // Tests 8 and 9 live in this page's Detail tab: a real navigation, as the Summary lines do, so the tab and the anchor both apply.
++        <a href={t.full.to} data-full-detail className={cls}>
++          {body}
++        </a>
++      )}
++      <span className="text-12 text-adm-muted">{t.full.label}</span>
++    </div>
++  )
++}
++
++/** The drawer body for one test: summary, made of, changed, then the way to the full detail. */
++export function TestDrawerBody({ t }: { t: BuyerTestModel }) {
++  return (
++    <div className="flex flex-col gap-12">
++      <Section title="What was tested">
++        <Rows rows={[...(t.offers.a ? [{ label: 'Offer A', text: t.offers.a }] : []), { label: t.offers.a ? 'Offer B' : 'Offer', text: t.offers.b }]} />
++      </Section>
++      <Section title="Who was asked">
++        <p className="text-12 text-adm-ink">{t.panel.note}</p>
++      </Section>
++      <Section title="Headline results (simulated)">
++        <dl className="grid grid-cols-2 gap-8">
++          {[
++            ...(t.tryA ? [['Would try A', `${pctOf(t.tryA)} (${t.tryA.k} of ${t.tryA.n})`]] : []),
++            [t.tryA ? 'Would try B' : 'Would try', `${pctOf(t.tryB)} (${t.tryB.k} of ${t.tryB.n})`],
++            ...(t.payA ? [['Would pay A', `${pctOf(t.payA)} (${t.payA.k} of ${t.payA.n})`]] : []),
++            [t.payA ? 'Would pay B' : 'Would pay', `${pctOf(t.payB)} (${t.payB.k} of ${t.payB.n})`],
++            ['Fair price', t.fair ? `${usd(t.fair.low)}–${usd(t.fair.high)}` : 'Not asked'],
++          ].map(([l, v]) => (
++            <div key={l} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line bg-adm-bg p-10">
++              <dt className="text-11 text-adm-muted">{l}</dt>
++              <dd className="text-14 font-semibold break-words tabular-nums text-adm-ink">{v}</dd>
++            </div>
++          ))}
++        </dl>
++      </Section>
++      <Section title="Top objections">
++        <ol className="flex list-decimal flex-col gap-2 pl-18 text-12 text-adm-ink">
++          {t.objections.map((o) => (
++            <li key={o.label}>
++              {o.label} <span className="tabular-nums text-adm-muted">({o.count} of {o.n})</span>
++            </li>
++          ))}
++        </ol>
++      </Section>
++      <Section title="What this test is made of">
++        <Rows rows={t.madeOf.map((m) => ({ label: m.label, text: m.value }))} />
++      </Section>
++      <Section title="What changed from the previous test">
++        {t.changed.warnings.map((w) => (
++          <p key={w} className="rounded-8 border border-adm-line bg-adm-bg p-8 text-12 text-adm-ink">
++            <span className="font-semibold">Not like for like. </span>
++            {w}
++          </p>
++        ))}
++        <Rows rows={t.changed.lines} />
++        {t.changed.flips && (
++          <p className="text-12 text-adm-ink">
++            <span className="font-semibold">People who flipped: {t.changed.flips.count}. </span>
++            {t.changed.flips.note}
++          </p>
++        )}
++      </Section>
++      <FullDetail t={t} />
++    </div>
++  )
++}
++
++export function BuyerTestList() {
++  const tests = useMemo(() => buyerTests(), [])
++  const open = useDetail()
++  return (
++    <Panel title="Every buyer test, newest first" description="Simulated people, not real buyers. Tap a test for what it was made of and what changed from the one before.">
++      <ul className="flex flex-col gap-8" aria-label="Buyer tests">
++        {tests.map((t) => (
++          <li key={t.version}>
++            <button
++              type="button"
++              data-test-row={t.version}
++              onClick={() =>
++                open({
++                  kicker: `Buyer test ${t.version} · ${fmtDate(t.date)}`,
++                  title: `Test ${t.version}: ${t.what}`,
++                  labels: ['prediction'],
++                  extra: <TestDrawerBody t={t} />,
++                })
++              }
++              className="flex w-full min-w-0 flex-col gap-6 rounded-8 border border-adm-line bg-adm-surface p-12 text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-ink"
++            >
++              <span className="flex w-full flex-wrap items-baseline gap-8">
++                <span className="text-14 font-semibold text-adm-ink">Test {t.version}</span>
++                <span className="text-12 text-adm-muted">{fmtDate(t.date)}</span>
++                {t.latest && <span className="rounded-full bg-adm-ink px-8 py-2 text-11 font-semibold text-adm-surface">Latest</span>}
++                <span className="ml-auto inline-flex items-center gap-4 text-12 text-adm-ink-2">
++                  {t.panel.size} people <PanelRightOpen size={12} aria-hidden="true" />
++                </span>
++              </span>
++              <span className="text-13 text-adm-ink">{t.what}</span>
++              <span className="flex flex-wrap gap-x-16 gap-y-4 text-12 text-adm-ink-2">
++                <span>
++                  Would try <span className="font-semibold tabular-nums text-adm-ink">{pctOf(t.tryB)}</span>
++                </span>
++                <span>
++                  Would pay <span className="font-semibold tabular-nums text-adm-ink">{pctOf(t.payB)}</span>
++                </span>
++                <span>
++                  Fair price <span className="font-semibold tabular-nums text-adm-ink">{t.fair ? `${usd(t.fair.low)}–${usd(t.fair.high)}` : 'not asked'}</span>
++                </span>
++              </span>
++              <span className="flex flex-wrap gap-x-16 gap-y-4 text-12">
++                {t.delta ? (
++                  <>
++                    <span className="text-adm-muted">vs test {t.previous}:</span>
++                    <Delta v={t.delta.try} label="try" />
++                    <Delta v={t.delta.pay} label="pay" />
++                    {!t.delta.likeForLike && <span className="text-adm-muted">different offer</span>}
++                  </>
++                ) : (
++                  <span className="text-adm-muted">First test</span>
++                )}
++              </span>
++            </button>
++          </li>
++        ))}
++      </ul>
++    </Panel>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index e84d3d9..03761d2 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -13,7 +13,7 @@
+ // A new one that should wait imports BUILD from '../lib/build' and uses
+ // BUILD.environment !== 'production'. Since J153 nothing is waiting.
+ 
+-
++import { BUILD } from '../lib/build'
+ 
+ export const RELEASES = {
+   /** Figma "Changes" (16906:4947) item 1: one Chapter card + a Review sheet instead of the fanned deck. */
+@@ -53,4 +53,6 @@ export const RELEASES = {
+    * stat labels, a 12px text floor, no automatic tour, labelled details buttons). On both sites since U144.
+    */
+   adminNav2: true, // released to production 27 Nov 2026 (U144)
++  /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
++  buyerTestList: BUILD.environment !== 'production',
+ } as const

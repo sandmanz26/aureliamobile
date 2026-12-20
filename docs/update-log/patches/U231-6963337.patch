@@ -1,0 +1,1682 @@
+From 69633375e11c21b2480d52d73afbafad9684483a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 02:05:09 +0000
+Subject: [PATCH] admin: type scale, API Hub 4-up with aligned drawers,
+ Dictionary redesign, AKP readiness on the Dashboard (U231)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/AdminLayout.tsx                   |  48 ++--
+ src/admin/admin.css                         |  11 +-
+ src/admin/components/Drawer.tsx             |  22 +-
+ src/admin/components/read/index.tsx         |  20 +-
+ src/admin/components/read/readPass.test.tsx |   6 +-
+ src/admin/components/read/type.ts           |  37 ++-
+ src/admin/data/brainReadiness.test.ts       |  18 +-
+ src/admin/data/brainReadiness.ts            |  61 ++++
+ src/admin/data/elementVersions.ts           |  11 +
+ src/admin/data/glossary.ts                  |   6 +
+ src/admin/pages/ApiHubPage.tsx              | 141 ++++++----
+ src/admin/pages/BrainDashboardPage.tsx      | 291 ++++++++++++++++++--
+ src/admin/pages/DictionaryPage.tsx          | 251 ++++++++++++-----
+ src/index.css                               |  14 +-
+ 14 files changed, 733 insertions(+), 204 deletions(-)
+
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 0ed5c22..fcdcf90 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -579,9 +579,9 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+ 
+   const link = (item: NavItem, Icon?: LucideIcon) =>
+     item.coming ? (
+-      <span key={item.to} aria-disabled="true" className="flex items-center justify-between gap-10 rounded-8 px-10 py-6 text-13 text-white/55" title="Planned, not built yet">
++      <span key={item.to} aria-disabled="true" className="flex items-center justify-between gap-10 rounded-8 px-10 py-6 text-13 text-white/70" title="Planned, not built yet">
+         {item.label}
+-        <span className="rounded-full border border-white/15 px-6 text-12 text-white/55">coming</span>
++        <span className="rounded-full border border-white/15 px-6 text-12 text-white/70">coming</span>
+       </span>
+     ) : (
+     <Link
+@@ -598,7 +598,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+     >
+       {Icon && <Icon size={15} aria-hidden="true" />}
+       <span className="min-w-0 flex-1">{item.label}</span>
+-      {item.external && <ExternalLink size={12} aria-label="opens the wiki" className="shrink-0 text-white/40" />}
++      {item.external && <ExternalLink size={12} aria-label="opens the wiki" className="shrink-0 text-white/60" />}
+     </Link>
+   )
+ 
+@@ -615,10 +615,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+     const row = 'flex items-center gap-10 rounded-8 outline-none focus-visible:ring-2 focus-visible:ring-adm-gold/70'
+     const item2 = (item: NavItem, Icon?: LucideIcon) => {
+       const top = !!Icon
+-      const size = top ? `${row} h-36 px-12 text-14 font-semibold` : `${row} h-32 pl-12 pr-12 text-13`
++      const size = top ? `${row} h-40 px-12 text-[15px] font-semibold` : `${row} h-34 pl-12 pr-12 text-[14px] font-medium`
+       const ChildIcon = top ? undefined : ITEM_ICONS[item.to]
+       return item.coming ? (
+-        <span key={item.to} aria-disabled="true" className={`${size} text-white/55`} title="Planned, not built yet">
++        <span key={item.to} aria-disabled="true" className={`${size} text-white/70`} title="Planned, not built yet">
+           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0" />}
+           <span className="truncate">{item.label} · coming soon</span>
+         </span>
+@@ -642,14 +642,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+           {Icon && <Icon size={18} aria-hidden="true" className="shrink-0" />}
+           {ChildIcon && <ChildIcon size={16} aria-hidden="true" className="shrink-0 opacity-80" />}
+           <span className="min-w-0 flex-1 truncate">{item.label}</span>
+-          {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />}
++          {item.external && <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/65" />}
+         </Link>
+       )
+     }
+     return (
+       <div className="flex flex-col">
+         <div className="px-12 pt-12">
+-          <label className="flex h-36 items-center gap-8 rounded-8 bg-white/6 px-12 text-white/55 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
++          <label className="flex h-36 items-center gap-8 rounded-8 bg-white/6 px-12 text-white/70 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
+             <Search size={14} aria-hidden="true" />
+             <input
+               ref={inputRef}
+@@ -659,14 +659,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+               onKeyDown={onInputKey}
+               placeholder="Search menu"
+               aria-label="Search the admin menu"
+-              className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/50 [&::-webkit-search-cancel-button]:hidden"
++              className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/65 [&::-webkit-search-cancel-button]:hidden"
+             />
+             {query ? (
+-              <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/55 hover:text-white">
++              <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/70 hover:text-white">
+                 <X size={13} />
+               </button>
+             ) : (
+-              <kbd className="rounded-4 border border-white/15 px-4 font-sans text-12 text-white/50">/</kbd>
++              <kbd className="rounded-4 border border-white/15 px-4 font-sans text-12 text-white/65">/</kbd>
+             )}
+           </label>
+         </div>
+@@ -682,7 +682,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+             return (
+               <section key={group.section} className="mt-12 flex flex-col" aria-label={group.section}>
+                 {group.divider && (
+-                  <p className="mb-8 mt-12 border-t border-white/10 px-12 pt-16 text-12 font-medium text-white/55">{group.divider}</p>
++                  <p className="mb-8 mt-12 border-t border-white/10 px-12 pt-16 text-12 font-medium text-white/70">{group.divider}</p>
+                 )}
+                 <button
+                   type="button"
+@@ -713,7 +713,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+   return (
+     <div className="flex flex-col">
+       <div className="px-12 pt-12">
+-        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/50 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
++        <label className="flex items-center gap-8 rounded-8 bg-white/6 px-10 py-6 text-white/65 focus-within:bg-white/10 focus-within:text-white/80 focus-within:ring-2 focus-within:ring-adm-gold/70">
+           <Search size={14} aria-hidden="true" />
+           <input
+             ref={inputRef}
+@@ -723,14 +723,14 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+             onKeyDown={onInputKey}
+             placeholder="Search menu"
+             aria-label="Search the admin menu"
+-            className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/40 [&::-webkit-search-cancel-button]:hidden"
++            className="min-w-0 flex-1 bg-transparent text-13 text-white outline-none placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden"
+           />
+           {query ? (
+-            <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/50 hover:text-white">
++            <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-white/65 hover:text-white">
+               <X size={13} />
+             </button>
+           ) : (
+-            <kbd className={`rounded-4 border border-white/15 px-4 font-sans ${RELEASES.adminNav2 ? 'text-12' : 'text-10'} text-white/40`}>/</kbd>
++            <kbd className={`rounded-4 border border-white/15 px-4 font-sans ${RELEASES.adminNav2 ? 'text-12' : 'text-10'} text-white/60`}>/</kbd>
+           )}
+         </label>
+       </div>
+@@ -763,18 +763,18 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+                 </span>
+                 <span className="flex items-center gap-6">
+                   {!isOpen && !RELEASES.adminNav2 && <span className="text-11 font-medium tabular-nums text-white/30">{group.items.length}</span>}
+-                  <ChevronRight size={13} className={`text-white/40 transition-transform ${isOpen ? 'rotate-90' : ''}`} aria-hidden="true" />
++                  <ChevronRight size={13} className={`text-white/60 transition-transform ${isOpen ? 'rotate-90' : ''}`} aria-hidden="true" />
+                 </span>
+               </button>
+               {RELEASES.adminNav2 && group.description && isOpen && q === '' && (
+-                <p className="mb-4 ml-[35px] pr-8 text-12 leading-snug text-white/45">{group.description}</p>
++                <p className="mb-4 ml-[35px] pr-8 text-12 leading-snug text-white/65">{group.description}</p>
+               )}
+               {isOpen && (
+                 <div className="mb-6 ml-[17px] flex flex-col gap-1 border-l border-white/10 pl-6">
+                   {group.items.map((item, i) => (
+                     <div key={item.to} className="flex flex-col">
+                       {RELEASES.adminNav2 && item.sub && item.sub !== group.items[i - 1]?.sub && (
+-                        <span className="px-10 pb-2 pt-6 text-12 font-medium text-white/40">{item.sub}</span>
++                        <span className="px-10 pb-2 pt-6 text-12 font-medium text-white/60">{item.sub}</span>
+                       )}
+                       {link(item)}
+                     </div>
+@@ -801,12 +801,12 @@ function RailFooter({ onNavigate }: { onNavigate?: () => void }) {
+       >
+         <BookMarked size={16} aria-hidden="true" className="shrink-0" />
+         <span className="min-w-0 flex-1 truncate">Team wiki</span>
+-        <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/45" />
++        <ExternalLink size={13} aria-label="opens the wiki" className="shrink-0 text-white/65" />
+       </NavLink>
+       <div className="flex items-center gap-10 px-12 pt-4">
+         <span aria-hidden="true" className="flex size-24 shrink-0 items-center justify-center rounded-full bg-white/10 text-11 font-semibold text-white">W</span>
+         <span className="min-w-0 truncate text-12 font-medium text-white">Werner S.</span>
+-        <span className="ml-auto shrink-0 text-12 text-white/55">Super Admin</span>
++        <span className="ml-auto shrink-0 text-12 text-white/70">Super Admin</span>
+       </div>
+     </div>
+   )
+@@ -833,7 +833,7 @@ export function AdminLayout() {
+         ) : (
+           <div className="border-t border-white/8 px-20 py-12">
+             <p className="text-12 font-medium text-white">Werner S.</p>
+-            <p className="text-11 text-white/45">Super Admin</p>
++            <p className="text-11 text-white/65">Super Admin</p>
+             <div className="mt-10">
+               <BuildBadge dark />
+             </div>
+@@ -863,7 +863,7 @@ export function AdminLayout() {
+       )}
+ 
+       <div className="flex min-w-0 flex-1 flex-col">
+-        <header className={`flex shrink-0 items-center gap-12 border-b border-adm-line bg-adm-surface px-16 lg:px-24 ${nav2 ? 'h-40' : 'h-56'}`}>
++        <header className={`flex shrink-0 items-center gap-12 border-b border-adm-line bg-adm-surface px-16 lg:px-24 ${nav2 ? 'h-48' : 'h-56'}`}>
+           <button
+             type="button"
+             aria-label="Open admin menu"
+@@ -874,7 +874,7 @@ export function AdminLayout() {
+           </button>
+           {nav2 ? (
+             <div className="flex min-w-0 flex-1 items-center justify-between gap-8">
+-              <span className="truncate text-12 text-adm-muted">
++              <span className="truncate text-[14px] text-adm-muted">
+                 {trail && trail.group !== trail.item ? (
+                   <>
+                     {trail.group} <span aria-hidden="true">›</span> <span className="font-medium text-adm-ink">{trail.item}</span>
+@@ -885,7 +885,7 @@ export function AdminLayout() {
+               </span>
+               <span className="flex shrink-0 items-center gap-6">
+               {RELEASES.adminHelp && <PageHelpButton pathname={pathname} title={trail?.item ?? 'Admin'} hint={trail?.hint} />}
+-              <UpdatedChip />
++              <span className="hidden sm:contents"><UpdatedChip /></span>
+               <span
+                 className="shrink-0 rounded-full bg-adm-hover px-8 py-2 text-12 font-medium text-adm-ink-2"
+                 title={`${BUILD.label}: there is no backend yet, so every figure in the admin is mock or simulated unless a page says it was measured.`}
+diff --git a/src/admin/admin.css b/src/admin/admin.css
+index b6b37e3..9f7862e 100644
+--- a/src/admin/admin.css
++++ b/src/admin/admin.css
+@@ -131,6 +131,11 @@
+    Buyer agent tables. In the base layer so every text-* utility still wins. */
+ @layer base {
+   .adm-root { color: var(--color-adm-ink); }
++  /* U231 (J320): body 16/1.6 in three weights (400/500/600), figures in
++     tables and numbers tabular so columns line up. */
++  .adm-root { font-size: 16px; line-height: 1.6; }
++  .adm-root :is(table, td, th, dd, [data-key-fact], .tabular-nums) { font-variant-numeric: tabular-nums; }
++  .adm-root :is(h1, h2, h3) { text-wrap: balance; }
+ }
+ .adm-root { color-scheme: light; }
+ @media (prefers-color-scheme: dark) {
+@@ -166,7 +171,7 @@
+   letter-spacing: normal;
+   font-size: 13px;
+ }
+-.adm-root[data-nav2] :is(.text-10, .text-11) {
+-  font-size: 12px;
+-  line-height: 16px;
++.adm-root :is(.text-10, .text-11) {
++  font-size: 13px;
++  line-height: 18px;
+ }
+diff --git a/src/admin/components/Drawer.tsx b/src/admin/components/Drawer.tsx
+index db38f2a..919d3a0 100644
+--- a/src/admin/components/Drawer.tsx
++++ b/src/admin/components/Drawer.tsx
+@@ -8,8 +8,12 @@ import { createPortal } from 'react-dom'
+  * page would pin a fixed box to itself), modal, with focus kept inside while
+  * it is open and given back on close. Escape, the overlay and the close
+  * button all close it. Below `lg` it is a full-width sheet.
++ *
++ * Header (U231, J320): an optional 40px leading `icon` (a task icon or an
++ * initial in a coloured circle), then kicker, title and `meta` in one column,
++ * then the close button, all on one grid line so every drawer aligns.
+  */
+-export function Drawer({ open, title, kicker, onClose, footer, children }: { open: boolean; title: string; kicker?: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
++export function Drawer({ open, title, kicker, icon, meta, onClose, footer, children }: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+   const panel = useRef<HTMLDivElement>(null)
+   const closeRef = useRef(onClose)
+   const titleId = useId()
+@@ -65,24 +69,26 @@ export function Drawer({ open, title, kicker, onClose, footer, children }: { ope
+         aria-labelledby={titleId}
+         className="relative flex h-full w-full flex-col bg-adm-surface shadow-2xl lg:max-w-[460px]"
+       >
+-        <div className="flex items-start justify-between gap-12 border-b border-adm-line px-16 py-14 lg:px-20">
+-          <div className="flex min-w-0 flex-col gap-2">
+-            {kicker && <span className="text-11 font-semibold uppercase tracking-wider text-adm-muted">{kicker}</span>}
+-            <h2 id={titleId} className="text-15 font-semibold text-adm-ink">
++        <div data-drawer-header="" className="flex items-center gap-12 border-b border-adm-line px-16 py-16 lg:px-20">
++          {icon && <span className="flex size-40 shrink-0 items-center justify-center">{icon}</span>}
++          <div className="flex min-w-0 flex-1 flex-col gap-2">
++            {kicker && <span className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-adm-muted">{kicker}</span>}
++            <h2 id={titleId} className="text-[20px] font-semibold leading-[26px] tracking-[-0.01em] text-adm-ink">
+               {title}
+             </h2>
++            {meta && <div className="mt-2 text-[14px] leading-[1.45] text-adm-ink-2">{meta}</div>}
+           </div>
+           <button
+             type="button"
+             aria-label="Close"
+             data-drawer-close
+             onClick={onClose}
+-            className="flex size-32 shrink-0 items-center justify-center rounded-8 text-adm-muted hover:bg-adm-hover hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-accent"
++            className="flex size-40 shrink-0 items-center justify-center self-start rounded-full text-adm-muted hover:bg-adm-hover hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-accent"
+           >
+-            <X size={16} aria-hidden="true" />
++            <X size={20} aria-hidden="true" />
+           </button>
+         </div>
+-        <div className="flex min-w-0 flex-1 flex-col gap-14 overflow-y-auto px-16 py-14 lg:px-20">{children}</div>
++        <div className="flex min-w-0 flex-1 flex-col gap-16 overflow-y-auto px-16 py-16 text-[16px] leading-[1.6] lg:px-20">{children}</div>
+         {footer && <div className="flex flex-wrap items-center gap-8 border-t border-adm-line px-16 py-12 lg:px-20">{footer}</div>}
+       </div>
+     </div>,
+diff --git a/src/admin/components/read/index.tsx b/src/admin/components/read/index.tsx
+index 88d9284..57784c7 100644
+--- a/src/admin/components/read/index.tsx
++++ b/src/admin/components/read/index.tsx
+@@ -61,20 +61,20 @@ export function KeyFact({ value, label, note }: { value: ReactNode; label: strin
+   return (
+     <div data-key-fact="" className="flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16 lg:p-20">
+       <span className="text-28 font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
+-      <span className="text-13 leading-[1.45] text-adm-ink-2">{label}</span>
+-      {note && <span className="text-12 leading-[1.45] text-adm-muted">{note}</span>}
++      <span className="text-[14px] font-medium leading-[1.45] text-adm-ink-2">{label}</span>
++      {note && <span className="text-[13px] leading-[1.45] text-adm-muted">{note}</span>}
+     </div>
+   )
+ }
+ 
+ export function Chip({ tone = 'neutral', children, dashed }: { tone?: ChipTone; children: ReactNode; dashed?: boolean }) {
+-  return <span className={`inline-flex items-center gap-4 whitespace-nowrap rounded-full border px-8 py-2 text-12 font-medium leading-[1.35] ${dashed ? 'border-dashed' : ''} ${CHIP_TONE[tone]}`}>{children}</span>
++  return <span className={`inline-flex items-center gap-4 whitespace-nowrap rounded-full border px-10 py-2 text-[13px] font-medium leading-[1.4] ${dashed ? 'border-dashed' : ''} ${CHIP_TONE[tone]}`}>{children}</span>
+ }
+ 
+ /** A round initial or icon at the start of a row. */
+ export function Lead({ children, color }: { children: ReactNode; color?: string }) {
+   return (
+-    <span aria-hidden="true" className="flex size-36 shrink-0 items-center justify-center rounded-full bg-adm-hover text-14 font-semibold text-adm-ink" style={color ? { background: color, color: '#fff' } : undefined}>
++    <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[15px] font-semibold text-adm-ink" style={color ? { background: color, color: '#fff' } : undefined}>
+       {children}
+     </span>
+   )
+@@ -103,8 +103,8 @@ export function ScanList({ items, onOpen, label }: { items: ScanItem[]; onOpen:
+           >
+             {it.lead}
+             <span className="flex min-w-0 flex-1 flex-col gap-4">
+-              <span className="text-15 font-semibold leading-[1.35] text-adm-ink">{it.title}</span>
+-              {it.line && <span className="text-13 leading-[1.5] text-adm-ink-2">{it.line}</span>}
++              <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{it.title}</span>
++              {it.line && <span className="text-[14px] leading-[1.5] text-adm-ink-2">{it.line}</span>}
+               {it.chips && <span className="mt-2 flex flex-wrap gap-6">{it.chips}</span>}
+             </span>
+             <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-adm-muted" />
+@@ -115,7 +115,7 @@ export function ScanList({ items, onOpen, label }: { items: ScanItem[]; onOpen:
+   )
+ }
+ 
+-export function DetailDrawer(props: { open: boolean; title: string; kicker?: string; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
++export function DetailDrawer(props: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+   return <Drawer {...props} />
+ }
+ 
+@@ -126,7 +126,7 @@ export function DetailList({ rows }: { rows: { label: string; value: ReactNode }
+       {rows.map((r) => (
+         <div key={r.label} className="flex flex-col gap-4">
+           <dt className={READ.eyebrow}>{r.label}</dt>
+-          <dd className="text-15 leading-[1.6] text-adm-ink">{r.value}</dd>
++          <dd className="text-[16px] leading-[1.6] text-adm-ink">{r.value}</dd>
+         </div>
+       ))}
+     </dl>
+@@ -136,10 +136,10 @@ export function DetailList({ rows }: { rows: { label: string; value: ReactNode }
+ export function Disclosure({ label = 'Details', hint, children, defaultOpen }: { label?: string; hint?: string; children: ReactNode; defaultOpen?: boolean }) {
+   return (
+     <details data-disclosure="" open={defaultOpen} className="group min-w-0 rounded-16 border border-adm-line bg-adm-surface">
+-      <summary className="flex cursor-pointer list-none items-center gap-10 px-16 py-14 text-15 font-semibold text-adm-ink lg:px-20 [&::-webkit-details-marker]:hidden">
++      <summary className="flex cursor-pointer list-none items-center gap-10 px-16 py-14 text-[16px] font-semibold text-adm-ink lg:px-20 [&::-webkit-details-marker]:hidden">
+         <ChevronDown size={18} aria-hidden="true" className="shrink-0 text-adm-muted transition-transform group-open:rotate-180" />
+         <span className="min-w-0 flex-1">{label}</span>
+-        {hint && <span className="hidden text-13 font-normal text-adm-muted sm:inline">{hint}</span>}
++        {hint && <span className="hidden text-[14px] font-normal text-adm-muted sm:inline">{hint}</span>}
+       </summary>
+       <div className="flex min-w-0 flex-col gap-16 border-t border-adm-line px-16 py-16 lg:px-20 lg:py-20">{children}</div>
+     </details>
+diff --git a/src/admin/components/read/readPass.test.tsx b/src/admin/components/read/readPass.test.tsx
+index 1a04f22..80fba94 100644
+--- a/src/admin/components/read/readPass.test.tsx
++++ b/src/admin/components/read/readPass.test.tsx
+@@ -113,7 +113,7 @@ describe('Dictionary keeps every field', () => {
+   it('opens every word with its full meaning, example and where it is used', () => {
+     const { container } = draw(<DictionaryPage />)
+     const rows = [...container.querySelectorAll<HTMLElement>('[data-scan-row]')]
+-    expect(rows.length).toBe(32)
++    expect(rows.length).toBe(37)
+     for (const r of rows) {
+       const key = r.dataset.scanRow as keyof typeof GLOSSARY
+       fireEvent.click(r.querySelector('button')!)
+@@ -128,10 +128,10 @@ describe('Dictionary keeps every field', () => {
+   it('has A–Z order and search', () => {
+     const { getByText, getByLabelText, container } = draw(<DictionaryPage />)
+     fireEvent.click(getByText('A–Z'))
+-    expect(container.querySelectorAll('[data-scan-row]').length).toBe(32)
++    expect(container.querySelectorAll('[data-scan-row]').length).toBe(37)
+     fireEvent.change(getByLabelText('Find a word'), { target: { value: 'stateflip' } })
+     expect(container.querySelectorAll('[data-scan-row]').length).toBeGreaterThan(0)
+-    expect(container.querySelectorAll('[data-scan-row]').length).toBeLessThan(32)
++    expect(container.querySelectorAll('[data-scan-row]').length).toBeLessThan(37)
+   })
+ })
+ 
+diff --git a/src/admin/components/read/type.ts b/src/admin/components/read/type.ts
+index 92f2ece..15bf637 100644
+--- a/src/admin/components/read/type.ts
++++ b/src/admin/components/read/type.ts
+@@ -1,27 +1,38 @@
+ /**
+- * The admin reading scale (U224, J313). Class compositions over the existing
+- * tokens, not new token values: nothing another screen relies on moves.
++ * The admin type scale (U231, J320; first written U224). Source Sans 3, three
++ * weights (400 body, 500 labels and chips, 600 titles and numbers). Sizes are
++ * written in px here so they read as what they render: inside `.adm-root` the
++ * numbered utilities are remapped (index.css) and text-12 would render 13px.
+  *
+- * The admin renders in Source Sans 3, which steps the dense sizes up one
+- * pixel inside `.adm-root` (index.css), so `text-15` is 16px there and
+- * `text-13` is 14px. Read every size below as what it renders, not its name.
++ *   H1        32/40 semibold, -0.02em (28/36 on a phone)
++ *   H2        22/30 phone, 24/32 desktop, semibold
++ *   H3        18/26 semibold
++ *   Body      16/1.6, about 68 characters a line
++ *   Secondary 14/1.5; nothing readable below 13px
++ *   Label     12px small caps, 600, 0.08em tracking (the only 12px text)
++ *   Numbers   tabular figures everywhere (admin.css)
++ *
++ * Contrast: ink, ink-2 and muted all pass AA (4.5:1) on the surface and the
++ * page background in light and dark; muted is the floor for any text.
+  *
+  * Rhythm: 48px between sections on desktop (40 on a phone), 16px between a
+  * heading and its content, 12px between rows, 20px padding inside a card.
+  */
+ export const READ = {
+   /** Page title. */
+-  h1: 'text-24 font-semibold leading-[1.25] tracking-[-0.01em] text-adm-ink',
++  h1: 'text-[28px] leading-[36px] lg:text-[32px] lg:leading-[40px] font-semibold tracking-[-0.02em] text-adm-ink',
+   /** Section title. */
+-  h2: 'text-20 font-semibold leading-[1.3] text-adm-ink',
++  h2: 'text-[22px] leading-[30px] lg:text-[24px] lg:leading-[32px] font-semibold tracking-[-0.01em] text-adm-ink',
+   /** Card or group title. */
+-  h3: 'text-16 font-semibold leading-[1.35] text-adm-ink',
+-  /** Running text: about 16px rendered, line-height 1.6, held to ~68 characters. */
+-  body: 'text-15 leading-[1.6] text-adm-ink-2 max-w-[68ch]',
++  h3: 'text-[18px] leading-[26px] font-semibold text-adm-ink',
++  /** Running text: 16px, line-height 1.6, held to ~68 characters. */
++  body: 'text-[16px] leading-[1.6] text-adm-ink-2 max-w-[68ch]',
+   /** Secondary lines under a title. */
+-  caption: 'text-13 leading-[1.5] text-adm-muted',
+-  /** Small-caps label above a title. */
+-  eyebrow: 'text-12 font-semibold uppercase tracking-[0.08em] text-adm-muted',
++  caption: 'text-[14px] leading-[1.5] text-adm-muted',
++  /** Small-caps label above a title: the one place 12px is allowed. */
++  eyebrow: 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-adm-muted',
++  /** A big figure. */
++  number: 'font-semibold leading-none tabular-nums text-adm-ink',
+   /** A card. */
+   card: 'rounded-16 border border-adm-line bg-adm-surface p-20',
+   /** The width a reading page should not exceed on a wide screen. */
+diff --git a/src/admin/data/brainReadiness.test.ts b/src/admin/data/brainReadiness.test.ts
+index f7833b6..dca21a6 100644
+--- a/src/admin/data/brainReadiness.test.ts
++++ b/src/admin/data/brainReadiness.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest'
+-import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
++import { DIMENSION_IDS, READINESS_CONFIG, READINESS_HISTORY, akpReadiness, brainFacts, countOpenQuestions, readiness, stageOf } from './brainReadiness'
+ 
+ const whole = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100
+ 
+@@ -81,3 +81,19 @@ describe('brain readiness (U226)', () => {
+     expect({ real: last.real, built: last.built }).toEqual({ real: r.real, built: r.built })
+   })
+ })
++
++describe('AKP readiness (U231)', () => {
++  const a = akpReadiness()
++  const k = readiness().dimensions.find((d) => d.id === 'knowledge')!
++  it('shares its score with the knowledge-base dimension, so nothing is counted twice', () => {
++    expect({ real: a.real, built: a.built }).toEqual({ real: k.real, built: k.built })
++    expect(a.tiers.core + a.tiers.extended + a.tiers.dormant).toBe(a.total)
++    expect(a.evidence.backed + a.evidence.practice + a.evidence.draft).toBe(a.total)
++  })
++  it('reads AKP 3.0: nothing reviewed, 125 StateFlips, only sleep planned', () => {
++    expect(a.reviewedShare).toBe(0)
++    expect(a.kit.of).toBe(125)
++    expect(a.plans.ready).toBe(1)
++    expect(a.raise.every((x) => Number.isInteger(x.points) && x.points >= 0)).toBe(true)
++  })
++})
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index d651d49..21b19d2 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -495,3 +495,64 @@ export function readiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = R
+     .sort((a, b) => b.impact - a.impact || a.id.localeCompare(b.id))
+   return { version: cfg.version, lastReviewed: cfg.lastReviewed, real: base.real, built: base.built, stage: STAGES[si], next: STAGES[si + 1] ?? null, dimensions: base.dimensions, blockers }
+ }
++
++/* ======================================================== AKP readiness */
++
++/**
++ * AKP readiness (U231, J320): the knowledge base read closely, from AKP 3.0
++ * and the AKP Explorer. Its score IS the Knowledge base dimension's (real and
++ * design, same indicators, same weight in the total), so the dashboard shows
++ * it twice without counting it twice. The extra figures here (naming,
++ * orphans, evidence split, chapter-plan coverage) are context, not scored.
++ */
++export interface AkpReadiness {
++  total: number
++  tiers: { core: number; extended: number; dormant: number }
++  reviewed: number
++  /** Reviewed or approved ÷ core, 0–100. */
++  reviewedShare: number
++  evidence: { backed: number; practice: number; draft: number }
++  /** 3.0 names that pass every naming rule ÷ all AKPs, and how many 2.1 names had to be fixed for it. */
++  naming: { compliant: number; fixed: number; idsChanged: number }
++  orphans: number
++  /** StateFlips whose chapter kit (script, voice, music, image) the core can fill. */
++  kit: { ready: number; of: number }
++  /** StateFlips with a chapter-by-chapter plan (sleep only today). */
++  plans: { ready: number; of: number }
++  real: number
++  built: number
++  weight: number
++  /** The dimension it shares its score with. */
++  dimension: DimensionId
++  raise: { title: string; points: number; line: string }[]
++}
++
++export function akpReadiness(f: BrainFacts = brainFacts(), cfg: ReadinessConfig = READINESS_CONFIG): AkpReadiness {
++  const s = akp3Summary()
++  const r = readiness(f, cfg)
++  const k = r.dimensions.find((d) => d.id === 'knowledge')!
++  const gain = (done: Partial<BrainFacts>) => {
++    const after = score({ ...f, ...done }, cfg).dimensions.find((d) => d.id === 'knowledge')!
++    return after.real - k.real
++  }
++  return {
++    total: f.akpTotal,
++    tiers: { core: f.akpCore, extended: f.akpExtended, dormant: f.akpDormant },
++    reviewed: f.akpReviewed,
++    reviewedShare: share(f.akpReviewed, f.akpCore),
++    evidence: { backed: f.akpEvidenceBacked, practice: f.akpPracticeBased, draft: s.byEvidence.draft },
++    naming: { compliant: s.total, fixed: s.namesFixed, idsChanged: s.idsChanged },
++    orphans: f.akpOrphan,
++    kit: { ready: f.flipsKitReady, of: f.flips },
++    plans: { ready: f.flipsWithPlan, of: f.flips },
++    real: k.real,
++    built: k.built,
++    weight: k.weight,
++    dimension: 'knowledge',
++    raise: [
++      { title: 'Review the core', points: gain({ akpReviewed: f.akpCore }), line: `A wellness expert reads the ${fmt(f.akpCore)} core AKPs: name, definition, source and claim check.` },
++      { title: 'Name the evidence', points: gain({ akpEvidenceBacked: Math.round(f.akpTotal / 4) }), line: 'One AKP in four cites a published source on the AKP itself.' },
++      { title: 'Both, the review blocker', points: gain(cfg.blockers.find((b) => b.id === 'review')?.done ?? {}), line: 'The “Review the core AKPs” blocker as configured: points to the knowledge base, not the total.' },
++    ],
++  }
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index a09a11a..aa11694 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -144,9 +144,19 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/brain-dashboard',
+     name: 'Dashboard',
+     history: [
++      { version: 'v2', date: '2026-12-09', uid: 'U231', change: 'The admin type scale; one line under the gauge on what the real number counts, with an “i” for how it is reached (weight × real score per dimension); “AKP readiness” after the hero (tiers, evidence, review, naming, orphans, StateFlip and chapter-plan coverage), sharing the Knowledge base score so it is counted once.' },
+       { version: 'v1', date: '2026-12-08', uid: 'U226', change: 'How ready the AI brain is for the real market: real readiness and design maturity from ten dimensions, a drawer per dimension, the blockers by impact, the overview of everything and the trend.' },
+     ],
+   },
++  {
++    key: '/admin/dictionary',
++    name: 'Dictionary',
++    history: [
++      { version: 'v3', date: '2026-12-09', uid: 'U231', change: 'Redesigned for clarity: each word a card (term, one sentence, the example as a quote), topic chips with icons in a sticky bar with the search, clear group headers, a drawer with the full meaning, where it is used and related words; key facts removed; the AKP 3.0 words (sub-branch, phase, tier, evidence level, review status) added.' },
++      { version: 'v2', date: '2026-12-08', uid: 'U224', change: 'Reading pass: key facts, rows with one sentence and an example, A–Z order, the detail in a drawer.' },
++      { version: 'v1', date: '2026-11-29', uid: 'U163', change: 'Dictionary: 28 words in six groups, each with an icon, the shared meaning, an example and where it appears; searchable.' },
++    ],
++  },
+   {
+     key: '/admin/command-center',
+     name: 'Command Center',
+@@ -158,6 +168,7 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/api-hub',
+     name: 'API Hub',
+     history: [
++      { version: 'v7', date: '2026-12-09', uid: 'U231', change: 'The admin type scale; tiles exactly 4 a row on desktop, 2 on a tablet, 1 on a phone, titles wrap; a vendor initial leads every supplier row; every drawer header has its icon beside the title.' },
+       { version: 'v6', date: '2026-12-08', uid: 'U227', change: 'The middle ground: compact tiles (about 240 × 150, 32px icon, what the task does, the default with its price per chapter, status counts), an "All suppliers" table grouped by task (rows open the supplier card), and the matrix and tournament cards with a sentence and key values (champion and price per task).' },
+       { version: 'v5', date: '2026-12-08', uid: 'U225', change: 'Make it breathe: title, one line and seven task tiles (icon, colour, supplier count, planned default). Suppliers, the full supplier card, the function matrix and the tournament simulation open in one drawer; status and label notes behind the "i".' },
+       { version: 'v4', date: '2026-12-08', uid: 'U224', change: 'Reading pass: key facts first, suppliers as rows per task with the full card in a drawer, the function table as a matrix that opens the words, scoring and limits behind a disclosure.' },
+diff --git a/src/admin/data/glossary.ts b/src/admin/data/glossary.ts
+index 6bfb4b2..230113c 100644
+--- a/src/admin/data/glossary.ts
++++ b/src/admin/data/glossary.ts
+@@ -70,6 +70,12 @@ export const GLOSSARY = {
+   'target-share': { term: 'Share of target reached', plain: 'How far a number is towards its target, from 0 to 100%. It is not a probability.' },
+   'cost-per-flip': { term: 'Cost per StateFlip', plain: 'What it costs to make the chapters for one person who reaches the good state. It includes the people it does not help.' },
+   'causal-layer': { term: 'Causal layer', plain: 'DOJO’s three speeds of change. Moods move in days, habits in weeks, skills in months.' },
++  // AKP 3.0 vocabulary (U231, J320), as AKP 3.0 and its red team settled it.
++  phase: { term: 'Phase', plain: 'A chapter’s stage in a StateFlip: Mood, Habit or Skill. Layer now means only an AKP’s depth.' },
++  'sub-branch': { term: 'Sub-branch', plain: 'The level under an AKP dimension, like a Business dimension code or a Wellness sub-topic. The full path is function, dimension, layer, sub-branch, AKP.' },
++  tier: { term: 'Tier (core, extended, dormant)', plain: 'Where an AKP sits in AKP 3.0. Core is what the planner uses, extended is offered when the core has nothing, dormant is kept but unused.' },
++  'evidence-level': { term: 'Evidence level', plain: 'How well an AKP is supported. Evidence-backed cites a published study; practice-based comes from the business owner’s workbooks; draft was written by us.' },
++  'review-status': { term: 'Review status', plain: 'Whether a person has checked an AKP: unreviewed, reviewed, approved or retired. No AKP is reviewed yet.' },
+   // U151 (J208): the words of the report summaries' header card.
+   mvp: { term: 'MVP', plain: 'Minimum viable product: the first version good enough to put in front of real paying users. Its goals are the team’s targets.' },
+   persona: { term: 'Persona', plain: 'A made-up person with an age, a country, a life and doubts, used to test ideas before real users. Not evidence.' },
+diff --git a/src/admin/pages/ApiHubPage.tsx b/src/admin/pages/ApiHubPage.tsx
+index f53fa7d..c6f3035 100644
+--- a/src/admin/pages/ApiHubPage.tsx
++++ b/src/admin/pages/ApiHubPage.tsx
+@@ -48,12 +48,18 @@ import {
+  * 16px title, 24px count, what the task does, the default with its price per
+  * chapter, status counts), an "All suppliers" table grouped by task whose rows
+  * open the supplier card, and the two cards with a sentence and key values.
++ *
++ * U231 (J320), v7: the admin type scale; tiles exactly 4 a row on desktop
++ * (2 on a tablet, 1 on a phone) with titles that wrap instead of "Embeddi…";
++ * a vendor initial in a coloured circle leads every supplier row, in the
++ * table and the drawer, and every drawer opens with its icon beside the
++ * title so headers and rows sit on one grid.
+  */
+ 
+ const usd = (x: number) => (x < 0.01 && x > 0 ? `$${x.toFixed(4)}` : `$${x.toFixed(x < 1 ? 3 : 2)}`)
+ const linkCls = 'inline-flex min-w-0 items-center gap-4 break-words font-medium text-adm-ink underline decoration-adm-axis underline-offset-2 hover:decoration-adm-ink'
+ const focusCls = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent'
+-const label12 = 'text-12 font-semibold uppercase tracking-[0.08em]'
++const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
+ 
+ /** One accent per task, used everywhere the task appears (tile, drawer, matrix, tournament). */
+ const TASK_STYLE: Record<Task, { color: string; Icon: LucideIcon }> = {
+@@ -112,12 +118,35 @@ function splitPrice(price: string): { big: string; unit: string } {
+ /** The task's planned default (the cost model's Balanced pick), if any. */
+ const defaultOf = (entries: HubEntry[], t: Task) => entries.find((e) => e.task === t && e.status === 'in-use')
+ 
+-function TaskIcon({ t, size = 'lg' }: { t: Task; size?: 'lg' | 'md' | 'sm' }) {
++function TaskIcon({ t, size = 'lg' }: { t: Task; size?: 'xl' | 'lg' | 'md' | 'sm' }) {
+   const { color, Icon } = TASK_STYLE[t]
+-  const box = size === 'lg' ? 'size-48 rounded-16' : size === 'md' ? 'size-32 rounded-8' : 'size-24 rounded-8'
++  const box = size === 'xl' ? 'size-40 rounded-12' : size === 'lg' ? 'size-48 rounded-16' : size === 'md' ? 'size-32 rounded-8' : 'size-24 rounded-8'
+   return (
+     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center text-white ${box}`} style={{ background: color }}>
+-      <Icon size={size === 'lg' ? 24 : size === 'md' ? 17 : 13} strokeWidth={2} />
++      <Icon size={size === 'lg' ? 24 : size === 'xl' ? 20 : size === 'md' ? 17 : 13} strokeWidth={2} />
++    </span>
++  )
++}
++
++/** A vendor's initial in a tinted circle: the leading mark of every supplier row and card. */
++const VENDOR_COLORS = ['var(--color-adm-s1)', 'var(--color-adm-s2)', 'var(--color-adm-s3)', 'var(--color-adm-s4)', 'var(--color-adm-s5)', 'var(--color-adm-s6)']
++function vendorColor(v: string): string {
++  let h = 0
++  for (const ch of v) h = (h * 31 + ch.charCodeAt(0)) >>> 0
++  return VENDOR_COLORS[h % VENDOR_COLORS.length]
++}
++function VendorAvatar({ e, size = 32 }: { e: HubEntry; size?: 32 | 40 }) {
++  const v = e.vendor === '—' ? e.name : e.vendor
++  const c = vendorColor(v)
++  const initial = (v.match(/[A-Za-z0-9]/)?.[0] ?? '?').toUpperCase()
++  return (
++    <span
++      aria-hidden="true"
++      data-vendor-avatar=""
++      className={`flex shrink-0 items-center justify-center rounded-full border font-semibold text-adm-ink ${size === 40 ? 'size-40 text-[17px]' : 'size-32 text-[14px]'}`}
++      style={{ background: tint(c, 16), borderColor: tint(c, 40) }}
++    >
++      {initial}
+     </span>
+   )
+ }
+@@ -163,21 +192,22 @@ function TaskTile({ t, list, def, onOpen }: { t: Task; list: HubEntry[]; def?: H
+       data-task-tile={t}
+       onClick={onOpen}
+       aria-label={`${TASK_SHORT[t]}: ${list.length} suppliers, ${statusLine(list)}. ${dl}. Open`}
+-      className={`group flex min-w-0 flex-col gap-8 rounded-16 border p-14 text-left transition-colors lg:p-16 ${focusCls}`}
++      className={`group flex min-w-0 flex-col gap-10 rounded-16 border p-16 text-left transition-colors lg:p-20 ${focusCls}`}
+       style={{ background: tint(c, 7), borderColor: tint(c, 28) } as CSSProperties}
+     >
+-      <span className="flex items-center gap-10">
+-        <TaskIcon t={t} size="md" />
+-        <span className="min-w-0 flex-1 truncate pt-4 text-16 font-semibold leading-[1.25] text-adm-ink">{TASK_SHORT[t]}</span>
+-        <span className="flex shrink-0 flex-col items-end">
+-          <span className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{list.length}</span>
+-          <span className="mt-2 text-11 text-adm-muted">suppliers</span>
++      <span className="flex items-start gap-12">
++        <TaskIcon t={t} size="xl" />
++        <span className="flex min-w-0 flex-1 flex-col">
++          <span className="break-words text-[18px] font-semibold leading-[24px] text-adm-ink">{TASK_SHORT[t]}</span>
++          <span className="text-[14px] leading-[20px] text-adm-muted">
++            <span className="font-semibold tabular-nums text-adm-ink">{list.length}</span> suppliers
++          </span>
+         </span>
+       </span>
+-      <span className="line-clamp-2 text-13 leading-[1.35] text-adm-ink-2">{TASK_DOES[t]}</span>
+-      <span className="flex flex-col gap-2">
+-        <span className="line-clamp-2 text-12 font-medium leading-[1.35] text-adm-ink" title={dl}>{dl}</span>
+-        <span className="truncate text-12 leading-[1.35] text-adm-muted">{statusLine(list)}</span>
++      <span className="text-[15px] leading-[1.45] text-adm-ink-2">{TASK_DOES[t]}</span>
++      <span className="mt-auto flex flex-col gap-2 border-t pt-10" style={{ borderColor: tint(c, 22) }}>
++        <span className="text-[14px] font-medium leading-[1.45] text-adm-ink" title={dl}>{dl}</span>
++        <span className="text-[14px] leading-[1.45] text-adm-muted">{statusLine(list)}</span>
+       </span>
+     </button>
+   )
+@@ -188,19 +218,19 @@ function SupplierTable({ entries, onOpen }: { entries: HubEntry[]; onOpen: (e: H
+   return (
+     <section aria-labelledby="hub-all" className="flex flex-col gap-12">
+       <div className="flex flex-col gap-4">
+-        <h2 id="hub-all" className="text-20 font-semibold leading-[1.2] text-adm-ink">All suppliers</h2>
+-        <p className="text-14 leading-[1.5] text-adm-ink-2">Every supplier we price, by task. Tap a row for its source, pipeline step and integration checklist.</p>
++        <h2 id="hub-all" className={READ.h2}>All suppliers</h2>
++        <p className={READ.body}>Every supplier we price, by task. Tap a row for its source, pipeline step and integration checklist.</p>
+       </div>
+       <div className="overflow-hidden rounded-16 border border-adm-line bg-adm-surface">
+-        <table className="w-full text-left text-14 lg:table-fixed">
++        <table className="w-full text-left text-[15px] lg:table-fixed">
+           <caption className="sr-only">All suppliers, grouped by task, with vendor, price and status</caption>
+           <thead className="hidden lg:table-header-group">
+             <tr className="border-b border-adm-line">
+-              <th scope="col" className={`w-[14%] px-16 py-10 ${label12} text-adm-muted`}>Task</th>
+-              <th scope="col" className={`w-[25%] px-12 py-10 ${label12} text-adm-muted`}>Supplier</th>
+-              <th scope="col" className={`w-[15%] px-12 py-10 ${label12} text-adm-muted`}>Vendor</th>
+-              <th scope="col" className={`px-12 py-10 ${label12} text-adm-muted`}>Price</th>
+-              <th scope="col" className={`w-[23%] px-12 py-10 ${label12} text-adm-muted`}>Status</th>
++              <th scope="col" className={`w-[15%] px-20 py-12 ${label12} text-adm-muted`}>Task</th>
++              <th scope="col" className={`w-[28%] px-12 py-12 ${label12} text-adm-muted`}>Supplier</th>
++              <th scope="col" className={`w-[14%] px-12 py-12 ${label12} text-adm-muted`}>Vendor</th>
++              <th scope="col" className={`px-12 py-12 ${label12} text-adm-muted`}>Price</th>
++              <th scope="col" className={`w-[22%] px-12 py-12 ${label12} text-adm-muted`}>Status</th>
+             </tr>
+           </thead>
+           {TASKS.map((t) => {
+@@ -220,35 +250,35 @@ function SupplierTable({ entries, onOpen }: { entries: HubEntry[]; onOpen: (e: H
+                         onOpen(e)
+                       }
+                     }}
+-                    className={`cursor-pointer align-top hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent ${i % 2 ? 'bg-adm-hover/50' : ''}`}
++                    className={`cursor-pointer align-middle hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent ${i % 2 ? 'bg-adm-hover/50' : ''}`}
+                   >
+-                    <td className="hidden px-16 py-10 lg:table-cell">
++                    <td className="hidden px-20 py-12 lg:table-cell">
+                       {i === 0 && (
+-                        <span className="flex items-center gap-8 font-semibold text-adm-ink">
+-                          <TaskIcon t={t} size="sm" /> {TASK_SHORT[t]}
++                        <span className="flex min-h-32 items-center gap-10 font-semibold text-adm-ink">
++                          <TaskIcon t={t} size="md" /> {TASK_SHORT[t]}
+                         </span>
+                       )}
+                     </td>
+-                    <td className="px-16 py-10 lg:px-12">
++                    <td className="px-16 py-12 lg:px-12">
+                       {i === 0 && (
+-                        <span className="mb-8 flex items-center gap-8 text-13 font-semibold text-adm-ink lg:hidden">
+-                          <TaskIcon t={t} size="sm" /> {TASK_SHORT[t]}
++                        <span className="mb-12 flex items-center gap-10 text-[16px] font-semibold text-adm-ink lg:hidden">
++                          <TaskIcon t={t} size="md" /> {TASK_SHORT[t]}
+                         </span>
+                       )}
+-                      <span className="flex items-start gap-8">
+-                        <span className="mt-4 lg:hidden"><StatusDot s={e.status} /></span>
+-                        <span className="flex min-w-0 flex-col">
++                      <span className="flex items-center gap-12">
++                        <VendorAvatar e={e} />
++                        <span className="flex min-w-0 flex-col gap-2">
+                           <span className="font-semibold leading-[1.35] text-adm-ink">{e.name}</span>
+-                          <span className="text-12 leading-[1.4] text-adm-muted lg:hidden">{e.vendor === '—' ? STATUS_TEXT[e.status] : e.vendor} · {e.price}</span>
++                          <span className="flex items-center gap-6 text-[14px] leading-[1.45] text-adm-muted lg:hidden"><StatusDot s={e.status} /><span className="min-w-0">{e.vendor === '—' ? STATUS_TEXT[e.status] : e.vendor} · {e.price}</span></span>
+                         </span>
+                       </span>
+                     </td>
+-                    <td className="hidden px-12 py-10 text-adm-ink-2 lg:table-cell">{e.vendor}</td>
+-                    <td className="hidden px-12 py-10 text-13 leading-[1.45] text-adm-ink-2 lg:table-cell">{e.price}</td>
+-                    <td className="hidden px-12 py-10 lg:table-cell">
+-                      <span className="flex items-start gap-6 text-13 leading-[1.45] text-adm-ink-2"><span className="mt-4"><StatusDot s={e.status} /></span> {STATUS_TEXT[e.status]}</span>
++                    <td className="hidden px-12 py-12 text-adm-ink-2 lg:table-cell">{e.vendor}</td>
++                    <td className="hidden px-12 py-12 text-[14px] leading-[1.45] text-adm-ink-2 lg:table-cell">{e.price}</td>
++                    <td className="hidden px-12 py-12 lg:table-cell">
++                      <span className="flex items-center gap-8 text-[14px] leading-[1.45] text-adm-ink-2"><StatusDot s={e.status} /> {STATUS_TEXT[e.status]}</span>
+                     </td>
+-                    <td className="w-32 py-10 pr-12 text-adm-muted lg:hidden"><ChevronRight size={16} aria-hidden="true" className="mt-2" /></td>
++                    <td className="w-32 py-12 pr-12 text-adm-muted lg:hidden"><ChevronRight size={18} aria-hidden="true" /></td>
+                   </tr>
+                 ))}
+               </tbody>
+@@ -403,14 +433,14 @@ function SupplierRows({ list, onOpen }: { list: HubEntry[]; onOpen: (id: string)
+         return (
+           <li key={e.id} data-scan-row={e.id} className="border-b border-adm-line last:border-0">
+             <button type="button" onClick={() => onOpen(e.id)} aria-label={`${e.name}, ${STATUS_TEXT[e.status]}, details`} className="flex w-full min-w-0 items-center gap-12 px-16 py-16 text-left hover:bg-adm-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-adm-accent lg:px-20">
+-              <StatusDot s={e.status} />
++              <VendorAvatar e={e} size={40} />
+               <span className="flex min-w-0 flex-1 flex-col gap-2">
+-                <span className="line-clamp-2 text-15 font-semibold leading-[1.3] text-adm-ink">{e.name}</span>
+-                <span className="truncate text-13 text-adm-muted">{e.vendor === '—' ? STATUS_TEXT[e.status] : e.vendor}</span>
++                <span className="text-[16px] font-semibold leading-[1.35] text-adm-ink">{e.name}</span>
++                <span className="flex items-center gap-6 text-[14px] leading-[1.45] text-adm-muted"><StatusDot s={e.status} /><span className="min-w-0">{e.vendor === '—' ? STATUS_TEXT[e.status] : e.vendor}</span></span>
+               </span>
+               <span className="flex max-w-[45%] shrink-0 flex-col items-end gap-2 text-right">
+-                <span className="text-24 font-semibold leading-none tabular-nums text-adm-ink">{p.big}</span>
+-                {p.unit && <span className="line-clamp-2 text-12 leading-[1.35] text-adm-muted">{p.unit}</span>}
++                <span className="text-[22px] font-semibold leading-none tabular-nums text-adm-ink">{p.big}</span>
++                {p.unit && <span className="line-clamp-2 text-[13px] leading-[1.4] text-adm-muted">{p.unit}</span>}
+               </span>
+               <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-adm-muted" />
+             </button>
+@@ -644,6 +674,15 @@ function BackButton({ onClick, children }: { onClick: () => void; children: Reac
+   )
+ }
+ 
++/** A neutral 40px icon square for drawers that are not about one task or vendor. */
++function DrawerGlyph({ Icon }: { Icon: LucideIcon }) {
++  return (
++    <span aria-hidden="true" className="flex size-40 items-center justify-center rounded-12 border border-adm-line bg-adm-hover text-adm-ink">
++      <Icon size={20} strokeWidth={2} />
++    </span>
++  )
++}
++
+ export function ApiHubPage() {
+   const entries = useMemo(() => hubEntries(), [])
+   const sum = hubSummary()
+@@ -652,16 +691,19 @@ export function ApiHubPage() {
+ 
+   let kicker = ''
+   let title = ''
++  let icon: ReactNode = null
+   let body: ReactNode = null
+   if (view?.k === 'task') {
+     const list = entries.filter((e) => e.task === view.t)
+     kicker = `${list.length} suppliers`
+     title = TASK_LABEL[view.t]
++    icon = <TaskIcon t={view.t} size="xl" />
+     body = <SupplierRows list={list} onOpen={(id) => setView({ k: 'supplier', id, t: view.t })} />
+   } else if (view?.k === 'supplier') {
+     const e = entries.find((x) => x.id === view.id)!
+     kicker = TASK_LABEL[e.task]
+     title = e.name
++    icon = <VendorAvatar e={e} size={40} />
+     body = (
+       <div className="flex flex-col gap-16">
+         <BackButton onClick={() => setView({ k: 'task', t: view.t })}>{TASK_SHORT[view.t]}</BackButton>
+@@ -671,10 +713,12 @@ export function ApiHubPage() {
+   } else if (view?.k === 'matrix') {
+     kicker = 'Our plan · nothing is live'
+     title = 'Who uses what'
++    icon = <DrawerGlyph Icon={Waypoints} />
+     body = <UsageMatrix onOpen={(t) => setView({ k: 'usage', t })} />
+   } else if (view?.k === 'usage') {
+     kicker = 'What each function uses'
+     title = TASK_LABEL[view.t]
++    icon = <TaskIcon t={view.t} size="xl" />
+     body = (
+       <div className="flex flex-col gap-16">
+         <BackButton onClick={() => setView({ k: 'matrix' })}>Matrix</BackButton>
+@@ -684,6 +728,7 @@ export function ApiHubPage() {
+   } else if (view?.k === 'sim') {
+     kicker = 'Simulation · A47'
+     title = 'AI model tournament'
++    icon = <DrawerGlyph Icon={Trophy} />
+     body = <Tournament />
+   }
+ 
+@@ -691,14 +736,14 @@ export function ApiHubPage() {
+     <div className={`${READ.page} flex flex-col gap-32`}>
+       <header className="flex flex-col gap-8">
+         <div className="flex items-center gap-10">
+-          <h1 className="text-32 font-semibold leading-[1.15] tracking-[-0.015em] text-adm-ink">API Hub</h1>
++          <h1 className={READ.h1}>API Hub</h1>
+           <RouteVersionTag />
+           <InfoPop sum={sum} />
+         </div>
+-        <p className="text-15 leading-[1.5] text-adm-ink-2">Who can do each AI job in our pipeline, and at what price. Nothing is connected yet: defaults are the cost model’s plan.</p>
++        <p className={READ.body}>Who can do each AI job in our pipeline, and at what price. Nothing is connected yet: defaults are the cost model’s plan.</p>
+       </header>
+ 
+-      <section aria-label="Tasks" className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
++      <section aria-label="Tasks" className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-16">
+         {TASKS.map((t) => (
+           <TaskTile key={t} t={t} list={entries.filter((e) => e.task === t)} def={defaultOf(entries, t)} onOpen={() => setView({ k: 'task', t })} />
+         ))}
+@@ -711,7 +756,7 @@ export function ApiHubPage() {
+         <TournamentCard onOpen={() => setView({ k: 'sim' })} />
+       </section>
+ 
+-      <DetailDrawer open={!!view} kicker={kicker} title={title} onClose={close}>
++      <DetailDrawer open={!!view} kicker={kicker} title={title} icon={icon} onClose={close}>
+         {body}
+       </DetailDrawer>
+     </div>
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 68bd2f9..9f1077d 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -4,6 +4,7 @@ import {
+   ChevronRight,
+   Clapperboard,
+   HeartPulse,
++  Gauge as Gauge2,
+   Info,
+   RefreshCw,
+   Ruler,
+@@ -25,8 +26,10 @@ import {
+   READINESS_CONFIG,
+   READINESS_HISTORY,
+   STAGES,
++  akpReadiness,
+   brainFacts,
+   readiness,
++  type AkpReadiness,
+   type DimensionId,
+   type DimensionResult,
+   type Indicator,
+@@ -41,9 +44,15 @@ import {
+  * from the live modules, our judgement in one config. Layout follows API Hub
+  * v5: a title and one line, big numbers on tiles, details in one drawer, the
+  * method behind the "i".
++ *
++ * U231 (J320), v2: the admin type scale; one line under the gauge that says
++ * what the real number counts, with an "i" that opens how it is reached
++ * (weight × real score per dimension); and "AKP readiness" right after the
++ * hero, from AKP 3.0 and the Explorer, sharing its score with the Knowledge
++ * base dimension so it is shown twice and counted once.
+  */
+ 
+-const label12 = 'text-12 font-semibold uppercase tracking-[0.08em]'
++const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
+ const focusCls = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent'
+ const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
+ const fmt = (n: number) => n.toLocaleString('en-US')
+@@ -61,12 +70,21 @@ const DIM_STYLE: Record<DimensionId, { color: string; Icon: LucideIcon }> = {
+   business: { color: 'var(--color-adm-s4)', Icon: Briefcase },
+ }
+ 
+-function DimIcon({ id, size = 'lg' }: { id: DimensionId; size?: 'lg' | 'sm' }) {
++function DimIcon({ id, size = 'lg' }: { id: DimensionId; size?: 'lg' | 'md' | 'sm' }) {
+   const { color, Icon } = DIM_STYLE[id]
+-  const box = size === 'lg' ? 'size-44 rounded-12' : 'size-28 rounded-8'
++  const box = size === 'lg' ? 'size-44 rounded-12' : size === 'md' ? 'size-40 rounded-12' : 'size-28 rounded-8'
+   return (
+     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center text-white ${box}`} style={{ background: color }}>
+-      <Icon size={size === 'lg' ? 22 : 15} strokeWidth={2} />
++      <Icon size={size === 'sm' ? 15 : 20} strokeWidth={2} />
++    </span>
++  )
++}
++
++/** The real score's mark in a drawer header. */
++function DrawerMark() {
++  return (
++    <span aria-hidden="true" className="flex size-40 items-center justify-center rounded-12 text-white" style={{ background: 'var(--color-adm-s2)' }}>
++      <Gauge2 size={20} strokeWidth={2} />
+     </span>
+   )
+ }
+@@ -99,7 +117,7 @@ function StageTrack({ r }: { r: Readiness }) {
+       </li>
+       <li className="flex justify-between gap-4">
+         {STAGES.map((s, i) => (
+-          <span key={s.id} aria-current={i === at ? 'step' : undefined} className={`text-12 leading-[1.3] ${i === at ? 'font-semibold text-adm-ink' : 'text-adm-muted'}`}>
++          <span key={s.id} aria-current={i === at ? 'step' : undefined} className={`text-[13px] leading-[1.3] ${i === at ? 'font-semibold text-adm-ink' : 'text-adm-muted'}`}>
+             {s.label}
+           </span>
+         ))}
+@@ -108,20 +126,28 @@ function StageTrack({ r }: { r: Readiness }) {
+   )
+ }
+ 
+-function Hero({ r }: { r: Readiness }) {
++function Hero({ r, onExplain }: { r: Readiness; onExplain: () => void }) {
+   return (
+     <section aria-label="How ready is the Aurelia AI brain for the real market?" data-readiness-hero="" className="flex flex-col gap-28 rounded-24 border p-20 lg:p-32" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
+       <h2 className="text-20 font-semibold leading-[1.25] text-adm-ink lg:text-24">How ready is the Aurelia AI brain for the real market?</h2>
+       <div className="flex flex-col items-center gap-28 sm:flex-row sm:items-center sm:gap-40">
+-        <Gauge value={r.real} color="var(--color-adm-s2)">
+-          <span className="text-[56px] font-semibold leading-none tabular-nums text-adm-ink" data-real-score="">{r.real}</span>
+-          <span className="mt-4 text-13 text-adm-muted">/ 100</span>
+-        </Gauge>
++        <div className="flex shrink-0 flex-col items-center gap-12 sm:w-[200px]">
++          <Gauge value={r.real} color="var(--color-adm-s2)">
++            <span className="text-[56px] font-semibold leading-none tabular-nums text-adm-ink" data-real-score="">{r.real}</span>
++            <span className="mt-4 text-[14px] text-adm-muted">/ 100</span>
++          </Gauge>
++          <p data-real-meaning="" className="flex items-start gap-6 text-center text-[14px] leading-[1.45] text-adm-ink-2">
++            <span>Counts only what works with real people, suppliers and backend today.</span>
++            <button type="button" data-real-explain="" onClick={onExplain} aria-label={`How ${r.real} is reached`} className={`-mt-2 flex size-24 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
++              <Info size={14} aria-hidden="true" />
++            </button>
++          </p>
++        </div>
+         <div className="flex w-full min-w-0 flex-1 flex-col gap-20">
+           <div className="flex flex-col gap-4">
+             <span className={`${label12} text-adm-serious-ink`}>Real-market readiness</span>
+             <span className="text-28 font-semibold leading-[1.15] text-adm-ink">{r.stage.label}</span>
+-            <span className="text-15 leading-[1.5] text-adm-ink-2">{r.stage.line}</span>
++            <span className="text-[16px] leading-[1.6] text-adm-ink-2">{r.stage.line}</span>
+           </div>
+           <div className="flex items-end gap-16 border-t border-adm-line pt-16">
+             <div className="flex min-w-0 flex-1 flex-col gap-6">
+@@ -132,17 +158,226 @@ function Hero({ r }: { r: Readiness }) {
+             </div>
+             <span className="shrink-0 text-40 font-semibold leading-none tabular-nums text-adm-ink" data-built-score="">
+               {r.built}
+-              <span className="text-15 font-normal text-adm-muted"> / 100</span>
++              <span className="text-[16px] font-normal text-adm-muted"> / 100</span>
+             </span>
+           </div>
+         </div>
+       </div>
+-      <p className="text-15 leading-[1.6] text-adm-ink-2">Well designed and simulated; nothing yet works with real people, real suppliers or a real backend.</p>
++      <p className="text-[16px] leading-[1.6] text-adm-ink-2">Well designed and simulated; nothing yet works with real people, real suppliers or a real backend.</p>
+       <StageTrack r={r} />
+     </section>
+   )
+ }
+ 
++/** How the real number is reached: weight × real score per dimension, largest first. */
++function RealBreakdown({ r }: { r: Readiness }) {
++  const rows = r.dimensions.map((d) => ({ d, pts: d.weight * d.real })).sort((a, b) => b.pts - a.pts || b.d.weight - a.d.weight)
++  const sum = rows.reduce((t, x) => t + x.pts, 0)
++  return (
++    <div data-real-breakdown="" className="flex flex-col gap-20">
++      <p className="text-[16px] leading-[1.6] text-adm-ink-2">
++        Each dimension’s real score (0–100) times its weight. They add up to <b className="font-semibold text-adm-ink tabular-nums">{sum.toFixed(1)}</b>, shown rounded as <b className="font-semibold text-adm-ink tabular-nums">{r.real}</b>. Design maturity is the same sum over the design scores.
++      </p>
++      <table className="w-full text-left text-[15px]">
++        <caption className="sr-only">Contribution of each dimension to real-market readiness</caption>
++        <thead>
++          <tr className="border-b border-adm-line">
++            <th scope="col" className={`py-8 pr-8 ${label12} text-adm-muted`}>Dimension</th>
++            <th scope="col" className={`px-8 py-8 text-right ${label12} text-adm-muted`}>Weight</th>
++            <th scope="col" className={`px-8 py-8 text-right ${label12} text-adm-muted`}>Real</th>
++            <th scope="col" className={`py-8 pl-8 text-right ${label12} text-adm-muted`}>Points</th>
++          </tr>
++        </thead>
++        <tbody>
++          {rows.map(({ d, pts }) => (
++            <tr key={d.id} data-contribution={d.id} className="border-b border-adm-line">
++              <th scope="row" className="py-10 pr-8 font-normal">
++                <span className="flex items-center gap-10 text-adm-ink"><DimIcon id={d.id} size="sm" />{d.name}</span>
++              </th>
++              <td className="px-8 py-10 text-right text-adm-ink-2">{Math.round(d.weight * 100)}%</td>
++              <td className="px-8 py-10 text-right text-adm-ink-2">{d.real}</td>
++              <td className="py-10 pl-8 text-right font-semibold text-adm-ink">{pts.toFixed(1)}</td>
++            </tr>
++          ))}
++        </tbody>
++        <tfoot>
++          <tr>
++            <th scope="row" className="pt-12 font-semibold text-adm-ink">Total</th>
++            <td className="px-8 pt-12 text-right text-adm-ink-2">100%</td>
++            <td />
++            <td className="pt-12 pl-8 text-right text-[18px] font-semibold text-adm-ink">{sum.toFixed(1)} → {r.real}</td>
++          </tr>
++        </tfoot>
++      </table>
++      <p className="text-[14px] leading-[1.5] text-adm-muted">The method is unchanged (model {READINESS_CONFIG.version}). Open a dimension below for its indicators.</p>
++    </div>
++  )
++}
++
++/* --------------------------------------------------------- AKP readiness */
++
++const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0)
++
++/** One horizontal bar split into labelled parts. */
++function SplitBar({ parts, label }: { parts: { label: string; value: number; color: string }[]; label: string }) {
++  const total = parts.reduce((t, x) => t + x.value, 0)
++  return (
++    <div className="flex flex-col gap-10">
++      <div role="img" aria-label={`${label}: ${parts.map((x) => `${x.label} ${fmt(x.value)}`).join(', ')}`} className="flex h-12 gap-2 overflow-hidden rounded-full bg-adm-line">
++        {parts.map((x) => (x.value > 0 ? <span key={x.label} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(x.value / Math.max(1, total)) * 100}%`, background: x.color }} /> : null))}
++      </div>
++      <ul className="flex flex-wrap gap-x-20 gap-y-6">
++        {parts.map((x) => (
++          <li key={x.label} className="flex items-center gap-8 text-[14px] text-adm-ink-2">
++            <span aria-hidden="true" className="size-10 rounded-full" style={{ background: x.color }} />
++            {x.label} <b className="font-semibold tabular-nums text-adm-ink">{fmt(x.value)}</b>
++            <span className="tabular-nums text-adm-muted">{pct(x.value, total)}%</span>
++          </li>
++        ))}
++      </ul>
++    </div>
++  )
++}
++
++function tierParts(a: AkpReadiness) {
++  return [
++    { label: 'Core', value: a.tiers.core, color: 'var(--color-adm-s1)' },
++    { label: 'Extended', value: a.tiers.extended, color: tint('var(--color-adm-s1)', 45) },
++    { label: 'Dormant', value: a.tiers.dormant, color: 'var(--color-adm-axis)' },
++  ]
++}
++function evidenceParts(a: AkpReadiness) {
++  return [
++    { label: 'Evidence-backed', value: a.evidence.backed, color: 'var(--color-adm-s3)' },
++    { label: 'Practice-based', value: a.evidence.practice, color: 'var(--color-adm-s4)' },
++    { label: 'Draft', value: a.evidence.draft, color: 'var(--color-adm-axis)' },
++  ]
++}
++
++function AkpStat({ value, label, note }: { value: ReactNode; label: string; note: string }) {
++  return (
++    <div data-akp-stat={label} className="flex min-w-0 flex-col gap-6 rounded-16 border border-adm-line bg-adm-surface p-16">
++      <span className="text-[28px] font-semibold leading-none tabular-nums text-adm-ink">{value}</span>
++      <span className="text-[15px] font-semibold leading-[1.35] text-adm-ink">{label}</span>
++      <span className="text-[14px] leading-[1.45] text-adm-muted">{note}</span>
++    </div>
++  )
++}
++
++function AkpReadinessCard({ a, onOpen }: { a: AkpReadiness; onOpen: () => void }) {
++  return (
++    <section aria-labelledby="akp-ready-h" data-akp-readiness="" className="flex flex-col gap-24 rounded-24 border border-adm-line bg-adm-surface p-20 lg:p-28">
++      <div className="flex flex-wrap items-start justify-between gap-16">
++        <div className="flex min-w-0 items-start gap-14">
++          <DimIcon id="knowledge" />
++          <div className="flex min-w-0 flex-col gap-4">
++            <span className={`${label12} text-adm-muted`}>AKP 3.0 · AKP Explorer</span>
++            <h2 id="akp-ready-h" className={READ.h2}>AKP readiness</h2>
++            <p className="max-w-[60ch] text-[15px] leading-[1.55] text-adm-ink-2">The same score as the Knowledge base dimension below, read closely: counted once in the total ({Math.round(a.weight * 100)}%).</p>
++          </div>
++        </div>
++        <div className="flex items-end gap-20">
++          <div className="flex flex-col items-end gap-4">
++            <span className={`${label12} text-adm-serious-ink`}>Real</span>
++            <span className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink" data-akp-real="">{a.real}</span>
++          </div>
++          <div className="flex flex-col items-end gap-4">
++            <span className={`${label12} text-adm-muted`}>Design</span>
++            <span className="text-[44px] font-semibold leading-none tabular-nums text-adm-ink-2" data-akp-built="">{a.built}</span>
++          </div>
++        </div>
++      </div>
++
++      <div className="grid grid-cols-1 gap-24 lg:grid-cols-2 lg:gap-32">
++        <div className="flex flex-col gap-10">
++          <h3 className="text-[16px] font-semibold text-adm-ink">{fmt(a.total)} AKPs by tier</h3>
++          <SplitBar label="AKPs by tier" parts={tierParts(a)} />
++        </div>
++        <div className="flex flex-col gap-10">
++          <h3 className="text-[16px] font-semibold text-adm-ink">By evidence</h3>
++          <SplitBar label="AKPs by evidence" parts={evidenceParts(a)} />
++        </div>
++      </div>
++
++      <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
++        <AkpStat value={`${a.reviewedShare}%`} label="Core reviewed" note={`${fmt(a.reviewed)} of ${fmt(a.tiers.core)}`} />
++        <AkpStat value={`${a.kit.ready}/${a.kit.of}`} label="StateFlips the core can fill" note="Script, voice, music and image" />
++        <AkpStat value={`${a.plans.ready}/${a.plans.of}`} label="With a chapter plan" note="Sleep only" />
++        <AkpStat value={fmt(a.orphans)} label="Orphans" note="No link in or out; dormant" />
++      </div>
++
++      <div className="flex flex-wrap items-center justify-between gap-12 border-t border-adm-line pt-16">
++        <p className="text-[15px] leading-[1.5] text-adm-ink-2">
++          Naming: <b className="font-semibold text-adm-ink tabular-nums">{pct(a.naming.compliant, a.total)}%</b> pass every rule ({fmt(a.naming.fixed)} names fixed). Biggest lift: <b className="font-semibold text-adm-ink">{a.raise[0].title.toLowerCase()}</b>, +{a.raise[0].points}.
++        </p>
++        <button type="button" data-open-akp="" onClick={onOpen} className={`inline-flex shrink-0 items-center gap-6 rounded-full border border-adm-line px-14 py-8 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>
++          Details <ChevronRight size={16} aria-hidden="true" />
++        </button>
++      </div>
++    </section>
++  )
++}
++
++function AkpDetail({ a }: { a: AkpReadiness }) {
++  return (
++    <div data-akp-detail="" className="flex flex-col gap-28">
++      <div className="grid grid-cols-2 gap-12">
++        <div className="flex flex-col gap-6 rounded-16 p-16" style={{ background: tint('var(--color-adm-s1)', 10) }}>
++          <span className={`${label12} text-adm-muted`}>Real</span>
++          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{a.real}</span>
++        </div>
++        <div className="flex flex-col gap-6 rounded-16 border border-adm-line p-16">
++          <span className={`${label12} text-adm-muted`}>Design</span>
++          <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{a.built}</span>
++        </div>
++      </div>
++      <p className="text-[16px] leading-[1.6] text-adm-ink-2">
++        The Knowledge base dimension’s score, from the same indicators: real is review and evidence, design is the chapter kit, the health checks and what is not dormant. It weighs {Math.round(a.weight * 100)}% of the total and is counted there once.
++      </p>
++      <div className="flex flex-col gap-10">
++        <h3 className={READ.eyebrow}>Tiers</h3>
++        <SplitBar label="AKPs by tier" parts={tierParts(a)} />
++      </div>
++      <div className="flex flex-col gap-10">
++        <h3 className={READ.eyebrow}>Evidence</h3>
++        <SplitBar label="AKPs by evidence" parts={evidenceParts(a)} />
++      </div>
++      <dl className="flex flex-col">
++        {[
++          ['Core reviewed', `${a.reviewedShare}% · ${fmt(a.reviewed)} of ${fmt(a.tiers.core)}`],
++          ['Naming compliance', `${pct(a.naming.compliant, a.total)}% · ${fmt(a.naming.fixed)} names fixed, ${fmt(a.naming.idsChanged)} ids changed`],
++          ['Orphans', `${fmt(a.orphans)} with no link in or out, kept as dormant`],
++          ['StateFlips the core can fill', `${a.kit.ready} of ${a.kit.of}: a script, voice, music and image AKP each`],
++          ['Chapter-plan coverage', `${a.plans.ready} of ${a.plans.of}: only sleep names its AKPs chapter by chapter`],
++        ].map(([k, v]) => (
++          <div key={k} className="flex flex-col gap-2 border-b border-adm-line py-12 last:border-0">
++            <dt className="text-[14px] text-adm-muted">{k}</dt>
++            <dd className="text-[16px] text-adm-ink">{v}</dd>
++          </div>
++        ))}
++      </dl>
++      <div className="flex flex-col gap-12">
++        <h3 className={READ.eyebrow}>What raises it (knowledge-base points)</h3>
++        <ul className="flex flex-col gap-10">
++          {a.raise.map((x) => (
++            <li key={x.title} className="flex items-start gap-12 rounded-16 border border-adm-line p-16">
++              <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-serious-ink">+{x.points}</span>
++              <span className="flex min-w-0 flex-col gap-2">
++                <span className="text-[16px] font-semibold text-adm-ink">{x.title}</span>
++                <span className="text-[14px] leading-[1.5] text-adm-ink-2">{x.line}</span>
++              </span>
++            </li>
++          ))}
++        </ul>
++      </div>
++      <div className="flex flex-wrap gap-8">
++        <Link to="/admin/akp-3" className={`inline-flex items-center gap-6 rounded-full border border-adm-line px-14 py-8 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>Open AKP 3.0 <ChevronRight size={16} aria-hidden="true" /></Link>
++        <Link to="/admin/akp-explorer" className={`inline-flex items-center gap-6 rounded-full border border-adm-line px-14 py-8 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover ${focusCls}`}>Open AKP Explorer <ChevronRight size={16} aria-hidden="true" /></Link>
++      </div>
++    </div>
++  )
++}
++
+ /* ----------------------------------------------------------------- Tiles */
+ 
+ function Bar({ value, color, faint }: { value: number; color: string; faint?: number }) {
+@@ -170,13 +405,13 @@ function DimTile({ d, onOpen }: { d: DimensionResult; onOpen: () => void }) {
+         <ChevronRight size={18} aria-hidden="true" className="mt-4 text-adm-muted transition-transform group-hover:translate-x-2" />
+       </span>
+       <span className="flex min-w-0 flex-col gap-8">
+-        <span className="text-16 font-semibold leading-[1.25] text-adm-ink">{d.name}</span>
++        <span className="text-[17px] font-semibold leading-[1.3] text-adm-ink">{d.name}</span>
+         <span className="flex items-baseline gap-8">
+           <span className="text-40 font-semibold leading-none tabular-nums text-adm-ink">{d.real}</span>
+           <span className="text-13 tabular-nums text-adm-muted">design {d.built}</span>
+         </span>
+         <Bar value={d.real} faint={d.built} color={c} />
+-        <span className="line-clamp-2 text-13 leading-[1.4] text-adm-ink-2">{d.status}</span>
++        <span className="text-[14px] leading-[1.45] text-adm-ink-2">{d.status}</span>
+       </span>
+     </button>
+   )
+@@ -246,7 +481,7 @@ function Blockers({ r }: { r: Readiness }) {
+     <section aria-labelledby="blockers-h" className="flex flex-col gap-16">
+       <div className="flex flex-col gap-4">
+         <h2 id="blockers-h" className={READ.h2}>What blocks the market</h2>
+-        <p className="text-15 leading-[1.5] text-adm-ink-2">The gate to {r.next?.label ?? 'the market'}. Points each would add to real-market readiness, on its own.</p>
++        <p className={READ.body}>The gate to {r.next?.label ?? 'the market'}. Points each would add to real-market readiness, on its own.</p>
+       </div>
+       <ol className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-3">
+         {r.blockers.map((b, n) => (
+@@ -294,7 +529,7 @@ function Overview() {
+     <section aria-labelledby="overview-h" className="flex flex-col gap-16">
+       <div className="flex flex-col gap-4">
+         <h2 id="overview-h" className={READ.h2}>Everything at a glance</h2>
+-        <p className="text-15 leading-[1.5] text-adm-ink-2">Each tile opens its page.</p>
++        <p className={READ.body}>Each tile opens its page.</p>
+       </div>
+       <div className="grid grid-cols-2 gap-12 lg:grid-cols-4">
+         <Fact to="/admin/akp-3" value={fmt(f.akpCore)} label="Core AKPs" note={`${fmt(f.akpExtended)} extended · ${fmt(f.akpDormant)} dormant`} />
+@@ -324,7 +559,7 @@ function Trend() {
+     <section aria-labelledby="trend-h" className="flex flex-col gap-16">
+       <div className="flex flex-col gap-4">
+         <h2 id="trend-h" className={READ.h2}>The trend</h2>
+-        <p className="text-15 leading-[1.5] text-adm-ink-2">One point per review of the model. {pts.length === 1 ? 'The first review is today’s.' : ''}</p>
++        <p className={READ.body}>One point per review of the model. {pts.length === 1 ? 'The first review is today’s.' : ''}</p>
+       </div>
+       <div className="flex flex-col gap-16 rounded-24 border border-adm-line bg-adm-surface p-20 sm:flex-row sm:items-center lg:p-24">
+         <svg viewBox={`0 0 ${w} ${h}`} className="h-[120px] w-full max-w-[420px]" role="img" aria-label={pts.map((p) => `${p.version}, ${shortDate(p.date)}: real ${p.real}, design ${p.built}`).join('; ')}>
+@@ -401,26 +636,28 @@ function MethodPop() {
+ 
+ export function BrainDashboardPage() {
+   const r = useMemo(() => readiness(), [])
+-  const [open, setOpen] = useState<DimensionId | null>(null)
++  const akp = useMemo(() => akpReadiness(), [])
++  const [open, setOpen] = useState<DimensionId | 'akp' | 'real' | null>(null)
+   const d = r.dimensions.find((x) => x.id === open)
+ 
+   return (
+     <div className={`${READ.page} flex flex-col gap-40 lg:gap-48`}>
+       <header className="flex flex-col gap-8">
+         <div className="flex items-center gap-10">
+-          <h1 className="text-32 font-semibold leading-[1.15] tracking-[-0.015em] text-adm-ink">Dashboard</h1>
++          <h1 className={READ.h1}>Dashboard</h1>
+           <RouteVersionTag />
+           <MethodPop />
+         </div>
+-        <p className="text-15 leading-[1.5] text-adm-ink-2">The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
++        <p className={READ.body}>The AI brain in one view: how ready it is, what blocks it, and everything behind it.</p>
+       </header>
+ 
+-      <Hero r={r} />
++      <Hero r={r} onExplain={() => setOpen('real')} />
++      <AkpReadinessCard a={akp} onOpen={() => setOpen('akp')} />
+ 
+       <section aria-labelledby="dims-h" className="flex flex-col gap-16">
+         <div className="flex flex-col gap-4">
+           <h2 id="dims-h" className={READ.h2}>Ten dimensions</h2>
+-          <p className="text-15 leading-[1.5] text-adm-ink-2">Big number: real. Faint bar: design. Tap one for how it is scored.</p>
++          <p className={READ.body}>Big number: real. Faint bar: design. Tap one for how it is scored.</p>
+         </div>
+         <div className="grid grid-cols-2 gap-12 sm:grid-cols-3 lg:grid-cols-5 lg:gap-16">
+           {r.dimensions.map((x) => <DimTile key={x.id} d={x} onOpen={() => setOpen(x.id)} />)}
+@@ -431,9 +668,15 @@ export function BrainDashboardPage() {
+       <Overview />
+       <Trend />
+ 
+-      <DetailDrawer open={!!d} kicker={d ? `Weight ${Math.round(d.weight * 100)}%` : ''} title={d?.name ?? ''} onClose={() => setOpen(null)}>
++      <DetailDrawer open={!!d} kicker={d ? `Weight ${Math.round(d.weight * 100)}%` : ''} title={d?.name ?? ''} icon={d ? <DimIcon id={d.id} size="md" /> : null} onClose={() => setOpen(null)}>
+         {d && <DimDetail d={d} />}
+       </DetailDrawer>
++      <DetailDrawer open={open === 'akp'} kicker="AKP 3.0 · shares the Knowledge base score" title="AKP readiness" icon={<DimIcon id="knowledge" size="md" />} onClose={() => setOpen(null)}>
++        <AkpDetail a={akp} />
++      </DetailDrawer>
++      <DetailDrawer open={open === 'real'} kicker="Real-market readiness" title={`How ${r.real} is reached`} icon={<DrawerMark />} onClose={() => setOpen(null)}>
++        <RealBreakdown r={r} />
++      </DetailDrawer>
+     </div>
+   )
+ }
+diff --git a/src/admin/pages/DictionaryPage.tsx b/src/admin/pages/DictionaryPage.tsx
+index 1e02f09..bffed8f 100644
+--- a/src/admin/pages/DictionaryPage.tsx
++++ b/src/admin/pages/DictionaryPage.tsx
+@@ -1,5 +1,7 @@
+ import {
++  ArrowRight,
+   ArrowRightLeft,
++  BadgeCheck,
+   Blocks,
+   BrainCircuit,
+   CalendarCheck,
+@@ -7,11 +9,15 @@ import {
+   Compass,
+   Dumbbell,
+   FlaskConical,
++  GitBranch,
+   Gauge,
+   Headphones,
+   Layers,
+   ListChecks,
++  Milestone,
++  Network,
+   Percent,
++  Quote,
+   Route,
+   Ruler,
+   Search,
+@@ -22,13 +28,15 @@ import {
+   Trophy,
+   UserRound,
+   Users,
++  X,
+ } from 'lucide-react'
+ import type { LucideIcon } from 'lucide-react'
+ import { useMemo, useState } from 'react'
++import { AKP3_PATH } from '../data/akp3/akp3'
+ import { Link } from 'react-router-dom'
+ import { RELEASES } from '../../versions/releases'
+ import { RouteVersionTag } from '../components/VersionTag'
+-import { DetailDrawer, DetailList, KeyFact, KeyFacts, Lead, ReadHeader, ReadPage, ScanList, Section } from '../components/read'
++import { DetailDrawer, ReadHeader, ReadPage } from '../components/read'
+ import { READ } from '../components/read/type'
+ import { GLOSSARY } from '../data/glossary'
+ 
+@@ -39,6 +47,14 @@ import { GLOSSARY } from '../data/glossary'
+  * shared glossary (`glossary.ts`), so a word means the same here, in the
+  * tooltips and in the reports; this page only adds the icon, the example and
+  * the link.
++ *
++ * U231 (J320), v2, "not clear enough": each word is a card (term 18px, one
++ * plain sentence 16px, the example as a quote), topics are chips with icons
++ * in a sticky bar with the search, groups have clear headers (topic or A–Z),
++ * the drawer holds the full meaning, the example, where it is used as a
++ * button and the related words. The key facts that pushed the search down
++ * are gone, and the AKP words follow AKP 3.0 (function, dimension, layer,
++ * sub-branch, phase, tier, evidence, review).
+  */
+ 
+ type Key = keyof typeof GLOSSARY
+@@ -68,10 +84,6 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
+     icon: Blocks,
+     words: [
+       { key: 'akp', icon: Blocks, example: 'One breathing pattern, one calm voice, one piece of music, one picture.', where: { to: '/admin/akps', label: 'AKPs' } },
+-      { key: 'akp-function', icon: Blocks, example: 'Wellness makes media for the product; Brand makes it for marketing.', where: { to: '/admin/akps', label: 'AKPs' } },
+-      { key: 'akp-dimension', icon: Layers, example: 'Script, Voice, Music, Image and Video are dimensions of Wellness.', where: { to: '/admin/akps', label: 'AKPs' } },
+-      { key: 'akp-layer', icon: Layers, example: '“Longer out-breath” is a Method; “Fall asleep easily” is an Outcome.', where: { to: '/admin/akps', label: 'AKPs' } },
+-      { key: 'universal-id', icon: Search, example: 'WL-MET-012: Wellness, Method, number 12 (was WS-C1-12).', where: { to: '/admin/akps', label: 'AKPs' } },
+       { key: 'chapter', icon: Headphones, example: 'A 10-minute wind-down before bed.', where: RELEASES.chapters ? { to: '/admin/chapters', label: 'Chapters' } : { to: '/admin/session-builder', label: 'How a session is built' } },
+       { key: 'session', icon: Headphones, example: 'What the app calls a chapter.' },
+       { key: 'dojo', icon: Dumbbell, example: 'Grounding first, then balance, like belt levels.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
+@@ -79,6 +91,22 @@ const GROUPS: { title: string; intro: string; icon: LucideIcon; words: Word[] }[
+       { key: 'tournament', icon: Swords, example: 'Two voices compete for the same chapter; the one that helps more wins.', where: { to: '/admin/akps', label: 'AKPs' } },
+     ],
+   },
++  {
++    title: 'How AKP 3.0 is organised',
++    intro: 'The path every AKP sits on, and the labels AKP 3.0 gives it.',
++    icon: Network,
++    words: [
++      { key: 'akp-function', icon: Network, example: 'Wellness makes media for the product; Brand makes it for marketing.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'akp-dimension', icon: GitBranch, example: 'Script, Voice, Music, Image and Video are dimensions of Wellness.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'akp-layer', icon: Layers, example: '“Longer out-breath” is a Method; “Fall asleep easily” is an Outcome.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'sub-branch', icon: GitBranch, example: 'Business → Pricing → BD07, or Wellness → Script → breathing.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'phase', icon: Milestone, example: 'Chapters 1–3 are the Mood phase; later chapters build a Habit.', where: { to: '/admin/session-builder', label: 'How a session is built' } },
++      { key: 'universal-id', icon: Search, example: 'WL-MET-PAM-012: Wellness, Method, its group, number 12.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'tier', icon: Gauge, example: '1,549 core, 1,415 extended and 1,094 dormant AKPs.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'evidence-level', icon: BadgeCheck, example: 'A breathing AKP citing a 2019 study is evidence-backed.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++      { key: 'review-status', icon: ListChecks, example: 'A wellness lead signs off a core AKP: it becomes approved.', where: { to: AKP3_PATH, label: 'AKP 3.0' } },
++    ],
++  },
+   {
+     title: 'Measuring progress',
+     intro: 'How we know whether a person is getting better.',
+@@ -137,106 +165,195 @@ type Order = 'topic' | 'az'
+ 
+ interface Found extends Word {
+   group: string
++  groupIcon: LucideIcon
++}
++
++const chipCls = (on: boolean) =>
++  `inline-flex min-h-36 shrink-0 items-center gap-6 rounded-full border px-12 py-6 text-left text-[14px] leading-[1.35] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent ${
++    on ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover'
++  }`
++
++function WordIcon({ Icon }: { Icon: LucideIcon }) {
++  return (
++    <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-12 border border-adm-line bg-adm-hover text-adm-ink">
++      <Icon size={20} strokeWidth={2} />
++    </span>
++  )
++}
++
++function WordCard({ w, showGroup, onOpen }: { w: Found; showGroup: boolean; onOpen: () => void }) {
++  const e = GLOSSARY[w.key]
++  const GroupIcon = w.groupIcon
++  return (
++    <li data-scan-row={w.key} className="flex min-w-0">
++      <button
++        type="button"
++        onClick={onOpen}
++        aria-label={`${e.term}, details`}
++        className="group flex w-full min-w-0 flex-col gap-12 rounded-16 border border-adm-line bg-adm-surface p-16 text-left transition-colors hover:border-adm-axis hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent lg:p-20"
++      >
++        <span className="flex items-start gap-12">
++          <WordIcon Icon={w.icon} />
++          <span className="flex min-w-0 flex-1 flex-col gap-2 pt-6">
++            <span className="text-[18px] font-semibold leading-[1.3] text-adm-ink">{e.term}</span>
++            {showGroup && (
++              <span className="flex items-center gap-6 text-[13px] text-adm-muted">
++                <GroupIcon size={14} aria-hidden="true" />
++                {w.group}
++              </span>
++            )}
++          </span>
++          <ArrowRight size={18} aria-hidden="true" className="mt-10 shrink-0 text-adm-muted transition-transform group-hover:translate-x-2" />
++        </span>
++        <span className="text-[16px] leading-[1.6] text-adm-ink-2">{firstSentence(e.plain)}</span>
++        <span className="block border-l-2 border-adm-axis pl-12 text-[15px] italic leading-[1.55] text-adm-muted">
++          <span className="sr-only">Example: </span>
++          {w.example}
++        </span>
++      </button>
++    </li>
++  )
+ }
+ 
+ export function DictionaryPage() {
+   const [q, setQ] = useState('')
+   const [order, setOrder] = useState<Order>('topic')
++  const [topic, setTopic] = useState<string | null>(null)
+   const [openKey, setOpenKey] = useState<Key | null>(null)
+   const query = q.trim().toLowerCase()
+-  const all: Found[] = useMemo(() => GROUPS.flatMap((g) => g.words.map((w) => ({ ...w, group: g.title }))), [])
++  const all: Found[] = useMemo(() => GROUPS.flatMap((g) => g.words.map((w) => ({ ...w, group: g.title, groupIcon: g.icon }))), [])
+   const groups = useMemo(() => {
+-    const match = (w: Word) => {
++    const match = (w: Found) => {
++      if (topic && w.group !== topic) return false
+       if (!query) return true
+       const e = GLOSSARY[w.key]
+       return `${e.term} ${e.plain} ${w.example}`.toLowerCase().includes(query)
+     }
+     if (order === 'topic') {
+-      return GROUPS.map((g) => ({ title: g.title, intro: g.intro, icon: g.icon as LucideIcon | null, words: g.words.filter(match) })).filter((g) => g.words.length > 0)
++      return GROUPS.map((g) => ({ title: g.title, intro: g.intro, icon: g.icon as LucideIcon | null, words: all.filter((w) => w.group === g.title && match(w)) })).filter((g) => g.words.length > 0)
+     }
+-    const byLetter = new Map<string, Word[]>()
++    const byLetter = new Map<string, Found[]>()
+     for (const w of [...all].sort((a, b) => GLOSSARY[a.key].term.localeCompare(GLOSSARY[b.key].term))) {
+       if (!match(w)) continue
+       const l = GLOSSARY[w.key].term.charAt(0).toUpperCase()
+       byLetter.set(l, [...(byLetter.get(l) ?? []), w])
+     }
+     return [...byLetter.entries()].map(([l, words]) => ({ title: l, intro: '', icon: null as LucideIcon | null, words }))
+-  }, [query, order, all])
++  }, [query, order, topic, all])
+   const open = all.find((w) => w.key === openKey) ?? null
++  const related = open ? all.filter((w) => w.group === open.group && w.key !== open.key) : []
+   const count = groups.reduce((n, g) => n + g.words.length, 0)
++  const filtered = !!query || !!topic
+   return (
+     <ReadPage>
+       <ReadHeader
+         title="Dictionary"
+         meta={<RouteVersionTag />}
+-        purpose="The words used across the AI brain and the reports, in plain language. Each has one line, an everyday example, and a tap for where you will meet it."
++        purpose={`${all.length} words used across the AI brain and the reports, in plain language. Each has one sentence and an everyday example; tap a word for the full meaning, where it is used and related words.`}
+       />
+ 
+-      <KeyFacts>
+-        <KeyFact value={all.length} label="words" />
+-        <KeyFact value={GROUPS.length} label="topics" />
+-        <KeyFact value={all.filter((w) => w.where).length} label="link to the page that uses them" />
+-        <KeyFact value={GROUPS.find((g) => g.title === 'How sure a number is')?.words.length ?? 0} label="labels every number carries" />
+-      </KeyFacts>
+-
+-      <div className="sticky top-[var(--staging-bar,0px)] z-10 -mx-16 flex flex-col gap-12 bg-adm-bg/95 px-16 py-12 backdrop-blur lg:mx-0 lg:flex-row lg:items-center lg:px-0">
+-        <label className="flex h-44 min-w-0 flex-1 items-center gap-8 rounded-12 border border-adm-line bg-adm-surface px-14 text-adm-ink-2 focus-within:ring-2 focus-within:ring-adm-accent lg:max-w-[480px]">
+-          <Search size={18} aria-hidden="true" />
+-          <input
+-            type="search"
+-            value={q}
+-            onChange={(e) => setQ(e.target.value)}
+-            placeholder="Find a word, like AKP or StateFlip"
+-            aria-label="Find a word"
+-            className="min-w-0 flex-1 bg-transparent text-15 text-adm-ink outline-none placeholder:text-adm-muted"
+-          />
+-        </label>
+-        <div role="group" aria-label="Order" className="flex w-fit gap-4 rounded-12 border border-adm-line bg-adm-surface p-4">
+-          {(['topic', 'az'] as const).map((o) => (
+-            <button key={o} type="button" aria-pressed={order === o} onClick={() => setOrder(o)} className={`h-34 rounded-8 px-12 text-14 font-medium ${order === o ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
+-              {o === 'topic' ? 'By topic' : 'A–Z'}
++      <div data-dictionary-bar="" className="sticky top-[var(--staging-bar,0px)] z-10 -mx-16 -my-16 flex flex-col gap-12 border-b border-adm-line bg-adm-bg/95 px-16 py-16 backdrop-blur lg:-mx-24 lg:px-24">
++        <div className="flex flex-col gap-12 lg:flex-row lg:items-center">
++          <label className="flex h-48 w-full min-w-0 shrink-0 items-center gap-10 lg:flex-1 rounded-12 border border-adm-line bg-adm-surface px-14 text-adm-muted focus-within:border-adm-ink">
++            <Search size={20} aria-hidden="true" />
++            <input
++              type="search"
++              value={q}
++              onChange={(e) => setQ(e.target.value)}
++              placeholder="Find a word, like AKP, Phase or StateFlip"
++              aria-label="Find a word"
++              className="min-w-0 flex-1 bg-transparent text-[16px] text-adm-ink outline-none placeholder:text-adm-muted [&::-webkit-search-cancel-button]:hidden"
++            />
++            {q && (
++              <button type="button" aria-label="Clear the search" onClick={() => setQ('')} className="flex size-28 items-center justify-center rounded-full text-adm-muted hover:bg-adm-hover hover:text-adm-ink">
++                <X size={16} aria-hidden="true" />
++              </button>
++            )}
++          </label>
++          <div role="group" aria-label="Order" className="flex w-fit shrink-0 gap-4 rounded-12 border border-adm-line bg-adm-surface p-4">
++            {(['topic', 'az'] as const).map((o) => (
++              <button key={o} type="button" aria-pressed={order === o} onClick={() => setOrder(o)} className={`h-38 rounded-8 px-14 text-[15px] font-medium ${order === o ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
++                {o === 'topic' ? 'By topic' : 'A–Z'}
++              </button>
++            ))}
++          </div>
++        </div>
++        <div role="group" aria-label="Topics" className="-mx-16 flex gap-8 overflow-x-auto px-16 pb-2 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
++          <button type="button" aria-pressed={!topic} onClick={() => setTopic(null)} className={chipCls(!topic)}>
++            All <span className="tabular-nums opacity-70">{all.length}</span>
++          </button>
++          {GROUPS.map(({ title, icon: Icon, words }) => (
++            <button key={title} type="button" data-topic-chip={title} aria-pressed={topic === title} onClick={() => setTopic(topic === title ? null : title)} className={chipCls(topic === title)}>
++              <Icon size={16} aria-hidden="true" />
++              {title}
++              <span className="tabular-nums opacity-70">{words.length}</span>
+             </button>
+           ))}
+         </div>
+-        {query && <p className={READ.caption}>{count} of {all.length} words</p>}
++        {filtered && <p className={READ.caption} aria-live="polite">{count} of {all.length} words</p>}
+       </div>
+ 
+-      {groups.length === 0 && <p className={READ.body}>No word matches “{q.trim()}”.</p>}
++      {groups.length === 0 && <p className={READ.body}>No word matches “{q.trim()}”{topic ? ` in ${topic}` : ''}.</p>}
+       {groups.map(({ title, intro, icon: GroupIcon, words }) => (
+-        <Section key={title} title={title} summary={intro || undefined} eyebrow={GroupIcon ? undefined : 'Letter'}>
+-          <ScanList
+-            label={title}
+-            onOpen={(k) => setOpenKey(k as Key)}
+-            items={words.map(({ key, icon: Icon, example }) => {
+-              const e = GLOSSARY[key]
+-              return {
+-                id: key,
+-                title: e.term,
+-                lead: <Lead><Icon size={18} /></Lead>,
+-                line: (
+-                  <>
+-                    <span className="block text-adm-ink">{firstSentence(e.plain)}</span>
+-                    <span className="mt-2 block text-adm-muted">e.g. {example}</span>
+-                  </>
+-                ),
+-              }
+-            })}
+-          />
+-        </Section>
++        <section key={title} aria-label={title} className="flex min-w-0 flex-col gap-16">
++          <div className="flex items-center gap-14 border-b border-adm-line pb-12">
++            {GroupIcon ? (
++              <WordIcon Icon={GroupIcon} />
++            ) : (
++              <span aria-hidden="true" className="flex size-40 shrink-0 items-center justify-center rounded-12 bg-adm-ink text-[20px] font-semibold text-adm-surface">{title}</span>
++            )}
++            <div className="flex min-w-0 flex-1 flex-col gap-2">
++              <h2 className={READ.h2}>{GroupIcon ? title : `Letter ${title}`}</h2>
++              {intro && <p className="text-[15px] leading-[1.5] text-adm-ink-2">{intro}</p>}
++            </div>
++            <span className="shrink-0 text-[14px] tabular-nums text-adm-muted">{words.length} {words.length === 1 ? 'word' : 'words'}</span>
++          </div>
++          <ul aria-label={title} className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
++            {words.map((w) => <WordCard key={w.key} w={w} showGroup={order === 'az'} onOpen={() => setOpenKey(w.key)} />)}
++          </ul>
++        </section>
+       ))}
+ 
+-      <DetailDrawer open={!!open} kicker={open?.group} title={open ? GLOSSARY[open.key].term : ''} onClose={() => setOpenKey(null)}>
++      <DetailDrawer open={!!open} kicker={open?.group} title={open ? GLOSSARY[open.key].term : ''} icon={open ? <WordIcon Icon={open.icon} /> : null} onClose={() => setOpenKey(null)}>
+         {open && (
+-          <div id={`word-${open.key}`} className="flex flex-col gap-20">
+-            <DetailList
+-              rows={[
+-                { label: 'Meaning', value: GLOSSARY[open.key].plain },
+-                { label: 'Example', value: open.example },
+-                ...(open.where
+-                  ? [{ label: 'Where it is used', value: <Link to={open.where.to} className="font-semibold text-adm-ink underline decoration-adm-line underline-offset-4 hover:decoration-adm-ink">See it in {open.where.label} →</Link> }]
+-                  : []),
+-              ]}
+-            />
++          <div id={`word-${open.key}`} className="flex flex-col gap-24">
++            <div className="flex flex-col gap-8">
++              <h3 className={READ.eyebrow}>Meaning</h3>
++              <p className="text-[17px] leading-[1.6] text-adm-ink">{GLOSSARY[open.key].plain}</p>
++            </div>
++            <div className="flex flex-col gap-8">
++              <h3 className={READ.eyebrow}>Example</h3>
++              <div className="flex gap-10 rounded-12 bg-adm-hover p-16">
++                <Quote size={18} aria-hidden="true" className="mt-2 shrink-0 text-adm-muted" />
++                <p className="text-[16px] italic leading-[1.6] text-adm-ink-2">{open.example}</p>
++              </div>
++            </div>
++            {open.where && (
++              <div className="flex flex-col gap-8">
++                <h3 className={READ.eyebrow}>Where it is used</h3>
++                <Link to={open.where.to} className="inline-flex w-fit items-center gap-8 rounded-full border border-adm-line bg-adm-surface px-16 py-10 text-[15px] font-semibold text-adm-ink hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent">
++                  Open {open.where.label} <ArrowRight size={16} aria-hidden="true" />
++                </Link>
++              </div>
++            )}
++            {related.length > 0 && (
++              <div className="flex flex-col gap-8">
++                <h3 className={READ.eyebrow}>Related words</h3>
++                <ul className="flex flex-wrap gap-8">
++                  {related.map((w) => {
++                    const Icon = w.icon
++                    return (
++                      <li key={w.key}>
++                        <button type="button" data-related={w.key} onClick={() => setOpenKey(w.key)} className={chipCls(false)}>
++                          <Icon size={16} aria-hidden="true" />
++                          {GLOSSARY[w.key].term}
++                        </button>
++                      </li>
++                    )
++                  })}
++                </ul>
++              </div>
++            )}
+           </div>
+         )}
+       </DetailDrawer>
+diff --git a/src/index.css b/src/index.css
+index d27ca5a..395c34e 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -65,10 +65,18 @@
+ :root:has(.adm-root, .gd) {
+   --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+ }
+-/* Source Sans runs narrower than Mulish, so the admin's dense sizes step
+-   up one pixel to keep the same reading size. */
++/* The admin type scale (U231, J320). Source Sans 3 stays the admin face:
++   it is narrower than Mulish at the same size, so a dense table fits more
++   per line, its figures have true tabular forms, and its x-height holds up
++   at 14px where Mulish's wide rounds start to blur. Mulish stays the brand
++   face of the consumer app.
++
++   The numbered utilities are remapped inside the admin so no readable text
++   can render below 13px: text-11 and text-12 both render 13px (12px is kept
++   only for small-caps labels, written as text-[12px] with tracking), text-13
++   is the 14px secondary line and text-15 the 16px body. */
+ :root:has(.adm-root) {
+-  --text-11: 12px;
++  --text-11: 13px;
+   --text-12: 13px;
+   --text-13: 14px;
+   --text-15: 16px;
+-- 
+2.43.0
+

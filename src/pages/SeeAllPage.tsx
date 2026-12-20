@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { PageMeta } from '../components/PageMeta'
 import { SessionGridCard } from '../components/ui/SessionGridCard'
 import type { Shelf } from '../lib/sessions'
 import { sessionsOnShelf } from '../lib/sessions'
@@ -32,13 +33,14 @@ export function SeeAllPage() {
   const sessions = sessionsOnShelf(shelf)
 
   return (
-    <div className="flex min-h-[calc(100vh-54px)] flex-col bg-background-default lg:min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background-default">
+      <PageMeta title={SHELF_TITLES[shelf]} />
       <header className="u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-24">
         <button
           type="button"
           aria-label="Back"
           onClick={() => navigate(-1)}
-          className="u-press flex size-40 shrink-0 items-center justify-center rounded-full bg-surface-default text-icon-strong shadow-sm"
+          className="u-press flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-strong shadow-sm"
         >
           <ArrowLeft size={20} />
         </button>
@@ -46,7 +48,7 @@ export function SeeAllPage() {
         <CoinPill points="1,323" className="shadow-sm" />
       </header>
 
-      <div className="mx-auto w-full max-w-[402px] px-20 pb-40 lg:max-w-[900px] lg:px-24">
+      <div className="mx-auto w-full max-w-[402px] px-20 pb-40 lg:max-w-[960px] lg:px-24">
         {/* Cards deal in rather than all appearing at once — the delay is capped
             in motion.css so a long grid never leaves its last rows waiting. */}
         <div className="u-stagger grid grid-cols-2 gap-12 lg:grid-cols-4">

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CoverKey } from '../lib/photos'
+import { readString, writeString } from '../lib/storage'
+import { DEFAULT_CHAT_AUDIO_SRC, resolveDummyAudioSrc } from './dummyTracks'
 
 export interface Track {
   /**
@@ -17,6 +19,8 @@ export interface Track {
   author: string
   photo: CoverKey
   gradient: string
+  /** Optional explicit audio file URL; falls back to mood-matched dummy calm MP3. */
+  audioSrc?: string
 }
 
 interface AudioValue {
@@ -28,6 +32,8 @@ interface AudioValue {
   muted: boolean
   /** Put a session on the deck without starting it. */
   load: (track: Track) => void
+  /** Load and immediately play (or pause if already playing that same track) inside a click gesture. */
+  playTrack: (track: Track) => void
   toggle: () => void
   stop: () => void
   /**
@@ -40,8 +46,8 @@ interface AudioValue {
 
 const AudioPlayerContext = createContext<AudioValue | null>(null)
 
-/** The bed every session plays over. Mock, like the catalogue it plays under. */
-const BED = '/audio/session-bed.wav'
+/** Default calming bed played when no track-specific audio is chosen. */
+const BED = DEFAULT_CHAT_AUDIO_SRC
 
 /** Loud enough to sit under a room, quiet enough not to announce itself. */
 const VOLUME = 0.7
@@ -58,11 +64,7 @@ const VOLUME = 0.7
 const MUTED_KEY = 'aurelia.audio.muted'
 
 function readMuted() {
-  try {
-    return localStorage.getItem(MUTED_KEY) === 'true'
-  } catch {
-    return false
-  }
+  return readString(MUTED_KEY) === 'true'
 }
 
 /**
@@ -80,10 +82,11 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const [track, setTrack] = useState<Track | null>(null)
   const [playing, setPlaying] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-  const [duration, setDuration] = useState(10)
+  const [duration, setDuration] = useState(20)
   const [muted, setMuted] = useState(readMuted)
   const audio = useRef<HTMLAudioElement>(null)
   const raf = useRef<number | null>(null)
+  const activeSrc = track ? (track.audioSrc ?? resolveDummyAudioSrc(track.slug, track.title)) : BED
 
   const load = useCallback((next: Track) => {
     setTrack((current) => {
@@ -105,11 +108,52 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       return
     }
     element.volume = VOLUME
-    void element
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false))
+    try {
+      const attempt = element.play()
+      if (attempt && typeof attempt.then === 'function') {
+        void attempt.then(() => setPlaying(true)).catch(() => setPlaying(false))
+      } else {
+        setPlaying(true)
+      }
+    } catch {
+      setPlaying(false)
+    }
   }, [])
+
+  const playTrack = useCallback(
+    (next: Track) => {
+      const element = audio.current
+      if (!element) return
+      const isSame = track?.slug === next.slug
+      if (isSame && !element.paused) {
+        element.pause()
+        setPlaying(false)
+        return
+      }
+      const nextSrc = next.audioSrc ?? resolveDummyAudioSrc(next.slug, next.title)
+      if (!isSame) {
+        setTrack(next)
+        setElapsed(0)
+        if (element.getAttribute('src') !== nextSrc) {
+          element.setAttribute('src', nextSrc)
+          element.load?.()
+        }
+        element.currentTime = 0
+      }
+      element.volume = VOLUME
+      try {
+        const attempt = element.play()
+        if (attempt && typeof attempt.then === 'function') {
+          void attempt.then(() => setPlaying(true)).catch(() => setPlaying(false))
+        } else {
+          setPlaying(true)
+        }
+      } catch {
+        setPlaying(false)
+      }
+    },
+    [track?.slug],
+  )
 
   const stop = useCallback(() => {
     const element = audio.current
@@ -137,11 +181,8 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const toggleMuted = useCallback(() => {
     setMuted((current) => {
       const next = !current
-      try {
-        localStorage.setItem(MUTED_KEY, String(next))
-      } catch {
-        // A browser that refuses storage still mutes; it just forgets.
-      }
+      // A browser that refuses storage still mutes; it just forgets.
+      writeString(MUTED_KEY, String(next))
       return next
     })
   }, [])
@@ -177,15 +218,15 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   }, [playing])
 
   const value = useMemo<AudioValue>(
-    () => ({ track, playing, elapsed, duration, muted, load, toggle, stop, seek, toggleMuted }),
-    [track, playing, elapsed, duration, muted, load, toggle, stop, seek, toggleMuted],
+    () => ({ track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, seek, toggleMuted }),
+    [track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, seek, toggleMuted],
   )
 
   return (
     <AudioPlayerContext.Provider value={value}>
       <audio
         ref={audio}
-        src={BED}
+        src={activeSrc}
         loop
         preload="auto"
         onLoadedMetadata={(event) => {

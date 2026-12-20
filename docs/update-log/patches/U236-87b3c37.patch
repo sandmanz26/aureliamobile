@@ -1,0 +1,760 @@
+diff --git a/docs/AI-KNOWLEDGE.md b/docs/AI-KNOWLEDGE.md
+index f16ca63..d809cbb 100644
+--- a/docs/AI-KNOWLEDGE.md
++++ b/docs/AI-KNOWLEDGE.md
+@@ -1,13 +1,17 @@
+ # Aurelia — what an AI working here should know
+ 
+-**Covers up to J324** · updated 9 Dec 2026
++**Covers up to J325** · updated 9 Dec 2026
+ 
+ The short, current working knowledge for any AI (or developer) picking this up.
+ Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
+ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
+ `UPDATE-LOG.md`; engineering conventions in `CLAUDE.md`.
+ 
++**Cold start: read `docs/HANDOFF-AI-2026-12-09.md` first** (J325, U236): one self-contained snapshot of the orientation, standing rules, workflow, flags, design versions, the admin today, consumer v8, the A-row ledger, open work, traps, verification recipes and file paths. This file stays the short, current rulebook beside it.
++
+ ## 0 · Standing rules (deduplicated, current)
++- Handoff snapshot (U236, J325): `docs/HANDOFF-AI-2026-12-09.md` is the complete cold-start document; HANDOFF §4 is current through U235. Three local-only WIP branches may be lost and must be redone from their descriptions (`p1-predict` 6e0e187: A51/A1/A5/A59; `p2-brain` 982ac2d: A40/A26/A25; `p3-product` f5bac2f: A45/A58/A12). Production: `web_prod` is `1a2d424`, 75 commits behind; its `aureliaprod` deploy of that commit was rate limited on 4 Dec and never retried, so production probably still serves `4a26cab`; confirm with the admin header chip. Pending: the AKP 2.1 PDF update (reframe insights A90, add a red-team section), the wellness simulator (A97), the forecast roadmap's backend phase (needs the unread Backend API Plan v2 PDF), the AKP improvement plan, the question of hiding "Brand AKPs (drafted)", and reminding the product owner about the lead's Figma patterns (deferred).
++- Standing rules, in one place (product owner): answer in Indonesian; production only on an explicit "naikan ke prod"; mobile below `lg` frozen unless asked; every page production-level (no memos, ids or paths); like-for-like, no false precision, depth over surface; think as head of product, design, wellness, marketing, analysis and AI engineering; save business-owner chats to `docs/briefs` with A-rows; update `brainReadiness` when the AI changes; every request a J-entry, every change a U-entry plus patch, CHANGE-LOG, HANDOFF §17 and §4, this file's header line; end commits with the session trailer; if something already done is asked again, defer to what exists. Write roles, never personal names; no AI model names in commits or docs.
+ - Readiness has two headlines (U235, J324): model thinking readiness (`r.thinking`, `READINESS_CONFIG.thinking` weights: AKP base, StateFlips, personas, AI Judge, recommendation, simulator, brain design) and production readiness (`r.real`, the real side without the knowledge base, re-weighted). Never let a part count in both; `brainReadiness.test.ts` checks it. Config v3: thinking 65, production 2, design 49.
+ - Admin density (U235): use READ (sections 24/32, card p-16, heading over `READ.rule`); admin.css caps page gaps at 24/32 inside admin `<main>`. Admin menu is two levels only, every item has an icon in ITEM_ICONS; no dividers.
+ - Roadmap proposal (U232, J321, staging only, `RELEASES.roadmap`; asked for by the product owner for the business owner): /admin/roadmap, data in `src/admin/data/roadmap.ts`, markdown `docs/research/aurelia-roadmap-proposal.md` (keep both in step). Phases 0–3: 8–12 / 8–12 / 12–20 / 26–52 weeks from 14 Dec 2026; gates at wk 8–12, 16–24, 28–44, 54+; seven worst-case branches (backend late → hosted stack; suppliers → generated-audio fallback; safety → pause, sleep only; retention → extend pilot; CAC → B2B; funding → hold at pilot scale; no pay → free tier + employer seats). `FUNNEL_TARGETS` must equal the Business funnel's (test). Timeline bars must fit their label (test: 7 px a char, 20 px a week). Decisions D1–D7 wait on the business owner.
+@@ -192,7 +196,7 @@ no real AI, and no persisted sign-in. The admin CMS lives in the same app at
+ 
+ ## 5 · Release model in brief
+ 
+-Staging = `web_app` = `admin_cms`; production = `web_prod`, fast-forward only, on request. New app work lands behind `RELEASES` (`src/versions/releases.ts`); the full flag table and what is live is HANDOFF §4.2. Since U200 (J276) every admin page is on production; staging only: `uiV6`, `uiV7`, `personasV5`, `akpInsights`, `stateFlipDepth`, `akpExplorer`. `challenges` and `approvalSections` are off everywhere.
++Staging = `web_app` = `admin_cms`; production = `web_prod`, fast-forward only, on request. New app work lands behind `RELEASES` (`src/versions/releases.ts`); the full flag table and what is live is HANDOFF §4.2. Since U200 (J276) most admin pages are on production. Staging only today: `uiV6`, `uiV7`, `uiV8`, `personasV5`, `akpInsights`, `stateFlipDepth`, `akpExplorer`, `akp3`, `brainDashboard`, `roadmap`. `nextPrep` (`/admin/next`) and `simulator` (`/simulator`) are on both sites but reachable only by URL. `challenges` and `approvalSections` are off everywhere. Production design versions: production v1/v2/v3 = staging v3/v4/v5 (default v5).
+ 
+ ## 6 · Positions taken (and why), newest first
+ 
+diff --git a/docs/HANDOFF-AI-2026-12-09.md b/docs/HANDOFF-AI-2026-12-09.md
+new file mode 100644
+index 0000000..2b69d03
+--- /dev/null
++++ b/docs/HANDOFF-AI-2026-12-09.md
+@@ -0,0 +1,579 @@
++# Aurelia: AI handoff snapshot, 9 December 2026
++
++A self-contained, structured snapshot for an AI that reads this cold and must
++continue the work. It is a snapshot of the day it was written: when it
++disagrees with `git log`, the logs or the code, believe those. Longer and more
++permanent references: `CLAUDE.md` (engineering conventions), `docs/AI-KNOWLEDGE.md`
++(short, current rules and traps), `docs/HANDOFF.md` (§4 state now, §17 ledger),
++`docs/WORK-JOURNAL.md` (every request), `docs/UPDATE-LOG.md` (every change, with
++rollback), `docs/briefs/EUGENE-CONTEXT.md` (§0 every ask of the business owner).
++
++Covers the work through request J325 / change U236. Never write the site-lock
++password, and never copy it into any document.
++
++## Contents
++
++1. Orientation
++2. Standing rules from the product owner
++3. The workflow that works
++4. RELEASES flags and what each gates
++5. Design versions v1 to v8 and the production mapping
++6. The admin today
++7. Consumer v8
++8. The business owner's requests ledger (A-rows)
++9. Open and pending work
++10. Traps
++11. Verification recipes
++12. Key file paths
++
++---
++
++## 1 · Orientation
++
++**What Aurelia is.** A wellness product that turns one sentence about how a
++person feels into a personal guided audio session (script, voice, music, image,
++video, all AI-made), delivered as chapters with a daily check-in. The unit of
++product value is a **StateFlip**: one concrete bad-to-good change (for example
++sleep 25 to 85). There are 125 StateFlips (25 in each of 5 wellness areas). A
++**chapter** is one AI-made sitting and the one unit of progress, learning, cost
++and habit. An **AKP** is one building block of knowledge (the business owner's
++"lego piece"); the catalogue holds 4,058. The "AI brain" is the admin's model of
++all that: AKPs, StateFlips, chapters, personas, an AI Judge, a tournament, cost
++and a roadmap.
++
++**Honest state.** Frontend only. React 19 + Vite + TypeScript + Tailwind v4 +
++TanStack Query + Zod + Vitest. No backend, no real AI, no real users. Every
++figure is simulated or assumed unless it is labelled measured. The sign-in does
++not persist. `/admin` has no authentication (the P0 in `docs/PRD.md`). The
++backend team's estimate is about 200 hours of setup (from the business owner's
++"Backend API Plan v2 (Pilot)" PDF, which has NOT been read here).
++
++**People, by role only.**
++- The **product owner** runs these sessions, writes in Indonesian, does the
++  vibe coding and wellness logic, uses the admin in dark mode, and is the only
++  one who asks for production pushes.
++- The **business owner** (founder) sends briefs as WhatsApp screenshots and
++  workbooks, thinks in big systems, reads the admin on his phone, decides in
++  chat, and will not do reviews of AKPs.
++- The **product owner's lead** is above the product owner and not always
++  hands-on. The lead's Figma design patterns for the swipe cards are deferred.
++
++**Branches.**
++
++| Branch | What it is |
++| --- | --- |
++| `web_app` | The React app: consumer client and admin CMS. Staging. All work lands here first. |
++| `admin_cms` | Deliberately identical to `web_app`. Push both together. |
++| `web_prod` | Production. Allowed to lag. Moves only on an explicit "naikan ke prod" request, by fast-forward. At 9 Dec it is at `1a2d424` ("Logs J288: all to production"), 75 commits behind `web_app`. |
++| `mobile_app` | The Flutter app. Stopped at 27 Sep; it lacks roughly U032 onward. |
++| `storybook` | A Storybook catalogue of `src/components/`. Stopped at 27 Sep. |
++
++`web_app` head at the time of writing: the commit after `5ef6c52` (the logs of
++U235 / J324). Check with `git log --oneline -1 origin/web_app origin/admin_cms`;
++the two must be equal.
++
++**Deploys and how to check what is live.** Two Vercel projects: `aureliaprod`
++(production) and `aureliamobile` (staging). `aureliaprod` also builds `web_app`
++as a preview, which is not production. The truth is in the commit statuses:
++
++```bash
++gh api repos/sandmanz26/aureliamobile/commits/<sha>/statuses \
++  --jq '.[] | "\(.context) \(.state) \(.description) \(.created_at)"'
++```
++
++Newest first. "Deployment rate limited" means the site silently still serves an
++older build. The admin header's "Updated <date>" chip and the `/__demo` "This
++build" panel show the commit a site really serves.
++
++**Vercel rate-limit history (J287).** Too many pushes in 24 hours produced
++"Deployment rate limited, retry in 24 hours". Production then served `4a26cab`
++while `web_prod` was `1a2d424`, so U203 to U205 were on the branch but not live.
++The 24-hour limit has long reset and `web_app` deploys complete normally (9 Dec),
++but the newest statuses on `web_prod` (`1a2d424`) are still the 4 Dec rate-limit
++failures with no later success recorded, so production may still serve
++`4a26cab`; confirm with the admin header's Updated chip on the production site
++and redeploy `aureliaprod` from `web_prod` only on request. The standing answer
++is to batch: one push per request, then check the statuses.
++
++## 2 · Standing rules from the product owner
++
++These are the rules in the product owner's own intent. Nothing here is optional.
++
++1. **Answer in Indonesian**, short, with the decisions still theirs at the end.
++   Deliverables for others (pages, PDFs, docs) are in English.
++2. **Production only on request.** `web_prod` moves only when the product owner
++   writes an explicit "naikan ke prod" in this request. A screenshot taken from
++   production is not a request. Never push `web_prod` on judgement; never
++   commit on it; if `--ff-only` fails, stop and say so.
++3. **The mobile layout below `lg:` (the 402px frame) is frozen** unless the user
++   explicitly asks for a mobile change. Desktop work goes in `lg:` utilities
++   only, and every desktop change is checked at 402px.
++4. **Pages are production-level.** No internal memos, notes to us, draft
++   messages, copy-to-WhatsApp blocks, ids (U / J / O), or file paths on a page
++   the business owner reads. Messages for him go in chat.
++5. **Like-for-like comparisons, no false precision, depth over surface.**
++   Numbers must match their labels and be read from the data, never typed in.
++   No fractional people. Simulated buyer findings (for example "language") are
++   commercial signals, not insights; lead with therapeutic and causal drivers.
++6. **Think as head of product, design, wellness, marketing, analysis and AI
++   engineering.** Every element earns its place; reconsider each one rather than
++   just placing it.
++7. **Save every business-owner chat to `docs/briefs/`** (dated) and add its
++   A-rows to `docs/briefs/EUGENE-CONTEXT.md` §0 and its timeline row to §3.
++   New questions for him go only in `docs/OPEN-QUESTIONS.md`.
++8. **Update `src/admin/data/brainReadiness.ts` whenever the AI brain changes**:
++   judgements, weights, and append to `READINESS_HISTORY` (the test fails until
++   the last entry matches the computed scores).
++9. **Every request gets a J-entry** (`WORK-JOURNAL.md`, copied to HANDOFF
++   §17.1). **Every code or docs change gets a U-entry plus a patch** in
++   `docs/update-log/patches/U###-<sha>.patch`, a `CHANGE-LOG.md` entry with a true
++   "Reached:" line, a HANDOFF §17.2 row, HANDOFF §4 rewritten with its "State as
++   of" line moved, and `AI-KNOWLEDGE.md` updated with "Covers up to" moved.
++10. **The commit trailer.** End every commit message with the attribution lines
++    the session gives (a `Co-Authored-By:` line and a `Claude-Session:` line).
++11. **Remind the product owner later about the Figma patterns.** The lead's
++    Figma design patterns for the v8 swipe cards are deferred (J311); raise it
++    again when v8 is worked on.
++12. **If something already done is asked again, defer to what exists** and say
++    so; do not redo it (J267).
++13. Also standing: write "the business owner" and "the product owner", never a
++    personal name; no AI model names in commits or docs; no Prettier; never print
++    the site-lock password; hidden prep work (`/simulator`, `/admin/next`) stays
++    hidden; the business owner decides in chat, so approval boxes stay hidden;
++    check the admin in dark mode (`npm run qa:contrast` must report 0).
++
++## 3 · The workflow that works
++
++- **Parallel worktree agents, each on its own branch name** (never a local
++  branch called `web_app`): `git worktree add ../wt-uNNN -b uNNN origin/web_app`.
++  Several agents and the main checkout share the `web_app` ref; a commit from an
++  index based on an older HEAD silently reverts others' work. Check
++  `git show --stat HEAD` before logging.
++- **Before pushing:** `git fetch && git merge origin/web_app`. Resolve log
++  conflicts (WORK-JOURNAL, UPDATE-LOG, CHANGE-LOG, HANDOFF §17) by keeping BOTH
++  sides (a union). Then leave exactly one "State as of" line (HANDOFF §4), one
++  "Numbering as of" line (HANDOFF §9) and one "Covers up to" line
++  (AI-KNOWLEDGE), each naming the highest ids.
++- **Renumber when a parallel agent takes your number.** Ids are taken by whoever
++  pushes first. Check the highest `| J###` in the journal and `| U###` in the
++  update log on `origin/web_app` just before writing, and rename yours (rows,
++  patch file name, CHANGE-LOG, HANDOFF) if needed.
++- **Memory.** `npm run check` can be killed for memory. Run `npm run typecheck`,
++  `npm run lint`, then `npx vitest run --maxWorkers=2` (subset first:
++  `npx vitest run src/guides --maxWorkers=2`).
++- **Worktrees have no `node_modules`:** symlink the main checkout's
++  (`ln -s <main>/node_modules node_modules`) instead of reinstalling.
++- **Visual work** is checked by screenshot at 402px and 1280px, light and dark
++  (Playwright script in the scratchpad; see §11).
++- **Push once per request:** `git push origin HEAD:web_app HEAD:admin_cms`.
++  NEVER `web_prod` unless the product owner asks in that request; then
++  `git push origin web_app:web_prod` (fast-forward only) and check the statuses.
++- Commit your files promptly (another agent's `git add` can sweep them into its
++  commit), and write the logs in the same push as the work.
++
++## 4 · RELEASES flags and what each gates
++
++`src/versions/releases.ts`. `true` = on for staging and production.
++`BUILD.environment !== 'production'` = staging only. `false` = off everywhere.
++New app work lands behind a flag (the wiki must be identical on both sites, so
++`web_prod` is fast-forwarded when documents change and carries app code with
++it). Shipping a feature is setting its flag to `true`, only on request.
++
++**Staging only today:** `uiV6`, `uiV7`, `uiV8` (design versions of the app),
++`personasV5`, `akpInsights`, `stateFlipDepth`, `akpExplorer`, `akp3`,
++`brainDashboard`, `roadmap`.
++
++| Flag | State | Gates |
++| --- | --- | --- |
++| `chapterCard`, `personalJourneys`, `dailyCheckIn`, `simplePlayer`, `analysisV2`, `aboutPage` | both | The consumer redesigns from the Figma "Changes" pass (one Chapter card, personal journeys, daily check-in and journal, simple player, new Analysis, session About page) |
++| `journeyTags`, `sidebarRail` | both | Tags and review in User journey; the desktop rail that folds to icons |
++| `personas`, `buyerAgent`, `businessFunnel`, `reports`, `therapeuticMaps`, `reportMetrics`, `stateFlips`, `adminNav2` | both | Admin modules: Personas (set v4), older Buyer agent runs, Business funnel, Reports, Therapeutic and Wellness maps, Number checks, StateFlips, the regrouped rail |
++| `buyerTestList`, `buyerAgentV2` | both | Buyer agent report: test list and the v1 to v2 switch |
++| `retreatLanding`, `retreatLandingV4` | both | `/landing1` to `/landing3`, `/landing4` |
++| `challenges` | off everywhere | Consumer challenge entry points (removed from the MVP) |
++| `chapters` | both | Admin Chapters: the chapter unit, time model, Coach Planner simulator |
++| `akpProposal`, `akpProposal2`, `akpProposal21` | both | The older AKP proposal pages 1.0, 2.0, 2.1. With `akp3` on (staging) they leave the menu and redirect to `/admin/akp-3` |
++| `akpImportData` | both | The imported AKPs: catalogue is 4,058 not 3,106 |
++| `akpUpdate` | both | `/admin/akps` List / Tree / Media pipeline views |
++| `mediaFrameworks` | both | How a session is built: Voice, Music, Image, Video, Assembly |
++| `approvalSections` | off everywhere | "Ready for your approval" boxes (he decides in chat) |
++| `adminHelp`, `bigPicture`, `commandCenter`, `competitorsReport`, `apiHub`, `elementVersions`, `audienceCnn` | both | Help drawer; Big picture; Command Center; Competitors report; API Hub + tournament simulation; version chips on admin pages; Audience CNN on Personas |
++| `personasV5` | staging | Persona set v5 and the v4 to v5 switch |
++| `akpInsights` | staging | `/admin/akp-insights` |
++| `stateFlipDepth` | staging | StateFlips: Any StateFlip trajectory with sliders; chapter economics; metric lines by chapters or weeks |
++| `akpExplorer` | staging | `/admin/akp-explorer`: graph, health monitor, version history |
++| `akp3` | staging | `/admin/akp-3` and 3.0 ids and names across AKPs, Explorer, Insights, Big picture |
++| `brainDashboard` | staging | `/admin/brain-dashboard`: the Dashboard with the readiness numbers |
++| `roadmap` | staging | `/admin/roadmap`: Roadmap v2 |
++| `uiV6` / `uiV7` / `uiV8` | staging | Design versions 6, 7, 8 of the consumer app and their before / after pages `/admin/versions/v6|v7|v8` |
++| `nextPrep` | both, but URL only | `/admin/next` and its packages (naming v2, chapter model, features on 2.1, buyer agent v3). In no menu until the business owner approves |
++| `simulator` | both, but URL only | `/simulator`: the end-to-end explainer for clients and investors. Behind the site lock, noindex, linked from no menu, wiki or admin nav. Never add a link to it |
++
++## 5 · Design versions v1 to v8 and the production mapping
++
++`src/versions/versions.ts` (the list), `src/styles/versions.css` (rules scoped
++under `:root[data-ui-version='N']`). Versions are cumulative; code checks
++`useUiVersion() >= N`. v1 is the app unchanged. A new experiment is a new
++version first; promoting one to the default is a separate, explicit step.
++
++| Version | Adds | Where |
++| --- | --- | --- |
++| v1 | The app as shipped | both |
++| v2 | Motion everywhere, smoother sheets, follow-you player, reordered Home, sharing, filter, tablet layout | both |
++| v3 | v2 + the change sheet summary and builds kept in the thread | both |
++| v4 | v3 + first-run onboarding, the J039 first-time fixes, the four bottom tabs (Create, Discover, Progress, Me) | both |
++| v5 | v4 + the first user interviews: progress in words, a "Why?" on each suggestion, wearable asked in onboarding, a journal, community without ranks | both; production default |
++| v6 | v5 + Data sources as one list with a connect flow, Progress analytics from the AI brain | staging (`uiV6`) |
++| v7 | v6 + the Coach Planner (up to 3 StateFlips with game plans, re-planned after each check-in) | staging (`uiV7`) |
++| v8 | v7 + a card-based, simple consumer experience (section 7) | staging (`uiV8`) |
++
++**Production mapping** (`PRODUCTION_VERSIONS`): production offers three versions
++with its own numbers, the default being the last. Production v1 = staging v3,
++production v2 = staging v4, production v3 = staging v5 (the default,
++`PRODUCTION_VERSION = 5`). Only the labels differ; `data-ui-version`,
++`useUiVersion()`, the stored choice and click insights all carry the staging id,
++so "production v3" appears as 5 in the data. v6 to v8 are not offered on
++production. The v4 CSS is written for `data-ui-version='4'` exactly; v5 widens it
++with `:is(...)`, and v8's CSS is `'8'` only, so a v9 that keeps it must widen the
++selectors.
++
++## 6 · The admin today
++
++### 6.1 Menu (two levels only, since U235)
++
++The rail (`NAV2` in `src/admin/AdminLayout.tsx`) has a group level and a page
++level, nothing deeper, no dividers. Every page has its own icon (`ITEM_ICONS`).
++Groups: **Start here**, **Overview** (Dashboard, Roadmap, Command Center, AI
++brain model, Big picture), **Knowledge** (AKP 3.0, AKP Explorer, AKP Insights,
++AKPs, Brand AKPs (drafted), Dictionary), **Wellness model** (StateFlips,
++Chapters, How a session is built, Therapeutic funnel, Wellness map),
++**People and market** (Personas, User journey, Business funnel),
++**Integrations** (API Hub), **Reports**, **Research**, and the operations groups
++(People and safety, Content, Money, AI and platform: all sample data), then
++**Wiki**. Open question: whether to hide the "Brand AKPs (drafted)" item (its
++marketing sheet will replace the drafts and there are no brand targets yet); it
++is still shown.
++
++### 6.2 Type, spacing and the read primitives
++
++- **Type scale (U231, decided over Mulish for density and tabular figures):**
++  Source Sans 3. h1 32/40, h2 22 to 24, h3 18, body 16/1.6, caption 14, the
++  eyebrow in 12px small caps (the only 12px text). Inside `.adm-root`, `text-11`
++  and `text-12` render at 13px, so there is a 13px floor; write explicit px in
++  new admin code. Tabular figures; AA muted ink.
++- **Tightened spacing (U235):** `READ.sections` 48 to 32 on desktop and 40 to 24
++  on phone, card padding 20 to 16, ScanList rows `py-14` to `py-10`, KeyFacts
++  gap 12 to 8, admin `<main>` padding 24 to 20; `admin.css` caps page-level gaps
++  at 24 / 32 inside the admin only. Section headings sit over a hairline with the
++  eyebrow.
++- **Read primitives** (`src/admin/components/read/`, U224): `READ` scale,
++  `ReadPage`, `Section`, `KeyFacts`, `ScanList` that opens a `DetailDrawer`,
++  `Disclosure`. Summary first (3 to 4 key facts, one plain sentence), then
++  scannable rows; long text goes into a drawer or disclosure, never deleted; a
++  test (`readPass.test.tsx`) proves every old field is reachable. Drawers take
++  `icon` (40px) and `meta`; give every drawer an icon. Target under 60 words
++  above the fold at 402px, measured on `main`.
++- **API Hub v6 is the bar for overview pages:** compact tiles (about 200 to
++  240px wide, 32px icon, 16px title, 24px count, 2 to 3 short lines), then a
++  readable grouped table whose rows open the drawer. Text is fine; oversized
++  boxes are not.
++
++### 6.3 Dashboard v4 and the two readiness numbers
++
++`/admin/brain-dashboard` (staging, `RELEASES.brainDashboard`), model in
++`src/admin/data/brainReadiness.ts` (config version v3). Two headline numbers
++that never share a part:
++
++- **Model thinking readiness: 65.** The reasoning side. A weighted sum of seven
++  parts (`READINESS_CONFIG.thinking.weights`): AKP knowledge base 0.25 (its score
++  is AKP backend readiness, 84), StateFlip and chapter models 0.15, Recommendation
++  logic 0.15, Design maturity of the brain 0.15 (our judgement, 70), Persona set
++  0.10, Causal network and AI Judge 0.10, Simulator 0.10. Each non-AKP part is a
++  built-side dimension score.
++- **Production readiness: 2.** The real side of every dimension except the
++  Knowledge base (whose real score is AKP backend readiness and belongs to
++  thinking), re-weighted to 100%. Driven by `REAL_WORLD`, the facts no module
++  holds yet, all at 0: real users, suppliers connected, sessions generated,
++  validated scales live, backend hours built (of 200), safety pieces live (of 5),
++  real buyers, learning events.
++- **Design maturity: 49** (stage "Prototype") stays as a secondary figure: it
++  exists as a design, a model or a simulation. History is in `READINESS_HISTORY`
++  (v1: real 4, design 49; v2: real 14 after the AKP score; v3: thinking 65, real
++  2).
++- A dimension's score is the mean of its indicators (a judgement counts as one),
++  the overall score is the weighted sum, stages come from thresholds
++  (Concept, Prototype, Pilot-ready, Market-ready). `brainReadiness.test.ts`
++  checks that no part counts in both numbers and that the last history entry
++  matches the computed scores.
++
++### 6.4 AKP readiness (backend-consumable) and the validation checklist
++
++**AKP readiness means readiness for the backend team to consume the AKP
++knowledge base, never human validation.** The business owner will not do
++reviews, so review status and evidence level are never scored, never a blocker,
++never a lever. `src/admin/data/akp3/backendReadiness.ts` computes ten checks
++from the AKP 3.0 rows; the score is their plain mean: **84**, which is the
++Knowledge base dimension's real score.
++
++| Check | Score today |
++| --- | --- |
++| Schema completeness | 100 |
++| Unique stable ids | 100 |
++| Naming rules | 100 |
++| No orphans (383 orphans) | 91 |
++| Taxonomy integrity | 100 |
++| No duplicates | 100 |
++| Core covers every StateFlip | 100 |
++| Exportable JSON contract | 0 |
++| Version fingerprint | 100 |
++| Chapter data | 51 |
++
++**Levers** are engineering steps: add the **JSON export and its schema (+10)**,
++add **chapter plans (+5)**, **map the 383 orphans to a StateFlip or sub-branch,
++or retire them (+1)**. When the export and schema exist, flip `AKP_CONTRACT`
++(`jsonExport`, `jsonSchema`) and append a `READINESS_HISTORY` entry.
++
++**Validation checklist (not counted):** review, evidence, a safety list and
++chapter content, shown collapsed on the Dashboard as information only.
++
++### 6.5 Other admin pages worth knowing
++
++- **API Hub v7** (`/admin/api-hub`): 22 suppliers across 7 tasks (script, voice,
++  music, image, video, analysis, embeddings), none connected. Tiles exactly four
++  a row on desktop, two on a tablet, one on a phone; a vendor initial leads every
++  supplier row; suppliers, function matrix and the AI-model tournament simulation
++  open in one drawer. "In use" is the Balanced preset's default. Every figure is
++  labelled list price, assumption or computed.
++- **Dictionary v3** (`/admin/dictionary`): each word a card (term, one sentence,
++  the example as a quote), topic chips with icons in a sticky bar with the
++  search, a drawer with the full meaning and related words, and the AKP 3.0 words
++  (sub-branch, phase, tier, evidence level, review status).
++- **AKP 3.0, final** (`/admin/akp-3`, `src/admin/data/akp3/`): the red-team roast
++  of 2.1 (`docs/research/akp-red-team.md`, 14 findings) and its fixes as a view
++  over the live catalogue (it never mutates `akps.ts`; a test proves it).
++  Tiers: **core 1,549** (chapter 20, route 625, workbook-wired 599, chapter kit
++  285, function floor 20), **extended 1,415**, **dormant 1,094** (superseded 34,
++  orphan 383, unused media 677). Naming v2 adopted, Business with 16 dimensions,
++  Marketing inside Brand, the word Phase. Evidence 0 / 1,589 / 2,469 (0 AKPs cite
++  a study; the `signal` field is a measure plan, never call it evidence); 0
++  reviewed. Ids are frozen by `akp3Fingerprint` (pinned): a change to the AKP data
++  that moves ids must update the pin deliberately.
++- **Roadmap v2** (`/admin/roadmap`, data in `src/admin/data/roadmap.ts`, markdown
++  `docs/research/aurelia-roadmap-proposal.md`; keep both in step): six views
++  behind a sticky, scrollable switcher remembered in `?view=` (Timeline, Phases,
++  Marketing, Risks and branches, Milestones, Metrics). Four phases from 14 Dec
++  2026: Foundation 8 to 12 weeks ($45k to 110k), Closed pilot 8 to 12 weeks
++  ($40k to 100k), Soft launch 12 to 20 weeks ($150k to 400k), Scale 26 to 52
++  weeks ($600k to 2M); gates at weeks 8 to 12, 16 to 24, 28 to 44 and 54+, each
++  with KPIs and a "branch below this line". Seven worst-case branches (backend
++  late to a hosted stack; suppliers to a generated-audio fallback; safety to a
++  pause with sleep only; retention to an extended pilot; CAC to B2B; funding to
++  hold at pilot scale; no pay to a free tier plus employer seats), each with
++  trigger, early warning, contingency, time and cost impact, owner role, next
++  fork. Also hiring by role and week, what we will not do, RACI-lite, 20
++  dependencies and the critical path, a go-to-market plan per phase, a month by
++  month table. Desktop Gantt, vertical timeline below `lg`; tables stack as
++  cards; nothing under 13px. It says the Backend API Plan v2 PDF has not been
++  read. `FUNNEL_TARGETS` must equal the Business funnel's (test).
++- **Other staging pages:** AKP Explorer (graph, 8 health checks, version
++  history 1,046 + 2,060 + 737 + 215 = 4,058), AKP Insights (sleep: 591 listening
++  minutes, 65 days, 42 chapters, $17.65, 49%), StateFlips depth, Command Center,
++  Big picture, Chapters, Personas (Audience CNN, set v4 and v5), Buyer agent v2.
++
++## 7 · Consumer v8
++
++Staging only (`RELEASES.uiV8`), asks A93 and A95. A **Wrapped-style collectible
++card deck**, styled as Aurelia rather than copied from the reference.
++
++- Progress, Journey opens "Your journey" (six story cards, a flip card for the
++  top technique, Share) and the "For you" swipe deck. Plan and Data sources lose
++  their paragraphs (details behind More).
++- **Aurelia styling (U229, replaced a first Wrapped-like look after "replicates
++  Spotify too much"):** keep the Wrapped interaction, never its look.
++  `CollectibleCardV8` is the one collectible flip card: espresso body with a gold
++  hairline, a gold-foil ribbon with the Aurelia mark and a phase chip (Mood red,
++  Habit amber, Skill green), dawn-to-night gold and espresso skies with a light
++  leak and the constellation motif, Mulish with calm weight contrast,
++  brand-gradient Play and cream Share pills.
++- **Stacked cards (U230):** `RecommendDeckV8` renders the top card and up to three
++  real cards behind it, offset down-right, tilted, scaled and dimmer with layered
++  shadows, keyed by item so the next card moves forward on swipe. The stack is
++  shifted 16px left to fit 402px.
++- `src/lib/journeyStory.ts` is the one source of the story and deck figures:
++  whole numbers, shares to 5%, never a decimal on a consumer screen.
++  `src/versions/v8Features.ts` wires each feature to an MVP metric with an
++  assumed uplift (Admin, `/admin/versions/v8`); check-in rate and share rate have
++  no brain target yet. Style note and roast: `docs/research/v8-wrapped-roast.md`.
++- Deferred: the lead's Figma patterns for the swipe cards (remind the product
++  owner). Proactive chat (A94) is a backend-engine feature, not built.
++
++## 8 · The business owner's requests ledger (A-rows)
++
++The full list with every row is `docs/briefs/EUGENE-CONTEXT.md` §0 (a test
++parses it into the admin's "Your asks" page: keep the table format and no
++personal names). Status words: done, partial, pending. Rows below are grouped;
++numbers are A-ids.
++
++**Done (draft or live):** A2, A4, A7, A9 to A11, A13, A17, A22, A23, A27 to A30,
++A39, A43, A44, A48 (API Hub), A60, A63 to A70, A73, A77, A79, A80 (Audience CNN),
++A81 to A83 (2.1, drafted), A87 (the AKP 2.1 PDF), A88, A89 (next-steps research),
++A98 (red team, AKP 3.0).
++
++**On staging (draft):** A3, A31, A52 (StateFlip depth); A37 (AKP Explorer); A71,
++A72 (design v6); A74, A75 (chapter time, Coach Planner, v7); A84 to A86 (AKP
++Insights, AI Judge, causal network); A91 (roadmap, Roadmap v2); A93, A95 (v8).
++
++**Partial:** A1, A5, A6, A12 (9 of 45 links research-backed), A24, A25, A26,
++A40, A42, A45, A47, A49, A51 (no prediction model for Product and Business), A76
++(repetitions researched, not applied).
++
++**Pending (not built, or waiting):** A14 (analytics decisions), A15, A16, A18,
++A19, A20, A21, A32 to A36, A38, A41 (agreed), A46 (parked), A50, A53 to A59 (A58
++Product AKP feature cards, A59 the "per 1,000" lens, A61 a brand section in the
++design system), A62 (answered, open part remains), A78 (standing), A90 (reframe
++proposed, see 9), A92 (version-update model), A94 (proactive chat), A96 (every
++version carries a metric model, agreed), A97 (weekly scope with hours: red-team
++AKP 3h done, forecast roadmap 3h done, UI iteration 8h partly, wellness
++simulator 6h open).
++
++## 9 · Open and pending work
++
++**1. Three paused work-in-progress branches (local only, may be lost).**
++`p1-predict`, `p2-brain` and `p3-product` are local git branches that exist
++only on one machine, each holding a single commit titled "WIP (unfinished,
++paused by usage limit; do not merge yet)": **982ac2d**, **6e0e187**, **f5bac2f**.
++They were never pushed. If the machine is reset they are gone, so treat the
++descriptions below as the spec and redo them from scratch rather than
++depending on the branches (cherry-picking is a bonus if they still exist).
++
++| Branch | WIP commit | Asks | What it contained |
++| --- | --- | --- | --- |
++| `p1-predict` | 6e0e187 | A51, A1, A5, A59 | A prediction model for Product and Business "in the same manner as wellness" (core metrics, share of target reached, a probability from features shipped), the feature ranking fed by buyer-agent runs ("x% chance to reach targets if x, y, z ship"), and the "per 1,000" lens (cost, flips and value per 1,000 sessions and per 1,000 won StateFlips). Files: `src/admin/data/predictions.ts`, `perThousand.ts` with tests and live snapshots, an admin page, nav, help, element-version and asks entries. |
++| `p2-brain` | 982ac2d | A40, A26, A25 | The unified AI brain with five interconnected functions, each its own AKP universe and causal network (Wellness, Brand, Product, Business, Analysis); five wellness worlds with depth using the 4 + 11 pillar structure and the 151 universal needs; each persona as its own AI system. Files: `src/admin/data/brainDepth.ts` (about 600 lines) with tests and a live snapshot, `src/admin/pages/brain/BrainDepthPage.tsx` (about 750 lines), route, nav, help, a small `stateFlips.ts` change. |
++| `p3-product` | f5bac2f | A45, A58, A12 | Product AKPs that write features (the UI/UX sheet's 13 dimensions; the "Example 2 Transition Logic" with 10 nudge features, for example "The Probability Ghost", as the first product-AKP feature cards), and the Wellness map's citations to verify (9 of 45 links research-backed). Files: `scripts/akp/extract_nudges.py`, generated `nudgeSource.ts`, `healingCitations.ts`, `productFeatures.ts` with tests, route, nav, help. |
++
++Rules if you redo them: new work goes behind a staging-only `RELEASES` flag;
++read the one model (never a second); label every figure ours, assumed or
++computed; never type a figure in; log as new J / U ids.
++
++**2. The AKP 2.1 PDF update.** Reframe the insights (A90): the business owner
++felt the "Bahasa / language" finding was off against the depth he wants
++(therapeutic, causal). Lead with therapeutic and causal drivers; treat simulated
++buyer findings as commercial signals, not insights. Add a red-team section (the
++14 findings and AKP 3.0). Rebuild with `node scripts/report/build-akp-2-1-report.mjs`
++from `scripts/report/akp-2-1-data.json` (recompute the JSON from the modules
++with a temporary vitest extractor inside `src/`; never edit figures by hand).
++The report addresses him as "you" and carries no internal ids.
++
++**3. The wellness simulator** (A97, 6h): not started. The business owner's line
++"AI builds a castle with lego blocks, someone must judge" and his answer that the
++judge is developers and mathematicians. Keep it a simulation labelled as such.
++
++**4. The forecast roadmap needs the "Backend API Plan v2 (Pilot)" PDF.** It is 53
++pages, was shared as screenshots only, and has not been read. Roadmap v2 uses his
++200-hour figure and says so. Ask the product owner for the file, read it, then
++reconcile the backend phase.
++
++**5. The AKP improvement plan** (engineering steps, in order of the score
++levers): (a) the JSON export contract and its schema (+10 readiness); (b)
++orphan mapping via embeddings (383 orphans, +1); (c) near-duplicate merge; (d)
++metadata enrichment; (e) chapter plans for more than sleep (+5; only sleep has a
++per-chapter AKP plan); (f) contraindications labelled by AI; (g) evidence tagging
++per core technique; (h) coverage gaps; (i) persona journey simulation; (j) an
++AKP changelog. Items (a) and (e) move the readiness number; do them with the
++backend team's contract in mind.
++
++**6. The "Brand AKPs (drafted)" menu item:** open question for the product owner
++whether to hide it.
++
++**7. Production release is pending.** `web_prod` is at `1a2d424`, 75 commits
++behind `web_app`; everything staging-only above (v6 to v8, personas v5, AKP 3.0,
++Explorer, Insights, StateFlip depth, Dashboard, Roadmap v2, the two-level menu,
++the density pass) is not on production. Do nothing until the product owner
++writes "naikan ke prod"; then flip the chosen flags, fast-forward only, and check
++the statuses (section 1).
++
++**8. Waiting on the business owner:** the 8 pilot decisions from the next-steps
++research (O58); his Business dimension list; whether clusters sit above or replace
++our life situations (AUD-1); who reviews AKPs (he will not); the analytics,
++feature-lock and metrics decisions. All in `docs/OPEN-QUESTIONS.md`.
++
++## 10 · Traps
++
++- **Tailwind v4:** `--spacing: 1px` so `p-16` is 16px, not 4rem. **The radius
++  scale is closed** (0/2/4/8/12/16/24/32/full): `rounded-6`, `rounded-10`,
++  `rounded-20` are not classes and render square, silently. `rotate-*` sets the
++  CSS `rotate` property, not `transform`. v4 orders utilities by layers, so a
++  baked-in `w-full` beats a caller's `w-[228px]`.
++- **`npm run typecheck` is `tsc -b`**, not `tsc --noEmit` (the root tsconfig has
++  `"files": []`, so `--noEmit` checks nothing).
++- **`vercel.json` takes no comments of any kind**; an unknown key fails the build.
++- **A personal name in docs or pages fails tests** (the asks page parses
++  EUGENE-CONTEXT §0 into the admin). Write roles.
++- **`src/guides/records.test.ts` needs every J and U** in the journal and update
++  log present in HANDOFF §17, §4's "State as of J### / U###" equal to the latest
++  ids, and AI-KNOWLEDGE's "Covers up to J###" equal to the latest J.
++- **Parallel agents sharing the `web_app` ref broke the checkout** more than
++  once (a commit from an older index reverts others; another agent's `git add`
++  sweeps your files). Own worktree, own branch name, merge `origin/web_app`, check
++  `git show --stat HEAD`.
++- **Vercel rate limit:** batch pushes; verify with statuses, not by the push.
++- **"I still see the old build":** the Reload toast (`UpdatePrompt`) may not have
++  been tapped; compare the admin's build chip with the commit.
++- **Admin text in dark mode:** never give admin text a fixed colour; use `adm-*`
++  ink tokens; `npm run qa:contrast` must report 0 in light and dark.
++- **Never read a gesture ref inside a React state updater** (crashed
++  `/admin/akps` on pan). Sheets and modals render through a portal.
++- **A new AKP number must come from the data**, never typed; the catalogue ids
++  are pinned by a fingerprint test.
++- **Do not run Prettier.** Never put a test or helper file directly in `api/`.
++- A cloud session can open on a near-empty scaffold branch: check out
++  `origin/web_app` first.
++
++## 11 · Verification recipes
++
++```bash
++git fetch origin && git log --oneline -1 origin/web_app origin/admin_cms origin/web_prod
++npm run typecheck                           # tsc -b
++npm run lint                                # oxlint, a warning fails it
++npx vitest run src/guides --maxWorkers=2    # the records tests (fast)
++npx vitest run --maxWorkers=2               # everything
++npm run build
++```
++
++- **Visual check:** run `npm run dev` (port 5173), screenshot the page with
++  Playwright at 402px and 1280px, light and dark (set `data-theme` or the
++  preference; the admin remembers its mode), and measure rather than guess: no
++  horizontal overflow at 402, nothing under 13px in the admin, word count above
++  the fold. `npm run qa:contrast` for contrast.
++- **What is live:** commit statuses (section 1); `/__demo` "This build" panel.
++- **Readiness:** `npx vitest run src/admin/data/brainReadiness.test.ts
++  src/admin/data/akp3 --maxWorkers=2`.
++- **Numbers on a page:** find them in the data module, never in the component;
++  `*.live.test.ts` snapshot live outputs (a failure means a live number moved:
++  find out why before updating the snapshot).
++
++## 12 · Key file paths
++
++| What | Path |
++| --- | --- |
++| Conventions | `CLAUDE.md` |
++| Short rules and traps | `docs/AI-KNOWLEDGE.md` |
++| State now, ledger, rulebook | `docs/HANDOFF.md` (§4, §17, Appendix A) |
++| Every request / change | `docs/WORK-JOURNAL.md`, `docs/UPDATE-LOG.md`, `docs/update-log/patches/` |
++| Which branch has what | `docs/CHANGE-LOG.md` |
++| The business owner's asks and chats | `docs/briefs/EUGENE-CONTEXT.md` (§0, §3), `docs/briefs/` |
++| Questions waiting on him | `docs/OPEN-QUESTIONS.md` |
++| Research | `docs/research/` (roadmap proposal, red team, next steps, competitors, reading roast, v8 roast) |
++| Reports | `docs/reports/`, `scripts/report/` |
++| Release flags | `src/versions/releases.ts` |
++| Design versions | `src/versions/versions.ts`, `src/versions/v8Features.ts`, `src/styles/versions.css` |
++| Admin shell and menu | `src/admin/AdminLayout.tsx`, `src/admin/components/read/` |
++| Readiness | `src/admin/data/brainReadiness.ts`, `src/admin/data/akp3/backendReadiness.ts` |
++| AKP data | `src/admin/data/akps.ts`, `akpImport.ts`, `akpUniversal.ts`, `akp3/akp3.ts`, `akpExplorer.ts`, `akpInsights.ts` |
++| StateFlips, chapters, cost | `stateFlips.ts`, `stateFlipDepth.ts`, `chapters.ts`, `flipModel.ts`, `costModel` under `src/admin/data/` |
++| Roadmap | `src/admin/data/roadmap.ts`, `src/admin/pages/RoadmapPage.tsx` |
++| Consumer v8 | `src/lib/journeyStory.ts`, `src/components/` (`CollectibleCardV8`, `RecommendDeckV8`) |
++| Tokens (generated, do not edit) | `design-tokens/figma-export.json` to `src/styles/tokens.css` |
++| Records tests | `src/guides/records.test.ts` |
++| Hidden pages | `src/simulator/`, `src/admin/next/registry.ts` |
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 636ae74..ece76c8 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -32,6 +32,8 @@ how to verify it honestly, and what is still open.
+ 9. **Never print or write the site-lock password.** It lives only in `src/demo/siteLock.ts`.
+ 10. **Answer the product owner in Indonesian**, short, with the decisions still theirs at the end.
+ 
++**The one-file cold-start snapshot is `docs/HANDOFF-AI-2026-12-09.md`** (orientation, standing rules, workflow, flags, versions, the admin, v8, the A-row ledger, open work, traps, verification, file paths). Read it first, then the rest.
++
+ **Read order for a cold start:** §1 → §2 (and Appendix A, the complete rulebook) → §3 → §4, then `CLAUDE.md` (the
+ authoritative engineering conventions), then whichever later section your task
+ touches. §12 lists the traps that cost the most time; skim it before your
+@@ -210,28 +212,35 @@ Repository: **`sandmanz26/aureliamobile`** (GitHub). One app per branch:
+ 
+ ## 4 · Where things stand right now
+ 
+-**State as of J324 / U235** (9 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again"; repeated J292: "always do this").
+-
+-Latest (J324 / U235, 9 Dec): the admin is denser through the shared read primitives; the Dashboard (v4) shows two headline numbers, model thinking readiness 65 and production readiness 2, which share no part (the knowledge base real score counts only in thinking); the admin menu is two levels: Overview, Knowledge, Wellness model, People and market, Integrations, Reports, Research and the operations groups, each page with an icon. Before that (J323 / U234, 9 Dec): Roadmap v2 at /admin/roadmap (staging, RELEASES.roadmap): six views behind a sticky, horizontally scrolling switcher remembered in ?view= (Timeline, Phases, Marketing, Risks and branches, Milestones, Metrics). Timeline = desktop Gantt with the critical path outlined and arrowed, a vertical timeline below lg (phases stacked, gates as markers, branches as indented forks). Added budget ranges and hiring by role and week per phase, gate KPIs with the branch-below line, what we will not do, RACI-lite per workstream, 20 dependencies and the critical path, a go-to-market plan per phase (positioning, channel plan with budgets, pricing experiments, content themes, launch moments, partnerships, brand/PR), a worst-case decision tree (trigger, early warning, contingency, time and cost impact, owner role, next fork), a month-by-month table with blocked-by, and targets per phase. Says the Backend API Plan v2 PDF has not been read. Tables stack as cards on a phone; nothing under 13px; no page overflow at 402 (measured). Version chip v2.
+-
+-Previous (J322 / U233, 9 Dec): AKP readiness on the AI brain Dashboard is redefined as readiness for the backend team to consume the AKP knowledge base: ten checks computed from the AKP 3.0 records (schema 100, ids 100, naming 100, orphans 91, taxonomy 100, duplicates 100, StateFlip coverage 100, JSON contract 0, fingerprint 100, chapter data 51) give 84, which is the Knowledge base real score; levers are engineering steps (JSON export and schema +10, chapter plans +5, map 383 orphans +1). Review, evidence, a safety list and chapter content are a collapsed validation checklist that does not count; the business owner will not do reviews. Overall real 4 → 14, design 49 (readiness model v2). Dashboard v3. Staging only.
++**State as of J325 / U236** (9 Dec 2026). This line is checked by `src/guides/records.test.ts`: it must name the latest J and U, so §4 is rewritten with every request (owner, J214: "HANDOFF must be done and never fall behind again"; repeated J292: "always do this").
+ 
+-Previous (J321 / U232, 9 Dec): the product owner asked for a roadmap proposal for the business owner; it is on Admin → AI brain → Roadmap (staging only, `RELEASES.roadmap`) and in `docs/research/aurelia-roadmap-proposal.md`: four phases (Foundation 8–12 wk, closed pilot 8–12 wk, soft launch 12–20 wk, scale 26–52 wk) with gates at weeks 8–12, 16–24, 28–44 and 54+, a swimlane timeline with seven worst-case branches, marketing per phase, risks, and decisions D1–D7 waiting on the business owner (start the backend now, freeze simulation, two engineers).
++**Latest (J325 / U236, 9 Dec, docs only):** the product owner asked for a complete handoff another AI can read cold and continue from. Done: `docs/HANDOFF-AI-2026-12-09.md` (orientation, standing rules, workflow, flags, design versions, the admin today, consumer v8, the A-row ledger, open work, traps, verification, file paths), this §4 rewritten to be current through U235, and `docs/AI-KNOWLEDGE.md` brought up to date. No app code changed. **Start a cold session with that file**, then this section.
+ 
+-Previous (J320 / U231, 9 Dec): the admin typography is fixed at the system level: Source Sans 3 kept, a 32/24/18/16/14 scale with 12px only for small caps and a 13px floor, tabular figures, AA muted ink; drawers have an icon header; API Hub tiles are 4 a row with a vendor initial on every supplier row; the Dictionary is cards with topic chips, a sticky search and AKP 3.0 words; the Dashboard explains the real number (3.7 → 4 by dimension) and shows AKP readiness (real 13 / design 65, the Knowledge base score, not counted twice). Staging only.
++**Where things stand (9 Dec 2026), by area.**
++- **Admin, density and type (U231, U235):** Source Sans 3 scale 32/24/18/16/14 with a 13px floor; spacing tightened through the shared read primitives (sections 32/24, card padding 16, headings over a rule); the menu is two levels (Overview, Knowledge, Wellness model, People and market, Integrations, Reports, Research, then the four sample-data operations groups and the Wiki), every page with its own icon. Open question: hide "Brand AKPs (drafted)" or not.
++- **Dashboard v4 and readiness (U226, U233, U235; staging, `RELEASES.brainDashboard`):** two headline numbers that share no part: **model thinking readiness 65** (seven weighted parts, config v3) and **production readiness 2** (the real side, knowledge base excluded); design maturity 49 as a secondary figure. **AKP readiness = backend-consumable, 84**, ten computed checks (JSON contract 0, chapter data 51, orphans 91, the rest 100); levers are JSON export and schema +10, chapter plans +5, map 383 orphans +1; the validation checklist (review, evidence, safety list, chapter content) is information only and not counted. Update `brainReadiness.ts` whenever the AI brain changes.
++- **AKP 3.0 (U223) final:** core 1,549 / extended 1,415 / dormant 1,094, naming v2, ids pinned by a fingerprint; AKP Explorer (U218) and AKP Insights (U213) read it; the old proposals 1.0 / 2.0 / 2.1 redirect to it on staging.
++- **API Hub v7 (U231)** and **Dictionary v3 (U231)** are the bar for admin overview pages (compact tiles then a readable table; cards with topic chips); API Hub v5/v6 history is in §17.
++- **Roadmap v2 (U232, U234; staging, `RELEASES.roadmap`):** `/admin/roadmap`, six views, four phases from 14 Dec 2026 (8–12, 8–12, 12–20, 26–52 weeks; budgets $45–110k, $40–100k, $150–400k, $600k–2M), gates, seven worst-case branches; says the Backend API Plan v2 PDF has not been read.
++- **Consumer v8 (U222, U229, U230; staging, `RELEASES.uiV8`):** a Wrapped-style collectible card deck in Aurelia's own style, up to four stacked cards, the "Your journey" story, features wired to MVP metrics; the lead's Figma patterns are deferred (remind the product owner).
++- **Production:** `web_prod` is at `1a2d424` (J288), 75 commits behind `web_app`; nothing from U206 onward is on production. A production release is pending and only on an explicit request.
++- **Paused work (local only, may be lost):** three WIP branches `p1-predict` (6e0e187: A51/A1/A5/A59), `p2-brain` (982ac2d: A40/A26/A25), `p3-product` (f5bac2f: A45/A58/A12), never pushed. Redo from the descriptions in `docs/HANDOFF-AI-2026-12-09.md` §9.
++- **Other open work:** the AKP 2.1 PDF update (reframe the insights, add a red-team section), the wellness simulator (A97), the forecast roadmap needing the unread Backend API Plan v2 PDF, the AKP improvement plan (JSON export contract, orphan mapping by embeddings, near-duplicate merge, metadata enrichment, chapter plans, AI-labelled contraindications, evidence tagging per core technique, coverage gaps, persona journey simulation, an AKP changelog).
+ 
+-Previous (J319 / U230, 9 Dec): the v8 "For you" deck reads as a real stack: up to three real collectible cards behind the top one, offset down-right, tilted, scaled and dimmer with layered shadows; the next card moves forward on swipe; staging only. Before that (J318 / U229, 9 Dec): the v8 cards keep the Wrapped interaction but now look like Aurelia, not Spotify: gold-foil ribbon with the mark and phase colour on an espresso card with a gold hairline, dawn-to-night gold/espresso skies with a light leak and the constellation motif, Mulish with calm weight contrast, brand-gradient Play and cream Share pills; staging only; style note and roast in `docs/research/v8-wrapped-roast.md`. Before that (J317 / U228, 8 Dec): v8 "For you" is a fanned deck of collectible flip cards on a dark grain panel and "Your journey" follows the Wrapped reference (grain bands, huge number, Next ↓, Share this story), staging only; roast and gaps in `docs/research/v8-wrapped-roast.md`. Before that (J316 / U227, 8 Dec): API Hub v6 on staging, the middle ground: compact tiles (~241 × 166 at 1280) with what each task does, the default with its price per chapter and status counts; an "All suppliers" table grouped by task whose rows open the supplier drawer; matrix and tournament cards with a sentence and key values. Alongside (J315 / U226, 8 Dec): AI brain → Dashboard on staging (`RELEASES.brainDashboard`), first in the group: real-market readiness 4 / 100 vs design maturity 49 / 100 (Prototype) from `src/admin/data/brainReadiness.ts` (ten dimensions, facts from the modules, judgements and weights in one config v1, history for the trend); blockers by impact; overview tiles. Update that config whenever the AI brain changes. Before that (J314 / U225, 8 Dec): API Hub v5 on staging: title, one line and seven task tiles; suppliers, supplier card, function matrix and tournament simulation in one drawer, notes behind an "i" (nothing removed, tested; words above the fold at 402px 160 → 58). Before that (J313 / U224, 8 Dec): admin reading pass on staging and production code paths: `src/admin/components/read/` primitives; API Hub, Dictionary, Personas rebuilt summary-first with details in drawers and disclosures (nothing removed, tested); roast and next pages in `docs/research/admin-reading-roast.md`.
+-
+-Previous (J318 / U229, 9 Dec): the v8 cards keep the Wrapped interaction but now look like Aurelia, not Spotify: gold-foil ribbon with the mark and phase colour on an espresso card with a gold hairline, dawn-to-night gold/espresso skies with a light leak and the constellation motif, Mulish with calm weight contrast, brand-gradient Play and cream Share pills; staging only; style note and roast in `docs/research/v8-wrapped-roast.md`. Before that (J317 / U228, 8 Dec): v8 "For you" is a fanned deck of collectible flip cards on a dark grain panel and "Your journey" follows the Wrapped reference (grain bands, huge number, Next ↓, Share this story), staging only; roast and gaps in `docs/research/v8-wrapped-roast.md`. Before that (J316 / U227, 8 Dec): API Hub v6 on staging, the middle ground: compact tiles (~241 × 166 at 1280) with what each task does, the default with its price per chapter and status counts; an "All suppliers" table grouped by task whose rows open the supplier drawer; matrix and tournament cards with a sentence and key values. Alongside (J315 / U226, 8 Dec): AI brain → Dashboard on staging (`RELEASES.brainDashboard`), first in the group: real-market readiness 4 / 100 vs design maturity 49 / 100 (Prototype) from `src/admin/data/brainReadiness.ts` (ten dimensions, facts from the modules, judgements and weights in one config v1, history for the trend); blockers by impact; overview tiles. Update that config whenever the AI brain changes. Before that (J314 / U225, 8 Dec): API Hub v5 on staging: title, one line and seven task tiles; suppliers, supplier card, function matrix and tournament simulation in one drawer, notes behind an "i" (nothing removed, tested; words above the fold at 402px 160 → 58). Before that (J313 / U224, 8 Dec): admin reading pass on staging and production code paths: `src/admin/components/read/` primitives; API Hub, Dictionary, Personas rebuilt summary-first with details in drawers and disclosures (nothing removed, tested); roast and next pages in `docs/research/admin-reading-roast.md`.
++Recent history in one line each (full text in §17 and the journal): J324 / U235 density, two readiness numbers, two-level menu; J323 / U234 Roadmap v2; J322 / U233 AKP readiness for the backend; J321 / U232 roadmap proposal; J320 / U231 admin type, API Hub 4-up, Dictionary cards; J319 / U230 v8 stack; J318 / U229 v8 in Aurelia's style; J317 / U228 v8 deck and journey; J316 / U227 API Hub v6; J315 / U226 Dashboard; J314 / U225 API Hub v5; J313 / U224 reading pass; J312 / U223 AKP 3.0; J311 / U222 v8 and roadmap asks; J305 / U218 AKP Explorer; J304 / U217 StateFlip depth; J301 / U216 next steps; J299 / U214 AKP 2.1 PDF; J298 / U213 AKP Insights.
+ 
+ ### 4.1 Branches, SHAs and what is actually live
+ 
+ | Branch / site | Commit | Notes |
+ | --- | --- | --- |
+-| `web_app` = `admin_cms` (staging) | the J292 commit (parent `c14389f`, "Logs U208/J291") | Always equal. Check with `git log --oneline -1 origin/web_app origin/admin_cms`. |
+-| `web_prod` (production branch) | `1a2d424` "Logs J288: all to production" | Fast-forwarded on request at J276, J280, J285, J288. Holds everything through U205. **Not** U206–U208. |
+-| **Production site** (Vercel `aureliaprod`) | **serving `4a26cab`** (Logs J280) | Deploys of `03dba40` (J285) and `1a2d424` (J288) failed with "Deployment rate limited — retry in 24 hours" (J287). So **U203 (API Hub wording), U204 (admin audit fixes) and U205 (proposal 2.1 like-for-like) are on `web_prod` but not live.** Fix: redeploy `aureliaprod` from `web_prod` (Vercel dashboard → Redeploy, or one new push to `web_prod` on request) once the limit resets, then check the statuses. |
+-| **Staging site** (Vercel `aureliamobile`) | **serving `3931c1f`** (Logs U206/J289) | Persona set v5 is live on staging. U207 (proposal 2.1 visual pass) and U208 (no "Message to send") are pushed but their deploys were rate limited; the next successful staging deploy (this J292 push or a later one) carries them. |
++| `web_app` = `admin_cms` (staging) | check `git log --oneline -1 origin/web_app origin/admin_cms` | Always equal. |
++| `web_prod` (production branch) | `1a2d424` "Logs J288: all to production" | Moves only on request, fast-forward only. 75 commits behind `web_app` on 9 Dec. Holds everything through U205 only. |
++| **Production site** (Vercel `aureliaprod`) | **probably still `4a26cab`** (Logs J280) | The newest statuses on `web_prod` (`1a2d424`) are the 4 Dec "Deployment rate limited" failures and no later success is recorded, so U203 to U205 are on the branch but may not be live. Confirm with the admin header's Updated chip on the production site, then redeploy `aureliaprod` from `web_prod` (Vercel dashboard, or one new push on request). |
++| **Staging site** (Vercel `aureliamobile`) | the newest `web_app` commit | Deploys completed normally on 9 Dec. |
++| `mobile_app`, `storybook` | stopped at 27 Sep | See §4.7. |
++
++**Feature notes (newest first, from earlier requests):**
++
+ **StateFlip depth** (U217, J304; staging only, `RELEASES.stateFlipDepth`; A3, A52, A31 on staging): StateFlips → Any StateFlip (`/admin/stateflips?tab=detail&view=any&flip=<id>`) picks any of the 125 and shows the trajectory (sliders: start score, minutes a day, days a week, price tier; X/Y/Z; chapters, days, weeks, journey cost, cost per StateFlip, chance), then each chapter's cost and predicted uplift, marginal cost per point by phase and today vs the repetitions proposal. Every StateFlip drawer carries the trajectory. The Cost report's metric lines (`#metric-lines-time`) and the Reports overview add a chapters/weeks view. Data in `src/admin/data/stateFlipDepth.ts`; it only reads the model, and `stateFlipDepth.live.test.ts` snapshots the live outputs (42 chapters, 65 days, $17.65, 49%, every StateFlip's group numbers). Only sleep has an AKP plan per chapter; the others are labelled model path. Waiting on: the business owner's view; production on request.
+ **AKP 3.0** (U223, J312; staging only, `RELEASES.akp3`): /admin/akp-3 is the one AKP view: the red-team roast of 2.1 (`docs/research/akp-red-team.md`, 14 findings) and its fixes as a view over the live catalogue (`src/admin/data/akp3/`): core 1,549 / extended 1,415 / dormant 1,094, naming v2 adopted, evidence 0 / 1,589 / 2,469, 0 reviewed, Business 16 dimensions, Marketing inside Brand, Phase. Proposals 1.0/2.0/2.1 are off the menu and redirect there on staging; production still shows them.
+ 
+@@ -309,8 +318,13 @@ The admin header's "Updated <date time>" chip (U187, U202) and the `/__demo` "Th
+ | `akp3` | **staging only** (U223) | Admin → AKP 3.0; hides and redirects AKP proposals 1.0/2.0/2.1; 3.0 ids/names on AKPs, Explorer, Insights, Big picture |
+ | `akpExplorer` | **staging only** (U218) | Admin → AKP Explorer (graph filters, health monitor, version history) |
+ | `uiV8` | **staging only** (U222) | Design v8: Journey story, For you swipe deck, simpler Plan/Data sources; Admin → v8 before / after |
++| `stateFlipDepth` | **staging only** (U217) | StateFlips → Any StateFlip trajectory with sliders, chapter economics, metric lines by chapters or weeks |
++| `brainDashboard` | **staging only** (U226) | Admin → Dashboard: model thinking readiness, production readiness, design maturity, AKP readiness, blockers |
++| `roadmap` | **staging only** (U232, U234) | Admin → Roadmap v2 (six views) |
++| `nextPrep` | both, URL only (U211) | `/admin/next` prepared packages (naming v2, chapter model, features on 2.1, buyer agent v3); in no menu |
++| `simulator` | both, URL only (U210) | `/simulator` explainer for clients and investors; behind the site lock, noindex, linked from nowhere |
+ 
+-Staging only today: `uiV6`, `uiV7` (mobile app design versions, frozen for production), `personasV5`, `akpInsights`, `stateFlipDepth` and `akpExplorer`. Production only moves them on an explicit request.
++Staging only today: `uiV6`, `uiV7`, `uiV8` (mobile app design versions, frozen for production), `personasV5`, `akpInsights`, `stateFlipDepth`, `akpExplorer`, `akp3`, `brainDashboard` and `roadmap`. Production only moves them on an explicit request. `challenges` and `approvalSections` are off everywhere.
+ 
+ ### 4.3 Admin page inventory
+ 
+@@ -319,8 +333,11 @@ Rail order (NAV2 in `src/admin/AdminLayout.tsx`). "Both" = staging and productio
+ | Page | Path | Purpose | Sites | Version |
+ | --- | --- | --- | --- | --- |
+ | Start here | `/admin` | Reading order, the business owner's asks with status (from EUGENE-CONTEXT §0), which figures are sample data | both | — |
++| Dashboard | `/admin/brain-dashboard` | Model thinking readiness 65, production readiness 2, design maturity 49, AKP readiness 84 (backend-consumable), blockers, validation checklist (not counted) | **staging** | v4 |
++| Roadmap | `/admin/roadmap` | Roadmap v2: six views, phases, budgets, gates, seven worst-case branches, go-to-market | **staging** | v2 |
++| AKP 3.0 | `/admin/akp-3` | Final AKP structure: core 1,549 / extended 1,415 / dormant 1,094, red team, naming v2 | **staging** | — |
+ | Command Center | `/admin/command-center` | Smallest feature set that reaches the MVP targets and the AKPs behind it (simulated) | both | v1 |
+-| API Hub | `/admin/api-hub` | AI suppliers per task (list prices), AI-model tournament simulation | both | v3 |
++| API Hub | `/admin/api-hub` | AI suppliers per task (list prices), tiles 4 a row, AI-model tournament simulation | both (v7 on staging) | v7 |
+ | Big picture | `/admin/big-picture` | The vocabulary as diagrams and node trees | both | v4 |
+ | Dictionary | `/admin/dictionary` | Plain meanings (from `glossary.ts`) | both | — |
+ | AI brain overview | `/admin/ai-brain` | Five functions, share of each MVP target reached, feature ranking, weekly report | both | — |
+@@ -350,6 +367,7 @@ Rail order (NAV2 in `src/admin/AdminLayout.tsx`). "Both" = staging and productio
+ | Number checks | `/admin/reports/metrics` | Every report number traced | both | — |
+ | v6 before / after | `/admin/versions/v6` | Sign-off for design v6 | **staging** | v6 |
+ | v7 before / after | `/admin/versions/v7` | Sign-off for design v7 | **staging** | v7 |
++| v8 before / after | `/admin/versions/v8` | Design v8 with each feature wired to an MVP metric | **staging** | v8 |
+ | Buyer agent runs (older) | `/admin/buyer-agent` | First runs; hidden | both | — |
+ | Research, B2B2C research | `/wiki/research`, `/wiki/b2b2c` | Wiki links | both | — |
+ | Operations · sample data | `/admin/users`, `/roles`, `/moderation`, `/compliance`, `/audit`, `/sessions`, `/challenges`, `/notifications`, `/outcomes`, `/revenue`, `/pricing`, `/payments`, `/coins`, `/ai`, `/cockpit-rules`, `/signal-sources`, `/experiments`, `/settings`, `/back-office` (hidden) | The 2025-style operations modules, all mock; Help says "sample data" | both | — |
+@@ -359,7 +377,7 @@ Rail order (NAV2 in `src/admin/AdminLayout.tsx`). "Both" = staging and productio
+ 
+ | Item | State | Where / ID |
+ | --- | --- | --- |
+-| Production redeploy | `aureliaprod` serves `4a26cab`; `web_prod` is `1a2d424`. Redeploy once the Vercel limit resets, then check statuses | J287, J288 |
++| Production release | `web_prod` is `1a2d424`, 75 commits behind `web_app`; `aureliaprod` probably still serves `4a26cab` (the 4 Dec redeploy was rate limited). Everything from U206 on is staging only. Only on the product owner's explicit "naikan ke prod": flip the chosen flags, fast-forward, check statuses | J287, J288; `docs/HANDOFF-AI-2026-12-09.md` §9 |
+ | Admin audit decisions | 4 open: ids in version histories; which header chip gives way at 402px; "Layer" vs "Stage"/"Phase" for chapter stages; where his prototype figures (10,087 AKPs, 127 champions) sit | O57; OPEN-QUESTIONS VOC-1, CC-2 |
+ | Persona set v5 | Staging only. Assumption: clusters are the targeting layer above (AUD-1 open). **Known weakness:** each v5 person borrows a v4 body matched only on age band and gender (plus life-situation keywords where the cluster has some), so identity can sit loosely on the cluster. Buyer agent v2 still draws cluster × v4; moving it to v5 is a buyer agent v3 | J289, U206; AUD-1, AUD-5; `docs/briefs/2026-12-04-persona-v5-assumptions.md` |
+ | PathAtlas revision | `2026-12-04-pathatlas-cnn-1.xlsx` (same 7 tabs and row counts as the imported 3 Dec file, small cell edits) received and **not imported** | J276; re-run `scripts/akp/extract.py` on request |
+@@ -368,8 +386,15 @@ Rail order (NAV2 in `src/admin/AdminLayout.tsx`). "Both" = staging and productio
+ | AKP proposal 2.1 | Waiting for his reply and his Business 18 list (ours drafted) | A81; FILE-7 |
+ | AKP Insights | Draft on staging (U213); waiting on the business owner's review. The attribution split is our assumption; real contributions need check-ins and the AI Judge backend | A84–A86 |
+ | AKP review | 0 of 4,058 reviewed; review is the bottleneck for the Command Center | CC-1, AKP-9 |
+-| Hidden prep work (starting J292 window) | Being built by other agents, **hidden behind URLs, in no menu**: a `/simulator` page, and an `/admin/next` hub for work prepared before the business owner's approval: universal naming v2 with name fixes, a clearer chapter model, feature analysis, and the buyer agent on AKP 2.1. Do not link it from any rail or page until approved | ids U209–U212 / J293–J296 reserved for it |
++| Hidden prep work | Built and hidden behind URLs, in no menu: `/simulator` (U210) and `/admin/next` (U211, U212). Do not link either from a rail or page until the business owner approves | J292–J296 |
+ | Pilot toward market fit | Research done (U216): 12-week plan, 3 phases; nothing starts until the business owner decides the pilot StateFlip, market/language, channel mix, team and budget, feature lock, reviewer and clinical safety lead, claims policy, simulation freeze | J301; O58; `docs/research/next-steps-ai-brain-admin.md` |
++| Paused work-in-progress branches | Local only, never pushed, may be lost: `p1-predict` (6e0e187: A51, A1, A5, A59), `p2-brain` (982ac2d: A40, A26, A25), `p3-product` (f5bac2f: A45, A58, A12). Redo from the descriptions | `docs/HANDOFF-AI-2026-12-09.md` §9 |
++| AKP 2.1 PDF update | Reframe the insights (A90: language finding vs depth) and add a red-team section; rebuild with `scripts/report/build-akp-2-1-report.mjs` | A90, A98 |
++| Wellness simulator | Not started (A97, 6 h) | A97 |
++| Forecast roadmap, backend phase | Needs the business owner's "Backend API Plan v2 (Pilot)" PDF (53 pages), not read; Roadmap v2 uses his 200-hour figure | A91 |
++| AKP improvement plan | JSON export contract and schema, orphan mapping via embeddings, near-duplicate merge, metadata enrichment, chapter plans, AI-labelled contraindications, evidence tagging per core technique, coverage gaps, persona journey simulation, AKP changelog | `docs/HANDOFF-AI-2026-12-09.md` §9 |
++| Menu question | Hide "Brand AKPs (drafted)"? Asked of the product owner | J324 |
++| Figma patterns (deferred) | Remind the product owner about the lead's Figma patterns for the v8 swipe cards | J311 |
+ | Everything else for him | 58 + 7 questions, top 5 and WhatsApp block | `docs/OPEN-QUESTIONS.md` |
+ 
+ **People.** The product owner runs these sessions (vibe coding, wellness logic). The business owner sends the briefs and decides product direction. **The product owner's lead** is above the product owner and not always hands-on (J266); treat requests as coming from the product owner unless stated.
+@@ -377,7 +402,7 @@ Rail order (NAV2 in `src/admin/AdminLayout.tsx`). "Both" = staging and productio
+ ### 4.5 Waiting on whom
+ 
+ **What the business owner is waiting on (from us):**
+-- Production to show the 4 Dec admin fixes (U203–U205) after the redeploy; U207/U208 and persona v5 reach production only when the product owner asks.
++- Production to show the 4 Dec admin fixes (U203–U205) once `aureliaprod` is redeployed; everything from U206 on (persona v5, AKP 3.0, Dashboard, Roadmap v2, v6 to v8) reaches production only when the product owner asks.
+ - Nothing else promised: the remaining items are drafts on the site that he reviews in chat.
+ 
+ **What we are waiting on from him:**
+@@ -618,7 +643,7 @@ the work.
+ | `HANDOFF.md` §17 | every request and every code change | Copy the J index row into §17.1 and the U index row into §17.2 (patch links as `update-log/patches/…`). Update §4 when the state moves. |
+ | `CHANGE-LOG.md` | every change | Newest entry **at the top of the entries**. The entries sit inside the fenced block that starts under "## Entry format": an old quirk, so keep inserting there. Each ends with `Branches: …` saying which branches it reached. |
+ 
+-**Numbering as of 9 Dec 2026:** last U = **U235**, last J = **J324** (U235/J324: admin density, thinking and production readiness, two-level menu; U234/J323: roadmap v2, six views and phone layout; U233/J322: AKP readiness for the backend team, review and evidence not counted; U232/J321: roadmap proposal page; U231/J320: admin typography, API Hub 4-up, Dictionary cards, AKP readiness on the Dashboard; U230/J319: v8 For you as a real 3-4 card stack; U229/J318: v8 cards in Aurelia's own story style; U228/J317: v8 For you as collectible flip cards, Wrapped-style story; U227/J316: API Hub v6, the middle ground; U226/J315: AI brain Dashboard, readiness model; U225/J314: API Hub v5, tiles and one drawer; U224/J313: admin reading pass, read primitives, API Hub, Dictionary and Personas summary-first; U222/J311: design v8 on staging (cards, simple copy, metric targets); U223/J312: AKP 2.1 red team and AKP 3.0, final, staging only; U218/J305: AKP Explorer on staging (A37); U217/J304: StateFlip depth, trajectory for every StateFlip, cost per chapter, metric lines by week, staging; J303/J302: a question and feedback, no code; U216/J301: next-steps research for the AI brain and Admin + report rebuilt, 24 pages; U215/J300: Brand analysis in API Hub; U214/J299: the AKP 2.1 report PDF and its generator; U213/J298: AKP Insights on staging; J297: the business owner's AKP Insights chat saved; U212/J296: prepared feature analysis on 2.1 and buyer agent v3; U209/J293: v6 Data sources brand logos; U208/J291: no internal notes on reader pages; U207/J290: proposal 2.1 visual pass, titles answer his five questions; U206/J289 reserved for the persona work; U204/J283: admin audit, landed after U205; U205/J284: proposal 2.1 like-for-like before → after, Q&A removed; U203/J282: API Hub wording; U202/J279: build time in admin header; U201/J278: proposal 2.1 phone pass + example script; U200/J276: admin work released to production; U199/J275: AKP proposal 2.1, staging; U198/J271: Command Center, staging; U197/J270: Buyer agent v2 and versioning, staging; U196/J269: API Hub and AI-model tournament, staging; U195/J265: Competitors report and GA research, staging; U194/J264: Audience CNN on Personas and version tags, staging; J263: Coach Planner explained, answered; U193/J262: Big picture level labels, chapter, DOJO, term map, staging; J261: sharing the business-owner chat, answered; U192/J260: Big picture node trees, staging; U191/J259: Big picture page, staging; U190/J253: /admin/akps picker, pan crash and rail fixes, staging; U189/J252: admin Help drawer, staging; J251: what Brand AKPs are for, answered; J250: U188 on production; U188/J249: approval and decision sections hidden, staging; U187/J248: admin header "Updated <date>" chip; U186/J247: media frameworks released to production; U185/J246: media production frameworks, staging only; U184/J244: proposal 2.0 fix, canonical tree with Business segments, approval audit, AKP data split; chapter repetitions deferred), last
++**Numbering as of 9 Dec 2026:** last U = **U236**, last J = **J325** (U236/J325: the cold-start handoff snapshot, §4 rewritten, AI-KNOWLEDGE current; U235/J324: admin density, thinking and production readiness, two-level menu; U234/J323: roadmap v2, six views and phone layout; U233/J322: AKP readiness for the backend team, review and evidence not counted; U232/J321: roadmap proposal page; U231/J320: admin typography, API Hub 4-up, Dictionary cards, AKP readiness on the Dashboard; U230/J319: v8 For you as a real 3-4 card stack; U229/J318: v8 cards in Aurelia's own story style; U228/J317: v8 For you as collectible flip cards, Wrapped-style story; U227/J316: API Hub v6, the middle ground; U226/J315: AI brain Dashboard, readiness model; U225/J314: API Hub v5, tiles and one drawer; U224/J313: admin reading pass, read primitives, API Hub, Dictionary and Personas summary-first; U222/J311: design v8 on staging (cards, simple copy, metric targets); U223/J312: AKP 2.1 red team and AKP 3.0, final, staging only; U218/J305: AKP Explorer on staging (A37); U217/J304: StateFlip depth, trajectory for every StateFlip, cost per chapter, metric lines by week, staging; J303/J302: a question and feedback, no code; U216/J301: next-steps research for the AI brain and Admin + report rebuilt, 24 pages; U215/J300: Brand analysis in API Hub; U214/J299: the AKP 2.1 report PDF and its generator; U213/J298: AKP Insights on staging; J297: the business owner's AKP Insights chat saved; U212/J296: prepared feature analysis on 2.1 and buyer agent v3; U209/J293: v6 Data sources brand logos; U208/J291: no internal notes on reader pages; U207/J290: proposal 2.1 visual pass, titles answer his five questions; U206/J289 reserved for the persona work; U204/J283: admin audit, landed after U205; U205/J284: proposal 2.1 like-for-like before → after, Q&A removed; U203/J282: API Hub wording; U202/J279: build time in admin header; U201/J278: proposal 2.1 phone pass + example script; U200/J276: admin work released to production; U199/J275: AKP proposal 2.1, staging; U198/J271: Command Center, staging; U197/J270: Buyer agent v2 and versioning, staging; U196/J269: API Hub and AI-model tournament, staging; U195/J265: Competitors report and GA research, staging; U194/J264: Audience CNN on Personas and version tags, staging; J263: Coach Planner explained, answered; U193/J262: Big picture level labels, chapter, DOJO, term map, staging; J261: sharing the business-owner chat, answered; U192/J260: Big picture node trees, staging; U191/J259: Big picture page, staging; U190/J253: /admin/akps picker, pan crash and rail fixes, staging; U189/J252: admin Help drawer, staging; J251: what Brand AKPs are for, answered; J250: U188 on production; U188/J249: approval and decision sections hidden, staging; U187/J248: admin header "Updated <date>" chip; U186/J247: media frameworks released to production; U185/J246: media production frameworks, staging only; U184/J244: proposal 2.0 fix, canonical tree with Business segments, approval audit, AKP data split; chapter repetitions deferred), last
+ O = **O56**. Before numbering, check the files for anything newer.
+ 
+ **And this file:** every J row and every U row is copied into §17 in the same

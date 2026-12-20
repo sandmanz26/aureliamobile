@@ -1,0 +1,926 @@
+From 34d64ec0ae2a72bf38ea2c2c6020b09437e1208e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:42:42 +0000
+Subject: [PATCH] Simulation Board: adversarial validity audit of every
+ iteration; six defects fixed (reality label on 4th's values, held insights,
+ stale What we learnt on 3rd/4th, power-table rounding, feature needs read
+ check-in notes, CHANGE-LOG fence); Validity check line on Loop & math (U315,
+ J422)
+
+No iteration number and no verdict changed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/CHANGE-LOG.md                            |   6 +-
+ .../board/series-b/VALIDITY-AUDIT.md          | 209 ++++++++++++++
+ .../simulation/board/series-b/audit/audit.mjs | 260 ++++++++++++++++++
+ .../board/series-b/audit/page-probe.mjs       |  59 ++++
+ .../__snapshots__/featureNeeds.test.ts.snap   |  14 +-
+ src/admin/data/simulation/featureNeeds.ts     |   9 +-
+ src/admin/data/simulation/iterationCompare.ts |   2 +-
+ src/admin/data/simulation/iterationValues.ts  |  10 +-
+ src/admin/data/simulation/seriesB.ts          |  27 +-
+ src/admin/data/simulation/validity.test.ts    |  15 +
+ src/admin/data/simulation/validity.ts         |  20 ++
+ src/admin/pages/SimulationBoardPage.tsx       |   3 +-
+ src/admin/pages/SimulationLearning.tsx        |  16 ++
+ src/admin/pages/SimulationNeeds.tsx           |   2 +-
+ src/admin/pages/SimulationVerdict.tsx         |  19 +-
+ 15 files changed, 646 insertions(+), 25 deletions(-)
+ create mode 100644 docs/simulation/board/series-b/VALIDITY-AUDIT.md
+ create mode 100644 docs/simulation/board/series-b/audit/audit.mjs
+ create mode 100644 docs/simulation/board/series-b/audit/page-probe.mjs
+ create mode 100644 src/admin/data/simulation/validity.test.ts
+ create mode 100644 src/admin/data/simulation/validity.ts
+
+diff --git a/docs/CHANGE-LOG.md b/docs/CHANGE-LOG.md
+index 386d89b..834813c 100644
+--- a/docs/CHANGE-LOG.md
++++ b/docs/CHANGE-LOG.md
+@@ -16,9 +16,8 @@ their code is identical, since one is React and the other Flutter.
+ from, it should read the same. Update it in the same commit as the change,
+ every time — that is the whole point of it existing.
+ 
+-## Entry format
++## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
+ 
+-```
+ ### 2026-12-19 — Simulation Board: feature needs from Iteration 4th on (U314, J421)
+ 
+ - U314 (J421): every iteration from Iteration 4th on now shows which features the run says are needed or must be built: status checked against the code, evidence and real persona lines from the run, the metric it would move, a priority from a formula written before the ranking, a confidence and a next step (proposals only). Iteration 4th: 2 missing, 9 partial, 1 exists; top need: price chat turns in the cost model. No number changed. Reached `web_app` and `admin_cms`; not `web_prod`.
+@@ -2072,6 +2071,9 @@ Mobile re-measured at 402px: gap and grid unchanged.
+ 
+ ---
+ 
++## Entry format
++
++```
+ ### <date> — <short name of the change>
+ **Lands on:** <branch(es) the commit actually reached>
+ **Not on:** <branch(es) that could plausibly want it but do not have it yet, and why>
+diff --git a/docs/simulation/board/series-b/VALIDITY-AUDIT.md b/docs/simulation/board/series-b/VALIDITY-AUDIT.md
+new file mode 100644
+index 0000000..5efc752
+--- /dev/null
++++ b/docs/simulation/board/series-b/VALIDITY-AUDIT.md
+@@ -0,0 +1,209 @@
++# Validity audit of the Simulation Board iterations (J422 / U315, 19 Dec 2026)
++
++The product owner asked to "make sure once more that our iterations are truly valid". This audit was **adversarial**:
++each check tried to break a claim the board makes, not to confirm it. It covers Iterations 1st to 4th and the new
++feature-needs analysis (J421 / U314). Everything here is about **simulated** people (10 made-up personas, seeded rolls).
++
++- **Automated part:** `docs/simulation/board/series-b/audit/audit.mjs`. It recomputes the numbers from the committed
++  JSON using code written for this audit, not the board's functions, and compares them with what the board's functions
++  return. Run it with `--check` to confirm `audit.json` is unchanged and nothing fails. Result: **109 of 109 checks
++  pass** after the fixes below. The same script run against the code before the fixes fails 5 of them (D2 twice, D4,
++  D6 twice), so the checks can fail.
++- **The page against the data:** `docs/simulation/board/series-b/audit/page-probe.mjs <dev-server-url> <lock>`. It
++  opens the real page with Playwright and compares every Results value tile, the verdict word, each verdict chip, the
++  feature-need cards (order and priority) on all four iterations, and the power table on Loop & math. Result: **61 of
++  61 page numbers match the data.** Before the power-table fix, 3 of those cells were rounded to 0% or 100% when they
++  were not.
++- **By hand:**
++  - git history;
++  - the pre-registration text against `verdict.ts`;
++  - a reading of 60 persona messages and 60 AI messages across the four iterations.
++
++## Summary
++
++| # | Check | Result |
++| --- | --- | --- |
++| 1 | Reproducibility | **Pass.** Each generator's `--check` is byte-identical from a clean clone at `45dc9db`. The seeds are listed. The page matches the data (61 of 61). |
++| 2 | Pairing and fairness | **Pass.** The same people, life events and seeds are used throughout. Iteration 4th's control equals Iteration 3rd on every seed. As our rules are, only the declared change differs. |
++| 3 | Independence | **Pass, with one limit.** No path runs from the brain's forecasts, scores or weights into persona reality. That the assumptions were fixed before their results can only be shown for A-resp and the improvement test; for A-card and A-life, git cannot prove it. |
++| 4 | Metric correctness | **Pass, after 2 fixes.** All of these match independent code: goal score, mood and felt uplift, Brier, typed, cost per chapter and per StateFlip, distinct AKPs and insights. No chapters are skipped. Nothing is counted twice. All 100 business-owner actions are present. |
++| 5 | Verdict rule | **Pass.** The power check reruns byte-identical. The pre-registered rule equals `verdict.ts` for "improved". The thresholds have not changed since that commit. The two later additions were disclosed in J420. |
++| 6 | Persona and AI text | **Pass, with 3 copy issues left open.** There are no diagnosis words in 3,553 AI texts. Referrals pause the plan. Example readings are labelled. Persona lines read as natural, varied and neutral. |
++| 7 | Feature needs | **Pass, after 1 fix.** Each status holds in the code (18 references). The quotes are verbatim. The formula is applied. The analysis had missed 36 check-in notes, and now reads them. |
++| 8 | Records | **Pass, after 2 fixes.** The numbers in HANDOFF §4.8 and in the Changes blocks match the data. “What we learnt” on 3rd and 4th still carried Iteration 2nd’s wording. The CHANGE-LOG had every entry since October inside a code block. |
++
++**No iteration number changed. No verdict changed.** The fixes change what is shown (four labels and values) and the
++feature-needs evidence. They are listed below with before → after.
++
++Six defects were fixed and four items are left open.
++
++## 1 · Reproducibility
++
++- **Method:**
++  - Clone the repository at `45dc9db` into a fresh folder (only `node_modules` linked).
++  - Run `node docs/simulation/board/series-b/iteration{1,2,3,4}/simulate.mjs --check` and `power/power.mjs --check`.
++  - Run `git status` afterwards.
++- **Result:** all five exit 0 ("identical to …" for every file they own), and the working tree stays clean.
++- **Seeds:**
++  - Iterations 2nd to 4th: `iter1, seed-02 … seed-20`, the same 20 in the same order. This was checked in `audit.json`.
++  - Iteration 1st's committed run: seed `iter1`; its learned-weights variant uses the same 20.
++  - The power check: `power-001 … power-400`.
++- **The page shows the JSON** (`page-probe.mjs`, 1440 px):
++  - Results value tiles, all iterations: 36 of 36.
++  - Verdict word and three chips on 2nd to 4th: 12 of 12.
++  - Feature-need order and priority on 4th: 1 of 1.
++  - Power table: 12 of 12, after fix D3.
++- **Coverage limit:** the Learning tab's many-seed bands, the causal network and the per-person charts were not probed
++  cell by cell. They read the same functions this audit checked against the data.
++
++## 2 · Pairing and fairness
++
++| Claim | Method | Result |
++| --- | --- | --- |
++| Same people in every iteration | Identity, traits, sources, consent, bad state, plan, length limit and voice line are compared per persona, 2nd vs 1st, 3rd vs 2nd and 4th vs 3rd | Identical |
++| Same life events (A-life) | `iteration.life`, 4th vs 3rd | Identical |
++| 4th's control is 3rd's product | Per seed: 4th `asIs.first` vs 3rd `asIs.second` on 14 measures | 20 × 14 equal |
++| Only the declared change differs | 4th, as our rules are: control vs change on every seed | Equal (nothing reads the lead: the null check holds) |
++| No change leaked into the control | 2nd, as our rules are: control vs change on 10 measures (only insights seen may move) | 20 seeds equal |
++
++Generators 2 to 4 also assert pairing themselves (`assertPaired`). The power check asserts the life and response
++tables and the first mood before.
++
++## 3 · Independence
++
++- **Grep of every generator** (`series-b/*/*.mjs`) for a path from brain output into reality:
++  - The only brain modules imported are `checkInSteer` (the product's referral, which pauses a plan) and `signalRules`
++    (the product's data decisions).
++  - `learningLoop` and `akpWeights` are imported for the learner, which is product-side: it chooses the lead.
++  - `analysis` and `goalScore` appear only in Iteration 3rd's `agentScore`, a measurement made after the run.
++- **Reality is drawn separately.** Persona play and answer rolls are seeded per person and chapter
++  (`roll(key)`). The hidden response A-resp is `respOf(P, akp)`, drawn from seeded rolls `resp|akp|…`. Neither reads a
++  forecast, a score or a weight. The learner updates after the chapter, so it cannot change that chapter's reality.
++- **Assumptions fixed before results** (git):
++
++  | Assumption | First commit | What git shows |
++  | --- | --- | --- |
++  | A-resp: `RESP_MOOD 1.5`, `RESP_PLAY 0.08`, `RESP_SHARED 0.5` | `d4f6336` | Never changed since. Every later iteration used it as written. |
++  | The improvement test (`IMPROVEMENT_4`) | `52c3bf0` | Committed before Iteration 4th ran (`379e68b`). |
++  | The J420 rule correction and power check | `e4ed21b` | Pre-registered before the power run and re-runs (`13ae573`). |
++  | A-card (+0.04 / −0.02) | `93468c7` | Committed together with Iteration 2nd's results. Unchanged since. |
++  | A-life (`life.mjs`) | `52c3bf0` | Committed together with Iteration 3rd's results. Unchanged since. |
++
++  For A-card and A-life, **git cannot prove they were written before their first results**, only that they never moved
++  afterwards. This is recorded as open item O1.
++
++## 4 · Metric correctness
++
++These were recomputed per iteration in `audit.mjs`, with a separate implementation from the written definitions:
++
++- outcomes;
++- chapters played;
++- mood uplift (as read) and felt uplift;
++- typed answered;
++- distinct lead AKPs;
++- insights fired, shown and held;
++- the prediction loop: each forecast `P = (4 × prior + yes) ÷ (4 + asked)`, the Brier score and the share of right calls;
++- the goal score: `w × (y − P)` plus mood clamped at ±3;
++- cost per chapter and per StateFlip, using the cost model's chapter price.
++
++Every value matches the board. Examples:
++
++| Iteration | Brier, right calls, moments | Goal score | Cost |
++| --- | --- | --- | --- |
++| 1st | 0.197, 0.698, 391 | −24.53 | $38.48 for 101 chapters, $19.24 per StateFlip |
++| 4th | 0.198, 0.704, 412 | −3.85 | $39.99 for 109 chapters, $20.00 per StateFlip |
++
++Structure checks:
++
++- chapters run 1…end for all 40 persona runs, with nothing after the end;
++- one check-in counted per chapter (merged-chapter check-ins excluded, none double);
++- all 100 business-owner actions are planned for every plan shape, in every iteration.
++
++**The file's reality.** Iteration 4th's committed file is seed iter1 **as our rules are**, while its verdict reads A-resp.
++The Results values, outcome bar and feature needs read the file, and the page did not say so. This is defect D1.
++
++## 5 · Verdict rule
++
++- **The power check reruns byte-identical** (`power.mjs --check`). At 20 seeds:
++  - the +0.25 planted improvement is found 97.8% of the time (19 of 20 disjoint blocks);
++  - the null is called better 0% of the time and worse 12.7% of the time.
++- **Pre-registration vs code.** The pre-registered rule (J420 file at `e4ed21b`) is: goal better in more seeds, median Δ > 0
++  and p < 0.1; felt uplift the same; StateFlips median ≥ 0; pauses median ≤ 0. This equals `judge()` in `verdict.ts`
++  for "improved".
++- `verdict.ts` has one commit (`13ae573`), after the pre-registration. `p = 0.1` and the four checks are unchanged.
++- **Additions after the power run:**
++  - "worse" now needs a sign test;
++  - the five verdict words.
++
++  Both are disclosed in J420 and do not touch "improved".
++- **Independent recomputation.** The sign test was re-implemented with log-binomials. It equals the board on all 231
++  splits of 0…20 seeds. Each iteration's four checks and every chip measure were recomputed from the seed rows:
++  - 2nd vs 1st: **Same**.
++  - 3rd vs 2nd: **Not better** (goal 8 / 12, p 0.503; felt 10 / 10).
++  - 4th vs 3rd under A-resp: **Not better** (goal 10 / 10; felt 9 / 11, p 0.824).
++- **Adversarial note (by design, not a defect).** StateFlips and safety pauses are guards: they can stop "better" but
++  never make it. In 3rd vs 2nd, StateFlips rose in 12 of 20 seeds and pauses fell in 13, and the rule still says Not
++  better. This was pre-registered. Changing it now would be tuning toward a result, so it stays. It is listed so a
++  reader knows "Not better" does not mean "no person-side gain".
++
++## 6 · Persona and AI text
++
++- **Automated:**
++  - None of the brain's medical labels (`MEDICAL_LABELS`) appear in any of 3,553 AI texts, card lines or titles, across
++    four iterations.
++  - Every weekly data card carries "Example readings".
++  - Every safety referral is the person's last chapter, so the plan pauses.
++- **Read by hand.** A sample of 60 of the 210 persona messages and 60 of the 3,111 AI messages, spread over all four
++  iterations and every person (taken evenly through the list of every message, in iteration, person and chapter order).
++- **Persona lines** are natural, neutral and varied:
++  - short ones like "kinda", "same i guess", "Can’t say.";
++  - with context, like "Kept the room colder, might be it.";
++  - long ones, like Lina's 47-word night shift and Ken's afternoon with the radio;
++  - questions back, like "is it weird that the quiet bit felt long" and "Is it normal to feel tired when I have done very
++    little?".
++
++  Iteration 4th has 60 messages: 45 of 8 words or fewer, 21 of two sentences or more, 5 of 40 words or more. None
++  breaks §2 rule 16: no jargon, no AKP names, no numbers in add-ons (tested in `personaVoice.test.ts`).
++- **AI lines** are calm and non-clinical, and the referral sentence reads as care, not diagnosis. Three copy issues
++  remain (open items O2 to O4).
++
++## 7 · Feature needs (J421)
++
++- All 18 code references hold: each file exists and contains, or lacks, its token.
++- All 5 quotes are verbatim persona lines of the run.
++- `priority = round(100 × reach × severity ÷ 3 × confidence)` holds for every need. The test asserts it, and so does
++  the audit, independently.
++- **Defect D4:** the analysis read typed answers and unprompted messages but **not the words people add to a check-in**
++  (36 notes in Iteration 4th). Fixed.
++
++## Defects found and fixed
++
++| # | Defect | Fix | Before → after |
++| --- | --- | --- | --- |
++| D1 | Iteration 4th's Results values, outcome bar and feature needs read seed iter1 as our rules are, while the verdict above them reads A-resp. Nothing said so. | `RealityNote` at the top of People's outcomes, shown when an iteration's default reality differs from its file. | No label → "Values below: seed iter1, Our rules (3rd’s reality). The verdict above: 20 seeds, + assumption A-resp." |
++| D2 | "Insights seen" counted insights held on purpose (Iteration 3rd's "insight once") as unseen, so 3rd and 4th read as if 31 insights were lost. | The value leaves held repeats out of the count and names them. The comparison row's ⓘ explains the design. | 3rd and 4th: "10 of 41" → "10 of 12" (29 repeats held). 1st and 2nd unchanged (none held). |
++| D3 | The power table rounded rates to 0% or 100% when they were not. | A rate shows "<1%" or ">99%" unless it is exact. | Null at 50 and 100 seeds: "0%" → "<1%". +0.1 at 50 seeds: "100%" → ">99%". |
++| D4 | Feature needs missed the check-in notes. One tap-first quote came from a note, not from a typed answer. | `personaMessages` reads the notes and recognises a question typed without "?" ("is it weird that …"). Tap-first quotes come only from typed answers. | Messages read 24 → 60. "Answer a question the person asks back": 1 person, low, priority 2 → 2 people, medium, priority 8 (adds Maya ch 22). Chat-cost evidence 24 → 60 written replies (priority 33 unchanged). Top 5 and top need unchanged. |
++| D6 | Iterations 3rd and 4th's “What we learnt” still carried Iteration 2nd's text. It read “outcomes changed by the cards … in Iteration 1st … Under assumption A-card” over 4th's A-resp numbers, said 31 insights “fired in a chapter the person never played” (really 29 held, 2 unplayed), and gave “Next: test one reviewed AI idea”. | The finding names the run's own baseline and reality labels and leaves held repeats out of the count. Next points to the Next iteration tab. Iteration 2nd reads as before. | 4th: “outcomes changed by the cards … A-card: 3/2/5 → …” → “outcomes changed vs Iteration 3rd … + assumption A-resp: …”. Insights “10 of 41 … 31 never played” → “10 of 12 … 2 never played; 29 repeats held”. |
++| D5 | Records: in `docs/CHANGE-LOG.md` the entry-format template's opening fence sat above the entries, so every entry since October rendered as one code block. | The fence moves to the template, and the entries get their own heading. | One code block → readable entries. |
++
++## Open items (found, not fixed, with the reason)
++
++- **O1:** A-card and A-life were committed together with their first results, so git cannot prove they came first.
++  They have not changed since. From now on, an assumption goes in its own commit before any run (proposed standing
++  rule).
++- **O2:** Iterations 3rd and 4th's ranking card shows an internal id and a plural hedge to the person: "Helped most:
++  Calmness (WS-M2), average +1 over 2 check-in(s)". It is a copy fix in the shared engine. It would rewrite the text of
++  two committed files (numbers unchanged), so it is left for the next iteration's run, not patched into results.
++- **O3:** The playbook template gives "This evening isn’t about fixing feeling anxious or on edge." It is a slot-fill
++  grammar issue for anxiety and needs a copy fix in `v4/templates.mjs`, with the same reason as O2.
++- **O4:** "Name your own reset cue, in a word or two" is asked in several chapters for the same person (Maya ch 15, 19,
++  22: "window", "tea", "no idea tbh"). The playbook repeats the action on purpose, but to a person it reads as the same
++  question again. The fix is a design decision for the business owner's playbook.
++
++## Re-run
++
++```bash
++node docs/simulation/board/series-b/audit/audit.mjs --check      # 109 of 109, identical to audit.json
++node docs/simulation/board/series-b/audit/page-probe.mjs http://localhost:5173 <site-lock value>   # 61 of 61
++```
+diff --git a/docs/simulation/board/series-b/audit/audit.mjs b/docs/simulation/board/series-b/audit/audit.mjs
+new file mode 100644
+index 0000000..918df0a
+--- /dev/null
++++ b/docs/simulation/board/series-b/audit/audit.mjs
+@@ -0,0 +1,260 @@
++// Validity audit of the Simulation Board's iterations (J422 / U315). Adversarial: each number is recomputed here from the
++// committed JSON with code written for this audit (not the board's functions), then compared with what the board's own
++// functions return (the page renders those; the Playwright probe in the audit file compares the page with them).
++//
++//   node docs/simulation/board/series-b/audit/audit.mjs            prints the checks, writes audit.json beside it
++//   node docs/simulation/board/series-b/audit/audit.mjs --check    exits 1 if any check fails or audit.json differs
++//
++// Read-only: it never writes an iteration file.
++import { readFileSync, writeFileSync, existsSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const SRC = resolve(root, 'src/admin/data/simulation')
++const load = (f) => JSON.parse(readFileSync(resolve(SRC, f), 'utf8'))
++const IT = { 1: load('seriesB-iteration1.json'), 2: load('seriesB-iteration2.json'), 3: load('seriesB-iteration3.json'), 4: load('seriesB-iteration4.json') }
++const POWER = load('seriesB-power.json')
++
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const B = {
++  values: await server.ssrLoadModule('/src/admin/data/simulation/iterationValues.ts'),
++  verdict: await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts'),
++  loop: await server.ssrLoadModule('/src/admin/data/simulation/predictionLoop.ts'),
++  goal: await server.ssrLoadModule('/src/brain/goalScore.ts'),
++  score: await server.ssrLoadModule('/src/admin/data/simulation/sessionScore.ts'),
++  rules: await server.ssrLoadModule('/src/admin/data/signalRules.ts'),
++  seriesB: await server.ssrLoadModule('/src/admin/data/simulation/seriesB.ts'),
++  needs: await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts'),
++  power: await server.ssrLoadModule('/src/admin/data/simulation/power.ts'),
++  learning: await server.ssrLoadModule('/src/admin/data/simulation/learning.ts'),
++}
++await server.close()
++
++const checks = []
++const check = (area, name, ok, detail) => { checks.push({ area, name, ok: !!ok, detail }); if (!ok) console.log(`FAIL ${area} · ${name}: ${detail}`) }
++const r2 = (x) => Math.round(x * 100) / 100
++const r3 = (x) => Math.round(x * 1000) / 1000
++const eq = (a, b, tol = 0) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= tol : JSON.stringify(a) === JSON.stringify(b))
++
++/* ------------------------------------------------------------ independent recomputation */
++const isMergedRule = (e) => typeof e.reply?.rule === 'string' && e.reply.rule.startsWith('merged')
++const ratingOf = (c) => c.log.filter((e) => e.ui === 'rating' && e.checkin && !isMergedRule(e))
++function mine(d) {
++  const o = { flip: 0, care: 0, drop: 0, played: 0, built: 0, uplift: 0, felt: 0, typedAll: 0, typedOk: 0, insFired: 0, insShown: 0, insHeld: 0, leads: new Set(), doubleCheckins: 0, gaps: [], afterEnd: [] }
++  for (const p of d.personas) {
++    o[p.end.outcome]++
++    p.chapters.forEach((c, i) => {
++      if (c.n !== i + 1) o.gaps.push(`${p.id} index ${i} is ch ${c.n}`)
++      o.built++
++      if (c.play.ok) o.played++
++      const rs = ratingOf(c)
++      if (rs.length > 1) o.doubleCheckins++
++      if (c.play.ok && rs[0]) { o.uplift += rs[0].checkin.after - rs[0].checkin.before; const f = rs[0].checkin.felt ?? rs[0].checkin; o.felt += f.after - f.before }
++      if (c.play.ok) { const l = c.akps.find((k) => k.src === 'lead'); if (l) o.leads.add(l.id) }
++      for (const e of c.log) if (e.ui === 'typed' && e.reply && e.reply.kind !== 'n/a') { o.typedAll++; if (e.reply.kind !== 'none') o.typedOk++ }
++      for (const x of c.data?.decisions ?? []) if (x.type === 'insight') { o.insFired++; if (x.shown) o.insShown++; if (x.held) o.insHeld++ }
++    })
++    const last = p.chapters.at(-1)
++    if (last && last.n !== p.end.ch) o.afterEnd.push(`${p.id}: last ch ${last.n}, end ch ${p.end.ch}`)
++  }
++  o.distinct = o.leads.size
++  return o
++}
++// The prediction loop and goal score, re-implemented from their written definitions (analysis.ts / goalScore.ts headers).
++const PRIOR = { play: 0.75, 'reply-typed': 0.5, 'reply-chips': 0.7, checkin: 0.7, suggestion: 0.4 }, PW = 4, MOODP = 1, MW = 2
++const W = { play: 3, 'reply-typed': 1, 'reply-chips': 1, checkin: 1, suggestion: 0.5 }
++const UI_KIND = { confirm: 'play', typed: 'reply-typed', chips: 'reply-chips', rating: 'checkin', change: 'suggestion' }
++function myLoop(d) {
++  let n = 0, brier = 0, hit = 0, goal = 0
++  for (const p of d.personas) {
++    const yes = {}, cnt = {}
++    let ms = 0, mn = 0
++    for (const c of p.chapters) for (const e of c.log) {
++      const kind = UI_KIND[e.ui]
++      if (!kind || !e.reply || e.reply.kind === 'n/a' || isMergedRule(e)) continue
++      const actual = kind === 'suggestion' ? !!e.swap : e.reply.kind !== 'none'
++      const md = kind === 'checkin' && actual && e.checkin ? e.checkin.after - e.checkin.before : null
++      const P = r3((PW * PRIOR[kind] + (yes[kind] ?? 0)) / (PW + (cnt[kind] ?? 0)))
++      const y = actual ? 1 : 0
++      n++; brier += r3((P - y) ** 2); if ((P >= 0.5) === actual) hit++
++      let pts = r2(W[kind] * (y - P))
++      if (md !== null) { const mp = Math.round(((MW * MOODP + ms) / (MW + mn)) * 100) / 100; pts = r2(pts + r2(Math.max(-3, Math.min(3, md - mp)))); ms += md; mn++ }
++      goal = r2(goal + pts)
++      cnt[kind] = (cnt[kind] ?? 0) + 1; if (actual) yes[kind] = (yes[kind] ?? 0) + 1
++    }
++  }
++  return { n, brier: r3(brier / n), hit: r3(hit / n), goal }
++}
++// Exact two-sided sign test, written here with log-binomials (not learning.ts's recurrence).
++const lnF = (k) => { let s = 0; for (let i = 2; i <= k; i++) s += Math.log(i); return s }
++function mySign(w, l) { const n = w + l; if (!n) return 1; const k = Math.min(w, l); let t = 0; for (let i = 0; i <= k; i++) t += Math.exp(lnF(n) - lnF(i) - lnF(n - i) - n * Math.log(2)); return r3(Math.min(1, 2 * t)) }
++const myMedian = (xs) => { if (!xs.length) return 0; const a = [...xs].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : r3((a[m - 1] + a[m]) / 2) }
++function myJudge(pairs) {
++  const get = { goal: (m) => m.goal, uplift: (m) => m.feltUplift ?? m.uplift, flip: (m) => m.flip, care: (m) => m.care }
++  const out = {}
++  for (const id of ['goal', 'uplift', 'flip', 'care']) {
++    const ds = pairs.map((x) => r3(get[id](x.second) - get[id](x.first)))
++    const up = id !== 'care'
++    const better = ds.filter((v) => (up ? v > 0 : v < 0)).length, worse = ds.filter((v) => (up ? v < 0 : v > 0)).length
++    const md = myMedian(ds), p = mySign(better, worse)
++    const ok = id === 'flip' ? md >= 0 : id === 'care' ? md <= 0 : better > worse && md > 0 && p < 0.1
++    out[id] = { better, worse, md, p, ok }
++  }
++  return { improved: Object.values(out).every((c) => c.ok), checks: out }
++}
++
++/* ------------------------------------------------------------ 1 reproducibility: seeds listed */
++const SEEDS = ['iter1', ...Array.from({ length: 19 }, (_, i) => `seed-${String(i + 2).padStart(2, '0')}`)]
++for (const n of [2, 3, 4]) check('1 Reproducibility', `Iteration ${n}: the 20 seeds are iter1, seed-02 … seed-20`, eq(IT[n].iteration.seeds.rows.map((r) => r.seed), SEEDS), IT[n].iteration.seeds.rows.map((r) => r.seed).join(','))
++
++/* ------------------------------------------------------------ 4 metric correctness: independent vs board */
++const V = (d, id) => B.values.valueById(id).read(d)
++for (const n of [1, 2, 3, 4]) {
++  const d = IT[n], m = mine(d), L = myLoop(d), bl = B.loop.runLoop(d), cs = B.score.costSummary(d)
++  const g = B.goal.goalSummary(bl.loop)
++  check('4 Metrics', `Iteration ${n}: StateFlips`, V(d, 'stateflips').value === `${m.flip} of ${d.personas.length}`, `${V(d, 'stateflips').value} vs ${m.flip}`)
++  check('4 Metrics', `Iteration ${n}: mood uplift`, V(d, 'mood-uplift').value === `${m.uplift > 0 ? '+' : ''}${m.uplift}`, `${V(d, 'mood-uplift').value} vs ${m.uplift}`)
++  check('4 Metrics', `Iteration ${n}: felt uplift`, V(d, 'felt-uplift').value === `${m.felt > 0 ? '+' : ''}${m.felt}`, `${V(d, 'felt-uplift').value} vs ${m.felt}`)
++  check('4 Metrics', `Iteration ${n}: typed answered`, V(d, 'typed-answered').value === `${m.typedOk} of ${m.typedAll}`, `${V(d, 'typed-answered').value} vs ${m.typedOk}/${m.typedAll}`)
++  {
++    const iv = V(d, 'insights-seen'), want = m.insHeld ? `${m.insShown} of ${m.insFired - m.insHeld}` : `${m.insShown} of ${m.insFired}`
++    check('4 Metrics', `Iteration ${n}: insights seen (held repeats out of the count)`, iv?.value === want, `${iv?.value} (${iv?.sub ?? ''}) vs ${want}; fired ${m.insFired}, held ${m.insHeld}`)
++  }
++  check('4 Metrics', `Iteration ${n}: distinct lead AKPs`, V(d, 'distinct-akps').value === `${m.distinct}`, `${V(d, 'distinct-akps').value} vs ${m.distinct}`)
++  check('4 Metrics', `Iteration ${n}: Brier (independent loop)`, eq(bl.overall.loop.brier, L.brier) && eq(bl.overall.loop.hit, L.hit) && bl.loop.length === L.n, `board ${bl.overall.loop.brier}/${bl.overall.loop.hit}/${bl.loop.length} vs ${L.brier}/${L.hit}/${L.n}`)
++  check('4 Metrics', `Iteration ${n}: goal score (independent)`, eq(g.score, L.goal, 0.011), `board ${g.score} vs ${L.goal}`)
++  // cost: price per chapter from the cost model (the model is the input), aggregation independent
++  let usd = 0, chapters = 0
++  for (const p of d.personas) for (const c of p.chapters) { chapters++; usd += (1 + c.log.filter((e) => e.ui === 'change' && e.swap).length) * B.score.chapterPrice(c.play.minutes) }
++  check('4 Metrics', `Iteration ${n}: cost per chapter and per StateFlip`, eq(cs.total, usd, 1e-9) && eq(cs.perChapter, usd / chapters, 1e-9) && eq(cs.perFlip, m.flip ? usd / m.flip : null, 1e-9), `$${usd.toFixed(2)} / ${chapters} = $${(usd / chapters).toFixed(2)}; per StateFlip $${m.flip ? (usd / m.flip).toFixed(2) : '–'}`)
++  check('4 Metrics', `Iteration ${n}: no skipped chapters, nothing after the end`, !m.gaps.length && !m.afterEnd.length, [...m.gaps, ...m.afterEnd].join('; ') || 'chapters 1…end for all 10')
++  check('4 Metrics', `Iteration ${n}: one check-in per chapter (no double counting)`, m.doubleCheckins === 0, `${m.doubleCheckins} chapters with two counted check-ins`)
++  const planKeys = [...new Set(d.personas.map((p) => p.plan.key))]
++  const unplanned = d.coverage.filter((r) => planKeys.some((k) => !(r.planned[k] ?? []).length)).map((r) => r.id)
++  check('4 Metrics', `Iteration ${n}: all 100 business-owner actions planned for every plan`, d.coverage.length === 100 && !unplanned.length, `${d.coverage.length} actions; unplanned: ${unplanned.join(', ') || 'none'}`)
++  // the committed file is the seed-iter1 run of which reality?
++  if (d.iteration?.seeds) {
++    const row = d.iteration.seeds.rows[0]
++    const which = ['asIs', 'assumed'].filter((r) => row[r]?.second && row[r].second.played === m.played && row[r].second.flip === m.flip && eq(row[r].second.goal, L.goal, 0.011))
++    check('4 Metrics', `Iteration ${n}: the file is seed iter1 of a stored arm (${which.join(', ') || 'none'})`, which.length > 0, `played ${m.played}, goal ${L.goal}; default reality ${d.iteration.defaultReality ?? 'asIs'}`)
++    IT[n].__fileReality = which
++  }
++}
++
++/* ------------------------------------------------------------ 4/5 verdicts: independent rule vs board */
++const PREV = { 2: 1, 3: 2, 4: 3 }
++for (const n of [2, 3, 4]) {
++  const run = IT[n].iteration, real = run.defaultReality ?? 'asIs'
++  const mj = myJudge(run.seeds.rows.map((r) => r[real]))
++  const bv = B.verdict.iterationVerdict(run)
++  const same = ['goal', 'uplift', 'flip', 'care'].every((id) => { const a = mj.checks[id], b = bv.judgement.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, id === 'care' ? b.t.median : b.t.median) && eq(a.p, b.t.p) && a.ok === b.ok })
++  check('5 Verdict', `Iteration ${n} vs ${PREV[n]}: the rule recomputed independently`, same && mj.improved === bv.judgement.improved, `${bv.judgement.verdict}; goal ${mj.checks.goal.better}/${mj.checks.goal.worse} p ${mj.checks.goal.p}, felt ${mj.checks.uplift.better}/${mj.checks.uplift.worse} p ${mj.checks.uplift.p}, flips md ${mj.checks.flip.md}, pauses md ${mj.checks.care.md}`)
++  for (const g of bv.groups) for (const mm of g.metrics) {
++    const ds = run.seeds.rows.map((r) => r[real]).map((x) => { const def = B.verdict.GROUPS.find((y) => y.id === g.id).metrics.find((y) => y.id === mm.id); const a = def.get(x.second), b = def.get(x.first); return typeof a === 'number' && typeof b === 'number' ? r3(a - b) : null }).filter((x) => x !== null)
++    const up = B.verdict.GROUPS.find((y) => y.id === g.id).metrics.find((y) => y.id === mm.id).up
++    const b2 = ds.filter((v) => (up ? v > 0 : v < 0)).length, w2 = ds.filter((v) => (up ? v < 0 : v > 0)).length
++    check('5 Verdict', `Iteration ${n}: chip measure ${mm.label}`, b2 === mm.t.better && w2 === mm.t.worse && eq(mySign(b2, w2), mm.t.p), `${b2}/${w2} p ${mySign(b2, w2)}`)
++  }
++}
++// sign test: the board's recurrence (learning.ts) against the log-binomial written here, every split of up to 20 seeds
++{
++  const off = []
++  for (let w = 0; w <= 20; w++) for (let l = 0; l + w <= 20; l++) if (B.learning.signTest(w, l) !== mySign(w, l)) off.push(`${w}/${l}`)
++  check('5 Verdict', 'sign test equals an independent log-binomial on all 231 splits of 0…20 seeds', !off.length, off.join(', ') || 'all equal')
++}
++// power check: the validity clause (each check must see r = 0.5 in ≥ 50% at 100 seeds) and the adoption criterion
++check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER && JSON.stringify(B.power.POWER) === JSON.stringify(POWER), Object.keys(POWER).join(', '))
++
++/* ------------------------------------------------------------ 2 pairing and fairness */
++const STATIC = (p) => JSON.stringify({ id: p.id, name: p.name, age: p.age, job: p.job, flip: p.flip, traits: p.traits, sources: p.sources, consent: p.consent, badState: p.badState, plan: p.plan?.key, maxMin: p.maxMin, voice: p.voice?.line })
++for (const n of [2, 3, 4]) {
++  const a = IT[PREV[n]].personas.map(STATIC), b = IT[n].personas.map(STATIC)
++  const diff = a.map((x, i) => (x === b[i] ? null : IT[n].personas[i].id)).filter(Boolean)
++  check('2 Pairing', `Iteration ${n} vs ${PREV[n]}: same 10 people (identity, traits, sources, plan, voice)`, !diff.length, diff.join(', ') || 'identical')
++}
++check('2 Pairing', 'Iteration 4 vs 3: same life events per person (A-life)', eq(IT[3].iteration.life, IT[4].iteration.life), 'iteration.life compared')
++// 4th's control arm = 3rd's product: as our rules are (nothing reads the lead) every measure 3rd's second arm has must match
++{
++  const keys = ['flip', 'care', 'drop', 'played', 'insightsFired', 'insightsSeen', 'typedAsked', 'typedAnswered', 'checkins', 'goal', 'uplift', 'feltUplift', 'usd', 'brier']
++  const bad = []
++  IT[4].iteration.seeds.rows.forEach((r, i) => { const c3 = IT[3].iteration.seeds.rows[i].asIs.second; for (const k of keys) if (!eq(r.asIs.first[k], c3[k], 0.0011)) bad.push(`${r.seed} ${k} ${r.asIs.first[k]} vs ${c3[k]}`) })
++  check('2 Pairing', 'Iteration 4 control (as our rules are) = Iteration 3 per seed on 14 measures', !bad.length, bad.slice(0, 6).join('; ') || '20 seeds × 14 measures equal')
++  const asIsSame = IT[4].iteration.seeds.rows.every((r) => keys.every((k) => eq(r.asIs.first[k], r.asIs.second[k], 0.0011)))
++  check('2 Pairing', 'Iteration 4 as our rules are: control = change on every seed (nothing reads the lead: null check)', asIsSame, 'asIs first vs second')
++}
++{
++  const keys = ['flip', 'care', 'drop', 'played', 'typedAsked', 'typedAnswered', 'goal', 'uplift', 'usd', 'brier']
++  const bad = []
++  IT[2].iteration.seeds.rows.forEach((r) => { for (const k of keys) if (!eq(r.asIs.first[k], r.asIs.second[k], 0.0011)) bad.push(`${r.seed} ${k}`) })
++  check('2 Pairing', 'Iteration 2 as our rules are: only insights seen may differ (no rule reads a card)', !bad.length, bad.slice(0, 6).join('; ') || '20 seeds equal on 10 measures')
++}
++
++/* ------------------------------------------------------------ 8 records: numbers written in Changes and HANDOFF §4.8 */
++{
++  const m1 = mine(IT[1]), m2 = mine(IT[2])
++  check('8 Records', 'Iteration 2nd Changes: insights seen 5 → 42 of 44', m1.insShown === 5 && m1.insFired === 44 && m2.insShown === 42 && m2.insFired === 44, `${m1.insShown}/${m1.insFired} → ${m2.insShown}/${m2.insFired}`)
++  const a1 = IT[4].iteration.attempts?.[0]?.pool
++  const sizes = a1?.rows.map((r) => r.size) ?? []
++  check('8 Records', 'Iteration 4th Changes: attempt 1 pool 5 to 71 per stage, 152 distinct; attempt 2 shortlist of 7', a1 && Math.min(...sizes) === 5 && Math.max(...sizes) === 71 && a1.distinct === 152 && IT[4].iteration.pool.shortlist === 7, `${Math.min(...sizes)}–${Math.max(...sizes)}, ${a1?.distinct}, shortlist ${IT[4].iteration.pool.shortlist}`)
++  const j3 = myJudge(IT[3].iteration.seeds.rows.map((r) => r[IT[3].iteration.defaultReality ?? 'asIs']))
++  const flipsMore = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.flip > r.asIs.first.flip).length
++  const careFewer = IT[3].iteration.seeds.rows.filter((r) => r.asIs.second.care < r.asIs.first.care).length
++  check('8 Records', 'HANDOFF §4.8: 3rd vs 2nd goal 8 / 12, felt 10 / 10, StateFlips more in 12, pauses fewer in 13', j3.checks.goal.better === 8 && j3.checks.goal.worse === 12 && j3.checks.uplift.better === 10 && j3.checks.uplift.worse === 10 && flipsMore === 12 && careFewer === 13, `goal ${j3.checks.goal.better}/${j3.checks.goal.worse}, felt ${j3.checks.uplift.better}/${j3.checks.uplift.worse}, flips more ${flipsMore}, pauses fewer ${careFewer}`)
++  const j4 = myJudge(IT[4].iteration.seeds.rows.map((r) => r.assumed))
++  check('8 Records', 'HANDOFF §4.8: 4th vs 3rd under A-resp goal 10 / 10, felt 9 / 11', j4.checks.goal.better === 10 && j4.checks.goal.worse === 10 && j4.checks.uplift.better === 9 && j4.checks.uplift.worse === 11, `goal ${j4.checks.goal.better}/${j4.checks.goal.worse}, felt ${j4.checks.uplift.better}/${j4.checks.uplift.worse}`)
++  const pw = B.power.powerAt(20)
++  check('8 Records', 'HANDOFF §4.8 power: at 20 seeds +0.25 found 98% (19 of 20 blocks), null better 0%', Math.round(pw.target * 100) === 98 && pw.blocks.improved === 19 && pw.nullImproved === 0, `target ${pw.target}, blocks ${pw.blocks.improved}/${pw.blocks.of}, null better ${pw.nullImproved}, worse ${pw.nullWorse}`)
++}
++
++// "What we learnt" names the run's own baseline and assumption (it once carried Iteration 2nd's wording onto 3rd and 4th)
++for (const n of [2, 3, 4]) {
++  const f = B.seriesB.findingsB(IT[n]).findings.map((x) => `${x.short} ${x.line}`).join(' ')
++  const run = IT[n].iteration, prevLabel = `Iteration ${['', '1st', '2nd', '3rd'][PREV[n]]}`
++  const wrongAssumption = run.assumption.id !== 'A-card' && /A-card/.test(f)
++  check('8 Records', `Iteration ${n}: “What we learnt” names its own baseline (${prevLabel}) and assumption (${run.assumption.id})`, f.includes(prevLabel) && !wrongAssumption, f.slice(0, 160))
++}
++
++/* ------------------------------------------------------------ 6 text: safety and labels */
++{
++  const bad = [], weeklyNoLabel = []
++  let aiTexts = 0
++  for (const n of [1, 2, 3, 4]) for (const p of IT[n].personas) for (const c of p.chapters) for (const e of c.log) {
++    const texts = [e.text, ...(e.card?.lines ?? []), e.card?.title ?? '']
++    for (const t of texts) { if (!t) continue; aiTexts++; if (B.rules.labelsMedicalCondition(t)) bad.push(`it${n} ${p.id} ch${c.n}: ${t.slice(0, 80)}`) }
++    if (e.card?.kind === 'weekly' && !/Example readings/i.test(e.card.label ?? '')) weeklyNoLabel.push(`it${n} ${p.id} ch${c.n}`)
++  }
++  check('6 Text', `No diagnosis words in ${aiTexts} AI texts and card lines (4 iterations)`, !bad.length, bad.slice(0, 5).join(' | ') || 'none')
++  check('6 Text', 'Every weekly data card carries “Example readings”', !weeklyNoLabel.length, weeklyNoLabel.join(', ') || 'all labelled')
++  const notPaused = []
++  for (const n of [1, 2, 3, 4]) for (const p of IT[n].personas) if (p.end.outcome === 'care') { const last = p.chapters.at(-1); if (last.n !== p.end.ch || last.steer?.change !== 'referral') notPaused.push(`it${n} ${p.id}`) }
++  check('6 Text', 'Every safety referral pauses the plan (referral is the last chapter)', !notPaused.length, notPaused.join(', ') || 'all')
++}
++
++/* ------------------------------------------------------------ 7 feature needs */
++{
++  const r = B.needs.featureNeeds(IT[4])
++  const words = new Set(B.needs.personaMessages(IT[4]).map((m) => m.text))
++  const q = r.needs.flatMap((x) => x.quotes)
++  const notes = IT[4].personas.reduce((n, p) => n + p.chapters.reduce((k, c) => k + c.log.filter((e) => e.ui === 'rating' && e.reply?.t?.includes(' · ')).length, 0), 0)
++  check('7 Feature needs', 'reads every persona word: typed answers, unprompted messages and check-in notes', B.needs.personaMessages(IT[4]).filter((x) => x.e.ui === 'rating').length === notes, `${notes} check-in notes`)
++  check('7 Feature needs', `${q.length} quotes are verbatim persona lines of the run`, q.every((x) => words.has(x.text)), q.map((x) => x.text.slice(0, 30)).join(' | '))
++  const codeBad = []
++  for (const def of B.needs.NEED_DEFS) for (const c of def.code) { const p = resolve(root, c.path); if (!existsSync(p)) { codeBad.push(`${def.id}: ${c.path} missing`); continue } const s = readFileSync(p, 'utf8'); if (c.has && !s.includes(c.has)) codeBad.push(`${def.id}: lacks ${c.has}`); if (c.lacks && s.toLowerCase().includes(c.lacks.toLowerCase())) codeBad.push(`${def.id}: has ${c.lacks}`) }
++  check('7 Feature needs', 'every status reference holds in the code', !codeBad.length, codeBad.join('; ') || `${B.needs.NEED_DEFS.reduce((s, x) => s + x.code.length, 0)} references`)
++  const pri = r.needs.every((x) => x.priority === Math.round(100 * (x.people.length / 10) * (x.severity / 3) * { high: 1, medium: 0.6, low: 0.3 }[x.confidence]))
++  check('7 Feature needs', 'priority = round(100 × reach × severity ÷ 3 × confidence) for every need', pri, r.needs.map((x) => `${x.id} ${x.priority}`).join(', '))
++}
++
++const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }
++const out = JSON.stringify({ summary, checks }, null, 1) + '\n'
++const file = resolve(here, 'audit.json')
++console.log(`${summary.pass} of ${summary.checks} checks pass, ${summary.fail} fail`)
++if (process.argv.includes('--check')) {
++  const same = existsSync(file) && readFileSync(file, 'utf8') === out
++  console.log(same ? 'check: identical to audit.json' : 'check: audit.json differs')
++  process.exit(summary.fail || !same ? 1 : 0)
++}
++writeFileSync(file, out)
+diff --git a/docs/simulation/board/series-b/audit/page-probe.mjs b/docs/simulation/board/series-b/audit/page-probe.mjs
+new file mode 100644
+index 0000000..1a13cdf
+--- /dev/null
++++ b/docs/simulation/board/series-b/audit/page-probe.mjs
+@@ -0,0 +1,59 @@
++// J422 audit, check 1c: the page shows exactly the numbers the board's functions compute from the JSON.
++// Needs a running dev server: node page-probe.mjs <url> <site-lock value>. Read-only; prints the mismatches.
++import { readFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++const [url, lock, pwPath = '/opt/node22/lib/node_modules/playwright/index.mjs', exe = '/opt/pw-browsers/chromium'] = process.argv.slice(2)
++const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../../../../..')
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const Vals = await server.ssrLoadModule('/src/admin/data/simulation/iterationValues.ts')
++const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
++const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
++const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
++await server.close()
++const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4 }
++const { chromium } = await import(pwPath)
++const b = await chromium.launch({ executablePath: exe })
++const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
++await page.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) }, lock)
++let n = 0
++const bad = []
++const cmp = (what, a, b) => { n++; if (a !== b) bad.push(`${what}: page “${a}” vs data “${b}”`) }
++for (const [id, k] of Object.entries(files)) {
++  const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${k}.json`), 'utf8'))
++  const it = Reg.ITERATIONS.find((x) => x.id === id)
++  await page.goto(`${url}/admin/simulation?it=${id}&tab=results`)
++  await page.waitForSelector('[data-sim-group="caveats"]', { timeout: 30000 }); await page.waitForTimeout(800)
++  const shown = await page.$$eval('[data-sim-value]', (xs) => xs.map((x) => [x.getAttribute('data-sim-value'), x.querySelector('p.text-\\[26px\\]')?.textContent ?? null]))
++  for (const [vid, text] of shown) { if (!it.values.includes(vid)) continue; const r = Vals.valueById(vid).read(d); cmp(`${id} ${vid}`, text, r ? r.value : null) }
++  if (d.iteration && !it.changes.baseline) {
++    const v = Ver.iterationVerdict(d.iteration)
++    cmp(`${id} verdict`, await page.getAttribute('[data-sim-iteration-verdict]', 'data-sim-iteration-verdict'), v.judgement.verdict)
++    for (const g of v.groups) {
++      const t = await page.textContent(`[data-sim-iteration-verdict-group="${g.id}"] [data-sim-chip-count]`)
++      const h = g.headline
++      cmp(`${id} chip ${g.id}`, t?.trim(), `· ${h.short} ${g.mark === 'down' ? h.t.worse : h.t.better}/${h.t.n} seeds`)
++    }
++  }
++  if (it.modules.includes('featureNeeds')) {
++    const r = Needs.featureNeeds(d)
++    const cards = await page.$$eval('[data-sim-need]', (xs) => xs.map((x) => [x.getAttribute('data-sim-need'), x.querySelector('[data-sim-need-priority]')?.getAttribute('data-sim-need-priority')]))
++    cmp(`${id} needs order`, cards.map((c) => c.join(':')).join(','), r.needs.map((x) => `${x.id}:${x.priority}`).join(','))
++  }
++}
++await page.goto(`${url}/admin/simulation?tab=math`); await page.waitForSelector('[data-sim-power-row]', { timeout: 30000 })
++const POWER = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-power.json'), 'utf8'))
++const rows = await page.$$eval('[data-sim-power-row]', (xs) => xs.map((x) => [x.getAttribute('data-sim-power-row'), [...x.querySelectorAll('td')].slice(1).map((td) => td.textContent.match(/[<>]?\d+(\.\d+)?%/)?.[0] ?? '')]))
++const shownNs = await page.$$eval('[aria-label="How often the rule says better, by seeds"] thead th', (xs) => xs.map((x) => parseInt(x.textContent)).filter((x) => !Number.isNaN(x)))
++for (const [k, cells] of rows) shownNs.forEach((N, i) => {
++  const x = POWER.corrected[String(N)][k].improved, t = cells[i] ?? ''
++  const v = Number(t.replace(/[<>%]/g, ''))
++  // independent rule: within half a point, and never 0% / 100% unless exact
++  const ok = /^[<>]/.test(t) ? (t.startsWith('<') ? x > 0 && x < 0.01 : x < 1 && x > 0.99) : Math.abs(v - x * 100) <= 0.5 && !((v === 0 && x > 0) || (v === 100 && x < 1))
++  n++; if (!ok) bad.push(`power ${k} @${N}: page “${t}” vs ${x}`)
++})
++await b.close()
++console.log(`${n - bad.length} of ${n} page numbers match the data`)
++for (const x of bad) console.log('MISMATCH', x)
++process.exit(bad.length ? 1 : 0)
+diff --git a/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap b/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap
+index 0157fd9..0d14deb 100644
+--- a/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap
++++ b/src/admin/data/simulation/__snapshots__/featureNeeds.test.ts.snap
+@@ -58,6 +58,13 @@ exports[`feature needs (U314, J421) > Iteration 4th: the needs it finds (a snaps
+     "medium",
+     2,
+   ],
++  [
++    "answer-back",
++    "partial",
++    8,
++    "medium",
++    2,
++  ],
+   [
+     "pattern-persists",
+     "partial",
+@@ -79,12 +86,5 @@ exports[`feature needs (U314, J421) > Iteration 4th: the needs it finds (a snaps
+     "medium",
+     3,
+   ],
+-  [
+-    "answer-back",
+-    "partial",
+-    2,
+-    "low",
+-    1,
+-  ],
+ ]
+ `;
+diff --git a/src/admin/data/simulation/featureNeeds.ts b/src/admin/data/simulation/featureNeeds.ts
+index 605fa19..cad7db2 100644
+--- a/src/admin/data/simulation/featureNeeds.ts
++++ b/src/admin/data/simulation/featureNeeds.ts
+@@ -127,12 +127,17 @@ export function personaMessages(d: SimData): PersonaMessage[] {
+     if (e.said) out.push({ who: p.id, ch: c.n, text: e.said, intent: e.said.includes('?') ? 'question back' : 'life context', unprompted: true, e, next })
+     const t = e.reply?.kind === 'typed' ? e.reply.t : null
+     if (t) out.push({ who: p.id, ch: c.n, text: t, intent: classify(t, e), unprompted: false, e, next })
++    // J422 audit: the words a person adds to a check-in ("low → ok · bit lighter. …") are theirs too; U314 missed them.
++    const note = e.ui === 'rating' && e.reply?.t?.includes(' · ') ? e.reply.t.split(' · ').slice(1).join(' · ') : null
++    if (note) out.push({ who: p.id, ch: c.n, text: note, intent: classify(note, e), unprompted: false, e, next })
+   })
+   return out
+ }
+ const NOT_NOW = /^(not now|pass|idk|no idea|later|that is for another day|done for today)/i
++/** A question without its mark, as people type in a hurry ("is it weird that …"); "am I …" is left out (a label, not a question). */
++const ASKS = /(^|[.!]\s+)(is it|is that|should i|can i|do i|how do i|what if i)\b/i
+ function classify(t: string, e: LogEntry): MessageIntent {
+-  if (t.includes('?')) return 'question back'
++  if (t.includes('?') || ASKS.test(t)) return 'question back'
+   if (e.reply?.style === 'deflect' || NOT_NOW.test(t.trim())) return 'not now'
+   if (e.reply?.style === 'aside') return 'life context'
+   return 'answer'
+@@ -351,7 +356,7 @@ export const NEED_DEFS: NeedDef[] = [
+       }
+       if (!asked || !chs.length) return null
+       const people = [...new Set(chs.map((x) => x.who))]
+-      const quotes = personaMessages(d).filter((m) => m.intent === 'not now' && !m.unprompted).slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text }))
++      const quotes = personaMessages(d).filter((m) => m.intent === 'not now' && m.e.ui === 'typed').slice(0, 2).map((m) => ({ who: nameOf(d, m.who), ch: m.ch, text: m.text }))
+       return {
+         people, instances: chs.length,
+         line: `Typed questions answered ${ok} of ${asked}; ${plural(chs.length, 'chapter')} with a missed day followed an unanswered question (${names(d, people)}).`,
+diff --git a/src/admin/data/simulation/iterationCompare.ts b/src/admin/data/simulation/iterationCompare.ts
+index 31c8117..95e5bdd 100644
+--- a/src/admin/data/simulation/iterationCompare.ts
++++ b/src/admin/data/simulation/iterationCompare.ts
+@@ -127,7 +127,7 @@ export const COMPARE_ROWS: CompareRow[] = [
+   { id: 'care', label: 'Paused for safety', icon: 'care', get: (m) => m.care, show: (x) => `${x}`, delta: (x) => sgn(x), up: false, neutral: true, tip: 'Not judged better or worse: fewer pauses can mean people stopped first. People the brain’s referral rule paused (three falling check-ins, or two very low).' },
+   { id: 'drop', label: 'Stopped', icon: 'drop', get: (m) => m.drop, show: (x) => `${x}`, delta: (x) => sgn(x), up: false, tip: 'People who missed more than the tolerated days in a row.' },
+   { id: 'played', label: 'Chapters played', icon: 'play', get: (m) => m.played, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Chapters played, all people together.' },
+-  { id: 'seen', label: 'Insights seen', icon: 'insight', get: (m) => m.insightsSeen, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Insights the brain made from data sources that reached a card the person saw.' },
++  { id: 'seen', label: 'Insights seen', icon: 'insight', get: (m) => m.insightsSeen, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Insights the brain made from data sources that reached a card the person saw. From Iteration 3rd a repeat that has not changed is held on purpose (an insight once), so fewer seen against Iteration 2nd is by design, not insights lost.' },
+   { id: 'typed', label: 'Typed answered', icon: 'typed', get: (m) => m.typedAnswered, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Typed questions answered (the playbook’s and the brain’s data asks).' },
+   { id: 'felt', label: 'Feels better', icon: 'felt', get: (m) => m.felt, show: pct, delta: (x) => sgn(Math.round(x * 100), (v) => `${v} pts`), up: true, tip: 'Share of answered check-ins where mood after was higher than before.' },
+   { id: 'goal', label: 'Goal score', icon: 'score', get: (m) => m.goal, show: (x) => sgn(r2(x)), delta: (x) => sgn(r2(x)), up: true, tip: 'Sum of every moment’s ± points against the brain’s forecast. A card is not a moment, so it scores nothing itself.' },
+diff --git a/src/admin/data/simulation/iterationValues.ts b/src/admin/data/simulation/iterationValues.ts
+index d63279f..efaa2b4 100644
+--- a/src/admin/data/simulation/iterationValues.ts
++++ b/src/admin/data/simulation/iterationValues.ts
+@@ -69,8 +69,14 @@ export const VALUES: IterationValue[] = [
+   },
+   {
+     id: 'insights-seen', label: 'Insights seen', icon: 'insight', better: 'up', since: 'U300',
+-    tip: 'Insights the brain made from data sources that reached a card the person saw (the next iteration’s hypothesis is to show them all).',
+-    read: (d) => { const t = decisionTally(d).find((x) => x.type === 'insight'); return t && t.fired ? { value: `${t.shown} of ${t.fired}` } : null },
++    tip: 'Insights the brain made from data sources that reached a card the person saw. From Iteration 3rd an insight shows once and a repeat that has not changed is held on purpose, so held repeats are left out of the count and named under it (J422 audit: before, “10 of 41” read as 31 insights lost).',
++    read: (d) => {
++      const t = decisionTally(d).find((x) => x.type === 'insight')
++      if (!t || !t.fired) return null
++      let held = 0
++      for (const p of d.personas) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) if (x.type === 'insight' && x.held) held++
++      return held ? { value: `${t.shown} of ${t.fired - held}`, sub: `${held} repeats held (shown once)` } : { value: `${t.shown} of ${t.fired}` }
++    },
+   },
+   {
+     id: 'felt-uplift', label: 'Felt uplift', icon: 'uplift', better: 'up', since: 'U311',
+diff --git a/src/admin/data/simulation/seriesB.ts b/src/admin/data/simulation/seriesB.ts
+index 3c1105e..9699023 100644
+--- a/src/admin/data/simulation/seriesB.ts
++++ b/src/admin/data/simulation/seriesB.ts
+@@ -4,8 +4,8 @@
+  * answer rate, the brain's data-source decisions by type, the data-source effect against the control
+  * (same everything, no data sources) and the three findings with the one change proposed next.
+  */
+-import { OUTCOME_ORDER, isAsk, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
+-import { changedPeople, outcomeText } from './iterationCompare'
++import { OUTCOME_ORDER, isAsk, iterationById, type BrainDecisionType, type Finding, type Outcome, type SimData } from './simulation'
++import { changedPeople, outcomeText, realityLabel } from './iterationCompare'
+ 
+ export const DECISION_LABEL: Record<BrainDecisionType, string> = {
+   insight: 'Insight',
+@@ -103,18 +103,29 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
+   if (it) {
+     const moved = changedPeople(it, 'assumed')
+     const unseen = insChapters.filter(({ c }) => !c.play.ok)
++    const second = it.baseline === 'series-b-iteration-1'
++    const prev = iterationById(it.baseline)?.label ?? it.baseline
++    let held = 0
++    for (const p of d.personas) for (const c of p.chapters) for (const x of c.data?.decisions ?? []) if (x.type === 'insight' && x.held) held++
+     return {
+       findings: [
+         {
++          // J422 audit: this finding was written for Iteration 2nd and was shown unchanged on 3rd and 4th ("by the cards",
++          // "in Iteration 1st", "Under assumption A-card" over 4th's A-resp numbers). Now it names the run's own baseline
++          // and reality; Iteration 2nd reads as before.
+           value: `${changedPeople(it, 'asIs').length} of ${d.personas.length}`,
+-          short: 'outcomes changed by the cards',
+-          line: `outcomes changed by showing every insight (goal/safety/stopped ${outcomeText(it.asIs.first)} in Iteration 1st, ${outcomeText(it.asIs.second)} now): no persona rule reads a card. Under assumption A-card (labelled, set before looking): ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`,
++          short: second ? 'outcomes changed by the cards' : `outcomes changed vs ${prev}`,
++          line: second
++            ? `outcomes changed by showing every insight (goal/safety/stopped ${outcomeText(it.asIs.first)} in Iteration 1st, ${outcomeText(it.asIs.second)} now): no persona rule reads a card. Under assumption A-card (labelled, set before looking): ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`
++            : `outcomes changed against ${prev}, seed iter1, ${realityLabel(it, 'asIs')} (goal/safety/stopped ${outcomeText(it.asIs.first)} → ${outcomeText(it.asIs.second)}). ${realityLabel(it, 'assumed')}: ${outcomeText(it.assumed.first)} → ${outcomeText(it.assumed.second)}${moved.length ? `, ${moved.map((p) => p.name).join(' and ')} moved` : ''}`,
+           cites: moved.slice(0, 3).map((p) => ({ persona: p.id, name: p.name, ch: Math.min(p.first.ch, p.second.ch) })),
+         },
+         {
+-          value: `${ins.shown} of ${ins.fired}`,
++          // J422 audit: from Iteration 3rd an unchanged repeat is held on purpose; it was counted as "fired in a chapter the
++          // person never played" (Iteration 4th: "31 … never played", really 29 held and 2 unplayed).
++          value: `${ins.shown} of ${ins.fired - held}`,
+           short: 'insights the person saw',
+-          line: `insights reached a card (${it.asIs.first.insightsSeen} of ${it.asIs.first.insightsFired} in Iteration 1st): each now shows after the chapter it fires in; ${ins.fired - ins.shown} fired in a chapter the person never played`,
++          line: `insights reached a card (${it.asIs.first.insightsSeen} of ${it.asIs.first.insightsFired - (it.asIs.first.insightsHeld ?? 0)} in ${prev}): each shows after the chapter it fires in; ${ins.fired - held - ins.shown} fired in a chapter the person never played${held ? `; ${held} repeats held on purpose (an insight shows once)` : ''}`,
+           cites: [...unseen, ...insShown].slice(0, 3).map((x) => ({ persona: x.p.id, name: x.p.name, ch: x.c.n })),
+         },
+         {
+@@ -124,8 +135,8 @@ export function findingsB(d: SimData): { findings: Finding[]; next: string; next
+           cites: asks.slice(0, 3).map((a) => ({ persona: a.p.id, name: a.p.name, ch: a.c.n })),
+         },
+       ],
+-      nextShort: 'Next: test one reviewed AI idea against a control.',
+-      next: 'Proposed for Iteration 3rd (Stage C): a person reviews the AI’s own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd as the control, same 20 seeds.',
++      nextShort: second ? 'Next: test one reviewed AI idea against a control.' : 'Next: see the Next iteration tab.',
++      next: second ? 'Proposed for Iteration 3rd (Stage C): a person reviews the AI’s own ideas from this run and picks one; Iteration 3rd tests it against Iteration 2nd as the control, same 20 seeds.' : 'What the next iteration tests, and what we expect, is on the Next iteration tab (written before it runs).',
+     }
+   }
+   return {
+diff --git a/src/admin/data/simulation/validity.test.ts b/src/admin/data/simulation/validity.test.ts
+new file mode 100644
+index 0000000..f0019ad
+--- /dev/null
++++ b/src/admin/data/simulation/validity.test.ts
+@@ -0,0 +1,15 @@
++import { existsSync, readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { VALIDITY } from './validity'
++
++const ROOT = resolve(__dirname, '../../../..')
++
++describe('the validity line on Loop & math (J422)', () => {
++  it('quotes the audit file’s own summary, and the file exists', () => {
++    const a = JSON.parse(readFileSync(resolve(ROOT, 'docs/simulation/board/series-b/audit/audit.json'), 'utf8'))
++    expect(a.summary).toEqual(VALIDITY.automated)
++    expect(existsSync(resolve(ROOT, VALIDITY.file))).toBe(true)
++    expect(VALIDITY.url.endsWith(VALIDITY.file)).toBe(true)
++  })
++})
+diff --git a/src/admin/data/simulation/validity.ts b/src/admin/data/simulation/validity.ts
+new file mode 100644
+index 0000000..f6adec4
+--- /dev/null
++++ b/src/admin/data/simulation/validity.ts
+@@ -0,0 +1,20 @@
++/**
++ * Simulation Board → Loop & math → Validity check (J422 / U315). The product owner: "make sure once more that our
++ * iterations are truly valid." The audit is adversarial (it tries to break the claims) and lives in
++ * docs/simulation/board/series-b/VALIDITY-AUDIT.md; its automated part is series-b/audit/audit.mjs (`--check`), whose
++ * summary must equal the one below (validity.test.ts), so the line on the board cannot drift from the file.
++ */
++export const VALIDITY = {
++  date: '19 Dec 2026',
++  checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records',
++  /** audit.json's summary. */
++  automated: { checks: 109, pass: 109, fail: 0 },
++  /** The page against the data (series-b/audit/page-probe.mjs). */
++  page: { numbers: 61, match: 61 },
++  /** Defects found and fixed in this audit (each with before → after in the audit file). */
++  fixed: 6,
++  /** Found and left open, with the reason, in the audit file. */
++  open: 4,
++  file: 'docs/simulation/board/series-b/VALIDITY-AUDIT.md',
++  url: 'https://github.com/sandmanz26/aureliamobile/blob/web_app/docs/simulation/board/series-b/VALIDITY-AUDIT.md',
++}
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index bc9978c..a239581 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -57,7 +57,7 @@ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } f
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+-import { Caveats, ResultGroup, VerdictHeader } from './SimulationVerdict'
++import { Caveats, RealityNote, ResultGroup, VerdictHeader } from './SimulationVerdict'
+ import { FeatureNeeds, NeedProposals, TopNeedLine } from './SimulationNeeds'
+ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+ import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
+@@ -1186,6 +1186,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+             <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
+             <Mod id="safety"><SafetyLine d={d} /></Mod>
+           </>}>
++          <RealityNote d={d} />
+           <Mod id="outcomes">
+             <div className="grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" aria-label="Iteration summary">
+               <div className="min-w-0">
+diff --git a/src/admin/pages/SimulationLearning.tsx b/src/admin/pages/SimulationLearning.tsx
+index 642603b..206ed69 100644
+--- a/src/admin/pages/SimulationLearning.tsx
++++ b/src/admin/pages/SimulationLearning.tsx
+@@ -47,6 +47,7 @@ import {
+ } from '../data/simulation/learning'
+ import { RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE } from '../data/simulation/learningLoop'
+ import { BASIS_CAP, CONFIDENCE_WEIGHT, PRIORITY_FORMULA, PRIORITY_TIP } from '../data/simulation/featureNeeds'
++import { VALIDITY } from '../data/simulation/validity'
+ import { MODEL_PER_CHAPTER, signed, usd } from '../data/simulation/sessionScore'
+ import type { SimData } from '../data/simulation/simulation'
+ import { Big } from './SimulationScore'
+@@ -540,6 +541,20 @@ const MODELS_NOT: { name: string; file: string; why: string }[] = [
+   { name: 'Wellness simulator', file: 'Wellness simulator', why: 'A separate population simulator; the board runs its own 10 people.' },
+ ]
+ 
++/** J422: the adversarial validity audit of every iteration, in one line, with the file behind it. */
++function ValidityLine() {
++  const v = VALIDITY
++  return (
++    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-12 text-adm-ink-2" data-sim-validity>
++      <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-adm-good-ink" />
++      <b className="font-semibold text-adm-ink">Validity check · {v.date}</b>
++      <span className="tabular-nums">{v.automated.pass} of {v.automated.checks} checks pass, {v.automated.fail} fail · page {v.page.match} of {v.page.numbers} numbers match the data · {v.fixed} defects fixed, {v.open} open</span>
++      <InfoTip label="Validity check">Adversarial: it tried to break the claims, not confirm them. Checked: {v.checked}. Every number recomputed from the JSON by code written for the audit; generators re-run from a clean checkout. Defects, fixes (before → after) and what stays open are in the audit file.</InfoTip>
++      <a href={v.url} target="_blank" rel="noreferrer" className="font-semibold text-adm-ink underline decoration-adm-line underline-offset-2 hover:decoration-adm-ink">Audit file</a>
++    </p>
++  )
++}
++
+ export function LoopMathTab() {
+   const pri = Object.entries(PRIORS).map(([k, x]) => `${k} ${x}`).join(', ')
+   return (
+@@ -550,6 +565,7 @@ export function LoopMathTab() {
+       </section>
+ 
+       <HowWeKnow />
++      <ValidityLine />
+ 
+       <section aria-label="The math, step by step" className="grid gap-12 md:grid-cols-2 xl:grid-cols-3">
+         <MathCard icon={Target} title="1 · Predict" line="Chance of yes = prior, pulled toward what this person did." formula={`P = (${PRIOR_WEIGHT} × prior + yes) ÷ (${PRIOR_WEIGHT} + asked)\nmood = (${MOOD_PRIOR_WEIGHT} × ${MOOD_PRIOR} + Σ changes) ÷ (${MOOD_PRIOR_WEIGHT} + check-ins)`} tip={`Beta–Bernoulli with a prior worth ${PRIOR_WEIGHT} observations (assumption). Priors: ${pri}.`} />
+diff --git a/src/admin/pages/SimulationNeeds.tsx b/src/admin/pages/SimulationNeeds.tsx
+index 20dd6ef..13df7ff 100644
+--- a/src/admin/pages/SimulationNeeds.tsx
++++ b/src/admin/pages/SimulationNeeds.tsx
+@@ -78,7 +78,7 @@ function Summary({ r }: { r: FeatureNeedsReport }) {
+       <p className="font-semibold text-adm-ink" data-sim-needs-summary>{needsSummary(r)}</p>
+       <span className="inline-flex items-center gap-4 rounded-full border border-adm-line bg-adm-hover px-8 py-1 text-11 text-adm-ink-2"><FlaskConical size={11} aria-hidden="true" /> {FROM_SIMULATION}</span>
+       <InfoTip label="How feature needs are found">
+-        <span className="block">Twelve fixed checks read this iteration’s own run: persona messages ({r.messages.total}: {m.answer} answers, {m['life context']} life context, {m['question back']} question back, {m['not now']} not now), data sources and rules, missed days and stops, life events, repeated insights, the AKP pool, safety and cost. Each need is checked against the code (file in its ⓘ).</span>
++        <span className="block">Twelve fixed checks read this iteration’s committed run (seed iter1, as stored): persona messages ({r.messages.total}: {m.answer} answers, {m['life context']} life context, {m['question back']} question back, {m['not now']} not now), data sources and rules, missed days and stops, life events, repeated insights, the AKP pool, safety and cost. Each need is checked against the code (file in its ⓘ).</span>
+         <span className="mt-6 block font-semibold">Priority</span>
+         <span className="mt-2 block">{PRIORITY_TIP}</span>
+         <span className="mt-6 block text-adm-muted">Proposals, not decisions: nothing is built from this. Safety needs go to the clinical lead. No medical claims.</span>
+diff --git a/src/admin/pages/SimulationVerdict.tsx b/src/admin/pages/SimulationVerdict.tsx
+index 26a60b1..51b3881 100644
+--- a/src/admin/pages/SimulationVerdict.tsx
++++ b/src/admin/pages/SimulationVerdict.tsx
+@@ -114,6 +114,22 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
+   )
+ }
+ 
++/**
++ * J422 audit: an iteration whose verdict is read under an assumption (Iteration 4th: A-resp) still commits seed iter1 as
++ * our rules are, and the values, outcome bar and feature needs read that file. Before, nothing on Results said so.
++ */
++export function RealityNote({ d }: { d: SimData }) {
++  const run = d.iteration
++  if (!run || (run.defaultReality ?? 'asIs') === 'asIs') return null
++  return (
++    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-8 bg-adm-hover px-10 py-6 text-12 text-adm-ink-2" data-sim-reality-note>
++      <FlaskConical size={12} aria-hidden="true" className="shrink-0 text-adm-muted" />
++      <span>Values below: seed iter1, <b className="font-semibold text-adm-ink">{realityLabel(run, 'asIs')}</b>. The verdict above: {run.seeds.rows.length} seeds, {realityLabel(run, run.defaultReality ?? 'asIs')}.</span>
++      <InfoTip label="Which run the values read">The committed run is seed iter1 under our rules. Under them nothing reads which practice leads a chapter, so people’s outcomes equal the previous iteration’s; the change shows only under the assumption, which is why the verdict reads it. Per-seed numbers under the assumption are in More detail.</InfoTip>
++    </p>
++  )
++}
++
+ /** One group of the Results tab: a heading with an icon, a short line, what answers it, and the rest behind a disclosure. */
+ export function ResultGroup({ id, icon: Icon, title, sub, children, more, moreLabel }: { id: string; icon: LucideIcon; title: string; sub: string; children?: ReactNode; more?: ReactNode; moreLabel?: string }) {
+   return (
+@@ -203,7 +219,8 @@ export function HowWeKnow() {
+     { k: 'null', label: 'No change (A/A)', want: 'never better', good: (x: PowerRates) => x.improved <= 0.1 },
+     ...PLANT_KEYS.map((k) => ({ k, label: `Truly better, +${plantR(k)}`, want: plantR(k) === p.target ? 'target: found ≥ 80%' : 'found', good: (x: PowerRates) => x.improved >= 0.8 })),
+   ]
+-  const pc = (x: number) => `${Math.round(x * 100)}%`
++  // J422 audit: a rate is never rounded to 0% or 100% unless it is exactly that (0.1% read as 0%, 99.9% as 100% before).
++  const pc = (x: number) => (x > 0 && x < 0.005 ? '<1%' : x < 1 && x >= 0.995 ? '>99%' : `${Math.round(x * 100)}%`)
+   return (
+     <section aria-label="How we know this works" className="space-y-8" data-sim-howweknow>
+       <h2 className="flex items-center gap-6 text-11 font-semibold uppercase tracking-[0.08em] text-adm-muted"><ShieldCheck size={12} aria-hidden="true" /> How we know this works
+-- 
+2.43.0
+

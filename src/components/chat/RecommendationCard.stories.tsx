@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { RECOMMENDATIONS } from '../../chat/ChatSessionContext'
+import { RECOMMENDATIONS } from '../../chat/thread'
 import { RecommendationCard } from './RecommendationCard'
 
 /**
  * Figma "Frame 45" (16523:9513) — the asymmetric [48, 20, 20, 20] corner
  * radius is off the token scale on purpose; see the component's own doc
  * comment. Real fixture data from `RECOMMENDATIONS`
- * (`chat/ChatSessionContext.tsx`) rather than invented copy, so a change to
+ * (`chat/thread.ts`) rather than invented copy, so a change to
  * the real deck is what this story shows too.
  */
 const meta = {

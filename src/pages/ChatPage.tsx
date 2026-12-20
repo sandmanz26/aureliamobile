@@ -1,30 +1,58 @@
-import { Check, CheckCheck, WandSparkles } from 'lucide-react'
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { WandSparkles, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AddSheet } from '../components/chat/AddSheet'
+import { EXPERIMENTS, addOptionTitles, asOptions } from '../chat/addOptions'
+import { chapterTitle } from '../chat/chapter'
+import { ReviewSheet } from '../components/chat/ReviewSheet'
+import { RELEASES } from '../versions/releases'
+import { useV10 } from '../v10/useV10'
+import { useV12 } from '../v12/useV12'
+import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
+import { askPlaceholderFor } from '../v14/askDock'
+import { useV14 } from '../v14/useV14'
+import { useV15 } from '../v15/useV15'
+import type { ParsedChatSearch } from '../v13/chatParams'
+import { ChatDummyMusicStripV13 } from '../v13/ChatDummyMusicStripV13'
+import { useV13 } from '../v13/useV13'
+import { ProtoChatOpenerV14 } from '../v14/proto/ProtoChatOpenerV14'
+import { ThinkingV13 } from '../v13/ThinkingV13'
+import { ChatSummaryV13 } from '../v13/ChatSummaryV13'
+import { chatRecordFrom, findRecentChat, keepWhatWasMade, madeLabel, messagesOf, recordRecentChat } from '../v13/recentChats'
+import { resolveDummyAudioSrc } from '../audio/dummyTracks'
+import { PageMeta } from '../components/PageMeta'
 import { ChatComposer } from '../components/chat/ChatComposer'
+import { ChatMessageItem } from '../components/chat/ChatMessageItem'
 import { FreeLimitNotice } from '../components/chat/FreeLimitNotice'
 import { EmptyThread, EmptyThreadPrompts } from '../components/chat/EmptyThread'
+import { ProactiveMessage } from '../components/chat/ProactiveMessage'
+import { buildProactive, readDismissed, writeDismissed } from '../chat/proactive'
+import { V6_SOURCES, readSources } from '../lib/sourceSync'
+import { markMessageSent } from '../lib/chatActivity'
 import { ChatHeader } from '../components/chat/ChatHeader'
 import { MiniPlayer } from '../components/chat/MiniPlayer'
 import { PublishSheet } from '../components/chat/PublishSheet'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
-import { RECOMMENDATIONS, useChatSession } from '../chat/ChatSessionContext'
-import type { Message, Status } from '../chat/ChatSessionContext'
+import { useChatSession } from '../chat/ChatSessionContext'
+import { OPENING_MESSAGES, nextVersionLabel, sessionNameOf } from '../chat/thread'
+import { deckFor, inferFromWords, suggestionsFor } from '../chat/firstSession'
+import { DEFAULTS, findGoal, onboardingAnswers } from '../lib/onboarding'
+import { MOOD_LABELS, readJourney, startJourney } from '../lib/journey'
+import type { Message, Status } from '../chat/thread'
 import type { RecreateBrief } from '../chat/recreate'
-import { AttachedSession } from '../components/chat/AttachedSession'
 import { draftTitleFor, findQuickStart } from '../lib/quickStart'
-import { replyTo } from '../lib/replies'
-import { RecommendationCard } from '../components/chat/RecommendationCard'
-import { RecommendationDeck } from '../components/chat/RecommendationDeck'
-import { SessionProgressCard } from '../components/chat/SessionProgressCard'
-import { VoiceMessage } from '../components/chat/VoiceMessage'
+import { FALLBACK, replyTo } from '../lib/replies'
+import { SessionReasoningCard } from '../components/chat/SessionReasoningCard'
+import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
 import { VoiceRecorder } from '../components/chat/VoiceRecorder'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { useFeatureFlags } from '../demo/FeatureFlags'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { useDrawer } from '../layouts/DrawerContext'
 import { CURRENT_USER } from '../lib/people'
 import { findSession, publishSession, unpublishSession } from '../lib/sessions'
+// v15: Aurelia's first message is the coach moment (lazy: only v15 loads it).
+const CoachOpenerV15 = lazy(() => import('../v15/CoachOpenerV15'))
 
 const SUGGESTIONS = ['Add more white noise', 'Make it longer', 'Female voice']
 
@@ -34,6 +62,11 @@ const SUGGESTIONS = ['Add more white noise', 'Make it longer', 'Female voice']
 const FREE_SENDS = 3
 /** How long until the allowance comes back. */
 const FREE_RESET_MINUTES = 30
+
+/** "Adding white noise…" → "adding white noise…", to follow a lead-in. */
+function lowerFirst(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1)
+}
 
 /** "9:55 PM" — the card names a clock time, not a countdown. */
 function formatResetTime(at: Date) {
@@ -46,10 +79,6 @@ const OPENERS = [
   'Something for a restless afternoon',
 ]
 
-
-function clockTime(at: number) {
-  return new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-}
 
 /** Three dots, the universal "still typing" tell. */
 function TypingDots() {
@@ -66,16 +95,11 @@ function TypingDots() {
   )
 }
 
-function StatusTicks({ status }: { status: Status }) {
-  if (status === 'sending') {
-    return <span className="text-style-caption text-text-secondary">Sending…</span>
-  }
-  return status === 'read' ? (
-    <CheckCheck size={13} className="text-text-brand" />
-  ) : (
-    <Check size={13} className="text-text-secondary" />
-  )
-}
+
+// v10 (U261): loads the AI brain, so only when shown.
+const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
+// v12 round six: the chat opens on the hour's photograph and three ways in with pictures.
+const ChatWelcomeV12 = lazy(() => import('../v12/ChatWelcomeV12'))
 
 export function ChatPage() {
   const navigate = useNavigate()
@@ -91,6 +115,10 @@ export function ChatPage() {
         startVoice?: boolean
         ask?: string
         fresh?: boolean
+        /** v4 onboarding (U047): the first session's name, set after the reset. */
+        firstTitle?: string
+        /** v4 (U050): onboarding's "Build my first session" — builds on its own. */
+        firstSession?: boolean
         /** A Quick Start card's id — Explore's "Create". */
         start?: string
         /** A cut picked in the Insights > Chapters list, to go back to. */
@@ -100,6 +128,8 @@ export function ChatPage() {
         /** A sentence composed on Session settings — Add/Remove queued on
          *  Visual or Sound, sent here the moment "Apply changes" is pressed. */
         styleChanges?: string
+        /** "Join Challenge" on a challenge's detail screen. */
+        challenge?: { title: string }
       }
     | null
   const brief = routeState?.recreate
@@ -115,18 +145,89 @@ export function ChatPage() {
   const {
     messages, setMessages,
     applied, setApplied,
+    deck, replaceDeck,
     sessionState, setSessionState,
     progress, setProgress,
     deckOpen, setDeckOpen,
     sessionSlug, openSession,
     draft, setDraft,
     addVersion, pointAt,
-    currentVersionId, publishedVersionId, markPublished, markUnpublished,
+    currentVersionId, publishedVersionId, markPublished, markUnpublished, versions,
     nextMessageId,
     reset,
   } = useChatSession()
   const [typing, setTyping] = useState(false)
-  const { track, playing } = useAudioPlayer()
+  const uiVersion = useUiVersion()
+  const v3 = uiVersion >= 3
+  const v4 = uiVersion >= 4
+  const v9 = useV9()
+  // v10 (U261): the plan for the brief, proactive chat from the plans, Get help now.
+  const v10 = useV10()
+  const v12 = useV12()
+  const v13 = useV13()
+  // v14: opened from the ask bar on a menu, the field carries the bar's words.
+  const v14 = useV14()
+  const v15 = useV15()
+  const v5 = uiVersion >= 5
+  // Shareable `/chat?state=empty|sent|session|proactive&ask=...&feelings=...` URL parameters
+  // (v13 Home / Start from a feeling entry points + stakeholder demo links).
+  const chatQuery = useMemo(() => parseChatSearch(location.search), [location.search])
+  const [dismissedFeelingSearch, setDismissedFeelingSearch] = useState<string | null>(null)
+  const [draftClearSeq, setDraftClearSeq] = useState(0)
+  const activeFeelingLabels = useMemo(
+    () =>
+      chatQuery.state === 'empty' && dismissedFeelingSearch !== location.search
+        ? chatQuery.feelings.map(feelingLabelFor).filter(Boolean)
+        : [],
+    [chatQuery, dismissedFeelingSearch, location.search],
+  )
+  // v8 (U243, A94; staging only): Aurelia speaks first, from the connected Data sources.
+  // Explicitly suppressed on `?state=empty` so the clean empty state is always shown;
+  // forced visible on `?state=proactive` for one-link stakeholder demos.
+  // v13 (U276): going back to a conversation opens on that conversation, with nothing in between.
+  const reopening = v13 && new URLSearchParams(location.search).has('thread')
+  const proactiveOn =
+    chatQuery.state === 'empty' || reopening
+      ? false
+      : chatQuery.state === 'proactive'
+        ? true
+        : uiVersion >= 8 && RELEASES.proactiveChat
+  const [proactiveDismissed, setProactiveDismissed] = useState(() => readDismissed())
+  const [proactiveSources] = useState(() => {
+    const state = readSources(onboardingAnswers()?.wearable)
+    return V6_SOURCES.filter((s) => state[s.id] != null).map((s) => s.id)
+  })
+  const proactiveSourceIds =
+    chatQuery.state === 'proactive' && proactiveSources.length === 0
+      ? [V6_SOURCES[0].id]
+      : proactiveSources
+  // v15: a fresh chat, or one opened from the coach card, opens on the coach moment instead.
+  const coachOn = v15 && !slug && !reopening && (chatQuery.from === 'coach' || !chatQuery.state)
+  const proactive = proactiveOn && !coachOn
+    ? buildProactive(proactiveSourceIds, chatQuery.state === 'proactive' ? false : proactiveDismissed)
+    : null
+  const dismissProactive = (on: boolean) => {
+    writeDismissed(on)
+    setProactiveDismissed(on)
+  }
+  const [journey] = useState(() => readJourney())
+  // What onboarding stored (v4). Read once: this screen is never open while
+  // onboarding is, so it cannot change under it.
+  const [answers] = useState(() => onboardingAnswers())
+  const { track, playing, playTrack } = useAudioPlayer()
+
+  function previewSessionAudio(slug: string, title: string, href: string, author?: string) {
+    const catalogue = findSession(slug)
+    playTrack({
+      slug: `chat-${slug}-${title}`,
+      href,
+      title,
+      author: author ?? catalogue?.author ?? CURRENT_USER,
+      photo: catalogue?.photo ?? 'sleep',
+      gradient: catalogue?.gradient ?? 'linear-gradient(135deg, #2D2539 0%, #16111F 100%)',
+      audioSrc: resolveDummyAudioSrc(slug, title),
+    })
+  }
   // The session Insights should open: this thread's if it has one, otherwise
   // the one the draft stands in for — the same fallback `playTo` uses.
   /**
@@ -139,7 +240,14 @@ export function ChatPage() {
    * Messages a door writes on your behalf — a Recreate brief, a Quick Start —
    * are not sends. You did not spend anything to arrive somewhere.
    */
-  const sends = messages.filter((message) => message.from === 'user' && !message.attachment).length
+  // v4 (U050): counted only from the first build on. J039 found the limit
+  // tripping on someone's first message ever, because the demo thread's own
+  // lines counted; the allowance is for refining a session you have, not for
+  // getting one.
+  const firstBuild = messages.findIndex((message) => message.build)
+  const counted = v4 ? (firstBuild < 0 ? [] : messages.slice(firstBuild)) : messages
+  const lastBrief = [...messages].reverse().find((m) => m.from === 'user' && !m.attachment && m.text.trim().length > 0)?.text ?? null
+  const sends = counted.filter((message) => message.from === 'user' && !message.attachment).length
   const limited = isEnabled('chat.freeLimit') && sends >= FREE_SENDS
   const insightsSlug = findSession(sessionSlug ?? draft.slug)?.slug
   /**
@@ -164,7 +272,15 @@ export function ChatPage() {
   // card would quietly promise a later time each time React re-rendered it.
   const [resetAt, setResetAt] = useState<string | null>(null)
   const [addOpen, setAddOpen] = useState(false)
+  // U066: the Chapter card's Review sheet (staging until shipped).
+  const [reviewOpen, setReviewOpen] = useState(false)
   const [addPicks, setAddPicks] = useState<string[]>([])
+  // Reply (U036): the line the next typed message answers. Derived against
+  // the thread so a reset or a new session can never leave a reply pointing
+  // at a message that is no longer there.
+  const [replyTarget, setReplyTarget] = useState<Message | null>(null)
+  const replyingTo = replyTarget && messages.some((m) => m.id === replyTarget.id) ? replyTarget : null
+  const [flashId, setFlashId] = useState<number | null>(null)
 
   // Read by the reply timers below, which fire long after the render that
   // scheduled them and would otherwise decide on a stale state.
@@ -181,6 +297,57 @@ export function ChatPage() {
   const askHandled = useRef(false)
   const freshHandled = useRef<string | null>(null)
   const styleChangesHandled = useRef<string | null>(null)
+  const challengeHandled = useRef<string | null>(null)
+
+  /**
+   * v4 (U050): a thread of the person's own, for their goal.
+   *
+   * J039's simulation found five of six first-time paths landed in the demo
+   * conversation — a sleep score "improved by 7%" and a message ("it was too
+   * short") the person never wrote — and every build was the same "Sleep
+   * meditation v1.3" with 432 Hz. In v4 a new thread is named after their
+   * goal and proposes changes for it, within what they chose.
+   */
+  const firstBuildPending = useRef(false)
+  function ownThread(words?: string) {
+    // Someone who skipped onboarding still has words; the goal is read off them.
+    const goalId = answers?.goal ?? (words ? inferFromWords(words).goal : null)
+    const goal = findGoal(goalId)
+    // Named after the goal while it is their first; after that, a new session
+    // is just that — not a second "Sleep better v1.0".
+    const title = readJourney() ? 'New session v1.0' : goal ? `${goal.label} v1.0` : 'My first session v1.0'
+    setDraft((current) => ({ ...current, title }))
+    replaceDeck(deckFor({ ...(answers ?? DEFAULTS), goal: goalId }, words))
+  }
+  const ownThreadEvent = useEffectEvent(ownThread)
+
+  // v4: the demo conversation is never somebody's first screen. Bare /chat on
+  // an untouched demo thread opens empty (or on what they typed), whichever
+  // door led here. Doors that write their own opening reset it themselves.
+  useEffect(() => {
+    if (!v4 || slug || messages !== OPENING_MESSAGES) return
+    if (chatQuery.state) return
+    // v13 (U272): /chat?thread=<id> reopens a recorded thread below instead.
+    if (v13 && new URLSearchParams(location.search).has('thread')) return
+    if (routeState?.fresh || routeState?.start || routeState?.recreate || routeState?.challenge) return
+    reset([])
+    ownThreadEvent(routeState?.ask)
+  }, [v4, v13, slug, messages, routeState, chatQuery.state, location.search, reset])
+
+  // Onboarding's "Build my first session" builds as soon as Aurelia has
+  // proposed: they have answered everything already, so a second "Apply"
+  // would only be one more tap between them and hearing it.
+  const buildFirst = useEffectEvent(() => {
+    const picked = deck.filter((r) => applied.includes(r.id))
+    applyChanges('Build my first session', picked.map((r) => r.title))
+  })
+  useEffect(() => {
+    if (!firstBuildPending.current) return
+    const last = messages[messages.length - 1]
+    if (last?.from !== 'aurelia' || last.attachment !== 'recommendations') return
+    firstBuildPending.current = false
+    window.setTimeout(() => buildFirst(), 900)
+  }, [messages])
 
   // Starting a new session from /chat does not remount the page, so the state
   // initialiser above never runs again and the old thread would stay put.
@@ -200,6 +367,9 @@ export function ChatPage() {
     // A card or a fork writes its own opening; letting the blank one land
     // first would show somebody else's conversation on the way to theirs.
     if (routeState.start || routeState.recreate) return
+    // Route-state doors (fresh/start/challenge/publish/ask) are one-shot instructions
+    // carried by navigation; reacting in an effect, keyed on location.key, is the sync.
+    // oxlint-disable-next-line react/set-state-in-effect
     setTyping(false)
     // Empty, per Figma 16658:28872 — the orb, the greeting and the openers,
     // with nothing above the composer. It used to open on the demo
@@ -209,7 +379,14 @@ export function ChatPage() {
     // session" opened on somebody else's, and the first thing the screen did
     // was misrepresent itself.
     reset([])
-  }, [location.key, routeState?.fresh, routeState?.start, routeState?.recreate, reset])
+    // Onboarding's first session gets a name from the goal rather than the
+    // demo draft's "Sleep meditation" — someone who asked to focus should
+    // not see their first build called a sleep meditation.
+    const firstTitle = routeState.firstTitle
+    if (firstTitle) setDraft((current) => ({ ...current, title: firstTitle }))
+    if (v4) ownThreadEvent(routeState.ask)
+    if (routeState.firstSession) firstBuildPending.current = true
+  }, [location.key, routeState?.fresh, routeState?.start, routeState?.recreate, routeState?.firstTitle, routeState?.firstSession, routeState?.ask, v4, reset, setDraft])
 
   // Point the thread at the session in the URL. openSession no-ops when it is
   // already on that one, which is what makes going off to play it and coming
@@ -219,6 +396,7 @@ export function ChatPage() {
     if (!opened || opened.slug === sessionSlug) return
     // Only on a real change of session: a stale "Aurelia is typing" from the
     // thread you just left has nothing to do with the one you just opened.
+    // oxlint-disable-next-line react/set-state-in-effect -- syncing to the session in the URL
     setTyping(false)
     openSession(opened)
   }, [opened, sessionSlug, openSession])
@@ -251,8 +429,40 @@ export function ChatPage() {
     setDraft({ title: draftTitleFor(card), slug: card.plays })
   }, [location.key, routeState?.start, reset, setDraft])
 
+  /**
+   * "Join Challenge" opens the cockpit on a thread that already says so,
+   * rather than a blank one the user has to explain themselves into.
+   *
+   * Clears first, same as Quick Start and Recreate: joining a challenge is
+   * starting something, not appending to whatever thread happened to be open.
+   */
+  useEffect(() => {
+    const title = routeState?.challenge?.title
+    if (!title || challengeHandled.current === location.key) return
+    challengeHandled.current = location.key
+
+    const now = Date.now()
+    reset([
+      {
+        id: 1,
+        from: 'user',
+        at: now,
+        status: 'read',
+        text: `Hi Aurelia AI, I'm joining the ${title} Challenge!`,
+      },
+      {
+        id: 2,
+        from: 'aurelia',
+        at: now + 1_200,
+        text: `Hi ${CURRENT_USER.split(' ')[0]}, welcome to the challenge!\n\nCreate your own session and publish it to have it featured on the challenge page.\n\nGood luck! ✨`,
+      },
+    ])
+    setTyping(false)
+  }, [location.key, routeState?.challenge, reset])
+
   useEffect(() => {
     if (!limited) {
+      // oxlint-disable-next-line react/set-state-in-effect -- derived from the free-limit flag changing
       setResetAt(null)
       return
     }
@@ -269,6 +479,7 @@ export function ChatPage() {
   useEffect(() => {
     if (!routeState?.publish) return
     if (!isEnabled('chat.publish')) return
+    // oxlint-disable-next-line react/set-state-in-effect -- route-state door, see above
     setPublishState('publishing')
   }, [location.key, routeState?.publish, isEnabled])
 
@@ -281,11 +492,27 @@ export function ChatPage() {
    * new version. Session settings names the change; the thread is what
    * applies it — one build path rather than two that could drift apart.
    */
+  //
+  // U039: held until the session in the URL is the one on the deck. Arriving
+  // at /chat/<slug> for a session that is not open yet (Wellness → Analysis →
+  // "Create Chapter 2") used to apply the change in the same tick openSession
+  // replaced the thread — the request line vanished under the session's
+  // opening messages and the build was named after the previous thread's
+  // draft ("Sleep meditation v1.3" on Dolphins frequency). The route state is
+  // spent on the first render, so the sentence is parked in a ref.
+  const pendingStyleChanges = useRef<string | null>(null)
   useEffect(() => {
     if (!routeState?.styleChanges || styleChangesHandled.current === location.key) return
     styleChangesHandled.current = location.key
-    applyChanges(routeState.styleChanges)
-  }, [location.key, routeState?.styleChanges, applyChanges])
+    pendingStyleChanges.current = routeState.styleChanges
+  }, [location.key, routeState?.styleChanges])
+  useEffect(() => {
+    const sentence = pendingStyleChanges.current
+    if (!sentence) return
+    if (opened && opened.slug !== sessionSlug) return
+    pendingStyleChanges.current = null
+    applyChanges(sentence)
+  })
 
   /**
    * Going back to an earlier cut, chosen in Insights > Chapters.
@@ -391,28 +618,124 @@ export function ChatPage() {
 
   // What was typed on Home arrives as the first thing said here, so the visitor
   // does not have to write it again — including after a detour through sign-in.
+  //
+  // Held until the thread is on the session the URL names (U041): an ask that
+  // arrives with /chat/:slug — the player's "Ask Aurelia" — used to be written
+  // into the thread that was open before, which openSession then replaced, so
+  // the question vanished and only a stray reply survived. Same race, and
+  // same fix, as the style changes below. The ref keeps the text after the
+  // route state is cleared.
+  const pendingAsk = useRef<string | null>(null)
+  // Reads the latest answerFor (and what it closes over) without making the
+  // effect re-run whenever those change.
+  const replyToAsk = useEffectEvent((text: string) => answerFor(text, messages))
+  if (ask && !askHandled.current && pendingAsk.current === null) pendingAsk.current = ask
   useEffect(() => {
-    if (!ask || askHandled.current) return
+    const text = pendingAsk.current
+    if (!text || askHandled.current) return
+    if (opened && opened.slug !== sessionSlug) return
     askHandled.current = true
+    pendingAsk.current = null
     setMessages((current) => [
       ...current,
-      { id: nextMessageId(), from: 'user', at: Date.now(), status: 'read', text: ask },
+      { id: nextMessageId(), from: 'user', at: Date.now(), status: 'read', text },
     ])
+    // oxlint-disable-next-line react/set-state-in-effect -- route-state door, see above
     setTyping(true)
     window.setTimeout(() => {
       setTyping(false)
-      setMessages((current) => [
-        ...current,
-        {
-          id: nextMessageId(),
-          from: 'aurelia',
-          at: Date.now(),
-          text: 'Good place to start. Give me a moment and I’ll shape something around that.',
-        },
-      ])
+      // Answered like anything typed here (U036). Compute outside the state
+      // updater so React 19 never runs a useEffectEvent inside render.
+      const reply = replyToAsk(text)
+      setMessages((current) => [...current, reply])
     }, 1400)
     // Uncleared for the same reason as the fork's reply above.
-  }, [ask, setMessages, nextMessageId])
+    }, [ask, opened, sessionSlug, setMessages, nextMessageId])
+
+  // Shareable `/chat?state=...` URL handler (v13 empty entry from Home / Start from a feeling,
+  // plus direct links for `empty`, `sent`, `session`, and `proactive` demo states).
+  const urlStateHandled = useRef<string | null>(null)
+  const applyUrlState = useEffectEvent((query: ParsedChatSearch) => {
+    if (!query.state) return
+    if (query.state === 'empty') {
+      setTyping(false)
+      reset([])
+      ownThreadEvent(query.ask ?? undefined)
+      return
+    }
+    if (query.state === 'proactive') {
+      setTyping(false)
+      reset([])
+      ownThreadEvent()
+      writeDismissed(false)
+      setProactiveDismissed(false)
+      return
+    }
+    if (query.state === 'session') {
+      setTyping(false)
+      reset(OPENING_MESSAGES)
+      return
+    }
+    if (query.state === 'sent') {
+      const prompt = query.ask || DEFAULT_SENT_DEMO_ASK
+      setTyping(false)
+      reset([])
+      ownThreadEvent(prompt)
+      setMessages([
+        { id: nextMessageId(), from: 'user', at: Date.now(), status: 'read', text: prompt },
+      ])
+      setTyping(true)
+      window.setTimeout(() => {
+        setTyping(false)
+        const reply = replyToAsk(prompt)
+        setMessages((current) => [...current, reply])
+      }, 900)
+    }
+  })
+
+  useEffect(() => {
+    if (!chatQuery.state || slug) return
+    const key = `${location.key}:${location.search}`
+    if (urlStateHandled.current === key) return
+    urlStateHandled.current = key
+    applyUrlState(chatQuery)
+  }, [chatQuery, location.key, location.search, slug])
+
+  // v13 (U272): Home's "Recent" lists your own conversations. /chat?thread=<id>
+  // reopens one from its record; every thread with something you said is
+  // recorded as it changes, with what it made.
+  const threadId = v13 && !slug ? new URLSearchParams(location.search).get('thread') : null
+  const threadHandled = useRef<string | null>(null)
+  // v13 (U274): this chat's Summary pop-up, built from the same record Recent keeps.
+  const [summaryOpen, setSummaryOpen] = useState(false)
+  function currentChatRecord() {
+    const built = sessionSlug ? versions.length > 1 : versions.length > 0
+    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
+    const live = chatRecordFrom(messages, made, sessionSlug, built ? draft.slug : sessionSlug)
+    return live ? keepWhatWasMade(live, findRecentChat(live.id)) : { id: 'current', title: 'Nothing asked yet', at: Date.now(), messages: [] }
+  }
+  const reopenThread = useEffectEvent((id: string) => {
+    const chat = findRecentChat(id)
+    if (!chat) return
+    setTyping(false)
+    reset(messagesOf(chat))
+  })
+  useEffect(() => {
+    if (!threadId) return
+    const key = `${location.key}:${threadId}`
+    if (threadHandled.current === key) return
+    threadHandled.current = key
+    reopenThread(threadId)
+  }, [threadId, location.key])
+
+  useEffect(() => {
+    // The demo conversation is nobody's own thread.
+    if (!v13 || messages === OPENING_MESSAGES) return
+    const built = sessionSlug ? versions.length > 1 : versions.length > 0
+    const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
+    const record = chatRecordFrom(messages, made, sessionSlug, built ? draft.slug : sessionSlug)
+    if (record) recordRecentChat(record)
+  }, [v13, messages, versions, draft, sessionSlug])
 
   /**
    * A door's state is spent once it has been played out.
@@ -471,7 +794,12 @@ export function ChatPage() {
     setApplied((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
   }
 
-  function applyChanges(label = 'Apply new changes') {
+  /** "a, b and c" */
+  function listOf(items: string[]) {
+    return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+  }
+
+  function applyChanges(label = 'Apply new changes', contents: string[] = []) {
     setSessionState('updating')
     // The request goes into the thread as the user's own line. Applying is a
     // thing they asked for, and a session that changes with nothing in the
@@ -482,10 +810,19 @@ export function ChatPage() {
     ])
     setDeckOpen(false)
     window.setTimeout(() => {
-      build(label)
+      const made = build(label)
       setMessages((current) => [
         ...current,
-        { id: nextMessageId(), from: 'aurelia', at: Date.now(), text: 'Sure, here it is:' },
+        // Carries the build it announces, so v3 can keep the result here —
+        // and in v3 says what went into it, so three results in a row are
+        // three different things rather than three "Sure, here it is:".
+        {
+          id: nextMessageId(),
+          from: 'aurelia',
+          at: Date.now(),
+          text: v3 && contents.length ? `Built ${made.label} with ${listOf(contents)}.` : 'Sure, here it is:',
+          build: made,
+        },
       ])
     }, 1400)
   }
@@ -500,9 +837,47 @@ export function ChatPage() {
    * while this runs.
    */
   function build(change: string) {
+    // v4 (U050): the first thing someone builds of their own — whichever door
+    // they came in by — is chapter 1 of their journey. A catalogue session
+    // being re-cut is somebody else's and does not start one.
+    if (v4 && !sessionSlug && !readJourney()) {
+      startJourney({ goal: answers?.goal ?? null, name: sessionNameOf(draft.title), slug: draft.slug, href: `/play/${draft.slug}` })
+    }
     setProgress(0)
     setSessionState('generating')
-    addVersion(change)
+    return addVersion(change)
+  }
+
+  /**
+   * Aurelia's answer to `text`, given the thread so far. Shared by the
+   * composer and by Home's hand-off so both answer the same way.
+   *
+   * A reply to one of Aurelia's own lines (U036) is answered as an edit to
+   * *that part*: the answer names it, so the change is visibly scoped rather
+   * than read as being about the whole session.
+   */
+  function answerFor(text: string, current: Message[], answering?: Message['replyTo']): Message {
+    const said = replyTo(text)
+    // v4: a first message the rules do not recognise is still a request for a
+    // first session. "I've noted that for the next revision" answered a person
+    // who had no session yet (J039, Dewi).
+    const reply = v4 && said === FALLBACK && !current.some((m) => m.build) ? replyTo('my first session') : said
+    // The deck comes over once, with the first reply that is a proposal.
+    // Without that, a thread started from Quick Start offered "Apply new
+    // changes (3)" over a deck nobody had handed over.
+    const proposed = current.some((item) => item.attachment === 'recommendations')
+    // Never both: the deck is a proposal, and the prompts exist precisely
+    // because there is nothing to propose yet.
+    const hands = !reply.prompts && !proposed && (reply.proposes || current.length <= 3)
+    const scoped = answering?.from === 'aurelia' ? `Just that part — ${lowerFirst(reply.text)}` : reply.text
+    return {
+      id: nextMessageId(),
+      from: 'aurelia',
+      at: Date.now(),
+      text: hands ? `${scoped}\n\nHere is what I would put in it:` : scoped,
+      ...(hands ? { attachment: 'recommendations' as const } : {}),
+      ...(reply.prompts ? { prompts: reply.prompts } : {}),
+    }
   }
 
   /**
@@ -511,6 +886,8 @@ export function ChatPage() {
    */
   function pushUserMessage(message: Omit<Message, 'id' | 'at' | 'status'>) {
     const id = nextMessageId()
+    // The daily check-in waits for this (U245).
+    markMessageSent()
     setMessages((current) => [...current, { ...message, id, at: Date.now(), status: 'sending' }])
 
     const setStatus = (status: Status) =>
@@ -537,32 +914,34 @@ export function ChatPage() {
       // Outside the updater below, and that is not a style choice: an updater
       // is expected to be pure and React runs it twice to check, so a build
       // started from inside one records the version twice.
-      if (reply.changes && stateRef.current === 'ready') build(message.text)
-      setMessages((current) => {
-        // The deck comes over once, with the first reply that is a proposal.
-        // Without that, a thread started from Quick Start offered "Apply new
-        // changes (3)" over a deck nobody had handed over.
-        const proposed = current.some((item) => item.attachment === 'recommendations')
-        // Never both: the deck is a proposal, and the prompts exist precisely
-        // because there is nothing to propose yet.
-        const hands = !reply.prompts && !proposed && (reply.proposes || current.length <= 3)
-        return [
-          ...current,
-          {
-            id: nextMessageId(),
-            from: 'aurelia',
-            at: Date.now(),
-            text: hands ? `${reply.text}\n\nHere is what I would put in it:` : reply.text,
-            ...(hands ? { attachment: 'recommendations' as const } : {}),
-            ...(reply.prompts ? { prompts: reply.prompts } : {}),
-          },
-        ]
-      })
+      const made = reply.changes && stateRef.current === 'ready' ? build(message.text) : undefined
+      setMessages((current) => [
+        ...current,
+        { ...answerFor(message.text, current, message.replyTo), ...(made ? { build: made } : {}) },
+      ])
     }, 2400)
   }
 
   function sendMessage(text: string) {
     pushUserMessage({ from: 'user', text })
+  }
+
+  /** What the composer sends: a typed line, carrying the reply if one is open. */
+  function sendTyped(text: string) {
+    pushUserMessage({
+      from: 'user',
+      text,
+      ...(replyingTo ? { replyTo: { id: replyingTo.id, from: replyingTo.from, text: replyingTo.text.slice(0, 160) } } : {}),
+    })
+    setReplyTarget(null)
+  }
+
+  function jumpTo(id: number) {
+    const el = scrollRef.current?.querySelector(`[data-message-id="${id}"]`)
+    if (!el) return
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    setFlashId(id)
+    window.setTimeout(() => setFlashId((current) => (current === id ? null : current)), 1400)
   }
 
   function sendVoice(transcript: string, durationMs: number) {
@@ -574,6 +953,25 @@ export function ChatPage() {
   // a transcript that drops the request but keeps the answer reads as a gap.
   // Only the acting on it stops.
   const showRecommendations = isEnabled('chat.recommendations')
+  // Whether Aurelia has handed over a deck in this thread — only then are its
+  // proposals part of the sheet's one list (v4).
+  const proposed = showRecommendations && messages.some((m) => m.attachment === 'recommendations') && (sessionState === 'idle' || sessionState === 'updating')
+  const suggestionOptions = asOptions(deck)
+  // v5 (U053): what the suggestions rest on, in words, for each row's Why.
+  const lastCheckIn = journey?.checkIns[journey.checkIns.length - 1]
+  const nextChapter = chapterTitle(v4 && journey ? journey.checkIns.length : null, versions.length)
+  const basisParts = [
+    findGoal(answers?.goal ?? null) ? `your goal (“${findGoal(answers?.goal ?? null)?.label}”)` : 'what you asked for in this conversation',
+    lastCheckIn ? `how you felt after your last chapter (“${MOOD_LABELS[lastCheckIn.mood - 1]}”)` : null,
+    answers?.wearable && answers.wearable !== 'none' ? 'your wearable' : null,
+  ].filter((part): part is string => Boolean(part))
+  // "a, b and c" — joined on the list, not by rewriting the last comma in the
+  // text, which also matched a comma inside the goal's own phrase.
+  const basisLine =
+    (basisParts.length > 1 ? `${basisParts.slice(0, -1).join(', ')} and ${basisParts[basisParts.length - 1]}` : basisParts[0]) + '.'
+  // v4: none of the chips undoes a choice made in onboarding (J039 F2) — no
+  // "Make it longer" for someone who picked 20 minutes.
+  const suggestions = v4 && answers ? suggestionsFor(answers) : SUGGESTIONS
   const canApply = sessionState === 'idle' || sessionState === 'updating'
 
   /**
@@ -587,16 +985,72 @@ export function ChatPage() {
    * apart from it.
    */
   const onDeck = track?.href === `/play/${draft.slug}`
+
+  /**
+   * Version 3 (U038): every build stays in the thread where it was asked
+   * for — apply three times, three results (v1.2, v1.3, v1.4) — the way an AI
+   * chat keeps each answer, instead of one card at the bottom that renames
+   * itself and makes the earlier cuts look gone. The newest carries the live
+   * status (building / ready / playing); the earlier ones say so and still
+   * play their own cut. The single bottom card remains for v1/v2, and for a
+   * state no message announced (a revert from Progress, say).
+   */
+  const resultInThread = v3 && messages.some((m) => m.build?.versionId === currentVersionId)
+  function buildCard(made: NonNullable<Message['build']>) {
+    const latest = made.versionId === currentVersionId
+    const playHref = `/play/${made.slug}?v=${made.versionId}`
+    const cardKey = `chat-${made.slug}-${made.label}`
+    const cardPreviewing = Boolean(v13 && track?.slug === cardKey && playing)
+    return (
+      <div className="u-message mt-12">
+        {latest && sessionState === 'generating' ? (
+          <SessionProgressCardV2 title={made.label} />
+        ) : (
+          <SessionReasoningCard
+            title={made.label}
+            status={latest ? readyStatus : 'Earlier version — tap to play'}
+            to={playHref}
+            by={sessionSlug ? undefined : CURRENT_USER}
+            onQuickPreview={
+              v13
+                ? () => previewSessionAudio(made.slug, made.label, playHref, sessionSlug ? undefined : CURRENT_USER)
+                : undefined
+            }
+            previewing={cardPreviewing}
+          />
+        )}
+      </div>
+    )
+  }
+  const hasSomethingToPlay = sessionSlug !== null || sessionState === 'ready'
   const readyStatus = !onDeck ? 'Ready to play' : playing ? 'Playing now' : 'Paused'
 
+  const proactiveMessage = proactive && (
+    <ProactiveMessage
+      proactive={proactive}
+      plan={v10}
+      onPlay={(slug) => navigate(`/play/${slug}`)}
+      onDismiss={() => dismissProactive(true)}
+      onRestore={() => dismissProactive(false)}
+      onConnect={() => navigate('/wellness', { state: { tab: 'Connect', returnToChat: slug ? `/chat/${slug}` : '/chat' } })}
+    />
+  )
+
   return (
-    <div className="flex h-[calc(100vh-54px)] flex-col bg-background-default lg:h-screen">
+    <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+      <PageMeta title="Aurelia Chat" />
+      {summaryOpen && (
+        <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />
+      )}
       <ChatHeader
         points="1,323"
         /* Once a session is on the deck the card below carries the transport,
            so a second play glyph in the header would be two controls for one
-           thing. */
-        canPlay={!empty && !track}
+           thing. And only once there is something of this thread to play
+           (U036): an existing session opened here, or a build that finished.
+           Before that the button played a stand-in recording, which read as
+           "your session" when the user had not generated anything yet. */
+        canPlay={!track && hasSomethingToPlay}
         /* The cockpit is about a session, so its transport plays that one.
            Hardcoded, it played Dolphins frequency whichever session you had
            open. A thread with no session behind it is one being built, and the
@@ -621,8 +1075,17 @@ export function ChatPage() {
            because Progress redirects to /sessions on a slug it cannot find,
            and a menu item that silently bounces you elsewhere is worse than
            one that is plainly unavailable. */
-        onInsights={insightsSlug ? () => navigate(`/progress/${insightsSlug}`) : undefined}
+        onInsights={
+          insightsSlug
+            ? // v4 (U051, D5): the Insights page is retired; its version history
+              // lives in Session details, the one history.
+              () => navigate(v4 && !RELEASES.aboutPage ? `/session/${insightsSlug}` : `/progress/${insightsSlug}`)
+            : undefined
+        }
         onMenu={openDrawer}
+        onSummary={v13 ? () => setSummaryOpen(true) : undefined}
+        onBack={v4 ? () => navigate('/home') : undefined}
+        menuLabels={v4 ? { insights: RELEASES.aboutPage ? 'About' : 'Session details', settings: 'Edit session' } : undefined}
         publishLabel={publishLabel}
         /* Only where something of this thread is actually live. A session that
            has never been published has nothing to take down, and offering it
@@ -648,15 +1111,27 @@ export function ChatPage() {
 
       {track && (
         <div className="px-20 pb-12">
-          <div className="mx-auto w-full max-w-[402px] lg:max-w-[720px]">
+          <div className="mx-auto w-full max-w-[402px] lg:max-w-[800px]">
             <MiniPlayer />
           </div>
         </div>
       )}
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-20">
-        <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16 lg:max-w-[720px]">
-          {empty && <EmptyThread name="Adam" />}
+        <div className="mx-auto flex min-h-full max-w-[402px] flex-col gap-4 pb-16 lg:max-w-[800px]">
+          {empty && v12 && (
+            <Suspense fallback={null}>
+              <ChatWelcomeV12 onPrompt={sendMessage} />
+            </Suspense>
+          )}
+          {empty && !v12 && !coachOn && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
+          {coachOn && (
+            <Suspense fallback={null}>
+              <CoachOpenerV15 onReply={sendTyped} />
+            </Suspense>
+          )}
+          {empty && v13 && <ChatDummyMusicStripV13 />}
+          {empty && proactiveMessage}
 
           {!empty && (
             <p className="text-style-caption mx-auto my-8 rounded-full bg-background-elevated px-12 py-4 text-text-secondary">
@@ -664,133 +1139,100 @@ export function ChatPage() {
             </p>
           )}
 
+          {/* v14 (U290): the journey prototype's moment, Aurelia first, the choices as quick replies. */}
+          <ProtoChatOpenerV14 />
+
           {messages.map((message, index) => {
             const previous = messages[index - 1]
-            const next = messages[index + 1]
             // A run is consecutive messages from the same sender inside two
-            // minutes: only its first bubble gets the avatar, only its last
-            // gets the timestamp.
+            // minutes: only its first bubble opens extra space above it.
+            // Kept here rather than in `ChatMessageItem`, since it is the one
+            // thing about a message that needs its neighbor — everything
+            // else about rendering one is self-contained.
             const startsRun = !previous || previous.from !== message.from || message.at - previous.at > 120_000
-            const endsRun = !next || next.from !== message.from || next.at - message.at > 120_000
-
-            // Stacked full width, not a scrolling rail: these are read one
-            // after another and the longest runs to two lines, which a rail
-            // would either clip or leave ragged.
-            const promptList = message.prompts?.length ? (
-              <div className="u-message mt-8 flex flex-col gap-8 pl-34">
-                {message.prompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => sendMessage(prompt)}
-                    className="u-press rounded-[20px] border border-border-subtle bg-surface-default px-16 py-14 text-left text-[14px] leading-[20px] text-text-primary"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            ) : null
-
-            const attached = message.attachment
-            const attachment =
-              typeof attached === 'object' ? (
-                <div
-                  className={`u-message mt-8 flex ${
-                    message.from === 'user' ? 'justify-end' : 'pl-34'
-                  }`}
-                >
-                  <AttachedSession slug={attached.session} />
-                </div>
-              ) : attached === 'recommendations' && showRecommendations ? (
-                deckOpen && canApply ? (
-                  <div className="u-message -mx-20 mt-12 flex gap-11 overflow-x-auto px-20 pb-4">
-                    {RECOMMENDATIONS.map((recommendation) => (
-                      <RecommendationCard
-                        key={recommendation.id}
-                        recommendation={recommendation}
-                        applied={applied.includes(recommendation.id)}
-                        onToggle={() => toggleRecommendation(recommendation.id)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  // Not indented under the avatar: the frame runs the deck the
-                  // full width of the message column and lets the front card
-                  // lead 4px into the gutter. It needs the room — indented,
-                  // the steps had to tighten on a narrow screen and the whole
-                  // point of the deck, the orbs behind, went back into hiding.
-                  <div className="u-message -ml-4 mt-12">
-                    <RecommendationDeck
-                      recommendations={RECOMMENDATIONS}
-                      count={applied.length || RECOMMENDATIONS.length}
-                      onOpen={canApply ? () => setDeckOpen(true) : undefined}
-                    />
-                  </div>
-                )
-              ) : null
-
-            if (message.from === 'aurelia') {
-              return (
-                <Fragment key={message.id}>
-                <div className={`u-message flex gap-10 pr-40 ${startsRun ? 'mt-12' : 'mt-2'}`}>
-                  <span className="w-24 shrink-0">
-                    {startsRun && <AureliaLogo iconSize={24} markOnly />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    {startsRun && (
-                      <p className="text-style-caption mb-2 text-text-secondary">Aurelia</p>
-                    )}
-                    <p className="text-style-body-small whitespace-pre-line text-text-primary">{message.text}</p>
-                    {endsRun && (
-                      <p className="text-style-caption mt-4 text-text-secondary">{clockTime(message.at)}</p>
-                    )}
-                  </div>
-                </div>
-                {promptList}
-                {attachment}
-                </Fragment>
-              )
-            }
 
             return (
-              <div key={message.id} className={`u-message flex flex-col items-end ${startsRun ? 'mt-12' : 'mt-2'}`}>
-                {message.voice ? (
-                  <VoiceMessage durationMs={message.voice.durationMs} transcript={message.text} />
-                ) : (
-                  <p className="text-style-body-small max-w-[283px] whitespace-pre-line rounded-16 bg-brand-default px-17 py-10 text-text-strong">
-                    {message.text}
-                  </p>
-                )}
-                {attachment}
-                {endsRun && (
-                  <span className="mt-4 flex items-center gap-4">
-                    <span className="text-style-caption text-text-secondary">{clockTime(message.at)}</span>
-                    {message.status && <StatusTicks status={message.status} />}
-                  </span>
-                )}
-              </div>
+              <ChatMessageItem
+                key={message.id}
+                message={message}
+                startsRun={startsRun}
+                showRecommendations={showRecommendations}
+                /* v4 (U051, D6): the deck never lays its cards out here — it
+                   opens the "+" sheet, the one list, so a change is never
+                   shown with two different scores. */
+                deckOpen={v4 ? false : deckOpen}
+                canApply={canApply}
+                applied={applied}
+                recommendations={deck}
+                onToggleRecommendation={toggleRecommendation}
+                onOpenDeck={() => (v4 ? setAddOpen(true) : setDeckOpen(true))}
+                chapter={
+                  RELEASES.chapterCard
+                    ? {
+                        title: nextChapter,
+                        onReview: () => setReviewOpen(true),
+                        onApply: () => applyChanges(undefined, deck.filter((r) => applied.includes(r.id)).map((r) => r.title)),
+                        applying: sessionState === 'updating',
+                      }
+                    : undefined
+                }
+                onSendPrompt={sendMessage}
+                onReply={limited || listening ? undefined : (m) => setReplyTarget(m)}
+                onJumpTo={jumpTo}
+                flash={flashId === message.id}
+                after={v3 && message.build ? buildCard(message.build) : undefined}
+              />
             )
           })}
 
-          {(sessionState === 'generating' || sessionState === 'ready') && (
+          {/* v10 (U261): the person's latest words, matched to a plan in plain words. */}
+          {v10 && lastBrief && (
+            <Suspense fallback={null}>
+              <FlipPlanCardV10 brief={lastBrief} />
+            </Suspense>
+          )}
+
+          {/* v8 (U243): the latest thing in the thread, so it is what the chat opens on. */}
+          {!empty && proactiveMessage}
+
+          {(sessionState === 'generating' || sessionState === 'ready') && !resultInThread && (
             <div className="u-message mt-12">
-              <SessionProgressCard
-                title={draft.title}
-                status={sessionState === 'ready' ? readyStatus : 'Creating your new session..'}
-                progress={sessionState === 'ready' ? null : progress}
-                to={sessionState === 'ready' ? `/play/${draft.slug}` : undefined}
-                /* Only a draft is renamed. A thread about a session that
-                   already exists is making a new cut of that session, which is
-                   still its author's — overriding here credited Adam for
-                   Sophia's session, and, because the override also keys the
-                   cut, left her session on the deck under the previous draft's
-                   name. */
-                by={sessionSlug ? undefined : CURRENT_USER}
-              />
+              {sessionState === 'ready' ? (
+                <SessionReasoningCard
+                  title={draft.title}
+                  status={readyStatus}
+                  to={`/play/${draft.slug}`}
+                  /* Only a draft is renamed. A thread about a session that
+                     already exists is making a new cut of that session, which is
+                     still its author's — overriding here credited Adam for
+                     Sophia's session, and, because the override also keys the
+                     cut, left her session on the deck under the previous draft's
+                     name. */
+                  by={sessionSlug ? undefined : CURRENT_USER}
+                  onQuickPreview={
+                    v13
+                      ? () =>
+                          previewSessionAudio(
+                            draft.slug,
+                            draft.title,
+                            `/play/${draft.slug}`,
+                            sessionSlug ? undefined : CURRENT_USER,
+                          )
+                      : undefined
+                  }
+                  previewing={Boolean(v13 && track?.slug === `chat-${draft.slug}-${draft.title}` && playing)}
+                />
+              ) : (
+                /* The animated build card is the only one now (U026). The
+                   static thumbnail + single line it replaced, and the
+                   chat.generatingV2 flag that chose between them, are gone. */
+                <SessionProgressCardV2 title={draft.title} />
+              )}
             </div>
           )}
 
-          {typing && (
+          {typing && v13 && <ThinkingV13 />}
+          {typing && !v13 && (
             <div className="u-message mt-12 flex items-center gap-10">
               <span className="w-24 shrink-0">
                 <AureliaLogo iconSize={24} markOnly />
@@ -807,31 +1249,43 @@ export function ChatPage() {
       {listening ? (
         <VoiceRecorder onSend={sendVoice} onCancel={() => setListening(false)} />
       ) : (
-        <div className="flex flex-col gap-8 pb-8 pt-8">
-          <div className="flex gap-8 overflow-x-auto px-20 pb-4">
+        <div className="flex flex-col gap-8 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
+          <div className="flex gap-8 overflow-x-auto px-20 pb-4 lg:mx-auto lg:w-full lg:max-w-[840px]">
             {/* Not while paused: applying changes starts a build, which is the
                 one thing the limit exists to stop. Leaving it live would make
                 the notice a suggestion rather than a limit. */}
             {!empty && !limited && applied.length > 0 && showRecommendations && canApply && (
+              // The one chip in this row with its own gradient hairline — it's
+              // the primary action among suggestions, same brand gradient as
+              // the recommendation cards (#FF881B -> #FFE682).
               <button
                 type="button"
-                onClick={() => applyChanges()}
+                onClick={() =>
+                  applyChanges(undefined, deck.filter((r) => applied.includes(r.id)).map((r) => r.title))
+                }
                 disabled={sessionState === 'updating'}
-                className="text-style-label flex h-40 shrink-0 items-center gap-6 whitespace-nowrap rounded-full border border-border-subtle bg-surface-default px-14 text-text-strong disabled:opacity-70"
+                style={{
+                  border: '1px solid transparent',
+                  backgroundImage:
+                    'linear-gradient(var(--color-surface-default), var(--color-surface-default)), linear-gradient(45deg, #FF881B, #FFE682)',
+                  backgroundOrigin: 'border-box',
+                  backgroundClip: 'padding-box, border-box',
+                }}
+                className="text-style-label flex h-40 shrink-0 items-center gap-6 whitespace-nowrap rounded-12 px-14 text-text-strong disabled:opacity-70"
               >
                 <WandSparkles size={13} />
                 {sessionState === 'updating' ? 'Updating..' : `Apply new changes (${applied.length})`}
               </button>
             )}
-            {empty && !limited && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
+            {empty && !limited && !v12 && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
             {!empty &&
               !limited &&
-              SUGGESTIONS.map((suggestion) => (
+              suggestions.map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
                   onClick={() => sendMessage(suggestion)}
-                  className="text-style-label flex h-40 shrink-0 items-center gap-6 whitespace-nowrap rounded-full border border-border-subtle bg-surface-default px-14 text-text-primary"
+                  className="text-style-label flex h-40 shrink-0 items-center gap-6 whitespace-nowrap rounded-12 border border-border-subtle bg-surface-default px-14 text-text-primary"
                 >
                   <WandSparkles size={13} />
                   {suggestion}
@@ -841,7 +1295,7 @@ export function ChatPage() {
 
           {limited && resetAt && (
             <div className="px-20">
-              <div className="mx-auto max-w-[402px] lg:max-w-[720px]">
+              <div className="mx-auto max-w-[402px] lg:max-w-[800px]">
                 <FreeLimitNotice
                   resetAt={resetAt}
                   onNewSession={() => navigate('/chat', { state: { fresh: true } })}
@@ -858,13 +1312,65 @@ export function ChatPage() {
               text/secondary. A disclaimer set smaller than the smallest thing
               around it reads as fine print somebody hopes you will skip. */}
           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
-            Aurelia AI can make mistakes. Check important info.
+            {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
+            {v10 && (
+              <>
+                {' '}
+                <Link to="/help-now" className="u-tap text-text-secondary underline underline-offset-2">
+                  Get help now
+                </Link>
+              </>
+            )}
           </p>
 
+          {empty && activeFeelingLabels.length > 0 && (
+            <div className="px-20">
+              <div
+                data-v13-chat-feelings=""
+                className="mx-auto flex max-w-[402px] items-center justify-between gap-10 rounded-16 border border-[#EAE2D6] bg-[#FCF8F2] px-14 py-8 lg:max-w-[800px]"
+              >
+                <div className="flex min-w-0 items-center gap-8">
+                  <span aria-hidden="true" className="size-7 shrink-0 rounded-full bg-[#E58A1F]" />
+                  <p className="truncate text-[13px] leading-[18px] text-[#7A6B5C]">
+                    Starting with{' '}
+                    <span className="font-medium text-[#231910]">{activeFeelingLabels.join(' · ')}</span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Clear selected feelings"
+                  onClick={() => {
+                    setDismissedFeelingSearch(location.search)
+                    setDraftClearSeq((n) => n + 1)
+                  }}
+                  className="u-press -mr-4 flex shrink-0 items-center gap-4 rounded-full px-8 py-4 text-[12px] font-medium text-[#6B5A49] transition-colors hover:bg-[#F2E9DC]"
+                >
+                  <X size={13} aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="px-20">
-            <div className="mx-auto max-w-[402px] lg:max-w-[720px]">
+            <div className="mx-auto max-w-[402px] lg:max-w-[800px]">
               <ChatComposer
-                onSend={sendMessage}
+                key={
+                  chatQuery.state === 'empty'
+                    ? dismissedFeelingSearch === location.search
+                      ? `cleared:${draftClearSeq}`
+                      : `empty:${location.search}`
+                    : 'default'
+                }
+                initialValue={
+                  chatQuery.state === 'empty' && dismissedFeelingSearch !== location.search
+                    ? (chatQuery.ask ?? '')
+                    : undefined
+                }
+                onSend={sendTyped}
+                replyingTo={replyingTo}
+                onCancelReply={() => setReplyTarget(null)}
+                askedAs={v14 && chatQuery.state === 'empty' && !chatQuery.ask ? askPlaceholderFor(chatQuery.from) : null}
                 onVoice={() => isEnabled('chat.voice') && setListening(true)}
                 onAdd={() => setAddOpen(true)}
                 canVoice={isEnabled('chat.voice')}
@@ -877,22 +1383,49 @@ export function ChatPage() {
 
       {addOpen && (
         <AddSheet
-          added={addPicks}
+          nextLabel={versions.length ? nextVersionLabel(versions[versions.length - 1].label) : draft.title}
+          // v4 (U051, D6): one list and one selection. The deck's proposals sit
+          // first in the sheet, picked as `applied` (what the deck and the
+          // Apply chip already use); anything else picked here joins them.
+          suggestions={v4 && proposed ? suggestionOptions : undefined}
+          basis={v5 ? basisLine : undefined}
+          added={v4 && proposed ? [...applied, ...addPicks] : addPicks}
           onToggle={(id) =>
-            setAddPicks((current) =>
-              current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
-            )
+            v4 && proposed && deck.some((r) => r.id === id)
+              ? toggleRecommendation(id)
+              : setAddPicks((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
           }
           onApply={() => {
+            const fromDeck = v4 && proposed ? deck.filter((r) => applied.includes(r.id)).map((r) => r.title) : []
+            const titles = [...fromDeck, ...addOptionTitles(addPicks)]
             setAddOpen(false)
             setAddPicks([])
             // Same path the chip takes — the sheet is another way to ask for
             // the same thing, so it must not grow a second way of doing it.
-            applyChanges(
-              addPicks.length === 1 ? 'Apply 1 change' : `Apply ${addPicks.length} changes`,
-            )
+            applyChanges(titles.length === 1 ? 'Apply 1 change' : `Apply ${titles.length} changes`, titles)
           }}
           onClose={() => setAddOpen(false)}
+        />
+      )}
+
+      {reviewOpen && (
+        <ReviewSheet
+          title={nextChapter}
+          changes={deck}
+          applied={applied}
+          onToggle={toggleRecommendation}
+          experiments={EXPERIMENTS}
+          picks={addPicks}
+          onTogglePick={(id) => setAddPicks((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))}
+          basis={v5 ? basisLine : undefined}
+          onApply={() => {
+            const titles = [...deck.filter((r) => applied.includes(r.id)).map((r) => r.title), ...addOptionTitles(addPicks)]
+            setReviewOpen(false)
+            setAddPicks([])
+            // The same path as the card's Apply and the chip.
+            applyChanges(titles.length === 1 ? 'Apply 1 change' : `Apply ${titles.length} changes`, titles)
+          }}
+          onClose={() => setReviewOpen(false)}
         />
       )}
 

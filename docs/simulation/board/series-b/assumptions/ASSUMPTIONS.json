@@ -1,0 +1,453 @@
+{
+ "note": "Assumptions are ours, set before looking and hidden from the brain. Values are read from the code; the audit fails if the code drifts from this file. Change one only in its own commit, before the run that uses it.",
+ "assumptions": [
+  {
+   "id": "A-resp",
+   "since": "U308 (d4f6336, 18 Dec 2026)",
+   "where": "src/admin/data/simulation/learningLoop.ts",
+   "what": "Each person reacts to each lead AKP with a fixed r in −1…+1: RESP_SHARED of it shared by everyone (the AKP), the rest the person’s own; seeded by `resp|akp|<id>` and `resp|<person>|<id>`. Adds RESP_MOOD × r to the mood lift of a chapter that AKP leads and RESP_PLAY × r to the chance of playing the next chapter.",
+   "values": {
+    "RESP_MOOD": 1.5,
+    "RESP_PLAY": 0.08,
+    "RESP_SHARED": 0.5,
+    "rollKeys": [
+     "resp|akp|<akpId>",
+     "resp|<personId>|<akpId>"
+    ]
+   }
+  },
+  {
+   "id": "A-card",
+   "since": "U310 (93468c7, 18 Dec 2026)",
+   "where": "docs/simulation/board/series-b/iteration1/simulate.mjs",
+   "what": "After a played chapter whose cards showed an insight the person had not seen, the next play chance moves by CARD_NEW; if every insight shown was a repeat, by CARD_REPEAT.",
+   "values": {
+    "CARD_NEW": 0.04,
+    "CARD_REPEAT": -0.02
+   }
+  },
+  {
+   "id": "A-life",
+   "since": "U311 (52c3bf0, 18 Dec 2026)",
+   "where": "docs/simulation/board/series-b/iteration3/life.mjs",
+   "what": "2 or 3 life events per person from their story, placed by the seed from day START_FROM over START_SPAN days; on an event day the play chance, the mood before and the typed-answer chance move by the event’s fixed effect; the person tells the coach with a chance raised by TELL_EXTRA up to TELL_MAX.",
+   "values": {
+    "EFFECT": {
+     "deadline": {
+      "play": -0.08,
+      "mood": -1,
+      "talk": 0.7,
+      "cal": true,
+      "label": "Deadline week"
+     },
+     "travel": {
+      "play": -0.12,
+      "mood": 0,
+      "talk": 0.8,
+      "cal": true,
+      "label": "Travel"
+     },
+     "sick-kid": {
+      "play": -0.15,
+      "mood": -1,
+      "talk": 0.6,
+      "cal": false,
+      "label": "Sick child"
+     },
+     "sick": {
+      "play": -0.15,
+      "mood": -1,
+      "talk": 0.6,
+      "cal": false,
+      "label": "Ill"
+     },
+     "shift-change": {
+      "play": -0.1,
+      "mood": -1,
+      "talk": 0.8,
+      "cal": false,
+      "label": "Shift change"
+     },
+     "bad-news": {
+      "play": -0.05,
+      "mood": -2,
+      "talk": 0.8,
+      "cal": false,
+      "label": "Bad news"
+     },
+     "good": {
+      "play": 0.03,
+      "mood": 1,
+      "talk": 1,
+      "cal": false,
+      "label": "A good day"
+     }
+    },
+    "EVENTS": {
+     "maya": [
+      {
+       "type": "deadline",
+       "what": "Launch week at work",
+       "len": 5
+      },
+      {
+       "type": "travel",
+       "what": "Work trip, two nights away",
+       "len": 3
+      },
+      {
+       "type": "bad-news",
+       "what": "A hard design review",
+       "len": 2
+      }
+     ],
+     "tomas": [
+      {
+       "type": "deadline",
+       "what": "Quarter-end close",
+       "len": 5
+      },
+      {
+       "type": "travel",
+       "what": "Client visit out of town",
+       "len": 3
+      }
+     ],
+     "siti": [
+      {
+       "type": "sick-kid",
+       "what": "Youngest down with a fever",
+       "len": 4
+      },
+      {
+       "type": "deadline",
+       "what": "Tax returns due at work",
+       "len": 5
+      }
+     ],
+     "ken": [
+      {
+       "type": "good",
+       "what": "His daughter visits",
+       "len": 3
+      },
+      {
+       "type": "bad-news",
+       "what": "A hard date: their wedding anniversary",
+       "len": 2
+      }
+     ],
+     "lina": [
+      {
+       "type": "shift-change",
+       "what": "Rota changed at short notice",
+       "len": 5
+      },
+      {
+       "type": "sick",
+       "what": "Caught a cold from the ward",
+       "len": 3
+      }
+     ],
+     "arjun": [
+      {
+       "type": "travel",
+       "what": "Conference abroad, time difference",
+       "len": 4
+      },
+      {
+       "type": "deadline",
+       "what": "On-call week",
+       "len": 5
+      }
+     ],
+     "sofia": [
+      {
+       "type": "deadline",
+       "what": "Report cards due",
+       "len": 5
+      },
+      {
+       "type": "sick",
+       "what": "A cold going round school",
+       "len": 3
+      }
+     ],
+     "budi": [
+      {
+       "type": "deadline",
+       "what": "Investor deadline",
+       "len": 5
+      },
+      {
+       "type": "travel",
+       "what": "Pitch trip",
+       "len": 3
+      },
+      {
+       "type": "bad-news",
+       "what": "A deal fell through",
+       "len": 2
+      }
+     ],
+     "grace": [
+      {
+       "type": "sick",
+       "what": "Flu",
+       "len": 4
+      },
+      {
+       "type": "good",
+       "what": "Her sister comes to stay",
+       "len": 2
+      }
+     ],
+     "hana": [
+      {
+       "type": "deadline",
+       "what": "Exam week",
+       "len": 5
+      },
+      {
+       "type": "bad-news",
+       "what": "Hard news from home",
+       "len": 2
+      },
+      {
+       "type": "good",
+       "what": "A classmate’s birthday party",
+       "len": 1
+      }
+     ]
+    },
+    "START_FROM": 3,
+    "START_SPAN": 35,
+    "TELL_EXTRA": 0.3,
+    "TELL_MAX": 0.9
+   }
+  },
+  {
+   "id": "A-voice",
+   "since": "U311 (52c3bf0, 18 Dec 2026)",
+   "where": "docs/simulation/board/series-b/iteration3/voices3.mjs",
+   "what": "How people answer (content and timing only, own roll keys): non-answers, answering something else on event days, rare typos, late replies, an unprompted message when an event starts. Proven content only by a null check under every seed.",
+   "values": {
+    "STYLE": {
+     "maya": {
+      "deflect": 0.16,
+      "aside": 0.3,
+      "typo": 0.08,
+      "late": 0.35
+     },
+     "tomas": {
+      "deflect": 0.12,
+      "aside": 0.25,
+      "typo": 0,
+      "late": 0.2
+     },
+     "siti": {
+      "deflect": 0.12,
+      "aside": 0.4,
+      "typo": 0.06,
+      "late": 0.5
+     },
+     "ken": {
+      "deflect": 0.06,
+      "aside": 0.35,
+      "typo": 0,
+      "late": 0.3
+     },
+     "lina": {
+      "deflect": 0.2,
+      "aside": 0.3,
+      "typo": 0.06,
+      "late": 0.55
+     },
+     "arjun": {
+      "deflect": 0.08,
+      "aside": 0.2,
+      "typo": 0,
+      "late": 0.15
+     },
+     "sofia": {
+      "deflect": 0.22,
+      "aside": 0.2,
+      "typo": 0,
+      "late": 0.3
+     },
+     "budi": {
+      "deflect": 0.15,
+      "aside": 0.35,
+      "typo": 0.12,
+      "late": 0.1
+     },
+     "grace": {
+      "deflect": 0.2,
+      "aside": 0.3,
+      "typo": 0,
+      "late": 0.45
+     },
+     "hana": {
+      "deflect": 0.08,
+      "aside": 0.35,
+      "typo": 0.05,
+      "late": 0.25
+     }
+    },
+    "FORMATS": [
+     "face",
+     "word",
+     "face",
+     "word",
+     "number"
+    ],
+    "READING": [
+     2,
+     4,
+     6,
+     8,
+     10
+    ]
+   }
+  },
+  {
+   "id": "L-v1",
+   "since": "U308 / U309 (18 Dec 2026)",
+   "where": "src/brain/akpWeights.ts, src/admin/data/simulation/learningLoop.ts",
+   "what": "The learner Iterations 1st to 4th (attempts 1 and 2) choose with: a Beta weight per AKP shared by everyone, lead-only credit against the brain’s adaptive forecast, minus counted NEG_WEIGHT times in the evidence, Thompson sampling. Kept unchanged for every file that already used it.",
+   "values": {
+    "NEG_WEIGHT": 2,
+    "POS_WEIGHT": 1,
+    "POINTS_PER_OBS": 2,
+    "PRIOR_A": 2,
+    "PRIOR_B": 2,
+    "SUPPORT_SHARE": 0.25
+   }
+  },
+  {
+   "id": "A-pace",
+   "since": "J438 (20 Dec 2026), 5th attempt 2",
+   "where": "docs/simulation/board/series-b/iteration5b/attempt2.mjs",
+   "what": "Pace by routine: a reminder or way back never lands in the person’s busy window; it is sent AFTER_BUSY minutes after it. Our rules read a reminder in the busy window only for a person whose trait says so (Siti: the persona rule’s −0.10 on a day after a miss); moved out of it, that existing term no longer applies (CLASH_LIFT, the term undone, no new number). Sensitivity: the arm zeroPace moves the reminder and keeps the term (the effect at zero).",
+   "values": {
+    "CLASH_LIFT": 0.1,
+    "AFTER_BUSY": 5,
+    "sensitivityArm": "zeroPace"
+   }
+  },
+  {
+   "id": "A-day",
+   "since": "J438 (20 Dec 2026), 5th attempt 2",
+   "where": "docs/simulation/board/series-b/iteration5b/attempt2.mjs",
+   "what": "One chapter a day: a chapter the plan puts on the day the last one was played (or earlier) is offered NEXT_DAY later. No new probability: no term of the play rule reads the calendar; days move which life events (A-life) and night-shift weeks a chapter meets. Sensitivity: the arm paceOnly (the way back and pace without it).",
+   "values": {
+    "NEXT_DAY": 1,
+    "sensitivityArm": "paceOnly"
+   }
+  },
+  {
+   "id": "L-v3",
+   "since": "J439 (20 Dec 2026), 7th attempt 1 (pre-registered with prereg/J439-iteration7-attempt1.json and pushed before any run)",
+   "where": "src/admin/data/simulation/personLearner3.ts",
+   "what": "Not an assumption about people: the product change of the 7th’s attempt 1, the learner the coach chooses practices with. L-v2’s estimate (the same reward, model and priors), but it picks the highest posterior mean + OPTIMISM × sd, with no stay rule; ties by the caller’s Thompson uniforms (no new roll). No new modelled effect, so no sensitivity arm: it acts only through A-resp (unchanged), and as our rules are the arms end identically (checked on every seed).",
+   "values": {
+    "OPTIMISM": 0.25,
+    "stay": "none"
+   }
+  },
+  {
+   "id": "A-cohort",
+   "since": "J440 (20 Dec 2026), 8th attempt 1 (registered in its own commit before prereg/J440-iteration8-attempt1.json)",
+   "where": "docs/simulation/board/series-b/iteration8/attempts.mjs",
+   "what": "The earlier people a population prior learns from (COHORTS cohorts of ten) are like the measured ten: the same needs and profiles, their own days, answers, play, life events and own part of A-resp re-rolled under their own seed (<seed>~w<k>), and they live in the same world: each practice’s shared part of A-resp is the measured seed’s. Sensitivity: transfer false (the shared part re-rolled too, so nothing they taught carries), reported, never judged.",
+   "values": {
+    "COHORTS": 3,
+    "earlierPeople": 30,
+    "seeds": "<seed>~w1 … ~w<COHORTS>",
+    "ids": "<id>~w<k>",
+    "sensitivityArm": "transfer: false"
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "id": "D-rule-v3",
+   "by": "the product owner",
+   "since": "J434 (20 Dec 2026)",
+   "where": "src/admin/data/simulation/verdict.ts (RULE3, judge3); pre-registered in docs/simulation/board/series-b/prereg/J434-rule-v3.json",
+   "what": "Asked what a retention change like Iteration 5th is judged on from the next iteration, the product owner answered “Mood dan retensi” (mood and retention). Verdict rule version 3 from Iteration 7th: mood per person and retention (chapters played per person) are co-primaries under Holm; Better when one is clearly better and the other held; guards end outcome and safety pauses. Iterations 1st to 6th keep their rule v2 verdicts.",
+   "values": {
+    "version": 3,
+    "from": 7,
+    "alpha": 0.05,
+    "coPrimaries": [
+     "mood",
+     "played"
+    ],
+    "guards": [
+     "end",
+     "care"
+    ],
+    "moodMargin": 0.05
+   }
+  },
+  {
+   "id": "D-rule-v3.1",
+   "by": "the lead, as head of product (the product owner delegated it: “the best, and in line with the business owner’s goal”)",
+   "since": "J438 (20 Dec 2026), open item O81",
+   "where": "src/admin/data/simulation/verdict.ts (RULE3_1, judge31); pre-registered in docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json",
+   "what": "Rule version 3, amended: the safety-pause guard reads safety pauses per chapter played (a rate, per arm and seed), the count shown beside it. A count penalises a retention gain (more chapters played, more pauses, though no chapter is riskier), which blocks the business owner’s goal of more people coming back; a rate still guards that each chapter is not riskier. Power-checked again (power/power3.mjs, rate). Still to be confirmed by the clinical lead (a note under O79, not a blocker). 1st to 6th keep their verdicts; 5th and 6th show a post-hoc rule v3.1 line, labelled.",
+   "values": {
+    "amendment": "3.1",
+    "careGuard": "rate",
+    "version": 3,
+    "alpha": 0.05,
+    "coPrimaries": [
+     "mood",
+     "played"
+    ],
+    "guards": [
+     "end",
+     "care"
+    ],
+    "moodMargin": 0.05
+   }
+  },
+  {
+   "id": "D-7-good",
+   "by": "the lead, as head of product, told to the product owner (“repeat with different parameters until the result is good”)",
+   "since": "J439 (20 Dec 2026)",
+   "where": "docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.{md,json}; iteration7/simulate.mjs",
+   "what": "How the 7th to 10th are run: good = Better under rule v3.1 against the current best product on fresh discovery seeds AND on fresh confirmation seeds of the same size; each attempt a new pre-registered hypothesis, three at most per iteration; never the same comparison on other seeds, a changed analysis or assumed effect, or dropped seeds. A change acting only through which practice leads is judged under A-resp (as J430), our rules reported as the null check.",
+   "values": {
+    "attemptsMax": 3,
+    "confirmation": "same size, fresh",
+    "rule": "3.1"
+   }
+  },
+  {
+   "id": "D-O84",
+   "by": "the lead, as head of product (the product owner: nothing needs asking)",
+   "since": "J440 (20 Dec 2026), open item O84 closed",
+   "where": "docs/simulation/board/series-b/prereg/J440-iteration8-attempt1.{md,json}; WORK-JOURNAL O84",
+   "what": "From the 8th each iteration is judged primarily under A-resp (each person responds differently to each practice): as our rules are no product change can move mood by construction, and per-person difference between practices is the premise of the personalisation. Every verdict also reports our rules as the null check; the board labels A-resp as an assumption the real pilot must verify (the pilot logs which practice each check-in follows).",
+   "values": {
+    "primary": "assumed (A-resp)",
+    "nullCheck": "asIs (our rules)",
+    "from": 8
+   }
+  },
+  {
+   "id": "D-null-exact",
+   "by": "the lead, as head of product",
+   "since": "J440 (20 Dec 2026), step 0",
+   "where": "docs/simulation/board/series-b/power/aa-null.mjs (aa-null.json); iteration8/power.mjs",
+   "what": "A power check’s A/A null is read with the test’s exact null (N seeds drawn without replacement, each pair’s arms swapped with probability 1/2), not by resampling one finite pool with replacement, which carries that pool’s chance A/A difference into every resample (the 7th’s 24% at N = 100; five fresh pools 0.2% to 10.8%; the exact null 1.9%, and the 7th re-read with it would have adopted 50, not 100). The bootstrap null is reported beside it. The attempt’s own power is still estimated by resampling.",
+   "values": {
+    "null": "exact (swap, without replacement)",
+    "reported": "bootstrap",
+    "from": 8
+   }
+  }
+ ]
+}

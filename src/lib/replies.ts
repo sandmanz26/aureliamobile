@@ -63,11 +63,47 @@ interface Rule {
   reply: Reply
 }
 
-const RULES: Rule[] = [
+export type { Rule }
+
+export const RULES: Rule[] = [
+  // ------------------------------------------------------- onboarding --
+  // U047 (v4): the brief onboarding writes opens with "my first session".
+  // First of all, because the brief carries a length, a voice and a feeling,
+  // each of which some later rule would answer on its own — "10 minutes"
+  // would get the duration reply to a person who has just set everything up.
+  {
+    id: 'first-session',
+    test: /\bmy first session\b/,
+    reply: {
+      text: 'Thank you — that is enough to start. I will build your first session around it. Listen once, tell me how it felt, and the next chapter changes with you.',
+      proposes: true,
+    },
+  },
   // ------------------------------------------------------------- no answer --
   // First, deliberately. "I don't know" contains words other rules would
   // happily match, and a bare "?" would fall through to the fallback, which
   // answers a question that was never asked.
+  {
+    // U036 — Home's "Not sure" feeling chip, and anyone who says the same in
+    // their own words. Above `dont-know`, whose prompts are about a
+    // meditation the user has already made: someone who cannot name how they
+    // feel has made nothing yet, and needs smaller, nameable states instead.
+    // Each prompt is written to land on an existing rule when tapped
+    // (stress, tired, cannot-sleep, focus), so choosing one gets a proposal.
+    id: 'unsure-feeling',
+    test: /\b(not sure|don['’]?t know|do not know|no idea)\b.*\bfeel/,
+    reply: {
+      text: 'That’s more common than you’d think — feelings are easier to recognise than to name. Which of these is closest right now?',
+      prompts: [
+        'My body feels tense and I’m on edge',
+        'My mind won’t stop racing and I feel overwhelmed',
+        'I feel flat and drained',
+        'I can’t sleep and want to unwind',
+        'I’m distracted and can’t concentrate',
+      ],
+    },
+  },
+
   {
     id: 'dont-know',
     // `?` is anchored — "what should I do?" is a question, not a shrug. The
@@ -257,7 +293,7 @@ const RULES: Rule[] = [
  * It says what it actually did — took the note — rather than pretending to
  * have understood, because a confident non-answer is worse than a plain one.
  */
-const FALLBACK: Reply = {
+export const FALLBACK: Reply = {
   text: 'Got it — I’ve noted that for the next revision of your session.',
 }
 

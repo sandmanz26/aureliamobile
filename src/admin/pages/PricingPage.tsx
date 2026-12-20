@@ -142,7 +142,7 @@ export function PricingPage() {
                       <td key={plan.id} className="px-10 py-9 text-center">
                         {typeof value === 'boolean' ? (
                           value ? (
-                            <Check size={14} className="mx-auto text-adm-good" aria-label="Included" />
+                            <Check size={14} className="mx-auto text-adm-good-ink" aria-label="Included" />
                           ) : (
                             <Minus size={14} className="mx-auto text-adm-muted" aria-label="Not included" />
                           )

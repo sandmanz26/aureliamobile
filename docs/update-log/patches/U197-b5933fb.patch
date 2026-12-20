@@ -1,0 +1,768 @@
+From b5933fbee0722009f559de1af710b9b61b28d8f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 08:07:09 +0000
+Subject: [PATCH] =?UTF-8?q?Buyer=20agent=20v2:=20cluster=20=C3=97=20person?=
+ =?UTF-8?q?a=20buyers=20on=20today's=20variables,=20v1=20=E2=86=94=20v2=20?=
+ =?UTF-8?q?switch=20and=20what=20changed=20(U197,=20J270)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/admin/data/buyerAgentV2.test.ts           |  61 +++
+ src/admin/data/buyerAgentV2.ts                | 401 ++++++++++++++++++
+ src/admin/data/elementVersions.ts             |   8 +
+ src/admin/data/pageHelp.ts                    |  11 +-
+ .../pages/reports/BuyerAgentReportPage.tsx    |  14 +-
+ src/admin/pages/reports/BuyerAgentV2.tsx      | 160 +++++++
+ src/versions/releases.ts                      |   2 +
+ 7 files changed, 655 insertions(+), 2 deletions(-)
+ create mode 100644 src/admin/data/buyerAgentV2.test.ts
+ create mode 100644 src/admin/data/buyerAgentV2.ts
+ create mode 100644 src/admin/pages/reports/BuyerAgentV2.tsx
+
+diff --git a/src/admin/data/buyerAgentV2.test.ts b/src/admin/data/buyerAgentV2.test.ts
+new file mode 100644
+index 0000000..9593f75
+--- /dev/null
++++ b/src/admin/data/buyerAgentV2.test.ts
+@@ -0,0 +1,61 @@
++import { describe, expect, it } from 'vitest'
++import { BUYER_AGENT_VERSION, BUYER_AGENT_VERSIONS, OFFERS, PER_CLUSTER, V2_SEED, runV2Buyers, v1Headline, v2Deltas, v2Findings, v2Tallies } from './buyerAgentV2'
++import { v9Tallies } from './buyerRunV9'
++
++describe('buyer agent v2 (U197)', () => {
++  it('is versioned: the registry ends on this module and numbers count up', () => {
++    expect(BUYER_AGENT_VERSION).toBe(2)
++    expect(BUYER_AGENT_VERSIONS.map((v) => v.version)).toEqual([1, 2])
++    expect(v2Tallies().version).toBe(BUYER_AGENT_VERSION)
++  })
++
++  it('is deterministic: the same seed gives the same buyers', () => {
++    expect(JSON.stringify(runV2Buyers(V2_SEED + 1))).toBe(JSON.stringify(runV2Buyers(V2_SEED + 1)))
++    expect(JSON.stringify(runV2Buyers())).toBe(JSON.stringify(runV2Buyers(V2_SEED)))
++    expect(v2Tallies().buyers).toBe(V2_PIN.buyers)
++    expect(v2Tallies().bestPrice).toBe(V2_PIN.bestPrice)
++  })
++
++  it('has one buyer per cluster × persona and shares that sum', () => {
++    const x = v2Tallies()
++    expect(x.clusters).toBe(195)
++    expect(x.n).toBe(195 * PER_CLUSTER)
++    expect(x.offers.map((o) => o.offer)).toEqual(OFFERS)
++    expect(x.offers.reduce((t, o) => t + o.n, 0)).toBe(x.n)
++    expect(x.offers.reduce((t, o) => t + o.buyers, 0)).toBe(x.buyers)
++    expect(x.objections.reduce((t, o) => t + o.count, 0) + x.buyers).toBe(x.n)
++    expect(x.states.reduce((t, s) => t + s.n, 0)).toBe(x.n)
++    expect(x.clusters_.reduce((t, r) => t + r.n, 0)).toBe(x.n)
++    expect(x.segments.reduce((t, r) => t + r.n, 0)).toBe(x.n)
++    expect(x.business.reduce((t, r) => t + r.n, 0)).toBe(x.n)
++  })
++
++  it('ranks by margin × likelihood, highest first', () => {
++    const r = v2Tallies().clusters_
++    for (let i = 1; i < r.length; i++) expect(r[i - 1].score).toBeGreaterThanOrEqual(r[i].score)
++  })
++
++  it('every buyer is consistent: buys only with a price, margin = revenue − cost', () => {
++    for (const b of runV2Buyers()) {
++      if (b.buys) expect(b.price).not.toBeNull()
++      expect(b.objection === 'none').toBe(b.buys)
++      expect(Math.abs(b.margin - (b.revenue - b.cost))).toBeLessThan(0.02)
++      expect(b.p).toBeGreaterThanOrEqual(0)
++      expect(b.p).toBeLessThanOrEqual(0.95)
++    }
++  })
++
++  it('leaves v1 unchanged (test 9 pinned)', () => {
++    const x = v9Tallies()
++    expect([x.n, x.payA.yes, x.payB.yes, x.paidA, x.paidB]).toEqual(V1_PIN)
++    expect(v1Headline().payYes).toBe(x.payB.yes)
++  })
++
++  it('writes deltas and findings', () => {
++    expect(v2Deltas().length).toBe(5)
++    expect(v2Findings().length).toBe(5)
++  })
++})
++
++const V1_PIN = [975, 170, 245, 286.5, 373]
++const V2_PIN = { buyers: 294, bestPrice: 70 }
+diff --git a/src/admin/data/buyerAgentV2.ts b/src/admin/data/buyerAgentV2.ts
+new file mode 100644
+index 0000000..7a7f91c
+--- /dev/null
++++ b/src/admin/data/buyerAgentV2.ts
+@@ -0,0 +1,401 @@
++// Buyer agent v2 (U197, J270). The product owner: "we built the buyer agent
++// before; with the data variables we have now it should get better. Iterate
++// on it again, and there must be versioning."
++//
++// v1 is every buyer test up to test 9 (buyerRunV9.ts), unchanged and still
++// shown on /admin/reports/buyer-agent. v2 is a second model built on the
++// variables that exist now:
++//
++//   - Audience CNN: 195 persona clusters, his five segments, behavioural
++//     states, our mapped dimension and B2C/B2B/B2B2C (audienceCnn.ts);
++//   - the 125 StateFlips with chance, chapters and cost per flip, all from the
++//     one model (stateFlipCosts.ts → stateFlipFormulas.ts);
++//   - the chapter time model (chapters.ts flipTime: minutes a day → days);
++//   - the Buyer StateFlip states from the Brand workbook's Audience Emotions
++//     sheet (doubtful → trusting);
++//   - the competitor price anchors (competitorsReport.ts);
++//   - the 1,000 v4 personas, their condition and Wellness Identity.
++//
++// One simulated buyer = one cluster × one persona living that cluster's
++// situation. Everything is seeded, so every run gives the same buyers. Every
++// constant below is labelled: `source` when it is read from a file here,
++// `ours` when it is our assumption. Every result is a prediction about
++// synthetic people, never a measurement.
++//
++// Versioning: BUYER_AGENT_VERSIONS is the registry. A v3 adds a row there and
++// its own module; v1 and v2 stay runnable and are pinned in tests.
++
++import { AKP_SOURCE } from './generated/akpSource'
++import { audienceClusters, MAPPING_BY, SEGMENT_ORDER, type AudienceCluster, type BusinessSegment } from './audienceCnn'
++import { flipTime } from './chapters'
++import { COMPETITORS } from './competitorsReport'
++import { conditionsV4, type ConditionV4 } from './personaConditionV4'
++import { identitiesV4, type IdentityV4 } from './personaIdentityV4'
++import { generatePersonasV4, type PersonaV4 } from './personasV4'
++import { stateFlipCosts, type FlipCostRow } from './stateFlipCosts'
++import { v9Tallies } from './buyerRunV9'
++import { APP_PLUS } from './buyerPlay'
++
++/* ------------------------------------------------------------- Versioning */
++
++export interface BuyerAgentVersion {
++  version: number
++  date: string
++  uid: string
++  name: string
++  /** The data module that runs it. */
++  module: string
++  summary: string
++}
++
++/** Every buyer agent model, oldest first. A v3 appends a row. */
++export const BUYER_AGENT_VERSIONS: BuyerAgentVersion[] = [
++  { version: 1, date: '2026-11-28', uid: 'U116', name: 'Buyer agent v1 (tests 1–9, U116 to U164)', module: 'buyerRunV9.ts and earlier', summary: 'Personas read one offer at $10 a month; try and pay scores from written rules; one price.' },
++  { version: 2, date: '2026-12-04', uid: 'U197', name: 'Buyer agent v2', module: 'buyerAgentV2.ts', summary: 'Cluster × persona buyers with a problem StateFlip, time, a buyer emotional state, anchored willingness to pay, three offers, margin per buyer.' },
++]
++export type { BusinessSegment }
++export const BUYER_AGENT_VERSION = 2 as const
++export const V2_SEED = 20270
++/** Personas drawn per cluster. Ours. */
++export const PER_CLUSTER = 5
++
++/* ------------------------------------------------------------ Assumptions */
++
++export type AssumptionKind = 'source' | 'ours'
++export interface Assumption { id: string; label: string; value: string; kind: AssumptionKind; from: string }
++
++const price = (id: string) => COMPETITORS.find((c) => c.id === id)!.pricing
++
++/** Competitor anchors, yearly USD. The numbers are read off their pricing lines (competitorsReport.ts). */
++export const ANCHORS = {
++  calmHeadspace: 69.99,
++  wakingUp: 139.99,
++  /** Headspace small-business seats $45–69.99 a year: the midpoint. */
++  b2bSeat: 57.5,
++} as const
++
++/** The yearly price points tested (USD). $100 is the app's yearly Plus price. Ours. */
++export const PRICE_LADDER = [49, 70, APP_PLUS.yearly, 140] as const
++
++/** The Buyer StateFlip ladder: five states from his Audience Emotions sheet, ordered by us. */
++export const BUYER_STATES = [
++  { id: 0, name: 'Doubtful', akp: 'AE22' },
++  { id: 1, name: 'Wary', akp: 'AE29' },
++  { id: 2, name: 'Curious', akp: 'AE21' },
++  { id: 3, name: 'Hopeful', akp: 'AE23' },
++  { id: 4, name: 'Trusting', akp: 'AE26' },
++] as const
++export type BuyerStateId = 0 | 1 | 2 | 3 | 4
++
++const AE = (AKP_SOURCE.brandMarketing.sheets.find((s) => s.sheet === 'Audience Emotions & States')?.rows ?? []) as { id: string; name: string; transition: string }[]
++/** Each ladder state with his row's name and transition. */
++export const buyerStateRows = () => BUYER_STATES.map((s) => {
++  const r = AE.find((x) => x.id === s.akp)
++  return { ...s, sheetName: r?.name ?? s.akp, transition: r?.transition ?? '' }
++})
++
++export const K = {
++  startState: { distrustful: 0, skeptical: 1, curious: 2, enthusiastic: 3 } as Record<PersonaV4['aiAttitude'], number>,
++  /** A past app that they stopped: one step down. */
++  stoppedApp: -1,
++  /** The offer names their StateFlip and shows their chance (test 8's lever): one step up when the chance is at least this. */
++  chanceStepAt: 0.5,
++  /** A partner (clinic, coach, insurer) vouches: one step up. */
++  partnerStep: 1,
++  stateBuy: [0.05, 0.15, 0.35, 0.55, 0.75],
++  stateWtp: [0.55, 0.75, 0.95, 1.1, 1.25],
++  income: { low: 0.6, middle: 1, high: 1.5 } as Record<PersonaV4['income'], number>,
++  /** Days to the flip that still feel worth it; beyond, the chance to buy shrinks in proportion. */
++  daysOk: 60,
++  /** Objection "time" from this many days. */
++  daysTooLong: 90,
++  noEnglish: 0.3,
++  fitLow: 0.4,
++  jitter: 0.15,
++  /** The employer pays: an employee takes a funded seat more readily. */
++  seatLift: 1.2,
++  storeFee: 0.15,
++  partnerShare: 0.7,
++  flipsPerYear: 1,
++} as const
++
++export const ASSUMPTIONS: Assumption[] = [
++  { id: 'anchor-calm', label: 'Default price anchor', value: `$${ANCHORS.calmHeadspace}/yr`, kind: 'source', from: `Calm ${price('calm')} · Headspace ${price('headspace')}` },
++  { id: 'anchor-wu', label: 'Anchor for Seekers, Explorers and people who value growth', value: `$${ANCHORS.wakingUp}/yr`, kind: 'source', from: `Waking Up ${price('wakingup')}` },
++  { id: 'seat', label: 'B2B seat price', value: `$${ANCHORS.b2bSeat}/yr`, kind: 'source', from: 'Headspace small business $45–69.99 a year, midpoint' },
++  { id: 'ladder', label: 'Prices tested', value: PRICE_LADDER.map((p) => `$${p}`).join(', ') + ' a year', kind: 'ours', from: '$100 is the app’s yearly Plus price (buyerPlay.ts)' },
++  { id: 'per-cluster', label: 'Buyers per cluster', value: `${PER_CLUSTER} personas, seeded (${V2_SEED})`, kind: 'ours', from: 'v4 personas living the cluster’s situations; all non-risk personas when it maps none' },
++  { id: 'flip', label: 'Problem StateFlip', value: 'the cluster’s first mapped StateFlip, else the persona’s own', kind: 'ours', from: `audienceCnn.ts (${MAPPING_BY}), personaIdentityV4.ts` },
++  { id: 'chance', label: 'Chance, chapters, cost per flip', value: 'per StateFlip, from the one model', kind: 'source', from: 'stateFlipCosts.ts → stateFlipFormulas.ts' },
++  { id: 'time', label: 'Time', value: `the persona’s minutes a day → days to the flip; full chance to buy up to ${K.daysOk} days, then × ${K.daysOk}/days`, kind: 'ours', from: 'minutes from personaConditionV4.ts, days from chapters.ts flipTime' },
++  { id: 'state', label: 'Buyer emotional state', value: 'AI attitude: distrustful Doubtful, sceptical Wary, curious Curious, enthusiastic Hopeful; stopped an app −1; own chance ≥ 50% shown +1; partner +1', kind: 'ours', from: 'Audience Emotions sheet AE22, AE29, AE21, AE23, AE26 (Brand workbook)' },
++  { id: 'buy', label: 'Chance to buy by state', value: K.stateBuy.map((x, i) => `${BUYER_STATES[i].name} ${Math.round(x * 100)}%`).join(', '), kind: 'ours', from: 'ours, to calibrate on a real test' },
++  { id: 'wtp', label: 'Willingness to pay', value: `anchor × income (${Object.entries(K.income).map(([k, v]) => `${k} ${v}`).join(', ')}) × state (${K.stateWtp.join(', ')}) × (0.7 + 0.6 × chance) × ±${K.jitter * 100}% seeded`, kind: 'ours', from: 'ours; anchors are the competitors’' },
++  { id: 'offer', label: 'Offer', value: 'the cluster’s business segment: B2C subscription, B2B seat (employer pays, no price objection, × 1.2), B2B2C through a partner (+1 state, partner keeps 30%)', kind: 'ours', from: `audienceCnn.ts business segment (${MAPPING_BY})` },
++  { id: 'english', label: 'Not reading English', value: `chance to buy × ${K.noEnglish}`, kind: 'ours', from: 'the app is English only' },
++  { id: 'margin', label: 'Margin per buyer, one year', value: `revenue (B2C less ${K.storeFee * 100}% store fee; B2B seat; B2B2C ${K.partnerShare * 100}% share) − ${K.flipsPerYear} StateFlip served at its cost`, kind: 'ours', from: 'no acquisition cost, no churn inside the year' },
++  { id: 'risk', label: 'Risk-flagged personas', value: 'never offered anything', kind: 'source', from: 'personasV4.ts routing' },
++]
++
++/* ------------------------------------------------------------------ Model */
++
++export type Offer = 'B2C subscription' | 'B2B seat' | 'B2B2C partner'
++export const OFFER_OF: Record<BusinessSegment, Offer> = { B2C: 'B2C subscription', B2B: 'B2B seat', B2B2C: 'B2B2C partner' }
++export const OFFERS: Offer[] = ['B2C subscription', 'B2B seat', 'B2B2C partner']
++export type Objection = 'none' | 'language' | 'trust' | 'price' | 'time' | 'fit' | 'not now'
++export const OBJECTIONS: Objection[] = ['language', 'trust', 'price', 'time', 'fit', 'not now']
++export const OBJECTION_LABEL: Record<Objection, string> = {
++  none: 'Buys',
++  language: 'Not in my language',
++  trust: 'I don’t trust it yet',
++  price: 'Too expensive for me',
++  time: 'Takes too long',
++  fit: 'Not sure it works for me',
++  'not now': 'Not now',
++}
++
++export interface V2Buyer {
++  id: string
++  cluster: string
++  segment: string
++  business: BusinessSegment
++  offer: Offer
++  personaId: string
++  personaName: string
++  flipId: string
++  flipTitle: string
++  chance: number
++  chapters: number
++  minutesPerDay: number
++  days: number
++  state: BuyerStateId
++  wtp: number
++  /** The highest tested price at or under their willingness to pay (yearly, USD); null when none. B2B: the seat. */
++  price: number | null
++  /** Chance to buy, 0–1. */
++  p: number
++  buys: boolean
++  objection: Objection
++  revenue: number
++  cost: number
++  margin: number
++  /** p × margin when a price fits, else 0. */
++  expectedMargin: number
++}
++
++function rng(seed: number) {
++  let a = seed >>> 0
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0
++    let t = a
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++
++const r2 = (x: number) => Math.round(x * 100) / 100
++const clampState = (x: number) => Math.max(0, Math.min(4, x)) as BuyerStateId
++
++const DAYS = new Map<string, number>()
++function daysFor(chapters: number, minutes: number) {
++  const k = `${chapters}:${minutes}`
++  let d = DAYS.get(k)
++  if (d === undefined) DAYS.set(k, (d = flipTime(Math.max(1, Math.round(chapters)), minutes).days))
++  return d
++}
++
++export function anchorOf(id: IdentityV4): number {
++  return id.archetype === 'Seeker' || id.archetype === 'Explorer' || id.value === 'growth' ? ANCHORS.wakingUp : ANCHORS.calmHeadspace
++}
++
++/** One buyer, pure given its inputs and draws. */
++export function simulateBuyer(input: {
++  cluster: Pick<AudienceCluster, 'name' | 'segment'> & { business: BusinessSegment }
++  p: PersonaV4
++  c: ConditionV4
++  id: IdentityV4
++  flip: FlipCostRow
++  draws: [number, number]
++}): V2Buyer {
++  const { cluster, p, c, id, flip, draws } = input
++  const offer = OFFER_OF[cluster.business]
++  const chance = flip.meanChance
++  const days = daysFor(flip.medianChapters, c.minutesPerDay)
++  let s = K.startState[p.aiAttitude] + (p.priorAppOutcome === 'stopped' ? K.stoppedApp : 0)
++  s = clampState(s)
++  if (chance >= K.chanceStepAt) s++
++  if (offer === 'B2B2C partner') s += K.partnerStep
++  const state = clampState(s)
++  const wtp = r2(anchorOf(id) * K.income[p.income] * K.stateWtp[state] * (0.7 + 0.6 * chance) * (1 - K.jitter + 2 * K.jitter * draws[0]))
++  const fits = PRICE_LADDER.filter((x) => x <= wtp)
++  const price = offer === 'B2B seat' ? ANCHORS.b2bSeat : fits.length ? fits[fits.length - 1] : null
++  const timeFit = Math.min(1, K.daysOk / Math.max(1, days))
++  const pRaw = K.stateBuy[state] * timeFit * (p.readsEnglish ? 1 : K.noEnglish) * (offer === 'B2B seat' ? K.seatLift : 1)
++  const pBuy = r2(price === null ? 0 : Math.min(0.95, pRaw))
++  const buys = draws[1] < pBuy
++  const objection: Objection = buys ? 'none'
++    : !p.readsEnglish ? 'language'
++      : state <= 1 ? 'trust'
++        : price === null ? 'price'
++          : days > K.daysTooLong ? 'time'
++            : chance < K.fitLow ? 'fit'
++              : 'not now'
++  const revenue = price === null ? 0 : r2(offer === 'B2C subscription' ? price * (1 - K.storeFee) : offer === 'B2B seat' ? price : price * K.partnerShare)
++  const cost = r2(flip.costPerFlip * K.flipsPerYear)
++  const margin = r2(revenue - cost)
++  return {
++    id: `${cluster.name}·${p.id}`, cluster: cluster.name, segment: cluster.segment, business: cluster.business, offer,
++    personaId: p.id, personaName: p.name, flipId: flip.flip.id, flipTitle: flip.flip.title,
++    chance: r2(chance), chapters: flip.medianChapters, minutesPerDay: c.minutesPerDay, days, state, wtp, price,
++    p: pBuy, buys, objection, revenue, cost, margin, expectedMargin: r2(price === null ? 0 : pBuy * margin),
++  }
++}
++
++let CACHE: V2Buyer[] | null = null
++
++/** Every v2 buyer: 195 clusters × 5 personas, seeded. */
++export function runV2Buyers(seed = V2_SEED): V2Buyer[] {
++  if (CACHE && seed === V2_SEED) return CACHE
++  const ps = generatePersonasV4().filter((p) => !p.riskFlag)
++  const cs = conditionsV4()
++  const ids = identitiesV4()
++  const { rows } = stateFlipCosts()
++  const byFlip = new Map(rows.map((r) => [r.flip.id, r]))
++  const fallback = byFlip.get('SF-PHY-01') ?? rows[0]
++  const out: V2Buyer[] = []
++  audienceClusters().forEach((cl, i) => {
++    const r = rng(seed + i * 7919)
++    const pool = cl.ours.scenarios.length ? ps.filter((p) => cl.ours.scenarios.includes(p.scenario)) : ps
++    const use = pool.length ? pool : ps
++    const picked = new Set<number>()
++    while (picked.size < Math.min(PER_CLUSTER, use.length)) picked.add(Math.floor(r() * use.length))
++    for (const k of [...picked].sort((a, b) => a - b)) {
++      const p = use[k]
++      const id = ids.get(p.id)!
++      const flip = cl.ours.flips.map((f) => byFlip.get(f.id)).find(Boolean) ?? byFlip.get(id.flip) ?? fallback
++      out.push(simulateBuyer({ cluster: { name: cl.name, segment: cl.segment, business: cl.ours.business }, p, c: cs.get(p.id)!, id, flip, draws: [r(), r()] }))
++    }
++  })
++  if (seed === V2_SEED) CACHE = out
++  return out
++}
++
++/* --------------------------------------------------------------- Tallies */
++
++export interface RankRow { key: string; n: number; buyers: number; conversion: number; meanP: number; meanMargin: number; score: number }
++
++const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
++
++function rank(bs: V2Buyer[], keyOf: (b: V2Buyer) => string): RankRow[] {
++  const m = new Map<string, V2Buyer[]>()
++  for (const b of bs) m.set(keyOf(b), [...(m.get(keyOf(b)) ?? []), b])
++  return [...m.entries()].map(([key, xs]) => ({
++    key, n: xs.length, buyers: xs.filter((x) => x.buys).length,
++    conversion: r2(xs.filter((x) => x.buys).length / xs.length),
++    meanP: r2(mean(xs.map((x) => x.p))),
++    meanMargin: r2(mean(xs.map((x) => x.margin))),
++    /** Margin × likelihood: the mean expected margin per buyer. */
++    score: r2(mean(xs.map((x) => x.expectedMargin))),
++  })).sort((a, b) => b.score - a.score || a.key.localeCompare(b.key))
++}
++
++/** Expected yearly revenue per buyer at each tested B2C price: Σ p × [wtp ≥ price] × price × (1 − fee) ÷ n. */
++export function priceTest(bs: V2Buyer[] = runV2Buyers()) {
++  const b2c = bs.filter((b) => b.offer !== 'B2B seat')
++  return PRICE_LADDER.map((pr) => {
++    const takers = b2c.filter((b) => b.wtp >= pr)
++    const p = (b: V2Buyer) => Math.min(0.95, K.stateBuy[b.state] * Math.min(1, K.daysOk / Math.max(1, b.days)) * (b.objection === 'language' ? K.noEnglish : 1))
++    const exp = takers.reduce((t, b) => t + p(b), 0)
++    return { price: pr, willing: takers.length, n: b2c.length, expectedBuyers: r2(exp), revenuePerBuyer: r2((exp * pr * (1 - K.storeFee)) / Math.max(1, b2c.length)) }
++  })
++}
++
++export function v2Tallies(bs: V2Buyer[] = runV2Buyers()) {
++  const n = bs.length
++  const buyers = bs.filter((b) => b.buys)
++  const offers = OFFERS.map((o) => ({ offer: o, n: bs.filter((b) => b.offer === o).length, buyers: buyers.filter((b) => b.offer === o).length }))
++  const objections = OBJECTIONS.map((o) => ({ objection: o, count: bs.filter((b) => b.objection === o).length })).sort((a, b) => b.count - a.count)
++  const states = BUYER_STATES.map((s) => ({ ...s, n: bs.filter((b) => b.state === s.id).length }))
++  const prices = priceTest(bs)
++  const best = [...prices].sort((a, b) => b.revenuePerBuyer - a.revenuePerBuyer)[0]
++  const boughtAt = PRICE_LADDER.map((pr) => ({ price: pr, buyers: buyers.filter((b) => b.offer !== 'B2B seat' && b.price === pr).length }))
++  return {
++    version: BUYER_AGENT_VERSION,
++    n, clusters: new Set(bs.map((b) => b.cluster)).size, personas: new Set(bs.map((b) => b.personaId)).size,
++    flips: new Set(bs.map((b) => b.flipId)).size,
++    buyers: buyers.length, conversion: r2(buyers.length / n),
++    offers, objections, states, prices, bestPrice: best.price, boughtAt,
++    meanMargin: r2(mean(bs.map((b) => b.margin))),
++    expectedMarginPerBuyer: r2(mean(bs.map((b) => b.expectedMargin))),
++    negativeMargin: bs.filter((b) => b.price !== null && b.margin < 0).length,
++    clusters_: rank(bs, (b) => b.cluster),
++    segments: rank(bs, (b) => b.segment).sort((a, b) => SEGMENT_ORDER.indexOf(a.key as never) - SEGMENT_ORDER.indexOf(b.key as never)).sort((a, b) => b.score - a.score),
++    business: rank(bs, (b) => b.business),
++  }
++}
++
++/* -------------------------------------------------------- v1 → v2 change */
++
++/** v1's headline, read from test 9 (buyerRunV9.ts) as it is: nothing in v1 is re-run or changed. */
++export function v1Headline() {
++  const x = v9Tallies()
++  const dims = [...x.dims].sort((a, b) => b.payB / Math.max(1, b.n) - a.payB / Math.max(1, a.n))
++  return {
++    n: x.n,
++    payYes: x.payB.yes,
++    conversion: r2(x.payB.yes / x.n),
++    price: `$${APP_PLUS.monthly}/month`,
++    priceYearly: APP_PLUS.monthly * 12,
++    topSegments: dims.slice(0, 3).map((d) => `${d.label} (${Math.round((d.payB / Math.max(1, d.n)) * 100)}%)`),
++  }
++}
++
++export const NEW_VARIABLES: { name: string; from: string; used: string }[] = [
++  { name: 'Audience CNN clusters and segments', from: 'audienceCnn.ts (his workbook + our mapping)', used: 'who the buyer is: 195 clusters × 5 personas; ranking by cluster and segment' },
++  { name: 'Business segment B2C / B2B / B2B2C', from: `audienceCnn.ts (${MAPPING_BY})`, used: 'which offer they get' },
++  { name: '125 StateFlips: chance, chapters, cost per flip', from: 'stateFlipCosts.ts (the one model)', used: 'their problem, the chance shown, the cost to serve' },
++  { name: 'Chapter time model (minutes a day → days)', from: 'chapters.ts flipTime, personaConditionV4 minutes', used: 'the time objection and chance to buy' },
++  { name: 'Buyer StateFlip states', from: 'Brand workbook, Audience Emotions & States', used: 'their emotional state, doubtful → trusting' },
++  { name: 'Competitor price anchors', from: 'competitorsReport.ts', used: 'willingness to pay and the B2B seat price' },
++  { name: 'Wellness Identity (archetype, value)', from: 'personaIdentityV4.ts', used: 'which anchor they compare with' },
++]
++
++export const CHANGED_ASSUMPTIONS: { what: string; v1: string; v2: string }[] = [
++  { what: 'Who is a buyer', v1: '1,000 v4 personas (risk-flagged left out)', v2: '195 clusters × 5 v4 personas living that cluster (975)' },
++  { what: 'Offer', v1: 'One B2C offer: a journey, free first week, then $10/month', v2: 'By segment: B2C subscription, B2B seat, B2B2C through a partner' },
++  { what: 'Price', v1: '$10/month only', v2: `${PRICE_LADDER.map((p) => `$${p}`).join(', ')} a year, plus a $${ANCHORS.b2bSeat} seat` },
++  { what: 'Willingness to pay', v1: 'A price load from income; no competitor', v2: 'Anchored on Calm/Headspace ($70) or Waking Up ($140) × income × state × chance' },
++  { what: 'Trust', v1: 'Scepticism score as a doubt term', v2: 'Buyer StateFlip state, Doubtful → Trusting (his Audience Emotions)' },
++  { what: 'Time', v1: 'Under 10 minutes a day is a penalty', v2: 'Days to their flip from the chapter time model' },
++  { what: 'Outcome', v1: 'Would try, would pay (yes / maybe / no)', v2: 'Buys or not, at which price, which offer, objection, margin' },
++  { what: 'Cost', v1: 'Not in the run', v2: 'Cost per StateFlip from the one model, per buyer' },
++]
++
++export function v2Deltas() {
++  const a = v1Headline()
++  const b = v2Tallies()
++  return [
++    { label: 'Conversion (would pay / buys)', v1: `${Math.round(a.conversion * 100)}% (${a.payYes} of ${a.n})`, v2: `${Math.round(b.conversion * 100)}% (${b.buyers} of ${b.n})`, delta: `${b.conversion >= a.conversion ? '+' : '−'}${Math.abs(Math.round((b.conversion - a.conversion) * 100))} pts` },
++    { label: 'Best price', v1: `${a.price} ($${a.priceYearly}/yr, the only price)`, v2: `$${b.bestPrice}/yr (most expected revenue of ${PRICE_LADDER.length})`, delta: `${b.bestPrice - a.priceYearly >= 0 ? '+' : '−'}$${Math.abs(b.bestPrice - a.priceYearly)}/yr` },
++    { label: 'Top segments', v1: a.topSegments.join(', ') + ' (by dimension)', v2: b.segments.slice(0, 3).map((s) => `${s.key} ($${s.score})`).join(', ') + ' (his segments, margin × likelihood)', delta: 'new axis' },
++    { label: 'Best offer', v1: 'one offer', v2: b.business[0] ? `${OFFER_OF[b.business[0].key as BusinessSegment]} ($${b.business[0].score} per buyer)` : '—', delta: 'new' },
++    { label: 'Margin per buyer', v1: 'not modelled', v2: `$${b.expectedMarginPerBuyer} expected ($${b.meanMargin} if all bought)`, delta: 'new' },
++  ]
++}
++
++/** Plain-language findings, computed. Simulated. */
++export function v2Findings(): string[] {
++  const x = v2Tallies()
++  const top = x.clusters_[0]
++  const worst = x.clusters_[x.clusters_.length - 1]
++  const ob = x.objections[0]
++  const best = x.business[0]
++  return [
++    `Simulated: ${x.buyers} of ${x.n} buyers buy (${Math.round(x.conversion * 100)}%), across ${x.clusters} clusters, ${x.personas} personas and ${x.flips} StateFlips.`,
++    `Best tested price $${x.bestPrice} a year (most expected revenue per buyer); ${x.prices.map((p) => `$${p.price}: ${p.willing} willing`).join(', ')}.`,
++    `Best offer by margin × likelihood: ${best ? OFFER_OF[best.key as BusinessSegment] : '—'}; top cluster “${top?.key}” ($${top?.score} expected per buyer), bottom “${worst?.key}” ($${worst?.score}).`,
++    `Top objection: ${ob ? `${OBJECTION_LABEL[ob.objection].toLowerCase()} (${ob.count})` : 'none'}. ${x.negativeMargin} buyers with a price would cost more to serve than they pay.`,
++    `Dimensions behind the flips: ${[...new Set(runV2Buyers().filter((b) => b.buys).map((b) => b.flipId.split('-')[1]))].join(', ') || '—'}. Every constant is labelled ours or source; none is measured.`,
++  ]
++}
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index 45d9f53..7746e4a 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -30,6 +30,14 @@ export interface ElementVersion {
+ }
+ 
+ export const ELEMENT_VERSIONS: ElementVersion[] = [
++  {
++    key: '/admin/reports/buyer-agent',
++    name: 'Buyer agent report',
++    history: [
++      { version: 'v2', date: '2026-12-04', uid: 'U197', change: 'Buyer agent v2: 195 clusters × 5 personas with a StateFlip, time, emotional state, anchored price, three offers and margin; a v1 ↔ v2 switch and “What changed from v1”.' },
++      { version: 'v1', date: '2026-11-24', uid: 'U116', change: 'Buyer agent report: every buyer test (1 to 9 by U164) with inputs, results and decisions.' },
++    ],
++  },
+   {
+     key: '/admin/personas',
+     name: 'Personas',
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 7ea7257..f746bc9 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -114,7 +114,16 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+   },
+   '/admin/healing-map': { what: 'Which building blocks help which state, and how the map learns from check-ins.' },
+   '/admin/reports': { what: 'Every report in one place, and the loop from sources to decisions.', how: ['Tap a report card to open it; tap any number to see where it comes from.'] },
+-  '/admin/reports/buyer-agent': { what: 'Would simulated buyers pay, and at what price.', note: 'AI-simulated buyers, not real customers.' },
++  '/admin/reports/buyer-agent': {
++    what: 'Would simulated buyers pay, and at what price.',
++    how: [
++      'On staging, the v1 / v2 switch at the top picks the model. v1 is every buyer test up to test 9, unchanged; ?v=1 opens it.',
++      'v2 makes 975 buyers (195 Audience CNN clusters × 5 personas) with a problem StateFlip, time a day, an emotional state from doubtful to trusting and a price anchored on Calm, Headspace and Waking Up.',
++      'Read “What changed from v1” first, then the price test, offers, objections and the ranking by margin × likelihood. Every assumption is labelled ours or source.',
++    ],
++    terms: [['Margin × likelihood', 'Chance to buy × (a year of revenue − the cost of serving one StateFlip), averaged over the buyers.']],
++    note: 'AI-simulated buyers, not real customers.',
++  },
+   '/admin/reports/ux-feedback': { what: 'What the feedback group says about the app, grouped by theme.' },
+   '/admin/reports/combination': { what: 'Journey, personas and buyer results read together, to find where they agree.' },
+   '/admin/reports/cost': { what: 'What one user costs to serve (AI, voice, music, image), and the cost per StateFlip.', note: 'Supplier prices are list prices; usage is modelled.' },
+diff --git a/src/admin/pages/reports/BuyerAgentReportPage.tsx b/src/admin/pages/reports/BuyerAgentReportPage.tsx
+index 195eb2f..b280d67 100644
+--- a/src/admin/pages/reports/BuyerAgentReportPage.tsx
++++ b/src/admin/pages/reports/BuyerAgentReportPage.tsx
+@@ -5,7 +5,8 @@ import { ReportHeaderCard } from './ReportHeaderCard'
+ import { RELEASES } from '../../../versions/releases'
+ import { ArrowRight, PanelRightOpen } from 'lucide-react'
+ import { useMemo, useState } from 'react'
+-import { Link } from 'react-router-dom'
++import { Link, useSearchParams } from 'react-router-dom'
++import { BuyerAgentV2, BuyerVersionSwitch } from './BuyerAgentV2'
+ import { PageHeader, Panel } from '../../components/ui'
+ import { APP_PRICE, INPUT_KINDS, INPUT_LABEL, buildIterations, changedFrom } from '../../data/buyerAgentReport'
+ import { BUYER_REPORT_FINDINGS } from '../../data/reportSources'
+@@ -64,6 +65,9 @@ function BuyerAgentReport() {
+   const pc = (k: number, n: number) => `${Math.round((k / n) * 100)}%`
+ 
+   const [brief] = useState(buyerBrief)
++  const [params, setParams] = useSearchParams()
++  const version: 1 | 2 = RELEASES.buyerAgentV2 && params.get('v') !== '1' ? 2 : 1
++  const setVersion = (v: 1 | 2) => setParams((p) => { const n = new URLSearchParams(p); if (v === 2) n.delete('v'); else n.set('v', '1'); return n }, { replace: true })
+   const fullSummary = <SummaryBlock s={summary} aside={<LatestChangeAside version={BUYER_RUNS[BUYER_RUNS.length - 1].version} />} />
+ 
+   return (
+@@ -78,6 +82,13 @@ function BuyerAgentReport() {
+         }
+       />
+ 
++      {RELEASES.buyerAgentV2 && (
++        <div className="flex flex-wrap items-center gap-8">
++          <BuyerVersionSwitch version={version} onChange={setVersion} />
++          <span className="text-12 text-adm-muted">{version === 2 ? 'v2: cluster × persona buyers on today’s variables (U197). v1 is every test up to test 9, unchanged.' : 'v1: every buyer test up to test 9, as it was.'}</span>
++        </div>
++      )}
++      {version === 2 ? <BuyerAgentV2 /> : (
+       <PageTabs
+         summary={
+           <>
+@@ -297,6 +308,7 @@ function BuyerAgentReport() {
+       </Details>
+       <DataSources route="/admin/reports/buyer-agent" full />
+       </PageTabs>
++      )}
+     </div>
+   )
+ }
+diff --git a/src/admin/pages/reports/BuyerAgentV2.tsx b/src/admin/pages/reports/BuyerAgentV2.tsx
+new file mode 100644
+index 0000000..bd778d8
+--- /dev/null
++++ b/src/admin/pages/reports/BuyerAgentV2.tsx
+@@ -0,0 +1,160 @@
++import { useMemo } from 'react'
++import { Panel } from '../../components/ui'
++import {
++  ASSUMPTIONS, BUYER_AGENT_VERSIONS, CHANGED_ASSUMPTIONS, NEW_VARIABLES, OBJECTION_LABEL, OFFER_OF, buyerStateRows, v2Deltas, v2Findings, v2Tallies, type BusinessSegment, type RankRow,
++} from '../../data/buyerAgentV2'
++
++/**
++ * Buyer agent v2 (U197, J270): the view of buyerAgentV2.ts. Every number is
++ * computed there; this file only lays it out. Every figure is simulated.
++ */
++
++const usd = (x: number) => `$${x.toFixed(2).replace(/\.00$/, '')}`
++const pc = (x: number) => `${Math.round(x * 100)}%`
++
++/** The v1 ↔ v2 switch. */
++export function BuyerVersionSwitch({ version, onChange }: { version: 1 | 2; onChange: (v: 1 | 2) => void }) {
++  return (
++    <div role="group" aria-label="Buyer agent version" className="inline-flex rounded-8 border border-adm-line bg-adm-surface p-2">
++      {BUYER_AGENT_VERSIONS.map((v) => (
++        <button
++          key={v.version}
++          type="button"
++          aria-pressed={version === v.version}
++          onClick={() => onChange(v.version as 1 | 2)}
++          className={`rounded-4 px-12 py-6 text-12 font-medium ${version === v.version ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}
++        >
++          v{v.version}
++        </button>
++      ))}
++    </div>
++  )
++}
++
++function Table({ head, rows, min = 520 }: { head: string[]; rows: (string | number)[][]; min?: number }) {
++  return (
++    <div className="overflow-x-auto">
++      <table className="w-full text-left text-12" style={{ minWidth: min }}>
++        <thead className="text-11 uppercase tracking-wider text-adm-muted">
++          <tr className="border-b border-adm-line">{head.map((h) => <th key={h} className="py-6 pr-12 font-semibold">{h}</th>)}</tr>
++        </thead>
++        <tbody>
++          {rows.map((r, i) => (
++            <tr key={i} className="border-b border-adm-line align-top last:border-0">
++              {r.map((c, j) => <td key={j} className={`py-6 pr-12 ${j === 0 ? 'font-medium text-adm-ink' : 'tabular-nums text-adm-ink-2'}`}>{c}</td>)}
++            </tr>
++          ))}
++        </tbody>
++      </table>
++    </div>
++  )
++}
++
++function Bars({ items }: { items: { label: string; value: number; note?: string }[] }) {
++  const max = Math.max(1, ...items.map((x) => x.value))
++  return (
++    <ul className="flex flex-col gap-6">
++      {items.map((x) => (
++        <li key={x.label} className="grid grid-cols-[120px_1fr_40px] items-center gap-8 text-12 lg:grid-cols-[160px_1fr_48px]">
++          <span className="truncate text-adm-ink-2" title={x.label}>{x.label}</span>
++          <span className="h-8 rounded-full bg-adm-bg"><span className="block h-8 rounded-full bg-adm-s1" style={{ width: `${(x.value / max) * 100}%` }} /></span>
++          <span className="text-right tabular-nums text-adm-ink">{x.value}</span>
++        </li>
++      ))}
++    </ul>
++  )
++}
++
++const rankRows = (rs: RankRow[], name: (k: string) => string = (k) => k) =>
++  rs.map((r) => [name(r.key), r.n, pc(r.conversion), pc(r.meanP), usd(r.meanMargin), usd(r.score)])
++const RANK_HEAD = ['', 'Buyers', 'Buy', 'Mean chance', 'Margin if bought', 'Margin × likelihood']
++
++export function BuyerAgentV2() {
++  const x = useMemo(() => v2Tallies(), [])
++  const findings = useMemo(() => v2Findings(), [])
++  const deltas = useMemo(() => v2Deltas(), [])
++  const states = useMemo(() => buyerStateRows(), [])
++  const bestOffer = x.business[0]
++
++  return (
++    <div className="flex flex-col gap-16">
++      <p className="text-12 text-adm-muted">
++        Buyer agent v2. Every figure is simulated: {x.n} synthetic buyers ({x.clusters} Audience CNN clusters × 5 v4 personas each), seeded, so every run gives the same answer. Nothing here is measured.
++      </p>
++
++      <dl className="grid grid-cols-2 gap-8 lg:grid-cols-4">
++        {[
++          ['Buy (simulated)', `${pc(x.conversion)}`, `${x.buyers} of ${x.n}`],
++          ['Best tested price', `$${x.bestPrice}/yr`, 'most expected revenue per buyer'],
++          ['Best offer', bestOffer ? OFFER_OF[bestOffer.key as BusinessSegment] : '—', bestOffer ? `${usd(bestOffer.score)} margin × likelihood` : ''],
++          ['Expected margin', `${usd(x.expectedMarginPerBuyer)}`, 'per buyer, one year'],
++        ].map(([l, v, n]) => (
++          <div key={l} className="flex min-w-0 flex-col gap-2 rounded-8 border border-adm-line bg-adm-surface p-12">
++            <dt className="text-11 text-adm-muted">{l}</dt>
++            <dd className="text-16 font-semibold tabular-nums text-adm-ink">{v}</dd>
++            <dd className="text-11 text-adm-ink-2">{n}</dd>
++          </div>
++        ))}
++      </dl>
++
++      <Panel id="v2-findings" title="What v2 finds (simulated)" description="Computed from the buyers below.">
++        <ul className="flex list-disc flex-col gap-6 pl-16 text-13 text-adm-ink">{findings.map((f) => <li key={f}>{f}</li>)}</ul>
++      </Panel>
++
++      <Panel id="v2-changed" title="What changed from v1" description="The new variables v2 reads, the assumptions that changed, and how the results moved. v1 is unchanged: switch to v1 above to see it.">
++        <div className="flex flex-col gap-16">
++          <section className="flex flex-col gap-6">
++            <h3 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">New variables</h3>
++            <Table head={['Variable', 'From', 'Used for']} rows={NEW_VARIABLES.map((v) => [v.name, v.from, v.used])} min={600} />
++          </section>
++          <section className="flex flex-col gap-6">
++            <h3 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">Changed assumptions</h3>
++            <Table head={['', 'v1', 'v2']} rows={CHANGED_ASSUMPTIONS.map((a) => [a.what, a.v1, a.v2])} min={600} />
++          </section>
++          <section className="flex flex-col gap-6">
++            <h3 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">Result deltas (simulated)</h3>
++            <Table head={['', 'v1 (test 9)', 'v2', 'Change']} rows={deltas.map((d) => [d.label, d.v1, d.v2, d.delta])} min={640} />
++          </section>
++        </div>
++      </Panel>
++
++      <div className="grid gap-16 lg:grid-cols-2 lg:items-start">
++        <Panel id="v2-price" title={`Price test: $${x.bestPrice} a year earns most per buyer`} description="Simulated. B2C and B2B2C buyers; willing = willingness to pay at or above the price; revenue after the store fee.">
++          <Table head={['Price / yr', 'Willing', 'Expected buyers', 'Revenue per buyer']} rows={x.prices.map((p) => [`$${p.price}`, `${p.willing} of ${p.n}`, p.expectedBuyers.toFixed(0), usd(p.revenuePerBuyer)])} min={360} />
++        </Panel>
++        <Panel id="v2-offers" title="Which offer" description="Simulated. The offer follows the cluster’s business segment (our mapping, to review).">
++          <Table head={['Offer', 'Buyers', 'Buy', 'Margin × likelihood']} rows={x.business.map((r) => [OFFER_OF[r.key as BusinessSegment], r.n, pc(r.conversion), usd(r.score)])} min={360} />
++        </Panel>
++        <Panel id="v2-objections" title="Their objection" description="Simulated. The first that applies to each buyer who does not buy.">
++          <Bars items={x.objections.map((o) => ({ label: OBJECTION_LABEL[o.objection], value: o.count }))} />
++        </Panel>
++        <Panel id="v2-states" title="Buyer emotional state, doubtful → trusting" description="Simulated. The Buyer StateFlip ladder; each state is a row of his Audience Emotions sheet.">
++          <Bars items={x.states.map((s) => ({ label: `${s.name} (${s.akp})`, value: s.n }))} />
++          <p className="mt-8 text-11 text-adm-muted">{states.map((s) => `${s.akp} ${s.sheetName}: ${s.transition}`).join(' · ')}</p>
++        </Panel>
++      </div>
++
++      <Panel id="v2-ranking" title="Segments and clusters by margin × likelihood" description="Simulated. Margin × likelihood = the mean of chance to buy × (yearly revenue − cost per StateFlip).">
++        <div className="flex flex-col gap-16">
++          <Table head={['Segment', ...RANK_HEAD.slice(1)]} rows={rankRows(x.segments)} />
++          <section className="flex flex-col gap-6">
++            <h3 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">Top 10 clusters</h3>
++            <Table head={['Cluster', ...RANK_HEAD.slice(1)]} rows={rankRows(x.clusters_.slice(0, 10))} />
++          </section>
++          <section className="flex flex-col gap-6">
++            <h3 className="text-11 font-semibold uppercase tracking-wider text-adm-muted">Bottom 5 clusters</h3>
++            <Table head={['Cluster', ...RANK_HEAD.slice(1)]} rows={rankRows(x.clusters_.slice(-5))} />
++          </section>
++        </div>
++      </Panel>
++
++      <Panel id="v2-assumptions" title="Every assumption, labelled" description="Source = read from a file in this app. Ours = our assumption, to calibrate on a real test.">
++        <Table head={['Assumption', 'Value', 'Kind', 'From']} rows={ASSUMPTIONS.map((a) => [a.label, a.value, a.kind === 'ours' ? 'ours' : 'source', a.from])} min={720} />
++      </Panel>
++
++      <Panel id="v2-versions" title="Versions" description="Each buyer agent model with its module. The next one is v3.">
++        <Table head={['Version', 'Date', 'Update', 'Module', 'What']} rows={BUYER_AGENT_VERSIONS.map((v) => [`v${v.version}`, v.date, v.uid, v.module, v.summary])} min={720} />
++      </Panel>
++    </div>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 5e93805..ed01475 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -55,6 +55,8 @@ export const RELEASES = {
+   adminNav2: true, // released to production 27 Nov 2026 (U144)
+   /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
+   buyerTestList: BUILD.environment !== 'production',
++  /** Buyer agent report → a v1 ↔ v2 switch and Buyer agent v2 (U197, J270): cluster × persona buyers on today's variables. Staging only until asked. */
++  buyerAgentV2: BUILD.environment !== 'production',
+   /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
+   retreatLanding: true,
+   /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. On production since U175 (J233, on request). */
+-- 
+2.43.0
+

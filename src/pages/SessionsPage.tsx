@@ -1,16 +1,23 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ArrowDown, ArrowUp, Menu, Pencil, Plus, Play, Shuffle, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { PageMeta } from '../components/PageMeta'
 import { CoinPill } from '../components/ui/CoinPill'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
+import { useAudioPlayer } from '../audio/AudioPlayerContext'
 import { useSignInGate } from '../auth/useSignInGate'
 import { useDrawer } from '../layouts/DrawerContext'
 import { CURRENT_USER } from '../lib/people'
+import { CARD_SHADOW } from '../lib/shadows'
 import type { SessionRecord } from '../lib/sessions'
-import { PUBLISHED_SESSIONS, SESSIONS, durationLabel, isPublished, isRecreated } from '../lib/sessions'
+import { PUBLISHED_SESSIONS, SESSIONS, durationLabel, isPublished, isRecreated, recentSessions } from '../lib/sessions'
+import { useV12 } from '../v12/useV12'
+import { useV13 } from '../v13/useV13'
+import { useUiVersion } from '../versions/useUiVersion'
 
-/** The card shadow every surface in this design shares (Figma effect 16520:822). */
-const CARD_SHADOW = 'shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]'
+// v12 round seven: quiet luxury editorial Library (lazy, staging only).
+const LibraryV12 = lazy(() => import('../v12/LibraryV12'))
+
 
 /**
  * Author and run time, at the frame's 10/14 on `text/secondary`.
@@ -64,15 +71,46 @@ function Pill({ className, children }: { className: string; children: React.Reac
  * conversation, and the two icons act on the session itself. They are
  * separated because a 362-wide row with one destination wastes the row.
  */
-function SessionRow({ session, onDelete }: { session: SessionRecord; onDelete: (slug: string) => void }) {
+function SessionRow({
+  session,
+  onDelete,
+  editable = true,
+  trackNumber,
+  isPlaying = false,
+}: {
+  session: SessionRecord
+  onDelete: (slug: string) => void
+  /** v4 (U051): Edit and Delete only on your own sessions. They showed on
+   *  Sara's and Lily's too (J038), which was a bug as much as clutter. */
+  editable?: boolean
+  /** v13: Spotify-style 1-based track index on the left of each row. */
+  trackNumber?: number
+  /** v13: true when this session is currently playing in the audio player. */
+  isPlaying?: boolean
+}) {
   const outcome = session.outcome[0]
   const down = outcome?.value.trim().startsWith('−') || outcome?.value.trim().startsWith('-')
   const published = isPublished(session)
 
   return (
-    <article className={`flex flex-col gap-16 overflow-hidden rounded-[20px] bg-surface-default px-16 py-18 ${CARD_SHADOW}`}>
+    <article
+      className={`flex flex-col gap-16 overflow-hidden rounded-[20px] px-16 py-18 transition-colors ${CARD_SHADOW} ${
+        isPlaying ? 'bg-[#FFFBF2] ring-1 ring-[#EFA63C]/45' : 'bg-surface-default'
+      }`}
+    >
       {/* Row 1 — who and what, then what you can do to it. */}
-      <div className="flex items-center gap-12">
+      <div className={`flex items-center ${trackNumber !== undefined ? 'gap-10' : 'gap-12'}`}>
+        {trackNumber !== undefined && (
+          <span
+            data-track-number={trackNumber}
+            data-track-playing={isPlaying ? 'true' : undefined}
+            className={`flex w-20 shrink-0 items-center justify-end text-[13px] font-medium tabular-nums ${
+              isPlaying ? 'text-[#C97A14]' : 'text-text-secondary'
+            }`}
+          >
+            {isPlaying ? <Play size={12} fill="currentColor" strokeWidth={0} aria-label="Now playing" /> : trackNumber}
+          </span>
+        )}
         {/* The frame puts the play affordance on the artwork: an 11px triangle
             in a 16px disc of white at a fifth over a blur. Not a bare glyph —
             the disc is what makes it read as a control on a photograph that
@@ -100,10 +138,13 @@ function SessionRow({ session, onDelete }: { session: SessionRecord; onDelete: (
             Figma draws it. Sizing to content adds 6 and nothing looks wrong,
             which is why it went unnoticed. */}
         <Link to={`/chat/${session.slug}`} className="flex h-32 min-w-0 flex-1 flex-col gap-4">
-          <p className="h-16 truncate text-[14px] leading-[20px] text-text-primary">{session.title}</p>
+          <p className={`h-16 truncate text-[14px] leading-[20px] ${isPlaying ? 'font-medium text-[#A8620B]' : 'text-text-primary'}`}>
+            {session.title}
+          </p>
           <MetaLine session={session} />
         </Link>
 
+        {editable && (
         <div className="flex shrink-0 items-center gap-12">
           <Link
             to="/session-settings"
@@ -128,6 +169,7 @@ function SessionRow({ session, onDelete }: { session: SessionRecord; onDelete: (
             <Trash2 size={16} />
           </button>
         </div>
+        )}
       </div>
 
       {/* Row 2 — the two facts about the session rather than about its author. */}
@@ -196,23 +238,46 @@ function ScopeChip({
 export function SessionsPage() {
   const { openDrawer } = useDrawer()
   const gate = useSignInGate()
-  const [scope, setScope] = useState<'all' | 'mine'>('all')
+  // v4 (U051): this is Me → Library — your sessions, Created and Played.
+  // "All" mixed yours with everyone else's, which is Discover's job, and
+  // Explore's Recently played (your history) moves here as Played.
+  const library = useUiVersion() >= 4
+  const v12 = useV12()
+  const v13 = useV13()
+  const { track, playing } = useAudioPlayer()
+  const [scope, setScope] = useState<'all' | 'mine' | 'played'>(() => (library ? 'mine' : 'all'))
+  // U284: the business owner's word for it on v13 is Sessions.
+  const title = library && !v13 ? 'Library' : 'Sessions'
   // Deleted in this browser only. The catalogue is a module constant, so a
   // reload brings them back — the same contract as every other thing this demo
   // remembers, and better than a delete that visibly does nothing.
   const [deleted, setDeleted] = useState<string[]>([])
+
+  if (v12) {
+    return (
+      <>
+        <PageMeta title={title} description="Browse and manage your Aurelia sessions." />
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          <LibraryV12 />
+        </Suspense>
+      </>
+    )
+  }
   // "All" is the catalogue as everyone else sees it; a draft belongs to you
   // and shows only where it is yours. That is what makes the filter worth a
   // tap rather than a narrowing of the same list.
   const shown = (
     scope === 'mine'
       ? SESSIONS.filter((s) => s.author === CURRENT_USER)
-      : PUBLISHED_SESSIONS
+      : scope === 'played'
+        ? recentSessions()
+        : PUBLISHED_SESSIONS
   ).filter((s) => !deleted.includes(s.slug))
 
   return (
     <div className="pb-40">
-      <div className="mx-auto max-w-[720px]">
+      <PageMeta title={title} description="Browse and manage your Aurelia sessions." />
+      <div className="mx-auto max-w-[960px]">
         {/* Header: 68 tall on a 20px gutter, 12 top and bottom, 20 between the
             menu and the title. */}
         <header className="u-sticky-top flex h-68 items-center gap-16 px-20">
@@ -221,14 +286,14 @@ export function SessionsPage() {
               type="button"
               aria-label="Open menu"
               onClick={openDrawer}
-              className={`flex size-44 shrink-0 items-center justify-center rounded-full bg-surface-default text-icon-default ${CARD_SHADOW} lg:hidden`}
+              className={`flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-default ${CARD_SHADOW} lg:hidden`}
             >
-              <Menu size={24} />
+              <Menu size={20} />
             </button>
             {/* Regular in the frame, not semibold — font-normal! because
                 .text-style-* sits outside Tailwind's utility layer. */}
             <h1 className="truncate text-[24px] font-normal! leading-[30px] text-text-primary">
-              Sessions
+              {title}
             </h1>
           </div>
           <CoinPill points="1,323" className={CARD_SHADOW} />
@@ -237,24 +302,41 @@ export function SessionsPage() {
         {/* Body: 20 all round, 32 between the chips and the list. */}
         <div className="flex flex-col gap-32 p-20">
           <div className="flex gap-7">
-            <ScopeChip active={scope === 'all'} label="All" narrow onClick={() => setScope('all')} />
-            <ScopeChip
-              active={scope === 'mine'}
-              label="Created by you"
-              onClick={() => setScope('mine')}
-            />
+            {library ? (
+              <>
+                <ScopeChip active={scope === 'mine'} label="Created" onClick={() => setScope('mine')} />
+                <ScopeChip active={scope === 'played'} label="Played" onClick={() => setScope('played')} />
+              </>
+            ) : (
+              <>
+                <ScopeChip active={scope === 'all'} label="All" narrow onClick={() => setScope('all')} />
+                <ScopeChip
+                  active={scope === 'mine'}
+                  label="Created by you"
+                  onClick={() => setScope('mine')}
+                />
+              </>
+            )}
           </div>
 
-          <div className="flex flex-col gap-12">
-            {shown.map((session) => (
+          {/* Single column everywhere up to lg: a 960px-wide row of the
+              frame's own 108-tall card reads as a list that forgot to use
+              its width, not as a wider version of the card. Two columns at
+              lg: is this page's own number, not a frame measurement —
+              there's no desktop reference for this screen. */}
+          <div data-tablet="two-col" className="flex flex-col gap-12 lg:grid lg:grid-cols-2 lg:gap-16">
+            {shown.map((session, i) => (
               <SessionRow
                 key={session.slug}
                 session={session}
+                editable={!library || session.author === CURRENT_USER}
+                trackNumber={v13 ? i + 1 : undefined}
+                isPlaying={v13 && track?.slug === session.slug && playing}
                 onDelete={(slug) => setDeleted((list) => [...list, slug])}
               />
             ))}
             {shown.length === 0 && (
-              <p className="text-style-body-small py-40 text-center text-text-secondary">
+              <p className="text-style-body-small py-40 text-center text-text-secondary lg:col-span-2">
                 Nothing published yet — a session you make in the cockpit lands here.
               </p>
             )}

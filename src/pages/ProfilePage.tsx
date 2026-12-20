@@ -1,26 +1,37 @@
-import { ArrowLeft, Menu, Play, Settings, Share2, Shuffle } from 'lucide-react'
+import { Suspense, lazy, useState } from 'react'
+import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { CoverImage } from '../components/ui/CoverImage'
-import { CoinPill } from '../components/ui/CoinPill'
+import { PageMeta } from '../components/PageMeta'
+import { CoinMark, CoinPill } from '../components/ui/CoinPill'
+import { MessageQuestionIcon, NotificationActiveIcon, NotificationIcon, PlaylistIcon, UserAddIcon } from '../components/ui/AureliaIcons'
+import { useFeatureFlags } from '../demo/FeatureFlags'
+import { useHasUnreadNotifications } from '../lib/notificationsSeen'
+import { useV10 } from '../v10/useV10'
+import { useV12 } from '../v12/useV12'
+import { useV13 } from '../v13/useV13'
+import { useV15 } from '../v15/useV15'
+import { connectedSourcesV15, sourcesHint } from '../v15/sources'
+import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+import { V13_GOLD } from '../v13/meCover'
+import { COVER_PHOTOS, unsplash } from '../lib/photos'
+import { useUiVersion, useV9 } from '../versions/useUiVersion'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
-import type { CoverKey } from '../lib/photos'
+import { BuildBadge } from '../components/ui/BuildBadge'
+import { CoinFlip } from '../versions/CoinFlip'
+import { SessionGridCard } from '../components/ui/SessionGridCard'
 import { findPerson } from '../lib/people'
-import type { SessionRecord } from '../lib/sessions'
-import { totalMinutes } from '../lib/sessions'
+import { StoryAuthorProfile } from '../components/journeys/StoryAuthorProfile'
+import { findStoryAuthor } from '../lib/journeys'
+import { isRecreated } from '../lib/sessions'
 import { useDrawer } from '../layouts/DrawerContext'
 
-interface SessionCard {
-  /** The session behind it. Both controls on the card need one. */
-  slug: string
-  title: string
-  description: string
-  author: string
-  minutes: number
-  plays: string
-  recreated: string
-  gradient: string
-  photo: CoverKey
-}
+// v12 round six: Me opens on the hour's photograph with the person on it (lazy, staging only).
+const MeCoverV12 = lazy(() => import('../v12/MeCoverV12'))
+// v13 (U267): the v12 cover layout in Aurelia's light tone, white and gold (lazy, staging only).
+const MeCoverV13 = lazy(() => import('../v13/MeCoverV13'))
+
+type ProfileTab = 'sessions' | 'recreated'
 
 /**
  * The figures the design carries for the signed-in profile.
@@ -35,21 +46,6 @@ const stats = [
   { label: 'Played', value: '18,513' },
   { label: 'Recreated', value: '1,528' },
 ]
-
-/** A catalogue session, as this screen's card wants it. */
-function toCard(session: SessionRecord): SessionCard {
-  return {
-    slug: session.slug,
-    title: session.title,
-    photo: session.photo,
-    description: session.description,
-    author: session.author,
-    minutes: totalMinutes(session),
-    plays: session.plays,
-    recreated: session.recreated,
-    gradient: session.gradient,
-  }
-}
 
 /**
  * One page for two readings of the same screen. /profile is the signed-in
@@ -66,8 +62,31 @@ export function ProfilePage() {
   const { person: personSlugParam } = useParams()
   const navigate = useNavigate()
   const person = findPerson(personSlugParam)
+  // Sessions is everything this person made; Recreated is the subset of
+  // those that are themselves a fork of someone else's — the same
+  // `lineage.length > 2` test the session row's own marker uses, so the tab
+  // never disagrees with what a card already says about itself.
+  const [tab, setTab] = useState<ProfileTab>('sessions')
+  const { isEnabled } = useFeatureFlags()
+  const unread = useHasUnreadNotifications()
+  // v4 (U051): your own profile is the Me tab — everything about your account
+  // in one list (D4: the coin balance lives here). Someone else's profile is
+  // unchanged: it is their public page, reached from Discover.
+  const me = useUiVersion() >= 4 && Boolean(person?.isSelf)
+  // v9 (A93): no coins, no counters, no share on Me; one short line per row.
+  const v9 = useV9()
+  // v10 (U261): Get help now, always one tap from Me.
+  const v10 = useV10()
+  const v12 = useV12()
+  const v13Me = useV13() && me
+  // v15 (U336, the business owner): Data sources sits under Sessions on Me.
+  const v15Me = useV15() && me
 
-  if (!person) return <Navigate to="/profile" replace />
+  if (!person) {
+    // U283: someone who has told a story but published no session still has a profile.
+    const author = findStoryAuthor(personSlugParam)
+    return author ? <StoryAuthorProfile author={author} /> : <Navigate to="/profile" replace />
+  }
   const own = person.isSelf
 
   // The signed-in profile keeps its designed figures and shelf. Anyone else's
@@ -83,34 +102,11 @@ export function ProfilePage() {
   // Both branches read the catalogue now. The signed-in profile used to draw a
   // hardcoded shelf of four, three of whose titles matched no session — which
   // is why neither control on a card could go anywhere.
-  const shownCards: SessionCard[] = person.sessions.map(toCard)
-
-  /**
-   * Straight into the cockpit with the session already attached, rather than
-   * via /recreate.
-   *
-   * That screen is where you state changes against an original; from a profile
-   * card there are none to state yet, so it would be a form to skip. The brief
-   * is the same shape either way, and an empty `changes` is what the cockpit
-   * reads as "keep it as it is" — so the thread opens on the fork, and the
-   * first thing you say is the first change.
-   */
-  function recreate(card: SessionCard) {
-    navigate('/chat', {
-      state: {
-        recreate: {
-          slug: card.slug,
-          title: card.title,
-          author: card.author,
-          minutes: card.minutes,
-          changes: [],
-        },
-      },
-    })
-  }
+  const tabSessions = tab === 'sessions' ? person.sessions : person.sessions.filter(isRecreated)
 
   return (
-    <div className="mx-auto max-w-[720px] px-20 py-16 lg:px-24 lg:py-24">
+    <div className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
+      <PageMeta title={me ? 'Me' : own ? 'Profile' : person.name} />
       <header className="u-sticky-top flex items-center justify-between">
         <div className="flex min-w-0 items-center gap-12">
           {own ? (
@@ -118,26 +114,35 @@ export function ProfilePage() {
               type="button"
               aria-label="Open menu"
               onClick={openDrawer}
-              className="flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-default shadow-sm lg:hidden"
+              className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm lg:hidden"
             >
-              <Menu size={24} />
+              <Menu size={20} />
             </button>
           ) : (
             <button
               type="button"
               aria-label="Back"
               onClick={() => navigate(-1)}
-              className="flex size-44 shrink-0 items-center justify-center rounded-full text-icon-default"
+              className="flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
             >
               <ArrowLeft size={24} />
             </button>
           )}
-          <h1 className="text-style-title-large truncate text-text-primary">
-            {own ? 'Profile' : person.name}
+          <h1 data-pg={me ? 'me.title' : undefined} className="text-style-title-large-regular truncate text-text-primary">
+            {me ? 'Me' : own ? 'Profile' : person.name}
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-12">
-          {own ? (
+          {v13Me ? (
+            <Link
+              to="/settings"
+              aria-label="Edit profile"
+              className="u-press flex size-44 items-center justify-center rounded-full text-text-on-brand shadow-sm"
+              style={{ background: V13_GOLD }}
+            >
+              <Pencil size={18} />
+            </Link>
+          ) : own ? (
             <CoinPill points="1,323" className="shadow-sm" />
           ) : (
             <button
@@ -147,100 +152,170 @@ export function ProfilePage() {
               Follow
             </button>
           )}
-          <button
+          {!v13Me && <button
             type="button"
             aria-label={own ? 'Share profile' : `Share ${person.name}`}
-            className="flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-default shadow-sm"
+            data-v9-hide
+            className="flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
           >
-            <Share2 size={18} />
-          </button>
+            <Share2 size={20} />
+          </button>}
           {/* Only on your own profile: there is nothing of a stranger's to
               configure. */}
-          {own && (
+          {own && !me && (
             <Link
               to="/settings"
               aria-label="Settings"
-              className="u-press flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-default shadow-sm"
+              className="u-press flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm"
             >
-              <Settings size={18} />
+              <Settings size={20} />
             </Link>
           )}
         </div>
       </header>
 
-      <div className="mt-24 flex flex-col items-center gap-16">
-        <PhotoCircle
-          photo={person.photo}
-          size={98}
-          gradient="var(--color-background-elevated)"
-          alt={person.name}
-        />
-        <div className="text-center">
-          <p className="text-style-title text-text-strong">{person.name}</p>
-          <p className="text-style-label">{own ? 'Dubai, UAE' : person.role}</p>
+      {/* Figma 16744:6367 — avatar 88, stats row nested in the text column
+          beside it (not a separate full-width block), name/stat value on
+          Body (16/Regular) and the location/stat label on Label Regular
+          (12/Regular) — the smaller, lighter pairing the frame actually
+          draws, not Title/Label's larger Medium weight. */}
+      {v13Me ? (
+        <Suspense fallback={<div className="mt-20 h-[380px]" />}>
+          <MeCoverV13 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
+        </Suspense>
+      ) : me && v12 ? (
+        <Suspense fallback={<div className="mt-20 h-[360px]" />}>
+          <MeCoverV12 name={person.name} place="Dubai, UAE" photo={unsplash(COVER_PHOTOS[person.photo], 160, 160)} />
+        </Suspense>
+      ) : (
+      <div className="mt-24 flex items-start gap-20">
+        <CoinFlip size={88}>
+          <PhotoCircle
+            photo={person.photo}
+            size={88}
+            gradient="var(--color-background-elevated)"
+            alt={person.name}
+          />
+        </CoinFlip>
+        <div className="flex min-w-0 flex-1 flex-col gap-12">
+          <div>
+            <p className="text-style-body text-text-strong">{person.name}</p>
+            <p className="text-style-label-regular text-text-secondary">{own ? 'Dubai, UAE' : person.role}</p>
+          </div>
+          <div data-v9-hide={me || undefined} className="flex gap-20 divide-x divide-border-subtle">
+            {shownStats.map((stat) => (
+              <div key={stat.label} className="flex flex-1 flex-col gap-4">
+                <p className="text-style-body text-text-strong">{stat.value}</p>
+                <p className="text-style-label-regular text-text-secondary">{stat.label}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
+      )}
 
-      <div className="mt-24 grid grid-cols-3 divide-x divide-border-subtle py-16">
-        {shownStats.map((stat) => (
-          <div key={stat.label} className="flex flex-col items-center gap-4">
-            <p className="text-style-title text-text-strong">{stat.value}</p>
-            <p className="text-style-label">{stat.label}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-24 grid grid-cols-2 gap-12">
-        {shownCards.map((card) => (
-          <article
-            key={card.title}
-            className="@container relative flex h-[230px] flex-col justify-between overflow-hidden rounded-16 p-12 text-text-inverse"
+      {me ? (
+        <>
+        {/* v14 (U290): the journey prototype's way in. */}
+        <ProtoEntryV14 where="me" className="mt-20" />
+        <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
+          <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+          {v15Me && (
+            <MeRow
+              to="/wellness"
+              state={{ tab: 'Connect', from: 'me' }}
+              data="v15-me-sources"
+              icon={<Watch size={22} strokeWidth={1.5} />}
+              label="Data sources"
+              hint={sourcesHint(connectedSourcesV15())}
+            />
+          )}
+          <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
+          {isEnabled('notifications') && (
+            <MeRow
+              to="/notifications"
+              icon={unread ? <NotificationActiveIcon size={24} /> : <NotificationIcon size={24} />}
+              label="Notifications"
+              hint={unread && !v9 ? 'New activity' : undefined}
+            />
+          )}
+          {isEnabled('invite') && <MeRow to="/invite" icon={<UserAddIcon size={24} />} label="Invite a friend" />}
+          <MeRow to="/settings" icon={<Settings size={22} strokeWidth={1.5} />} label="Settings" />
+          {isEnabled('help') && <MeRow to="/help" icon={<MessageQuestionIcon size={24} />} label="Help" />}
+          {v10 && <MeRow to="/help-now" icon={<LifeBuoy size={22} strokeWidth={1.5} />} label="Get help now" />}
+        </nav>
+        {/* Which site and build — it sat at the foot of the drawer, which v4
+            has no longer below lg. Not a link, same as everywhere (BuildBadge). */}
+        <div className="mt-24 flex justify-center lg:hidden">
+          <BuildBadge />
+        </div>
+        </>
+      ) : (
+      <>
+      {/* Sessions is everything published; Recreated narrows that to the
+          forks among them. Two readings of the same shelf, not two shelves —
+          switching tabs never refetches anything. Figma 16744:6367 puts 32px
+          between the stats row and this bar — the tab button's own py-12 is
+          tap-target padding, not this gap, so it needs its own margin. */}
+      <div className="mt-32 flex border-b border-border-subtle">
+        {(
+          [
+            { id: 'sessions', label: 'My Sessions', icon: Sticker },
+            { id: 'recreated', label: 'Recreated', icon: Shuffle },
+          ] as const
+        ).map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-current={tab === id}
+            className={`u-press flex flex-1 items-center justify-center gap-6 border-b-2 py-12 text-style-body-small ${
+              tab === id
+                ? 'border-[#ff881b] font-medium text-text-primary'
+                : 'border-transparent text-text-secondary'
+            }`}
           >
-            <CoverImage photo={card.photo} gradient={card.gradient} width={520} height={460} />
-            <div className="relative flex items-center justify-between">
-              {/* Both of these were inert: the glyph was a span and the button
-                  had no handler. They are the only two things a profile card
-                  is for — hear it, or make your own of it. */}
-              <Link
-                to={`/play/${card.slug}`}
-                state={{ origin: own ? 'own' : 'community' }}
-                aria-label={`Play ${card.title}`}
-                className="u-press flex size-32 shrink-0 items-center justify-center rounded-full bg-white/25 text-text-inverse backdrop-blur-sm"
-              >
-                <Play size={14} fill="currentColor" />
-              </Link>
-              <button
-                type="button"
-                aria-label={`Recreate ${card.title}`}
-                onClick={() => recreate(card)}
-                className="u-press flex h-32 shrink-0 items-center gap-4 rounded-full bg-surface-default/90 px-12 text-style-label text-text-primary"
-              >
-                <Shuffle size={14} className="shrink-0" />
-                <span className="hidden @min-[124px]:inline">Recreate</span>
-              </button>
-            </div>
-            {/* relative: the cover is absolutely positioned, so anything in normal
-                flow paints behind it. The lines below only looked fine because
-                opacity-90 promotes them; the title, with no opacity, was
-                painted under the image and never showed. */}
-            <div className="relative">
-              <p className="text-style-body-small font-semibold">{card.title}</p>
-              <p className="mt-4 text-style-caption line-clamp-2 opacity-90">{card.description}</p>
-              <div className="text-style-caption mt-8 flex items-center gap-10 opacity-90">
-                <span className="flex items-center gap-4">
-                  <Play size={11} />
-                  {card.plays}
-                </span>
-                <span aria-hidden="true" className="h-12 w-px bg-current opacity-50" />
-                <span className="flex items-center gap-4">
-                  <Shuffle size={11} />
-                  {card.recreated}
-                </span>
-              </div>
-            </div>
-          </article>
+            <Icon size={20} />
+            {label}
+          </button>
         ))}
       </div>
+
+      {/* Figma's own card here (16685:23193) is the full-bleed photo-with-
+          overlay `SessionGridCard` already uses on the community grid and the
+          challenge shelf — an earlier pass split it into an image-top /
+          white-panel-below layout that matched a different reference, not
+          this one. `showAuthor` off: your own profile already says whose
+          sessions these are, once, in its own header. */}
+      <div className="mt-16 grid grid-cols-2 gap-12 lg:grid-cols-4">
+        {tabSessions.map((session) => (
+          <SessionGridCard
+            key={session.slug}
+            session={session}
+            showAuthor={false}
+            playOrigin={own ? 'own' : 'community'}
+            className="aspect-[173/230] w-full"
+          />
+        ))}
+      </div>
+      </>
+      )}
     </div>
   )
 }
+
+/** One row of Me (v4): what it is, an optional line or figure, and a chevron. */
+function MeRow({ to, state, data, icon, label, hint, value }: { to: string; state?: unknown; data?: string; icon: ReactNode; label: string; hint?: string; value?: string }) {
+  return (
+    <Link to={to} state={state} {...(data ? { [`data-${data}`]: '' } : {})} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
+      <span className="flex size-24 shrink-0 items-center justify-center text-icon-default">{icon}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-2">
+        <span data-pg={`me.row.${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-style-body text-text-primary">{label}</span>
+        {hint && <span className="text-style-caption text-text-secondary">{hint}</span>}
+      </span>
+      {value && <span className="text-style-body-small tabular-nums text-text-primary">{value}</span>}
+      <ChevronRight size={18} className="shrink-0 text-icon-default" />
+    </Link>
+  )
+}
+

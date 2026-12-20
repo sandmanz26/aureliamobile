@@ -1,8 +1,6 @@
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAudioPlayer } from '../../audio/AudioPlayerContext'
-import { useFeatureFlags } from '../../demo/FeatureFlags'
-import { playerHref } from '../../lib/playerBeta'
 import { PhotoCircle } from '../ui/PhotoCircle'
 
 /**
@@ -22,16 +20,17 @@ import { PhotoCircle } from '../ui/PhotoCircle'
  * Reachable only from the full player, the switch would be two taps away at
  * the moment it is wanted, and — worse — a muted session playing here would
  * have nothing on it to say why it is silent.
+ *
+ * **Close (U037).** The card used to stay for as long as anything had been
+ * played — in the cockpit header and floating over every screen in v2 — with
+ * no way to get rid of it short of reloading. × stops the session and clears
+ * it; the session itself is untouched and plays again from wherever it is.
  */
 export function MiniPlayer() {
-  const { track, playing, elapsed, duration, muted, toggle, toggleMuted } = useAudioPlayer()
-  const { isEnabled } = useFeatureFlags()
+  const { track, playing, elapsed, duration, muted, toggle, toggleMuted, stop } = useAudioPlayer()
   if (!track) return null
 
   const progress = duration > 0 ? Math.min(1, elapsed / duration) : 0
-  // On in /__demo, this bar opens the swipeable version card instead of the
-  // plain player — the same track, a different door.
-  const href = playerHref(track.href, isEnabled('player.beta'))
 
   return (
     /* h-68 is the frame's, held rather than left to the content: PhotoCircle
@@ -39,11 +38,11 @@ export function MiniPlayer() {
        the card 76. */
     <div className="relative h-68 overflow-hidden rounded-[20px] bg-surface-default shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]">
       <div className="flex h-full items-center gap-12 px-16 pb-4">
-        <Link to={href} state={{ origin: 'own' }} className="u-press shrink-0">
+        <Link to={track.href} state={{ origin: 'own' }} className="u-press shrink-0">
           <PhotoCircle photo={track.photo} size={32} gradient={track.gradient} alt="" />
         </Link>
 
-        <Link to={href} state={{ origin: 'own' }} className="min-w-0 flex-1">
+        <Link to={track.href} state={{ origin: 'own' }} className="min-w-0 flex-1">
           <p className="text-style-body truncate text-text-primary">{track.title}</p>
           <p className="text-style-label truncate font-normal! text-text-secondary">{track.author}</p>
         </Link>
@@ -69,6 +68,15 @@ export function MiniPlayer() {
           ) : (
             <Play size={20} fill="currentColor" strokeWidth={0} />
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={stop}
+          aria-label={`Close ${track.title}`}
+          className="u-press -mr-6 flex size-32 shrink-0 items-center justify-center text-icon-default"
+        >
+          <X size={18} />
         </button>
       </div>
 

@@ -6,6 +6,10 @@ repository up cold. Written to be read in one pass, before touching anything.
 **If you read only one section, read §1 and §2.** Nearly every wasted hour in
 this project's history came from one of the four facts in §1.
 
+> **Start with [`AI-KNOWLEDGE.md`](AI-KNOWLEDGE.md)** (short and current, updated every request), then [`HANDOFF.md`](HANDOFF.md).
+
+> **Superseded for current state by [`HANDOFF.md`](HANDOFF.md)** (1 Nov 2026), which covers design versions v1–v5, production's own two versions, the logging and release procedure, and the verification recipes. This file is still accurate on the four facts in §1.
+
 > **Status** Written 20 Sep 2026 against `mobile_app` @ `e4fc580` and
 > `web_app` @ `4dfaa4b`.
 
@@ -154,7 +158,8 @@ on an emulator. If you have not run the app, say so.
 ```bash
 npm install
 npm run typecheck   # tsc -b
-npm run lint        # oxlint
+npm run lint        # oxlint --deny-warnings
+npm test            # vitest run
 npm run build
 ```
 
@@ -175,7 +180,7 @@ npm run dev                             # vite, port 5173
 
 Facts that will cost you a run each:
 
-- **The site lock:** `localStorage.setItem('aurelia.site.unlocked', 'aurelia-preview')`
+- **The site lock:** `localStorage.setItem('aurelia.site.unlocked', 'AURELIA3.0')` on staging and local builds; production still uses `AURELIA2.0` (unless `VITE_SITE_PASSWORD` is set).
   in an init script.
 - **Sign-in does not survive `page.goto`.** It is a bool in memory. Navigate
   in-app, or sign in again after every `goto`. Module-level state (the publish
@@ -276,7 +281,7 @@ In order. Most reports resolve at step 1 or 2.
 ```
 src/
   pages/        one file per consumer screen (22)
-  admin/pages/  one file per admin module (15)
+  admin/pages/  one file per admin module (18)
   components/chat/   the cockpit's own parts
   components/ui/     everything shared
   layouts/      AppLayout (drawer + shell), AdminLayout

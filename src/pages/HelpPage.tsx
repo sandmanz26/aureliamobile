@@ -2,6 +2,7 @@ import { ChevronDown, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { HELP_TOPICS } from '../lib/help'
 import { useDrawer } from '../layouts/DrawerContext'
+import { PageMeta } from '../components/PageMeta'
 import { CoinPill } from '../components/ui/CoinPill'
 
 /**
@@ -27,14 +28,18 @@ export function HelpPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-54px)] flex-col bg-background-default lg:min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background-default">
+      <PageMeta
+        title="Help"
+        description="Answers to common questions about Aurelia — accounts, sessions, credits, and privacy."
+      />
       <header className="u-sticky-top flex items-center justify-between gap-12 px-20 py-16 lg:px-24">
         <div className="flex min-w-0 items-center gap-12">
           <button
             type="button"
             aria-label="Open menu"
             onClick={openDrawer}
-            className="u-press flex size-40 shrink-0 items-center justify-center rounded-full bg-surface-default text-icon-strong shadow-sm"
+            className="u-press flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-default shadow-sm lg:hidden"
           >
             <Menu size={20} />
           </button>
@@ -43,7 +48,7 @@ export function HelpPage() {
         <CoinPill points="1,323" className="shadow-sm" />
       </header>
 
-      <div className="mx-auto w-full max-w-[402px] px-20 pb-40 lg:max-w-[720px] lg:px-24">
+      <div className="mx-auto w-full max-w-[402px] px-20 pb-40 lg:max-w-[960px] lg:px-24">
         <div className="flex flex-col gap-12">
           {HELP_TOPICS.map((topic) => {
             const expanded = open.includes(topic.question)

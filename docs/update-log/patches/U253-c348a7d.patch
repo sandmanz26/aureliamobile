@@ -1,0 +1,1452 @@
+From c348a7df56adfc8553dfe3405d4342f5c824171c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 04:53:34 +0000
+Subject: [PATCH] AI speed and quality appendix (A32) and AKP tournament
+ champions (A50), staging
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/research/ai-speed-quality.md      | 121 +++++++++++
+ src/App.tsx                            |   4 +
+ src/admin/AdminLayout.tsx              |   5 +
+ src/admin/components/ChampionBadge.tsx |  60 ++++++
+ src/admin/components/ChampionsTile.tsx |  23 ++
+ src/admin/data/aiSpeedQuality.test.ts  |  61 ++++++
+ src/admin/data/aiSpeedQuality.ts       | 278 +++++++++++++++++++++++++
+ src/admin/data/champions.test.ts       |  59 ++++++
+ src/admin/data/champions.ts            | 231 ++++++++++++++++++++
+ src/admin/data/pageHelp.ts             |  10 +
+ src/admin/data/productGoals.ts         |  31 +++
+ src/admin/pages/AiSpeedQualityPage.tsx | 174 ++++++++++++++++
+ src/admin/pages/BrainDashboardPage.tsx |   3 +
+ src/admin/pages/ChampionsPage.tsx      | 103 +++++++++
+ src/admin/pages/WellnessSimPage.tsx    |  38 +++-
+ src/versions/releases.ts               |   4 +
+ 16 files changed, 1199 insertions(+), 6 deletions(-)
+ create mode 100644 docs/research/ai-speed-quality.md
+ create mode 100644 src/admin/components/ChampionBadge.tsx
+ create mode 100644 src/admin/components/ChampionsTile.tsx
+ create mode 100644 src/admin/data/aiSpeedQuality.test.ts
+ create mode 100644 src/admin/data/aiSpeedQuality.ts
+ create mode 100644 src/admin/data/champions.test.ts
+ create mode 100644 src/admin/data/champions.ts
+ create mode 100644 src/admin/pages/AiSpeedQualityPage.tsx
+ create mode 100644 src/admin/pages/ChampionsPage.tsx
+
+diff --git a/docs/research/ai-speed-quality.md b/docs/research/ai-speed-quality.md
+new file mode 100644
+index 0000000..1b871d4
+--- /dev/null
++++ b/docs/research/ai-speed-quality.md
+@@ -0,0 +1,121 @@
++# AI speed and quality appendix (A32, O25)
++
++The business owner's ask: a personal session generated in **30–60 seconds**,
++at **"Spotify-level" quality**. This note is the reasoning behind
++Admin → Integrations → AI speed and quality (staging, `RELEASES.aiSpeedQuality`).
++The model is `src/admin/data/aiSpeedQuality.ts`, pinned by
++`aiSpeedQuality.test.ts`. Every number on the page is read from that module.
++
++Status: **modelled**. Nothing generates a session yet and no supplier API is
++called. Latencies are either a vendor's own claim (cited below) or our
++assumption, and are labelled so. Costs come from the Cost report's model
++through the API Hub (`mediaCostWith`, a 10-minute chapter at the Balanced
++personalisation), never a second price list.
++
++## 1 · The pipeline per session
++
++```
++brief → script → voice ┐
++brief → music ─────────┴→ mix ┐
++brief → image ────────────────┴→ deliver        (video: off, audio-first)
++```
++
++| Step | What it does | Waits for |
++| --- | --- | --- |
++| Brief | Check-in → StateFlip chapter → AKPs → the one production prompt | — |
++| Script | LLM writes ~1,300 words (~1,800 tokens) for 10 minutes | Brief |
++| Voice | TTS in about eight chunks rendered in parallel | Script |
++| Music | Cached bed (lookup) or a new generation | Brief |
++| Image | Cover image | Brief |
++| Mix | Ducking, fades, loudness to target, encode | Voice, Music |
++| Deliver | Store, sign URL, push | Mix, Image |
++
++Session time is the **critical path**, not the sum: music and image run beside
++the script. P50 adds the medians along the critical path; P95 adds the medians
++plus the root of the summed squared tails (steps treated as independent: an
++approximation, stated on the page). The share of renders past 60 s uses a
++normal spread with σ = (P95 − P50) ÷ 1.645.
++
++## 2 · Result (computed)
++
++| Configuration | Suppliers (API Hub tiers) | P50 | P95 | First audio P50 | Past 60 s | Cost / session |
++| --- | --- | --- | --- | --- | --- | --- |
++| **Fast (recommended)** | small LLM tier, low-latency TTS, cached licensed beds, fast image, no video; first segment streamed; 20% whole-session cache hits | 23.0 s | 33.7 s | 3.7 s | < 0.1% | $0.21 |
++| Balanced | mid LLM tier, low-latency TTS, generated music with 60% bed cache hits, better image; 10% cache hits | 33.0 s | 50.5 s | 4.9 s | 0.5% | $0.41 |
++| Premium, no cache | large LLM tier, expressive TTS, full music generation, top image; nothing cached | 57.0 s | 86.1 s | 57.0 s | 43% | $1.37 |
++
++The critical path is the same in all three: brief → script → voice → mix →
++deliver. **Script and voice are the budget.** Music matters only when it is
++generated fresh with a slow model; with beds it leaves the path. The
++recommended configuration is inside 30–60 s at P95 and the person hears audio
++in under 6 s at P95 because the arrival segment is streamed. Premium without
++cache misses the ceiling for roughly four renders in ten, so it needs either
++caching or the fallback.
++
++## 3 · Suppliers per step
++
++The page lists every API Hub supplier per media, fastest first, with its cost
++per 10-minute chapter. Vendor claims we found:
++
++- **Low-latency TTS (ElevenLabs Flash):** about 75 ms model inference to first
++  audio; the vendor says this is inference only and excludes network and
++  application overhead. Our full-render figure (6 s P50 for 10 minutes in
++  parallel chunks) is an assumption. Source: <https://elevenlabs.io/blog/meet-flash>,
++  <https://elevenlabs.io/docs/eleven-api/concepts/latency>.
++- **Generated music (Stable Audio 2.5):** the vendor claims tracks up to three
++  minutes in under two seconds on an H100 (eight sampling steps); we found no
++  independent benchmark, so we add queue and network (4 s P50, 10 s P95).
++  Source: <https://stability.ai/news/stability-ai-introduces-stable-audio-25-the-first-audio-model-built-for-enterprise-sound-production-at-scale>.
++
++Assumptions (to replace with measured timings): LLM throughput by tier (small
++~150, mid ~80, large ~50 output tokens a second), the other TTS models, the
++image models (4–15 s P50), the in-house brief, mix and deliver steps.
++
++## 4 · Parallelisation and caching
++
++1. **Pre-generated music beds** per phase × mood × tempo: music leaves the
++   critical path.
++2. **Stream the first segment**: write and voice the arrival segment first.
++3. **Cache by AKP combination**: key renders by StateFlip chapter + AKP set +
++   voice; a repeat listen costs nothing and starts at once.
++4. **Parallel steps**: music and image from the brief; voice in chunks.
++5. **Pre-render the next chapter** after each check-in, so most sittings wait
++   for nothing.
++
++## 5 · Quality bars ("Spotify-level")
++
++- **Loudness:** integrated −16 LUFS ±1 (ITU-R BS.1770). Spotify normalises
++  playback to −14 LUFS; spoken word sits a little under music so it is never
++  pushed up. Source: <https://support.spotify.com/us/artists/article/loudness-normalization/>.
++- **True peak:** ≤ −2 dBTP. Spotify's help pages advise −1 or −2 dBTP for lossy
++  transcoding; we take the stricter one (same source).
++- **Loudness range** 4–8 LU; **noise floor** below −60 dBFS in pauses (ours).
++- **Sample rate / bitrate:** master 48 kHz / 24-bit; deliver AAC 256 kbps
++  stereo, 160 kbps on cellular (ours; we did not find an official streaming
++  bitrate statement in this search).
++- **Mix:** music 12–18 dB under the voice while speaking, 2–3 s fades,
++  50–70 BPM for calming chapters, no lyrics under the voice (ours).
++- **Voice rubric:** naturalness (MOS-style 1–5, pass 4.2), pace 110–140 words a
++  minute, prosody, pronunciation, consistency across chunks.
++- **QA checklist** (eight checks, automatic except a 1-in-20 human spot-check).
++
++## 6 · Fallback
++
++If a session is not ready in 60 s, play the closest pre-made session (same
++StateFlip phase, same voice) and keep the personal one for the next sitting. At
++45 s prepare it; on a supplier error retry once on the next supplier for that
++step, then fall back.
++
++## 7 · Goal it moves
++
++`AI_SPEED_QUALITY_GOAL` in `productGoals.ts`: primary **finishes their own
++first session**, secondary **cost per StateFlip**. Done when 95% of pilot
++sessions are ready within 60 s with first audio within 10 s, every render
++passes the QA checklist, the voice scores ≥ 4.2, and first-session completion
++reaches the goal's target.
++
++## Limits
++
++No supplier is integrated, so no latency here is measured. Vendor claims are
++the vendors' own. The P95 combination assumes independent steps. Quality bars
++marked "ours" are our proposal for the business owner to confirm.
+diff --git a/src/App.tsx b/src/App.tsx
+index 23bbc54..346e83a 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -96,6 +96,8 @@ const FeatureReviewPage = lazy(() => import('./admin/pages/FeatureReviewPage').t
+ const RoadmapPage = lazy(() => import('./admin/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })))
+ const BrainDashboardPage = lazy(() => import('./admin/pages/BrainDashboardPage').then((m) => ({ default: m.BrainDashboardPage })))
+ const CommandCenterPage = lazy(() => import('./admin/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })))
++const AiSpeedQualityPage = lazy(() => import('./admin/pages/AiSpeedQualityPage').then((m) => ({ default: m.AiSpeedQualityPage })))
++const ChampionsPage = lazy(() => import('./admin/pages/ChampionsPage').then((m) => ({ default: m.ChampionsPage })))
+ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ default: m.ApiHubPage })))
+ const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
+ const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
+@@ -320,6 +322,8 @@ export default function App() {
+             {RELEASES.akp3 && <Route path="akp-3" element={<Akp3Page />} />}
+             {/* U196 (J269, A48 + A47): staging only (RELEASES). */}
+             {RELEASES.apiHub && <Route path="api-hub" element={<ApiHubPage />} />}
++            {RELEASES.aiSpeedQuality && <Route path="ai-speed-quality" element={<AiSpeedQualityPage />} />}
++            {RELEASES.champions && <Route path="champions" element={<ChampionsPage />} />}
+             <Route path="dictionary" element={<DictionaryPage />} />
+             {/* U147 (J206): the five functions of the AI brain as one model. */}
+             <Route path="ai-brain" element={
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index b2ff92f..e2a4012 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -150,6 +150,7 @@ const NAV: NavGroup[] = [
+       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+       // U218 (J305): staging only (RELEASES).
+       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
++      ...(RELEASES.champions ? [{ to: '/admin/champions', label: 'Champions', flag: 'admin', hint: 'The AKP that wins each StateFlip slot in the AKP tournament, with its effectiveness and challengers (simulated)' }] : []),
+       // U223 (J312): staging only (RELEASES). Replaces AKP proposal 1.0, 2.0 and 2.1 in the menu.
+       ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
+       // U174 (J232): staging only (RELEASES).
+@@ -271,6 +272,8 @@ const ITEM_ICONS: Record<string, LucideIcon> = {
+   '/admin/reports/combination': Layers,
+   '/admin/reports/cost': BadgeDollarSign,
+   '/admin/api-hub': Plug,
++  '/admin/ai-speed-quality': Gauge,
++  '/admin/champions': Trophy,
+   '/admin/roadmap': Milestone,
+   '/admin/wellness-simulator': FlaskConical,
+   '/admin/feature-review': ClipboardCheck,
+@@ -347,6 +350,7 @@ const NAV2: NavGroup[] = [
+     items: [
+       ...(RELEASES.akp3 ? [{ to: '/admin/akp-3', label: 'AKP 3.0', flag: 'admin', hint: 'The final AKP structure after the red team: core, extended and dormant, the 3.0 names and ids, evidence levels and what changed from 2.1' }] : []),
+       ...(RELEASES.akpExplorer ? [{ to: '/admin/akp-explorer', label: 'AKP Explorer', flag: 'admin', hint: 'Every AKP as a graph with filters and snapshots, the catalogue health monitor and its version history' }] : []),
++      ...(RELEASES.champions ? [{ to: '/admin/champions', label: 'Champions', flag: 'admin', hint: 'The AKP that wins each StateFlip slot in the AKP tournament, with its effectiveness and challengers (simulated)' }] : []),
+       ...(RELEASES.akpInsights ? [{ to: '/admin/akp-insights', label: 'AKP Insights', flag: 'admin', hint: 'Which AKPs drive the sleep StateFlip: what each adds, AKPs per chapter across the five media, the AKP journey and the causal network' }] : []),
+       { to: '/admin/akps', label: 'AKPs', flag: 'admin', hint: 'The building blocks, the Foundation 1,000 marked: read, edit, link, see in a graph and download (xlsx, CSV)' },
+       { to: '/admin/akps?family=brand#akp-all', label: 'Brand AKPs (drafted)', flag: 'admin', hint: 'Brand AKPs drafted from his marketing ReadMe types; his marketing sheet will replace them. No brand targets yet' },
+@@ -395,6 +399,7 @@ const NAV2: NavGroup[] = [
+     description: 'AI model suppliers and the tournament between them',
+     items: [
+       ...(RELEASES.apiHub ? [{ to: '/admin/api-hub', label: 'API Hub', flag: 'admin', hint: 'All our AI model suppliers per task, and the AI-model tournament that picks between them' }] : []),
++      ...(RELEASES.aiSpeedQuality ? [{ to: '/admin/ai-speed-quality', label: 'AI speed and quality', flag: 'admin', hint: 'Can a session be made in 30–60 s at streaming quality: latency budget, suppliers, caching, quality bars, fallback' }] : []),
+     ],
+   },
+   {
+diff --git a/src/admin/components/ChampionBadge.tsx b/src/admin/components/ChampionBadge.tsx
+new file mode 100644
+index 0000000..f264d19
+--- /dev/null
++++ b/src/admin/components/ChampionBadge.tsx
+@@ -0,0 +1,60 @@
++import { Trophy } from 'lucide-react'
++import { useState } from 'react'
++import { DetailDrawer, DetailList } from './read'
++import { EVIDENCE_LABEL, TIER_LABEL } from '../data/akp3/akp3'
++import { SLOT_NAME, type Champion } from '../data/champions'
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const pts = (x: number) => x.toFixed(2)
++
++/** Why an AKP won its slot, and who it beat (A50). */
++export function ChampionWhy({ c }: { c: Champion }) {
++  return (
++    <div className="flex flex-col gap-16">
++      <DetailList
++        rows={[
++          { label: 'Effectiveness', value: c.contested ? `Beats its closest challenger in ${pct(c.headToHead)} of simulated sessions; tops the whole field in ${pct(c.winRate)}.` : 'Uncontested: the only AKP that qualifies for this slot.' },
++          { label: 'Simulated uplift', value: `${pts(c.uplift)} points a chapter, ${pts(c.score)} after evidence weighting${c.contested ? `, ${pts(c.margin)} ahead of the runner-up` : ''}` },
++          { label: 'Why it won', value: `${TIER_LABEL[c.tier]} AKP, ${EVIDENCE_LABEL[c.evidence].toLowerCase()} evidence.` },
++          { label: 'AKP', value: c.id },
++        ]}
++      />
++      {c.challengers.length > 0 && (
++        <div className="flex flex-col gap-6">
++          <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-adm-muted">Challengers ({c.challengers.length})</span>
++          <ol className="flex flex-col">
++            {c.challengers.slice(0, 8).map((x) => (
++              <li key={x.legacyId} className="flex items-baseline justify-between gap-12 border-b border-adm-line py-6 text-[14px] last:border-0">
++                <span className="min-w-0 text-adm-ink">{x.name} <span className="text-[13px] text-adm-muted">· {TIER_LABEL[x.tier]} · {EVIDENCE_LABEL[x.evidence]}</span></span>
++                <span className="shrink-0 tabular-nums text-adm-ink-2">{pts(x.score)}</span>
++              </li>
++            ))}
++          </ol>
++          {c.challengers.length > 8 && <span className="text-[13px] text-adm-muted">and {c.challengers.length - 8} more</span>}
++        </div>
++      )}
++      <span className="text-[13px] leading-[1.45] text-adm-muted">Simulated: the AKP tournament on the model, not on people.</span>
++    </div>
++  )
++}
++
++/** A small "Champion" badge that opens why it won. */
++export function ChampionBadge({ c }: { c: Champion }) {
++  const [open, setOpen] = useState(false)
++  return (
++    <>
++      <button
++        type="button"
++        onClick={(e) => { e.stopPropagation(); setOpen(true) }}
++        title={`${SLOT_NAME[c.slot]} champion: ${c.contested ? `beats its closest challenger in ${pct(c.headToHead)} of simulated sessions` : 'uncontested'}`}
++        aria-label={`${c.name}: ${SLOT_NAME[c.slot].toLowerCase()} champion, why it won`}
++        className="ml-4 inline-flex items-center gap-4 whitespace-nowrap rounded-full border border-adm-s4/50 bg-adm-s4/10 px-8 text-[13px] font-medium leading-[20px] text-adm-ink hover:bg-adm-s4/20"
++      >
++        <Trophy size={13} aria-hidden="true" />Champion
++      </button>
++      <DetailDrawer open={open} onClose={() => setOpen(false)} title={c.name} kicker={`${SLOT_NAME[c.slot]} champion · ${c.flipTitle}`}>
++        <ChampionWhy c={c} />
++      </DetailDrawer>
++    </>
++  )
++}
+diff --git a/src/admin/components/ChampionsTile.tsx b/src/admin/components/ChampionsTile.tsx
+new file mode 100644
+index 0000000..2ada312
+--- /dev/null
++++ b/src/admin/components/ChampionsTile.tsx
+@@ -0,0 +1,23 @@
++import { Trophy } from 'lucide-react'
++import { Link } from 'react-router-dom'
++import { championSummary } from '../data/champions'
++import { SLOT_NAME } from '../data/champions'
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++/** The Dashboard's Champions tile (A50): our computed champions, labelled simulated. */
++export function ChampionsTile() {
++  const s = championSummary()
++  return (
++    <Link to="/admin/champions" data-champions-tile="" className="flex min-w-0 flex-col gap-8 rounded-12 border border-adm-line bg-adm-surface p-12 hover:bg-adm-hover lg:p-16">
++      <span className="flex items-center gap-6 text-[13px] font-semibold uppercase tracking-[0.06em] text-adm-muted"><Trophy size={14} aria-hidden="true" />Champions · simulated</span>
++      <span className="flex flex-wrap items-baseline gap-x-16 gap-y-4">
++        <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{s.champions}<span className="text-[14px] font-normal text-adm-muted"> champions</span></span>
++        <span className="text-[24px] font-semibold leading-none tabular-nums text-adm-ink">{pct(s.avgEffectiveness)}<span className="text-[14px] font-normal text-adm-muted"> effectiveness</span></span>
++      </span>
++      <span className="text-[13px] leading-[1.45] text-adm-ink-2">
++        {s.bySlot.map((b) => `${SLOT_NAME[b.slot]} ${b.contested ? pct(b.avgEffectiveness) : '—'}`).join(' · ')}. {s.uncontested} slots uncontested; {s.distinctAkps} AKPs hold a slot.
++      </span>
++    </Link>
++  )
++}
+diff --git a/src/admin/data/aiSpeedQuality.test.ts b/src/admin/data/aiSpeedQuality.test.ts
+new file mode 100644
+index 0000000..7651d64
+--- /dev/null
++++ b/src/admin/data/aiSpeedQuality.test.ts
+@@ -0,0 +1,61 @@
++import { describe, expect, it } from 'vitest'
++import { SUPPLIERS } from './costModel'
++import { mediaCostWith } from './apiHub'
++import { LATENCY, PRESETS, STEPS, TARGET_SECONDS, budget, phi, presetBudget, schedule, supplierFit } from './aiSpeedQuality'
++
++describe('AI speed and quality: the latency budget', () => {
++  it('every API Hub supplier and every in-house step has a latency, P95 ≥ P50', () => {
++    for (const s of SUPPLIERS) expect(LATENCY[s.id], s.id).toBeDefined()
++    for (const st of STEPS.filter((x) => !x.media)) expect(LATENCY[st.id]).toBeDefined()
++    for (const l of Object.values(LATENCY)) expect(l.p95).toBeGreaterThanOrEqual(l.p50)
++    for (const l of Object.values(LATENCY).filter((x) => x.label === 'vendor-claim')) expect(l.source).toMatch(/^https:/)
++  })
++
++  it('parallel steps are not added: P50 is the critical path, not the sum', () => {
++    const p = PRESETS.find((x) => x.id === 'fast')!
++    const steps = schedule(p.choice, p.strategy)
++    const crit = steps.filter((s) => s.critical)
++    const b = budget(p.choice, p.strategy)
++    expect(b.p50).toBeCloseTo(crit.reduce((t, s) => t + s.p50, 0), 1)
++    expect(b.p50).toBeLessThan(steps.reduce((t, s) => t + s.p50, 0))
++    expect(crit.map((s) => s.id)).toEqual(['brief', 'script', 'voice', 'mix', 'deliver'])
++    for (const s of steps) for (const a of STEPS.find((x) => x.id === s.id)!.after) expect(s.start).toBeGreaterThanOrEqual(steps.find((x) => x.id === a)!.end - 1e-9)
++  })
++
++  it('the recommended preset is within 30–60 s at P95 and streams first audio in under 10 s', () => {
++    const b = presetBudget('fast')
++    expect(b.verdict).toBe('within')
++    expect(b.p95).toBeLessThanOrEqual(TARGET_SECONDS[1])
++    expect(b.firstAudioP95).toBeLessThan(10)
++    expect(b.p95).toBeGreaterThan(b.p50)
++  })
++
++  it('the no-cache premium preset breaks the budget and needs the fallback', () => {
++    const b = presetBudget('premium')
++    expect(b.p95).toBeGreaterThan(TARGET_SECONDS[1])
++    expect(b.fallbackShare).toBeGreaterThan(0.2)
++  })
++
++  it('cost per session is the API Hub’s media cost, discounted by whole-session cache hits', () => {
++    for (const p of PRESETS) {
++      const b = budget(p.choice, p.strategy)
++      const raw = (Object.keys(p.choice) as (keyof typeof p.choice)[]).reduce((t, m) => t + mediaCostWith(m, p.choice[m]), 0)
++      expect(b.costPerSession).toBeCloseTo(raw * (1 - p.strategy.sessionCacheHit), 6)
++    }
++    expect(presetBudget('fast').costPerSession).toBeLessThan(presetBudget('premium').costPerSession)
++  })
++
++  it('a cached bed takes music time down', () => {
++    const p = PRESETS.find((x) => x.id === 'balanced')!
++    const fresh = schedule(p.choice, { ...p.strategy, bedCacheHit: 0 }).find((s) => s.id === 'music')!
++    const cached = schedule(p.choice, { ...p.strategy, bedCacheHit: 1 }).find((s) => s.id === 'music')!
++    expect(cached.p50).toBeLessThan(fresh.p50)
++  })
++
++  it('supplier fit lists every supplier fastest first; phi is a CDF', () => {
++    expect(supplierFit().reduce((t, m) => t + m.rows.length, 0)).toBe(SUPPLIERS.length)
++    for (const m of supplierFit()) for (let i = 1; i < m.rows.length; i++) expect(m.rows[i].p50).toBeGreaterThanOrEqual(m.rows[i - 1].p50)
++    expect(phi(0)).toBeCloseTo(0.5, 6)
++    expect(phi(1.645)).toBeCloseTo(0.95, 2)
++  })
++})
+diff --git a/src/admin/data/aiSpeedQuality.ts b/src/admin/data/aiSpeedQuality.ts
+new file mode 100644
+index 0000000..b7fd695
+--- /dev/null
++++ b/src/admin/data/aiSpeedQuality.ts
+@@ -0,0 +1,278 @@
++/**
++ * AI speed and quality (A32, O25): can one session be generated in 30–60 s at
++ * "Spotify-level" quality, and what does it cost? Pure, deterministic, no React.
++ *
++ * The generation pipeline per session is a small graph:
++ *   brief → script → voice ┐
++ *   brief → music ─────────┴→ mix ┐
++ *   brief → image ────────────────┴→ deliver
++ * Steps run in parallel where nothing waits on them. Session time is the
++ * critical path. P50 adds the step medians along it; P95 adds the medians plus
++ * the root of the summed squared tails (independent steps, our approximation).
++ *
++ * Suppliers are the API Hub's (costModel.ts SUPPLIERS, never copied) and cost
++ * per session is the API Hub's `mediaCostWith` (10-minute chapter, Balanced
++ * personalisation). Latencies: a few are vendor claims (cited, `source`); the
++ * rest are our assumptions (`label: 'assumption'`). Nothing calls a supplier.
++ * Research note: docs/research/ai-speed-quality.md.
++ */
++import { SUPPLIERS, type Media } from './costModel'
++import { mediaCostWith } from './apiHub'
++
++export const TARGET_SECONDS: [number, number] = [30, 60]
++
++export type StepId = 'brief' | 'script' | 'voice' | 'music' | 'image' | 'video' | 'mix' | 'deliver'
++export interface StepDef { id: StepId; name: string; what: string; after: StepId[]; media?: Media }
++
++export const STEPS: StepDef[] = [
++  { id: 'brief', name: 'Brief', what: 'Read the check-in, pick the StateFlip chapter and its AKPs, build the one production prompt.', after: [] },
++  { id: 'script', name: 'Script', what: 'The LLM writes the chapter script (about 1,300 words, 1,800 tokens for 10 minutes).', after: ['brief'], media: 'script' },
++  { id: 'voice', name: 'Voice', what: 'Text to speech, in about eight chunks rendered in parallel.', after: ['script'], media: 'voice' },
++  { id: 'music', name: 'Music', what: 'The music bed: a pre-generated bed from the cache, or a new generation.', after: ['brief'], media: 'music' },
++  { id: 'image', name: 'Image', what: 'The cover image for the chapter.', after: ['brief'], media: 'image' },
++  { id: 'video', name: 'Video', what: 'An optional short loop; off by default (audio-first).', after: ['brief'], media: 'video' },
++  { id: 'mix', name: 'Mix', what: 'Duck the music under the voice, fades, loudness to target, encode.', after: ['voice', 'music'] },
++  { id: 'deliver', name: 'Deliver', what: 'Store, sign the URL, push to the phone.', after: ['mix', 'image', 'video'] },
++]
++
++export type LatencyLabel = 'vendor-claim' | 'assumption'
++export interface Latency { p50: number; p95: number; label: LatencyLabel; note: string; source?: string }
++
++/** Per supplier (API Hub ids) and per in-house step: seconds for one 10-minute session. */
++export const LATENCY: Record<string, Latency> = {
++  // In-house steps
++  brief: { p50: 1, p95: 2.5, label: 'assumption', note: 'AKP selection is local; one short analysis call.' },
++  mix: { p50: 3, p95: 6, label: 'assumption', note: 'Server-side mix and loudness pass on 10 minutes of audio.' },
++  deliver: { p50: 1, p95: 3, label: 'assumption', note: 'Upload to storage and a signed URL.' },
++  // Script: ~1,800 output tokens at the tier's assumed throughput
++  'haiku-5.5': { p50: 12, p95: 20, label: 'assumption', note: 'Small tier, about 150 tokens a second.' },
++  'sonnet-5': { p50: 22, p95: 38, label: 'assumption', note: 'Mid tier, about 80 tokens a second.' },
++  'opus-5.5': { p50: 36, p95: 60, label: 'assumption', note: 'Large tier, about 50 tokens a second.' },
++  // Voice: 10 minutes of speech in parallel chunks
++  'tts-1': { p50: 8, p95: 16, label: 'assumption', note: 'Parallel chunks; real-time-optimised model.' },
++  'tts-1-hd': { p50: 12, p95: 24, label: 'assumption', note: 'HD model is slower than tts-1.' },
++  'eleven-flash': { p50: 6, p95: 12, label: 'vendor-claim', note: 'About 75 ms model inference to first audio (vendor, inference only, excludes network); full render in parallel chunks is our assumption.', source: 'https://elevenlabs.io/blog/meet-flash' },
++  'eleven-v3': { p50: 16, p95: 32, label: 'assumption', note: 'Expressive model: higher latency than Flash.' },
++  'google-chirp': { p50: 9, p95: 18, label: 'assumption', note: 'Parallel chunks.' },
++  // Music
++  'music-library': { p50: 0.3, p95: 0.8, label: 'assumption', note: 'A cached, licensed bed: a lookup, not a generation.' },
++  'stable-audio': { p50: 4, p95: 10, label: 'vendor-claim', note: 'Vendor: up to 3 minutes in under 2 s on an H100 (no independent benchmark); queue and network added by us.', source: 'https://stability.ai/news/stability-ai-introduces-stable-audio-25-the-first-audio-model-built-for-enterprise-sound-production-at-scale' },
++  'eleven-music': { p50: 20, p95: 45, label: 'assumption', note: 'Full-length song model; slower than a bed.' },
++  // Image
++  'flux-dev': { p50: 4, p95: 8, label: 'assumption', note: 'Hosted inference.' },
++  'flux-pro': { p50: 5, p95: 10, label: 'assumption', note: 'Hosted inference.' },
++  'nano-banana-2': { p50: 6, p95: 12, label: 'assumption', note: 'Hosted inference.' },
++  'nano-banana-pro': { p50: 12, p95: 25, label: 'assumption', note: 'Higher-quality tier, slower.' },
++  'gpt-image-2': { p50: 15, p95: 35, label: 'assumption', note: 'Slower than FLUX (the API Hub lists it as a con).' },
++  // Video
++  'none-video': { p50: 0, p95: 0, label: 'assumption', note: 'No video.' },
++  'omni-video': { p50: 45, p95: 90, label: 'assumption', note: 'A 10 s clip; would break the budget on its own.' },
++}
++
++export type Choice = Record<Media, string>
++export interface Strategy {
++  /** Play the first segment while the rest renders. */
++  streamFirst: boolean
++  /** Share of sessions whose music bed is already cached for this AKP combination. */
++  bedCacheHit: number
++  /** Share of sessions whose whole render is cached (same AKP combination and inserts). */
++  sessionCacheHit: number
++}
++
++export interface Preset { id: 'fast' | 'balanced' | 'premium'; name: string; line: string; choice: Choice; strategy: Strategy }
++
++export const PRESETS: Preset[] = [
++  {
++    id: 'fast', name: 'Fast (recommended)', line: 'Small LLM tier, low-latency voice, cached beds, fast image, no video; first segment streamed.',
++    choice: { script: 'haiku-5.5', voice: 'eleven-flash', music: 'music-library', image: 'flux-dev', video: 'none-video' },
++    strategy: { streamFirst: true, bedCacheHit: 1, sessionCacheHit: 0.2 },
++  },
++  {
++    id: 'balanced', name: 'Balanced', line: 'Mid LLM tier, low-latency voice, generated music with beds cached by AKP combination, better image.',
++    choice: { script: 'sonnet-5', voice: 'eleven-flash', music: 'stable-audio', image: 'flux-pro', video: 'none-video' },
++    strategy: { streamFirst: true, bedCacheHit: 0.6, sessionCacheHit: 0.1 },
++  },
++  {
++    id: 'premium', name: 'Premium, no cache', line: 'Large LLM tier, expressive voice, full music generation, top image; everything made fresh.',
++    choice: { script: 'opus-5.5', voice: 'eleven-v3', music: 'eleven-music', image: 'nano-banana-pro', video: 'none-video' },
++    strategy: { streamFirst: false, bedCacheHit: 0, sessionCacheHit: 0 },
++  },
++]
++
++export interface StepTime { id: StepId; name: string; supplier?: string; supplierName?: string; p50: number; p95: number; start: number; end: number; critical: boolean; label: LatencyLabel }
++
++/** Latency of one step under a choice and strategy (expected over cache hits). */
++export function stepLatency(id: StepId, choice: Choice, s: Strategy): Latency & { supplier?: string } {
++  const def = STEPS.find((x) => x.id === id)!
++  if (!def.media) return LATENCY[id]
++  const sup = choice[def.media]
++  const l = LATENCY[sup]
++  if (id === 'music' && sup !== 'music-library' && s.bedCacheHit > 0) {
++    const hit = LATENCY['music-library']
++    return { ...l, supplier: sup, p50: s.bedCacheHit * hit.p50 + (1 - s.bedCacheHit) * l.p50, p95: s.bedCacheHit >= 0.95 ? hit.p95 : l.p95 }
++  }
++  return { ...l, supplier: sup }
++}
++
++const r1 = (x: number) => Math.round(x * 10) / 10
++
++/** Earliest start / end per step at P50, and the critical path back from deliver. */
++export function schedule(choice: Choice, s: Strategy): StepTime[] {
++  const end = new Map<StepId, number>()
++  const out: StepTime[] = []
++  for (const st of STEPS) {
++    const l = stepLatency(st.id, choice, s)
++    const start = Math.max(0, ...st.after.map((a) => end.get(a)!))
++    end.set(st.id, start + l.p50)
++    const sup = l.supplier ? SUPPLIERS.find((x) => x.id === l.supplier) : undefined
++    out.push({ id: st.id, name: st.name, supplier: l.supplier, supplierName: sup?.name, p50: l.p50, p95: l.p95, start, end: start + l.p50, critical: false, label: l.label })
++  }
++  // Walk back the critical path.
++  let cur: StepId | undefined = 'deliver'
++  while (cur) {
++    const t = out.find((x) => x.id === cur)!
++    t.critical = true
++    const def = STEPS.find((x) => x.id === cur)!
++    cur = def.after.length ? def.after.reduce((a, b) => (end.get(a)! >= end.get(b)! ? a : b)) : undefined
++  }
++  return out
++}
++
++/** Standard normal CDF (Abramowitz–Stegun 7.1.26). */
++export function phi(z: number): number {
++  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2)
++  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2)
++  return z >= 0 ? (1 + y) / 2 : (1 - y) / 2
++}
++
++export interface Budget {
++  steps: StepTime[]
++  /** Full session ready, fresh render. */
++  p50: number
++  p95: number
++  /** Expected over whole-session cache hits. */
++  expectedP50: number
++  /** Time to the first audio the person hears (streamed first segment), or the full time when not streamed. */
++  firstAudioP50: number
++  firstAudioP95: number
++  /** Share of fresh renders past the 60 s ceiling: these get the fallback. */
++  overBudget: number
++  /** Share of all sessions that take the fallback path (cache hits never do). */
++  fallbackShare: number
++  verdict: 'within' | 'tight' | 'over'
++  costPerSession: number
++  costByMedia: Record<Media, number>
++}
++
++/** First segment: brief + the script's first ~200 tokens + the voice's first chunk + a first-chunk mix. */
++function firstAudio(choice: Choice, s: Strategy, full: { p50: number; p95: number }): { p50: number; p95: number } {
++  if (!s.streamFirst) return full
++  const b = LATENCY.brief
++  const sc = LATENCY[choice.script]
++  const v = LATENCY[choice.voice]
++  const parts = [
++    { p50: b.p50, p95: b.p95 },
++    { p50: sc.p50 * 0.12, p95: sc.p95 * 0.12 },
++    { p50: v.p50 / 8, p95: v.p95 / 8 },
++    { p50: 0.5, p95: 1 },
++  ]
++  const p50 = parts.reduce((t, p) => t + p.p50, 0)
++  return { p50: r1(p50), p95: r1(p50 + Math.sqrt(parts.reduce((t, p) => t + (p.p95 - p.p50) ** 2, 0))) }
++}
++
++export function budget(choice: Choice, s: Strategy): Budget {
++  const steps = schedule(choice, s)
++  const crit = steps.filter((x) => x.critical)
++  const p50 = crit.reduce((t, x) => t + x.p50, 0)
++  const tail = Math.sqrt(crit.reduce((t, x) => t + (x.p95 - x.p50) ** 2, 0))
++  const p95 = p50 + tail
++  const sigma = tail / 1.645 || 1e-9
++  const overBudget = 1 - phi((TARGET_SECONDS[1] - p50) / sigma)
++  const deliverOnly = LATENCY.deliver.p50
++  const fa = firstAudio(choice, s, { p50, p95 })
++  const costByMedia = {} as Record<Media, number>
++  for (const m of Object.keys(choice) as Media[]) costByMedia[m] = mediaCostWith(m, choice[m])
++  const costPerSession = Object.values(costByMedia).reduce((t, x) => t + x, 0) * (1 - s.sessionCacheHit)
++  return {
++    steps,
++    p50: r1(p50),
++    p95: r1(p95),
++    expectedP50: r1(s.sessionCacheHit * deliverOnly + (1 - s.sessionCacheHit) * p50),
++    firstAudioP50: fa.p50,
++    firstAudioP95: fa.p95,
++    overBudget,
++    fallbackShare: overBudget * (1 - s.sessionCacheHit),
++    verdict: p95 <= TARGET_SECONDS[1] ? 'within' : p50 <= TARGET_SECONDS[1] ? 'tight' : 'over',
++    costPerSession,
++    costByMedia,
++  }
++}
++
++export const presetBudget = (id: Preset['id']) => {
++  const p = PRESETS.find((x) => x.id === id)!
++  return budget(p.choice, p.strategy)
++}
++
++/** The fastest supplier (by P50) of each media, with its cost: "which supplier fits each step". */
++export function supplierFit(): { media: Media; rows: { id: string; name: string; p50: number; p95: number; cost: number; label: LatencyLabel }[] }[] {
++  const media: Media[] = ['script', 'voice', 'music', 'image', 'video']
++  return media.map((m) => ({
++    media: m,
++    rows: SUPPLIERS.filter((s) => s.media === m)
++      .map((s) => ({ id: s.id, name: s.name, p50: LATENCY[s.id].p50, p95: LATENCY[s.id].p95, cost: mediaCostWith(m, s.id), label: LATENCY[s.id].label }))
++      .sort((a, b) => a.p50 - b.p50 || a.cost - b.cost),
++  }))
++}
++
++/* ================================================= Quality bars ("Spotify-level") */
++
++export interface Bar { id: string; area: string; bar: string; why: string; source?: string }
++
++export const QUALITY_BARS: Bar[] = [
++  { id: 'lufs', area: 'Loudness', bar: 'Integrated −16 LUFS (±1), measured to ITU-R BS.1770', why: 'Spoken word sits a little under music’s −14; Spotify normalises playback to −14 LUFS, so a −16 master is not pushed louder and keeps headroom for a calm voice.', source: 'https://support.spotify.com/us/artists/article/loudness-normalization/' },
++  { id: 'peak', area: 'True peak', bar: '−2 dBTP or lower', why: 'Spotify advises keeping true peak low (−1 to −2 dBTP) so lossy transcoding does not distort; we take the stricter value.', source: 'https://support.spotify.com/us/artists/article/loudness-normalization/' },
++  { id: 'lra', area: 'Loudness range', bar: 'LRA 4–8 LU', why: 'Small enough that nobody reaches for the volume in bed, large enough to breathe (ours).' },
++  { id: 'rate', area: 'Sample rate', bar: 'Master 48 kHz / 24-bit; deliver 44.1 or 48 kHz', why: 'The common production rate; TTS output at 22–24 kHz is upsampled only after a quality check (ours).' },
++  { id: 'bitrate', area: 'Delivery bitrate', bar: 'AAC 256 kbps stereo (160 kbps on cellular)', why: 'In line with the very high quality tiers of music streaming; voice-only content could go lower, but beds need it (ours).' },
++  { id: 'noise', area: 'Noise floor', bar: 'Below −60 dBFS in pauses; no clicks at chunk joins', why: 'Silence is part of a meditation; chunked TTS joins are where artefacts appear (ours).' },
++  { id: 'duck', area: 'Mix: voice over music', bar: 'Music 12–18 dB under the voice while speaking; 2–3 s fades', why: 'The voice must be understood without effort; the bed rises gently in pauses (ours).' },
++  { id: 'bpm', area: 'Mix: music', bar: '50–70 BPM for calming chapters; no lyrics under the voice', why: 'Matches the Wellness simulator’s music rules; lyrics compete with the script (ours).' },
++]
++
++export const VOICE_RUBRIC: { id: string; criterion: string; scale: string; bar: number }[] = [
++  { id: 'natural', criterion: 'Naturalness (MOS-style, 1–5, rated by listeners)', scale: '1 robotic · 3 acceptable · 5 indistinguishable from a person', bar: 4.2 },
++  { id: 'pace', criterion: 'Pace (words a minute)', scale: '110–140 for calming chapters', bar: 4 },
++  { id: 'prosody', criterion: 'Prosody: pauses where the script marks them, falling cadence at the end of instructions', scale: '1–5', bar: 4 },
++  { id: 'pronunciation', criterion: 'Pronunciation: no mispronounced words or names', scale: '1–5 (5 = none in the chapter)', bar: 4.5 },
++  { id: 'consistency', criterion: 'Consistency: same voice, warmth and level across chunks and chapters', scale: '1–5', bar: 4.5 },
++]
++
++export const QA_CHECKLIST: string[] = [
++  'Loudness −16 LUFS ±1 and true peak ≤ −2 dBTP (automatic meter on every render).',
++  'No silence longer than the script asks for, and none shorter than 0.5 s at a marked pause.',
++  'No clipped words, clicks or level jumps at chunk joins (automatic join check).',
++  'The script passes the safety screen before voice is rendered (crisis words, contraindications).',
++  'Duration within ±10% of the chapter’s minutes.',
++  'Music bed has no lyrics and sits 12–18 dB under the voice.',
++  'Cover image passes the safe-content check and has no text artefacts.',
++  'Human spot-check of 1 in 20 sessions in the pilot against the voice rubric.',
++]
++
++export const FALLBACK = {
++  rule: 'If the session is not ready within 60 seconds, play the closest pre-made session (same StateFlip phase, same voice) and swap in the personal one on the next sitting.',
++  steps: [
++    'At 0 s: start the render; show “Your session is being made”.',
++    'Streamed first segment ready (usually under 10 s): play it; the rest continues behind.',
++    'At 45 s without a full render: prepare the closest pre-made session from the cache.',
++    'At 60 s: play the pre-made session; the personal one is kept for the next sitting.',
++    'Any supplier error: retry once on the next supplier for that step, then fall back.',
++  ],
++}
++
++export const CACHE_STRATEGY: { id: string; name: string; how: string }[] = [
++  { id: 'beds', name: 'Pre-generated music beds', how: 'Generate beds once per phase × mood × tempo and reuse them; music leaves the critical path.' },
++  { id: 'stream', name: 'Stream the first segment', how: 'Write and voice the arrival segment first; the person hears it while the core practice renders.' },
++  { id: 'akp', name: 'Cache by AKP combination', how: 'Key renders by StateFlip chapter + AKP set + voice; a repeat listen or a person with the same combination costs nothing and starts at once.' },
++  { id: 'parallel', name: 'Parallel steps', how: 'Music and image start from the brief, in parallel with the script; voice renders in about eight chunks at once.' },
++  { id: 'prewarm', name: 'Pre-render the next chapter', how: 'After a check-in, render the next chapter in the background, so the next sitting usually needs no wait at all.' },
++]
+diff --git a/src/admin/data/champions.test.ts b/src/admin/data/champions.test.ts
+new file mode 100644
+index 0000000..f67d874
+--- /dev/null
++++ b/src/admin/data/champions.test.ts
+@@ -0,0 +1,59 @@
++import { describe, expect, it } from 'vitest'
++import { CHAMPION_SLOTS, championFor, championIdsFor, championSummary, champions } from './champions'
++import { stateFlips } from './stateFlips'
++import { DEFAULT_CRITERIA, simulate, type Criteria } from './wellnessSim'
++import { simulateMedia } from './wellnessSimMedia'
++import { baseAkps } from './akps'
++
++describe('champions (A50)', () => {
++  it('exactly one champion per StateFlip slot', () => {
++    const list = champions()
++    const keys = list.map((c) => `${c.flip}:${c.slot}`)
++    expect(new Set(keys).size).toBe(keys.length)
++    expect(list.length).toBe(championSummary().champions)
++    expect(list.length + championSummary().emptySlots).toBe(stateFlips().length * CHAMPION_SLOTS.length)
++    for (const c of list) {
++      expect(c.challengers.every((x) => x.score <= c.score)).toBe(true)
++      expect(c.challengers.some((x) => x.legacyId === c.legacyId)).toBe(false)
++      expect(c.contested).toBe(c.challengers.length > 0)
++      expect(c.headToHead).toBeGreaterThanOrEqual(0)
++      expect(c.headToHead).toBeLessThanOrEqual(1)
++    }
++  })
++
++  it('is deterministic', () => {
++    const a = champions()
++    const b = champions([...baseAkps()])
++    expect(b.map((c) => [c.flip, c.slot, c.legacyId, c.headToHead, c.winRate])).toEqual(a.map((c) => [c.flip, c.slot, c.legacyId, c.headToHead, c.winRate]))
++  })
++
++  it('the summary averages contested slots only', () => {
++    const s = championSummary()
++    const contested = champions().filter((c) => c.contested)
++    expect(s.contested).toBe(contested.length)
++    expect(s.avgEffectiveness).toBeCloseTo(contested.reduce((t, c) => t + c.headToHead, 0) / contested.length, 9)
++    expect(s.bySlot.reduce((t, b) => t + b.champions, 0)).toBe(s.champions)
++  })
++
++  it('simulator badges match the champions list', () => {
++    const cases: Criteria[] = [DEFAULT_CRITERIA, { ...DEFAULT_CRITERIA, goal: 'stress', minutes: 20 }, { ...DEFAULT_CRITERIA, goal: 'focus', modality: 'breath' }]
++    let badged = 0
++    for (const c of cases) {
++      const r = simulate(c)
++      r.picks.forEach((p) => {
++        const ids = championIdsFor(p.flip)
++        for (const a of p.picked) {
++          const champ = championFor(p.flip, a.slot)
++          const badge = ids.get(a.legacyId)?.slot === a.slot
++          expect(badge).toBe(champ?.legacyId === a.legacyId)
++          if (badge) badged++
++        }
++      })
++      const m = simulateMedia(r)
++      const voice = championFor(m.flip, 'voice')
++      const pickedVoice = r.picks[0].picked.find((x) => x.slot === 'voice')
++      if (voice && pickedVoice) expect(m.chapters[0].voice.akp === voice.id).toBe(pickedVoice.legacyId === voice.legacyId)
++    }
++    expect(badged).toBeGreaterThan(0)
++  })
++})
+diff --git a/src/admin/data/champions.ts b/src/admin/data/champions.ts
+new file mode 100644
+index 0000000..d0998de
+--- /dev/null
++++ b/src/admin/data/champions.ts
+@@ -0,0 +1,231 @@
++/**
++ * Champions (A50): the AKP tournament's winners. Pure, deterministic, no React.
++ *
++ * The business owner's prototype showed "127 champions, 94% effectiveness".
++ * This is the honest version: a champion is the AKP that wins its slot in the
++ * AKP tournament, the best evidence-weighted simulated uplift for one slot
++ * (practice, voice, music, image) of one StateFlip's chapters. Every number
++ * here is SIMULATED until pilot check-ins exist.
++ *
++ * It adds no second model. It reads:
++ *   - the candidate rule the Wellness simulator uses (Wellness AKPs that serve
++ *     the StateFlip, with a media slot, never dormant): wellnessSim.ts;
++ *   - the AKP 3.0 tier and evidence fields: akp3.ts;
++ *   - the sleep chapter uplifts and the role shares that split them among a
++ *     chapter's AKPs: akpInsights.ts (`attributedChapters`, `ROLE_SHARE`).
++ *
++ * Ours (assumptions, labelled on the page): the fit factors, the evidence
++ * weights and the trial noise below.
++ */
++import { baseAkps, type Akp } from './akps'
++import { akp3ByLegacy, type Evidence, type Tier } from './akp3/akp3'
++import { ROLE_SHARE, attributedChapters, totalLift } from './akpInsights'
++import { stateFlips } from './stateFlips'
++import type { Slot } from './wellnessSim'
++
++export const CHAMPION_SLOTS: Slot[] = ['practice', 'voice', 'music', 'image']
++export const SLOT_NAME: Record<Slot, string> = { practice: 'Practice', voice: 'Voice', music: 'Music', image: 'Image' }
++
++/** How much the evidence behind an AKP counts (ours): a draft's uplift is believed less. */
++export const EVIDENCE_WEIGHT: Record<Evidence, number> = { 'evidence-backed': 1, 'practice-based': 0.8, draft: 0.6 }
++/** Fit factors on the slot's base uplift (ours). */
++export const TIER_FIT: Record<Exclude<Tier, 'dormant'>, number> = { core: 1, extended: 0.85 }
++export const PLANNED_FIT = 1.1
++/** A specialist (serves few StateFlips) is assumed to fit its StateFlip better: 1 + 0.15 ÷ StateFlips served. */
++export const SPECIALIST_BONUS = 0.15
++/** Simulated sessions per slot, and the spread of one session's outcome (ours). */
++export const TRIALS = 400
++export const NOISE_BASE = 0.15
++export const NOISE_PER_DOUBT = 0.5
++
++export const CHAMPION_RULE =
++  'A champion is the AKP with the best evidence-weighted simulated uplift in its slot of a StateFlip. Uplift = the slot’s share of an average sleep chapter’s uplift × fit (core or extended, in a planned chapter, specialist). Evidence weight: evidence-backed 1, practice-based 0.8, draft 0.6. Effectiveness = the share of 400 simulated sessions in which the champion beats its closest challenger (win rate against the whole field shown beside it); draft AKPs vary more from session to session. Simulated until pilot check-ins exist.'
++
++/** The slot's share of a chapter's uplift: the mean over phases of the role shares (practice = the lead). */
++export function slotShare(slot: Slot): number {
++  const role = slot === 'practice' ? 'Leads' : slot === 'voice' ? 'Voice' : slot === 'music' ? 'Music' : 'Image'
++  const phases = Object.values(ROLE_SHARE)
++  return phases.reduce((s, p) => s + p[role], 0) / phases.length
++}
++
++/** Mean uplift of one sleep chapter, in score points (from the model). */
++export function meanChapterUplift(): number {
++  return totalLift() / attributedChapters().length
++}
++
++export interface Contender {
++  /** 3.0 id. */
++  id: string
++  legacyId: string
++  name: string
++  tier: Tier
++  evidence: Evidence
++  /** Simulated uplift in score points per chapter, before evidence weighting. */
++  uplift: number
++  /** Evidence-weighted uplift: the tournament score. */
++  score: number
++  /** Share of trials this contender came out on top. */
++  winRate: number
++}
++
++export interface Champion extends Contender {
++  flip: string
++  flipTitle: string
++  dimension: string
++  slot: Slot
++  /** Everyone else in the slot, best first. */
++  challengers: Contender[]
++  /** Share of simulated sessions in which it beats the runner-up (1 when uncontested): its effectiveness. */
++  headToHead: number
++  /** Score lead over the runner-up, in points (0 when uncontested). */
++  margin: number
++  contested: boolean
++}
++
++const slotOf = (a: Akp): Slot | null => (!a.media ? null : a.media === 'script' ? 'practice' : a.media === 'video' ? null : a.media)
++
++/** Deterministic PRNG (mulberry32) and a string hash, so every run gives the same tournament. */
++function rng(seed: number) {
++  let t = seed >>> 0
++  return () => {
++    t = (t + 0x6d2b79f5) >>> 0
++    let x = Math.imul(t ^ (t >>> 15), 1 | t)
++    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
++    return ((x ^ (x >>> 14)) >>> 0) / 4294967296
++  }
++}
++function hash(s: string): number {
++  let h = 2166136261
++  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
++  return h >>> 0
++}
++/** Standard normal from two uniforms (Box–Muller). */
++const normal = (r: () => number) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r())
++
++interface Raw { id: string; legacyId: string; name: string; tier: Tier; evidence: Evidence; uplift: number; score: number; sd: number }
++
++function contenders(flip: string, slot: Slot, list: readonly Akp[], base: number): Raw[] {
++  const out: Raw[] = []
++  for (const a of list) {
++    if (!a.flips.includes(flip) || a.uFunction !== 'Wellness' || slotOf(a) !== slot) continue
++    const r = akp3ByLegacy(a.id)
++    const tier = r?.tier ?? 'extended'
++    if (tier === 'dormant') continue
++    const evidence = r?.evidence ?? 'draft'
++    const fit = TIER_FIT[tier] * ((r?.chapters ?? 0) > 0 ? PLANNED_FIT : 1) * (1 + SPECIALIST_BONUS / Math.max(1, a.flips.length))
++    const uplift = base * fit
++    const ew = EVIDENCE_WEIGHT[evidence]
++    out.push({ id: r?.id ?? a.uId ?? a.id, legacyId: a.id, name: r?.name ?? a.name, tier, evidence, uplift, score: uplift * ew, sd: NOISE_BASE + (1 - ew) * NOISE_PER_DOUBT })
++  }
++  return out.sort((p, q) => q.score - p.score || p.legacyId.localeCompare(q.legacyId))
++}
++
++/** Win rates over seeded simulated sessions: each session draws score × (1 + sd × z) per contender. */
++function winRates(flip: string, slot: Slot, raw: Raw[]): { rates: number[]; headToHead: number } {
++  if (raw.length === 1) return { rates: [1], headToHead: 1 }
++  const wins = new Array<number>(raw.length).fill(0)
++  let h2h = 0
++  const r = rng(hash(`${flip}:${slot}`))
++  for (let t = 0; t < TRIALS; t++) {
++    let best = -Infinity
++    let at = 0
++    const draws: number[] = []
++    for (let i = 0; i < raw.length; i++) {
++      const v = raw[i].score * (1 + raw[i].sd * normal(r))
++      draws.push(v)
++      if (v > best) {
++        best = v
++        at = i
++      }
++    }
++    wins[at]++
++    if (draws[0] > draws[1]) h2h++
++  }
++  return { rates: wins.map((w) => w / TRIALS), headToHead: h2h / TRIALS }
++}
++
++let CACHE: Champion[] | undefined
++
++/** One champion per StateFlip slot that has at least one candidate, in StateFlip order then slot order. */
++export function champions(list: readonly Akp[] = baseAkps()): Champion[] {
++  if (CACHE && list === baseAkps()) return CACHE
++  const mean = meanChapterUplift()
++  const out: Champion[] = []
++  for (const f of stateFlips()) {
++    for (const slot of CHAMPION_SLOTS) {
++      const raw = contenders(f.id, slot, list, mean * slotShare(slot))
++      if (!raw.length) continue
++      const { rates, headToHead } = winRates(f.id, slot, raw)
++      const all: Contender[] = raw.map((x, i) => ({ id: x.id, legacyId: x.legacyId, name: x.name, tier: x.tier, evidence: x.evidence, uplift: x.uplift, score: x.score, winRate: rates[i] }))
++      const [top, ...rest] = all
++      out.push({ ...top, flip: f.id, flipTitle: f.title, dimension: f.dimension, slot, challengers: rest, margin: rest.length ? top.score - rest[0].score : 0, headToHead, contested: rest.length > 0 })
++    }
++  }
++  if (list === baseAkps()) CACHE = out
++  return out
++}
++
++/** The champion of one slot, if the slot has candidates. */
++export function championFor(flip: string, slot: Slot): Champion | undefined {
++  return champions().find((c) => c.flip === flip && c.slot === slot)
++}
++
++/** legacy AKP id → its slots won for one StateFlip (what the simulator badges). */
++export function championIdsFor(flip: string): Map<string, Champion> {
++  return new Map(champions().filter((c) => c.flip === flip).map((c) => [c.legacyId, c]))
++}
++
++export interface ChampionSummary {
++  /** Slot wins (one per StateFlip slot with candidates). */
++  champions: number
++  /** Distinct AKPs that hold at least one slot. */
++  distinctAkps: number
++  contested: number
++  uncontested: number
++  /** StateFlip slots with no candidate at all. */
++  emptySlots: number
++  flipsWithChampion: number
++  flips: number
++  /** Effectiveness: mean head-to-head win rate against the runner-up, over contested slots (an uncontested slot always "wins"). */
++  avgEffectiveness: number
++  /** Mean share of sessions won against the whole field, over contested slots. */
++  avgWinVsField: number
++  avgUplift: number
++  bySlot: { slot: Slot; champions: number; contested: number; avgEffectiveness: number; top: Champion[] }[]
++  byEvidence: Record<Evidence, number>
++}
++
++export function championSummary(list: Champion[] = champions()): ChampionSummary {
++  const flips = stateFlips().length
++  const contested = list.filter((c) => c.contested)
++  const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0)
++  const byEvidence: Record<Evidence, number> = { 'evidence-backed': 0, 'practice-based': 0, draft: 0 }
++  for (const c of list) byEvidence[c.evidence]++
++  return {
++    champions: list.length,
++    distinctAkps: new Set(list.map((c) => c.legacyId)).size,
++    contested: contested.length,
++    uncontested: list.length - contested.length,
++    emptySlots: flips * CHAMPION_SLOTS.length - list.length,
++    flipsWithChampion: new Set(list.map((c) => c.flip)).size,
++    flips,
++    avgEffectiveness: mean(contested.map((c) => c.headToHead)),
++    avgWinVsField: mean(contested.map((c) => c.winRate)),
++    avgUplift: mean(list.map((c) => c.uplift)),
++    bySlot: CHAMPION_SLOTS.map((slot) => {
++      const s = list.filter((c) => c.slot === slot)
++      const sc = s.filter((c) => c.contested)
++      return {
++        slot,
++        champions: s.length,
++        contested: sc.length,
++        avgEffectiveness: mean(sc.map((c) => c.headToHead)),
++        top: [...sc].sort((p, q) => q.headToHead - p.headToHead || q.score - p.score || p.flip.localeCompare(q.flip)).slice(0, 5),
++      }
++    }),
++    byEvidence,
++  }
++}
++
++/** The prototype's figures, shown beside ours and never tuned to. */
++export const PROTOTYPE_CHAMPIONS = { champions: 127, effectiveness: 0.94, akps: 4590 } as const
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index d2e3c7e..4a20646 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -86,6 +86,16 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     terms: [['Real', 'Works with real people or real data.'], ['Design', 'Exists as a design, a model or a simulation.'], ['Judgement', 'Our own score where the data cannot decide, always shown with its reason.']],
+     note: 'Most indicators are computed from the live data. Weights and judgement scores are ours, kept in one config and reviewed whenever the AI brain changes.',
+   },
++  '/admin/ai-speed-quality': {
++    what: 'Whether one personal session can be made in 30–60 seconds at streaming-level sound quality, and what it costs: the pipeline per session, the latency budget per step, the suppliers that fit, caching, the quality bars and the fallback.',
++    how: ['Read the four key facts: time to a ready session (P50 and P95), time to the first audio heard, and cost per session.', 'Switch configuration to compare Fast, Balanced and Premium. In the bar chart the solid bar is P50, the faint bar P95, the dashed line the 60 s ceiling; outlined steps are the critical path.', 'Suppliers lists the API Hub’s suppliers fastest first, with the cost of a 10-minute chapter.', 'Quality bars, the voice rubric and the QA checklist define what a session must pass; Fallback says what plays when the budget is missed.'],
++    note: 'Modelled. A few latencies are vendor claims (linked); the rest are our assumptions until measured. Costs come from the Cost report’s model. No supplier is called.',
++  },
++  '/admin/champions': {
++    what: 'The AKP tournament’s winners: for every StateFlip and slot (practice, voice, music, image), the AKP with the best evidence-weighted simulated uplift, its effectiveness and its challengers.',
++    how: ['Key facts: how many champions, how often a champion beats its closest challenger, how often it tops the whole field, and how many slots had only one candidate.', 'Top champions per slot lists the clearest wins; tap one for why it won.', 'Every champion is the full list; pick a slot to filter, tap a row for the challengers.'],
++    note: 'Simulated on the model, not measured on people. The prototype’s 127 champions at 94% are shown beside ours only for comparison.',
++  },
+   '/admin/api-hub': {
+     what: 'Every AI model supplier we price, per task (script, voice, music, image, video, analysis, embeddings), and the AI-model tournament (A47) that would pick between them, as a simulation.',
+     how: ['Each tile is one task: what it does in our pipeline, how many suppliers, the planned default with its cost per chapter, and the status counts. Tap a tile for its suppliers.', '"All suppliers" lists every supplier by task with vendor, price and status; tap a row for its source, pipeline step and integration checklist.', '"Who uses what" shows which function uses each task as coloured dots; Matrix opens the table and each use in words.', 'The tournament card shows each task’s champion and its cost per chapter; Open simulation and move the quality vs cost slider to see the champions and costs change. The "i" explains the statuses and figure labels.'],
+diff --git a/src/admin/data/productGoals.ts b/src/admin/data/productGoals.ts
+index b6fba60..3670260 100644
+--- a/src/admin/data/productGoals.ts
++++ b/src/admin/data/productGoals.ts
+@@ -351,6 +351,37 @@ export const CHAPTER_REPETITION_GOAL: { metrics: MetricId[]; baseline: string; d
+   status: 'shipped-sim',
+ }
+ 
++/**
++ * AI speed and quality (A32): the goals it moves. Primary: finishes their own
++ * first session (a wait or a poor voice loses people before the first minute);
++ * secondary: cost per StateFlip (the supplier mix and the cache set the cost of
++ * every chapter). Baseline and expected values are computed in
++ * aiSpeedQuality.ts (`presetBudget`), never typed here.
++ */
++export const AI_SPEED_QUALITY_GOAL: { metrics: MetricId[]; baseline: string; doneWhen: string; measureNow: string; measureLater: string; status: LoopStatus } = {
++  metrics: ['completion', 'cost-flip'],
++  baseline: 'No session is generated today: the app plays bundled sessions. Modelled, the no-cache premium configuration misses the 60 s ceiling at P95.',
++  doneWhen: `In the pilot, 95% of sessions are ready within 60 s (first audio within 10 s), every render passes the QA checklist (−16 LUFS ±1, true peak ≤ −2 dBTP), the voice scores 4.2 or more on the naturalness rubric, and finishes their own first session is at least ${pct(T.completion)}.`,
++  measureNow: 'Modelled on Admin → Integrations → AI speed and quality (latencies: vendor claims and assumptions).',
++  measureLater: 'Render timings and loudness meters logged per session by the backend; listener ratings on a sample; session-end events.',
++  status: 'proposed',
++}
++
++/**
++ * Champions (A50): the goals they move. Primary: feels better after a session
++ * (the champion is the AKP the tournament expects to lift the check-in most);
++ * secondary: simulation quality. The baseline is today's selection (core tier,
++ * modality, template), the champions are computed in champions.ts.
++ */
++export const CHAMPIONS_GOAL: { metrics: MetricId[]; baseline: string; doneWhen: string; measureNow: string; measureLater: string; status: LoopStatus } = {
++  metrics: ['felt', 'sim-quality'],
++  baseline: 'Today’s AKP selection (core tier, preferred modality, the sleep template) without a tournament; every champion number is simulated.',
++  doneWhen: `In the pilot, sessions built from champions beat the runner-up arm on the after-session check-in in a pre-registered A/B, and feels better after a session reaches ${pct(T.felt)}; until then the champion list is recomputed from check-ins every cohort.`,
++  measureNow: 'Simulated on Admin → AI brain → Champions (evidence-weighted uplift from the model, 400 simulated sessions per slot).',
++  measureLater: 'Champion vs challenger arms in the pilot, scored by check-in uplift, completion and rating (the API Hub tournament’s signals).',
++  status: 'shipped-sim',
++}
++
+ /**
+  * The business owner's ten metrics (J150 shortlist, A20), each placed in the
+  * tree: a goal id where one carries it, or `null` with where it waits.
+diff --git a/src/admin/pages/AiSpeedQualityPage.tsx b/src/admin/pages/AiSpeedQualityPage.tsx
+new file mode 100644
+index 0000000..e3f5594
+--- /dev/null
++++ b/src/admin/pages/AiSpeedQualityPage.tsx
+@@ -0,0 +1,174 @@
++import { useMemo, useState } from 'react'
++import { Chip, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
++import { READ } from '../components/read/type'
++import { AI_SPEED_QUALITY_GOAL, goal } from '../data/productGoals'
++import { MEDIA_LABEL } from '../data/costModel'
++import {
++  CACHE_STRATEGY,
++  FALLBACK,
++  LATENCY,
++  PRESETS,
++  QA_CHECKLIST,
++  QUALITY_BARS,
++  STEPS,
++  TARGET_SECONDS,
++  VOICE_RUBRIC,
++  budget,
++  supplierFit,
++  type Preset,
++} from '../data/aiSpeedQuality'
++
++const s1 = (x: number) => `${Math.round(x * 10) / 10} s`
++const usd = (x: number) => `$${x < 0.1 ? x.toFixed(3) : x.toFixed(2)}`
++const pct = (x: number) => (x < 0.001 ? '< 0.1%' : `${Math.round(x * 1000) / 10}%`)
++const VERDICT = { within: { tone: 'good', text: 'Within 30–60 s at P95' }, tight: { tone: 'warning', text: 'P50 within, P95 over 60 s' }, over: { tone: 'accent', text: 'Over 60 s' } } as const
++const BAR_TONE: Record<string, string> = { brief: 'bg-adm-s6', script: 'bg-adm-s1', voice: 'bg-adm-s3', music: 'bg-adm-s4', image: 'bg-adm-s2', video: 'bg-adm-s5', mix: 'bg-adm-accent', deliver: 'bg-adm-muted' }
++
++export function AiSpeedQualityPage() {
++  const [id, setId] = useState<Preset['id']>('fast')
++  const preset = PRESETS.find((p) => p.id === id)!
++  const b = useMemo(() => budget(preset.choice, preset.strategy), [preset])
++  const all = useMemo(() => PRESETS.map((p) => ({ p, b: budget(p.choice, p.strategy) })), [])
++  const fit = useMemo(() => supplierFit(), [])
++  const scale = Math.max(TARGET_SECONDS[1], ...b.steps.map((s) => s.start + s.p95)) * 1.05
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="AI speed and quality"
++        purpose="Can a personal session be made in 30–60 seconds at the sound quality people know from music streaming, and at what cost? The pipeline per session, the latency budget per step, the suppliers that fit, how we cache, the quality bars and the fallback."
++        meta={<><Chip tone="warning">Modelled</Chip><Chip>Latencies: vendor claims and assumptions</Chip></>}
++      />
++      <KeyFacts>
++        <KeyFact value={s1(b.p50)} label="Session ready, P50" note={`${preset.name}; target ${TARGET_SECONDS[0]}–${TARGET_SECONDS[1]} s`} />
++        <KeyFact value={s1(b.p95)} label="Session ready, P95" note={VERDICT[b.verdict].text} />
++        <KeyFact value={s1(b.firstAudioP50)} label="First audio heard, P50" note={preset.strategy.streamFirst ? `P95 ${s1(b.firstAudioP95)}, first segment streamed` : 'Not streamed: the whole session first'} />
++        <KeyFact value={usd(b.costPerSession)} label="Cost per session" note={`10-min chapter; ${pct(preset.strategy.sessionCacheHit)} served from cache`} />
++      </KeyFacts>
++
++      <Section title="The pipeline per session, against 30–60 s" summary="Music and image start from the brief, in parallel with the script, so they are not added; the session waits only for the critical path (outlined). P95 adds the tails of the critical steps as independent spreads.">
++        <div role="radiogroup" aria-label="Configuration" className="flex flex-wrap gap-6">
++          {PRESETS.map((p) => (
++            <button key={p.id} type="button" role="radio" aria-checked={p.id === id} onClick={() => setId(p.id)} className={`h-36 rounded-8 border px-12 text-[14px] font-medium ${p.id === id ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink hover:bg-adm-hover'}`}>
++              {p.name}
++            </button>
++          ))}
++        </div>
++        <p className={READ.caption}>{preset.line}</p>
++        <div className={`${READ.card} flex min-w-0 flex-col gap-8`}>
++          {b.steps.filter((s) => s.id !== 'video' || s.p50 > 0).map((s) => (
++            <div key={s.id} className="grid min-w-0 grid-cols-[72px_minmax(0,1fr)] items-center gap-8 lg:grid-cols-[96px_minmax(0,1fr)_160px]">
++              <span className="text-[14px] font-semibold text-adm-ink">{s.name}</span>
++              <div className="relative h-20 min-w-0 rounded-4 bg-adm-hover" aria-label={`${s.name}: starts at ${s1(s.start)}, takes ${s1(s.p50)} (P95 ${s1(s.p95)})`}>
++                <span className={`absolute top-0 h-20 rounded-4 opacity-30 ${BAR_TONE[s.id]}`} style={{ left: `${(s.start / scale) * 100}%`, width: `${Math.max(0.6, (s.p95 / scale) * 100)}%` }} />
++                <span className={`absolute top-0 h-20 rounded-4 ${BAR_TONE[s.id]} ${s.critical ? 'outline-2 outline-adm-ink' : ''}`} style={{ left: `${(s.start / scale) * 100}%`, width: `${Math.max(0.6, (s.p50 / scale) * 100)}%` }} />
++                <span className="absolute top-[-4px] h-28 border-l-2 border-dashed border-adm-ink" style={{ left: `${(TARGET_SECONDS[1] / scale) * 100}%` }} aria-hidden="true" />
++              </div>
++              <span className="col-span-2 text-[13px] text-adm-muted lg:col-span-1">{s.supplierName ?? 'In-house'} · {s1(s.p50)} / {s1(s.p95)}</span>
++            </div>
++          ))}
++          <span className="text-[13px] text-adm-muted">Solid bar: P50. Faint bar: P95. Dashed line: the 60 s ceiling. Outlined: the critical path.</span>
++        </div>
++        <div className="overflow-x-auto">
++          <table className="w-full min-w-[560px] text-left text-[14px]">
++            <thead className="text-adm-muted"><tr className="border-b border-adm-line"><th className="py-6 pr-12 font-semibold">Configuration</th><th className="py-6 pr-12 font-semibold">P50</th><th className="py-6 pr-12 font-semibold">P95</th><th className="py-6 pr-12 font-semibold">First audio</th><th className="py-6 pr-12 font-semibold">Fallback</th><th className="py-6 font-semibold">Cost</th></tr></thead>
++            <tbody>
++              {all.map(({ p, b: x }) => (
++                <tr key={p.id} className="border-b border-adm-line last:border-0">
++                  <td className="py-8 pr-12 font-semibold text-adm-ink">{p.name}</td>
++                  <td className="py-8 pr-12 tabular-nums">{s1(x.p50)}</td>
++                  <td className="py-8 pr-12 tabular-nums">{s1(x.p95)} <Chip tone={VERDICT[x.verdict].tone}>{x.verdict}</Chip></td>
++                  <td className="py-8 pr-12 tabular-nums">{s1(x.firstAudioP50)}</td>
++                  <td className="py-8 pr-12 tabular-nums">{pct(x.fallbackShare)}</td>
++                  <td className="py-8 tabular-nums">{usd(x.costPerSession)}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++        <Disclosure label="The steps" hint={`${STEPS.length} steps`}>
++          <ul className="flex flex-col gap-6">
++            {STEPS.map((s) => <li key={s.id} className="text-[14px] leading-[1.5] text-adm-ink-2"><span className="font-semibold text-adm-ink">{s.name}</span>{s.after.length ? ` (after ${s.after.join(', ')})` : ''}: {s.what}</li>)}
++          </ul>
++        </Disclosure>
++      </Section>
++
++      <Section title="Which supplier fits each step" summary="The API Hub’s suppliers, fastest first, with the cost of one 10-minute chapter from the Cost report’s model. Vendor claims carry their source; everything else is our assumption until we measure it.">
++        <div className="grid min-w-0 gap-12 lg:grid-cols-2">
++          {fit.map((m) => (
++            <div key={m.media} className={`${READ.card} flex min-w-0 flex-col gap-6`}>
++              <h3 className={READ.h2Compact}>{MEDIA_LABEL[m.media]}</h3>
++              <ul className="flex flex-col">
++                {m.rows.map((r) => (
++                  <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-2 border-b border-adm-line py-6 text-[14px] last:border-0">
++                    <span className="min-w-0 text-adm-ink">{r.name}{preset.choice[m.media] === r.id && <span className="ml-6"><Chip tone="info">In {preset.name.split(' ')[0]}</Chip></span>}</span>
++                    <span className="tabular-nums text-adm-ink-2">
++                      {s1(r.p50)} / {s1(r.p95)} · {usd(r.cost)}{' '}
++                      {LATENCY[r.id].source ? <a href={LATENCY[r.id].source} target="_blank" rel="noreferrer" className="text-[13px] text-adm-info-ink underline">vendor claim</a> : <span className="text-[13px] text-adm-muted">assumption</span>}
++                    </span>
++                  </li>
++                ))}
++              </ul>
++            </div>
++          ))}
++        </div>
++      </Section>
++
++      <Section title="How we stay inside the budget">
++        <ul className="grid min-w-0 gap-8 lg:grid-cols-2">
++          {CACHE_STRATEGY.map((c) => (
++            <li key={c.id} className={`${READ.card} flex flex-col gap-4`}>
++              <span className="text-[16px] font-semibold text-adm-ink">{c.name}</span>
++              <span className="text-[14px] leading-[1.5] text-adm-ink-2">{c.how}</span>
++            </li>
++          ))}
++        </ul>
++      </Section>
++
++      <Section title="What streaming-level quality means here" summary="Measurable bars for every render, a rubric for the voice, and the checklist a session passes before anyone hears it.">
++        <div className="overflow-x-auto">
++          <table className="w-full min-w-[560px] text-left text-[14px]">
++            <thead className="text-adm-muted"><tr className="border-b border-adm-line"><th className="py-6 pr-12 font-semibold">Area</th><th className="py-6 pr-12 font-semibold">Bar</th><th className="py-6 font-semibold">Why</th></tr></thead>
++            <tbody>
++              {QUALITY_BARS.map((q) => (
++                <tr key={q.id} className="border-b border-adm-line align-top last:border-0">
++                  <td className="py-8 pr-12 font-semibold text-adm-ink">{q.area}</td>
++                  <td className="py-8 pr-12 text-adm-ink">{q.bar}</td>
++                  <td className="py-8 text-adm-ink-2">{q.why}{q.source && <> <a href={q.source} target="_blank" rel="noreferrer" className="text-[13px] text-adm-info-ink underline">source</a></>}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++        <div className="grid min-w-0 gap-12 lg:grid-cols-2">
++          <div className={`${READ.card} flex flex-col gap-6`}>
++            <h3 className={READ.h2Compact}>Voice naturalness rubric</h3>
++            <ul className="flex flex-col gap-6">
++              {VOICE_RUBRIC.map((v) => <li key={v.id} className="text-[14px] leading-[1.5] text-adm-ink-2"><span className="font-semibold text-adm-ink">{v.criterion}</span> · {v.scale} · pass at {v.bar}</li>)}
++            </ul>
++          </div>
++          <div className={`${READ.card} flex flex-col gap-6`}>
++            <h3 className={READ.h2Compact}>QA checklist</h3>
++            <ol className="flex list-decimal flex-col gap-6 pl-20">
++              {QA_CHECKLIST.map((q) => <li key={q} className="text-[14px] leading-[1.5] text-adm-ink-2">{q}</li>)}
++            </ol>
++          </div>
++        </div>
++      </Section>
++
++      <Section title="When the budget is exceeded" summary={FALLBACK.rule}>
++        <ol className={`${READ.card} flex list-decimal flex-col gap-6 pl-32`}>
++          {FALLBACK.steps.map((s) => <li key={s} className="text-[14px] leading-[1.5] text-adm-ink-2">{s}</li>)}
++        </ol>
++        <p className={READ.caption}>Share of sessions that would take the fallback in {preset.name}: {pct(b.fallbackShare)} (fresh renders past 60 s, under the modelled spread).</p>
++      </Section>
++      <Section title="The goal it moves">
++        <div className={`${READ.card} flex flex-col gap-6`}>
++          <span className="flex flex-wrap gap-6">{AI_SPEED_QUALITY_GOAL.metrics.map((m, i) => <Chip key={m} tone={i === 0 ? 'info' : 'neutral'}>{goal(m).label}</Chip>)}</span>
++          <p className="text-[14px] leading-[1.6] text-adm-ink-2"><span className="font-semibold text-adm-ink">Baseline: </span>{AI_SPEED_QUALITY_GOAL.baseline}</p>
++          <p className="text-[14px] leading-[1.6] text-adm-ink-2"><span className="font-semibold text-adm-ink">Done when: </span>{AI_SPEED_QUALITY_GOAL.doneWhen}</p>
++        </div>
++      </Section>
++    </ReadPage>
++  )
++}
+diff --git a/src/admin/pages/BrainDashboardPage.tsx b/src/admin/pages/BrainDashboardPage.tsx
+index 42e0de2..c757f70 100644
+--- a/src/admin/pages/BrainDashboardPage.tsx
++++ b/src/admin/pages/BrainDashboardPage.tsx
+@@ -22,6 +22,7 @@ import type { CSSProperties, ReactNode } from 'react'
+ import { Link } from 'react-router-dom'
+ import { RouteVersionTag } from '../components/VersionTag'
+ import { GoalsStrip } from '../components/GoalsStrip'
++import { ChampionsTile } from '../components/ChampionsTile'
+ import { Per1000Strip } from '../components/Per1000Strip'
+ import { RELEASES } from '../../versions/releases'
+ import { Chip, DetailDrawer, Disclosure } from '../components/read'
+@@ -858,6 +859,8 @@ export function BrainDashboardPage() {
+ 
+       {RELEASES.brainPredict && <Per1000Strip />}
+ 
++      {RELEASES.champions && <ChampionsTile />}
++
+       <section aria-labelledby="dims-h" className="flex flex-col gap-10">
+         <DashHead id="dims-h" eyebrow="Ten dimensions" title="Where each part stands" note="Big number: real. Faint bar: design. Tap for how it is scored" />
+         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+diff --git a/src/admin/pages/ChampionsPage.tsx b/src/admin/pages/ChampionsPage.tsx
+new file mode 100644
+index 0000000..b8905fd
+--- /dev/null
++++ b/src/admin/pages/ChampionsPage.tsx
+@@ -0,0 +1,103 @@
++import { useMemo, useState } from 'react'
++import { Chip, DetailDrawer, Disclosure, KeyFact, KeyFacts, ReadHeader, ReadPage, Section } from '../components/read'
++import { READ } from '../components/read/type'
++import { CHAMPIONS_GOAL, goal } from '../data/productGoals'
++import { EVIDENCE_LABEL } from '../data/akp3/akp3'
++import { CHAMPION_RULE, PROTOTYPE_CHAMPIONS, SLOT_NAME, championSummary, champions, type Champion } from '../data/champions'
++import { ChampionWhy } from '../components/ChampionBadge'
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++export function ChampionsPage() {
++  const list = useMemo(() => champions(), [])
++  const s = useMemo(() => championSummary(list), [list])
++  const [open, setOpen] = useState<Champion | null>(null)
++  const [slot, setSlot] = useState<Champion['slot'] | 'all'>('all')
++  const rows = list.filter((c) => slot === 'all' || c.slot === slot)
++
++  return (
++    <ReadPage>
++      <ReadHeader
++        title="Champions"
++        purpose="A champion is the AKP that wins its slot in the AKP tournament: the best evidence-weighted simulated uplift for one slot (practice, voice, music, image) of a StateFlip’s chapters. These are our computed numbers, simulated until pilot check-ins exist."
++        meta={<Chip tone="warning">Simulated</Chip>}
++      />
++      <KeyFacts>
++        <KeyFact value={s.champions} label="Champions" note={`One per slot: ${s.flipsWithChampion} StateFlips × 4 slots; ${s.distinctAkps} different AKPs`} />
++        <KeyFact value={pct(s.avgEffectiveness)} label="Average effectiveness" note={`Beats its closest challenger, ${s.contested} contested slots`} />
++        <KeyFact value={pct(s.avgWinVsField)} label="Wins against the whole field" note="Same contested slots" />
++        <KeyFact value={s.uncontested} label="Uncontested slots" note="Only one AKP qualifies: a win by default" />
++      </KeyFacts>
++      <p className={READ.caption}>
++        The prototype showed {PROTOTYPE_CHAMPIONS.champions} champions at {pct(PROTOTYPE_CHAMPIONS.effectiveness)} effectiveness on {PROTOTYPE_CHAMPIONS.akps.toLocaleString('en-US')} AKPs; those were illustrative values with no calculation behind them. Our {s.champions} come from the catalogue and the model, and {s.byEvidence.draft} of them still rest on draft evidence.
++      </p>
++
++      <Section title="Top champions per slot" summary="The five clearest wins in each slot, by how often the champion beats its runner-up in simulated sessions.">
++        <div className="grid min-w-0 gap-12 lg:grid-cols-2">
++          {s.bySlot.map((b) => (
++            <div key={b.slot} className={`${READ.card} flex min-w-0 flex-col gap-8`}>
++              <div className="flex flex-wrap items-baseline justify-between gap-8">
++                <h3 className={READ.h2Compact}>{SLOT_NAME[b.slot]}</h3>
++                <span className="text-[13px] text-adm-muted">{b.contested} of {b.champions} contested · {b.contested ? pct(b.avgEffectiveness) : '—'} effectiveness</span>
++              </div>
++              {b.top.length ? (
++                <ul className="flex flex-col">
++                  {b.top.map((c) => (
++                    <li key={`${c.flip}:${c.slot}`} className="border-b border-adm-line last:border-0">
++                      <button type="button" onClick={() => setOpen(c)} className="flex w-full min-w-0 items-baseline justify-between gap-12 py-6 text-left hover:bg-adm-hover">
++                        <span className="min-w-0"><span className="block text-[14px] font-semibold text-adm-ink">{c.name}</span><span className="block text-[13px] text-adm-muted">{c.flipTitle}</span></span>
++                        <span className="shrink-0 text-[14px] tabular-nums text-adm-ink">{pct(c.headToHead)}</span>
++                      </button>
++                    </li>
++                  ))}
++                </ul>
++              ) : <span className="text-[14px] text-adm-muted">No contested slot.</span>}
++            </div>
++          ))}
++        </div>
++      </Section>
++
++      <Section title="Every champion" summary="Tap a row for why it won and its challengers.">
++        <div role="radiogroup" aria-label="Slot" className="flex flex-wrap gap-6">
++          {(['all', 'practice', 'voice', 'music', 'image'] as const).map((x) => (
++            <button key={x} type="button" role="radio" aria-checked={slot === x} onClick={() => setSlot(x)} className={`h-36 rounded-8 border px-12 text-[14px] font-medium ${slot === x ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line bg-adm-surface text-adm-ink hover:bg-adm-hover'}`}>
++              {x === 'all' ? 'All' : SLOT_NAME[x]}
++            </button>
++          ))}
++        </div>
++        <div className="overflow-x-auto rounded-12 border border-adm-line bg-adm-surface">
++          <table className="w-full min-w-[620px] text-left text-[14px]">
++            <thead className="text-adm-muted"><tr className="border-b border-adm-line"><th className="px-12 py-6 font-semibold">StateFlip</th><th className="py-6 pr-12 font-semibold">Slot</th><th className="py-6 pr-12 font-semibold">Champion</th><th className="py-6 pr-12 font-semibold">Effectiveness</th><th className="py-6 pr-12 font-semibold">Challengers</th></tr></thead>
++            <tbody>
++              {rows.slice(0, 200).map((c) => (
++                <tr key={`${c.flip}:${c.slot}`} onClick={() => setOpen(c)} className="cursor-pointer border-b border-adm-line last:border-0 hover:bg-adm-hover">
++                  <td className="px-12 py-6 text-adm-ink-2">{c.flipTitle}</td>
++                  <td className="py-6 pr-12">{SLOT_NAME[c.slot]}</td>
++                  <td className="py-6 pr-12"><button type="button" className="text-left font-semibold text-adm-ink" onClick={(e) => { e.stopPropagation(); setOpen(c) }}>{c.name}</button></td>
++                  <td className="py-6 pr-12 tabular-nums">{c.contested ? pct(c.headToHead) : 'uncontested'}</td>
++                  <td className="py-6 pr-12 tabular-nums">{c.challengers.length}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++        {rows.length > 200 && <p className={READ.caption}>First 200 of {rows.length}; pick a slot to see the rest.</p>}
++        <Disclosure label="How a champion is chosen">
++          <p className="text-[14px] leading-[1.6] text-adm-ink-2">{CHAMPION_RULE}</p>
++          <p className="text-[14px] leading-[1.6] text-adm-ink-2">Evidence of the champions: {Object.entries(s.byEvidence).map(([k, v]) => `${EVIDENCE_LABEL[k as keyof typeof EVIDENCE_LABEL]} ${v}`).join(' · ')}.</p>
++        </Disclosure>
++      </Section>
++
++      <Section title="The goal it moves">
++        <div className={`${READ.card} flex flex-col gap-6`}>
++          <span className="flex flex-wrap gap-6">{CHAMPIONS_GOAL.metrics.map((m, i) => <Chip key={m} tone={i === 0 ? 'info' : 'neutral'}>{goal(m).label}</Chip>)}</span>
++          <p className="text-[14px] leading-[1.6] text-adm-ink-2"><span className="font-semibold text-adm-ink">Baseline: </span>{CHAMPIONS_GOAL.baseline}</p>
++          <p className="text-[14px] leading-[1.6] text-adm-ink-2"><span className="font-semibold text-adm-ink">Done when: </span>{CHAMPIONS_GOAL.doneWhen}</p>
++        </div>
++      </Section>
++      <DetailDrawer open={!!open} onClose={() => setOpen(null)} title={open?.name ?? ''} kicker={open ? `${SLOT_NAME[open.slot]} champion · ${open.flipTitle}` : undefined}>
++        {open && <ChampionWhy c={open} />}
++      </DetailDrawer>
++    </ReadPage>
++  )
++}
+diff --git a/src/admin/pages/WellnessSimPage.tsx b/src/admin/pages/WellnessSimPage.tsx
+index fcb8418..5750542 100644
+--- a/src/admin/pages/WellnessSimPage.tsx
++++ b/src/admin/pages/WellnessSimPage.tsx
+@@ -22,6 +22,8 @@ import {
+   type SafetyFlag,
+   type SimResult,
+ } from '../data/wellnessSim'
++import { championFor, championIdsFor, type Champion } from '../data/champions'
++import { ChampionBadge, ChampionWhy } from '../components/ChampionBadge'
+ import { SEGMENT_LABEL, mmss, scriptText, simulateMedia, type ChapterMedia, type LaneKind, type MediaSim } from '../data/wellnessSimMedia'
+ 
+ const SLOT_ICON = { practice: ScrollText, voice: Mic, music: Music, image: ImageIcon } as const
+@@ -89,6 +91,12 @@ export function WellnessSimPage() {
+             ]}
+           />
+         )}
++        {open && RELEASES.champions && championFor(open.flip, open.slot)?.legacyId === open.legacyId && (
++          <div className="mt-16 flex flex-col gap-8 border-t border-adm-line pt-16">
++            <h3 className={READ.h3}>Champion of its slot</h3>
++            <ChampionWhy c={championFor(open.flip, open.slot)!} />
++          </div>
++        )}
+       </DetailDrawer>
+     </ReadPage>
+   )
+@@ -244,6 +252,7 @@ function AkpsSection({ r, onOpen }: { r: SimResult; onOpen: (a: PickedAkp) => vo
+               line: a.reasons.slice(2).join(' · ') || a.reasons.join(' · '),
+               chips: (
+                 <>
++                  {RELEASES.champions && championFor(p.flip, a.slot)?.legacyId === a.legacyId && <Chip tone="warning">Champion</Chip>}
+                   <Chip tone={a.tier === 'core' ? 'good' : 'neutral'}>{TIER_LABEL[a.tier]}</Chip>
+                   <Chip>{SLOT_LABEL[a.slot]}</Chip>
+                   <Chip>{a.minutes ? `${a.minutes} min` : 'Whole session'}</Chip>
+@@ -271,11 +280,22 @@ function AkpsSection({ r, onOpen }: { r: SimResult; onOpen: (a: PickedAkp) => vo
+ 
+ const PHASE_BAR: Record<string, string> = { mood: 'bg-adm-s2', habit: 'bg-adm-s4', skill: 'bg-adm-s3' }
+ 
++/** Lead name → its practice champion, for the plan's badges (names are what the phase table shows). */
++function practiceChampionByName(flip: string, chapters: SimResult['plans'][number]['chapters']): Map<string, Champion> {
++  const out = new Map<string, Champion>()
++  if (!RELEASES.champions) return out
++  const c = championFor(flip, 'practice')
++  if (!c) return out
++  for (const ch of chapters) if (ch.lead.id === c.id) out.set(ch.lead.name, c)
++  return out
++}
++
+ function PlanSection({ r }: { r: SimResult }) {
+   return (
+     <Section eyebrow="3 · Chapter plan" title="The plan, day by day" summary={`Chapters from the person’s start to good (85), with the chapter time model: each sitting fits ${r.criteria.minutes} minutes a day, habit chapters are heard twice, skill chapters two or three times.`}>
+       {r.plans.map((p) => {
+         const total = p.days
++        const champ = practiceChampionByName(p.flip, p.chapters)
+         return (
+           <div key={p.flip} className={`${READ.card} flex min-w-0 flex-col gap-12`}>
+             <div className="flex flex-wrap items-center justify-between gap-8">
+@@ -315,10 +335,11 @@ function PlanSection({ r }: { r: SimResult }) {
+                               <span key={name}>
+                                 {i > 0 && ', '}
+                                 {name}
++                                {champ.get(name) && <ChampionBadge c={champ.get(name)!} />}
+                                 {(p.repeats[name] ?? 0) > 0 && <span className="ml-4 whitespace-nowrap rounded-full bg-adm-hover px-6 text-[13px] tabular-nums text-adm-ink" title={`Revisited ${p.repeats[name]} times at growing gaps (chapter repetition)`}>↻{p.repeats[name]}</span>}
+                               </span>
+                             ))
+-                          : ph.leads.join(', ')}
++                          : ph.leads.map((name, i) => <span key={name}>{i > 0 && ', '}{name}{champ.get(name) && <ChampionBadge c={champ.get(name)!} />}</span>)}
+                       </td>
+                     </tr>
+                   ))}
+@@ -470,12 +491,17 @@ function ChapterMediaCard({ ch, r, title, open }: { ch: ChapterMedia; r: SimResu
+     URL.revokeObjectURL(url)
+   }
+   const btn = 'inline-flex h-36 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 text-[14px] font-medium text-adm-ink hover:bg-adm-hover'
+-  const rows: [string, string][] = [
+-    ['Practice', `${ch.practice.name} · ${ch.practice.phrase}`],
+-    ['Voice', `${ch.voice.name} · ${ch.voice.type} · ${ch.voice.pace} · warmth ${ch.voice.warmth.charAt(0).toLowerCase()}${ch.voice.warmth.slice(1)}`],
+-    ['Music', `${ch.music.name} · ${ch.music.bpm[0]}–${ch.music.bpm[1]} BPM · ${ch.music.key} · ${ch.music.mood} · ${ch.music.instrumentation}`],
++  const champs = RELEASES.champions ? championIdsFor(r.plans[0].flip) : new Map<string, Champion>()
++  const badge = (slot: Champion['slot'], akp: string) => {
++    const c = [...champs.values()].find((x) => x.slot === slot && x.id === akp)
++    return c ? <ChampionBadge c={c} /> : null
++  }
++  const rows: [string, ReactNode][] = [
++    ['Practice', <>{ch.practice.name}{badge('practice', ch.practice.id)} · {ch.practice.phrase}</>],
++    ['Voice', <>{`${ch.voice.name} · ${ch.voice.type} · ${ch.voice.pace} · warmth ${ch.voice.warmth.charAt(0).toLowerCase()}${ch.voice.warmth.slice(1)}`}{badge('voice', ch.voice.akp)}</>],
++    ['Music', <>{`${ch.music.name} · ${ch.music.bpm[0]}–${ch.music.bpm[1]} BPM · ${ch.music.key} · ${ch.music.mood} · ${ch.music.instrumentation}`}{badge('music', ch.music.akp)}</>],
+     ['Ambience', ch.ambience ? `${ch.ambience.name} · ${ch.ambience.detail} (from “${ch.ambience.sessionTitle}”)` : 'None'],
+-    ['Image', ch.image.direction],
++    ['Image', <>{ch.image.direction}{badge('image', ch.image.akp)}</>],
+     ['Segments', ch.segments.map((s) => `${SEGMENT_LABEL[s.kind]} ${mmss(s.end - s.start)}`).join(' · ')],
+   ]
+   return (
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 3491f2c..d1c0463 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -138,4 +138,8 @@ export const RELEASES = {
+   productGoals: BUILD.environment !== 'production',
+   /** Admin → Overview → Predictions (U251; A51, A1, A5, A59): Product, Wellness and Business forecast over the roadmap phases with ranges, drivers and the chance of each target (targets from productGoals.ts); features ranked against the targets with a pick-and-see selector; the per-1,000 lens on the Dashboard too. Simulated. Staging only until asked. */
+   brainPredict: BUILD.environment !== 'production',
++  /** Admin → Integrations → AI speed and quality (A32, O25): the generation pipeline per session with its latency budget against 30–60 s, the suppliers per step, caching, the streaming-level quality bars and the fallback. Model in src/admin/data/aiSpeedQuality.ts. Staging only until asked. */
++  aiSpeedQuality: BUILD.environment !== 'production',
++  /** Champions (A50): the AKP tournament's winner per StateFlip slot (practice, voice, music, image), simulated. Admin → AI brain → Champions, champion badges in the Wellness simulator, a Dashboard tile. Model in src/admin/data/champions.ts. Staging only until asked. */
++  champions: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

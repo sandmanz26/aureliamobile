@@ -1,0 +1,1338 @@
+From 5e89442f73ad590b7e912ec9a5b3f01f6a0cbbad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 16:44:16 +0000
+Subject: [PATCH] Personas: set v5, 1,000 people generated from the Audience
+ CNN clusters (staging)
+
+Persona set v5 is made from the business owner's 195 clusters (assumption:
+clusters are the targeting layer above; people are made from them). Each
+person carries cluster/segment/type, targeting attributes from his Segments
+options, answers to his 15 onboarding questions that place them back in
+their type (round-trip tested), his or drafted behavioural states, the v4
+identity model and mindspace, two StateFlips (fallback marked) and a buyer
+side, with his/ours/computed provenance per field. v4 untouched.
+/admin/personas gets a v4/v5 switch (v5 default on staging), "What changed
+from v4", a filterable list, a drawer and clusters -> people coverage.
+Behind RELEASES.personasV5 (staging only).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/OPEN-QUESTIONS.md                        |   9 +-
+ .../2026-12-04-persona-v5-assumptions.md      |  68 ++
+ src/admin/data/elementVersions.test.ts        |   2 +-
+ src/admin/data/elementVersions.ts             |   8 +
+ src/admin/data/pageHelp.ts                    |  14 +-
+ src/admin/data/personasV5.test.ts             | 102 +++
+ src/admin/data/personasV5.ts                  | 613 ++++++++++++++++++
+ src/admin/pages/PersonasPage.tsx              |  10 +-
+ src/admin/pages/personas/PersonasV5View.tsx   | 334 ++++++++++
+ src/versions/releases.ts                      |   2 +
+ 10 files changed, 1153 insertions(+), 9 deletions(-)
+ create mode 100644 docs/briefs/2026-12-04-persona-v5-assumptions.md
+ create mode 100644 src/admin/data/personasV5.test.ts
+ create mode 100644 src/admin/data/personasV5.ts
+ create mode 100644 src/admin/pages/personas/PersonasV5View.tsx
+
+diff --git a/docs/OPEN-QUESTIONS.md b/docs/OPEN-QUESTIONS.md
+index a952675..cab1fcd 100644
+--- a/docs/OPEN-QUESTIONS.md
++++ b/docs/OPEN-QUESTIONS.md
+@@ -269,25 +269,26 @@ Hi! Five quick questions so we can keep moving:
+ - **Today:** /admin/personas → Audience CNN: 215 rows merged into 195 clusters; 20 names repeat with two ids.
+ - **Why:** decides the Personas structure and what buyer agents are built from.
+ - **Default:** clusters sit above life situations as the targeting layer; duplicates merged (both ids kept).
++- **In use since 4 Dec (persona set v5, staging):** 1,000 people generated FROM his 195 clusters, each borrowing a v4 person as its body; the 20 repeated names are one cluster with both ids kept, its people alternating ids. If he says "replace", the v4 life situation drops out of each person; see `docs/briefs/2026-12-04-persona-v5-assumptions.md`.
+ - **Priority:** Blocking.
+ 
+ ### AUD-2 · Entropy Gain and Utility Index
+ - **Ask:** "What do Entropy Gain and Utility Index mean, how were they computed, and should they rank clusters (and PathAtlas methods)?"
+-- **Today:** shown as numbers, unused. They appear in PathAtlas too.
++- **Today:** shown as numbers; since persona set v5 (staging) they weight how many people each cluster gets: 0.5 + 0.5 × their mean, scaled 0–1 over the 195 clusters, times the segment's share of his rows (4–7 people per cluster). They appear in PathAtlas too.
+ - **Why:** if they are a ranking, the tournament and planner should use them.
+-- **Default:** display only.
++- **Default:** display only, except the v5 allocation above (labelled an assumption).
+ - **Priority:** Important.
+ 
+ ### AUD-3 · Onboarding ids that do not match
+ - **Ask:** "OnUsers links to A021 Stress Levels and A028 Life Goals; in Segments those are A022 and A031, and B024/B025 are missing. Which is right?"
+ - **Today:** shown as in the sheet.
+ - **Why:** onboarding must place a user in the right type.
+-- **Default:** trust the Segments tab.
++- **Default:** trust the Segments tab. Persona set v5 links questions to types by name, so the ids do not matter there; the placement rule (three answers per type, ties by a priority list) is ours, because his sheet says which type a question fills but not how a person is placed. Can he send his placement logic?
+ - **Priority:** Important.
+ 
+ ### AUD-4 · BS 2 categories
+ - **Ask:** "Are BS 2's 50 behaviour categories a second axis for every cluster (how they behave in a session)?"
+-- **Default:** treat as a session-behaviour axis, unused until confirmed. **Priority:** Nice.
++- **Default:** treat as a session-behaviour axis. Since persona set v5 it is also the vocabulary for drafted behavioural states (ours, a fixed template) for the 174 clusters his Behavioral States tab does not cover. **Priority:** Nice.
+ 
+ ### AUD-5 · Our mapping
+ - **Ask:** "We mapped each cluster to a wellness dimension and B2C/B2B/B2B2C. Can you correct any that are wrong on the page?"
+diff --git a/docs/briefs/2026-12-04-persona-v5-assumptions.md b/docs/briefs/2026-12-04-persona-v5-assumptions.md
+new file mode 100644
+index 0000000..4fdb6b4
+--- /dev/null
++++ b/docs/briefs/2026-12-04-persona-v5-assumptions.md
+@@ -0,0 +1,68 @@
++# 2026-12-04 · Persona set v5: the assumptions behind it
++
++**What:** persona set v5, 1,000 made-up people generated from the business owner's Audience CNN clusters (`docs/briefs/2026-12-04-audience-cnn.md`). Staging only (`RELEASES.personasV5`), on /admin/personas, where it is the default set on staging. Set v4 is untouched and one tap away. Code: `src/admin/data/personasV5.ts` (tests beside it), view `src/admin/pages/personas/PersonasV5View.tsx`. Done as U206 / J289.
++
++The business owner has not answered the questions this depends on (OPEN-QUESTIONS AUD-1 to AUD-4). Each choice below is the default now in use, why we think it is the best one, the alternative, and what changes if he answers otherwise.
++
++## Headline numbers (seed 20289)
++
++| Measure | v4 | v5 |
++| --- | --- | --- |
++| People | 1,000 | 1,000 |
++| Groups covered | 15 of 15 of our life situations | 195 of 195 of his clusters |
++| StateFlips covered (main one per person) | 49 | 52 (67 clusters, 338 people, on a fallback) |
++| Segment split | not carried | Demographics 267 · Behavior 194 · Interest 54 · Lifestyle 311 · Psychographics 174 |
++| B2C / B2B / B2B2C | not carried | 709 / 138 / 153 |
++| Fields his / ours / computed | 0% / 100% (our generator on cited figures) / — | 11% / 18% / 71% |
++
++Other facts: every person's onboarding answers place them back in their own type (1,000 of 1,000); 4–7 people per cluster; 909 distinct v4 bodies used; his behavioural states for 21 clusters, drafted ones (ours) for 174; price sensitivity high 568 · medium 350 · low 82.
++
++(The 24 Nov briefs speak of 16 life situations; the v4 code has 15. The table uses the code.)
++
++## The assumptions
++
++### A1 · His clusters sit ABOVE as the targeting layer; people are generated from them
++- **Why best:** his sheet is a targeting hierarchy (segment → type → cluster → states → onboarding), and our v4 situations answer a different question (what is happening to a person now). Making people from clusters keeps both: every v5 person has a cluster (who we target) and a v4 body with a life situation (what they are living). It also matches buyer agent v2, which already pairs cluster × v4 person.
++- **Alternative:** clusters replace the life situations; v4 is retired.
++- **If he says "replace":** drop the v4 body's life situation from the story and identity, re-derive wellness from the cluster only; the allocation, onboarding, states and StateFlips stay as they are.
++
++### A2 · Allocation by segment share × his Entropy Gain and Utility Index, floor 1, cap 12
++- **Rule:** weight = (his rows in the segment ÷ 215) ÷ (clusters in the segment) × (0.5 + 0.5 × quality), where quality = the mean of Entropy Gain and Utility Index, min–max scaled over the 195 clusters (a repeated name uses the mean of its rows). Largest remainder to 1,000, at least 1 per cluster, at most 12 (1.2% of the set); overflow is shared again. Result: 4–7 people per cluster; the cap does not bind today, it is a guard.
++- **Why best:** segment share follows his own emphasis (how many rows he wrote per segment); his two numbers are the only ranking signal on every row, and the 0.5 floor keeps them from deciding alone while their meaning is unknown (AUD-2).
++- **Alternative:** equal per cluster (5.1 each), or equal per segment (200 each, which would give each Interest cluster about 18).
++- **If he explains E and U:** replace `quality` with his definition; if they are not a ranking, set the factor to 1 and the split becomes segment share only.
++
++### A3 · His 20 repeated names are variants of one cluster, both ids kept
++- **Why best:** same name, same type, near-identical descriptions; two clusters would double-count them in allocation. Keeping every id lets his ids still be found.
++- **How:** one cluster, `ids` lists all of them; its people alternate between the ids (`sheetId`).
++- **If he says they are different clusters:** split them (215 clusters); allocation reruns as is.
++
++### A4 · Onboarding placement: a three-answer profile per type, ties by a priority list (ours)
++- **The gap:** his OnUsers tab says which type each question fills ("Connected to A001 - Age"), not how a person is placed in one type. 38 types use 15 questions.
++- **Rule:** each type has a profile of three answers; the anchor is his own question for that type where one exists (Age → question 1, Stress → 4, Activity → 5, Life Goals → 7, Health Challenges → 8, …). A person is placed in the type whose profile they match in full; when two match, the one higher on `TYPE_PRIORITY` wins (pressure and life-event types first). Answers are drawn from the v4 body's facts (age, gender, stress, activity, pain, app use, life event) and the cluster's words, then the fewest answers outside the type's profile are changed until the round trip holds. The test runs his questions on all 1,000.
++- **Why best:** deterministic, explainable, uses his questions only, and fails loudly in a test if a profile is unreachable.
++- **Alternative:** a scoring model (weights per answer), or asking more questions.
++- **If he sends his placement logic (or the "simulation" sheet, FILE-3):** replace `TYPE_PROFILES`/`placeType`; the round-trip test stays the check. His id mismatches (AUD-3) do not matter here: we link questions by type name, following the Segments tab.
++
++### A5 · Behavioural states: his where they exist, else three drafted from BS 2 by a fixed template
++- **Template (ours):** the three BS 2 categories that share most words with the cluster's name, type and description (ties by id; padded by a fixed stride through BS 2 when fewer match); name = category + cluster, description = the category's line + the cluster's description. No free invention, no chance.
++- **Why best:** drafted states are visibly ours, reproducible, and use his vocabulary.
++- **Alternative:** leave 174 clusters without states, or write states by hand.
++- **If he sends more states:** re-run `scripts/audience/extract.py`; his replace ours cluster by cluster with no code change.
++
++### A6 · Wellness Identity and mindspace: the v4 model on the borrowed body, conditioned on the cluster
++- **How:** each v5 person borrows a v4 person (matched on age band and gender, from the cluster's life situations where the keyword map has some); the v4 identity model runs unchanged; "Wellness Outcomes" becomes the cluster's StateFlip and the traits the cluster's type reads (audienceCnn's mapping) carry a cluster-focus line.
++- **Why best:** one identity model, never a second; v4 stays byte-identical.
++- **If he answers AUD-6 (each persona as its own AI system):** that is a new layer on top, not a change here.
++
++### A7 · StateFlips: improved word match, with a marked fallback
++- **Rule:** the cluster's name counts twice, description and his states once; a strong match (3+ shared words) in another area may beat a weak one in the cluster's mapped area. No match → the area's most common StateFlip among the 1,000 v4 people, marked **fallback** (ours). Secondary = the next match, else the area's next most common.
++- **Result:** 128 clusters match by words (was 119 in the Audience CNN mapping), 67 use the fallback.
++- **If he maps clusters to StateFlips himself:** his mapping replaces ours per cluster.
++
++### A8 · Buyer side, ready for buyer agent v2 (results unchanged)
++- **How:** B2C / B2B / B2B2C from the audienceCnn mapping; income, attitude to AI and English from the body (the same inputs v2 reads); price sensitivity = high for lower income, low for higher income who bought wellness products recently, medium otherwise (ours, the v4 mindspace rule plus his purchase question).
++- **Not done:** buyer agent v2 still runs on its own cluster × v4 draw; switching it to v5 is a v3 of the buyer agent, on request.
++
++### A9 · Provenance per field
++- **his** = copied from his sheet (cluster, segment, type, description; his states). **ours** = a rule or template we drafted (drafted states, fallback StateFlips). **computed** = a fixed rule over his data and ours (attributes, answers, identity, mindspace, matched StateFlips, buyer). Ten fields per person; the shares above count them.
+diff --git a/src/admin/data/elementVersions.test.ts b/src/admin/data/elementVersions.test.ts
+index a9f0138..bb07a82 100644
+--- a/src/admin/data/elementVersions.test.ts
++++ b/src/admin/data/elementVersions.test.ts
+@@ -23,6 +23,6 @@ describe('element versions registry', () => {
+   it('finds a page and writes the chip', () => {
+     expect(versionOf('/admin/personas/')?.name).toBe('Personas')
+     expect(shortDate('2026-12-04')).toBe('4 Dec')
+-    expect(tagLabel(versionOf('/admin/personas')!)).toBe('v4 · 4 Dec · was v3')
++    expect(tagLabel(versionOf('/admin/personas')!)).toBe('v5 · 4 Dec · was v4')
+   })
+ })
+diff --git a/src/admin/data/elementVersions.ts b/src/admin/data/elementVersions.ts
+index e51be4c..4b59284 100644
+--- a/src/admin/data/elementVersions.ts
++++ b/src/admin/data/elementVersions.ts
+@@ -42,12 +42,20 @@ export const ELEMENT_VERSIONS: ElementVersion[] = [
+     key: '/admin/personas',
+     name: 'Personas',
+     history: [
++      { version: 'v5', date: '2026-12-04', uid: 'U206', change: 'Persona set v5 (staging, the default there): 1,000 people made from his 195 Audience CNN clusters, with onboarding answers that place each back in its type, states, StateFlips and a buyer side; a v4 ↔ v5 switch and “What changed from v4”.' },
+       { version: 'v4', date: '2026-12-04', uid: 'U194', change: 'Audience CNN on top: his segments → persona clusters → behavioural states, onboarding and scripts, with our draft mapping.' },
+       { version: 'v3', date: '2026-11-29', uid: 'U162', change: 'The 12 Wellness Identity dimensions and a mindspace per persona shown on the page itself.' },
+       { version: 'v2', date: '2026-11-25', uid: 'U134', change: 'Persona set v4: 1,000 seeded people from cited figures (sets v1 and v2 kept).' },
+       { version: 'v1', date: '2026-11-18', uid: 'U096', change: 'First Personas page: 300 synthetic personas, role-play prompts and panels.' },
+     ],
+   },
++  {
++    key: 'personas.v5',
++    name: 'Persona set v5',
++    history: [
++      { version: 'v1', date: '2026-12-04', uid: 'U206', change: 'First version: 1,000 people allocated over his 195 clusters by segment share, Entropy Gain and Utility Index; his states for 21 clusters, drafted ones (ours) for the rest.' },
++    ],
++  },
+   {
+     key: 'personas.audience',
+     name: 'Audience CNN',
+diff --git a/src/admin/data/pageHelp.ts b/src/admin/data/pageHelp.ts
+index 5874195..e4a251f 100644
+--- a/src/admin/data/pageHelp.ts
++++ b/src/admin/data/pageHelp.ts
+@@ -112,7 +112,19 @@ export const PAGE_HELP: Record<string, PageHelp> = {
+     how: ['Read top to bottom; the biggest drop is the first thing to fix.'],
+     note: 'Simulated numbers.',
+   },
+-  '/admin/personas': { what: 'Made-up research people the simulated tests run on. Not real users.' },
++  '/admin/personas': {
++    what: 'Made-up research people the simulated tests run on. Not real users.',
++    how: [
++      'The set switch picks the people. On staging it opens on set v5: 1,000 people made from the business owner\'s Audience CNN clusters. Set v4 (1,000 from our life situations) is unchanged.',
++      'Read “What changed from v4” first: the same six measures for both sets.',
++      'Filter people by segment, cluster or area; tap one for every field, each marked his, ours or computed. “Clusters → people” shows how many people each cluster got.',
++    ],
++    terms: [
++      ['Fallback', 'No word in the cluster matched a StateFlip, so the person gets the most common StateFlip of the cluster\'s area.'],
++      ['Placed in', 'The type his 15 onboarding questions put the person in, by our rule; it must equal the cluster\'s own type.'],
++    ],
++    note: 'Assumption until the business owner answers: his clusters are the targeting layer and people are made from them.',
++  },
+   '/admin/user-journey': {
+     what: 'The moments in a day when people reach for Aurelia, and what serves each moment.',
+     how: ['Use "Guide" on the page for a short tour.'],
+diff --git a/src/admin/data/personasV5.test.ts b/src/admin/data/personasV5.test.ts
+new file mode 100644
+index 0000000..509f585
+--- /dev/null
++++ b/src/admin/data/personasV5.test.ts
+@@ -0,0 +1,102 @@
++import { describe, expect, it } from 'vitest'
++import { audienceClusters } from './audienceCnn'
++import { generatePersonasV4 } from './personasV4'
++import {
++  CLUSTER_CAP, PERSONA_COUNT_V5, QUESTIONS, SEED_V5, TYPE_PROFILES, allocation, clusterFlips, emptyFields,
++  generatePersonasV5, matchingTypes, metricsV4, metricsV5, placeType, summaryV5, type Answers,
++} from './personasV5'
++
++describe('persona set v5', () => {
++  const ps = generatePersonasV5()
++
++  it('is deterministic', () => {
++    const again = generatePersonasV5(SEED_V5 + 0)
++    expect(JSON.stringify(generatePersonasV5(SEED_V5 + 1).slice(0, 3))).not.toBe(JSON.stringify(ps.slice(0, 3)))
++    expect(JSON.stringify(again)).toBe(JSON.stringify(ps))
++  })
++
++  it('has 1,000 people and leaves v4 untouched', () => {
++    expect(ps).toHaveLength(PERSONA_COUNT_V5)
++    expect(new Set(ps.map((p) => p.id)).size).toBe(PERSONA_COUNT_V5)
++    expect(generatePersonasV4()).toHaveLength(1000)
++  })
++
++  it('allocates every cluster at least one person, none above the cap, 1,000 in all', () => {
++    const al = allocation()
++    expect(al).toHaveLength(audienceClusters().length)
++    expect(al.reduce((n, a) => n + a.people, 0)).toBe(PERSONA_COUNT_V5)
++    for (const a of al) {
++      expect(a.people).toBeGreaterThanOrEqual(1)
++      expect(a.people).toBeLessThanOrEqual(CLUSTER_CAP)
++    }
++  })
++
++  it('distribution matches the allocation, cluster by cluster', () => {
++    const count = new Map<string, number>()
++    for (const p of ps) count.set(p.cluster.name, (count.get(p.cluster.name) ?? 0) + 1)
++    for (const a of allocation()) expect(count.get(a.cluster.name) ?? 0).toBe(a.people)
++    const s = summaryV5()
++    expect(s.covered).toBe(s.clusters)
++    expect(s.bySegment.reduce((n, [, k]) => n + k, 0)).toBe(PERSONA_COUNT_V5)
++  })
++
++  it('has a profile for every type his clusters use, and no two profiles alike', () => {
++    for (const c of audienceClusters()) expect(TYPE_PROFILES[c.type], c.type).toBeDefined()
++    const keys = Object.values(TYPE_PROFILES).map((p) => JSON.stringify(p))
++    expect(new Set(keys).size).toBe(keys.length)
++  })
++
++  it('round-trips: his onboarding questions, answered, place every person in their own cluster type', () => {
++    const wrong = ps.filter((p) => placeType(p.answers) !== p.cluster.type)
++    expect(wrong.map((p) => `${p.id} ${p.cluster.type}`)).toEqual([])
++    for (const p of ps) for (const q of QUESTIONS) expect(q.options).toContain(p.answers[q.id])
++  })
++
++  it('places answers that fit two profiles in the type higher on the priority list', () => {
++    const a = Object.fromEntries(QUESTIONS.map((q) => [q.id, q.options[0]])) as Answers
++    Object.assign(a, { O004: 'High', O014: 'Stress relief', O011: 'Well balanced', O009: 'No', O010: 'None' })
++    expect(matchingTypes(a)).toEqual(expect.arrayContaining(['Stress Levels', 'Search History']))
++    expect(placeType(a)).toBe('Stress Levels')
++  })
++
++  it('has no empty required field', () => {
++    expect(ps.filter((p) => emptyFields(p).length).map((p) => `${p.id}: ${emptyFields(p).join(', ')}`)).toEqual([])
++  })
++
++  it('keeps his states where he has them and marks drafted ones ours', () => {
++    for (const p of ps) {
++      const c = audienceClusters().find((x) => x.name === p.cluster.name)!
++      expect(p.statesFrom).toBe(c.states.length ? 'his' : 'ours')
++      for (const s of p.states) expect(s.provenance).toBe(p.statesFrom)
++    }
++    expect(summaryV5().hisStates).toBe(audienceClusters().filter((c) => c.states.length).length)
++  })
++
++  it('keeps both ids of a repeated cluster name and uses each', () => {
++    const dup = audienceClusters().find((c) => c.ids.length > 1 && allocation().find((a) => a.cluster === c)!.people > 1)!
++    const used = new Set(ps.filter((p) => p.cluster.name === dup.name).map((p) => p.cluster.sheetId))
++    expect(used.size).toBeGreaterThan(1)
++  })
++
++  it('gives every cluster a primary StateFlip, marking the fallbacks', () => {
++    for (const c of audienceClusters()) {
++      const f = clusterFlips().get(c.name)!
++      expect(f.primary.id).toMatch(/^SF-/)
++      if (f.primary.how === 'fallback') expect(f.primary.area).toBe(c.ours.dimension)
++    }
++    for (const p of ps) expect(p.provenance.primary).toBe(p.primary.how === 'fallback' ? 'ours' : 'computed')
++  })
++
++  it('reads the business segment from the cluster mapping', () => {
++    for (const p of ps) expect(p.buyer.business).toBe(audienceClusters().find((c) => c.name === p.cluster.name)!.ours.business)
++  })
++
++  it('compares v4 and v5 on the same metrics', () => {
++    const a = metricsV4()
++    const b = metricsV5()
++    expect(Object.keys(a).sort()).toEqual(Object.keys(b).sort())
++    expect(b.groups.covered).toBe(b.groups.of)
++    expect([...b.business!.values()].reduce((x, y) => x + y, 0)).toBe(1000)
++    expect(b.hisShare + b.oursShare).toBeLessThanOrEqual(1)
++  })
++})
+diff --git a/src/admin/data/personasV5.ts b/src/admin/data/personasV5.ts
+new file mode 100644
+index 0000000..2774b75
+--- /dev/null
++++ b/src/admin/data/personasV5.ts
+@@ -0,0 +1,613 @@
++// Persona set v5: 1,000 synthetic people generated FROM the business owner's
++// Audience CNN clusters, seeded and deterministic. Set v4 (personasV4.ts) is
++// untouched and stays viewable; every v5 person borrows a v4 person as their
++// "body" (age, country, income, wellness, condition), the same way buyer agent
++// v2 pairs a cluster with a v4 person, so v2 can switch to v5 later.
++//
++// The working assumption (the business owner has not said): his clusters are
++// the targeting layer ABOVE; personas are generated from clusters. Every
++// assumption is in docs/briefs/2026-12-04-persona-v5-assumptions.md.
++//
++// Provenance on every field: "his" = copied from his sheet, "ours" = a rule or
++// template we drafted (to review), "computed" = derived by a deterministic
++// rule from his data and ours. Nothing here is measured.
++
++import { CATEGORIES, CLUSTERS, ONBOARDING, SEGMENTS } from './generated/audienceSource'
++import { audienceClusters, SEGMENT_ORDER, type AudienceCluster, type BusinessSegment } from './audienceCnn'
++import { DIMENSION_LABEL } from './personaConditionV4'
++import { identitiesV4, IDENTITY_DIMENSIONS, type IdentityDim, type IdentityKey, type Mindspace } from './personaIdentityV4'
++import { generatePersonasV4, SCENARIOS, type IncomeTier, type PersonaV4 } from './personasV4'
++import { dimCode, stateFlips, tokens, type DimCode } from './stateFlips'
++
++export const SEED_V5 = 20289
++export const PERSONA_COUNT_V5 = 1000
++/** No cluster gets more than this many people (1.2% of the set, about 2.3× the mean of 5.1). Ours. */
++export const CLUSTER_CAP = 12
++/** Every cluster gets at least this many. Ours. */
++export const CLUSTER_MIN = 1
++
++export type Provenance = 'his' | 'ours' | 'computed'
++
++/* ------------------------------------------------------------- Allocation */
++
++export interface Allocation {
++  cluster: AudienceCluster
++  /** Share of his 215 rows in this cluster's segment. */
++  segmentShare: number
++  /** Mean of his Entropy Gain and Utility Index, min–max normalised over the 195 clusters (0–1). */
++  quality: number
++  weight: number
++  /** People given to this cluster. */
++  people: number
++}
++
++const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
++
++/** E and U of a cluster = the mean over its sheet ids (repeated names are variants). */
++function clusterEU(c: AudienceCluster) {
++  const rows = CLUSTERS.filter((r) => c.ids.includes(r.id))
++  return { e: mean(rows.map((r) => r.entropy ?? 0)), u: mean(rows.map((r) => r.utility ?? 0)) }
++}
++
++let ALLOC: Allocation[] | null = null
++
++/**
++ * Weight = segment share of his rows ÷ clusters in that segment × (0.5 + 0.5 × quality),
++ * then largest remainder to 1,000 with a floor of 1 and a cap of 12 (overflow
++ * goes to the next uncapped clusters by weight). Ours, an assumption.
++ */
++export function allocation(total = PERSONA_COUNT_V5): Allocation[] {
++  if (ALLOC && total === PERSONA_COUNT_V5) return ALLOC
++  const cs = audienceClusters()
++  const eu = cs.map(clusterEU)
++  const raw = eu.map(({ e, u }) => (e + u) / 2)
++  const lo = Math.min(...raw)
++  const hi = Math.max(...raw)
++  const quality = raw.map((x) => (hi > lo ? (x - lo) / (hi - lo) : 0.5))
++  const rowsIn = (seg: string) => CLUSTERS.filter((r) => r.segment === seg).length
++  const clustersIn = (seg: string) => cs.filter((c) => c.segment === seg).length
++  const weights = cs.map((c, i) => (rowsIn(c.segment) / CLUSTERS.length / clustersIn(c.segment)) * (0.5 + 0.5 * quality[i]))
++  const sumW = weights.reduce((a, b) => a + b, 0)
++  // Floor first; the rest by weight (largest remainder, ties by sheet order);
++  // anything over the cap is shared again among the clusters under it.
++  const people = cs.map(() => CLUSTER_MIN)
++  let open = cs.map((_, i) => i)
++  let left = total - people.reduce((a, b) => a + b, 0)
++  while (left > 0 && open.length) {
++    const w = open.reduce((a, i) => a + weights[i], 0)
++    const quota = open.map((i) => ({ i, x: (left * weights[i]) / w }))
++    for (const { i, x } of quota) people[i] += Math.floor(x)
++    let rest = left - quota.reduce((a, { x }) => a + Math.floor(x), 0)
++    for (const { i } of [...quota].sort((a, b) => (b.x % 1) - (a.x % 1) || a.i - b.i)) {
++      if (rest <= 0) break
++      people[i]++
++      rest--
++    }
++    left = 0
++    for (const i of open) if (people[i] > CLUSTER_CAP) { left += people[i] - CLUSTER_CAP; people[i] = CLUSTER_CAP }
++    open = open.filter((i) => people[i] < CLUSTER_CAP)
++  }
++  const out = cs.map((cluster, i) => ({ cluster, segmentShare: rowsIn(cluster.segment) / CLUSTERS.length, quality: Math.round(quality[i] * 1000) / 1000, weight: weights[i] / sumW, people: people[i] }))
++  if (total === PERSONA_COUNT_V5) ALLOC = out
++  return out
++}
++
++/* ------------------------------------------------------------- Onboarding */
++
++/** His 15 OnUsers questions, by id. */
++export type QuestionId = (typeof ONBOARDING)[number]['id']
++export type Answers = Record<QuestionId, string>
++export const QUESTIONS = ONBOARDING.map((q) => ({ id: q.id as QuestionId, prompt: q.prompt as string, options: [...q.options] as string[], type: q.type as string }))
++
++type Profile = [QuestionId, string[]][]
++/**
++ * The placement rule (ours, to review): his sheet says which type each
++ * question fills, not how a user is placed. Each of his types gets a profile
++ * of three answers; a user is placed in the type whose profile they match in
++ * full (the anchor answer is his question for that type where one exists).
++ */
++export const TYPE_PROFILES: Record<string, Profile> = {
++  Age: [['O001', ['18-24', '46+']], ['O010', ['None']], ['O015', ['Intuitive']]],
++  Gender: [['O002', ['Female', 'Non-binary']], ['O012', ['Unstable']], ['O007', ['Emotional balance']]],
++  Location: [['O003', ['City', 'Rural']], ['O013', ['None']], ['O004', ['High']]],
++  Occupation: [['O011', ['Struggling']], ['O004', ['High', 'Overwhelming']], ['O015', ['Data-driven']]],
++  'Device Usage': [['O009', ['Yes']], ['O010', ['Headspace', 'Calm']], ['O014', ['Mindfulness']]],
++  'Income Level': [['O009', ['Yes']], ['O015', ['Data-driven']], ['O010', ['None']]],
++  'Education Level': [['O015', ['Data-driven']], ['O014', ['Mindfulness']], ['O007', ['Emotional balance']]],
++  'Parental Status': [['O013', ['New parent']], ['O011', ['Struggling']], ['O004', ['High']]],
++  'Search History': [['O014', ['Stress relief']], ['O009', ['No']], ['O010', ['None']]],
++  'Recent Life Events': [['O013', ['New parent', 'Relocation']], ['O012', ['Unstable', 'Highly volatile']], ['O004', ['High', 'Overwhelming']]],
++  'Brand Affinity': [['O010', ['Headspace', 'Calm']], ['O009', ['Yes']], ['O015', ['Intuitive']]],
++  'Activity Level': [['O005', ['Sedentary', 'Highly active']], ['O004', ['Low', 'Moderate']], ['O011', ['Well balanced']]],
++  'Platform Usage Time': [['O010', ['Headspace', 'Calm']], ['O014', ['Meditation']], ['O009', ['No']]],
++  'Purchase Behavior': [['O009', ['Yes']], ['O014', ['Stress relief']], ['O010', ['None']]],
++  'Platform Engagement': [['O010', ['Headspace', 'Calm']], ['O014', ['Stress relief']], ['O012', ['Stable']]],
++  'Self-Monitoring': [['O015', ['Data-driven']], ['O005', ['Highly active']], ['O007', ['Physical health']]],
++  'Health-Related Interests': [['O007', ['Physical health']], ['O014', ['Mindfulness']], ['O008', ['No']]],
++  'Health-Conscious Consumers': [['O007', ['Physical health']], ['O009', ['Yes']], ['O005', ['Moderately active', 'Highly active']]],
++  'Spiritual Practices': [['O006', ['Yes']], ['O014', ['Meditation']], ['O007', ['Spiritual connection']]],
++  'Environmental Values': [['O006', ['Yes']], ['O003', ['Rural']], ['O015', ['Intuitive']]],
++  'Charity and Causes': [['O006', ['No']], ['O011', ['Well balanced']], ['O014', ['Mindfulness']]],
++  'Frequency of Participation': [['O014', ['Meditation']], ['O010', ['None']], ['O004', ['Low', 'Moderate']]],
++  'Stress Levels': [['O004', ['High', 'Overwhelming']], ['O014', ['Stress relief']], ['O011', ['Well balanced']]],
++  'Diet Preferences': [['O007', ['Physical health']], ['O008', ['No']], ['O010', ['None']]],
++  'Health Challenges': [['O008', ['Yes']], ['O007', ['Physical health', 'Emotional balance']], ['O005', ['Sedentary', 'Moderately active']]],
++  'Social Dynamics': [['O003', ['City', 'Suburbs']], ['O012', ['Stable']], ['O015', ['Intuitive']]],
++  'Work-Life Balance': [['O011', ['Struggling']], ['O013', ['None']], ['O014', ['Stress relief']]],
++  'Social Influence': [['O010', ['Headspace', 'Calm']], ['O005', ['Highly active']], ['O015', ['Intuitive']]],
++  'Emotional Stability': [['O012', ['Unstable', 'Highly volatile']], ['O013', ['None']], ['O014', ['Stress relief', 'Mindfulness']]],
++  'Relational Wellness': [['O007', ['Emotional balance']], ['O011', ['Struggling']], ['O012', ['Unstable']]],
++  'Age & Life Stage': [['O001', ['46+']], ['O006', ['Yes']], ['O011', ['Well balanced']]],
++  'Family Role': [['O013', ['New parent']], ['O011', ['Well balanced']], ['O007', ['Emotional balance']]],
++  Mindset: [['O015', ['Intuitive']], ['O014', ['Mindfulness']], ['O004', ['Low', 'Moderate']]],
++  'Life Goals': [['O007', ['Spiritual connection', 'Emotional balance']], ['O006', ['No']], ['O015', ['Data-driven']]],
++  'Decision-Making Style': [['O015', ['Data-driven', 'Intuitive']], ['O014', ['Meditation']], ['O012', ['Stable']]],
++  'Personality Traits': [['O012', ['Stable']], ['O005', ['Moderately active']], ['O015', ['Intuitive']]],
++  'Spiritual Growth': [['O006', ['Yes']], ['O007', ['Spiritual connection']], ['O012', ['Unstable', 'Highly volatile']]],
++  'Wellness Outlook': [['O006', ['No']], ['O010', ['None']], ['O014', ['Mindfulness']]],
++}
++
++const fullMatch = (a: Answers, p: Profile) => p.every(([q, opts]) => opts.includes(a[q]))
++
++/** Every type whose profile the answers match in full. */
++export const matchingTypes = (a: Answers) => Object.keys(TYPE_PROFILES).filter((t) => fullMatch(a, TYPE_PROFILES[t]))
++
++/**
++ * Which type wins when answers match two profiles in full: the earlier one in
++ * this list (ours). The life-event and pressure types come first because their
++ * answers say most about what a person needs now.
++ */
++export const TYPE_PRIORITY: string[] = [
++  'Stress Levels', 'Spiritual Practices', 'Work-Life Balance', 'Parental Status', 'Recent Life Events', 'Health Challenges',
++  'Wellness Outlook', 'Activity Level', 'Purchase Behavior', 'Diet Preferences', 'Charity and Causes', 'Personality Traits',
++  'Social Influence', 'Health-Conscious Consumers', 'Emotional Stability', 'Spiritual Growth', 'Occupation',
++]
++const rankOf = (t: string) => {
++  const i = TYPE_PRIORITY.indexOf(t)
++  return i >= 0 ? i : TYPE_PRIORITY.length + Object.keys(TYPE_PROFILES).indexOf(t)
++}
++
++/** The onboarding mapping: of the types matched in full, the first by TYPE_PRIORITY; null when none matches (ask a follow-up). */
++export function placeType(a: Answers): string | null {
++  const m = matchingTypes(a).sort((x, y) => rankOf(x) - rankOf(y))
++  return m[0] ?? null
++}
++
++/* ------------------------------------------------------------- Targeting */
++
++export interface Attribute { type: string; segmentTypeId: string; value: string; provenance: Provenance }
++
++const AGE_RANGE: Record<string, [number, number]> = { '18-24': [18, 24], '25-35': [25, 35], '36-45': [36, 45], '46+': [46, 120] }
++const ageOption = (age: number) => (age <= 24 ? '18-24' : age <= 35 ? '25-35' : age <= 45 ? '36-45' : '46+')
++
++/** Words in a cluster that fix an answer (ours). */
++const FORCE: [RegExp, QuestionId, string][] = [
++  [/gen z|student|young adult|teen|early adult|18-24|college/i, 'O001', '18-24'],
++  [/senior|retire|older|elder|aging|ageing|menopause|legacy|boomer|46\+/i, 'O001', '46+'],
++  [/millennial|young professional|early career|25-35/i, 'O001', '25-35'],
++  [/\bmen\b|\bmale|fathers?\b|dads?\b/i, 'O002', 'Male'],
++  [/women|female|mothers?\b|moms?\b|menopause|postpartum|pregnan|maternal/i, 'O002', 'Female'],
++  [/non-binary|lgbt|queer|gender-diverse/i, 'O002', 'Non-binary'],
++  [/urban|city|metropolitan/i, 'O003', 'City'],
++  [/suburb/i, 'O003', 'Suburbs'],
++  [/rural|countryside|nature|eco|outdoor/i, 'O003', 'Rural'],
++  [/chronic|pain|illness|diabet|cardio|autoimmune|disorder|condition|recovery|ibs|migraine|arthritis|cancer|tinnitus/i, 'O008', 'Yes'],
++  [/new parent|postpartum|parent/i, 'O013', 'New parent'],
++  [/relocat|expat|nomad|moved|immigrant/i, 'O013', 'Relocation'],
++  [/active|fitness|exercise|athlet|sport|gym|runner|marathon|yoga/i, 'O005', 'Highly active'],
++  [/sedentary|desk-bound|inactive/i, 'O005', 'Sedentary'],
++  [/data-driven|analytic|data |tracker|quantif/i, 'O015', 'Data-driven'],
++  [/intuitive|gut feeling/i, 'O015', 'Intuitive'],
++  [/spiritual|reiki|chakra|soul|awaken|faith|sacred|energy heal/i, 'O006', 'Yes'],
++]
++
++/* ------------------------------------------------------- Behavioural states */
++
++export interface V5State { id: string; name: string; description: string; provenance: Provenance }
++
++const STATE_COUNT_OURS = 3
++
++/** His states where the cluster has them; else three drafted from BS 2 by a fixed template (ours). */
++export function clusterStates(c: AudienceCluster, index: number): V5State[] {
++  if (c.states.length) return c.states.map((s) => ({ id: s.id, name: s.name, description: s.description, provenance: 'his' as const }))
++  const want = tokens(c.name, c.description, c.type)
++  const scored = CATEGORIES.map((cat, i) => {
++    let s = 0
++    for (const t of tokens(cat.name, cat.description)) if (want.has(t)) s++
++    return { cat, i, s }
++  })
++  const ranked = scored.filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.i - b.i)
++  // Pad with a fixed stride through BS 2 so every cluster gets three, without chance.
++  for (let k = 0; ranked.length < STATE_COUNT_OURS && k < CATEGORIES.length; k++) {
++    const i = (index * 7 + k * 13) % CATEGORIES.length
++    if (!ranked.some((x) => x.i === i)) ranked.push(scored[i])
++  }
++  const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
++  return ranked.slice(0, STATE_COUNT_OURS).map(({ cat }, k) => ({
++    id: `${c.ids[0]}-D${k + 1}`,
++    name: `${cat.name.replace(/s$/, '')} (${c.name})`,
++    description: `${cat.description.replace(/\.$/, '')}; in this cluster: ${lower(c.description)}`,
++    provenance: 'ours' as const,
++  }))
++}
++
++/* --------------------------------------------------------------- StateFlips */
++
++export interface FlipPick { id: string; title: string; area: DimCode; areaLabel: string; how: 'keyword' | 'fallback' }
++
++let FLIP_CACHE: Map<string, { primary: FlipPick; secondary: FlipPick | null }> | null = null
++
++/**
++ * Improved over the audienceCnn mapping: the cluster's name counts twice, a
++ * strong match (3+ shared words) in another area beats a weak one in the
++ * mapped area, and a cluster with no match falls back to its area's most
++ * common StateFlip among the 1,000 v4 people (marked "fallback").
++ */
++export function clusterFlips(): Map<string, { primary: FlipPick; secondary: FlipPick | null }> {
++  if (FLIP_CACHE) return FLIP_CACHE
++  const flips = stateFlips()
++  const common = new Map<DimCode, string[]>()
++  const counts = new Map<string, number>()
++  for (const id of identitiesV4().values()) counts.set(id.flip, (counts.get(id.flip) ?? 0) + 1)
++  for (const f of flips) {
++    const d = dimCode(f.dimension)
++    common.set(d, [...(common.get(d) ?? []), f.id])
++  }
++  for (const [d, ids] of common) common.set(d, ids.sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b)))
++  const pick = (id: string, how: FlipPick['how']): FlipPick => {
++    const f = flips.find((x) => x.id === id)!
++    const area = dimCode(f.dimension)
++    return { id: f.id, title: f.title, area, areaLabel: DIMENSION_LABEL[f.dimension], how }
++  }
++  const out = new Map<string, { primary: FlipPick; secondary: FlipPick | null }>()
++  for (const c of audienceClusters()) {
++    const name = tokens(c.name)
++    const rest = tokens(c.description, ...c.states.map((s) => `${s.name} ${s.description}`))
++    const ranked = flips
++      .map((f, i) => {
++        let s = 0
++        for (const t of tokens(f.title, f.bad, f.good)) s += (name.has(t) ? 2 : 0) + (rest.has(t) ? 1 : 0)
++        const inArea = dimCode(f.dimension) === c.ours.dimension
++        return { f, i, s, inArea }
++      })
++      .filter((x) => (x.inArea ? x.s >= 1 : x.s >= 3))
++      .sort((a, b) => b.s - a.s || Number(b.inArea) - Number(a.inArea) || a.i - b.i)
++    const fb = common.get(c.ours.dimension) ?? []
++    const primary = ranked[0] ? pick(ranked[0].f.id, 'keyword') : pick(fb[0], 'fallback')
++    const second = ranked.find((x) => x.f.id !== primary.id)
++    const secondary = second ? pick(second.f.id, 'keyword') : fb.find((id) => id !== primary.id) ? pick(fb.find((id) => id !== primary.id)!, 'fallback') : null
++    out.set(c.name, { primary, secondary })
++  }
++  FLIP_CACHE = out
++  return out
++}
++
++/* ------------------------------------------------------------------ Persona */
++
++export type PriceSensitivity = 'high' | 'medium' | 'low'
++
++export interface PersonaV5 {
++  id: string
++  set: 'v5'
++  name: string
++  /** The cluster this person was generated from (his). */
++  cluster: { name: string; sheetId: string; ids: string[]; segment: string; type: string; description: string }
++  /** The v4 person whose body (age, country, wellness, condition) this one borrows. */
++  baseId: string
++  age: number
++  country: string
++  attributes: Attribute[]
++  answers: Answers
++  /** placeType(answers): equals cluster.type for every person (tested). */
++  placedType: string | null
++  states: V5State[]
++  statesFrom: 'his' | 'ours'
++  identity: IdentityDim[]
++  archetype: string
++  mindspace: Record<'wellness' | 'product' | 'business' | 'brand', Mindspace>
++  primary: FlipPick
++  secondary: FlipPick | null
++  buyer: { business: BusinessSegment; income: IncomeTier; priceSensitivity: PriceSensitivity; aiAttitude: PersonaV4['aiAttitude']; readsEnglish: boolean }
++  story: string
++  provenance: Record<V5Field, Provenance>
++}
++
++export type V5Field = 'cluster' | 'body' | 'attributes' | 'answers' | 'states' | 'identity' | 'mindspace' | 'primary' | 'secondary' | 'buyer'
++
++export const FIELD_LABEL: Record<V5Field, string> = {
++  cluster: 'Cluster, segment, type',
++  body: 'Age, country, wellness (v4 body)',
++  attributes: 'Targeting attributes',
++  answers: 'Onboarding answers',
++  states: 'Behavioural states',
++  identity: '12-part Wellness Identity',
++  mindspace: 'Mindspace (4 functions)',
++  primary: 'Primary StateFlip',
++  secondary: 'Secondary StateFlip',
++  buyer: 'Buyer side',
++}
++
++/* ------------------------------------------------------------------- PRNG */
++
++function rng(seed: number) {
++  let a = seed >>> 0
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0
++    let t = a
++    t = Math.imul(t ^ (t >>> 15), t | 1)
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
++  }
++}
++type Rand = () => number
++const pickOne = <T,>(r: Rand, xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]
++
++/* --------------------------------------------------------------- Generator */
++
++const SEX_TO_ANSWER: Record<PersonaV4['sex'], string> = { woman: 'Female', man: 'Male', 'non-binary': 'Non-binary' }
++
++function drawAnswers(r: Rand, c: AudienceCluster, body: PersonaV4): Answers {
++  const a = {} as Answers
++  for (const q of QUESTIONS) a[q.id] = pickOne(r, q.options)
++  a.O001 = ageOption(body.age)
++  a.O002 = SEX_TO_ANSWER[body.sex]
++  // The body's own facts where a question asks for them.
++  const w = body.wellness
++  a.O004 = w.stress.band === 'high' ? (r() < 0.4 ? 'Overwhelming' : 'High') : w.stress.band === 'moderate' ? 'Moderate' : 'Low'
++  a.O005 = w.activeMinutesWeek < 150 ? 'Sedentary' : w.activeMinutesWeek > 300 ? 'Highly active' : 'Moderately active'
++  a.O008 = body.chronicPain ? 'Yes' : 'No'
++  a.O010 = body.priorAppOutcome === 'still uses it' ? (r() < 0.5 ? 'Headspace' : 'Calm') : 'None'
++  a.O013 = body.scenario === 'new-parent' ? 'New parent' : body.scenario === 'moved' ? 'Relocation' : 'None'
++  const text = `${c.name} ${c.description}`
++  for (const [re, q, v] of FORCE) if (re.test(text)) a[q] = v
++  // His type's profile, in full (the answer the cluster's own name points at, when it is one of the options).
++  for (const [q, opts] of TYPE_PROFILES[c.type] ?? []) if (!opts.includes(a[q])) a[q] = opts.find((o) => FORCE.some(([re, fq, v]) => fq === q && v === o && re.test(text))) ?? pickOne(r, opts)
++  return a
++}
++
++/** Change answers outside the type's profile until only that type matches in full. */
++function repair(a: Answers, type: string, r: Rand): Answers {
++  const own = new Set((TYPE_PROFILES[type] ?? []).map(([q]) => q))
++  const clash = (x: Answers) => matchingTypes(x).filter((t) => rankOf(t) < rankOf(type)).length
++  // One-answer changes outside the type's own profile, in a seeded order with
++  // age and gender (the body's facts) last. Each round: a change or a pair that
++  // leaves no other type matched wins; else take the change that leaves fewest.
++  for (let round = 0; round < 16 && clash(a); round++) {
++    const moves: [QuestionId, string][] = []
++    for (const q of QUESTIONS) if (!own.has(q.id)) for (const o of q.options) if (o !== a[q.id]) moves.push([q.id, o])
++    const order = moves.map((m) => ({ m, k: (m[0] === 'O001' || m[0] === 'O002' ? 1 : 0) + r() * 0.5 })).sort((x, y) => x.k - y.k).map((x) => x.m)
++    let bestN = Infinity
++    let bestB: Answers | null = null
++    for (const [q, o] of order) {
++      const b = { ...a, [q]: o }
++      const n = clash(b)
++      if (n === 0) return Object.assign(a, b)
++      if (n < bestN) { bestN = n; bestB = b }
++    }
++    let done: Answers | null = null
++    for (let i = 0; i < order.length && !done; i++) {
++      for (let j = i + 1; j < order.length; j++) {
++        if (order[i][0] === order[j][0]) continue
++        const b = { ...a, [order[i][0]]: order[i][1], [order[j][0]]: order[j][1] }
++        if (!clash(b)) { done = b; break }
++      }
++    }
++    for (let i = 0; i < order.length && !done; i++) {
++      for (let j = i + 1; j < order.length && !done; j++) {
++        if (order[i][0] === order[j][0]) continue
++        for (let l = j + 1; l < order.length; l++) {
++          if (order[l][0] === order[i][0] || order[l][0] === order[j][0]) continue
++          const b = { ...a, [order[i][0]]: order[i][1], [order[j][0]]: order[j][1], [order[l][0]]: order[l][1] }
++          if (!clash(b)) { done = b; break }
++        }
++      }
++    }
++    if (done) return Object.assign(a, done)
++    if (bestB) Object.assign(a, bestB)
++  }
++  return a
++}
++
++function attributesOf(a: Answers, c: AudienceCluster, body: PersonaV4, r: Rand): Attribute[] {
++  const seg = (type: string) => SEGMENTS.find((s) => s.type === type)
++  const opt = (type: string, label: string): Attribute => ({ type, segmentTypeId: seg(type)?.id ?? '', value: label, provenance: 'computed' })
++  const stress = { Low: 'Low stress', Moderate: 'Low stress', High: 'High stress', Overwhelming: 'Chronic stress' }[a.O004] ?? 'High stress'
++  const goal = { 'Emotional balance': 'Achieving inner peace', 'Physical health': 'Pursuing happiness', 'Spiritual connection': 'Finding purpose' }[a.O007] ?? 'Achieving inner peace'
++  const income = { low: 'Lower-income', middle: 'Middle-income professionals', high: 'High-net-worth' }[body.income]
++  const out: Attribute[] = [
++    opt('Age', a.O001),
++    opt('Gender', a.O002),
++    opt('Location', { City: 'Urban', Suburbs: 'Suburban', Rural: 'Rural' }[a.O003] ?? a.O003),
++    opt('Stress Levels', stress),
++    opt('Activity Level', a.O005),
++    opt('Emotional Stability', a.O012),
++    opt('Work-Life Balance', a.O011 === 'Struggling' ? (a.O004 === 'Overwhelming' ? 'Overworked' : 'Struggling') : 'Well-balanced'),
++    opt('Life Goals', goal),
++    opt('Income Level', income),
++    opt('Device Usage', 'Mobile-first'),
++  ]
++  // The cluster's own type, when his Segments tab has options for it: the option its words point at, else a seeded draw.
++  const own = seg(c.type)
++  if (own && !out.some((x) => x.type === c.type)) {
++    const want = tokens(c.name, c.description)
++    const opts: readonly { label: string; note: string }[] = own.options
++    const hit = opts.find((o) => [...tokens(o.label, o.note)].some((t) => want.has(t)))
++    out.unshift({ type: c.type, segmentTypeId: own.id, value: (hit ?? pickOne(r, opts)).label, provenance: 'computed' })
++  }
++  return out
++}
++
++function priceSensitivity(income: IncomeTier, bought: boolean): PriceSensitivity {
++  if (income === 'low') return 'high'
++  if (income === 'high') return bought ? 'low' : 'medium'
++  return bought ? 'medium' : 'high'
++}
++
++let CACHE: PersonaV5[] | null = null
++
++/** The 1,000 v5 people, seeded. */
++export function generatePersonasV5(seed = SEED_V5): PersonaV5[] {
++  if (CACHE && seed === SEED_V5) return CACHE
++  const bodies = generatePersonasV4().filter((p) => !p.riskFlag)
++  const ids = identitiesV4()
++  const flips = clusterFlips()
++  const used = new Map<string, number>()
++  const out: PersonaV5[] = []
++  let n = 0
++  allocation().forEach((al, ci) => {
++    const c = al.cluster
++    const r = rng(seed + ci * 7919)
++    const states = clusterStates(c, ci)
++    const { primary, secondary } = flips.get(c.name)!
++    const pool = c.ours.scenarios.length ? bodies.filter((p) => c.ours.scenarios.includes(p.scenario)) : bodies
++    for (let k = 0; k < al.people; k++) {
++      n++
++      const first = pickOne(r, pool.length ? pool : bodies)
++      const answers = repair(drawAnswers(r, c, first), c.type, r)
++      // The body must agree with the age and gender answers; least used first, then a seeded pick.
++      const [lo, hi] = AGE_RANGE[answers.O001]
++      const fit = (ps: PersonaV4[]) => ps.filter((p) => p.age >= lo && p.age <= hi && SEX_TO_ANSWER[p.sex] === answers.O002)
++      const prof = new Set((TYPE_PROFILES[c.type] ?? []).map(([q]) => q))
++      const loose = (ps: PersonaV4[]) => ps.filter((p) => (!prof.has('O001') || (p.age >= lo && p.age <= hi)) && (!prof.has('O002') || SEX_TO_ANSWER[p.sex] === answers.O002))
++      const cands = [fit(pool), fit(bodies), loose(pool), loose(bodies)].find((x) => x.length) ?? bodies
++      const least = Math.min(...cands.map((p) => used.get(p.id) ?? 0))
++      const fresh = cands.filter((p) => (used.get(p.id) ?? 0) === least)
++      const body = fresh.includes(first) ? first : pickOne(r, fresh)
++      used.set(body.id, (used.get(body.id) ?? 0) + 1)
++      // No body of that age and gender: the answers follow the body (never the type's own profile).
++      if (!prof.has('O001')) answers.O001 = ageOption(body.age)
++      if (!prof.has('O002')) answers.O002 = SEX_TO_ANSWER[body.sex]
++      repair(answers, c.type, r)
++      const id = ids.get(body.id)!
++      const focus = new Set<IdentityKey>(c.ours.identity)
++      const identity = IDENTITY_DIMENSIONS.map((d) => {
++        const dim = id.dims[d.key]
++        if (d.key === 'outcomes') return { ...dim, value: primary.title, detail: `StateFlip ${primary.id} (${primary.areaLabel}), from the cluster${primary.how === 'fallback' ? ', fallback' : ''}.` }
++        return focus.has(d.key) ? { ...dim, detail: `${dim.detail} · Cluster focus: ${c.type.toLowerCase()} (${c.name})` } : dim
++      })
++      const sheetId = c.ids[k % c.ids.length]
++      const myStates = states.length <= 3 ? states : [0, 1, 2].map((j) => states[(k + j * 3) % states.length]).filter((s, i, xs) => xs.indexOf(s) === i)
++      const bought = answers.O009 === 'Yes'
++      out.push({
++        id: `P5-${String(n).padStart(4, '0')}`,
++        set: 'v5',
++        name: body.name,
++        cluster: { name: c.name, sheetId, ids: [...c.ids], segment: c.segment, type: c.type, description: c.description },
++        baseId: body.id,
++        age: body.age,
++        country: body.country,
++        attributes: attributesOf(answers, c, body, r),
++        answers: { ...answers },
++        placedType: placeType(answers),
++        states: myStates,
++        statesFrom: c.states.length ? 'his' : 'ours',
++        identity,
++        archetype: id.archetype,
++        mindspace: id.mindspace,
++        primary,
++        secondary,
++        buyer: { business: c.ours.business, income: body.income, priceSensitivity: priceSensitivity(body.income, bought), aiAttitude: body.aiAttitude, readsEnglish: body.readsEnglish },
++        story: `${body.name.split(' ')[0]}, ${body.age}, ${body.country}: one of the "${c.name}" (${c.description.replace(/\.$/, '').toLowerCase()}). Right now ${body.name.split(' ')[0]} ${SCENARIOS[body.scenario].story}.`,
++        provenance: {
++          cluster: 'his',
++          body: 'computed',
++          attributes: 'computed',
++          answers: 'computed',
++          states: c.states.length ? 'his' : 'ours',
++          identity: 'computed',
++          mindspace: 'computed',
++          primary: primary.how === 'keyword' ? 'computed' : 'ours',
++          secondary: secondary?.how === 'fallback' ? 'ours' : 'computed',
++          buyer: 'computed',
++        },
++      })
++    }
++  })
++  if (seed === SEED_V5) CACHE = out
++  return out
++}
++
++/* ---------------------------------------------------------------- Summary */
++
++const tally = <T,>(xs: T[], f: (x: T) => string) => {
++  const m = new Map<string, number>()
++  for (const x of xs) m.set(f(x), (m.get(f(x)) ?? 0) + 1)
++  return m
++}
++
++/** Required fields: none may be empty. */
++export function emptyFields(p: PersonaV5): string[] {
++  const out: string[] = []
++  if (!p.name) out.push('name')
++  if (!p.cluster.name || !p.cluster.segment || !p.cluster.type || !p.cluster.sheetId) out.push('cluster')
++  if (!p.attributes.length || p.attributes.some((a) => !a.value)) out.push('attributes')
++  if (QUESTIONS.some((q) => !p.answers[q.id])) out.push('answers')
++  if (!p.states.length) out.push('states')
++  if (p.identity.length !== 12 || p.identity.some((d) => !d.value)) out.push('identity')
++  if (!p.mindspace.wellness || !p.mindspace.business) out.push('mindspace')
++  if (!p.primary?.id) out.push('primary')
++  if (!p.buyer.business || !p.buyer.priceSensitivity) out.push('buyer')
++  return out
++}
++
++/** The like-for-like metrics, the same six for v4 and v5. */
++export interface SetMetrics {
++  count: number
++  groups: { label: string; covered: number; of: number }
++  flips: number
++  segment: Map<string, number> | null
++  business: Map<string, number> | null
++  /** Share of each person's fields that are his data (v5 provenance "his"); v4 has none of his. */
++  hisShare: number
++  oursShare: number
++}
++
++export function metricsV5(): SetMetrics {
++  const ps = generatePersonasV5()
++  const fields = ps.flatMap((p) => Object.values(p.provenance))
++  return {
++    count: ps.length,
++    groups: { label: 'his clusters', covered: new Set(ps.map((p) => p.cluster.name)).size, of: audienceClusters().length },
++    flips: new Set(ps.map((p) => p.primary.id)).size,
++    segment: tally(ps, (p) => p.cluster.segment),
++    business: tally(ps, (p) => p.buyer.business),
++    hisShare: fields.filter((f) => f === 'his').length / fields.length,
++    oursShare: fields.filter((f) => f === 'ours').length / fields.length,
++  }
++}
++
++export function metricsV4(): SetMetrics {
++  const ps = generatePersonasV4()
++  const ids = identitiesV4()
++  return {
++    count: ps.length,
++    groups: { label: 'our life situations', covered: new Set(ps.map((p) => p.scenario)).size, of: Object.keys(SCENARIOS).length },
++    flips: new Set(ps.map((p) => ids.get(p.id)!.flip)).size,
++    segment: null,
++    business: null,
++    hisShare: 0,
++    // v4 is our generator on cited figures: every field is ours or computed, none his.
++    oursShare: 1,
++  }
++}
++
++export function summaryV5() {
++  const ps = generatePersonasV5()
++  const al = allocation()
++  return {
++    people: ps.length,
++    clusters: al.length,
++    covered: al.filter((a) => a.people > 0).length,
++    capped: al.filter((a) => a.people === CLUSTER_CAP).length,
++    atFloor: al.filter((a) => a.people === CLUSTER_MIN).length,
++    hisStates: new Set(ps.filter((p) => p.statesFrom === 'his').map((p) => p.cluster.name)).size,
++    oursStates: new Set(ps.filter((p) => p.statesFrom === 'ours').map((p) => p.cluster.name)).size,
++    fallback: ps.filter((p) => p.primary.how === 'fallback').length,
++    fallbackClusters: new Set(ps.filter((p) => p.primary.how === 'fallback').map((p) => p.cluster.name)).size,
++    bySegment: SEGMENT_ORDER.map((s) => [s, ps.filter((p) => p.cluster.segment === s).length] as const),
++    byArea: tally(ps, (p) => p.primary.area),
++    bodies: new Set(ps.map((p) => p.baseId)).size,
++    variants: al.filter((a) => a.cluster.ids.length > 1).length,
++    roundTrip: ps.filter((p) => p.placedType === p.cluster.type).length,
++  }
++}
+diff --git a/src/admin/pages/PersonasPage.tsx b/src/admin/pages/PersonasPage.tsx
+index 10ccde6..bd08242 100644
+--- a/src/admin/pages/PersonasPage.tsx
++++ b/src/admin/pages/PersonasPage.tsx
+@@ -8,6 +8,7 @@ import { Badge, Button, PageHeader, Panel, inputClass } from '../components/ui'
+ import { GOAL_LABEL, PERSONA_COUNT, SEED, distribution, drawPanel, generatePersonas, personaPrompt, type Generator, type Persona } from '../data/personas'
+ import { PersonaProfile } from '../components/PersonaProfile'
+ import { PersonasV4View } from './personas/PersonasV4View'
++import { PersonasV5View } from './personas/PersonasV5View'
+ import { ReportHeaderCard } from './reports/ReportHeaderCard'
+ import { personasBrief } from '../data/reportBriefs'
+ import { PageSummary, PageTabs } from '../components/PageTabs'
+@@ -17,8 +18,10 @@ import { PersonaIdentitySection, PersonaIdentityVisual } from './personas/Person
+ import { AudienceCnnSection } from './personas/AudienceCnn'
+ import { RELEASES } from '../../versions/releases'
+ 
+-type SetId = 'v4' | 'v2' | 'v1'
++type SetId = 'v5' | 'v4' | 'v2' | 'v1'
+ const SETS: { id: SetId; label: string }[] = [
++  // U206 (J289): set v5, made from the Audience CNN clusters; staging only, and the default there.
++  ...(RELEASES.personasV5 ? [{ id: 'v5' as const, label: 'Set v5 · 1,000' }] : []),
+   { id: 'v4', label: 'Set v4 · 1,000' },
+   { id: 'v2', label: 'Set v2 · 300' },
+   { id: 'v1', label: 'Set v1 · 300' },
+@@ -65,7 +68,7 @@ function download(name: string, text: string, type: string) {
+  * 300 from generators 1 and 2, kept as they were for the runs pinned to them.
+  */
+ export function PersonasPage() {
+-  const [set, setSet] = useState<SetId>('v4')
++  const [set, setSet] = useState<SetId>(RELEASES.personasV5 ? 'v5' : 'v4')
+   const brief = useMemo(() => personasBrief(), [])
+   // Summary (U142): the facts of set v4, the default.
+   const facts = useMemo(() => {
+@@ -112,6 +115,7 @@ export function PersonasPage() {
+               { label: 'Risk-flagged', value: String(facts.risk), note: 'routed to help, never sold to' },
+             ]}
+             next={[
++              ...(RELEASES.personasV5 ? [{ text: 'New on staging: set v5, 1,000 people made from the business owner\'s 195 Audience CNN clusters. Open Detail and read “What changed from v4”.' }] : []),
+               { text: `Most common life situation: ${facts.top}. Check it matches who we want to reach.` },
+               { text: 'Pick a panel in Detail and copy its role-play prompts into a test.' },
+               { text: 'See what simulated buyers said in the Buyer agent report.', to: '/admin/reports/buyer-agent', linkLabel: 'Buyer agent report' },
+@@ -133,7 +137,7 @@ export function PersonasPage() {
+           </button>
+         ))}
+       </div>
+-      {set === 'v4' ? <PersonasV4View /> : <LegacyPersonas key={set} gen={set === 'v1' ? 1 : 2} />}
++      {set === 'v5' ? <PersonasV5View /> : set === 'v4' ? <PersonasV4View /> : <LegacyPersonas key={set} gen={set === 'v1' ? 1 : 2} />}
+       <DataSources route="/admin/personas" full />
+       </PageTabs>
+     </div>
+diff --git a/src/admin/pages/personas/PersonasV5View.tsx b/src/admin/pages/personas/PersonasV5View.tsx
+new file mode 100644
+index 0000000..64f54e8
+--- /dev/null
++++ b/src/admin/pages/personas/PersonasV5View.tsx
+@@ -0,0 +1,334 @@
++import { useMemo, useState, type ReactNode } from 'react'
++import { Link } from 'react-router-dom'
++import { DataTable, type Column } from '../../components/DataTable'
++import { Drawer } from '../../components/Drawer'
++import { VersionTag } from '../../components/VersionTag'
++import { Badge } from '../../components/ui'
++import { SEGMENT_ORDER } from '../../data/audienceCnn'
++import { IDENTITY_DIMENSIONS } from '../../data/personaIdentityV4'
++import {
++  CLUSTER_CAP, FIELD_LABEL, QUESTIONS, allocation, generatePersonasV5, metricsV4, metricsV5, summaryV5,
++  type PersonaV5, type Provenance, type V5Field,
++} from '../../data/personasV5'
++
++const ID_NAME = Object.fromEntries(IDENTITY_DIMENSIONS.map((d) => [d.key, d.name])) as Record<string, string>
++const SEG_TONE: Record<string, string> = {
++  Demographics: 'bg-adm-s1', Behavior: 'bg-adm-s2', Interest: 'bg-adm-s3', Lifestyle: 'bg-adm-s4', Psychographics: 'bg-adm-s5',
++}
++
++function Prov({ p }: { p: Provenance }) {
++  if (p === 'his') return <Badge tone="info">his</Badge>
++  if (p === 'ours') return <Badge tone="warning">ours</Badge>
++  return <Badge>computed</Badge>
++}
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++const split = (m: Map<string, number> | null, order: string[]) =>
++  m ? order.map((k) => `${k} ${(m.get(k) ?? 0).toLocaleString('en-US')}`).join(' · ') : 'not carried (0 of 1,000)'
++
++type Tab = 'people' | 'coverage'
++
++/**
++ * Persona set v5 (staging): 1,000 people generated from the business owner's
++ * Audience CNN clusters. Assumption, until he answers: his clusters are the
++ * targeting layer and people are made from them; set v4 stays as it was.
++ */
++export function PersonasV5View() {
++  const ps = useMemo(() => generatePersonasV5(), [])
++  const s = useMemo(() => summaryV5(), [])
++  const [tab, setTab] = useState<Tab>('people')
++  const [open, setOpen] = useState<PersonaV5 | null>(null)
++  return (
++    <section className="flex min-w-0 flex-col gap-14 rounded-12 border border-adm-line bg-adm-surface p-16">
++      <div className="min-w-0">
++        <div className="flex flex-wrap items-center gap-8">
++          <h2 className="text-15 font-semibold text-adm-ink">Set v5: 1,000 people made from his clusters</h2>
++          <VersionTag id="personas.v5" />
++        </div>
++        <p className="mt-4 max-w-[720px] text-12 text-adm-ink-2">
++          Each person starts from one of the business owner's {s.clusters} Audience CNN clusters and carries its segment and type, targeting answers
++          from his Segments tab, answers to his 15 onboarding questions that place them back in their own type, behavioural states, the 12-part
++          Wellness Identity, a mindspace, two StateFlips and a buyer side. Made-up people for forming ideas, not evidence.
++        </p>
++        <p className="mt-6 flex flex-wrap items-center gap-6 text-12 text-adm-ink-2">
++          <Badge tone="warning">assumption</Badge>
++          He has not said whether his clusters replace our life situations or sit above them. We assume above: clusters are who we target, and people
++          are made from them. Set v4 stays as it was.
++        </p>
++        <p className="mt-6 flex flex-wrap items-center gap-6 text-12 text-adm-ink-2">
++          <Prov p="his" /> copied from his sheet <Prov p="ours" /> a rule or template we drafted, to review <Prov p="computed" /> worked out by a fixed rule
++        </p>
++      </div>
++
++      <WhatChanged />
++
++      <div role="tablist" aria-label="Set v5 view" className="flex w-fit max-w-full flex-wrap gap-4 rounded-8 border border-adm-line bg-adm-surface p-4">
++        {([['people', 'People'], ['coverage', 'Clusters → people']] as const).map(([id, label]) => (
++          <button
++            key={id}
++            type="button"
++            role="tab"
++            aria-selected={tab === id}
++            onClick={() => setTab(id)}
++            className={`rounded-4 px-10 py-6 text-12 font-medium ${tab === id ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}
++          >
++            {label}
++          </button>
++        ))}
++      </div>
++
++      {tab === 'people' ? <PeopleList ps={ps} onOpen={setOpen} /> : <Coverage />}
++      <PersonaDrawer p={open} onClose={() => setOpen(null)} />
++    </section>
++  )
++}
++
++/* ---------------------------------------------------------- What changed */
++
++function WhatChanged() {
++  const a = useMemo(() => metricsV4(), [])
++  const b = useMemo(() => metricsV5(), [])
++  const s = useMemo(() => summaryV5(), [])
++  const rows: { label: string; v4: string; v5: string; note?: string }[] = [
++    { label: 'People', v4: a.count.toLocaleString('en-US'), v5: b.count.toLocaleString('en-US') },
++    { label: 'Groups covered', v4: `${a.groups.covered} of ${a.groups.of} ${a.groups.label}`, v5: `${b.groups.covered} of ${b.groups.of} ${b.groups.label}` },
++    { label: 'StateFlips covered (main one per person)', v4: String(a.flips), v5: String(b.flips), note: `v5: ${s.fallbackClusters} clusters had no word match and use their area's most common StateFlip (${s.fallback} people, marked fallback)` },
++    { label: 'Segment split', v4: split(a.segment, [...SEGMENT_ORDER]), v5: split(b.segment, [...SEGMENT_ORDER]) },
++    { label: 'B2C / B2B / B2B2C split', v4: split(a.business, ['B2C', 'B2B', 'B2B2C']), v5: split(b.business, ['B2C', 'B2B', 'B2B2C']) },
++    { label: 'Fields from his data / ours', v4: `${pct(a.hisShare)} his · ${pct(a.oursShare)} ours`, v5: `${pct(b.hisShare)} his · ${pct(b.oursShare)} ours · ${pct(1 - b.hisShare - b.oursShare)} computed`, note: 'Share of the ten fields on each person. v4 is our generator on cited figures; none of it is his.' },
++  ]
++  return (
++    <div className="flex min-w-0 flex-col gap-8 rounded-8 border border-adm-line p-12">
++      <h3 className="text-13 font-semibold text-adm-ink">What changed from v4</h3>
++      <p className="text-12 text-adm-muted">The same six measures for both sets.</p>
++      <ul className="flex flex-col divide-y divide-adm-line">
++        {rows.map((r) => (
++          <li key={r.label} className="grid grid-cols-1 gap-4 py-8 text-12 lg:grid-cols-[220px_1fr_1fr] lg:gap-12">
++            <span className="font-medium text-adm-ink">{r.label}</span>
++            <span className="text-adm-ink-2"><span className="text-adm-muted">v4 </span>{r.v4}</span>
++            <span className="text-adm-ink"><span className="text-adm-muted">v5 </span>{r.v5}</span>
++            {r.note && <span className="text-11 text-adm-muted lg:col-span-3">{r.note}</span>}
++          </li>
++        ))}
++      </ul>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ People list */
++
++interface Row {
++  id: string
++  name: string
++  cluster: string
++  segment: string
++  type: string
++  area: string
++  flip: string
++  business: string
++  states: string
++}
++
++function PeopleList({ ps, onOpen }: { ps: PersonaV5[]; onOpen: (p: PersonaV5) => void }) {
++  const byId = useMemo(() => new Map(ps.map((p) => [p.id, p])), [ps])
++  const rows: Row[] = useMemo(() => ps.map((p) => ({
++    id: p.id,
++    name: p.name,
++    cluster: p.cluster.name,
++    segment: p.cluster.segment,
++    type: p.cluster.type,
++    area: p.primary.areaLabel,
++    flip: `${p.primary.title}${p.primary.how === 'fallback' ? ' (fallback)' : ''}`,
++    business: p.buyer.business,
++    states: p.statesFrom,
++  })), [ps])
++  const options = (k: keyof Row) => [...new Set(rows.map((r) => r[k]))].sort()
++  const columns: Column<Row>[] = [
++    { key: 'id', header: 'ID', sortable: true, width: '72px' },
++    {
++      key: 'name',
++      header: 'Person',
++      sortable: true,
++      render: (r) => (
++        <button type="button" className="text-left font-medium text-adm-ink underline-offset-2 hover:underline" onClick={() => onOpen(byId.get(r.id)!)}>
++          {r.name}
++        </button>
++      ),
++    },
++    { key: 'cluster', header: 'Cluster', sortable: true },
++    { key: 'segment', header: 'Segment', sortable: true },
++    { key: 'area', header: 'Area', sortable: true },
++    { key: 'flip', header: 'Main StateFlip' },
++    { key: 'business', header: 'Buyer', sortable: true },
++    { key: 'states', header: 'States', sortable: true, render: (r) => <Prov p={r.states as Provenance} /> },
++  ]
++  return (
++    <DataTable
++      rows={rows}
++      columns={columns}
++      searchKeys={['id', 'name', 'cluster', 'type', 'flip']}
++      filters={[
++        { key: 'segment', label: 'Segment', options: options('segment') },
++        { key: 'cluster', label: 'Cluster', options: options('cluster') },
++        { key: 'area', label: 'Area', options: options('area') },
++      ]}
++      onRowClick={(r) => onOpen(byId.get(r.id)!)}
++      exportName="aurelia-personas-v5"
++      pageSize={20}
++    />
++  )
++}
++
++/* --------------------------------------------------------------- Coverage */
++
++function Coverage() {
++  const al = useMemo(() => allocation(), [])
++  const s = useMemo(() => summaryV5(), [])
++  const max = Math.max(...al.map((a) => a.people))
++  return (
++    <div className="flex min-w-0 flex-col gap-12">
++      <p className="text-12 text-adm-ink-2">
++        <Badge tone="warning">assumption</Badge>{' '}
++        Each cluster's weight is its segment's share of his 215 rows, split over the segment's clusters, times 0.5 + 0.5 × the mean of his Entropy Gain
++        and Utility Index (scaled 0–1 over the {s.clusters} clusters). At least 1 person each, at most {CLUSTER_CAP}. Result: all {s.covered} clusters
++        covered, {Math.min(...al.map((a) => a.people))}–{max} people each. His 20 repeated names are one cluster with both ids kept; its people
++        alternate between the ids.
++      </p>
++      <ul className="grid grid-cols-1 gap-8 lg:grid-cols-5">
++        {s.bySegment.map(([seg, n]) => (
++          <li key={seg} className="flex items-center gap-8 rounded-8 border border-adm-line px-10 py-8 text-12">
++            <span className={`size-8 shrink-0 rounded-full ${SEG_TONE[seg]}`} aria-hidden />
++            <span className="min-w-0 flex-1 text-adm-ink">{seg}</span>
++            <span className="tabular-nums text-adm-muted">{n}</span>
++          </li>
++        ))}
++      </ul>
++      {SEGMENT_ORDER.map((seg) => {
++        const xs = al.filter((a) => a.cluster.segment === seg)
++        return (
++          <details key={seg} className="rounded-8 border border-adm-line">
++            <summary className="flex cursor-pointer items-center gap-8 px-12 py-10 text-13 font-semibold text-adm-ink">
++              <span className={`size-8 shrink-0 rounded-full ${SEG_TONE[seg]}`} aria-hidden />
++              {seg}
++              <span className="text-12 font-normal text-adm-muted">{xs.length} clusters · {xs.reduce((n, a) => n + a.people, 0)} people</span>
++            </summary>
++            <ul className="flex flex-col gap-6 px-12 pb-12">
++              {xs.map((a) => (
++                <li key={a.cluster.name} className="flex min-w-0 flex-col gap-2 text-12">
++                  <div className="flex min-w-0 items-baseline justify-between gap-8">
++                    <span className="min-w-0 truncate text-adm-ink">{a.cluster.name} <span className="text-adm-muted">· {a.cluster.type}</span></span>
++                    <span className="shrink-0 tabular-nums text-adm-muted">{a.people}</span>
++                  </div>
++                  <div className="h-4 overflow-hidden rounded-full bg-adm-hover">
++                    <div className={`h-full rounded-full ${SEG_TONE[seg]}`} style={{ width: `${(a.people / max) * 100}%` }} />
++                  </div>
++                  <span className="text-11 text-adm-muted">
++                    states {a.cluster.states.length ? `his (${a.cluster.states.length})` : 'ours (3, drafted)'}
++                    {a.cluster.ids.length > 1 ? ` · ids ${a.cluster.ids.join(', ')}` : ''}
++                  </span>
++                </li>
++              ))}
++            </ul>
++          </details>
++        )
++      })}
++    </div>
++  )
++}
++
++/* ----------------------------------------------------------------- Drawer */
++
++function Field({ f, p, children }: { f: V5Field; p: PersonaV5; children: ReactNode }) {
++  return (
++    <section className="flex min-w-0 flex-col gap-6">
++      <h3 className="flex flex-wrap items-center gap-6 text-12 font-semibold tracking-wider text-adm-muted uppercase">
++        {FIELD_LABEL[f]} <Prov p={p.provenance[f]} />
++      </h3>
++      {children}
++    </section>
++  )
++}
++
++function PersonaDrawer({ p, onClose }: { p: PersonaV5 | null; onClose: () => void }) {
++  return (
++    <Drawer open={!!p} title={p?.name ?? ''} kicker={p ? `${p.id} · set v5 · made-up person` : ''} onClose={onClose}>
++      {p && (
++        <div className="flex flex-col gap-16 text-13 text-adm-ink">
++          <p className="text-12 text-adm-ink-2">{p.story}</p>
++          <Field f="cluster" p={p}>
++            <p className="font-medium">{p.cluster.name}</p>
++            <p className="text-12 text-adm-ink-2">{p.cluster.segment} · {p.cluster.type} · sheet id {p.cluster.sheetId}{p.cluster.ids.length > 1 ? ` (also ${p.cluster.ids.filter((x) => x !== p.cluster.sheetId).join(', ')})` : ''}</p>
++            <p className="text-12 text-adm-ink-2">{p.cluster.description}</p>
++          </Field>
++          <Field f="body" p={p}>
++            <p className="text-12">{p.age} · {p.country} · borrowed from set v4 person {p.baseId}, matched on age band and gender</p>
++          </Field>
++          <Field f="attributes" p={p}>
++            <ul className="grid grid-cols-1 gap-4 text-12 sm:grid-cols-2">
++              {p.attributes.map((a) => (
++                <li key={a.type} className="flex justify-between gap-8 rounded-4 bg-adm-hover/60 px-8 py-4">
++                  <span className="text-adm-muted">{a.type}</span>
++                  <span className="text-right">{a.value}</span>
++                </li>
++              ))}
++            </ul>
++            <p className="text-11 text-adm-muted">His options; which one is ours, from the answers below and the cluster's words.</p>
++          </Field>
++          <Field f="answers" p={p}>
++            <ol className="flex flex-col gap-4 text-12">
++              {QUESTIONS.map((q, i) => (
++                <li key={q.id} className="flex flex-col gap-2 border-b border-adm-line pb-4 last:border-0">
++                  <span className="text-adm-ink-2">{i + 1}. {q.prompt}</span>
++                  <span className="font-medium">{p.answers[q.id]}</span>
++                </li>
++              ))}
++            </ol>
++            <p className="text-12">
++              Placed in: <strong>{p.placedType ?? 'no type'}</strong>{' '}
++              {p.placedType === p.cluster.type ? <Badge tone="good">matches the cluster's type</Badge> : <Badge tone="critical">does not match</Badge>}
++            </p>
++            <p className="text-11 text-adm-muted">His questions say which type each fills, not how a person is placed: the placement rule is ours (three answers per type).</p>
++          </Field>
++          <Field f="states" p={p}>
++            <ul className="flex flex-col gap-6">
++              {p.states.map((s) => (
++                <li key={s.id} className="rounded-8 bg-adm-hover/60 px-10 py-6">
++                  <p className="font-medium">{s.name} <span className="text-11 text-adm-muted">{s.id}</span></p>
++                  <p className="text-12 text-adm-ink-2">{s.description}</p>
++                </li>
++              ))}
++            </ul>
++            {p.statesFrom === 'ours' && <p className="text-11 text-adm-muted">Drafted by a fixed template: the three behaviour categories of his BS 2 tab that share most words with the cluster, plus its description. Not his.</p>}
++          </Field>
++          <Field f="primary" p={p}>
++            <p>{p.primary.id} · {p.primary.title} <span className="text-12 text-adm-muted">· {p.primary.areaLabel}</span> {p.primary.how === 'fallback' && <Badge tone="warning">fallback</Badge>}</p>
++          </Field>
++          <Field f="secondary" p={p}>
++            <p>{p.secondary ? <>{p.secondary.id} · {p.secondary.title} <span className="text-12 text-adm-muted">· {p.secondary.areaLabel}</span> {p.secondary.how === 'fallback' && <Badge tone="warning">fallback</Badge>}</> : 'none'}</p>
++            <Link to="/admin/stateflips" onClick={onClose} className="text-12 font-medium text-adm-accent underline">Open StateFlips</Link>
++          </Field>
++          <Field f="buyer" p={p}>
++            <p className="text-12">{p.buyer.business} · {p.buyer.income} income · price sensitivity {p.buyer.priceSensitivity} · {p.buyer.aiAttitude} about AI · {p.buyer.readsEnglish ? 'reads English' : 'does not read English'}</p>
++          </Field>
++          <Field f="identity" p={p}>
++            <ul className="flex flex-col gap-4 text-12">
++              {p.identity.map((d) => (
++                <li key={d.key} className="flex flex-col gap-2">
++                  <span><span className="text-adm-muted">{ID_NAME[d.key]}: </span>{d.value}</span>
++                  <span className="text-11 text-adm-muted">{d.detail}</span>
++                </li>
++              ))}
++            </ul>
++          </Field>
++          <Field f="mindspace" p={p}>
++            <ul className="flex flex-col gap-4 text-12">
++              {(['wellness', 'product', 'business', 'brand'] as const).map((k) => (
++                <li key={k}><span className="text-adm-muted capitalize">{k}: </span>{p.mindspace[k].headline}</li>
++              ))}
++            </ul>
++          </Field>
++        </div>
++      )}
++    </Drawer>
++  )
++}
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index e74a628..db49528 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -102,4 +102,6 @@ export const RELEASES = {
+   elementVersions: true, // released to production 4 Dec 2026 (U200, J276)
+   /** Admin → Personas → Audience CNN (U194, J264): the business owner's segments → persona clusters → behavioural states, with our draft mapping. Staging only until asked. */
+   audienceCnn: true, // released to production 4 Dec 2026 (U200, J276)
++  /** Admin → Personas → persona set v5 (U206, J289): 1,000 people generated from the business owner's Audience CNN clusters, with a v4 ↔ v5 switch and "What changed from v4". Staging only until asked. */
++  personasV5: BUILD.environment !== 'production',
+ } as const
+-- 
+2.43.0
+

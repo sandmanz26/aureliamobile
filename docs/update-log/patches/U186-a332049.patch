@@ -1,0 +1,25 @@
+From a332049c1e7eb5b56e4dca4c438e4f55e820cbeb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 15:46:19 +0000
+Subject: [PATCH] Release media production frameworks to production (U186)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/versions/releases.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 598f54b..9e5748e 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -81,5 +81,5 @@ export const RELEASES = {
+   /** The AKP update's UI (U183, J242; data split out in U184): the List / Tree / Media pipeline toggle and AkpTreeView on /admin/akps. Staging only until asked. */
+   akpUpdate: BUILD.environment !== 'production',
+   /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
+-  mediaFrameworks: BUILD.environment !== 'production',
++  mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
+ } as const
+-- 
+2.43.0
+

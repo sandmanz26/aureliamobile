@@ -1,0 +1,306 @@
+commit 5870a4b9531b92e35701818d7a49a0cc9cb4378a
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 28 18:44:02 2026 +0000
+
+    Rename Healing Map to Wellness Map and How Aurelia heals to How Aurelia works; routes unchanged (U154, J210)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/how-aurelia-heals/HOW-AURELIA-HEALS.md b/docs/how-aurelia-heals/HOW-AURELIA-HEALS.md
+index 6304d15..57bae79 100644
+--- a/docs/how-aurelia-heals/HOW-AURELIA-HEALS.md
++++ b/docs/how-aurelia-heals/HOW-AURELIA-HEALS.md
+@@ -1,4 +1,4 @@
+-# How Aurelia heals
++# How Aurelia works
+ 
+ Aurelia moves a person from a bad state to a good one, one chapter at a time. This page explains the words we use for that, and walks through the first example built out in full: going from bad sleep to good sleep. The numbers behind it are in the admin under **Product lab → StateFlips** (staging only for now).
+ 
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 2889795..96da1e8 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -100,7 +100,7 @@ const NAV: NavGroup[] = [
+       ...(RELEASES.therapeuticMaps
+         ? [
+             { to: '/admin/therapeutic-map', label: 'Therapeutic map', flag: 'adminTherapeuticMap' },
+-            { to: '/admin/healing-map', label: 'Healing Map', flag: 'adminHealingMap' },
++            { to: '/admin/healing-map', label: 'Wellness Map', flag: 'adminHealingMap' },
+           ]
+         : []),
+       // U140 (J202): staging only (RELEASES).
+@@ -214,9 +214,9 @@ const NAV2: NavGroup[] = [
+       ...(RELEASES.businessFunnel ? [{ to: '/admin/business-funnel', label: 'Business funnel', flag: 'adminBusinessFunnel', hint: 'How many people get from first visit to paying' }] : []),
+       ...(RELEASES.therapeuticMaps
+         ? [
+-            { to: '/admin/healing-map', label: 'Healing map', flag: 'adminHealingMap', hint: 'Which building blocks help which state, and how it learns' },
+-            // Older version: off the rail since U143; the Healing map links to it and search finds it.
+-            { to: '/admin/therapeutic-map', label: 'Therapeutic map (older version)', flag: 'adminTherapeuticMap', hidden: true, hint: 'The first state-to-technique map; the Healing map replaces it' },
++            { to: '/admin/healing-map', label: 'Wellness map', flag: 'adminHealingMap', hint: 'Which building blocks help which state, and how it learns' },
++            // Older version: off the rail since U143; the Wellness map links to it and search finds it.
++            { to: '/admin/therapeutic-map', label: 'Therapeutic map (older version)', flag: 'adminTherapeuticMap', hidden: true, hint: 'The first state-to-technique map; the Wellness map replaces it' },
+           ]
+         : []),
+       { to: '/admin/brand', label: 'Brand', flag: 'admin', coming: true },
+diff --git a/src/admin/data/dataSources.ts b/src/admin/data/dataSources.ts
+index f460cba..7ad86d6 100644
+--- a/src/admin/data/dataSources.ts
++++ b/src/admin/data/dataSources.ts
+@@ -209,7 +209,7 @@ export const REPORT_DATA_SOURCES: Record<string, ReportDataSources> = {
+     ],
+   },
+   '/admin/healing-map': {
+-    title: 'Healing map',
++    title: 'Wellness map',
+     uses: [
+       { id: 'healing-map', feeds: 'Every state, building block and link, and where each link comes from.' },
+       { id: 'sleep-scales', feeds: 'The sleep states’ meaning.' },
+diff --git a/src/admin/data/dimensions.test.ts b/src/admin/data/dimensions.test.ts
+index e68a624..b37a14f 100644
+--- a/src/admin/data/dimensions.test.ts
++++ b/src/admin/data/dimensions.test.ts
+@@ -11,7 +11,7 @@ describe('one shared list of five dimensions (U145)', () => {
+     expect(STATEFLIP_DIMENSIONS.map((d) => d.id)).toEqual(DIMENSION_IDS)
+   })
+ 
+-  it('maps every Healing Map and Therapeutic map world onto exactly the five', () => {
++  it('maps every Wellness Map and Therapeutic map world onto exactly the five', () => {
+     for (const worlds of [HEALING_WORLDS, THERAPEUTIC_WORLDS]) {
+       expect(new Set(worlds.map((w) => WORLD_TO_DIMENSION[w.id])).size).toBe(5)
+     }
+diff --git a/src/admin/data/dimensions.ts b/src/admin/data/dimensions.ts
+index 3258d68..08440f3 100644
+--- a/src/admin/data/dimensions.ts
++++ b/src/admin/data/dimensions.ts
+@@ -1,7 +1,7 @@
+ /**
+  * The one shared list of the five wellness dimensions (U145, J206): mental,
+  * emotional, relational, spiritual, physical. StateFlips, the persona
+- * condition (personaConditionV4), the Healing Map and the Therapeutic map all
++ * condition (personaConditionV4), the Wellness Map and the Therapeutic map all
+  * read it from here. The two maps keep their own "worlds" (their data is not
+  * renamed): WORLD_TO_DIMENSION says which dimension each world is, and both
+  * map pages show that mapping. The only difference is a name: both maps call
+@@ -31,10 +31,10 @@ export const FIVE_DIMENSIONS: readonly DimensionInfo[] = [
+ export const DIMENSION_IDS: Dimension[] = FIVE_DIMENSIONS.map((d) => d.id)
+ export const dimensionInfo = (d: Dimension) => FIVE_DIMENSIONS.find((x) => x.id === d)!
+ 
+-/** A world id of the Healing Map or the Therapeutic map. */
++/** A world id of the Wellness Map or the Therapeutic map. */
+ export type MapWorld = 'sleep' | 'mental' | 'emotional' | 'relational' | 'spiritual'
+ 
+-/** Healing Map and Therapeutic map worlds → the shared dimension. */
++/** Wellness Map and Therapeutic map worlds → the shared dimension. */
+ export const WORLD_TO_DIMENSION: Record<MapWorld, Dimension> = { sleep: 'physical', mental: 'mental', emotional: 'emotional', relational: 'relational', spiritual: 'spiritual' }
+ export const DIMENSION_TO_WORLD: Record<Dimension, MapWorld> = { physical: 'sleep', mental: 'mental', emotional: 'emotional', relational: 'relational', spiritual: 'spiritual' }
+ 
+diff --git a/src/admin/data/glossary.ts b/src/admin/data/glossary.ts
+index b987540..9d145d7 100644
+--- a/src/admin/data/glossary.ts
++++ b/src/admin/data/glossary.ts
+@@ -51,7 +51,7 @@ export const GLOSSARY = {
+   readiness: { term: 'Readiness to change', plain: 'How close a person is to acting: not yet, thinking, preparing, acting or maintaining. From the stages-of-change model.' },
+   confidence: { term: 'Confidence to change', plain: 'How sure a person is that they can change things, from 1 to 10. Psychologists call it self-efficacy.' },
+   acuity: { term: 'Acute, ongoing or long-standing', plain: 'How long it has been going on. Acute means weeks, ongoing means months, long-standing means a year or more.' },
+-  // U140 (J202): the words of Product lab → StateFlips and the wiki's "How Aurelia heals".
++  // U140 (J202): the words of Product lab → StateFlips and the wiki's "How Aurelia works".
+   stateflip: { term: 'StateFlip', plain: 'One concrete change from a bad state to a good one, like bad sleep (25 of 100) to good (85).' },
+   'universal-need': { term: 'Universal need', plain: 'Something every person needs, like restful sleep or feeling connected. Each of the five dimensions holds many.' },
+   dojo: { term: 'DOJO', plain: 'The business owner’s knowledge workbook. It links body areas to concepts, issue-to-wellness pairs, skills, habits and moods.' },
+diff --git a/src/admin/data/healingMap.ts b/src/admin/data/healingMap.ts
+index 26cefa6..3c62430 100644
+--- a/src/admin/data/healingMap.ts
++++ b/src/admin/data/healingMap.ts
+@@ -1,5 +1,5 @@
+ /**
+- * Admin → Product lab → Healing Map (U131, J183). Which building blocks help
++ * Admin → Product lab → Wellness Map (U131, J183). Which building blocks help
+  * which bad state, and how sure we are. Three rings: bad states (inner),
+  * building blocks, the app's "Change this session" Lego bites (middle), and
+  * good states (outer). Every link says where its strength comes from:
+diff --git a/src/admin/data/ownerAsks.ts b/src/admin/data/ownerAsks.ts
+index 4580df0..a43b469 100644
+--- a/src/admin/data/ownerAsks.ts
++++ b/src/admin/data/ownerAsks.ts
+@@ -44,8 +44,8 @@ export const ASK_LINKS: Record<string, { to: string; label: string }> = {
+   A25: { to: '/admin/personas', label: 'Personas' },
+   A9: { to: '/admin/reports/cost', label: 'Cost report' },
+   A10: { to: '/admin/reports', label: 'Reports' },
+-  A12: { to: '/admin/healing-map', label: 'Healing map' },
+-  A4: { to: '/admin/healing-map', label: 'Healing map' },
++  A12: { to: '/admin/healing-map', label: 'Wellness map' },
++  A4: { to: '/admin/healing-map', label: 'Wellness map' },
+   A31: { to: '/admin/reports/metrics', label: 'Report metrics' },
+   A39: { to: '/wiki/b2b2c/owner-thesis', label: 'His thesis' },
+   A17: { to: '/wiki/b2b2c/owner-thesis', label: 'His thesis' },
+diff --git a/src/admin/data/personaConditionV4.ts b/src/admin/data/personaConditionV4.ts
+index 0faf8b2..bc8d3f5 100644
+--- a/src/admin/data/personaConditionV4.ts
++++ b/src/admin/data/personaConditionV4.ts
+@@ -25,7 +25,7 @@ export const CONDITION_SEED = 20265
+ /* ----------------------------------------------------------------- Types */
+ 
+ export type { Dimension }
+-/** The shared five (dimensions.ts, U145): one list for StateFlips, personas, the Healing Map and the Therapeutic map. */
++/** The shared five (dimensions.ts, U145): one list for StateFlips, personas, the Wellness Map and the Therapeutic map. */
+ export const DIMENSIONS: Dimension[] = DIMENSION_IDS
+ export const DIMENSION_LABEL = Object.fromEntries(FIVE_DIMENSIONS.map((d) => [d.id, d.label])) as Record<Dimension, string>
+ export const DIMENSION_PLAIN = Object.fromEntries(FIVE_DIMENSIONS.map((d) => [d.id, d.plain])) as Record<Dimension, string>
+diff --git a/src/admin/data/reportSources.ts b/src/admin/data/reportSources.ts
+index 9fe1430..ca391cd 100644
+--- a/src/admin/data/reportSources.ts
++++ b/src/admin/data/reportSources.ts
+@@ -374,8 +374,8 @@ export const SOURCES: Record<SourceId, ReportSource> = {
+   },
+   'healing-map': {
+     id: 'healing-map',
+-    name: 'Healing map links',
+-    what: 'The bad states, building blocks and good states of the Healing map, and the links between them: a design sample, with some links backed by a cited published review.',
++    name: 'Wellness map links',
++    what: 'The bad states, building blocks and good states of the Wellness map, and the links between them: a design sample, with some links backed by a cited published review.',
+     version: 'healingMap.ts (U151 reading)',
+     taken: 'Every node and link, and where each link comes from.',
+     link: '/admin/healing-map',
+diff --git a/src/admin/data/stateFlipSleep.ts b/src/admin/data/stateFlipSleep.ts
+index 7e2d152..4ede0dd 100644
+--- a/src/admin/data/stateFlipSleep.ts
++++ b/src/admin/data/stateFlipSleep.ts
+@@ -276,7 +276,7 @@ export function whoHasIt(): WhoHasIt {
+ 
+ /* ------------------------------------------------------------- Key terms */
+ 
+-/** The shared vocabulary, shown as "Key terms" on the page and repeated in the wiki's How Aurelia heals. */
++/** The shared vocabulary, shown as "Key terms" on the page and repeated in the wiki's How Aurelia works. */
+ export const KEY_TERMS: { term: string; plain: string }[] = [
+   { term: 'Dimension', plain: 'One of the five areas of life Aurelia works on: mental (thoughts), emotional (feelings), relational (people), spiritual (meaning and purpose) and physical (sleep, energy, body). Every person has a score in each.' },
+   { term: 'Universal need', plain: 'Something every person needs inside a dimension, like restful sleep (physical) or feeling connected (relational). There are hundreds; each can be in a bad or a good state.' },
+diff --git a/src/admin/data/stateFlips.ts b/src/admin/data/stateFlips.ts
+index efff50e..9b4b3f5 100644
+--- a/src/admin/data/stateFlips.ts
++++ b/src/admin/data/stateFlips.ts
+@@ -35,7 +35,7 @@ export type { DimCode }
+ 
+ /**
+  * The shared five dimensions (dimensions.ts, U145) with the world each map
+- * calls them: the Healing Map and the Therapeutic map name physical "sleep".
++ * calls them: the Wellness Map and the Therapeutic map name physical "sleep".
+  */
+ export const STATEFLIP_DIMENSIONS: { id: Dimension; code: DimCode; label: string; plain: string; healingWorld: string }[] = DIMENSIONS.map((d) => ({
+   id: d,
+diff --git a/src/admin/pages/AiBrainPage.tsx b/src/admin/pages/AiBrainPage.tsx
+index 6cdbca9..be3d635 100644
+--- a/src/admin/pages/AiBrainPage.tsx
++++ b/src/admin/pages/AiBrainPage.tsx
+@@ -91,7 +91,7 @@ export function AiBrainPage() {
+             <div className="grid gap-12 lg:grid-cols-2">
+               <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
+                 <span className="text-13 font-semibold text-adm-ink">MicroBite “Maxwell”: resonance dynamics</span>
+-                <p className="text-12 text-adm-ink-2">As the business owner describes it: learns which small building blocks (bites of voice, music, image, script) resonate with which person, and makes the next chapter from the ones that worked. In our terms: the learned link strengths of the Healing map, which today are all “learned from users: none yet”.</p>
++                <p className="text-12 text-adm-ink-2">As the business owner describes it: learns which small building blocks (bites of voice, music, image, script) resonate with which person, and makes the next chapter from the ones that worked. In our terms: the learned link strengths of the Wellness map, which today are all “learned from users: none yet”.</p>
+                 <p className="text-12 text-adm-muted">Prototype: 4,870 AKPs. Ours: 0 learned links (placeholder until check-ins are recorded).</p>
+               </div>
+               <div className="flex min-w-0 flex-col gap-6 rounded-8 border border-adm-line p-12">
+diff --git a/src/admin/pages/lab/HealingMapPage.tsx b/src/admin/pages/lab/HealingMapPage.tsx
+index fb4a7f3..f1feec8 100644
+--- a/src/admin/pages/lab/HealingMapPage.tsx
++++ b/src/admin/pages/lab/HealingMapPage.tsx
+@@ -18,7 +18,7 @@ import { Details, GoalLine } from '../reports/ReportSummary'
+ import { Term } from '../reports/Term'
+ 
+ /*
+- * Admin → Product lab → Healing Map (U131, J183). Rings like Insight Timer's
++ * Admin → Product lab → Wellness Map (U131, J183). Rings like Insight Timer's
+  * Map of Healing, but ours: bad states inside, the app's building blocks in
+  * the middle, good states outside. Every link says where its strength comes
+  * from. All data lives in data/healingMap.ts.
+@@ -171,7 +171,7 @@ function HealingMap() {
+ 
+   return (
+     <div className="flex flex-col gap-16">
+-      <PageHeader title="Healing Map" description="Which building blocks of a session tend to help which bad state, and where each link comes from." />
++      <PageHeader title="Wellness Map" description="Which building blocks of a session tend to help which bad state, and where each link comes from." />
+       <p className="text-12 text-adm-muted" data-dimension-mapping>
+         Worlds on the shared five dimensions (dimensions.ts): {worldMappingLine(WORLDS.map((w) => ({ id: w.id, label: w.short })))}.
+       </p>
+@@ -219,7 +219,7 @@ function HealingMap() {
+               style={{ width: `${zoom * 100}%`, maxWidth: zoom === 1 ? 820 : undefined }}
+               className="mx-auto block h-auto max-w-none"
+               role="img"
+-              aria-label="Healing Map: bad states inside, building blocks in the middle, good states outside"
++              aria-label="Wellness Map: bad states inside, building blocks in the middle, good states outside"
+             >
+               {RINGS.map((ring) => (
+                 <circle key={ring} r={RADIUS[ring]} className="fill-none stroke-adm-line" strokeDasharray="2 6" />
+@@ -360,7 +360,7 @@ function HealingMap() {
+             <p className="text-13 text-adm-ink-2">933 practices, 75 mechanisms, 340 body changes and 131 conditions from 250,000 papers (company claim). A link counts documented connections; it does not learn from anyone’s results.</p>
+           </div>
+           <div className="flex flex-col gap-4 rounded-8 border border-adm-line p-12">
+-            <p className="text-13 font-semibold text-adm-ink">Aurelia’s Healing Map</p>
++            <p className="text-13 font-semibold text-adm-ink">Aurelia’s Wellness Map</p>
+             <p className="text-13 text-adm-ink-2">
+               {nc.bad} bad states, {nc.block} building blocks, {nc.good} good states. A link will mean how often a block was followed by a better check-in, for you first and for everyone once enough people share. Today it is a design sample with {lc.research ?? 0} cited links.
+             </p>
+diff --git a/src/admin/pages/lab/TherapeuticMapPage.tsx b/src/admin/pages/lab/TherapeuticMapPage.tsx
+index 8b291cf..6e8ab2c 100644
+--- a/src/admin/pages/lab/TherapeuticMapPage.tsx
++++ b/src/admin/pages/lab/TherapeuticMapPage.tsx
+@@ -111,7 +111,7 @@ function TherapeuticMap() {
+             <PurposeLine purpose="the first picture of how a person moves from a bad state to a good one, and how that ties to the product and the business." />
+             {summaryBlock}
+             <p className="rounded-8 border border-adm-line bg-adm-surface px-12 py-8 text-13 text-adm-ink-2">
+-              This is the older version. The <Link to="/admin/healing-map" className="font-semibold text-adm-ink underline">Healing map</Link> is the newer one that learns from results; this page stays for its triangle and the five wellness worlds.
++              This is the older version. The <Link to="/admin/healing-map" className="font-semibold text-adm-ink underline">Wellness map</Link> is the newer one that learns from results; this page stays for its triangle and the five wellness worlds.
+             </p>
+             <button type="button" onClick={() => setPageTab('detail')} className="self-end text-13 font-semibold text-adm-ink underline decoration-adm-axis underline-offset-2">
+               See the triangle, the sleep steps and the five worlds in Detail
+diff --git a/src/demo/modules.ts b/src/demo/modules.ts
+index ee83fb6..4d40e97 100644
+--- a/src/demo/modules.ts
++++ b/src/demo/modules.ts
+@@ -245,7 +245,7 @@ export const DEMO_MODULES: DemoModule[] = [
+   { id: 'adminPersonas', kind: 'admin', label: 'Personas', description: '300 synthetic personas as candidates for AI-run research, with role-play prompts and balanced panels.', route: '/admin/personas', built: true },
+   { id: 'adminBusinessFunnel', kind: 'admin', label: 'Business funnel', description: 'The brief’s stages from a free start to Aurelia Plus, with targets, the buyer agents’ prediction, the feedback group and a decision log.', route: '/admin/business-funnel', built: true },
+   { id: 'adminTherapeuticMap', kind: 'admin', label: 'Therapeutic map', description: 'Product, business and wellness as one triangle with each corner’s core targets; the bad-to-good sleep process as the app runs it; the five wellness worlds (scenario).', route: '/admin/therapeutic-map', built: true },
+-  { id: 'adminHealingMap', kind: 'admin', label: 'Healing Map', description: 'Rings of bad states, building blocks and good states; every link says where its strength comes from: design sample, cited research, or learned from users (none yet).', route: '/admin/healing-map', built: true },
++  { id: 'adminHealingMap', kind: 'admin', label: 'Wellness Map', description: 'Rings of bad states, building blocks and good states; every link says where its strength comes from: design sample, cited research, or learned from users (none yet).', route: '/admin/healing-map', built: true },
+   { id: 'adminAiBrain', kind: 'admin', label: 'AI brain', description: 'The five functions (Wellness, Product, Business, Brand, Analysis) as one model: metrics, MVP targets, a transparent chance to reach them, a feature ranking, the prototype mapped against ours and a weekly report.', route: '/admin/ai-brain', built: true },
+   { id: 'adminStateFlips', kind: 'admin', label: 'StateFlips', description: 'The sleep StateFlip from bad (25) to good (85): markers, the path X → Y → Z, how it is measured, who has it, the DOJO links; chapters to flip and chance it works as transparent formulas; the cohort over time. Staging only.', route: '/admin/stateflips', built: true },
+   { id: 'adminSessionBuilder', kind: 'admin', label: 'How a session is built', description: 'The business owner’s Meta → Path → Script cascade (16 steps, BAR / ELEMENTS workbook): purpose, inputs, what feeds each step, what exists today and what is missing; one worked example, sleep chapter 1 (wind-down), labelled draft.', route: '/admin/session-builder', built: true },
+diff --git a/src/guides/GuidePage.tsx b/src/guides/GuidePage.tsx
+index e2d911b..ccaf68f 100644
+--- a/src/guides/GuidePage.tsx
++++ b/src/guides/GuidePage.tsx
+@@ -87,7 +87,7 @@ const DOCS = [
+     title: 'Research',
+     blurb: 'What we learn from other products. First: Insight Timer, the biggest free meditation app, and what it means for Aurelia.',
+     audience: 'The product owner, the project manager and anyone shaping what Aurelia builds next',
+-    inside: ['Round 3: quick wins ranked against our business funnel', 'Map of Healing against our Healing Map, and their Retreats against ours', 'How people really use Insight Timer, from Reddit and reviews', 'Its whole journey as 11 flow charts', 'What Aurelia should adopt now, next and later, after a roast', 'Round 1: features, business, backlash and competitors'],
++    inside: ['Round 3: quick wins ranked against our business funnel', 'Map of Healing against our Wellness Map, and their Retreats against ours', 'How people really use Insight Timer, from Reddit and reviews', 'Its whole journey as 11 flow charts', 'What Aurelia should adopt now, next and later, after a roast', 'Round 1: features, business, backlash and competitors'],
+     icon: Telescope,
+     source: 'scripts/guides/research_insight_timer.py',
+     html: () => researchInsightTimer,
+@@ -124,8 +124,8 @@ const DOCS = [
+   },
+   {
+     id: 'heals',
+-    title: 'How Aurelia heals',
+-    blurb: 'The words behind Aurelia’s healing model, and the first example in full: from bad sleep to good sleep, step by step, with how many chapters it takes and how likely it is to work.',
++    title: 'How Aurelia works',
++    blurb: 'The words behind Aurelia’s wellness model, and the first example in full: from bad sleep to good sleep, step by step, with how many chapters it takes and how likely it is to work.',
+     audience: 'The business owner, the product owner and anyone explaining how Aurelia helps people',
+     inside: ['Key terms: dimension, StateFlip, universal need, DOJO, AKP, chapter, check-in', 'The sleep StateFlip: bad and good in numbers, the path X → Y → Z', 'How chapters to flip and chance it works are calculated', 'The group of simulated people with a sleep need, over time'],
+     icon: Sprout,
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 5d0a79d..4aa40a9 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -40,7 +40,7 @@ export const RELEASES = {
+   businessFunnel: true,
+   /** Admin → Reports (U116, J167): the Buyer agent report and the Combination report, each with a source graph. On both sites since J173. */
+   reports: true,
+-  /** Admin → Product lab → Therapeutic map and Healing Map (U131, J183).. On both sites since U144. */
++  /** Admin → Product lab → Therapeutic map and Wellness Map (U131, J183).. On both sites since U144. */
+   therapeuticMaps: true, // released to production 27 Nov 2026 (U144)
+   /** Admin → Reports → Report metrics (U135, J186): every report number traced to its data and formula.. On both sites since U144. */
+   reportMetrics: true, // released to production 27 Nov 2026 (U144)

@@ -1,0 +1,937 @@
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index 775bc8b..f1493c3 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -131,6 +131,21 @@ non-answer bank or (on an event day) that event's aside bank (`iteration3.test.t
+ passes `assertNoDiagnosis`; example readings are labelled; ranking bars only for practices with 2+ own check-ins;
+ several changes at once must come with per-change ablations.
+ 
++## Iteration 4th and Iteration 4th (rerun) (J419 / U312)
++
++**Ran 18 Dec 2026; the rerun is the board's default, the first run stays beside it.** Folder
++[`series-b/iteration4/`](series-b/iteration4/README.md) (`--fix` writes `rerun/`), ids `series-b-iteration-4` and
++`series-b-iteration-4-rerun`. One change against Iteration 3rd: the learning loop chooses the lead practice from 152
++catalogue AKPs (Wellness practices serving the StateFlip area and the stage, not dormant, not unfit) instead of the
++plan's own two to four per stage. Control: Iteration 3rd's choosing arm, same reality and seeds; compared under A-resp
++(the only reality where the lead AKP can matter; as our rules are nothing moves, null-checked). **The improvement test
++was committed before the run** (`IMPROVEMENT_4`): not improved (goal worse in 14 of 20 seeds). Diagnosis: 72% of choices
++explored, 115 of 170 weights barely learnt. One fix (a shortlist of 7 per stage by evidence, sized by the exploration
++budget) and a rerun: still not improved (goal 10 / 10, uplift 8 / 11); stopped, as agreed.
++
++**Rule for later iterations:** an "improved" test is written down and committed before the run and applied unchanged;
++a failed test allows one fix justified by a diagnosis and one rerun, both kept; then stop and report.
++
+ ## Persona voice (standing rule, J411 / U305)
+ 
+ **From the product owner, for every simulation and every planned iteration: persona communication must be as
+diff --git a/docs/simulation/board/series-b/iteration4/README.md b/docs/simulation/board/series-b/iteration4/README.md
+new file mode 100644
+index 0000000..06105e2
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration4/README.md
+@@ -0,0 +1,90 @@
++# Iteration 4th and Iteration 4th (rerun): a far larger AKP pool (J419, U312)
++
++Simulated, not real users. Every number below is in `sim.json` / `rerun/sim.json` (copied to
++`src/admin/data/simulation/seriesB-iteration4.json` and `seriesB-iteration4-rerun.json`); none is typed in.
++
++## The one change
++
++The lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2,
++plus × 1) from **every Wellness practice of the catalogue that serves the person's StateFlip area and the chapter's
++stage**, instead of from the plan's own two to four leads for that stage (Iteration 3rd's choosing arm, the control).
++
++**Pool rule (fixed before any 4th result was looked at; `--pools` prints it):** family script, function Wellness, not
++dormant in AKP 3.0, not unfit for the StateFlip (`flipPlans.ts UNFIT`), any StateFlip with the same prefix (SF-PHY for
++sleep, SF-EMO for stress, anxiety and low mood: the catalogue tags too few AKPs with the exact StateFlip), and a layer
++that fits the stage (mood: Concepts, Techniques, Moods, Elements; habit: Methods (habits), Frameworks, PathAtlas methods;
++skill: Skills, States, PathAtlas frameworks), plus the plan's own leads. 5 to 71 candidates per stage, **152 distinct**
++(of 1,147 Wellness practices, 4,058 AKPs).
++
++**Reality:** Iteration 3rd's (life events, how people answer, its five changes). As our rules are, no rule reads which
++AKP leads a chapter, so nothing can move (null check: every play and end equals Iteration 3rd's, under all 20 seeds).
++The comparison that matters is under **A-resp**: each person's hidden response to each AKP, from the same seeded rule as
++since U308 (`learningLoop.ts responsiveness`), defined for every AKP id before this pool existed. The board opens on it.
++
++## The improvement test (written before the run)
++
++On Iteration 3rd's Next tab (`IMPROVEMENT_4`, committed in `6dda468` before 4th existed): under A-resp, paired by seed
++over 20 seeds, 4th − 3rd: (1) goal score better in more seeds, median > 0, sign test p < 0.1; (2) mood uplift the same;
++(3) StateFlips median Δ ≥ 0; (4) safety pauses median Δ ≤ 0. All four, or not improved.
++
++## Iteration 4th: not improved
++
++| Under A-resp (seed iter1) | 3rd (control) | 4th |
++| --- | --- | --- |
++| Goal / safety / stopped | 4/2/4 | 3/2/5 |
++| Chapters played | 103 | 92 |
++| Goal score | +1.71 | −7.98 |
++| Mood uplift · felt | 73 · 70 | 57 · 58 |
++| AI cost | $40.67 | $36.16 |
++| Distinct AKPs led | 22 | 43 |
++| Pick vs random (hidden response) | 0.13 vs 0.02 | 0.08 vs 0.04 |
++| Picked the best | 51% (random 31%) | 13% (random 9%) |
++
++20 seeds: goal score better in 6, worse in 14 (p 0.115); mood uplift better in 6, worse in 14 (p 0.115); StateFlips
++more in 4, fewer in 10; safety pauses median 0; chapters played fewer in 14 (p 0.031). Test: goal ✗, uplift ✗,
++StateFlips ✗, safety ✓ → **not improved**.
++
++**Diagnosis:** the learner spent the run exploring: 72% of choices explored (31% with the plan's leads), 46% were an
++AKP's first try (22%), and 115 of 170 AKP weights were learnt from one update or none. Each person has about 8
++chapters a stage and three or seven people share an area, so a pool of 20 to 70 cannot be learnt before the run ends:
++it is a cold start in a big pool, not a weak credit rule (the same credit works with the small pool).
++
++## The fix and Iteration 4th (rerun): still not improved
++
++**One fix, justified by the diagnosis:** shortlist before the bandit. The plan's own leads first, then the rest by AKP 3.0
++evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters (more first) and specialism
++(fewer StateFlips first); cut to **7** per stage = the exploration budget: 3 people sharing the smallest area × 7.7
++chapters a stage ÷ 3 tries each, computed from the plans, not from any result. `--fix`; 38 distinct AKPs.
++
++| Under A-resp (seed iter1) | 3rd (control) | 4th (rerun) |
++| --- | --- | --- |
++| Goal / safety / stopped | 4/2/4 | 3/2/5 |
++| Chapters played | 103 | 95 |
++| Goal score | +1.71 | +1.27 |
++| Mood uplift · felt | 73 · 70 | 64 · 66 |
++| Distinct AKPs led | 22 | 30 |
++| Picked the best | 51% (random 31%) | 25% (random 15%) |
++
++20 seeds: goal better in 10, worse in 10 (p 1); mood uplift better in 8, worse in 11 (p 0.65); StateFlips more in 4,
++fewer in 11; safety pauses median 0. Explored 56%, first tries 31%. **Not improved: we stopped here, as agreed.**
++
++**Honest read.** More AKPs did not help, and a shortlist only brought it back to about even. Under A-resp every AKP's
++response is drawn at random, so nothing in the catalogue (evidence, tier, champions) says who responds to what; the
++plan's own two to four leads win because they are tried often enough to be learnt. A wider pool will pay off only with
++information the learner can use: real check-ins, or a prior that predicts response. That is our assumption's world, not a
++finding about people or practices.
++
++## Expected (written on Iteration 3rd's Next tab) vs actual
++
++Distinct AKPs "many more": 22 → 43 (rerun 30), as expected. Picks "near random": 0.08 vs 0.04 random (0.13 vs 0.02 with
++the plan's leads), as expected. Goal score and uplift "not better": as expected (the test agrees). Cost "≈ same":
++$40.67 → $36.16, partly (fewer chapters played).
++
++## Files and rebuild
++
++```bash
++node docs/simulation/board/series-b/iteration4/simulate.mjs --pools          # the pool rule's sizes, no run
++node docs/simulation/board/series-b/iteration4/simulate.mjs                  # Iteration 4th → sim.json, variant.json, src copies
++node docs/simulation/board/series-b/iteration4/simulate.mjs --fix            # Iteration 4th (rerun) → rerun/sim.json, rerun/variant.json
++node docs/simulation/board/series-b/iteration4/simulate.mjs [--fix] --check  # reruns and compares byte for byte
++```
+diff --git a/docs/simulation/board/series-b/iteration4/simulate.mjs b/docs/simulation/board/series-b/iteration4/simulate.mjs
+new file mode 100644
+index 0000000..b8b065a
+--- /dev/null
++++ b/docs/simulation/board/series-b/iteration4/simulate.mjs
+@@ -0,0 +1,254 @@
++// Simulation board, Iteration 4th (J419 / U312). ONE change against Iteration 3rd: a far larger AKP pool. The lead
++// practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1)
++// from every Wellness practice of the 4,058-AKP catalogue that serves the person's StateFlip area and the chapter's
++// stage (POOL below), instead of from the plan's own two to four leads for that stage (Iteration 3rd's choosing arm).
++// Control: Iteration 3rd's choosing arm (the plan's own leads), same reality (Iteration 3rd's: life events, how people
++// answer, the five changes), same 20 seeds. Hidden responsiveness per person and AKP: the same seeded rule as before
++// (A-resp, learningLoop.ts `responsiveness`, U308), defined for every AKP id before this pool was looked at.
++// The improvement test was written down on Iteration 3rd's Next tab before this file existed (IMPROVEMENT_4 in
++// src/admin/data/simulation/nextIteration.ts) and is applied here unchanged.
++// If 4th does not improve: ONE principled fix, justified by the diagnosis (FIX below, switched on with --fix), and the
++// run is repeated as "Iteration 4th (rerun)", kept beside the first.
++// Deterministic. Run from the repo root:
++//   node docs/simulation/board/series-b/iteration4/simulate.mjs [--fix] [--check] [--pools]
++import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++globalThis.__SIM_ENGINE_ONLY__ = true
++const { ENGINE: E } = await import('../iteration1/simulate.mjs')
++const here = dirname(fileURLToPath(import.meta.url))
++const root = resolve(here, '../../../../..')
++const FIXED = process.argv.includes('--fix')
++const NAME = FIXED ? 'iteration4-rerun' : 'iteration4'
++const outDir = resolve(here, FIXED ? 'rerun' : '.')
++const target = resolve(root, `src/admin/data/simulation/seriesB-${NAME}.json`)
++const vtarget = resolve(root, `src/admin/data/simulation/seriesB-${NAME}-variant.json`)
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts')
++const { akp3ByLegacy } = await server.ssrLoadModule('/src/admin/data/akp3/akp3.ts')
++const { UNFIT } = await server.ssrLoadModule('/src/admin/data/flipPlans.ts')
++const { IMPROVEMENT_4 } = await server.ssrLoadModule('/src/admin/data/simulation/nextIteration.ts')
++const { signTest, median } = await server.ssrLoadModule('/src/admin/data/simulation/learning.ts')
++await server.close()
++
++const r3 = (x) => Math.round(x * 1000) / 1000
++const OFF = { every: false, cardEffect: false, life: false, real: false, formats: false, variety: false, once: false, agent: false }
++// Iteration 3rd's product and reality (its "our rules + life events"), unchanged.
++const THIRD = { ...OFF, every: true, formats: true, variety: true, once: true, agent: true, life: true, real: true }
++
++/* ---------- the pool (defined before any 4th result was looked at) ----------
++ * A candidate for a chapter: a Wellness practice (family script, function Wellness) of the catalogue, not dormant in
++ * AKP 3.0, not marked unfit for the StateFlip (flipPlans.ts UNFIT), that serves the person's StateFlip AREA (any
++ * StateFlip with the same prefix: SF-PHY for sleep, SF-EMO for stress, anxiety and low mood; the catalogue tags too few
++ * AKPs with the exact StateFlip to choose from) and whose layer fits the chapter's STAGE (STAGE_LAYERS: the practice
++ * layers; the writing-guidance layers are left out). The plan's own leads for that stage are always in it. */
++const STAGE_LAYERS = {
++  mood: ['Concepts', 'Techniques', 'Moods', 'Elements'],
++  habit: ['Methods (habits)', 'Frameworks', 'PathAtlas methods'],
++  skill: ['Skills', 'States', 'PathAtlas frameworks'],
++}
++const FAM = { script: 'Script' }
++const EVIDENCE_RANK = { 'evidence-backed': 0, 'practice-based': 1, draft: 2 }
++const TIER_RANK = { core: 0, extended: 1 }
++const catalogue = akps().filter((a) => a.family === 'script' && a.uFunction === 'Wellness')
++const meta = (a) => { const r = akp3ByLegacy(a.id); return { id: a.id, name: a.name, family: a.family, dim: 'Script', tier: r?.tier ?? 'extended', evidence: r?.evidence ?? 'draft', chapters: r?.chapters ?? 0, flips: a.flips.length } }
++const poolCache = new Map()
++function poolFor(plan, layer) {
++  const key = `${plan.key}|${layer}`
++  if (poolCache.has(key)) return poolCache.get(key)
++  const area = plan.flip.split('-').slice(0, 2).join('-')
++  const own = [...new Set(plan.chapters.filter((c) => c.layer === layer).map((c) => c.lead))].map((l) => plan.leadAkps[l]).filter(Boolean)
++  const wide = catalogue.filter((a) => STAGE_LAYERS[layer].includes(a.layer) && a.flips.some((f) => f.startsWith(area)) && !UNFIT[plan.flip]?.[a.id] && (akp3ByLegacy(a.id)?.tier ?? 'extended') !== 'dormant')
++  const seen = new Set()
++  const out = [...own.map((x) => ({ ...meta(catalogue.find((a) => a.id === x.id) ?? { id: x.id, name: x.name, family: 'script', flips: [] }), own: true })), ...wide.map((a) => ({ ...meta(a), own: false }))].filter((x) => !seen.has(x.id) && seen.add(x.id))
++  poolCache.set(key, out)
++  return out
++}
++/* ---------- the fix (only with --fix; chosen after the diagnosis of the first run, see the README) ----------
++ * Shortlist before the bandit, by a prior that reads no outcome: the plan's own leads, then the rest ranked by AKP 3.0
++ * evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters (more first) and
++ * specialism (fewer StateFlips first), id on a tie; cut to SHORTLIST. SHORTLIST comes from the exploration budget: a
++ * stage has on average CHAPTERS_PER_STAGE chapters per person and 10 people share the weights, so each candidate can be
++ * tried TRIES_EACH times only if the list has at most 10 × CHAPTERS_PER_STAGE ÷ TRIES_EACH ÷ (pools sharing the area)
++ * entries (computed below from the plans, not from any result). */
++const TRIES_EACH = 3
++const byPrior = (a, b) => (b.own - a.own) || (EVIDENCE_RANK[a.evidence] - EVIDENCE_RANK[b.evidence]) || (TIER_RANK[a.tier] - TIER_RANK[b.tier]) || (b.chapters - a.chapters) || (a.flips - b.flips) || a.id.localeCompare(b.id)
++const stageChapters = (() => { const xs = E.PERSONAS.flatMap((P) => { const pl = E.PLANS[E.shapeKey(E.BAD_STATES[P.id])]; return Object.keys(STAGE_LAYERS).map((l) => pl.chapters.filter((c) => c.layer === l).length).filter((n) => n > 0) }); return xs.reduce((a, b) => a + b, 0) / xs.length })()
++const areaPeople = (() => { const t = {}; for (const P of E.PERSONAS) { const a = E.PLANS[E.shapeKey(E.BAD_STATES[P.id])].flip.split('-').slice(0, 2).join('-'); t[a] = (t[a] ?? 0) + 1 } return t })()
++const SHORTLIST = Math.max(3, Math.floor((Math.min(...Object.values(areaPeople)) * stageChapters) / TRIES_EACH))
++const pool = (P, plan, c) => { const all = poolFor(plan, c.layer); return FIXED ? [...all].sort(byPrior).slice(0, SHORTLIST) : all }
++pool.label = FIXED ? `shortlist of ${SHORTLIST} by evidence prior, from the wide pool` : 'every Wellness practice serving the StateFlip area and the stage'
++
++const poolStats = () => {
++  const rows = []
++  for (const k of [...new Set(E.PERSONAS.map((P) => E.shapeKey(E.BAD_STATES[P.id])))]) {
++    const plan = E.PLANS[k]
++    for (const l of Object.keys(STAGE_LAYERS)) {
++      if (!plan.chapters.some((c) => c.layer === l)) continue
++      const all = poolFor(plan, l)
++      const used = FIXED ? [...all].sort(byPrior).slice(0, SHORTLIST) : all
++      const tally = (f) => used.reduce((t, x) => ((t[x[f]] = (t[x[f]] ?? 0) + 1), t), {})
++      rows.push({ plan: k, stage: l, size: used.length, own: used.filter((x) => x.own).length, tiers: tally('tier'), evidence: tally('evidence') })
++    }
++  }
++  const ids = new Set(rows.flatMap((r) => { const plan = E.PLANS[r.plan]; const all = poolFor(plan, r.stage); return (FIXED ? [...all].sort(byPrior).slice(0, SHORTLIST) : all).map((x) => x.id) }))
++  return { rows, distinct: ids.size, catalogue: 4058, wellnessScript: catalogue.length, stageLayers: STAGE_LAYERS, rule: pool.label, ...(FIXED ? { shortlist: SHORTLIST, triesEach: TRIES_EACH, stageChapters: r3(stageChapters), areaPeople } : {}) }
++}
++if (process.argv.includes('--pools')) { console.log(JSON.stringify(poolStats(), null, 1)); process.exit(0) }
++
++/* ---------- arms ---------- */
++// One arm = 10 people in list order, one shared learner (as the variant always did), choosing the lead by Thompson
++// sampling. `wide` = this iteration's pool; otherwise the plan's own leads (Iteration 3rd's choosing arm).
++function arm(wide, reality) {
++  E.setMode(THIRD)
++  const { L, run1 } = E.lab({ choose: true, reality, pool: wide ? pool : null })
++  const ps = E.PERSONAS.map((P) => {
++    const b = E.BAD_STATES[P.id]
++    const plan = E.PLANS[E.shapeKey(b)]
++    const base = E.persona(P, true)
++    const r = run1(P, plan, E.dataOf(P, b))
++    return { ...base, ...r }
++  })
++  E.setMode(OFF)
++  return { ps, L }
++}
++const pickStats = (ps) => {
++  let n = 0, chosen = 0, random = 0, top = 0, rtop = 0, explored = 0, first = 0, size = 0
++  const tried = new Map()
++  for (const p of ps) for (const c of p.chapters) {
++    const x = c.choice
++    if (!x || !x.pick) continue
++    const ids = x.pool ?? x.cands.map((k) => k.id)
++    if (ids.length < 2) continue
++    const rs = ids.map((id) => E.respOf(p, id))
++    const r = E.respOf(p, x.pick)
++    n++; size += ids.length
++    chosen += r; random += rs.reduce((a, b) => a + b, 0) / rs.length
++    if (r === Math.max(...rs)) top++
++    rtop += 1 / rs.length
++    if (x.explored) explored++
++    if (!tried.has(x.pick)) first++
++    tried.set(x.pick, (tried.get(x.pick) ?? 0) + 1)
++  }
++  const m = (v) => (n ? r3(v / n) : 0)
++  return { choices: n, chosen: m(chosen), random: m(random), topShare: m(top), randomTopShare: m(rtop), explored: m(explored), firstTries: m(first), poolMean: m(size), tried: tried.size }
++}
++function measure(ps) {
++  const s = E.LM.runStats({ personas: ps, trace: [] })
++  let checks = 0, better = 0, felt = 0, tAsk = 0, tOk = 0, fired = 0, seen = 0
++  for (const p of ps) for (const c of p.chapters) {
++    for (const x of c.data?.decisions ?? []) if (x.type === 'insight') { fired++; if (x.shown) seen++ }
++    for (const e of c.log) {
++      if (e.ui === 'typed' && e.reply && e.reply.kind !== 'n/a') { tAsk++; if (e.reply.kind !== 'none') tOk++ }
++      if (e.ui === 'rating' && e.checkin && !e.reply?.rule.startsWith('merged')) { const f = e.checkin.felt ?? e.checkin; checks++; if (f.after > f.before) better++; if (c.play.ok) felt += f.after - f.before }
++    }
++  }
++  const distinct = new Set(ps.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id).filter(Boolean))).size
++  const leadResp = (() => { const xs = ps.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => E.respOf(p, c.akps.find((k) => k.src === 'lead')?.id ?? ''))); return xs.length ? r3(xs.reduce((a, b) => a + b, 0) / xs.length) : 0 })()
++  return {
++    flip: s.outcomes.flip, care: s.outcomes.care, drop: s.outcomes.drop, played: s.played,
++    insightsFired: fired, insightsSeen: seen, typedAsked: tAsk, typedAnswered: tOk, checkins: checks, felt: checks ? r3(better / checks) : null,
++    goal: s.goal, uplift: s.uplift, feltUplift: felt, usd: s.usd, perDollar: s.density.perDollar === null ? null : r3(s.density.perDollar), brier: s.brier, velocity: s.velocity.goal,
++    distinct, leadResp, ...pickStats(ps),
++  }
++}
++const people = (a, b) => a.map((p, i) => {
++  const q = b[i]
++  const one = (x) => ({ outcome: x.end.outcome, ch: x.end.ch, played: x.chapters.filter((c) => c.play.ok).length, seen: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight' && d.shown).length, 0), fired: x.chapters.reduce((t, c) => t + (c.data?.decisions ?? []).filter((d) => d.type === 'insight').length, 0), distinct: new Set(x.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((k) => k.src === 'lead')?.id)).size })
++  return { id: p.id, name: p.name, first: one(p), second: one(q) }
++})
++const sameEnds = (a, b) => a.every((p, i) => JSON.stringify(p.end) === JSON.stringify(b[i].end) && JSON.stringify(p.chapters.map((c) => [c.play.ok, c.play.attempts.length])) === JSON.stringify(b[i].chapters.map((c) => [c.play.ok, c.play.attempts.length])))
++
++/* ---------- seed iter1 ---------- */
++E.setSeed('iter1')
++const third = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
++const runs = { control: arm(false, false), fourth: arm(true, false), controlA: arm(false, true), fourthA: arm(true, true) }
++if (!sameEnds(third, runs.fourth.ps) || !sameEnds(third, runs.control.ps)) throw new Error('null check failed: under our rules no rule reads which AKP leads, so choosing must not move a play or an end')
++console.log('null check: as our rules are, choosing from the wide pool ends exactly like Iteration 3rd for all 10 people')
++
++/* ---------- 20 seeds ---------- */
++const rows = []
++for (const seed of E.SEEDS) {
++  E.setSeed(seed)
++  const t = (() => { E.setMode(THIRD); const ps = E.PERSONAS.map((P) => E.persona(P, true)); E.setMode(OFF); return ps })()
++  const c0 = arm(false, false).ps, f0 = arm(true, false).ps
++  if (!sameEnds(t, f0)) throw new Error(`null check failed under seed ${seed}`)
++  rows.push({ seed, asIs: { first: measure(c0), second: measure(f0) }, assumed: { first: measure(arm(false, true).ps), second: measure(arm(true, true).ps) } })
++}
++E.setSeed('iter1')
++
++/* ---------- the improvement test, exactly as written before the run ---------- */
++const diffs = (get) => rows.map((r) => r3(get(r.assumed.second) - get(r.assumed.first)))
++const tally = (ds, up = true) => { const b = ds.filter((d) => (up ? d > 0 : d < 0)).length, w = ds.filter((d) => (up ? d < 0 : d > 0)).length; return { better: b, worse: w, median: median(ds), p: signTest(b, w) } }
++const g = tally(diffs((m) => m.goal)), u = tally(diffs((m) => m.uplift)), fl = tally(diffs((m) => m.flip)), ca = tally(diffs((m) => m.care), false)
++const fmt = (t, unit = '') => `better in ${t.better}, worse in ${t.worse}, median ${t.median > 0 ? '+' : ''}${t.median}${unit}, p ${t.p}`
++const checks = [
++  { id: 'goal', label: 'Goal score up', ok: g.better > g.worse && g.median > 0 && g.p < IMPROVEMENT_4.p, detail: fmt(g) },
++  { id: 'uplift', label: 'Mood uplift up', ok: u.better > u.worse && u.median > 0 && u.p < IMPROVEMENT_4.p, detail: fmt(u, ' pts') },
++  { id: 'flip', label: 'StateFlips not worse', ok: median(diffs((m) => m.flip)) >= 0, detail: `median Δ ${median(diffs((m) => m.flip))} (more in ${fl.better}, fewer in ${fl.worse})` },
++  { id: 'care', label: 'Safety pauses not up', ok: median(diffs((m) => m.care)) <= 0, detail: `median Δ ${median(diffs((m) => m.care))} (fewer in ${ca.better}, more in ${ca.worse})` },
++]
++const improvement = { rule: IMPROVEMENT_4.rule, written: IMPROVEMENT_4.written, checks, improved: checks.every((c) => c.ok), reality: 'assumed' }
++console.log('improvement', improvement.improved, checks.map((c) => `${c.id}:${c.ok} (${c.detail})`).join(' | '))
++
++/* ---------- diagnosis (what the learner did), for the fix and the board ---------- */
++const diag = (ps, L) => {
++  const st = pickStats(ps)
++  const ws = L.akps.all()
++  return { ...st, weights: ws.length, settled: ws.filter((w) => w.n >= 3).length, onePick: ws.filter((w) => w.n <= 1).length }
++}
++const diagnosis = { control: diag(runs.controlA.ps, runs.controlA.L), fourth: diag(runs.fourthA.ps, runs.fourthA.L) }
++console.log('diagnosis', JSON.stringify(diagnosis))
++
++/* ---------- the learned-weights variant file (Learning tab): playbook control vs the wide pool, lead-only and equal split ---------- */
++E.setMode(THIRD)
++const variant = E.buildVariant(third, { pool, extra: true })
++E.setMode(OFF)
++variant.generated = `Iteration 4th${FIXED ? ' (rerun)' : ''} · learned-weights variant over the ${FIXED ? 'shortlisted' : 'wide'} pool (U312), seed "iter1", deterministic`
++const vjson = JSON.stringify(variant)
++
++/* ---------- the file the board reads: the wide-pool run as our rules are (null check: same ends as 3rd) ---------- */
++const third3 = JSON.parse(readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-iteration3.json'), 'utf8'))
++const main = runs.fourth.ps
++const out = {
++  ...third3,
++  generated: `Iteration 4th${FIXED ? ' (rerun, with the fix)' : ''} (one change: a far larger AKP pool), seed "iter1", deterministic`,
++  byUi: E.tally(main),
++  personas: main,
++  iteration: {
++    n: 4,
++    baseline: 'series-b-iteration-3',
++    change: FIXED
++      ? `Iteration 4th’s one change (choose the lead from far more of the catalogue) with one fix after its diagnosis: the bandit chooses from a shortlist of ${SHORTLIST} per stage (the plan’s own leads first, then by AKP 3.0 evidence, tier, planned chapters and specialism), sized so each candidate can be tried about ${TRIES_EACH} times.`
++      : 'The lead practice of each chapter is chosen by the learning loop from every Wellness practice of the catalogue that serves the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads for that stage.',
++    realityLabels: { asIs: 'Our rules (3rd’s reality)', assumed: '+ assumption A-resp' },
++    defaultReality: 'assumed',
++    assumption: { id: 'A-resp', set: '18 Dec 2026 for U308, the same rule for every AKP id; not tuned', note: 'Each person reacts to each lead AKP with a fixed r in −1…+1 (half shared by everyone, half their own, seeded): +1.5 × r to that chapter’s mood lift and +0.08 × r to the next play chance. Hidden from the brain. The only reality in which which AKP leads can matter.' },
++    assumptions: [{ id: 'A-life', set: 'Iteration 3rd', note: 'Iteration 3rd’s life events, unchanged.' }, { id: 'A-voice', set: 'Iteration 3rd', note: 'How people answer, unchanged.' }],
++    asIs: { first: measure(runs.control.ps), second: measure(runs.fourth.ps), people: people(runs.control.ps, runs.fourth.ps), note: 'As our rules are no rule reads which AKP leads a chapter: every play and end is the same as Iteration 3rd (checked under all 20 seeds); only the AKPs differ.' },
++    assumed: { first: measure(runs.controlA.ps), second: measure(runs.fourthA.ps), people: people(runs.controlA.ps, runs.fourthA.ps), note: 'Under A-resp: control = Iteration 3rd’s choosing arm (the plan’s own leads), this iteration = the wider pool; same learner, credit, seeds and reality.' },
++    seeds: { seeds: E.SEEDS, note: 'Each seed re-draws every roll, the hidden responsiveness and the Thompson draws; people, plans, pools and rules are the same. The null check passed under every seed.', rows },
++    improvement,
++    diagnosis,
++    pool: poolStats(),
++    life: third3.iteration.life,
++    variant: { same: false, note: 'The Learning tab’s variant here is the playbook control against the wider pool (lead-only and equal split), under Iteration 3rd’s reality.' },
++  },
++}
++const json = JSON.stringify(out)
++if (process.argv.includes('--check')) {
++  const same = readFileSync(target, 'utf8') === json, vsame = readFileSync(vtarget, 'utf8') === vjson
++  console.log(same ? `check: identical to seriesB-${NAME}.json` : `check: DIFFERS from seriesB-${NAME}.json`)
++  console.log(vsame ? `check: identical to seriesB-${NAME}-variant.json` : `check: DIFFERS from seriesB-${NAME}-variant.json`)
++  process.exit(same && vsame ? 0 : 1)
++}
++mkdirSync(outDir, { recursive: true })
++writeFileSync(resolve(outDir, 'sim.json'), json)
++writeFileSync(target, json)
++writeFileSync(resolve(outDir, 'variant.json'), vjson)
++writeFileSync(vtarget, vjson)
++const show = (m) => `${m.flip}/${m.care}/${m.drop} played ${m.played} goal ${m.goal} uplift ${m.uplift} felt ${m.feltUplift} $${m.usd} per$ ${m.perDollar} distinct ${m.distinct} pool ${m.poolMean} picks ${m.chosen} vs ${m.random} top ${m.topShare}/${m.randomTopShare}`
++for (const k of ['asIs', 'assumed']) for (const a of ['first', 'second']) console.log(k.padEnd(8), a.padEnd(7), show(out.iteration[k][a]))
++console.log('bytes', json.length, 'variant bytes', vjson.length)
+diff --git a/src/admin/data/brainReadiness.ts b/src/admin/data/brainReadiness.ts
+index 68f9eea..5d25c85 100644
+--- a/src/admin/data/brainReadiness.ts
++++ b/src/admin/data/brainReadiness.ts
+@@ -453,7 +453,7 @@ export const READINESS_CONFIG_V5: ReadinessConfig = configFor(SHIPPED_IDS)
+  * registry, goal score and own ideas. Nothing in the judgements changed (they measure simulated runs, they are not a
+  * readiness fact), so the scores are v9's; the review is recorded so the history says the AI change was looked at.
+  */
+-export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v14', lastReviewed: '2026-12-18' }
++export const READINESS_CONFIG: ReadinessConfig = { ...configForV9(configForV10(READINESS_CONFIG_V5)), version: 'v15', lastReviewed: '2026-12-18' }
+ // v11 (U308, J414), reviewed the same day: the brain now learns a weight for every AKP and agent (minus heavy, plus
+ // light) and can choose AKPs by rank with Thompson sampling in one pipelined loop. That is a design-side fact for the
+ // learning dimension, but the first run of it (the learned-weights variant) picked the better practice no more often
+@@ -475,6 +475,7 @@ export const READINESS_HISTORY: { version: string; date: string; real: number; b
+   { version: 'v12', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U309): AKP weights now credit only the lead AKP with the outcomes that follow it (the mood change after it and whether the next chapter is played; supporting AKPs a labelled 0.25 share), and the learned-weights variant is run under 20 seeds with a median and a 10–90% band. Across the seeds its picks beat random in 17 of 20 and its mood uplift beat the control in 15 of 20, but the response it finds is our own assumption, hidden from the brain, and the credit change itself did not beat the old equal split (10 better, 10 worse). U308 kept the learning judgement at 94 “until a run shows the weights find the better practice”: across seeds they now do, but only a practice response we planted ourselves, so the judgement stays 94 until the product owner decides whether a planted signal counts (open). Thinking, production and quality are unchanged.' },
+   { version: 'v13', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U310): Iteration 2nd shows every new insight the brain makes from data on a card after the chapter it fires in (5 → 42 of 44 seen). No persona rule reads a card, so as our rules are no outcome moved; under a labelled assumption set before looking (a new insight +0.04 on the next play chance, a repeat −0.02) it did slightly worse (2/4/4 → 2/3/5), because the brain repeats one insight. The brain itself is unchanged (same rules, same insights); only where they are shown changed, and the learned-weights variant re-run under it is identical. No real-user evidence, so the learning judgement stays 94 and thinking, production and quality are unchanged.' },
+   { version: 'v14', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U311): Iteration 3rd ran five changes at once against Iteration 2nd under the same reality: real exchanges (people answer like people; the check-in asked as a face, a word or now and then a number, which the brain reads as a band), AI replies as varied as the app’s chat, life events (assumption A-life), an insight once and again only when it changes, and an Insight agent scored on what follows its actions. More people reached the StateFlip in 12 of 20 seeds, but mostly because coarser check-ins make the brain’s falling-mood referral fire less (safety pauses fewer in 13 of 20) while what people felt did not change: a question for the clinical lead, not better thinking. No real-user evidence, so the learning judgement stays 94 and thinking, production and quality are unchanged.' },
++  { version: 'v15', date: '2026-12-18', real: 2, built: 73, thinking: 96, quality: 79, note: 'Recorded, no score change (U312): Iteration 4th let the learning loop choose the lead practice from far more of the catalogue (152 AKPs instead of the plan’s own two to four per stage). Against its improvement test, written before it ran, it was not better: in a big pool the learner spent most choices exploring (72%, 115 of 170 weights learnt from one update or none). One fix justified by that diagnosis (a shortlist of 7 per stage by evidence, sized by the exploration budget) and a rerun: still not better than the plan’s own leads, so we stopped. The machine choosing among more practices is built and tested; it does not yet beat the plan without real-user evidence, so the learning judgement stays 94 and thinking, production and quality are unchanged.' },
+ ]
+ 
+ /* ================================================================= Model */
+diff --git a/src/admin/data/simulation/iteration4.test.ts b/src/admin/data/simulation/iteration4.test.ts
+new file mode 100644
+index 0000000..d627e6b
+--- /dev/null
++++ b/src/admin/data/simulation/iteration4.test.ts
+@@ -0,0 +1,80 @@
++import { execFileSync } from 'node:child_process'
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { COMPARE_ROWS, changedPeople, seedDiff } from './iterationCompare'
++import { IMPROVEMENT_4, NEXT_EXPECT_4, expectedVsActual, nextFor } from './nextIteration'
++import { ITERATIONS, type SimData } from './simulation'
++
++// Iteration 4th (J419 / U312): one change against Iteration 3rd, a far larger AKP pool for the learner; the improvement
++// test written before it ran; not improved, so one fix and a rerun (kept beside it); still not improved, so we stop.
++const read = (f: string) => JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData
++const d3 = read('seriesB-iteration3.json')
++const d4 = read('seriesB-iteration4.json')
++const d4r = read('seriesB-iteration4-rerun.json')
++
++describe.each([['Iteration 4th', d4], ['Iteration 4th (rerun)', d4r]])('%s (U312)', (_name, d) => {
++  const run = d.iteration!
++  it('as our rules are, choosing the lead from a wider pool moves no play and no end (null check)', () => {
++    expect(changedPeople(run, 'asIs')).toEqual([])
++    const strip = (x: SimData) => JSON.stringify(x.personas.map((p) => ({ end: p.end, plays: p.chapters.map((c) => c.play.ok) })))
++    expect(strip(d)).toBe(strip(d3))
++    for (const row of COMPARE_ROWS.filter((r) => ['flip', 'care', 'drop', 'played', 'goal', 'uplift', 'usd'].includes(r.id))) expect(seedDiff(run, 'asIs', row).values.every((v) => v === 0)).toBe(true)
++  })
++
++  it('leads from the catalogue beyond the plan, every lead from its pool, and opens on A-resp', () => {
++    expect(run.defaultReality).toBe('assumed')
++    expect(run.assumption.id).toBe('A-resp')
++    expect(run.asIs.second.distinct!).toBeGreaterThan(run.asIs.first.distinct!)
++    for (const p of d.personas) for (const c of p.chapters) if (c.choice?.pool) expect(c.choice.pool).toContain(c.choice.pick)
++    expect(run.pool!.distinct).toBeGreaterThan(24)
++  })
++
++  it('applies the improvement test exactly as written before the run, with the sign test over 20 seeds', () => {
++    const t = run.improvement!
++    expect(t.rule).toBe(IMPROVEMENT_4.rule)
++    expect(t.checks.map((c) => c.id)).toEqual(['goal', 'uplift', 'flip', 'care'])
++    expect(t.improved).toBe(t.checks.every((c) => c.ok))
++    expect(run.seeds.rows).toHaveLength(20)
++    const goal = seedDiff(run, 'assumed', COMPARE_ROWS.find((r) => r.id === 'goal')!)
++    expect(t.checks[0].ok).toBe(goal.better > goal.worse && goal.median > 0 && goal.p < IMPROVEMENT_4.p)
++    // The honest result, not tuned: neither run improved.
++    expect(t.improved).toBe(false)
++  })
++
++  it('checks Iteration 3rd’s expectations for 4th without rewriting them', () => {
++    const c = expectedVsActual(run)
++    expect(c.map((x) => x.id)).toEqual(NEXT_EXPECT_4.map((x) => x.id))
++    expect(c.find((x) => x.id === 'goal')!.verdict).toBe('met')
++  })
++})
++
++describe('Iteration 4th: the diagnosis and the fix (U312)', () => {
++  it('the first run explored far more than the plan’s own leads; the fix shortlists to a size set by the plans', () => {
++    const g = d4.iteration!.diagnosis!
++    expect(g.fourth.explored).toBeGreaterThan(g.control.explored)
++    expect(g.fourth.firstTries).toBeGreaterThan(g.control.firstTries)
++    expect(g.fourth.onePick / g.fourth.weights).toBeGreaterThan(0.5)
++    const p = d4r.iteration!.pool!
++    expect(p.shortlist).toBe(7)
++    expect(Math.max(...p.rows.map((r) => r.size))).toBeLessThanOrEqual(7)
++    expect(d4r.iteration!.diagnosis!.fourth.explored).toBeLessThan(g.fourth.explored)
++  })
++
++  it('the registry keeps both runs, newest first, each with Changes; the Next tabs say what ran and that we stopped', () => {
++    expect(ITERATIONS.slice(0, 3).map((x) => x.id)).toEqual(['series-b-iteration-4-rerun', 'series-b-iteration-4', 'series-b-iteration-3'])
++    for (const it of ITERATIONS.slice(0, 2)) { if (it.changes.baseline) throw new Error('no changes'); expect(it.changes.against).toBe('series-b-iteration-3') }
++    expect(nextFor('series-b-iteration-3').ran).toMatch(/Iteration 4th \(rerun\)/)
++    expect(nextFor('series-b-iteration-4-rerun').plan.map((x) => x.id)).toContain('stop')
++  })
++
++  it('reruns both to byte-identical output', () => {
++    const root = resolve(__dirname, '../../../..')
++    for (const args of [[], ['--fix']]) {
++      const out = execFileSync('node', ['docs/simulation/board/series-b/iteration4/simulate.mjs', '--check', ...args], { cwd: root, encoding: 'utf8', timeout: 240_000 })
++      expect(out).toContain('null check: as our rules are, choosing from the wide pool ends exactly like Iteration 3rd')
++      expect(out).toMatch(/check: identical to seriesB-iteration4(-rerun)?\.json/)
++      expect(out).toMatch(/check: identical to seriesB-iteration4(-rerun)?-variant\.json/)
++    }
++  }, 500_000)
++})
+diff --git a/src/admin/data/simulation/iterationCompare.ts b/src/admin/data/simulation/iterationCompare.ts
+index 83dcbef..3c36f8a 100644
+--- a/src/admin/data/simulation/iterationCompare.ts
++++ b/src/admin/data/simulation/iterationCompare.ts
+@@ -32,6 +32,9 @@ export interface CompareMeasures {
+   random?: number
+   topShare?: number
+   randomTopShare?: number
++  explored?: number
++  firstTries?: number
++  leadResp?: number
+ }
+ export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
+ export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
+@@ -53,7 +56,8 @@ export interface IterationRun {
+   /** Registry id of the iteration this one is compared with. */
+   baseline: string
+   change: string
+-  assumption: { id: string; CARD_NEW: number; CARD_REPEAT: number; set: string; note: string }
++  /** The assumption of the second reality (A-card from 2nd; A-resp in 4th, which has no card numbers). */
++  assumption: { id: string; CARD_NEW?: number; CARD_REPEAT?: number; set: string; note: string }
+   asIs: CompareArm
+   assumed: CompareArm
+   seeds: { seeds: string[]; note: string; rows: CompareSeedRow[] }
+@@ -70,8 +74,9 @@ export interface IterationRun {
+   /** U312: the reality the board opens on (4th: the assumed responsiveness, where a choice of AKP can matter). */
+   defaultReality?: Reality
+   improvement?: ImprovementTest
+-  /** U312: what the pool and the choosing were, for 4th. */
+-  pool?: Record<string, unknown>
++  /** U312: what the pool and the choosing were, for 4th, and what the learner did (the diagnosis). */
++  pool?: { rows: { plan: string; stage: string; size: number; own: number; tiers: Record<string, number>; evidence: Record<string, number> }[]; distinct: number; catalogue: number; wellnessScript: number; rule: string; shortlist?: number; triesEach?: number; stageChapters?: number }
++  diagnosis?: Record<'control' | 'fourth', { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number }>
+ }
+ 
+ export type Reality = 'asIs' | 'assumed'
+@@ -112,6 +117,9 @@ export const COMPARE_ROWS: CompareRow[] = [
+   { id: 'goal', label: 'Goal score', icon: 'score', get: (m) => m.goal, show: (x) => sgn(r2(x)), delta: (x) => sgn(r2(x)), up: true, tip: 'Sum of every moment’s ± points against the brain’s forecast. A card is not a moment, so it scores nothing itself.' },
+   { id: 'uplift', label: 'Mood uplift', icon: 'uplift', get: (m) => m.uplift, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'Mood points gained on answered check-ins (after − before), as the brain recorded them. From Iteration 3rd a face or a word is recorded as its band, so this is coarser there.' },
+   { id: 'feltUplift', label: 'Felt uplift', icon: 'felt', get: (m) => m.feltUplift ?? null, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, tip: 'U311: the mood points people felt (hidden from the brain, which reads a band for a face or a word). Only measured from Iteration 3rd.' },
++  { id: 'distinct', label: 'Distinct AKPs led', icon: 'insight', get: (m) => m.distinct ?? null, show: (x) => `${x}`, delta: (x) => sgn(x), up: true, neutral: true, tip: 'U312: different lead practices in the chapters played. Iteration 4th’s change itself, so not judged.' },
++  { id: 'chosen', label: 'Picks: hidden response', icon: 'felt', get: (m) => m.chosen ?? null, show: (x) => (x >= 0 ? `+${x.toFixed(2)}` : `−${Math.abs(x).toFixed(2)}`), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'U312: the mean hidden responsiveness (A-resp, −1…+1) of the lead the learner picked, when it had a choice. Higher = it found what suits the person. The brain never reads it; only the board grades with it.' },
++  { id: 'topShare', label: 'Picked the best', icon: 'score', get: (m) => m.topShare ?? null, show: pct, delta: (x) => sgn(Math.round(x * 100), (v) => `${v} pts`), up: true, tip: 'U312: share of choices where the pick was the candidate with the highest hidden response. Random picking gives 1 ÷ pool size, so a bigger pool lowers it by itself.' },
+   { id: 'usd', label: 'AI cost', icon: 'cost', get: (m) => m.usd, show: (x) => `$${x.toFixed(2)}`, delta: (x) => sgn(r2(x), (v) => `$${v.toFixed(2)}`), up: false, tip: 'The cost model’s estimate for the chapters built (chat turns not priced, so a floor). A card adds no build.' },
+   { id: 'perDollar', label: 'Uplift per $', icon: 'dollar', get: (m) => m.perDollar, show: (x) => x.toFixed(2), delta: (x) => sgn(r2(x), (v) => v.toFixed(2)), up: true, tip: 'Mood uplift for each dollar of AI compute.' },
+   { id: 'brier', label: 'Prediction error', icon: 'brier', get: (m) => m.brier, show: (x) => x.toFixed(3), delta: (x) => sgn(r3(x), (v) => v.toFixed(3)), up: false, tip: 'Brier score of the brain’s forecasts (lower is better). The brain does not know about the cards.' },
+diff --git a/src/admin/data/simulation/iterationRegistry.test.ts b/src/admin/data/simulation/iterationRegistry.test.ts
+index fa6345e..600da10 100644
+--- a/src/admin/data/simulation/iterationRegistry.test.ts
++++ b/src/admin/data/simulation/iterationRegistry.test.ts
+@@ -19,10 +19,14 @@ describe('the iteration registry (U309)', () => {
+     expect(by('series-b-iteration-1').label).toBe('Iteration 1st')
+     expect(by('series-b-iteration-2').label).toBe('Iteration 2nd')
+     expect(by('series-b-iteration-3').label).toBe('Iteration 3rd')
++    expect(by('series-b-iteration-4').label).toBe('Iteration 4th')
++    expect(by('series-b-iteration-4-rerun').label).toBe('Iteration 4th (rerun)')
+     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, 'improvement'])
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, 'improvement'])
+-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(['improvement'])
++    const NEW4 = ['improvement', 'poolDiagnosis']
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
++    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
++    for (const id of ['series-b-iteration-4', 'series-b-iteration-4-rerun']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent'])
+     expect(boardTabs()).toEqual(TAB_ORDER)
+     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
+     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
+diff --git a/src/admin/data/simulation/learning.ts b/src/admin/data/simulation/learning.ts
+index c9076d4..b79937b 100644
+--- a/src/admin/data/simulation/learning.ts
++++ b/src/admin/data/simulation/learning.ts
+@@ -16,7 +16,8 @@ import type { Chapter, Goal, Outcome, Persona, SimData } from './simulation'
+ 
+ /* ------------------------------------------------------------ the variant file */
+ 
+-export interface ChoiceRecord { cands: { id: string; name: string; weight: number; sd: number; draw: number }[]; pick: string | null; playbook: string | null; explored?: boolean; rule: string }
++/** U312: with a wide pool, `cands` keeps the 10 highest draws and `pool` every candidate id. */
++export interface ChoiceRecord { cands: { id: string; name: string; weight: number; sd: number; draw: number }[]; pool?: string[]; pick: string | null; playbook: string | null; explored?: boolean; rule: string }
+ export type LabChapter = Pick<Chapter, 'n' | 'brain' | 'steered' | 'akps' | 'log' | 'play' | 'steer'> & { choice?: ChoiceRecord }
+ export interface LabPersona { id: string; name: string; flip: Goal; plan: { key: string; flipChapter: number }; end: Persona['end']; chapters: LabChapter[] }
+ export interface WeightRow { id: string; name: string; a: number; b: number; n: number; points: number; history: number[] }
+@@ -164,8 +165,9 @@ export function pickStats(arm: Arm, table: VariantFile['assumption']['table']):
+   let choices = 0, explored = 0, differ = 0, chosen = 0, best = 0, random = 0, top = 0, rtop = 0
+   for (const p of arm.personas) for (const c of p.chapters) {
+     const x = c.choice
+-    if (!x || x.cands.length < 2 || !x.pick) continue
+-    const rs = x.cands.map((k) => table[p.id]?.[k.id] ?? 0)
++    const ids = x?.pool ?? x?.cands.map((k) => k.id) ?? []
++    if (!x || ids.length < 2 || !x.pick) continue
++    const rs = ids.map((id) => table[p.id]?.[id] ?? 0)
+     const r = table[p.id]?.[x.pick] ?? 0
+     choices++
+     if (x.explored) explored++
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+index f714ccd..d284f2d 100644
+--- a/src/admin/data/simulation/nextIteration.ts
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -205,6 +205,26 @@ export const NEXT_PLAN_4: PlanItem[] = [
+   },
+ ]
+ 
++/** U312: after Iteration 4th and its rerun, both not improved: what we propose instead of looping. */
++export const NEXT_PLAN_5: PlanItem[] = [
++  {
++    id: 'stop', kind: 'fix', title: 'Stop looping on pool size', short: 'Two runs, both not improved.', when: 'Now',
++    detail: 'A wide pool explored too much (72% of choices); a shortlist explored less but still did not beat the plan’s own leads. Under A-resp every AKP’s response is drawn at random, so no prior that reads the catalogue (evidence, tier, champions) can know who responds to what: the plan’s own leads, tried more often, win by being learnt faster. Larger pools will only pay off with information the learner can use.',
++  },
++  {
++    id: 'pilot', kind: 'gap', title: 'Real check-ins first', short: 'Then priors that mean something.', when: 'Pilot',
++    detail: 'With real people’s check-ins the weights start from evidence instead of a flat prior, and a wider pool can be opened one practice at a time (an experiment slot, as the change sheet already offers) rather than to the bandit all at once.',
++  },
++  {
++    id: 'experiment-slot', kind: 'variant', title: 'One experiment slot per stage', short: 'Plan’s leads + one new AKP at a time.', when: 'Variant, later',
++    detail: 'A labelled variant: the bandit keeps the plan’s own leads and adds one candidate from the wide pool per stage, replacing it only after it has been tried enough. To be tested against Iteration 3rd with the same improvement test.',
++  },
++  {
++    id: 'referral', kind: 'gap', title: 'Coarser check-ins and referral', short: 'Still open from Iteration 3rd.', when: 'Clinical lead',
++    detail: 'The check-in formats make the falling-mood referral fire less. Decide whether a falling face or word should trigger a number check-in.',
++  },
++]
++
+ export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
+ /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
+ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
+@@ -217,9 +237,17 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
+     planTip: 'The product owner’s plan for Iteration 3rd comes first (recorded, not built): real replies, AI reply variety like the app’s chat, many more AKPs, life events and an Insight agent (the last two the business owner’s ideas). With Stage C (one reviewed AI idea) that is several changes, so they are sequenced when Iteration 3rd is scoped, each against Iteration 2nd as the control on the same 20 seeds. The AI proposes, a person decides.',
+   },
+   'series-b-iteration-3': {
+-    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: null,
++    target: 'Iteration 4th', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th (not improved), then once more with one fix as Iteration 4th (rerun) (still not improved; stopped there, as agreed). Their Results tabs check each expectation and the improvement test.',
+     planTip: 'The product owner: Iteration 4th has one change, far more AKPs to choose from. The improvement test is written down here before it runs; if it fails, one principled fix, justified by the diagnosis, and Iteration 4th is run again (both kept).',
+   },
++  'series-b-iteration-4': {
++    target: 'Iteration 4th (rerun)', expect: NEXT_EXPECT_4, plan: NEXT_PLAN_4, ran: 'Ran on 18 Dec 2026 as Iteration 4th (rerun) with the fix: a shortlist by evidence before the bandit. Still not improved, so we stopped.',
++    planTip: 'The test failed, so the agreed path: one fix justified by the diagnosis (too much exploration for the chapters available → a shortlist sized by the exploration budget), then Iteration 4th again.',
++  },
++  'series-b-iteration-4-rerun': {
++    target: 'After Iteration 4th', expect: [], plan: NEXT_PLAN_5, ran: null,
++    planTip: 'Stopped after the rerun, as agreed: no more loops on the same test. What would change the picture is information the learner does not have today (real check-ins, or a prior that predicts who responds to what), not a bigger or smaller pool.',
++  },
+ }
+ export const nextFor = (id: string): NextSpec => NEXT_BY_ITERATION[id] ?? NEXT_BY_ITERATION['series-b-iteration-1']
+ 
+@@ -245,7 +273,7 @@ export function nextNow(d: SimData, r: LoopResult): Record<string, string> {
+ /* ------------------------------------------------------------ U310: expected (written before) vs actual */
+ 
+ export type Verdict = 'met' | 'partly' | 'missed'
+-export interface ExpectCheck { id: string; metric: string; expected: string; actual: string; verdict: Verdict; why: string; assumed: string }
++export interface ExpectCheck { id: string; metric: string; expected: string; actual: string; verdict: Verdict; why: string; assumed: string; /** U312: the name of the small line's reality (default “A-card”). */ altLabel?: string }
+ 
+ /**
+  * Iteration 1st's expectations for Iteration 2nd (NEXT_EXPECT, written before the run) against what Iteration 2nd's
+@@ -254,6 +282,7 @@ export interface ExpectCheck { id: string; metric: string; expected: string; act
+  */
+ export function expectedVsActual(it: IterationRun): ExpectCheck[] {
+   if (it.n === 3) return expected3(it)
++  if (it.n === 4) return expected4(it)
+   const a = it.asIs, s = it.assumed
+   const f = (x: number | null) => (x === null ? '–' : `${Math.round(x * 100)}%`)
+   const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`
+@@ -326,3 +355,39 @@ function expected3(it: IterationRun): ExpectCheck[] {
+     }
+   })
+ }
++
++/**
++ * U312: Iteration 3rd's expectations for Iteration 4th (NEXT_EXPECT_4, written before it ran) against what happened,
++ * read under A-resp (the only reality where the choice of AKP can matter); the small line is as our rules are.
++ */
++function expected4(it: IterationRun): ExpectCheck[] {
++  const a = it.assumed, s = it.asIs
++  const g = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x * 100) / 100)}`
++  const n2 = (x?: number) => (x === undefined ? '–' : x.toFixed(2))
++  return NEXT_EXPECT_4.map((x): ExpectCheck => {
++    if (x.id === 'distinct') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${a.first.distinct ?? '–'} → ${a.second.distinct ?? '–'}`, altLabel: 'As our rules are',
++      verdict: (a.second.distinct ?? 0) >= 1.5 * (a.first.distinct ?? 0) ? 'met' : 'partly',
++      why: `Chosen from ${it.pool?.distinct ?? '–'} AKPs in the pools (${it.pool?.shortlist ? `a shortlist of ${it.pool.shortlist} per stage` : 'every one that fits'}) instead of the plan’s own leads; led in chapters played, seed iter1.`,
++      assumed: `${s.first.distinct ?? '–'} → ${s.second.distinct ?? '–'}`,
++    }
++    if (x.id === 'picks') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${n2(a.second.chosen)} vs ${n2(a.second.random)} random`, altLabel: 'Plan’s own leads',
++      verdict: (a.second.chosen ?? 0) - (a.second.random ?? 0) < (a.first.chosen ?? 0) - (a.first.random ?? 0) ? 'met' : 'missed',
++      why: `Mean hidden response of the pick against a random pick from the same pool. ${Math.round((a.second.explored ?? 0) * 100)}% of choices explored and ${Math.round((a.second.firstTries ?? 0) * 100)}% were an AKP’s first try (plan’s own leads: ${Math.round((a.first.explored ?? 0) * 100)}% and ${Math.round((a.first.firstTries ?? 0) * 100)}%). Above random, but much less above it than the small pool.`,
++      assumed: `${n2(a.first.chosen)} vs ${n2(a.first.random)} random`,
++    }
++    if (x.id === 'goal') return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `${g(a.first.goal)} → ${g(a.second.goal)} · ${a.first.uplift} → ${a.second.uplift} pts`, altLabel: 'As our rules are',
++      verdict: it.improvement?.improved ? 'missed' : 'met',
++      why: 'We expected no improvement from a cold start in a big pool. The improvement test (written before) agrees: see its verdict above.',
++      assumed: `${g(s.first.goal)} → ${g(s.second.goal)} (no rule reads the AKP)`,
++    }
++    return {
++      id: x.id, metric: x.metric, expected: x.expect, actual: `$${a.first.usd.toFixed(2)} → $${a.second.usd.toFixed(2)}`, altLabel: 'As our rules are',
++      verdict: Math.abs(a.second.usd - a.first.usd) <= 0.1 * a.first.usd ? 'met' : 'partly',
++      why: 'A chapter is priced by its length and rebuilds, not by which practice leads it; cost moves with the chapters played.',
++      assumed: `$${s.first.usd.toFixed(2)} → $${s.second.usd.toFixed(2)}`,
++    }
++  })
++}
+diff --git a/src/admin/data/simulation/simulation.ts b/src/admin/data/simulation/simulation.ts
+index 7f034ed..0f4655d 100644
+--- a/src/admin/data/simulation/simulation.ts
++++ b/src/admin/data/simulation/simulation.ts
+@@ -143,6 +143,8 @@ export interface Chapter {
+   /** U311: life events on the day this chapter was offered (assumption A-life), and the Insight agent's actions. */
+   life?: { type: string; what: string; label: string; from: number; to: number }[]
+   agent?: AgentAction[]
++  /** U312: the learner's choice of lead in an iteration that chooses (4th): the pick, and every candidate id. */
++  choice?: { pick: string | null; playbook: string | null; pool?: string[]; explored?: boolean; rule: string }
+ }
+ export interface Persona {
+   id: string
+@@ -283,6 +285,7 @@ export const MODULES = {
+   insightAgent: { label: 'Insight agent', tab: 'results', since: 'U311' },
+   lifeEvents: { label: 'Life events', tab: 'data', since: 'U311' },
+   improvement: { label: 'Improvement test', tab: 'results', since: 'U312' },
++  poolDiagnosis: { label: 'AKP pool and diagnosis', tab: 'results', since: 'U312' },
+ } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
+ export type ModuleId = keyof typeof MODULES
+ export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
+@@ -324,7 +327,12 @@ export type IterationChanges = { baseline: true; note: string } | { baseline?: f
+ const AGAINST_BASELINE: ModuleId[] = ['vsBaseline', 'expectedActual']
+ /** Sections Iteration 3rd added (U311) and the one Iteration 4th added (U312): earlier iterations read "not measured". */
+ const NEW_IN_3: ModuleId[] = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
+-const NEW_IN_4: ModuleId[] = ['improvement']
++const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
++/** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
++const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
++const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
++/** What Iteration 4th and its rerun keep the same as Iteration 3rd. */
++const SAME_4 = ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life)', 'Iteration 3rd’s five changes', 'Data sources and signals', 'Plans and playbook', 'Persona rules', 'Learner: Thompson, lead-only credit, minus × 2', 'Hidden responsiveness rule (A-resp)', 'Scoring and cost model', 'Seeds: iter1 + 19']
+ const ALL_METRICS = ['felt', 'stateflip', 'mood-change', 'goal-score', 'activation', 'd7', 'd30', 'chapters-week', 'cost-chapter', 'cost-flip', 'right-calls', 'brier', 'velocity-goal', 'velocity-accuracy', 'velocity-weights', 'density-interaction', 'density-dollar']
+ const ALL_VALUES = ['stateflips', 'goal-score', 'mood-uplift', 'typed-answered', 'cost-chapter', 'uplift-dollar', 'prediction', 'insights-seen']
+ /** U311 / U312: values readable from any run's data, first reported by Iteration 3rd and 4th. */
+@@ -332,6 +340,56 @@ const VALUES_3 = [...ALL_VALUES, 'felt-uplift', 'distinct-akps']
+ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
+ 
+ export const ITERATIONS: IterationEntry[] = [
++  {
++    id: 'series-b-iteration-4-rerun',
++    label: 'Iteration 4th (rerun)',
++    ran: '18 Dec 2026 · 20 seeds · with the fix',
++    model: 'Iteration 4th again with one fix: a shortlist by evidence before the bandit. Still not improved.',
++    detail: 'Iteration 4th did not pass its improvement test (written before it ran). Diagnosis: in pools of 5 to 71 the learner spent most choices exploring (72% explored, 46% first tries, 115 of 170 weights learnt from one update or none), so it rarely used what it learnt. One fix, justified by that: the bandit chooses from a shortlist per stage (the plan’s own leads first, then by AKP 3.0 evidence, tier, planned chapters and specialism) sized by the exploration budget (each candidate tried about 3 times), computed from the plans, not from any result. Same control (Iteration 3rd’s choosing arm), seeds and reality. Still not improved: we stop here and report, as agreed.',
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
++    metrics: ALL_METRICS,
++    values: VALUES_3,
++    load: () => import('./seriesB-iteration4-rerun.json?raw').then((m) => JSON.parse(m.default) as SimData),
++    variant: () => import('./seriesB-iteration4-rerun-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
++    changes: {
++      against: 'series-b-iteration-3',
++      changed: [
++        { icon: 'change', text: 'Far more AKPs to choose from (4th’s one change)', tip: 'As in Iteration 4th: the lead practice is chosen by the learning loop from Wellness practices of the catalogue serving the StateFlip area and the stage, not only the plan’s own leads.' },
++        { icon: 'change', text: 'The fix: a shortlist of 7 per stage before the bandit', tip: 'From the diagnosis of Iteration 4th (too much exploration for the chapters available). The plan’s own leads first, then AKP 3.0 evidence (evidence-backed, practice-based, draft), tier (core, extended), planned chapters and specialism; 7 = 3 people sharing an area × 7.7 chapters a stage ÷ 3 tries each, from the plans. Nothing tuned to a result.' },
++        { icon: 'engine', text: 'Same generator, --fix', tip: '`docs/simulation/board/series-b/iteration4/simulate.mjs --fix`; the first run is kept as Iteration 4th.' },
++      ],
++      added: [
++        { icon: 'module', text: 'Improvement test · AKP pool and diagnosis', tip: 'Results: the test written before 4th ran, its verdict for the rerun, and the shortlist’s pool and learner behaviour.' },
++      ],
++      same: SAME_4,
++    },
++  },
++  {
++    id: 'series-b-iteration-4',
++    label: 'Iteration 4th',
++    ran: '18 Dec 2026 · 20 seeds',
++    model: 'One change: far more AKPs to choose from (152 instead of the plan’s own). Not improved.',
++    detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop (Thompson sampling, lead-only credit, minus × 2, plus × 1) from every Wellness practice of the 4,058-AKP catalogue that serves the person’s StateFlip area and the chapter’s stage (5 to 71 per stage, 152 in all), instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality and 20 seeds. As our rules are no rule reads which AKP leads, so nothing moves (checked); under A-resp, the hidden responsiveness defined by the same rule as before, it did worse. The improvement test was written before the run; it failed, so a fix and a rerun follow (Iteration 4th (rerun)).',
++    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
++    metrics: ALL_METRICS,
++    values: VALUES_3,
++    load: () => import('./seriesB-iteration4.json?raw').then((m) => JSON.parse(m.default) as SimData),
++    variant: () => import('./seriesB-iteration4-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
++    changes: {
++      against: 'series-b-iteration-3',
++      changed: [
++        { icon: 'change', text: 'Far more AKPs to choose from', tip: 'The one change. Candidates per chapter: Wellness practices (script) of the catalogue, not dormant (AKP 3.0), not unfit for the StateFlip, serving its area (SF-PHY for sleep, SF-EMO for the others) and the chapter’s stage (practice layers), plus the plan’s own leads: 5 to 71 per stage, 152 distinct, against the plan’s 2 to 4. Ranked by the learning loop.' },
++        { icon: 'assumption', text: 'Reality for a choice to matter: A-resp', tip: 'Each person’s hidden response to each AKP, from the same seeded rule as since U308, defined for every AKP id before the pool was looked at. As our rules are nothing reads the lead AKP, so that reality is reported too (nothing moves).' },
++        { icon: 'engine', text: 'Shared engine: a pool for the chooser', tip: '`lab({ pool })` and `buildVariant(ref, { pool })`; the run sees a lead from outside the plan as one of its own (`planC`). Off for 1st to 3rd (byte-identical).' },
++      ],
++      added: [
++        { icon: 'module', text: 'Improvement test (written before)', tip: 'Results: the four checks, each with seeds and the sign test, and the verdict.' },
++        { icon: 'module', text: 'AKP pool and diagnosis', tip: 'Results: how many AKPs, and what the learner did: explored, first tries, weights barely learnt, pick vs random.' },
++        { icon: 'value', text: 'Rows: distinct AKPs, picks’ hidden response, picked the best', tip: 'In the comparison table; earlier iterations do not measure them.' },
++      ],
++      same: SAME_4,
++    },
++  },
+   {
+     id: 'series-b-iteration-3',
+     label: 'Iteration 3rd',
+@@ -342,7 +400,7 @@ export const ITERATIONS: IterationEntry[] = [
+     metrics: ALL_METRICS,
+     values: VALUES_3,
+     load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
+-    variant: () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile),
++    variant: variant3,
+     changes: {
+       against: 'series-b-iteration-2',
+       changed: [
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index ecb8262..2ef8216 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -124,6 +124,8 @@ describe('SimulationBoardPage', () => {
+ 
+   it('has a Next iteration tab with expectations and the plan, and Data used shows voices and the metric registry', async () => {
+     render(<MemoryRouter initialEntries={['/admin/simulation?tab=next']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('tab', { name: /Next iteration/ }, { timeout: 5000 })
++    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-3' } })
+     await screen.findByRole('region', { name: 'What we expect' }, { timeout: 5000 })
+     expect(screen.getByRole('tab', { name: /Next iteration/ }).getAttribute('aria-selected')).toBe('true')
+     expect(document.querySelectorAll('[data-sim-expect]').length).toBe(4)
+@@ -211,8 +213,8 @@ describe('SimulationBoardPage', () => {
+     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
+     await screen.findByText(/What we expect in Iteration 2nd/, {}, { timeout: 5000 })
+     fireEvent.click(screen.getByRole('tab', { name: /Results/ }))
+-    // vsBaseline and expectedActual, plus the sections Iteration 3rd and 4th added (U311 / U312).
+-    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(7)
++    // vsBaseline and expectedActual, plus the Results sections Iteration 3rd and 4th added (U311 / U312).
++    expect(screen.getAllByText(/not measured in Iteration 1st/).length).toBe(8)
+     expect(document.querySelector('[data-sim-changes="baseline"]')?.textContent).toMatch(/Baseline/)
+   })
+ 
+@@ -230,8 +232,27 @@ describe('SimulationBoardPage', () => {
+     expect(document.querySelector('[data-sim-safety]')?.textContent).toMatch(/referral intact/)
+     expect(document.querySelector('[data-sim-vs-row="feltUplift"]')).toBeTruthy()
+     expect(document.querySelectorAll('[data-sim-check]').length).toBe(4)
+-    expect(screen.getAllByText(/not measured in Iteration 3rd/).length).toBe(1)
++    expect(screen.getAllByText(/not measured in Iteration 3rd/).length).toBe(2)
+     fireEvent.click(screen.getByRole('tab', { name: /Data used/ }))
+     expect(document.querySelector('[data-sim-life]')?.textContent).toMatch(/Life events/)
+   })
++
++  it('Iteration 4th and its rerun: the improvement test written before, not improved, the pool and the diagnosis (U312)', { timeout: 20000 }, async () => {
++    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Improvement test' }, { timeout: 5000 })
++    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-4-rerun')
++    expect(document.querySelector('[data-sim-improvement]')?.getAttribute('data-sim-improvement')).toBe('no')
++    expect(document.querySelectorAll('[data-sim-improvement-check]').length).toBe(4)
++    expect(screen.getByText(/Iteration 4th vs 3rd · one change \+ one fix/)).toBeTruthy()
++    expect(document.querySelector('[data-sim-changes]')?.textContent).toMatch(/The fix: a shortlist of 7 per stage/)
++    expect(document.querySelector('[data-sim-pool-distinct]')?.textContent).toBe('38')
++    expect(screen.getByRole('radio', { name: /\+ assumption A-resp/ }).getAttribute('aria-checked')).toBe('true')
++    expect(document.querySelector('[data-sim-vs-row="chosen"]')).toBeTruthy()
++    fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-4' } })
++    await screen.findByText(/Iteration 4th vs 3rd · one change$/, {}, { timeout: 5000 })
++    expect(document.querySelector('[data-sim-pool-distinct]')?.textContent).toBe('152')
++    expect(document.querySelectorAll('[data-sim-diag]').length).toBe(5)
++    fireEvent.click(screen.getByRole('tab', { name: /Next iteration/ }))
++    expect(document.querySelector('[data-sim-next-status]')?.textContent).toMatch(/rerun/)
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 83be078..a27a70d 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -54,7 +54,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+-import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, ReplyVariety, SafetyLine } from './SimulationThird'
++import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
+ import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+ import { runLoop } from '../data/simulation/predictionLoop'
+ import {
+@@ -1155,6 +1155,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+         <Mod id="values"><IterationValues d={d} /></Mod>
+         <Mod id="improvement"><ImprovementVerdict d={d} /></Mod>
+         <Mod id="vsBaseline"><VsBaseline d={d} /></Mod>
++        <Mod id="poolDiagnosis"><PoolDiagnosis d={d} /></Mod>
+         <Mod id="expectedActual"><ExpectedActual d={d} /></Mod>
+         <Mod id="ablations"><Ablations d={d} /></Mod>
+         <Mod id="replyVariety"><ReplyVariety d={d} /></Mod>
+diff --git a/src/admin/pages/SimulationCompare.tsx b/src/admin/pages/SimulationCompare.tsx
+index 3cf35f7..9d440d2 100644
+--- a/src/admin/pages/SimulationCompare.tsx
++++ b/src/admin/pages/SimulationCompare.tsx
+@@ -75,7 +75,7 @@ export function VsBaseline({ d }: { d: SimData }) {
+   return (
+     <section aria-label="Against the previous iteration" className="space-y-12" data-sim-compare>
+       <div className="flex flex-wrap items-center gap-8">
+-        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
++        <h2 className={HEAD}><GitCompareArrows size={12} aria-hidden="true" /> Iteration {ordinal(it.n)} vs {base.replace('Iteration ', '')} · {it.n === 3 ? 'five changes' : it.pool?.shortlist ? 'one change + one fix' : 'one change'}<InfoTip label="The one change">{it.change} Attribution = this iteration − control, where the control is {base} under the same reality: the same people, seeds, plans and rules, so only the change differs. {a.note}</InfoTip></h2>
+         <span className="ml-auto"><RealitySwitch value={reality} onChange={setReality} it={it} /></span>
+       </div>
+       <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-5">
+@@ -159,7 +159,7 @@ export function ExpectedActual({ d }: { d: SimData }) {
+                 <span className="text-12 text-adm-muted">expected</span><span className="text-[16px] font-semibold text-adm-ink-2">{c.expected}</span>
+               </p>
+               <p className="mt-2 text-[22px] font-semibold leading-tight tabular-nums text-adm-ink">{c.actual}</p>
+-              <p className="mt-4 flex items-center gap-4 text-11 text-adm-muted"><FlaskConical size={11} aria-hidden="true" /> A-card: {c.assumed}</p>
++              <p className="mt-4 flex items-center gap-4 text-11 text-adm-muted"><FlaskConical size={11} aria-hidden="true" /> {c.altLabel ?? 'A-card'}: {c.assumed}</p>
+             </li>
+           )
+         })}
+diff --git a/src/admin/pages/SimulationThird.tsx b/src/admin/pages/SimulationThird.tsx
+index df69685..5c753eb 100644
+--- a/src/admin/pages/SimulationThird.tsx
++++ b/src/admin/pages/SimulationThird.tsx
+@@ -207,3 +207,45 @@ export function SafetyLine({ d }: { d: SimData }) {
+     </p>
+   )
+ }
++
++/** Results (U312) → Iteration 4th: the pool it chose from, and what the learner did with it (the diagnosis). */
++export function PoolDiagnosis({ d }: { d: SimData }) {
++  const it = d.iteration
++  const p = it?.pool, g = it?.diagnosis
++  if (!p || !g) return null
++  const pc = (x: number) => `${Math.round(x * 100)}%`
++  const sizes = p.rows.map((r) => r.size)
++  const rows: { label: string; tip: string; a: string; b: string; worse: boolean }[] = [
++    { label: 'Pool per choice', tip: 'Mean number of candidates the learner chose among.', a: g.control.poolMean.toFixed(1), b: g.fourth.poolMean.toFixed(1), worse: false },
++    { label: 'Explored', tip: 'Choices where the pick was not the highest-weight candidate (a Thompson draw won over the current best).', a: pc(g.control.explored), b: pc(g.fourth.explored), worse: g.fourth.explored > g.control.explored },
++    { label: 'First tries', tip: 'Choices that led with an AKP never led before in this run: learning, not using what was learnt.', a: pc(g.control.firstTries), b: pc(g.fourth.firstTries), worse: g.fourth.firstTries > g.control.firstTries },
++    { label: 'Weights barely learnt', tip: 'AKPs with a weight from one update or none at the end of the run, of all with a weight.', a: `${g.control.onePick} of ${g.control.weights}`, b: `${g.fourth.onePick} of ${g.fourth.weights}`, worse: g.fourth.onePick / Math.max(1, g.fourth.weights) > g.control.onePick / Math.max(1, g.control.weights) },
++    { label: 'Pick vs random', tip: 'Mean hidden response (A-resp) of the pick, against a random pick from the same pool. The gap is what the learning found.', a: `${g.control.chosen.toFixed(2)} vs ${g.control.random.toFixed(2)}`, b: `${g.fourth.chosen.toFixed(2)} vs ${g.fourth.random.toFixed(2)}`, worse: g.fourth.chosen - g.fourth.random < g.control.chosen - g.control.random },
++  ]
++  return (
++    <section aria-label="Pool and diagnosis" className="space-y-8" data-sim-pool>
++      <h2 className={HEAD}><Layers size={12} aria-hidden="true" /> The pool and what the learner did · seed iter1 · A-resp<InfoTip label="Pool">{p.rule}. Candidates: Wellness practices of the catalogue ({p.wellnessScript} of {p.catalogue.toLocaleString('en')} AKPs) that serve the StateFlip area and the chapter’s stage, not dormant, not unfit, plus the plan’s own leads.{p.shortlist ? ` The fix: a shortlist of ${p.shortlist} per stage (each tried about ${p.triesEach} times in ${p.stageChapters} chapters a stage).` : ''}</InfoTip></h2>
++      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
++        <div className={`${CARD} min-w-0`}>
++          <p className={HEAD}>AKPs to choose from</p>
++          <p className="mt-6 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-pool-distinct>{p.distinct}</p>
++          <p className="mt-4 text-12 text-adm-ink-2">{Math.min(...sizes)}–{Math.max(...sizes)} per stage · Iteration 3rd: the plan’s own {g.control.poolMean.toFixed(1)} on average</p>
++        </div>
++        <div className={`${CARD} min-w-0 overflow-x-auto`}>
++          <table className="w-full text-13">
++            <thead><tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted"><th className="py-2 font-semibold">What the learner did</th><th className="font-semibold">3rd · plan’s leads</th><th className="font-semibold">This run</th></tr></thead>
++            <tbody>
++              {rows.map((r) => (
++                <tr key={r.label} className="border-t border-adm-line" data-sim-diag={r.label}>
++                  <td className="py-4 pr-8"><span className="inline-flex items-center gap-4 text-adm-ink">{r.label}<InfoTip label={r.label}>{r.tip}</InfoTip></span></td>
++                  <td className="tabular-nums text-adm-ink-2">{r.a}</td>
++                  <td className={`tabular-nums font-semibold ${r.worse ? 'text-adm-critical-ink' : 'text-adm-ink'}`}>{r.b}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </div>
++    </section>
++  )
++}

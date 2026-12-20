@@ -1,35 +1,45 @@
 import type { Preview, Decorator } from '@storybook/react-vite'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthProvider } from '../src/auth/AuthContext'
 import { AudioPlayerProvider } from '../src/audio/AudioPlayerContext'
 import { ChatSessionProvider } from '../src/chat/ChatSessionContext'
 import { FeatureFlagsProvider } from '../src/demo/FeatureFlags'
+import { createQueryClient } from '../src/lib/queryClient'
 import '../src/index.css'
+
+const queryClient = createQueryClient()
 
 /**
  * Every real screen in this app sits under this same stack (see
- * `src/main.tsx` / `src/App.tsx`) — Router, then Auth, then the audio deck,
- * then the cockpit thread, then the feature-flag console. A component here
- * that reads `useAuth()` or does a `<Link>` would otherwise throw the moment
- * its story tries to render, with an error that names React context and not
- * the actual missing piece.
+ * `src/main.tsx` and `src/App.tsx`): TanStack Query's client (U048), the
+ * router, then the feature flags, auth, the audio deck and the cockpit
+ * thread, in that order. A component here that reads `useAuth()`, a flag or
+ * a query, or does a `<Link>`, would otherwise throw the moment its story
+ * tries to render, with an error that names React context and not the actual
+ * missing piece. Re-check this against `App.tsx` after every merge from
+ * `web_app`: the 2026-12-20 merge found every story blank on "No QueryClient
+ * set": U048 had added a provider this stack lacked.
  *
  * `MemoryRouter` rather than `BrowserRouter`: Storybook's own iframe URL is
  * not this app's routing, and a memory router keeps the two from fighting
- * over `window.location`.
+ * over `window.location`. `StagingBar` and `SiteLock` are left out: they are
+ * chrome around the app, not context a component reads.
  */
 const withAppProviders: Decorator = (Story) => (
-  <MemoryRouter initialEntries={['/']}>
-    <AuthProvider>
-      <AudioPlayerProvider>
-        <ChatSessionProvider>
-          <FeatureFlagsProvider>
-            <Story />
-          </FeatureFlagsProvider>
-        </ChatSessionProvider>
-      </AudioPlayerProvider>
-    </AuthProvider>
-  </MemoryRouter>
+  <QueryClientProvider client={queryClient}>
+    <MemoryRouter initialEntries={['/']}>
+      <FeatureFlagsProvider>
+        <AuthProvider>
+          <AudioPlayerProvider>
+            <ChatSessionProvider>
+              <Story />
+            </ChatSessionProvider>
+          </AudioPlayerProvider>
+        </AuthProvider>
+      </FeatureFlagsProvider>
+    </MemoryRouter>
+  </QueryClientProvider>
 )
 
 const preview: Preview = {

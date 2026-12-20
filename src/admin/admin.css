@@ -11,22 +11,45 @@
   --color-adm-hover: #f4f3f0;
   --color-adm-line: #e4e2dc;
   --color-adm-ink: #1c1a17;
-  --color-adm-ink-2: #52514e;
-  --color-adm-muted: #8a8880;
+  --color-adm-ink-2: #45443f;
+  --color-adm-muted: #63615a;
   --color-adm-accent: #3c2405;
   --color-adm-sidebar: #241503;
+  /* adminNav2 rail: the active marker and focus ring (U143) */
+  --color-adm-gold: #f2c14e;
+  /* Warm editorial accent ink & tint for report headings, eyebrows, and callouts (AA safe) */
+  --color-adm-brand-ink: #9a5b0c;
+  --color-adm-brand-soft: rgba(217, 138, 15, 0.09);
 
   /* Categorical series (validated: adjacent ΔE 9.1 CVD / 22.9 normal on #fff) */
   --color-adm-s1: #2a78d6;
   --color-adm-s2: #eb6834;
   --color-adm-s3: #1baf7a;
   --color-adm-s4: #eda100;
+  /* Two more for the seven AKP families (U149): violet and magenta, so no two
+     families share a hue; each family also has its own shape. */
+  --color-adm-s5: #8a5cd6;
+  --color-adm-s6: #c2418f;
 
   /* Status — reserved, never reused as a series */
   --color-adm-good: #0ca30c;
   --color-adm-warning: #fab219;
   --color-adm-serious: #ec835a;
   --color-adm-critical: #d03b3b;
+
+  /* Text in a status or series hue (U161, J216). The status and series
+     colours above are for marks, bars and tints; as text they fail WCAG AA
+     (#0ca30c on its own tint is 2.9:1). These "-ink" tokens are the same hues
+     made dark enough in light mode and light enough in dark mode to reach
+     4.5:1 on the surface, the page and every tint up to 18%. Text in a status
+     colour uses these, never the mark colour. Checked by npm run qa:contrast. */
+  --color-adm-good-ink: #087008;
+  --color-adm-critical-ink: #a82828;
+  --color-adm-serious-ink: #9a4210;
+  --color-adm-info-ink: #1b5aa8;
+  /* A solid series-1 fill that carries text, and the text on it. */
+  --color-adm-s1-solid: #1f62b8;
+  --color-adm-on-solid: #ffffff;
 
   /* Chart chrome */
   --color-adm-grid: #ebe9e3;
@@ -49,14 +72,25 @@
     --color-adm-line: #302e29;
     --color-adm-ink: #f5f4f0;
     --color-adm-ink-2: #c3c2b7;
-    --color-adm-muted: #8a8880;
+    --color-adm-muted: #a3a097;
     --color-adm-accent: #ffd242;
     --color-adm-sidebar: #0e0d0c;
+    --color-adm-brand-ink: #f5c451;
+    --color-adm-brand-soft: rgba(245, 196, 81, 0.12);
+
+    --color-adm-good-ink: #5acb5a;
+    --color-adm-critical-ink: #f28a8a;
+    --color-adm-serious-ink: #f2a27f;
+    --color-adm-info-ink: #7fb3f2;
+    --color-adm-s1-solid: #5b9cf0;
+    --color-adm-on-solid: #131211;
 
     --color-adm-s1: #3987e5;
     --color-adm-s2: #d95926;
     --color-adm-s3: #199e70;
     --color-adm-s4: #c98500;
+    --color-adm-s5: #9d74e6;
+    --color-adm-s6: #d65aa3;
 
     --color-adm-grid: #2c2b28;
     --color-adm-axis: #3a3833;
@@ -70,15 +104,130 @@
   --color-adm-line: #302e29;
   --color-adm-ink: #f5f4f0;
   --color-adm-ink-2: #c3c2b7;
-  --color-adm-muted: #8a8880;
+  --color-adm-muted: #a3a097;
   --color-adm-accent: #ffd242;
   --color-adm-sidebar: #0e0d0c;
+  --color-adm-brand-ink: #f5c451;
+  --color-adm-brand-soft: rgba(245, 196, 81, 0.12);
+
+  --color-adm-good-ink: #5acb5a;
+  --color-adm-critical-ink: #f28a8a;
+  --color-adm-serious-ink: #f2a27f;
+  --color-adm-info-ink: #7fb3f2;
+  --color-adm-s1-solid: #5b9cf0;
+  --color-adm-on-solid: #131211;
 
   --color-adm-s1: #3987e5;
   --color-adm-s2: #d95926;
   --color-adm-s3: #199e70;
   --color-adm-s4: #c98500;
+  --color-adm-s5: #9d74e6;
+  --color-adm-s6: #d65aa3;
 
   --color-adm-grid: #2c2b28;
   --color-adm-axis: #3a3833;
+}
+
+/* Native controls follow the admin theme (U099). Without this, a <select>'s
+   option list and checkboxes stayed light in dark mode: light text on a white
+   list. .adm-root is on the admin shell and on the portaled Modal and
+   SidePanel, which render outside it. The consumer app stays light-only. */
+/* The admin's own ink (U161, J216). Without it, any text with no colour
+   class inherited the consumer body colour, espresso #3c2405, which is 1.2:1
+   on the dark theme's surface: the "dark brown numbers on near-black" in the
+   Buyer agent tables. In the base layer so every text-* utility still wins. */
+@layer base {
+  .adm-root { color: var(--color-adm-ink); }
+  /* U231 (J320): body 16/1.6 in three weights (400/500/600), figures in
+     tables and numbers tabular so columns line up. */
+  .adm-root { font-size: 16px; line-height: 1.6; }
+  .adm-root :is(table, td, th, dd, [data-key-fact], .tabular-nums) { font-variant-numeric: tabular-nums; }
+  .adm-root :is(h1, h2, h3) { text-wrap: balance; }
+}
+
+/* Feature review report (/admin/feature-review/print). The report renders
+   through a portal into <body>; while it is open the app shell (#root, with
+   the staging bar and every overlay) is hidden, on screen and in print. */
+body:has(.frp) #root { display: none; }
+.frp-page + .frp-page { margin-top: 32px; padding-top: 32px; border-top: 1px dashed var(--color-adm-line); }
+.frp-cover { min-height: 900px; }
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html, body { background: #fff !important; }
+  .frp-noprint { display: none !important; }
+  .frp-page { break-after: page; }
+  .frp-page:last-child { break-after: auto; }
+  .frp-page + .frp-page { margin-top: 0; padding-top: 0; border-top: 0; }
+  .frp-cover { min-height: 250mm; }
+  .frp :is(figure, tr, li, .break-inside-avoid, .frp-mock) { break-inside: avoid; }
+  .frp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Roadmap report (/admin/roadmap/print): the timeline sits on a landscape
+     A4 page and is scaled to its width; headings stay with what follows. */
+  @page rmland { size: A4 landscape; margin: 6mm; }
+  /* Chromium lays every page out at the first page's width, so the landscape
+     page is given its own printable width (297mm less the margins). */
+  .rmp-land { page: rmland; width: 285mm; max-width: none; }
+  @page rmport { size: A4; margin: 12mm 12mm 14mm; }
+  .rmp .frp-page:not(.rmp-land) { page: rmport; }
+  .rmp-gantt > div { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .rmp-gantt svg { width: auto !important; height: 167mm !important; max-width: 100%; margin: 0 auto; }
+  .rmp :is(h2, h3) { break-after: avoid; }
+  .rmp .rmp-card { break-inside: avoid; }
+}
+.adm-root { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .adm-root { color-scheme: dark; }
+}
+:root[data-theme='dark'] .adm-root { color-scheme: dark; }
+.adm-root select option,
+.adm-root select optgroup { background-color: var(--color-adm-surface); color: var(--color-adm-ink); }
+
+/* One select style for the whole admin (U100). The native arrow sat against
+   the right edge (the selects use px-10), so text, arrow and border crowded
+   each other, differently per browser. Unlayered, so it beats the px-10
+   utility. The chevron is the muted ink, readable in both themes. */
+.adm-root select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a8880' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.adm-root select:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* U142 (J203), RELEASES.adminNav2: one stat style and a 12px floor.
+   StatCard labels read in sentence case like the report tiles, and nothing in
+   the admin renders below 12px (the 10-11px utilities were the workhorses).
+   Unlayered, so it wins over Tailwind's utilities layer. */
+.adm-root[data-nav2] [data-stat-label] {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 12px;
+}
+/* Keep small eyebrow kickers & badges crisply differentiated from 14px body text
+   while preserving readable 12px floor (instead of flattening all 11px labels up to 13px). */
+.adm-root .text-10 {
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.adm-root .text-11 {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* U235 (J324): admin density. The product owner found the admin too airy:
+   section gaps of 40–48px and 28–32px card padding on pages that set their
+   own spacing. Unlayered, so it wins over the utilities, and scoped to the
+   admin's <main> (the consumer app never carries .adm-root). Section gaps
+   become 24px on a phone and 32px on desktop; the largest card paddings
+   become 20px. Hierarchy is carried by READ's type and rules instead. */
+.adm-root main :is(.gap-40, .gap-48) { gap: 24px; }
+.adm-root main :is(.p-28, .p-32) { padding: 20px; }
+@media (min-width: 1024px) {
+  .adm-root main :is(.gap-40, .gap-48, .lg\:gap-40, .lg\:gap-48) { gap: 32px; }
+  .adm-root main :is(.lg\:p-28, .lg\:p-32) { padding: 20px; }
 }

@@ -100,7 +100,7 @@ export function AiMonitoring() {
 
       {avgP95 > 2900 && (
         <div className="flex items-start gap-10 rounded-12 border border-adm-serious/40 bg-adm-serious/10 p-14">
-          <AlertTriangle size={16} className="mt-1 shrink-0 text-adm-serious" />
+          <AlertTriangle size={16} className="mt-1 shrink-0 text-adm-serious-ink" />
           <div>
             <p className="text-13 font-medium text-adm-ink">p95 latency above the 2.9s objective</p>
             <p className="mt-2 text-12 text-adm-ink-2">

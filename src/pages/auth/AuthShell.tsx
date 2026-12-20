@@ -1,9 +1,9 @@
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import authHero from '../../assets/auth-hero.png'
 import { AureliaLogo } from '../../components/ui/AureliaLogo'
 import { useHiddenScrollbars } from '../../hooks/useHiddenScrollbars'
-import { MobileStatusBar } from '../../components/ui/MobileStatusBar'
 
 interface AuthShellProps {
   /** Sits where the Sign In / Sign Up tabs do — tabs, or a plain title. */
@@ -14,9 +14,9 @@ interface AuthShellProps {
 }
 
 /**
- * The frame every account screen shares: status bar, back arrow, the header
- * slot, and the mark. Four screens use it, so the chrome is defined once and a
- * change to it cannot leave one of them looking different from the rest.
+ * The frame every account screen shares: back arrow, the header slot, and
+ * the mark. Four screens use it, so the chrome is defined once and a change
+ * to it cannot leave one of them looking different from the rest.
  */
 export function AuthShell({ header, backTo, children }: AuthShellProps) {
   const navigate = useNavigate()
@@ -25,16 +25,13 @@ export function AuthShell({ header, backTo, children }: AuthShellProps) {
   return (
     <div className="flex min-h-full flex-col items-center bg-background-default lg:justify-center lg:px-24 lg:py-48">
       <div className="w-full max-w-[402px] lg:mx-auto">
-        <div className="sticky top-0 z-40 bg-background-default/80 backdrop-blur-md lg:hidden">
-          <MobileStatusBar />
-        </div>
         <div className="px-24 pt-16 lg:px-0 lg:pt-0">
           <div className="relative flex h-44 items-center justify-center">
             <button
               type="button"
               aria-label="Back"
               onClick={() => navigate(backTo)}
-              className="absolute left-0 flex size-44 items-center justify-center rounded-full bg-surface-default text-icon-default"
+              className="absolute left-0 flex size-44 items-center justify-center rounded-12 bg-surface-default text-icon-default"
             >
               <ArrowLeft size={20} />
             </button>
@@ -52,31 +49,39 @@ export function AuthShell({ header, backTo, children }: AuthShellProps) {
   )
 }
 
-/** Shared between Sign In and Sign Up, which are one control in two places. */
-export function AuthTabs({ value }: { value: 'Sign In' | 'Sign Up' }) {
+/**
+ * The photo band Sign In moved to (Figma 16698:15285) — reused, shorter, as
+ * the header for Sign Up and Forgot Password so all three read as one
+ * family. Sign In's own ratio is pinned to its Figma frame and stays a
+ * bespoke layout in `SignInPage`; this is deliberately a plainer, shorter
+ * band with no exact spec of its own, because both of these screens carry a
+ * real form that needs room to scroll below it rather than to live inside a
+ * fixed-height panel sized for two buttons and a line of legal text.
+ */
+export function AuthPhotoHeader({ backTo }: { backTo: string }) {
   const navigate = useNavigate()
-  const options = [
-    { label: 'Sign In', to: '/login' },
-    { label: 'Sign Up', to: '/signup' },
-  ] as const
-
   return (
-    <div className="inline-flex gap-4 rounded-full bg-background-elevated p-4">
-      {options.map((option) => {
-        const active = option.label === value
-        return (
-          <button
-            key={option.label}
-            type="button"
-            onClick={() => navigate(option.to)}
-            className={`text-style-label rounded-full px-20 py-8 transition-colors ${
-              active ? 'bg-surface-default text-text-strong' : 'bg-transparent text-text-secondary'
-            }`}
-          >
-            {option.label}
-          </button>
-        )
-      })}
+    <div className="relative h-[200px] w-full shrink-0 overflow-hidden">
+      {/* Same supplied background as Sign In, not an Unsplash stand-in. */}
+      <img src={authHero} alt="" className="absolute inset-0 size-full object-cover" />
+      <div
+        className="absolute inset-x-0 bottom-0 h-2/3"
+        style={{ background: 'linear-gradient(180deg, transparent 0%, var(--color-background-default) 100%)' }}
+      />
+      <button
+        type="button"
+        aria-label="Back"
+        onClick={() => navigate(backTo)}
+        className="u-press absolute left-16 top-16 flex size-44 items-center justify-center rounded-12 bg-black/30 text-white backdrop-blur-sm"
+      >
+        <ArrowLeft size={20} />
+      </button>
+      {/* pointer-events-none: this spans the full width to center the mark,
+          and without it the empty part of that strip sits over the back
+          button (both at top-16) and swallows its clicks. */}
+      <div className="pointer-events-none absolute inset-x-0 top-16 flex justify-center">
+        <AureliaLogo inverse iconSize={32} />
+      </div>
     </div>
   )
 }

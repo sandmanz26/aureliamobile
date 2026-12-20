@@ -1,3 +1,6 @@
+import { BUILD } from '../lib/build'
+import { readString, removeKey, writeString } from '../lib/storage'
+
 /**
  * The shared password in front of the whole site.
  *
@@ -13,7 +16,12 @@
  * keep it out of the bundle.
  */
 export const SITE_PASSWORD =
-  import.meta.env.VITE_SITE_PASSWORD?.trim() || 'aurelia-preview'
+  import.meta.env.VITE_SITE_PASSWORD?.trim() ||
+  // Staging and production keep different defaults: staging moved to
+  // AURELIA3.0 on request; production stays on AURELIA2.0. Visitors who
+  // unlocked staging with the old one are asked again, because the stored
+  // unlock is the password itself.
+  (BUILD.environment === 'production' ? 'AURELIA2.0' : 'AURELIA3.0')
 
 /** Per-browser, so nobody retypes it on every reload. */
 export const UNLOCK_KEY = 'aurelia.site.unlocked'
@@ -24,25 +32,14 @@ export const UNLOCK_KEY = 'aurelia.site.unlocked'
  * supposed to let in, so every access is guarded and failure means "locked".
  */
 export function hasUnlocked(): boolean {
-  try {
-    return window.localStorage.getItem(UNLOCK_KEY) === SITE_PASSWORD
-  } catch {
-    return false
-  }
+  return readString(UNLOCK_KEY) === SITE_PASSWORD
 }
 
 export function rememberUnlock() {
-  try {
-    window.localStorage.setItem(UNLOCK_KEY, SITE_PASSWORD)
-  } catch {
-    // Unlocked for this page view only. Better than refusing to open.
-  }
+  // If storage refuses, it is unlocked for this page view only. Better than refusing to open.
+  writeString(UNLOCK_KEY, SITE_PASSWORD)
 }
 
 export function forgetUnlock() {
-  try {
-    window.localStorage.removeItem(UNLOCK_KEY)
-  } catch {
-    // Nothing stored to clear.
-  }
+  removeKey(UNLOCK_KEY)
 }

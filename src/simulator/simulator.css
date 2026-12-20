@@ -1,0 +1,30 @@
+/* /simulator: data flowing along the lit edges, and a soft fade between steps. */
+@keyframes sim-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.sim-flow {
+  animation: sim-flow 0.9s linear infinite;
+}
+.sim-node {
+  transition: opacity 300ms ease;
+}
+@keyframes sim-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.sim-in {
+  animation: sim-in 320ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-flow,
+  .sim-in {
+    animation: none;
+  }
+  .sim-node {
+    transition: none;
+  }
+}

@@ -1,4 +1,7 @@
 import { Fragment, useId, useState } from 'react'
+import { JournalView } from '../components/daily/JournalView'
+import { RELEASES } from '../versions/releases'
+import type { ComponentType } from 'react'
 import {
   ArrowLeft,
   ArrowUp,
@@ -6,34 +9,53 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
-  Library,
   Pencil,
   Play,
   RotateCcw,
   Send,
-  Sparkles,
   Target,
   Users,
+  NotebookText,
 } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ChartMediumIcon, NoteIcon } from '../components/ui/AureliaIcons'
+import { PageMeta } from '../components/PageMeta'
 import { CoverImage } from '../components/ui/CoverImage'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { progressFor, writeObjective } from '../lib/progress'
+import { CARD_SHADOW } from '../lib/shadows'
 import { ObjectiveSheet } from '../components/ui/ObjectiveSheet'
 import type { ProgressTab, Version } from '../lib/progress'
+import { LineageSheet } from '../components/ui/LineageTreeCard'
 import { findSession, isPublished } from '../lib/sessions'
 import { useChatSession } from '../chat/ChatSessionContext'
+import { analysisForSession } from '../lib/wellnessAnalysis'
+import { useUiVersion } from '../versions/useUiVersion'
+import { useV15 } from '../v15/useV15'
+import { CURRENT_USER } from '../lib/people'
 
-/** The card shadow every surface in this design shares (Figma effect 16520:822). */
-const CARD_SHADOW = 'shadow-[0_5px_24px_4px_rgba(0,0,0,0.05)]'
+type TabIcon = ComponentType<{ size?: number; className?: string }>
 
-const TABS: { id: ProgressTab; label: string; icon: typeof Library }[] = [
-  { id: 'chapters', label: 'Chapters', icon: Library },
+/** The two icons the catalogue doesn't have a lucide match for — Aurelia's
+ *  own SVGs (AureliaIcons), which follow the chip's text colour. */
+function ChaptersIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return <NoteIcon size={size} className={className} />
+}
+function InsightIcon({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return <ChartMediumIcon size={size} className={className} />
+}
+
+const TABS: { id: ProgressTab; label: string; icon: TabIcon }[] = [
+  { id: 'chapters', label: 'Chapters', icon: ChaptersIcon },
   { id: 'social', label: 'Social Impact', icon: Users },
-  { id: 'insights', label: 'Insights', icon: Sparkles },
+  // U068 (Figma 16906:5450): the daily check-ins, between Social Impact and Insights.
+  ...(RELEASES.dailyCheckIn ? [{ id: 'journal' as const, label: 'Journal', icon: NotebookText }] : []),
+  { id: 'insights', label: 'Insights', icon: InsightIcon },
 ]
 
-/** The frame's chips: 35 tall, radius 40, 12/8 padding, 8 to the label, 7 apart. */
+/** The frame's chips: 35 tall, 12/8 padding, 8 to the label, 7 apart — a
+ *  closed rounded-rect corner, not a stadium pill; the `radius 40` this
+ *  comment used to claim doesn't match this screen's own reference. */
 function Tab({
   active,
   label,
@@ -42,7 +64,7 @@ function Tab({
 }: {
   active: boolean
   label: string
-  icon: typeof Library
+  icon: TabIcon
   onClick: () => void
 }) {
   return (
@@ -50,7 +72,7 @@ function Tab({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex h-35 shrink-0 items-center gap-8 rounded-full border px-12 text-[12px] leading-[19px] transition-colors ${
+      className={`flex h-35 shrink-0 items-center gap-8 rounded-12 border px-12 text-[12px] leading-[19px] transition-colors ${
         active
           ? 'border-text-primary bg-text-primary text-text-inverse'
           : 'border-[#d6d6d6] bg-transparent text-text-primary'
@@ -259,12 +281,24 @@ export function ProgressPage() {
   const [params, setParams] = useSearchParams()
   const session = findSession(slug)
   const [openVersion, setOpenVersion] = useState<string | null>('v3')
+  const [lineageOpen, setLineageOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   // Bumped on save so the card re-reads the objective, which lives in lib/
   // rather than here — the screen is not where a goal should be kept.
   const [saved, setSaved] = useState(0)
+  const v4 = useUiVersion() >= 4
+  // v15: Social Impact also lives in Progress, as Others (all your sessions together); this tab stays the one session's view.
+  const v15 = useV15()
 
   if (!session) return <Navigate to="/sessions" replace />
+  // v4 (U051, simplification D5): this page is retired. Each of its tabs
+  // repeated something with a home of its own: Chapters (version history) is
+  // Session details, Insights is the Analysis page, Social Impact is the
+  // session's stats in Session details. Old links still land somewhere true.
+  if (v4 && !RELEASES.aboutPage) {
+    const analysis = params.get('tab') === 'insights' ? analysisForSession(session.slug) : undefined
+    return <Navigate to={analysis ? `/wellness/analysis/${analysis.id}` : `/session/${session.slug}`} replace />
+  }
 
   // Social Impact has nothing to report until the world can reach the session.
   // The frame draws that as its own screen, ending in the one action that
@@ -277,7 +311,8 @@ export function ProgressPage() {
 
   return (
     <div className="min-h-dvh bg-background-default pb-40">
-      <div className="mx-auto w-full max-w-[402px] lg:max-w-[720px]">
+      <PageMeta title={`${session.title} — Progress`} />
+      <div className="mx-auto w-full max-w-[402px] lg:max-w-[960px]">
         {/* Header: 68 tall on the page gutter, 20 between the back button and
             the title, which is Regular 24/24 like every other screen title. */}
         <header className="u-sticky-top flex h-68 items-center gap-16 px-20">
@@ -286,14 +321,15 @@ export function ProgressPage() {
               type="button"
               aria-label="Back"
               onClick={() => navigate(-1)}
-              className={`flex size-44 shrink-0 items-center justify-center rounded-full bg-surface-default text-icon-strong ${CARD_SHADOW}`}
+              className={`flex size-44 shrink-0 items-center justify-center rounded-12 bg-surface-default text-icon-strong ${CARD_SHADOW}`}
             >
               <ArrowLeft size={20} />
             </button>
             {/* "Insights" in the frame, and it is what the ... menu that
                 opens this screen calls it. It said "Sessions", which is a
                 different screen. */}
-            <h1 className="truncate text-[24px] font-normal! leading-[24px] text-text-primary">Insights</h1>
+            {/* Figma Session/Insights/Journal (16906:5450) titles it About (J083). */}
+            <h1 className="truncate text-[24px] font-normal! leading-[24px] text-text-primary">{RELEASES.aboutPage ? 'About' : 'Insights'}</h1>
           </div>
         </header>
 
@@ -416,6 +452,18 @@ export function ProgressPage() {
 
           {tab === 'social' && !unpublished && (
             <div className="flex flex-col gap-16">
+              {v15 && session.author === CURRENT_USER && (
+                <Link
+                  to="/wellness"
+                  state={{ tab: 'Others' }}
+                  data-v15-impact-all=""
+                  className="u-press flex min-h-[44px] items-center gap-8 rounded-16 bg-[#FFF7EA] px-14 text-[14px] leading-[20px] text-text-primary"
+                >
+                  <Users size={16} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
+                  <span className="min-w-0 flex-1">This session only. All your sessions together are in Progress.</span>
+                  <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[#C98A00]" />
+                </Link>
+              )}
               {/* 174 tall: one 180-wide tile beside two 81s, as the frame has
                   it — earnings is the figure the other two explain. */}
               <div className="flex h-174 gap-12">
@@ -510,9 +558,16 @@ export function ProgressPage() {
                     </Fragment>
                   ))}
                 </div>
-                <button type="button" className="u-press w-fit text-[12px] leading-[18px] text-[#525252]">
-                  See All ({progress.lineageTotal})
+                {/* U037: was a dead button counting a hardcoded 10 under a
+                    three-row list. Opens the same full tree as the player. */}
+                <button
+                  type="button"
+                  onClick={() => setLineageOpen(true)}
+                  className="u-press w-fit text-[12px] leading-[18px] text-[#525252]"
+                >
+                  See All
                 </button>
+                {lineageOpen && <LineageSheet session={session} onClose={() => setLineageOpen(false)} />}
               </section>
             </div>
           )}
@@ -520,6 +575,8 @@ export function ProgressPage() {
           {/* Figma "Frame 97" (16523:19792) — 12 between cards, not 16, and
               each is 16 all round with the glyph 12 from a column that runs
               title, body, date at 8 apart. */}
+          {tab === 'journal' && <JournalView />}
+
           {tab === 'insights' && (
             <div className="flex flex-col gap-12">
               {progress.insights.map((insight) => (
@@ -527,10 +584,7 @@ export function ProgressPage() {
                   key={insight.id}
                   className={`flex gap-12 rounded-[20px] bg-surface-default p-16 ${CARD_SHADOW}`}
                 >
-                  {/* Outline in the frame (`vuesax/outline/star`), not a
-                      filled glyph — it sits beside body copy, and a solid mark
-                      at 20 outweighs the sentence it introduces. */}
-                  <Sparkles size={20} aria-hidden="true" className="shrink-0 text-text-primary" />
+                  <InsightIcon size={20} className="shrink-0" />
                   <div className="flex min-w-0 flex-1 flex-col gap-8">
                     <h2 className="text-[14px] leading-[19px] text-text-primary">{insight.title}</h2>
                     <p className="text-[12px] font-light! leading-[19px] text-[#525252]">{insight.body}</p>

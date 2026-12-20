@@ -1,0 +1,880 @@
+From 5270d1de05b7a21eec17a46f9e2f10500a4ae755 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 00:34:45 +0000
+Subject: [PATCH] v8: Aurelia story style for the collectible cards, deck and
+ journey (U229, J318)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/components/wellness/CollectibleCardV8.tsx | 111 ++++++----
+ src/components/wellness/JourneyStoryV8.tsx    |  91 ++++----
+ src/components/wellness/JourneyV8.tsx         |   9 +-
+ src/components/wellness/RecommendDeckV8.tsx   |  47 ++--
+ src/styles/versions.css                       | 209 +++++++++---------
+ 5 files changed, 250 insertions(+), 217 deletions(-)
+
+diff --git a/src/components/wellness/CollectibleCardV8.tsx b/src/components/wellness/CollectibleCardV8.tsx
+index 9e5eca2..e1c9f80 100644
+--- a/src/components/wellness/CollectibleCardV8.tsx
++++ b/src/components/wellness/CollectibleCardV8.tsx
+@@ -1,16 +1,19 @@
+ import type { ReactNode } from 'react'
+ import type { CardStat } from '../../lib/journeyStory'
++import { AureliaLogo } from '../ui/AureliaLogo'
+ 
+ /**
+- * The collectible flip card, design v8 (U228, J317): the business owner's
+- * Wrapped reference ("5th top artist" card) in Aurelia's colours. A near-black
+- * card with a sparkle grain, a vertical iridescent band reading
+- * "AURELIA · <band>", a circular cover with a soft rim, a big heavy condensed
+- * title and two small-caps stats. The back mirrors the band to the left and
+- * carries why, three facts, a power out of 100 and the top track/technique.
+- * Shared by the "For you" deck and the story's "What helped most" card.
+- * The flip itself is CSS (.v8-flip in versions.css); reduced motion swaps
+- * faces without turning.
++ * The collectible flip card, design v8. U228 (J317) drew it after the
++ * business owner's Wrapped reference; U229 (J318) keeps the interaction and
++ * redraws it in Aurelia's own language ("replicates Spotify too much"): one
++ * rounded espresso card with a fine gold hairline, a gold-foil top ribbon
++ * with the Aurelia mark and the StateFlip phase (Mood / Habit / Skill), a
++ * cover in a gold ring with a soft glow, the title in cream at 850 with
++ * comfortable tracking, and gold small-caps labels. The back carries why,
++ * three facts, a power out of 100 on a thin gold meter and the top
++ * track/technique. Shared by the "For you" deck and the story's "What helped
++ * most" card. The flip is CSS (.v8-flip in versions.css); reduced motion
++ * swaps faces without turning.
+  */
+ 
+ export interface CollectibleBack {
+@@ -20,6 +23,17 @@ export interface CollectibleBack {
+   top: CardStat
+ }
+ 
++/** Phase accents from the tokens: rose (red-300), amber-400, green-300. */
++const PHASE_DOT: Record<string, string> = {
++  Mood: 'bg-red-300',
++  Habit: 'bg-amber-400',
++  Skill: 'bg-green-300',
++}
++
++function phaseOf(stats: CardStat[], facts: CardStat[] = []): string | undefined {
++  return [...stats, ...facts].find((s) => s.label === 'Phase' || s.label === 'Starts')?.value
++}
++
+ export function CollectibleCardV8({
+   band,
+   bandNumber,
+@@ -30,9 +44,9 @@ export function CollectibleCardV8({
+   art,
+   flipped,
+ }: {
+-  /** After "AURELIA ·", e.g. "FOR YOU · #1". */
++  /** The ribbon's label, e.g. "For you · No. 1". */
+   band: string
+-  /** The small number at the foot of the band (the power). */
++  /** The power, shown at the ribbon's end. */
+   bandNumber: number
+   title: string
+   stats: CardStat[]
+@@ -42,54 +56,59 @@ export function CollectibleCardV8({
+   art?: ReactNode
+   flipped: boolean
+ }) {
++  const phase = phaseOf(stats, back.facts)
+   return (
+     <span className="v8-flip block size-full" data-flipped={flipped}>
+       <span className="v8-flip-inner relative block size-full">
+-        {/* Front: band on the right */}
+-        <span className="v8-face v8-face-front absolute inset-0 flex">
+-          <span className="v8-card-body v8-sparkle relative flex min-w-0 flex-1 flex-col rounded-l-[32px] rounded-tr-[48px] rounded-br-8 px-20 pb-20 pt-24">
+-            <span className="relative mx-auto block size-[148px] shrink-0 overflow-hidden rounded-full bg-[radial-gradient(circle_at_30%_30%,#6B3A10,#1E0F02)] shadow-[0_0_0_3px_rgba(255,255,255,0.55),0_0_0_6px_rgba(255,255,255,0.08),0_12px_32px_rgba(0,0,0,0.6)]">
++        {/* Front */}
++        <span className="v8-face v8-face-front v8-card-body absolute inset-0 flex flex-col overflow-hidden rounded-[32px]">
++          <Ribbon text={band} n={bandNumber} phase={phase} />
++          <span className="relative flex min-h-0 flex-1 flex-col px-20 pb-20 pt-20">
++            <span className="relative mx-auto block size-[140px] shrink-0 overflow-hidden rounded-full bg-[radial-gradient(circle_at_30%_30%,#7D4E09,#241503)] shadow-[0_0_0_1px_rgba(255,210,66,0.85),0_0_0_7px_rgba(242,183,5,0.12),0_0_48px_rgba(242,183,5,0.35)]">
+               {cover ? <img src={cover} alt="" draggable={false} className="pointer-events-none size-full object-cover" /> : art}
++              {cover && <span className="absolute inset-0 bg-[linear-gradient(160deg,rgba(255,210,66,0.35),rgba(255,136,27,0.15)_50%,rgba(36,21,3,0.45))] mix-blend-soft-light" aria-hidden="true" />}
+             </span>
+-            <span className="v8-iri-text v8-cond mt-auto block pt-16 text-[40px] leading-[40px]">{title}</span>
+-            <span className="mt-12 block h-px w-full bg-white/40" aria-hidden="true" />
++            <span className="v8-num mt-auto block pt-12 text-[34px] leading-[38px] text-gold-100">{title}</span>
++            <span className="mt-12 block h-px w-full bg-[linear-gradient(90deg,rgba(255,210,66,0.7),rgba(255,210,66,0))]" aria-hidden="true" />
+             <span className="mt-10 grid grid-cols-2 gap-12">
+               {stats.map((s) => (
+                 <Stat key={s.label} s={s} />
+               ))}
+             </span>
+           </span>
+-          <Band text={band} n={bandNumber} side="right" />
+         </span>
+ 
+-        {/* Back: band on the left */}
+-        <span className="v8-face v8-face-back absolute inset-0 flex">
+-          <Band text={band} n={bandNumber} side="left" />
+-          <span className="v8-card-body v8-sparkle relative flex min-w-0 flex-1 flex-col rounded-r-[32px] rounded-tl-8 rounded-bl-8 rounded-tr-[48px] px-20 pb-20 pt-24">
+-            <span className="v8-iri-text v8-cond block text-[32px] leading-[34px]">{title}</span>
+-            <span className="mt-8 block text-[13px] leading-[18px] text-white/75">{back.why}</span>
+-            <span className="mt-12 block h-px w-full bg-white/40" aria-hidden="true" />
++        {/* Back */}
++        <span className="v8-face v8-face-back v8-card-body absolute inset-0 flex flex-col overflow-hidden rounded-[32px]">
++          <Ribbon text={band} n={bandNumber} phase={phase} />
++          <span className="relative flex min-h-0 flex-1 flex-col px-20 pb-20 pt-18">
++            <span className="v8-num block text-[28px] leading-[32px] text-gold-100">{title}</span>
++            <span className="mt-6 block text-[13px] leading-[18px] text-gold-50/75">{back.why}</span>
++            <span className="mt-12 block h-px w-full bg-[linear-gradient(90deg,rgba(255,210,66,0.7),rgba(255,210,66,0))]" aria-hidden="true" />
+             <span className="mt-12 grid grid-cols-2 gap-x-12 gap-y-14">
+               {back.facts.map((s) => (
+                 <Stat key={s.label} s={s} />
+               ))}
+               <span className="flex min-w-0 flex-col">
+                 <span className="v8-caps">Power</span>
+-                <span className="v8-cond text-[26px] leading-[30px] text-[#E9F6EE]">
++                <span className="v8-num text-[24px] leading-[30px] text-gold-50">
+                   {back.power}
+-                  <span className="text-[14px] text-white/70">/100</span>
++                  <span className="v8-soft text-[14px] text-gold-50/60">/100</span>
++                </span>
++                <span className="mt-4 block h-2 w-full overflow-hidden rounded-full bg-gold-50/15" aria-hidden="true">
++                  <span className="block h-full rounded-full bg-[linear-gradient(90deg,#FFE682,#FF881B)]" style={{ width: `${back.power}%` }} />
+                 </span>
+               </span>
+             </span>
+-            <span className="mt-auto flex items-center gap-12 pt-12">
++            <span className="mt-auto flex items-center gap-12 rounded-16 bg-gold-50/5 p-8 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.2)]">
+               {cover ? (
+-                <img src={cover} alt="" draggable={false} className="pointer-events-none size-48 shrink-0 rounded-4 object-cover grayscale-[40%]" />
++                <img src={cover} alt="" draggable={false} className="pointer-events-none size-44 shrink-0 rounded-12 object-cover" />
+               ) : (
+-                <span className="v8-iri size-48 shrink-0 rounded-4" aria-hidden="true" />
++                <span className="v8-foil size-44 shrink-0 rounded-12" aria-hidden="true" />
+               )}
+               <span className="flex min-w-0 flex-col">
+                 <span className="v8-caps">{back.top.label}</span>
+-                <span className="v8-cond truncate text-[18px] leading-[22px] text-[#E9F6EE]">{back.top.value}</span>
++                <span className="v8-num truncate text-[16px] leading-[22px] text-gold-50">{back.top.value}</span>
+               </span>
+             </span>
+           </span>
+@@ -103,36 +122,40 @@ function Stat({ s }: { s: CardStat }) {
+   return (
+     <span className="flex min-w-0 flex-col">
+       <span className="v8-caps">{s.label}</span>
+-      <span className="v8-cond truncate text-[26px] leading-[30px] text-[#E9F6EE]">{s.value}</span>
++      <span className="v8-num truncate text-[24px] leading-[30px] text-gold-50">{s.value}</span>
+     </span>
+   )
+ }
+ 
+-function Band({ text, n, side }: { text: string; n: number; side: 'left' | 'right' }) {
++/** The gold-foil ribbon: Aurelia mark, label, phase colour, power. */
++function Ribbon({ text, n, phase }: { text: string; n: number; phase?: string }) {
+   return (
+-    <span
+-      className={`v8-iri relative flex w-[44px] shrink-0 flex-col items-center justify-between py-16 text-[#1E0F02] ${side === 'right' ? 'rounded-r-[32px] rounded-l-8' : 'rounded-l-[32px] rounded-r-8'}`}
+-      aria-hidden="true"
+-    >
+-      <span className="v8-vertical text-[17px] font-bold v8-heavy leading-none tracking-[-0.02em]">AURELIA</span>
+-      <span className="v8-vertical text-[10px] font-bold uppercase leading-none tracking-[0.12em]">{text}</span>
+-      <span className="v8-vertical text-[11px] font-bold tabular-nums leading-none">{n}</span>
++    <span className="v8-foil relative flex h-40 shrink-0 items-center gap-8 px-16 text-espresso-950" aria-hidden="true">
++      <AureliaLogo iconSize={18} markOnly className="rounded-4 shadow-[0_0_0_1px_rgba(36,21,3,0.25)]" />
++      <span className="min-w-0 flex-1 truncate text-[10px] font-bold uppercase leading-[14px] tracking-[0.16em]">{text}</span>
++      {phase && (
++        <span className="flex shrink-0 items-center gap-4 rounded-full bg-espresso-950/85 px-8 py-2 text-[10px] font-bold uppercase leading-[14px] tracking-[0.12em] text-gold-100">
++          <span className={`size-6 rounded-full ${PHASE_DOT[phase] ?? 'bg-gold-300'}`} />
++          {phase}
++        </span>
++      )}
++      <span className="v8-num shrink-0 text-[13px] leading-[16px]">{n}</span>
+     </span>
+   )
+ }
+ 
+-/** The ghost cards fanned behind the top one: iridescent edges, offset and turned. */
++/** The cards stacked behind the top one: espresso with a gold hairline and a foil edge. */
+ export function CardStackBack({ count = 2, from = 1 }: { count?: number; from?: number }) {
+   return (
+     <>
+       {Array.from({ length: count }, (_, k) => from + count - 1 - k).map((depth) => (
+         <span
+           key={depth}
+-          className="absolute inset-0 rounded-[32px] bg-[linear-gradient(100deg,#7E6AE8_0%,#9FC7F2_45%,#BFE6D8_75%,#FFC24D_100%)] shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+-          style={{ transform: `translate(${depth * 7}px, ${depth * 13}px) rotate(${depth * 1.2}deg)`, filter: `brightness(${1 - depth * 0.18})` }}
++          className="v8-card-body absolute inset-0 overflow-hidden rounded-[32px]"
++          style={{ transform: `translateY(${depth * 16}px) scale(${1 - depth * 0.05})`, opacity: 1 - depth * 0.25 }}
+           aria-hidden="true"
+         >
+-          <span className="absolute inset-y-0 left-0 right-[44px] rounded-l-[32px] rounded-tr-[48px] bg-[#0F0904]" />
++          <span className="v8-foil absolute inset-x-0 bottom-0 h-6 opacity-80" />
+         </span>
+       ))}
+     </>
+diff --git a/src/components/wellness/JourneyStoryV8.tsx b/src/components/wellness/JourneyStoryV8.tsx
+index ed222c9..c78bc38 100644
+--- a/src/components/wellness/JourneyStoryV8.tsx
++++ b/src/components/wellness/JourneyStoryV8.tsx
+@@ -1,14 +1,17 @@
+-import { ArrowDown, ArrowLeft, AudioLines, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
++import { ArrowDown, ArrowLeft, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+ import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+ import { createPortal } from 'react-dom'
+ import { useNavigate } from 'react-router-dom'
+ import { faceFor, shareText, storyCards, type StoryCardId, type StoryData } from '../../lib/journeyStory'
+ import { MOOD_FACES } from '../daily/moods'
++import { AureliaLogo } from '../ui/AureliaLogo'
+ import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
+ 
+ /**
+  * "Your journey", design v8 (U222, J311): the business owner's Spotify Wrapped
+- * reference, in Aurelia's palette. Full-screen cards, one idea each: one big
++ * reference for structure; since U229 (J318) drawn in Aurelia's own story
++ * language (a time-of-day sky per card, the constellation motif, Mulish with
++ * calm weight contrast), not Wrapped's. Full-screen cards, one idea each: one big
+  * number, one short line. Tap the right side (or swipe left) for the next
+  * card, the left side for the one before; the bar at the top shows where you
+  * are. Cards move on by themselves after a few seconds, unless the person
+@@ -16,15 +19,15 @@ import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
+  * Every figure comes from lib/journeyStory.ts (the AI brain's model).
+  */
+ 
+-// U228: each card its own grain gradient (the classes live in versions.css)
+-// and one ink colour for all its type, the way the reference sets each card.
++// U229: each card a time of day, dawn to night (the sky classes live in
++// versions.css), and one ink colour from the tokens for all its type.
+ const BG: Record<StoryCardId, { cls: string; ink: string }> = {
+-  chapters: { cls: 'v8-wrapped-bands', ink: '#FFC24D' },
+-  score: { cls: 'v8-wrapped-ember', ink: '#FFB59A' },
+-  way: { cls: 'v8-wrapped-sea', ink: '#BFF0D4' },
+-  driver: { cls: 'v8-wrapped-violet', ink: '#FFF8EE' },
+-  next: { cls: 'v8-wrapped-dusk', ink: '#FFD0E4' },
+-  share: { cls: 'v8-wrapped-gold', ink: '#FFF8EE' },
++  chapters: { cls: 'v8-sky-dawn', ink: '#3C2405' },
++  score: { cls: 'v8-sky-amber', ink: '#241503' },
++  way: { cls: 'v8-sky-rose', ink: '#FFFBEB' },
++  driver: { cls: 'v8-sky-dusk', ink: '#FFE58A' },
++  next: { cls: 'v8-sky-night', ink: '#FFF3C4' },
++  share: { cls: 'v8-sky-gold', ink: '#FFFBEB' },
+ }
+ 
+ const LABEL: Record<StoryCardId, string> = {
+@@ -107,18 +110,19 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
+     <div className="fixed inset-x-0 bottom-0 top-[var(--staging-bar,0px)] z-[1000] flex items-center justify-center bg-[#0D0701] lg:bg-[#0D0701]/90" role="dialog" aria-modal="true" aria-label="Your journey">
+       <div
+         key={`bg-${card}`}
+-        className={`v8-wrapped ${BG[card].cls} v8-grain v8-card-in relative flex h-full w-full flex-col overflow-hidden lg:h-[min(874px,94%)] lg:w-[402px] lg:rounded-32 ${paused ? 'v8-paused' : ''}`}
++        style={{ color: ink }}
++        className={`v8-aur ${BG[card].cls} v8-card-in relative flex h-full w-full flex-col overflow-hidden lg:h-[min(874px,94%)] lg:w-[402px] lg:rounded-32 ${paused ? 'v8-paused' : ''}`}
+       >
+         {/* Progress bar, back, title pill, sound */}
+         <div className="relative z-10 flex flex-col gap-10 px-12 pt-[max(10px,env(safe-area-inset-top))]">
+           <div className="flex gap-4" aria-hidden="true">
+             {cards.map((c, k) => (
+-              <span key={c} className="h-3 flex-1 overflow-hidden rounded-full bg-white/25">
+-                {k < i && <span className="block h-full w-full bg-white" />}
++              <span key={c} className="h-3 flex-1 overflow-hidden rounded-full bg-current/25">
++                {k < i && <span className="block h-full w-full bg-current" />}
+                 {k === i && (
+                   <span
+                     key={`${c}-${auto}`}
+-                    className={`block h-full w-full bg-white ${auto ? 'v8-bar-fill' : ''}`}
++                    className={`block h-full w-full bg-current ${auto ? 'v8-bar-fill' : ''}`}
+                     style={{ '--v8-dwell': `${DWELL_MS}ms` } as CSSProperties}
+                     onAnimationEnd={() => go(1)}
+                   />
+@@ -132,12 +136,12 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
+               type="button"
+               onClick={onClose}
+               aria-label="Close your journey"
+-              className="u-press flex size-48 shrink-0 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur"
++              className="u-press flex size-48 shrink-0 items-center justify-center rounded-full bg-espresso-950/30 text-gold-50 backdrop-blur"
+             >
+               <ArrowLeft size={24} aria-hidden="true" />
+             </button>
+-            <span className="flex h-40 min-w-0 flex-1 items-center gap-8 rounded-full bg-black/35 px-14 text-[14px] font-bold leading-[18px] text-white backdrop-blur">
+-              <AudioLines size={16} aria-hidden="true" className="shrink-0" />
++            <span className="flex h-40 min-w-0 flex-1 items-center gap-8 rounded-full bg-espresso-950/30 px-14 text-[14px] font-bold leading-[18px] text-gold-50 backdrop-blur">
++              <AureliaLogo iconSize={18} markOnly className="shrink-0 [&_img]:rounded-4" />
+               <span className="truncate">Your journey{d.example ? ' · Example' : ''}</span>
+             </span>
+             <button
+@@ -145,7 +149,7 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
+               onClick={() => setMuted((m) => !m)}
+               aria-pressed={!muted}
+               aria-label={muted ? 'Sound off' : 'Sound on'}
+-              className="u-press flex size-48 shrink-0 items-center justify-center rounded-full text-white"
++              className="u-press flex size-48 shrink-0 items-center justify-center rounded-full"
+             >
+               {muted ? <VolumeX size={26} aria-hidden="true" /> : <Volume2 size={26} aria-hidden="true" />}
+             </button>
+@@ -188,10 +192,10 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
+           <div className="flex w-56 shrink-0 flex-col items-center gap-6">
+             {!last && (
+               <>
+-                <span className="rounded-4 bg-black/40 px-6 py-2 text-[12px] leading-[16px] text-white" aria-hidden="true">
++                <span className="rounded-4 bg-espresso-950/30 px-6 py-2 text-[12px] leading-[16px] text-gold-50" aria-hidden="true">
+                   Next
+                 </span>
+-                <button type="button" onClick={() => go(1)} aria-label="Next card" className="u-press flex size-56 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur">
++                <button type="button" onClick={() => go(1)} aria-label="Next card" className="u-press flex size-56 items-center justify-center rounded-full bg-espresso-950/30 text-gold-50 backdrop-blur">
+                   <ArrowDown size={24} aria-hidden="true" />
+                 </button>
+               </>
+@@ -209,7 +213,7 @@ export function JourneyStoryV8({ d, onClose }: { d: StoryData; onClose: () => vo
+ }
+ 
+ function Big({ children, className = '' }: { children: ReactNode; className?: string }) {
+-  return <p className={`v8-big v8-cond ${className}`}>{children}</p>
++  return <p className={`v8-big v8-num ${className}`}>{children}</p>
+ }
+ 
+ function Card({
+@@ -230,16 +234,16 @@ function Card({
+   if (id === 'chapters')
+     return (
+       <div className="flex flex-col items-center gap-12">
+-        <p className="text-[24px] font-bold v8-heavy leading-[30px]">Off to a start</p>
++        <p className="text-[13px] font-bold uppercase leading-[18px] tracking-[0.2em] opacity-80">Off to a start</p>
+         <Big className="text-[180px] leading-[160px]">{d.chaptersDone}</Big>
+-        <p className="v8-cond text-[34px] leading-[38px]">chapters in</p>
++        <p className="v8-soft text-[32px] leading-[38px]">chapters in</p>
+         <p className="max-w-[300px] text-[17px] leading-[24px] opacity-85">Your sleep is already moving. Your pillow noticed.</p>
+       </div>
+     )
+   if (id === 'score')
+     return (
+       <div className="flex w-full flex-col items-center gap-16">
+-        <p className="text-[24px] font-bold v8-heavy leading-[30px]">Sleep score</p>
++        <p className="text-[13px] font-bold uppercase leading-[18px] tracking-[0.2em] opacity-80">Sleep score</p>
+         <Big className="flex items-baseline gap-10 text-[112px] leading-[104px]">
+           <span className="opacity-45">{d.start}</span>
+           <span className="text-[48px]" aria-label="to">→</span>
+@@ -252,13 +256,13 @@ function Card({
+   if (id === 'way')
+     return (
+       <div className="flex w-full flex-col items-center gap-12">
+-        <p className="text-[24px] font-bold v8-heavy leading-[30px]">You’re</p>
++        <p className="text-[13px] font-bold uppercase leading-[18px] tracking-[0.2em] opacity-80">You’re</p>
+         <Big className="text-[168px] leading-[150px]">
+           {d.percent}
+           <span className="text-[80px]">%</span>
+         </Big>
+-        <p className="v8-cond text-[30px] leading-[34px]">of the way to sleeping well</p>
+-        <span className="mt-8 block h-8 w-full max-w-[300px] overflow-hidden rounded-full bg-white/20" aria-hidden="true">
++        <p className="v8-soft text-[28px] leading-[34px]">of the way to sleeping well</p>
++        <span className="mt-8 block h-8 w-full max-w-[300px] overflow-hidden rounded-full bg-current/20" aria-hidden="true">
+           <span className="block h-full rounded-full bg-current" style={{ width: `${Math.max(4, d.percent)}%` }} />
+         </span>
+         <p className="text-[16px] leading-[22px] opacity-85">Good sleep is {d.target}. Small steps add up.</p>
+@@ -268,7 +272,10 @@ function Card({
+     const x = d.driver
+     return (
+       <div className="flex w-full flex-col items-center gap-16">
+-        <p className="v8-rank text-[44px] leading-[44px]">#1</p>
++        <p className="flex items-baseline gap-6" aria-label="Number 1">
++          <span className="v8-soft text-[16px] uppercase tracking-[0.2em] text-gold-200">No.</span>
++          <span className="v8-num v8-gold-text text-[44px] leading-[48px]">1</span>
++        </p>
+         <button
+           type="button"
+           onClick={onFlip}
+@@ -279,7 +286,7 @@ function Card({
+           <CardStackBack count={2} />
+           <span className="absolute inset-0">
+             <CollectibleCardV8
+-              band="Your journey · Top technique"
++              band="Your journey · Top"
+               bandNumber={x.share}
+               title={x.name}
+               stats={[
+@@ -301,7 +308,7 @@ function Card({
+             />
+           </span>
+         </button>
+-        <p className="mt-12 text-[15px] leading-[20px] text-white/90">
++        <p className="mt-12 text-[14px] leading-[20px] opacity-80">
+           Tap to flip
+           <br />
+           Swipe for next
+@@ -312,14 +319,14 @@ function Card({
+   if (id === 'next' && d.next)
+     return (
+       <div className="flex flex-col items-center gap-12">
+-        <p className="text-[24px] font-bold v8-heavy leading-[30px]">Tonight</p>
+-        <Big className="text-[88px] leading-[84px]">Chapter {d.next.chapter}</Big>
++        <p className="text-[13px] font-bold uppercase leading-[18px] tracking-[0.2em] opacity-80">Tonight</p>
++        <Big className="text-[72px] leading-[76px]">Chapter {d.next.chapter}</Big>
+         <p className="text-[17px] leading-[24px] opacity-85">{d.next.minutes} minutes. Before bed, phone face down.</p>
+         <button
+           type="button"
+           onClick={onPlay}
+           aria-label={`Play Chapter ${d.next.chapter}`}
+-          className="u-press mt-16 flex h-56 items-center gap-10 rounded-full bg-[#FFF8EE] px-28 text-[17px] font-bold v8-heavy text-[#1E0F02] shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
++          className="v8-cta u-press mt-16 flex h-56 items-center gap-10 rounded-full px-32 text-[17px] font-bold"
+         >
+           <Play size={18} fill="currentColor" aria-hidden="true" /> Play
+         </button>
+@@ -327,11 +334,11 @@ function Card({
+     )
+   return (
+     <div className="flex flex-col items-center gap-12">
+-      <p className="text-[24px] font-bold v8-heavy leading-[30px]">That’s your story</p>
+-      <Big className="text-[96px] leading-[92px]">
++      <p className="text-[13px] font-bold uppercase leading-[18px] tracking-[0.2em] opacity-80">That’s your story</p>
++      <Big className="text-[80px] leading-[84px]">
+         {d.start} → {d.now}
+       </Big>
+-      <p className="v8-cond text-[28px] leading-[32px]">sleep score, {d.chaptersDone} chapters in</p>
++      <p className="v8-soft text-[26px] leading-[32px]">sleep score, {d.chaptersDone} chapters in</p>
+       <button type="button" onClick={onReplay} className="u-press mt-12 flex h-44 items-center justify-center gap-8 rounded-full px-16 text-[15px] font-semibold opacity-85">
+         <RotateCcw size={16} aria-hidden="true" /> Watch again
+       </button>
+@@ -350,7 +357,7 @@ function FaceLine({ d }: { d: StoryData }) {
+   ]
+   return (
+     <div className="relative mt-8 h-[92px] w-full max-w-[320px]" role="img" aria-label={`On a line of five faces from 0 to 100: started at ${d.start}, now ${d.now}, good sleep at ${d.target}`}>
+-      <span className="absolute inset-x-0 top-[19px] h-2 rounded-full bg-white/20" aria-hidden="true" />
++      <span className="absolute inset-x-0 top-[19px] h-2 rounded-full bg-current/20" aria-hidden="true" />
+       <span className="absolute left-0 top-[19px] h-2 rounded-full bg-current" style={{ width: `${d.now}%` }} aria-hidden="true" />
+       {MOOD_FACES.map((src, k) => (
+         <img key={src} src={src} alt="" className={`absolute top-0 size-40 -translate-x-1/2 ${k === faceFor(d.now) ? '' : 'opacity-40'}`} style={{ left: `${10 + k * 20}%` }} />
+@@ -372,14 +379,14 @@ function BreathArt() {
+       <defs>
+         <radialGradient id="v8-breath" cx="50%" cy="50%" r="50%">
+           <stop offset="0%" stopColor="#FFC24D" stopOpacity="0.95" />
+-          <stop offset="100%" stopColor="#9A86EE" stopOpacity="0" />
++          <stop offset="100%" stopColor="#FCA5A5" stopOpacity="0" />
+         </radialGradient>
+       </defs>
+-      <rect width="148" height="148" fill="#2A1605" />
++      <rect width="148" height="148" fill="#241503" />
+       <circle cx="74" cy="74" r="70" fill="url(#v8-breath)" opacity="0.6" />
+-      <circle cx="74" cy="74" r="52" fill="none" stroke="#BFE6D8" strokeOpacity="0.45" strokeWidth="1.5" />
++      <circle cx="74" cy="74" r="52" fill="none" stroke="#FFE58A" strokeOpacity="0.45" strokeWidth="1.5" />
+       <circle cx="74" cy="74" r="36" fill="none" stroke="#FFC24D" strokeOpacity="0.7" strokeWidth="1.5" />
+-      <circle cx="74" cy="74" r="20" fill="#FFF1DB" />
++      <circle cx="74" cy="74" r="20" fill="#FFFBEB" />
+     </svg>
+   )
+ }
+@@ -400,7 +407,7 @@ function SharePill({ d }: { d: StoryData }) {
+     }
+   }
+   return (
+-    <button type="button" onClick={share} className="u-press flex h-56 items-center justify-center rounded-full bg-white px-28 text-[17px] font-bold v8-heavy text-[#121212] shadow-[0_10px_30px_rgba(0,0,0,0.3)]">
++    <button type="button" onClick={share} className="v8-pill-quiet u-press flex h-56 items-center justify-center rounded-full px-28 text-[17px] font-bold">
+       {copied ? 'Copied' : 'Share this story'}
+     </button>
+   )
+diff --git a/src/components/wellness/JourneyV8.tsx b/src/components/wellness/JourneyV8.tsx
+index 4216790..f162f52 100644
+--- a/src/components/wellness/JourneyV8.tsx
++++ b/src/components/wellness/JourneyV8.tsx
+@@ -27,19 +27,18 @@ export default function JourneyV8() {
+         type="button"
+         onClick={() => setOpen(true)}
+         aria-label="Watch your journey"
+-        className="u-press v8-grain relative flex h-[300px] w-full flex-col overflow-hidden rounded-32 p-24 text-left text-[#FFF8EE] shadow-[0_20px_50px_rgba(51,27,4,0.25)]"
+-        style={{ background: 'radial-gradient(120% 80% at 85% 110%, #FF881B 0%, rgba(255,136,27,0) 60%), linear-gradient(165deg, #1E0F02 0%, #331B04 50%, #6B3A10 100%)' }}
++        className="u-press v8-aur v8-sky-dusk relative flex h-[300px] w-full flex-col overflow-hidden rounded-32 p-24 text-left text-gold-50 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.3),0_20px_50px_rgba(51,27,4,0.25)]"
+       >
+         <span className="relative z-10 flex items-center gap-8 text-[14px] font-medium leading-[20px]">
+           Your journey
+           {d.example && <span className="rounded-full bg-white/20 px-8 py-2 text-[11px] font-semibold leading-[14px]">Example</span>}
+         </span>
+-        <span className="relative z-10 mt-auto text-[96px] font-semibold leading-[88px] tabular-nums tracking-[-0.04em]">{d.chaptersDone}</span>
+-        <span className="relative z-10 mt-8 text-[24px] font-semibold leading-[30px]">chapters in</span>
++        <span className="relative z-10 mt-auto v8-num text-[96px] leading-[88px]">{d.chaptersDone}</span>
++        <span className="relative z-10 v8-soft mt-8 text-[24px] leading-[30px]">chapters in</span>
+         <span className="relative z-10 mt-4 text-[15px] leading-[20px] text-white/70">
+           Sleep score {d.start} → {d.now}
+         </span>
+-        <span className="absolute bottom-24 right-24 z-10 flex size-56 items-center justify-center rounded-full bg-[#FFF8EE] text-[#331B04]" aria-hidden="true">
++        <span className="absolute bottom-24 right-24 z-10 flex size-56 items-center justify-center v8-cta rounded-full" aria-hidden="true">
+           <Play size={24} fill="currentColor" className="ml-3" />
+         </span>
+       </button>
+diff --git a/src/components/wellness/RecommendDeckV8.tsx b/src/components/wellness/RecommendDeckV8.tsx
+index 201c796..dfacc59 100644
+--- a/src/components/wellness/RecommendDeckV8.tsx
++++ b/src/components/wellness/RecommendDeckV8.tsx
+@@ -7,12 +7,12 @@ import { COVER_PHOTOS, unsplash } from '../../lib/photos'
+ import { CardStackBack, CollectibleCardV8 } from './CollectibleCardV8'
+ 
+ /**
+- * For you, design v8 (U222; redesigned as collectible flip cards in U228,
+- * J317, after "not similar at all, and very ugly"). A dark grain panel with
+- * iridescent blurred bands, a "#1" rank, and a fanned stack of collectible
+- * cards. Tap flips the top card; swipe right plays it (chapter, technique) or
++ * For you, design v8 (U222; collectible flip cards in U228, J317; redrawn in
++ * Aurelia's own story language in U229, J318). An espresso-night panel with a
++ * soft gold light leak and the constellation motif, a "No. 1" in the brand
++ * gradient, and a stack of collectible cards with gold-foil edges. Tap flips the top card; swipe right plays it (chapter, technique) or
+  * adds it to the Coach Planner (StateFlip), left skips. The same two actions
+- * are buttons below: a white "Play"/"Add" pill and a quiet Skip.
++ * are buttons below: the brand-gradient "Play"/"Add" pill and a quiet Skip.
+  */
+ 
+ const THRESHOLD = 90
+@@ -82,39 +82,40 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
+   const verb = (r: Recommendation) => (r.kind === 'stateflip' ? 'Add' : 'Play')
+ 
+   return (
+-    <section aria-label="Recommended for you" className="v8-wrapped v8-wrapped-violet v8-grain relative overflow-hidden rounded-[32px] px-20 pb-24 pt-20 text-[#FFF8EE]" data-recommend-deck>
++    <section aria-label="Recommended for you" className="v8-aur v8-sky-night relative overflow-hidden rounded-[32px] px-20 pb-24 pt-20 text-gold-50 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.25)]" data-recommend-deck>
+       <div className="relative z-10 flex items-center justify-between gap-12">
+-        <h2 className="flex items-center gap-8 text-[13px] font-bold v8-heavy uppercase leading-[16px] tracking-[0.16em] text-white/85">
++        <h2 className="v8-caps flex items-center gap-8 text-[12px]! leading-[16px]!">
+           For you
+-          {example && <span className="rounded-full bg-white/15 px-8 py-2 text-[11px] font-semibold normal-case leading-[14px] tracking-normal">Example</span>}
++          {example && <span className="rounded-full bg-gold-50/15 px-8 py-2 text-[11px] font-semibold normal-case leading-[14px] tracking-normal text-gold-50">Example</span>}
+         </h2>
+         {top && (
+-          <span className="text-[12px] font-semibold tabular-nums text-white/60">
++          <span className="text-[12px] font-semibold tabular-nums text-gold-50/60">
+             {index + 1} / {items.length}
+           </span>
+         )}
+       </div>
+ 
+       {top && (
+-        <p key={top.id} className="v8-rank v8-big relative z-10 mt-12 text-center text-[44px] leading-[44px]" aria-hidden="true">
+-          #{index + 1}
++        <p key={top.id} className="v8-big relative z-10 mt-8 flex items-baseline justify-center gap-6" aria-hidden="true">
++          <span className="v8-soft text-[16px] uppercase tracking-[0.2em] text-gold-200">No.</span>
++          <span className="v8-num v8-gold-text text-[44px] leading-[48px]">{index + 1}</span>
+         </p>
+       )}
+ 
+       <div className="relative z-10 mx-auto mt-16 h-[408px] w-[300px] max-w-full">
+         {!top && (
+-          <div className="flex h-full flex-col items-center justify-center gap-12 rounded-[32px] border border-dashed border-white/25 text-center">
+-            <p className="v8-cond text-[28px] leading-[32px]">All caught up</p>
+-            <button type="button" onClick={() => setIndex(0)} className="u-press flex h-40 items-center gap-6 rounded-full bg-white/10 px-16 text-[14px] text-white">
++          <div className="flex h-full flex-col items-center justify-center gap-12 rounded-[32px] border border-dashed border-gold-300/40 text-center">
++            <p className="v8-num text-[28px] leading-[32px] text-gold-100">All caught up</p>
++            <button type="button" onClick={() => setIndex(0)} className="u-press flex h-40 items-center gap-6 rounded-full bg-gold-50/10 px-16 text-[14px] text-gold-50">
+               <RotateCcw size={16} aria-hidden="true" /> See them again
+             </button>
+           </div>
+         )}
+         {behind > 1 && <CardStackBack count={1} from={2} />}
+         {behind > 0 && (
+-          <div className="pointer-events-none absolute inset-0" style={{ transform: 'translate(7px, 13px) rotate(1.2deg)', filter: 'brightness(0.78)' }} aria-hidden="true">
++          <div className="pointer-events-none absolute inset-0" style={{ transform: 'translateY(16px) scale(0.95)', opacity: 0.75 }} aria-hidden="true">
+             <CollectibleCardV8
+-              band={`For you · #${index + 2}`}
++              band={`For you · No. ${index + 2}`}
+               bandNumber={items[index + 1].back.power}
+               title={items[index + 1].title}
+               stats={items[index + 1].stats}
+@@ -129,7 +130,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
+             key={top.id}
+             role="group"
+             aria-roledescription="card"
+-            aria-label={`#${index + 1}. ${top.title}. ${top.line} ${top.minutes} minutes. Power ${top.back.power} of 100.`}
++            aria-label={`Number ${index + 1}. ${top.title}. ${top.line} ${top.minutes} minutes. Power ${top.back.power} of 100.`}
+             data-dragging={dragging}
+             onPointerDown={onDown}
+             onPointerMove={onMove}
+@@ -142,7 +143,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
+             }}
+           >
+             <CollectibleCardV8
+-              band={`For you · #${index + 1}`}
++              band={`For you · No. ${index + 1}`}
+               bandNumber={top.back.power}
+               title={top.title}
+               stats={top.stats}
+@@ -151,14 +152,14 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
+               flipped={flipped}
+             />
+             <span
+-              className="pointer-events-none absolute left-16 top-16 rounded-full bg-[#FFF8EE] px-12 py-6 text-[13px] font-bold v8-heavy uppercase tracking-[0.08em] text-[#1E0F02]"
++              className="pointer-events-none v8-cta absolute left-16 top-52 rounded-full px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em]"
+               style={{ opacity: Math.max(0, Math.min(1, dx / THRESHOLD)) }}
+               aria-hidden="true"
+             >
+               {verb(top)}
+             </span>
+             <span
+-              className="pointer-events-none absolute right-60 top-16 rounded-full bg-black/60 px-12 py-6 text-[13px] font-bold v8-heavy uppercase tracking-[0.08em] text-white"
++              className="pointer-events-none absolute right-16 top-52 rounded-full bg-espresso-950/80 px-12 py-6 text-[12px] font-bold uppercase tracking-[0.14em] text-gold-100 shadow-[inset_0_0_0_1px_rgba(255,210,66,0.4)]"
+               style={{ opacity: Math.max(0, Math.min(1, -dx / THRESHOLD)) }}
+               aria-hidden="true"
+             >
+@@ -168,7 +169,7 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
+         )}
+       </div>
+ 
+-      <p className="relative z-10 mt-24 text-center text-[15px] leading-[20px] text-white/90" aria-live="polite">
++      <p className="relative z-10 mt-28 text-center text-[14px] leading-[20px] text-gold-50/80" aria-live="polite">
+         {toast ? (
+           <span className="inline-flex items-center gap-6">
+             <Check size={14} aria-hidden="true" /> {toast}
+@@ -187,14 +188,14 @@ export function RecommendDeckV8({ items, example = false }: { items: Recommendat
+           <button type="button" onClick={() => setFlipped((f) => !f)} aria-pressed={flipped} className="u-press sr-only focus:not-sr-only focus:rounded-full focus:px-12 focus:text-[13px]">
+             Flip {top.title}
+           </button>
+-          <button type="button" onClick={() => decide(-1)} aria-label={`Skip ${top.title}`} className="u-press h-48 rounded-full px-20 text-[15px] font-semibold text-white/75">
++          <button type="button" onClick={() => decide(-1)} aria-label={`Skip ${top.title}`} className="u-press h-48 rounded-full px-20 text-[15px] font-semibold text-gold-50/70">
+             Skip
+           </button>
+           <button
+             type="button"
+             onClick={() => decide(1)}
+             aria-label={`${verb(top)} ${top.title}`}
+-            className="u-press flex h-48 items-center gap-8 rounded-full bg-[#FFF8EE] px-28 text-[16px] font-bold v8-heavy text-[#1E0F02] shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
++            className="v8-cta u-press flex h-48 items-center gap-8 rounded-full px-28 text-[16px] font-bold"
+           >
+             {top.kind === 'stateflip' ? <Plus size={18} strokeWidth={3} aria-hidden="true" /> : <Play size={16} fill="currentColor" aria-hidden="true" />}
+             {verb(top)}
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index 6fc6b01..3370509 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -470,15 +470,6 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root[data-ui-version='8'] .v8-grain::after {
+-  content: '';
+-  position: absolute;
+-  inset: 0;
+-  pointer-events: none;
+-  opacity: 0.22;
+-  mix-blend-mode: overlay;
+-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+-}
+ :root[data-ui-version='8'] .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+@@ -514,118 +505,130 @@
+ :root[data-ui-version='8'] .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+-/* U228 (J317): the Wrapped language. Dark backgrounds with blurred
+-   iridescent bands (radial gradients, no images), a coarse grain, heavy
+-   condensed-feeling Mulish, and the collectible card's band. Aurelia's
+-   own palette: espresso base, gold first, then mint, sky and violet. */
+-:root[data-ui-version='8'] .v8-wrapped {
+-  --v8-base: #120B07;
+-  background-color: var(--v8-base);
++/* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
++   ("replicates Spotify too much"). Calm, warm, premium: soft dawn-to-dusk
++   skies in the gold/espresso palette (warm sand, amber, rose-gold, an
++   espresso night), one gentle light leak instead of rainbow bands, and the
++   network/constellation motif (thin gold lines and nodes, after
++   aurelia-network.png) as texture instead of grain. Colours are the Figma
++   tokens (gold, amber, espresso, red-300 for rose) and the brand orange
++   #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
++   docs/research/v8-wrapped-roast.md, "Aurelia story style". */
++:root[data-ui-version='8'] .v8-aur {
++  --v8-sky: linear-gradient(180deg, #3C2405, #241503);
++  --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
++  --v8-motif: 0.22;
++  background: var(--v8-leak), var(--v8-sky);
++  background-color: #241503;
+   isolation: isolate;
+ }
+-:root[data-ui-version='8'] .v8-wrapped::before {
++/* The constellation: a tiled SVG of thin gold lines between small nodes. */
++:root[data-ui-version='8'] .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+   z-index: 0;
+   pointer-events: none;
+-  background: var(--v8-blobs);
+-  filter: blur(18px) saturate(1.2);
+-}
+-/* The face file declares weights up to 600 only (index.css), so the heavy
+-   display weight is asked of the variable axis directly. */
+-:root[data-ui-version='8'] :is(.v8-cond, .v8-heavy, .v8-caps, .v8-rank) {
+-  font-variation-settings: 'wght' 900;
+-}
+-:root[data-ui-version='8'] .v8-wrapped-violet {
+-  --v8-blobs:
+-    radial-gradient(80% 26% at 50% 0%, rgba(104, 76, 236, 0.95), transparent 72%),
+-    radial-gradient(70% 34% at 100% 100%, rgba(104, 76, 236, 0.95), transparent 72%),
+-    radial-gradient(50% 24% at 0% 100%, rgba(255, 194, 77, 0.45), transparent 72%),
+-    radial-gradient(60% 30% at 0% 45%, rgba(104, 76, 236, 0.35), transparent 72%);
+-}
+-:root[data-ui-version='8'] .v8-wrapped-bands {
+-  /* the reference's curved rainbow band, top and bottom */
+-  --v8-blobs:
+-    radial-gradient(120% 34% at 30% -4%, transparent 52%, rgba(255, 136, 27, 0.9) 56%, rgba(255, 210, 120, 0.9) 60%, rgba(150, 220, 170, 0.85) 64%, rgba(110, 180, 255, 0.95) 69%, rgba(170, 220, 255, 0.9) 73%, transparent 79%),
+-    radial-gradient(90% 40% at 110% 112%, transparent 50%, rgba(255, 136, 27, 0.85) 55%, rgba(150, 220, 170, 0.85) 61%, rgba(110, 180, 255, 0.95) 67%, transparent 75%),
+-    radial-gradient(60% 40% at 15% 10%, rgba(140, 50, 20, 0.6), transparent 70%);
+-}
+-:root[data-ui-version='8'] .v8-wrapped-ember {
+-  --v8-blobs:
+-    radial-gradient(70% 35% at 80% 105%, rgba(255, 136, 27, 0.95), transparent 70%),
+-    radial-gradient(60% 30% at 10% 0%, rgba(214, 64, 52, 0.7), transparent 70%),
+-    radial-gradient(40% 25% at 100% 20%, rgba(255, 194, 77, 0.45), transparent 70%);
+-}
+-:root[data-ui-version='8'] .v8-wrapped-gold {
+-  --v8-base: #2A1605;
+-  --v8-blobs:
+-    radial-gradient(80% 40% at 50% 50%, rgba(255, 194, 77, 0.9), transparent 70%),
+-    radial-gradient(50% 30% at 0% 0%, rgba(214, 64, 52, 0.6), transparent 70%),
+-    radial-gradient(50% 30% at 100% 100%, rgba(112, 86, 230, 0.6), transparent 70%);
+-}
+-:root[data-ui-version='8'] .v8-wrapped-sea {
+-  --v8-blobs:
+-    radial-gradient(100% 30% at 0% 8%, transparent 45%, rgba(110, 180, 255, 0.9) 55%, rgba(150, 220, 170, 0.9) 62%, transparent 72%),
+-    radial-gradient(60% 35% at 100% 100%, rgba(60, 170, 150, 0.75), transparent 70%);
+-}
+-:root[data-ui-version='8'] .v8-wrapped-dusk {
+-  --v8-blobs:
+-    radial-gradient(80% 35% at 50% 110%, rgba(214, 64, 120, 0.8), transparent 70%),
+-    radial-gradient(70% 30% at 50% -5%, rgba(112, 86, 230, 0.85), transparent 70%),
+-    radial-gradient(30% 20% at 90% 40%, rgba(255, 194, 77, 0.4), transparent 70%);
+-}
+-:root[data-ui-version='8'] .v8-wrapped.v8-grain::after {
+-  z-index: 1;
+-  opacity: 0.32;
+-  background-size: 120px 120px;
+-}
+-:root[data-ui-version='8'] .v8-iri {
+-  background: linear-gradient(180deg, #FFC24D 0%, #F3E7B0 20%, #BFE6D8 40%, #9FC7F2 60%, #9A86EE 80%, #A3B84C 100%);
+-}
+-:root[data-ui-version='8'] .v8-iri-text {
+-  background: linear-gradient(100deg, #FFFFFF 0%, #FFF1DB 35%, #D8F1E6 65%, #D6CCFF 100%);
+-  -webkit-background-clip: text;
+-  background-clip: text;
+-  color: transparent;
+-}
+-:root[data-ui-version='8'] .v8-card-body {
+-  background-color: #0F0904;
+-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+-}
+-:root[data-ui-version='8'] .v8-sparkle {
+-  background-image:
+-    radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.5), transparent),
+-    radial-gradient(1px 1px at 70% 60%, rgba(255, 255, 255, 0.4), transparent),
+-    radial-gradient(1px 1px at 40% 80%, rgba(255, 255, 255, 0.35), transparent),
+-    radial-gradient(1px 1px at 85% 20%, rgba(255, 255, 255, 0.45), transparent);
+-  background-size: 23px 23px, 31px 31px, 37px 37px, 29px 29px;
+-}
+-:root[data-ui-version='8'] .v8-cond {
+-  font-weight: 900;
+-  letter-spacing: -0.045em;
++  opacity: var(--v8-motif);
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23F2B705' stroke-width='.7'%3E%3Cpath d='M18 40 L92 22 L150 70 L232 48 M92 22 L118 118 L150 70 M118 118 L40 160 L18 40 M118 118 L196 150 L232 48 M196 150 L210 236 L120 214 L40 160 M120 214 L118 118'/%3E%3Cg fill='%23FFD242' stroke='none'%3E%3Ccircle cx='18' cy='40' r='2'/%3E%3Ccircle cx='92' cy='22' r='1.6'/%3E%3Ccircle cx='150' cy='70' r='2.4'/%3E%3Ccircle cx='232' cy='48' r='1.6'/%3E%3Ccircle cx='118' cy='118' r='3'/%3E%3Ccircle cx='40' cy='160' r='1.6'/%3E%3Ccircle cx='196' cy='150' r='2'/%3E%3Ccircle cx='210' cy='236' r='1.6'/%3E%3Ccircle cx='120' cy='214' r='2'/%3E%3C/g%3E%3C/svg%3E");
++  background-size: 340px 340px;
++  background-position: -40px -20px;
++  /* strongest at the edges, fading behind the type in the middle */
++  -webkit-mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
++  mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
++}
++/* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
++:root[data-ui-version='8'] .v8-sky-dawn {
++  --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
++  --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
++  --v8-motif: 0.35;
++}
++:root[data-ui-version='8'] .v8-sky-amber {
++  --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
++  --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
++  --v8-motif: 0.3;
++}
++:root[data-ui-version='8'] .v8-sky-rose {
++  --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
++  --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
++  --v8-motif: 0.22;
++}
++:root[data-ui-version='8'] .v8-sky-night {
++  --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
++  --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
++  --v8-motif: 0.28;
++}
++:root[data-ui-version='8'] .v8-sky-dusk {
++  --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
++  --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
++  --v8-motif: 0.22;
++}
++:root[data-ui-version='8'] .v8-sky-gold {
++  /* the closing sunrise: night lifting into gold */
++  --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
++  --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
++  --v8-motif: 0.3;
++}
++/* Light skies draw the constellation darker so it stays visible. */
++:root[data-ui-version='8'] :is(.v8-sky-dawn, .v8-sky-amber)::after {
++  filter: brightness(0.45);
++}
++/* The face file declares weights up to 600 only (index.css), so the display
++   weight is asked of the variable axis directly. 850: heavy, never poster. */
++:root[data-ui-version='8'] .v8-num {
++  font-weight: 800;
++  font-variation-settings: 'wght' 850;
++  letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
++/* A soft glow behind the big numbers on the darker skies. */
++:root[data-ui-version='8'] :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++  text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
++}
++:root[data-ui-version='8'] .v8-soft {
++  font-weight: 300;
++  font-variation-settings: 'wght' 300;
++}
++/* Small-caps labels in gold. */
+ :root[data-ui-version='8'] .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+-  font-weight: 900;
+-  letter-spacing: 0.06em;
++  font-weight: 700;
++  font-variation-settings: 'wght' 700;
++  letter-spacing: 0.16em;
+   text-transform: uppercase;
+-  color: rgba(255, 255, 255, 0.85);
++  color: #FFD242;
+ }
+-:root[data-ui-version='8'] .v8-vertical {
+-  writing-mode: vertical-rl;
+-  white-space: nowrap;
+-}
+-:root[data-ui-version='8'] .v8-rank {
+-  font-weight: 900;
+-  letter-spacing: -0.02em;
+-  background: linear-gradient(90deg, #C9B8FF, #9A86EE);
++/* The collectible card: espresso, rounded, a fine gold hairline. */
++:root[data-ui-version='8'] .v8-card-body {
++  background:
++    radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
++    linear-gradient(180deg, #3C2405 0%, #241503 70%);
++  box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
++}
++/* The top ribbon: gold foil (the app's brand gradient with a sheen). */
++:root[data-ui-version='8'] .v8-foil {
++  background:
++    linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
++    linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
++}
++:root[data-ui-version='8'] .v8-gold-text {
++  background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
++/* The app's CTA: brand gradient, espresso ink. */
++:root[data-ui-version='8'] .v8-cta {
++  background: linear-gradient(90deg, #FFE682, #FF881B);
++  color: #241503;
++  box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
++}
++:root[data-ui-version='8'] .v8-pill-quiet {
++  background: rgba(255, 251, 235, 0.92);
++  color: #3C2405;
++  box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
++}
+ @keyframes v8-bar {
+   from { transform: scaleX(0); }
+   to { transform: scaleX(1); }
+-- 
+2.43.0
+
