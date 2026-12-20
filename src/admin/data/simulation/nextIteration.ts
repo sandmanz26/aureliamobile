@@ -307,12 +307,16 @@ export const NEXT_EXPECT_6: Expect[] = [
  */
 export const NEXT_PLAN_7: PlanItem[] = [
   {
-    id: 'stop-sim', kind: 'fix', title: 'Stop adding retention changes to the simulator for now', short: 'Two in a row cannot be called better by rule v2.', when: 'Now',
-    detail: 'The way back (5th) kept people playing; keeping an event in view (6th) moved almost nothing, because the chapters it touches are mostly played anyway (its power check: a planted +0.3 found in under 20% of resamples even at 100 seeds). Neither can be called better while mood per person decides and no rule ties a product change to how a person feels. More simulated iterations of this kind add little.',
+    id: 'stop-sim', kind: 'fix', title: 'Stop adding retention changes to the simulator for now', short: 'Two in a row were Not better under rule v2; the pause guard below is open.', when: 'Now',
+    detail: 'The way back (5th) kept people playing; keeping an event in view (6th) moved almost nothing, because the chapters it touches are mostly played anyway (its power check: a planted +0.3 found in under 20% of resamples even at 100 seeds). Under rule v2 neither could be called better while mood per person decided. Rule v3 (from 7th) counts retention, but its power check found the safety-pause guard blocks most retention gains (next two items), so a 7th retention change waits for that decision.',
   },
   {
-    id: 'rule-reads', kind: 'gap', title: 'Decide what a retention change is judged on', short: 'The product owner’s call, pre-registered before the next run.', when: 'Product owner',
-    detail: 'If changes like 5th and 6th matter, judge them on what they aim at (for example people still playing at day 14, or stops after missed days) with mood per person as a guard, written down before the run it applies to. Never re-judge 5th or 6th after the fact.',
+    id: 'rule-reads', kind: 'fix', title: 'Decided: from 7th, judge on mood and retention (rule v3)', short: 'The product owner: “Mood dan retensi”. Pre-registered (J434).', when: 'Decided 20 Dec',
+    detail: 'Rule v3, pre-registered alone before any use (docs/simulation/board/series-b/prereg/J434-rule-v3.md): mood per person and retention (chapters played per person) are co-primaries under Holm; Better when one is clearly better and the other held (mood: no clear drop and its median change not below −0.05; retention: no clear drop), with the end outcome and safety pauses (must not rise) as guards. 1st to 6th keep their verdicts. Post hoc, for information only: rule v3 would have called 5th Better and 6th Not better.',
+  },
+  {
+    id: 'pause-guard', kind: 'gap', title: 'Decide: safety pauses as a count or a rate', short: 'Rule v3’s power check: the count rises with more people playing.', when: 'Product owner + clinical lead',
+    detail: 'In rule v3’s power check (400 fresh seeds) a retention gain like 5th’s was called Better in 73% of resamples at 20 seeds and less with more seeds (8% at 60): people who keep playing meet the referral rule more often, so the number of safety pauses rises and the guard reads it as harm. No seed count met the pre-registered bar, so the rule is labelled underpowered (adopted 200, as pre-registered). Options: keep the count (a retention change is Mixed when it brings more pauses), or amend to a rate (pauses per chapter played) with a fresh power check, pre-registered before 7th. Exploratory, on the same 400 seeds and not pre-registered: as a rate, the 5th-like gain would be called better in about 84% at 20 seeds and 92% at 60, with no change and the mood-harm arms unchanged. Nothing is changed until decided.',
   },
   {
     id: 'pilot', kind: 'gap', title: 'Collect real check-ins first', short: 'Real people answer what the simulator cannot.', when: 'Pilot',
@@ -350,7 +354,7 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
   },
   'series-b-iteration-6': {
     target: 'After Iteration 6th', expect: [], plan: NEXT_PLAN_7, ran: null,
-    planTip: 'Two retention changes in a row (5th and 6th) ran as pre-registered and were Not better under rule version 2: the way back kept people playing, the remembered life event moved almost nothing. Before another simulated iteration, decide what such a change is judged on, and collect real check-ins.',
+    planTip: 'Two retention changes in a row (5th and 6th) ran as pre-registered and were Not better under rule version 2: the way back kept people playing, the remembered life event moved almost nothing. Decided since (J434): from 7th, mood and retention are judged together (rule v3); 5th and 6th keep their verdicts. Open: whether safety pauses guard as a count or a rate. Collect real check-ins.',
   },
 }
 /** U313: old ids that still resolve (Iteration 4th (rerun) is Iteration 4th's second attempt). */

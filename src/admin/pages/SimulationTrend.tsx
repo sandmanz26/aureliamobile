@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { InfoTip } from './SimulationInfoTip'
 import { VERDICT_PILL } from './simulationUi'
 import { ordinal } from '../data/simulation/iterationCompare'
-import { RULE, VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
+import { RULE, RULE3, VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
 import { TREND, TREND_METRICS, TREND_TIP, fmtDelta, fmtValue, pointText, type TrendMetric, type TrendStep } from '../data/simulation/trend'
 
 /**
@@ -84,7 +84,8 @@ export function HeaderTrend({ selected, onSelect }: { selected: string; onSelect
           <span className="block font-semibold">Each dot = one iteration vs the one before</span>
           <span className="mt-4 block">The mean change (new − previous) over that run’s {TREND.steps[0].seeds} seeds, paired by seed, in the reality its verdict reads. Above the line = better for the measure (fewer stopped, lower cost plot up).</span>
           <span className="mt-4 block">Colour: <b className="text-adm-good-ink">green</b> more seeds better, <b className="text-adm-critical-ink">red</b> more seeds worse (sign test p &lt; {RULE.p}); grey no clear change; hollow nothing moved.</span>
-          <span className="mt-4 block">Pill: the official verdict, rule v{RULE.version}. Mood per person decides; end outcome and chapters played only guard. So a step can raise chapters played and still be Not better.</span>
+          <span className="mt-4 block">Pill: the official verdict, each step by its own pre-registered rule. 2nd to 6th: rule v{RULE.version}, mood per person decides; end outcome and chapters played only guard, so a step can raise chapters played and still be Not better (5th).</span>
+          <span className="mt-4 block" data-sim-trend-rule-change>From 7th the rule changes to rule v{RULE3.version} (the product owner: “Mood dan retensi”): mood and retention (chapters played per person) are co-primaries, so a retention gain can be Better when mood holds. The pills for 2nd to 6th do not change.</span>
           <span className="mt-4 block text-adm-muted">Not one line through levels: each run has its own seeds and 3rd added life events (4th is judged under A-resp), so levels differ by seed luck alone. 5th is compared with 3rd (4th not adopted). Simulated, not real users.</span>
         </InfoTip>
         <span className="ml-auto inline-flex items-center gap-4 whitespace-nowrap rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink"><Sparkles size={10} aria-hidden="true" />Simulated · means of {TREND.steps[0].seeds} seeds</span>

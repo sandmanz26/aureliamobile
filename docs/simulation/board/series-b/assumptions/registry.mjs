@@ -20,6 +20,7 @@ const voices3 = await import('../iteration3/voices3.mjs')
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const LL = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
 const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
+const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
 await server.close()
 // A-card lives in the engine file; read its two constants as text so this script does not run the engine.
 const engine = readFileSync(resolve(here, '../iteration1/simulate.mjs'), 'utf8')
@@ -53,6 +54,14 @@ export function registry() {
         id: 'L-v1', since: 'U308 / U309 (18 Dec 2026)', where: 'src/brain/akpWeights.ts, src/admin/data/simulation/learningLoop.ts',
         what: 'The learner Iterations 1st to 4th (attempts 1 and 2) choose with: a Beta weight per AKP shared by everyone, lead-only credit against the brain’s adaptive forecast, minus counted NEG_WEIGHT times in the evidence, Thompson sampling. Kept unchanged for every file that already used it.',
         values: { NEG_WEIGHT: AW.NEG_WEIGHT, POS_WEIGHT: AW.POS_WEIGHT, POINTS_PER_OBS: AW.POINTS_PER_OBS, PRIOR_A: AW.PRIOR_A, PRIOR_B: AW.PRIOR_B, SUPPORT_SHARE: LL.SUPPORT_SHARE },
+      },
+    ],
+    // J434: decisions that set how an iteration is judged, read from the code the same way (not assumptions about people).
+    decisions: [
+      {
+        id: 'D-rule-v3', by: 'the product owner', since: 'J434 (20 Dec 2026)', where: 'src/admin/data/simulation/verdict.ts (RULE3, judge3); pre-registered in docs/simulation/board/series-b/prereg/J434-rule-v3.json',
+        what: 'Asked what a retention change like Iteration 5th is judged on from the next iteration, the product owner answered “Mood dan retensi” (mood and retention). Verdict rule version 3 from Iteration 7th: mood per person and retention (chapters played per person) are co-primaries under Holm; Better when one is clearly better and the other held; guards end outcome and safety pauses. Iterations 1st to 6th keep their rule v2 verdicts.',
+        values: { version: V.RULE3.version, from: V.RULE3.from, alpha: V.RULE3.p, coPrimaries: V.RULE3.coPrimaries, guards: V.RULE3.guards, moodMargin: V.RULE3.moodMargin },
       },
     ],
   }

@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: verdict rule version 3, mood and retention from 7th (U327, J434)
+
+- U327 (J434): admin, `web_app` and `admin_cms` (staging). The product owner's decision “Mood dan retensi”: from Iteration 7th a change is judged on mood per person and retention (chapters played per person) as co-primaries under Holm, Better when one is clearly better and the other held, guards end outcome and safety pauses. Pre-registered alone first (`62faefb`); Iterations 1st to 6th keep their verdicts, and 5th and 6th show a post-hoc line labelled “for information, not the verdict” (5th Better, 6th Not better). Its power check on 400 fresh seeds labels it underpowered (adopted 200): the count of safety pauses rises when more people keep playing, which holds back most retention gains; count or rate is an open decision (O81). Board: verdict ⓘ, Loop & math, Next tab, trend ⓘ; decision in the assumption registry; pilot plan note (D6, O82). Not on `web_prod`, `mobile_app` or `storybook` (admin only).
+  Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-20 — Simulation Board: a trend in the header (U326, J433)
 
 - U326 (J433): admin, `web_app` and `admin_cms` (staging). A compact trend card under the Simulation Board title: each iteration's step against the one before (mood per person with the official verdict row; end outcome, chapters played, goal reached, stopped and cost a chapter as small multiples), green better, red worse, grey no clear change; a column opens that iteration. Read from the committed runs only (snapshot checked by a test). Not on `web_prod`, `mobile_app` or `storybook` (admin only).

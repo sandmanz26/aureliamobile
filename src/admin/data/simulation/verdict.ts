@@ -21,7 +21,7 @@ import type { CompareMeasures, IterationRun, Reality } from './iterationCompare'
  * Goal score, uplift sums, StateFlips, pauses, stops, Brier, picks and cost are diagnostics: shown, never judged.
  */
 
-export type CheckId = 'mood' | 'end' | 'played'
+export type CheckId = 'mood' | 'end' | 'played' | 'care'
 export type Verdict = 'better' | 'worse' | 'mixed' | 'same' | 'not-better'
 export type Mark = 'up' | 'down' | 'flat' | 'same'
 
@@ -71,12 +71,17 @@ export function markOf(t: Tally, p = RULE.p): Mark {
   return 'flat'
 }
 
-export interface Check { id: CheckId; label: string; ok: boolean; worse: boolean; guard: boolean; t: Tally; /** Holm-adjusted p (guards). */ pAdj?: number }
-export interface Judgement { checks: Check[]; improved: boolean; verdict: Verdict; n: number }
+export interface Check {
+  id: CheckId; label: string; ok: boolean; worse: boolean; guard: boolean; t: Tally
+  /** Holm-adjusted p (guards; v3: co-primaries too). */ pAdj?: number
+  /** v3: a co-primary (mood or retention). */ coPrimary?: boolean
+  /** v3, co-primaries: held = not worse (the condition on the other co-primary; stricter than the claim). */ held?: boolean
+}
+export interface Judgement { checks: Check[]; improved: boolean; verdict: Verdict; n: number; /** The rule version that judged (2 when absent). */ version?: 2 | 3 }
 
-const DIR: Record<CheckId, boolean> = { mood: true, end: true, played: true }
-export const CHECK_GET: Record<CheckId, (m: CompareMeasures) => number | null | undefined> = { mood: (m) => m.moodPerPerson, end: endScoreOf, played: (m) => m.played }
-const LABEL: Record<CheckId, string> = { mood: 'Mood per person up', end: 'End outcome not worse', played: 'Chapters played not fewer' }
+const DIR: Record<CheckId, boolean> = { mood: true, end: true, played: true, care: false }
+export const CHECK_GET: Record<CheckId, (m: CompareMeasures) => number | null | undefined> = { mood: (m) => m.moodPerPerson, end: endScoreOf, played: (m) => m.played, care: (m) => m.care }
+const LABEL: Record<CheckId, string> = { mood: 'Mood per person up', end: 'End outcome not worse', played: 'Chapters played not fewer', care: 'Safety pauses not more' }
 
 /** The rule over paired seeds (version 2). */
 export function judge(pairs: Pair[], p = RULE.p): Judgement {
@@ -98,6 +103,74 @@ export function judge(pairs: Pair[], p = RULE.p): Judgement {
   return { checks, improved, verdict, n: pairs.length }
 }
 
+/* ------------------------------------------------------------ rule version 3 (J434), from Iteration 7th */
+
+/**
+ * Rule version 3 (J434), pre-registered in docs/simulation/board/series-b/prereg/J434-rule-v3.json before any use. The
+ * product owner, asked what a retention change like 5th is judged on from the next iteration: "Mood dan retensi" (mood
+ * and retention). It applies from Iteration 7th; 1st to 6th keep their own pre-registration's verdict (rule v2).
+ *
+ * Paired by seed, new − previous, one reality, two-sided exact sign test (ties dropped), ALPHA:
+ *   co-primaries  mood per person (as v2) and retention = chapters played per person; Holm across the two
+ *   clearly better / worse   more seeds one way, median Δ the same way, Holm-adjusted p < ALPHA
+ *   held (not worse)   mood: not (more seeds worse and UNADJUSTED p < ALPHA) and median Δ ≥ −MOOD_MARGIN;
+ *                      retention: not (more seeds worse and unadjusted p < ALPHA)
+ *   guards        end outcome (as v2) and safety pauses (must not rise), Holm across the two
+ *   better        a co-primary clearly better, the other held, no guard worse
+ *   mixed         a co-primary clearly better, but the other not held or a guard worse
+ *   worse         no co-primary clearly better, and a co-primary clearly worse or a guard worse
+ *   same          every seed's Δ is 0 on both co-primaries and both guards; not better: anything else
+ */
+export const RULE3 = {
+  version: 3 as const,
+  p: 0.05,
+  from: 7,
+  coPrimaries: ['mood', 'played'] as CheckId[],
+  guards: ['end', 'care'] as CheckId[],
+  moodMargin: 0.05,
+  written: 'Rule version 3, pre-registered 20 Dec 2026 in docs/simulation/board/series-b/prereg/J434-rule-v3.json before any use (J434); applies from Iteration 7th',
+  text: 'Better = paired by seed, new − previous: mood per person or retention (chapters played per person) clearly better (more seeds better than worse, median above 0, sign test p < 0.05 after Holm across the two), the other held, and no guard worse. Held: mood not worse in more seeds with p < 0.05 (no Holm discount) and its median change not below −0.05; retention not worse in more seeds with p < 0.05. Guards: the end outcome (StateFlip 2, stopped 1, safety pause 0) and safety pauses (must not rise), Holm. Mixed = one better but the other not held or a guard worse. Worse = neither better and one clearly worse or a guard worse. Goal score and cost are shown, never judged.',
+  short: 'From 7th: mood and retention (chapters played per person) are co-primaries under Holm; one better and the other held, guards end outcome and safety pauses; goal score and cost are diagnostics.',
+  change: 'Until 6th (rule v2) mood per person decided and chapters played only guarded. From 7th (rule v3, the product owner: “Mood dan retensi”) retention counts too: a step is Better when mood or retention is clearly better and the other is held. 1st to 6th keep their verdicts.',
+}
+const LABEL3: Record<CheckId, string> = { mood: 'Mood per person', played: 'Retention: chapters played per person', end: 'End outcome not worse', care: 'Safety pauses not more' }
+
+/** The rule an iteration is judged by: its own pre-registration's (1st to 6th: version 2; from 7th: version 3). */
+export const ruleVersionFor = (n: number): 2 | 3 => (n >= RULE3.from ? 3 : 2)
+
+/** Rule version 3 over paired seeds. */
+export function judge3(pairs: Pair[], p = RULE3.p): Judgement {
+  const tc = RULE3.coPrimaries.map((id) => tally(pairs, CHECK_GET[id], DIR[id]))
+  const adjC = holm(tc.map((t) => t.p))
+  const co: Check[] = RULE3.coPrimaries.map((id, i) => {
+    const t = tc[i]
+    const better = t.better > t.worse && t.median > 0 && adjC[i] < p
+    const worse = t.worse > t.better && t.median < 0 && adjC[i] < p
+    const dropped = t.worse > t.better && t.p < p
+    const held = !dropped && !(id === 'mood' && t.median < -RULE3.moodMargin)
+    return { id, label: LABEL3[id], ok: better, worse, guard: false, coPrimary: true, held, t, pAdj: adjC[i] }
+  })
+  const tg = RULE3.guards.map((id) => tally(pairs, CHECK_GET[id], DIR[id]))
+  const adjG = holm(tg.map((t) => t.p))
+  const guards: Check[] = RULE3.guards.map((id, i) => {
+    const t = tg[i]
+    const worse = t.worse > t.better && adjG[i] < p
+    return { id, label: LABEL3[id], ok: !worse, worse, guard: true, t, pAdj: adjG[i] }
+  })
+  const anyGuardWorse = guards.some((c) => c.worse)
+  const improved = !anyGuardWorse && co.some((c, i) => c.ok && co[1 - i].held)
+  const anyBetter = co.some((c) => c.ok)
+  const checks = [...co, ...guards]
+  const moved = checks.some((c) => c.t.better + c.t.worse > 0)
+  const verdict: Verdict = improved ? 'better' : anyBetter ? 'mixed' : co.some((c) => c.worse) || anyGuardWorse ? 'worse' : !moved ? 'same' : 'not-better'
+  return { checks, improved, verdict, n: pairs.length, version: 3 }
+}
+
+/** The verdict of iteration `n` over paired seeds, by the rule it was pre-registered under. */
+export const judgeFor = (n: number, pairs: Pair[]): Judgement => (ruleVersionFor(n) === 3 ? judge3(pairs) : judge(pairs))
+/** The text of the rule iteration `n` is judged by. */
+export const ruleOf = (n: number) => (ruleVersionFor(n) === 3 ? RULE3 : RULE)
+
 /* ------------------------------------------------------------ the board's header */
 
 export const VERDICT_TEXT: Record<Verdict, string> = {
@@ -107,6 +180,8 @@ export const VERDICT_TEXT: Record<Verdict, string> = {
   same: 'Same',
   'not-better': 'Not better',
 }
+/** Rule v3's Mixed is wider than v2's (the other co-primary not held counts), so its line says so. */
+export const VERDICT_SUB3: Partial<Record<Verdict, string>> = { mixed: 'better on one, but the other not held or a guard worse' }
 export const VERDICT_SUB: Record<Verdict, string> = {
   better: 'passes every check of the rule',
   worse: 'clearly worse on at least one check',
@@ -163,7 +238,12 @@ export interface IterationVerdict {
   groups: GroupMark[]
   /** The other reality's verdict, when the run has two. */
   other?: { reality: Reality; verdict: Verdict; improved: boolean }
+  /** J434, Iterations 5th and 6th only: what rule version 3 would have said (post hoc, for information, not the verdict). */
+  postHocV3?: Judgement
 }
+
+/** J434: the iterations whose post-hoc rule-v3 line the board may show (pre-registered: 5th and 6th only). */
+export const POST_HOC_V3 = [5, 6]
 
 export const pairsOf = (run: IterationRun, reality: Reality): Pair[] => run.seeds.rows.map((r) => r[reality])
 
@@ -171,9 +251,10 @@ export const pairsOf = (run: IterationRun, reality: Reality): Pair[] => run.seed
 export function iterationVerdict(run: IterationRun): IterationVerdict {
   const reality: Reality = run.defaultReality ?? 'asIs'
   const pairs = pairsOf(run, reality)
-  const judgement = judge(pairs)
+  const judgement = judgeFor(run.n, pairs)
   const otherR: Reality = reality === 'asIs' ? 'assumed' : 'asIs'
   const op = pairsOf(run, otherR).filter((x) => x && x.first && x.second)
-  const oj = op.length ? judge(op) : null
-  return { reality, judgement, groups: groupMarks(pairs), ...(oj ? { other: { reality: otherR, verdict: oj.verdict, improved: oj.improved } } : {}) }
+  const oj = op.length ? judgeFor(run.n, op) : null
+  const ph = POST_HOC_V3.includes(run.n) ? judge3(pairs) : null
+  return { reality, judgement, groups: groupMarks(pairs), ...(oj ? { other: { reality: otherR, verdict: oj.verdict, improved: oj.improved } } : {}), ...(ph ? { postHocV3: ph } : {}) }
 }

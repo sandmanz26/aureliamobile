@@ -204,8 +204,8 @@ The Results values, outcome bar and feature needs read the file, and the page di
 ## Re-run
 
 ```bash
-node docs/simulation/board/series-b/audit/audit.mjs --check      # 131 of 131 since J430 (109 before), identical to audit.json
-node docs/simulation/board/series-b/audit/page-probe.mjs http://localhost:5173 <site-lock value>   # 105 of 105 since J430 (61 before)
+node docs/simulation/board/series-b/audit/audit.mjs --check      # 231 of 231 since J434 (131 at J430), identical to audit.json
+node docs/simulation/board/series-b/audit/page-probe.mjs http://localhost:5173 <site-lock value>   # 256 of 256 since J434 (200 at J433, 105 at J430)
 ```
 
 ## Addendum: J423 / U316 (19 Dec 2026), natural coach turns and the naturalness gate
@@ -253,3 +253,16 @@ order, each in its own commit: the assumption registry (`series-b/assumptions/`)
 - **Verdicts moved by the rule, not the data:** 2nd vs 1st under A-card Worse → Not better; 3rd vs 2nd Not better
   (unchanged); 4th: the re-run under A-resp Not better (attempts 1 and 2 under rule version 2: Not better and Worse).
 - `audit.mjs --check`: 131 of 131. Page probe: 105 of 105 (the power table grew to eight arms).
+
+## Addendum: J434 (20 Dec 2026), verdict rule version 3
+
+The product owner decided that from Iteration 7th a change is judged on mood and retention ("Mood dan retensi"). Rule
+version 3 (`prereg/J434-rule-v3.{md,json}`, committed alone before any use) is re-implemented in `audit.mjs` from its
+pre-registration (`myJudge3`) and checked against the board's `judge3`: the constants equal the pre-registration; 1st to
+6th are still judged by rule v2 (`ruleVersionFor`, no committed verdict moves); the post-hoc line (for information, not
+the verdict) exists for 5th and 6th only and equals the independent recomputation (5th Better: mood 7 / 6, retention
+13 / 0; 6th Not better); six hand-made cases hit each branch of the definition; rule v3's power check
+(`power/power3.mjs`, 400 fresh seeds `pwv3-…`, hooks inert on every seed) adopted its seeds by the pre-registered rule
+(200, underpowered: the safety-pause guard counts pauses, which rise when more people keep playing); and the
+pre-registration was committed before the power file. The assumption registry now also lists the decision (D-rule-v3).
+The page probe checks the post-hoc line on every iteration and rule v3's power table.

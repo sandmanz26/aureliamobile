@@ -1,4 +1,4 @@
-import { GROUPS, COST_SCOPE, RULE, judge, markOf, pairsOf, tally, type Mark, type Verdict } from './verdict'
+import { GROUPS, COST_SCOPE, RULE, RULE3, judgeFor, markOf, pairsOf, tally, type Mark, type Verdict } from './verdict'
 import type { IterationRun, Reality } from './iterationCompare'
 import TREND_FILE from './seriesB-trend.json'
 
@@ -35,9 +35,9 @@ export const TREND_METRICS: TrendMetric[] = [
 ]
 
 export const TREND_TIP: Record<TrendMetricId, string> = {
-  mood: `The rule’s primary: each person’s mean felt change per check-in, averaged over people. ${RULE.short}`,
+  mood: `The rule’s primary: each person’s mean felt change per check-in, averaged over people. ${RULE.short} ${RULE3.short}`,
   end: 'Guard of the rule (can make a step Worse, never Better): StateFlip 2, stopped 1, safety pause 0, summed over the 10 people.',
-  played: 'Guard of the rule (can make a step Worse, never Better): chapters played, all 10 people together.',
+  played: 'Chapters played, all 10 people together. Rule v2 (2nd to 6th): a guard (can make a step Worse, never Better). From 7th (rule v3): retention, a co-primary beside mood.',
   flip: 'People of 10 who reached their StateFlip. Shown, not judged.',
   drop: 'People of 10 who stopped (missed too many days in a row). Fewer is better. Shown, not judged.',
   perChapter: `AI cost per chapter played, ${COST_SCOPE}. Lower is better. Shown, not judged.`,
@@ -77,7 +77,8 @@ export function trendStep(id: string, n: number, run: IterationRun): TrendStep {
       better: t.better, worse: t.worse, same: t.same, n: t.n, p: t.p, mark: markOf(t),
     }
   }
-  return { id, n, baseline: run.baseline, reality, seeds: run.seeds.rows.length, verdict: judge(pairs).verdict, points }
+  // J434: each step is judged by its own pre-registered rule (2nd to 6th: v2; from 7th: v3).
+  return { id, n, baseline: run.baseline, reality, seeds: run.seeds.rows.length, verdict: judgeFor(n, pairs).verdict, points }
 }
 
 /** The header's data (snapshot of `trendStep` over 2nd … 6th, oldest first; tested against the runs). */
