@@ -60,20 +60,35 @@ reads only the export, and the test holds.
 
 ## Results
 
-| Step | Different from the one before | Practices offered (of 943) | Coach on (of 18) | Runs · world | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| 1st | Baseline | 24 · 2.5% | 5 | board seed | Baseline |
-| 2nd | Insight on a card | 24 · 2.5% | 6 | 20 · our rules | Same |
-| 3rd | Check-in formats + app-like replies + insight once + Insight agent | 24 · 2.5% | 10 | 20 · our rules | Not better |
-| 4th | Lead practice from the catalogue | 152 · 16% | 11 | 20 · A-resp | Not better |
-| 5th | Way back after two missed days | 25 · 2.7% | 11 | 20 · our rules | Not better |
-| 5th·2 | Way back + pace by routine + one chapter a day | 25 · 2.7% | 13 | 20 · our rules | Better |
-| 6th | A told life event kept in view | 25 · 2.7% | 12 | 20 · our rules | Not better |
-| 7th | Learner L-v3 | 25 · 2.7% | 13 | 100 + 100 · A-resp | Better |
-| 8th | Population prior | 25 · 2.7% | 14 | 30 + 30 · A-resp, A-cohort | Better |
+Page 3, "What was in the simulation" (from `seriesB-report.json`; the lead's interim page kept, its numbers replaced and
+its "Preliminary" pill dropped):
 
-Personas 10/10 (1.0% of the 1,000-person library), goal areas 4/4 and StateFlips 4/125 (3.2%) and data sources 4/5 in
-every run.
+| Step | People | Needs (of 5) | Need × severity (of 15) | StateFlips (of 125) | Practices in the run (of 1,680) · used · led | Coach (of 18) | Sources (of 13) | Life events | World · runs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1st | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 60 · 3.6% · 53 · 24 | 5 | 4 · 31% | – | Basic · 1 |
+| 2nd | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 60 · 3.6% · 53 · 24 | 6 | 4 · 31% | – | Basic · 20 |
+| 3rd | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 60 · 3.6% · 53 · 24 | 10 | 4 · 31% | 23 | Basic · 20 |
+| 4th | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 184 · 11% · 67 · 34 | 11 | 4 · 31% | 23 | A-resp · 20 |
+| 5th | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 63 · 3.8% · 53 · 22 | 11 | 4 · 31% | 23 | Basic · 20 |
+| 5th·2 | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 63 · 3.8% · 53 · 22 | 13 | 4 · 31% | 23 | Basic · 20 |
+| 6th | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 63 · 3.8% · 53 · 22 | 12 | 4 · 31% | 23 | Basic · 20 |
+| 7th | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 63 · 3.8% · 54 · 25 | 13 | 4 · 31% | 23 | A-resp · 100+100 |
+| 8th | 10 | 4 · 80% | 7 · 47% | 4 · 3.2% | 63 · 3.8% · 51 · 20 | 14 | 4 · 31% | 23 | A-resp + A-cohort · 30+30 |
+
+**Where the official figures differ from the lead's interim page, and why:**
+
+- **Practices "of 943" → "of 1,680".** The interim divided by the 943 wellness strategies of `docs/akp/akps.json` (the
+  3,106-AKP export); the source of truth is the admin catalogue the engine reads (`src/admin/data/akps.ts`: 4,058 AKPs
+  since the PathAtlas and Brand imports, U184, of which 1,680 wellness strategies). The counts are the same (60, 184, 63);
+  the shares become 3.6%, 11% and 3.8% (were 6%, 20%, 7%). Two more tiers are shown: used in a chapter and led a played
+  chapter. The business owner's own figures (10,087 in his prototype, about 120,000 talked of; 637 of ours from his
+  workbooks, 0 reviewed) are on the page as context only, never as ours.
+- **1st: "Basic · 20" → "Basic · 1".** The 1st is the baseline run, shown on the board's seed; its 20 seeds belong to its
+  learned-weights variant, not to a comparison.
+- **"All 100 coach actions present" → "All 100 coach actions are in every plan (99 reached someone in the 8th)".** Present
+  in the plan and reached by a person are different readings; both are stated.
+- Needs 4 of 5 (no foggy head), need × severity 7 of 15, StateFlips 4 of 125, sources 4 of 13 and life events 23 are the
+  same as the interim.
 
 ## Verification
 
