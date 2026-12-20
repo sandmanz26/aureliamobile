@@ -3,8 +3,8 @@
 // run. What the coach plans and when, in two parts, each acting only through rules that already exist:
 //
 //   pace     A reminder (or a way back) is never sent inside the person's busy window (routine.busy: Lina's night shift,
-//            Siti's kids' bedtime, Sofia's marking, Budi's investor calls, Hana's library); it goes at the first minute
-//            after it. Our rules read a reminder in the busy window only for the person whose trait says so (Siti, the
+//            Siti's kids' bedtime, Sofia's marking, Budi's investor calls, Hana's library); it goes five minutes after it
+//            (before it, the same day, for a window past midnight: Lina's shift; amendment 1). Our rules read a reminder in the busy window only for the person whose trait says so (Siti, the
 //            persona rule's −0.10 "clash" on the day after a miss); moved out of it, that term no longer applies
 //            (CLASH_LIFT, the existing term undone, labelled A-pace in the registry). Everyone else: display only.
 //   oneADay  The plan never offers two chapters on one day: a chapter planned for the day the last one was played (or
@@ -31,7 +31,7 @@ const inBusy = (busy, at) => !!busy && (busy.from <= busy.to ? at >= busy.from &
  */
 export function hooks({ pace = false, oneADay = false, zeroPace = false } = {}) {
   return {
-    start: () => ({
+    start: () => { const moved = new Map(); return {
       oneADay,
       chapterStart({ c, st, chapters }) {
         if (!oneADay) return
@@ -39,32 +39,36 @@ export function hooks({ pace = false, oneADay = false, zeroPace = false } = {}) 
         if (!last) return
         const playedOn = last.play.attempts[last.play.attempts.length - 1].day
         const offer = c.day + st.day
-        if (offer <= playedOn) { st.day += playedOn - offer + NEXT_DAY; (st.oneADay ??= []).push({ ch: c.n, from: offer, to: c.day + st.day }) }
+        if (offer <= playedOn) { st.day += playedOn - offer + NEXT_DAY; moved.set(c.n, { from: offer, to: c.day + st.day }) }
       },
       attempt({ i, pi, clash, r2, clamp }) {
         if (!pace || zeroPace || i < 1 || !clash) return null
         return { p: r2(clamp(pi + CLASH_LIFT, 0.05, 0.97)), mark: { paced: CLASH_LIFT } }
       },
       end({ rec, routine }) {
+        if (moved.has(rec.n)) rec.oneADay = moved.get(rec.n)
         if (!pace) return
         const busy = routine?.busy ?? null
         if (!busy) return
-        let moved = 0
+        let n = 0
         for (const r of rec.reminders) {
           const m = /sent at (\d{1,2}):(\d{2}), day (\d+)\)$/.exec(r.text)
           if (!m) continue
           const at = Number(m[1]) * 60 + Number(m[2])
           if (!inBusy(busy, at)) continue
-          // The first minute after the window, on the morning it ends for a window past midnight (Lina's shift).
-          const to = (busy.to + AFTER_BUSY) % 1440
-          const day = Number(m[3]) + (busy.from > busy.to && at >= busy.from ? 1 : 0)
+          // Five minutes after the window; for a window past midnight (Lina's night shift), five minutes before it starts,
+          // the same day (dated fix, 20 Dec 2026: moving it to the next morning put the chapter on the next day on the
+          // phone, before the next chapter's chat; amendment 1 in ../prereg/J438-5th-attempt-2.md).
+          const overnight = busy.from > busy.to
+          const to = overnight ? (busy.from - AFTER_BUSY + 1440) % 1440 : (busy.to + AFTER_BUSY) % 1440
+          const day = Number(m[3])
           r.text = r.text.replace(/\(sent at [\d:]+, day \d+\)$/, `(sent at ${hhmm(to)}, day ${day})`)
           r.paced = { from: hhmm(at), to: hhmm(to), busy: busy.label }
-          moved++
+          n++
         }
-        if (moved) rec.paced = moved
+        if (n) rec.paced = n
       },
-    }),
+    } },
   }
 }
 

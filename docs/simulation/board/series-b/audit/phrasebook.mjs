@@ -135,7 +135,8 @@ if (isMain) {
   const CO = await import('../iteration1/coach.mjs')
   const h = { thread: sim.thread, withBuilds: tt.withBuilds, toItems: tt.toItems, stampChapter: tl.stampChapter, eventGist: CO.EVENT_GIST }
   const found = new Map()
-  for (const n of [1, 2, 3, 4, 5, 6]) {
+  // J438: Iteration 5th, attempt 2 ('5b') is on the phone too.
+  for (const n of [1, 2, 3, 4, 5, 6, '5b']) {
     const f = resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`)
     if (existsSync(f)) extract(JSON.parse(readFileSync(f, 'utf8')), h, found, String(n))
   }

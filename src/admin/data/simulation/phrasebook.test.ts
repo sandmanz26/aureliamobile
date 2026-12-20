@@ -13,6 +13,7 @@ import d3 from './seriesB-iteration3.json'
 import d4 from './seriesB-iteration4.json'
 import d5 from './seriesB-iteration5.json'
 import d6 from './seriesB-iteration6.json'
+import d5b from './seriesB-iteration5b.json'
 import { thread, type SimData } from './simulation'
 import { stampChapter } from './timeline'
 import { toItems, withBuilds } from './toThread'
@@ -31,7 +32,7 @@ describe('phrasebook', () => {
     const book = ((await import(/* @vite-ignore */ file('audit/phrasebook.json'), { with: { type: 'json' } })) as { default: { entries: { verdict: string }[] } }).default
     const h = { thread, withBuilds, toItems, stampChapter, eventGist: CO.EVENT_GIST }
     const found = new Map<string, Found>()
-    ;[d1, d2, d3, d4, d5, d6].forEach((d, i) => PB.extract(d as unknown as SimData, h, found, String(i + 1)))
+    ;[d1, d2, d3, d4, d5, d6, d5b].forEach((d, i) => PB.extract(d as unknown as SimData, h, found, i === 6 ? '5b' : String(i + 1)))
     expect(found.size).toBeGreaterThan(500)
     const { unreviewed, banned } = PB.coverage(found, book)
     expect(unreviewed.map((e) => `${e.side}: ${e.key}`)).toEqual([])

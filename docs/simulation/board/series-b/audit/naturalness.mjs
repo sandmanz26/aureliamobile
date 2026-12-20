@@ -383,7 +383,8 @@ const CHIP_Q = [
 const DEFLECTION = /^(idk|dunno|no idea|not sure|pass|skip|none|nope|no\b|nah|can.t think|cant think|don.t have|dont have|haven.t got|i am not sure|i could not|hard to|let me think|ask me later|not now|next q|meh|no clue|nothing|i will think|i cannot|i do not think|doesn.t|doesnt|not really|can.t\.|no\.)/i
 const KEPT_HABIT = /\b(didn.?t (check|look at|use|pick up|touch|open|scroll|reach for)|no (phone|laptop|screens?|coffee|scrolling|clock|email|three ?am|3 ?am|wake-?up))\b[^.?!]*/gi
 const NEG_NOTE = /\b(worse|nope|nah|not really|didn.t|didnt|heavy|heavier|still (wired|loud|lonely|sad|worried|buzzing)|too (tired|wired|busy)|not today|did not lift|no\b)|:\(/i
-const NEU_NOTE = /\b(same|no change|no diff|no real change|about the same|much as before|neither|so so|so-so|flat|neutral|unclear|hard to (say|tell)|can.t (say|tell)|not sure|dunno|idk|meh|eh\b|hm+\b)/i
+// J438: "not good not bad" is the middle, not good news.
+const NEU_NOTE = /\b(not (good|bad),? not (good|bad)|same|no change|no diff|no real change|about the same|much as before|neither|so so|so-so|flat|neutral|unclear|hard to (say|tell)|can.t (say|tell)|not sure|dunno|idk|meh|eh\b|hm+\b)/i
 const POS_NOTE = /\b(better|lighter|easier|calmer|quieter|warmer|nicer|brighter|clearer|looser|helped|good|yes|yeah|a bit|a little|kinda|somewhat|slightly|less wired|fine)\b|:\)/i
 const FACE_BAND = { '😣': 0, '😕': 1, '😐': 2, '🙂': 3, '😄': 4 }
 const WORD_BAND = { rough: 0, low: 1, ok: 2, good: 3, great: 4 }
@@ -1070,7 +1071,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
 
 /* ---------- CLI ---------- */
 // J431: Iterations 5th and 6th join the gate as their files land (both must pass, like 1st to 4th).
-export const ITERATION_FILES = [1, 2, 3, 4, 5, 6]
+export const ITERATION_FILES = [1, 2, 3, 4, 5, 6, '5b']
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
   const { readFileSync, existsSync } = await import('node:fs')

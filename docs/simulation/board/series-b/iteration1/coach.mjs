@@ -467,7 +467,7 @@ export const QUESTION_TOPIC = [
   [/twice in a day/i, 'doing it twice in a day'], [/sit or lie/i, 'sitting or lying'], [/kettle boils/i, 'the length'], [/next room/i, 'the noise next door'],
 ]
 /** J438: a short answer said back in the coach's spelling ("so so" → "so-so"). */
-export const echoWords = (t) => t.replace(/\bso so\b/gi, (m) => `${m[0]}o-so`)
+export const echoWords = (t) => toYou(t.replace(/\bso so\b/gi, (m) => `${m[0]}o-so`))
 export const questionTopic = (t) => { for (const [re, x] of QUESTION_TOPIC) if (re.test(t ?? '')) return x; return null }
 
 /** C1: the reflection for a persona line, from the hand-written sidecar (reflect.mjs), or null. */

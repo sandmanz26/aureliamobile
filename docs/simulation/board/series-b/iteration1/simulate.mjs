@@ -433,7 +433,12 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (e.reply.kind === 'tap') return t in CO.CHIP_SAY && CO.CHIP_SAY[t] ? CO.CHIP_SAY[t] : say1(CO.CHIP_ECHO.filter((x) => x.t), salt, { chip: t, chipLc: t.toLowerCase() })
     if (e.reply.style === 'deflect' || DEFLECT_RE.test(t)) return 'That’s fine.'
     const said = t.replace(/[.!?]+$/, '').replace(/^\W+/, '')
-    return /^[a-z’' ,]+$/i.test(said) && said.split(/\s+/).length <= 5 ? say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) }) : 'Okay.'
+    if (/^[a-z’' ,]+$/i.test(said) && said.split(/\s+/).length <= 5) return say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) })
+    // J438 (every seed, N4): a longer answer is said back, never met with a bare "Okay.".
+    const refl = CO.reflectAny(t)
+    if (refl) return refl
+    const head4 = said.split(/[.!?,;]/)[0].trim().split(/\s+/).slice(0, 5).join(' ')
+    return /^[a-z’' ]+$/i.test(head4) && head4.split(/\s+/).length >= 2 ? `${cap1(CO.echoWords(head4))}, then.` : 'Okay.'
   }
   let ch0 = 0
   /** When this chapter plays: an early chapter (two planned on one day) moves to before the usual chat (timeline.ts). */

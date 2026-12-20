@@ -122,11 +122,56 @@ const out = {
   corrected, blocks20, qualified, adopted, underpowered, effect,
 }
 const json = JSON.stringify(out)
+
+/* ---------- J438: the same check with rule v3.1 (the safety-pause guard as a rate per chapter played; O81, decided
+ * 20 Dec 2026), pre-registered in ../prereg/J438-5th-attempt-2.json before this part first ran. The same 400 committed
+ * seeds and arms, the same bars and adoption, a fresh fixed PRNG stream; the count reading above is untouched. ---------- */
+const PRE31 = JSON.parse(readFileSync(resolve(here, '../prereg/J438-5th-attempt-2.json'), 'utf8'))
+if (PRE31.rule.careGuard !== V.RULE3_1.careGuard || PRE31.rule.alpha !== V.RULE3_1.p || PRE31.rule.moodMargin !== V.RULE3_1.moodMargin) throw new Error('verdict.ts RULE3_1 differs from the pre-registration (J438-5th-attempt-2.json)')
+state = 0x85ebca6b
+function rates31(k, n) {
+  let better = 0, flagged = 0, moodUp = 0, retUp = 0, moodNotHeld = 0, guardWorse = 0, careWorse = 0
+  for (let b = 0; b < RESAMPLES; b++) {
+    const idx = Array.from({ length: n }, () => Math.floor(rnd() * rows.length))
+    const j = V.judge31(pairsFor(k, idx))
+    const c = Object.fromEntries(j.checks.map((x) => [x.id, x]))
+    if (j.improved) better++
+    if (j.verdict === 'worse' || j.verdict === 'mixed') flagged++
+    if (c.mood.ok) moodUp++
+    if (c.played.ok) retUp++
+    if (!c.mood.held) moodNotHeld++
+    if (c.end.worse || c.care.worse) guardWorse++
+    if (c.care.worse) careWorse++
+  }
+  const f = (x) => r3(x / RESAMPLES)
+  return { improved: f(better), flaggedWorse: f(flagged), moodUp: f(moodUp), retentionUp: f(retUp), moodNotHeld: f(moodNotHeld), guardWorse: f(guardWorse), pauseRateWorse: f(careWorse) }
+}
+const corrected31 = Object.fromEntries(NS.map((n) => [n, Object.fromEntries(armKeys.map((k) => [k, rates31(k, n)]))]))
+const qualifies31 = (n) => { const c = corrected31[n]; return c.null.improved <= 0.05 && c.null.flaggedWorse <= 0.1 && c['ret0.1'].improved >= 0.8 && c['mood0.25'].improved >= 0.8 && c['ret0.2-harm0.1'].improved <= 0.05 && c['ret0.3-harm0.25'].improved <= 0.05 }
+const qualified31 = Object.fromEntries(NS.map((n) => [n, qualifies31(n)]))
+const small31 = [20, 30, 40, 50, 60, 80, 100].find(qualifies31)
+const adopted31 = small31 ?? 200
+const underpowered31 = !small31 && !qualifies31(200)
+const out31 = {
+  generated: 'Power check of verdict rule version 3.1 (the safety-pause guard as a rate per chapter played; J438), deterministic',
+  preregistered: 'docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json, section power (committed alone before the first run)',
+  decision: PRE31.decision, seeds: out.seeds, seedsTotal: SEEDS_TOTAL, resamples: RESAMPLES, ns: NS, arms: PW.arms,
+  rule: V.RULE3_1.text, amendment: V.RULE3_1.amendment, careGuard: V.RULE3_1.careGuard, alpha: V.RULE3_1.p, moodMargin: V.RULE3_1.moodMargin, adoption: PRE31.power.adopt,
+  corrected: corrected31, qualified: qualified31, adopted: adopted31, underpowered: underpowered31, effect,
+  countReading: { adopted, underpowered, qualified },
+}
+const json31 = JSON.stringify(out31)
+const target31 = resolve(root, 'src/admin/data/simulation/seriesB-power31.json')
 if (process.argv.includes('--check')) {
   const same = readFileSync(target, 'utf8') === json
   console.log(same ? 'check: identical to seriesB-power3.json' : 'check: DIFFERS from seriesB-power3.json')
-  process.exit(same ? 0 : 1)
+  const same31 = readFileSync(target31, 'utf8') === json31
+  console.log(same31 ? 'check: identical to seriesB-power31.json' : 'check: DIFFERS from seriesB-power31.json')
+  process.exit(same && same31 ? 0 : 1)
 }
+writeFileSync(resolve(here, 'power31.json'), json31)
+writeFileSync(target31, json31)
+console.log(JSON.stringify({ adopted31, underpowered31, qualified31 }, null, 1))
 writeFileSync(resolve(here, 'power3.json'), json)
 writeFileSync(target, json)
 console.log(JSON.stringify({ adopted, underpowered, qualified, effect }, null, 1))

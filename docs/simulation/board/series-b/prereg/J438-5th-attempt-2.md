@@ -128,4 +128,12 @@ a way back, a reminder after their shift and one chapter a day is what the pilot
 
 ## Amendments
 
-None.
+**1 · 20 Dec 2026, a defect found in the gate on every seed, after the first run had printed its verdict (said plainly:
+the verdict was seen). A defect is fixed with a dated note and the run repeated once (J431's rule).** Pace by routine moved Lina's 21:00 reminders "five minutes after the window", which for her
+overnight shift is 07:35 the next morning; the phone then showed the chapter played the next day, before the next
+chapter's chat (the gate's `time` check on seed it5b-009). Fixed: for a window that runs past midnight the reminder goes
+five minutes before it starts, the same day (Lina: 18:55, before her shift). The rule's number (`CLASH_LIFT`) and every
+other line are unchanged; Siti's window does not cross midnight. No rule reads Lina's reminder time (she has no clash
+trait), so no number can move: the repeated run's seed rows must equal the first run's (checked). The same check found
+three words to fix in the shared engine (a short answer said back with "my", a long answer met with a bare "Okay.", and the
+gate reading "not good not bad" as good news): words only, every compared iteration regenerated, outcome-identical.
