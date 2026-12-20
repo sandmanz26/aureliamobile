@@ -180,7 +180,19 @@ const REWRITE_438 = {
   'Keeping it short while {gist} lasts.': 'J438: the same agreement; now “Keeping it short while {gist} is going on.”',
   'Last one went well. Same plan.': 'J438: two sentences where one does (it pushed offers past three sentences); now “Last one went well, so same plan.”',
 }
-const r438 = (e) => REWRITE_438[e.key] ?? REWRITE_438[(e.example ?? e.ex ?? '').trim()] ?? null
+/* J439 (step 0, the read of 5th attempt 2): lines replaced; a line said by none of the runs now may not return (N31). */
+const R439 = 'J439: “After a rough day, what do you do now?” presumed today was rough (Tomás, back from a client trip, “Away for a client.”); now asked of any such day'
+const REWRITE_439 = {
+  'After a rough day, what do you do now?': `${R439}: “After a rough day, what do you tend to do?”`,
+  'After a short night, what do you do now?': `${R439}: “After a short night, what do you tend to do?”`,
+  'After a rough day, what do you usually do now?': `${R439}: “What do you usually do after a rough day?”`,
+  'After a short night, what do you usually do now?': `${R439}: “What do you usually do after a short night?”`,
+  'This one tries a different approach, same length.': 'J439: “same length” was not true when the plan’s next chapter is lighter or longer; now “This one tries a different approach.”',
+  'A different approach this time, same length.': 'J439: “same length” was not always true; now “A different approach this time.”',
+  'A different approach this time, {said} length.': 'J439: “same length” was not always true; now “A different approach this time.”',
+  'We’re trying a different approach with this one, same length.': 'J439: “same length” was not always true; now “We’re trying a different approach with this one.”',
+}
+const r438 = (e) => REWRITE_438[e.key] ?? REWRITE_438[(e.example ?? e.ex ?? '').trim()] ?? REWRITE_439[e.key] ?? null
 const beforeKeys = new Set(before.map((e) => `${e.side}\u0000${e.key}`))
 for (const e of before) {
   if (nowKeys.has(`${e.side}\u0000${e.key}`)) continue

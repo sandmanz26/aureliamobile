@@ -773,7 +773,10 @@ export function thread(p: Persona, c: Chapter): Step[] {
   out.push({ k: 'player', lead: c.steered.lead ?? c.brain.lead, minutes: c.play.minutes, ok: c.play.ok, day: lastTry?.day ?? c.brain.day, tries: c.play.attempts.length, ...(c.label ? { label: c.label } : {}) })
   if (c.play.ok) for (const e of after) { out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e) }
   // J429: the person hears the steer in plain words (no practice names); the referral's text is never reworded.
-  if (c.steer && c.steer.change !== 'none' && c.steer.change !== 'keep') out.push({ k: 'steer', text: c.steer.change === 'referral' ? c.steer.sentence : c.steer.say ?? c.steer.sentence, change: c.steer.change })
+  // J439 (step 0): in a natural chapter a plan change (swap, shorter) is told with the next offer, never alone the morning
+  // after; its words stay in the steer for the admin's detail.
+  const carried = !!c.natural && (c.steer?.change === 'swap' || c.steer?.change === 'dose-down')
+  if (c.steer && c.steer.change !== 'none' && c.steer.change !== 'keep' && !carried) out.push({ k: 'steer', text: c.steer.change === 'referral' ? c.steer.sentence : c.steer.say ?? c.steer.sentence, change: c.steer.change })
   if (c.n === p.end.ch && p.end.outcome !== 'flip') {
     out.push({ k: 'end', outcome: p.end.outcome, text: p.end.outcome === 'care' ? 'Plan paused by the safety rule.' : 'No chapter for 3 days in a row: the journey ends here.' })
   }

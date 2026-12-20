@@ -29,9 +29,11 @@ const root = resolve(here, '../../../../..')
 const RATE = new Set(['N1', 'N2', 'N3', 'N12', 'N13', 'N16', 'N18', 'N19', 'N22', 'N23', 'N24', 'N28'])
 /** Measured on the cohort and not met, kept at its threshold and reported (as J429 did for N20, N21, N25 on the board's
  *  seed). Each with its reason; the lead decides. */
-export const COHORT_NOT_MET = {
-  N18: 'Preferred replies are not faster than “no” at the cohort level: both medians are 2 minutes over every seed together (stamps are whole minutes; a tap and a typed yes both round to 2). It holds on the board’s seed of every iteration. Reported for the lead (J438), not loosened.',
-}
+// J439 (step 0): N18 is met on every cohort now. It was a rendering defect, not a property of people: a check-in note that
+// opens with a no (“no change really”, “meh”, “not really”) was timed as a quick yes (the tap's own rule), though the gate
+// reads it as a no; 112 of the 198 “no” replies on Iteration 1st's cohort were such notes, all at the yes speed. The engine
+// now gives them the beat a no takes (natural.mjs NO_START, the gate's own reading); outcome-identical.
+export const COHORT_NOT_MET = {}
 const T = G.NTHRESH
 const SHARE = { N1: (v) => v <= T.N1, N2: (v) => v >= T.N2, N3: (v) => v >= T.N3, N12: (v) => v >= T.N12, N16: (v) => v <= T.N16, N19: (v) => v <= T.N19, N22: (v) => v >= T.N22[0] && v <= T.N22[1], N23: (v) => v >= T.N23, N28: (v) => v <= T.N28 }
 const only = (() => { const i = process.argv.indexOf('--only'); return i > 0 ? process.argv[i + 1].split(',').map(String) : null })()

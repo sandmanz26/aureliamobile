@@ -62,6 +62,9 @@ export const typeMin = (fp, t) => words(t) / fp.wpm
  * (a tap or a yes 0.5, a no or a deflection 1.8), plus typing time; a reply the existing `late` roll made late is
  * lognormal around 60 minutes. Whole minutes, never under the typing time, at least one.
  */
+/** J439 (step 0, N18): how a dispreferred reply starts (a no, a put-off, a deflection), the same reading the gate makes, so a
+ *  check-in note that opens with one (“no change really”, “meh”) takes the beat a no takes, like a typed no. */
+export const NO_START = /^(idk|dunno|no idea|not sure|pass|skip|none|nope|no\b|nah|can.t think|cant think|don.t have|dont have|haven.t got|i am not sure|i could not|hard to|let me think|ask me later|not now|next q|meh|no clue|nothing|i will think|i cannot|i do not think|doesn.t|doesnt|not really|can.t\.|no\.)/i
 export function latencyOf(fp, { text, kind, pref, dispref, late, r, rLate }) {
   const type = kind === 'typed' ? typeMin(fp, text) : 0
   // J438 (every seed, N18): a "no" or a put-off also takes a beat before it is sent (at least a minute more than a yes).

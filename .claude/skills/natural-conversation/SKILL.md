@@ -299,7 +299,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
 no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
 `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
 
-### 5.2 N1-N51 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436)
+### 5.2 N1-N54 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439)
 
 All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
 Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
@@ -326,7 +326,7 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N15 | Catalogue AKP names in speech | zero | ≥ 4 | 0 | Enforced (J429) |
 | N16 | Latency spread: share of replies at the modal delay | rate | 82% | ≤ 30% | Enforced (J429) |
 | N17 | Typing time: a message faster than words ÷ wpm(age) | zero | many | 0 | Enforced (J429) |
-| N18 | Preferred faster: median yes / chip delay < median deflection / no delay | rate | n/a | holds | Enforced (J429) |
+| N18 | Preferred faster: median yes / chip delay < median deflection / no delay | rate | n/a | holds | Enforced (J429); met on every cohort since J439 (a check-in note that opens with a no now takes a no's beat) |
 | N19 | Literal "Ready" ÷ persona messages | rate | 30% | ≤ 12% | Enforced (J429) |
 | N20 | Fingerprint fidelity: case and end punctuation inside the band (min n 8) | rate | 100% exact | 80-98% | Pending (measured, not met in J429: 75–78% / 100% at 8–9 bubbles; `NOT_MET`) |
 | N21 | Distinctiveness: 10-way nearest-centroid on char 3-grams + style, leave-one-out (min n 5) | rate | not run | ≥ 70% | Pending (measured, not met in J429: 0.46–0.51; personas share registers; `NOT_MET`) |
@@ -344,7 +344,7 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N33 | Paragraphs and early orders: an Aurelia bubble of more than 3 sentences, or a body instruction (“Let the mattress …”) more than an hour before the chapter | zero | 17–22 | 0 | Enforced (J435) |
 | N34 | Hanging question: a question before the chapter the person never answers, with Aurelia’s next bubble under 10 minutes later, or nothing (in the question or after it) that lets it go | zero | 28–39 | 0 | Enforced (J436) |
 | N35 | Unanchored question: built on a bare “it” or a clipped fragment (“More the clock, or tomorrow?”, “Which could shift a little?”) | zero | 45–55 | 0 | Enforced (J436) |
-| N36 | Answer passed over: a short answer followed by a new question, a card or the change sheet with no word back; or a question plus something told whose told part is not said back | zero | 18–21 | 0 | Enforced (J436) |
+| N36 | Answer passed over: a short answer followed by a new question, a card or the change sheet with no word back, or (J439) a chip answer followed by a plain statement (“Jaw” → “Sitting is fine for this one.”); or a question plus something told whose told part is not said back | zero | 18–21; J439 part 7–9 | 0 | Enforced (J436, widened J439) |
 | N37 | Glued chapter line: a subjectless line about the chapter (“A repeat of last time.”) after the person’s words in one bubble | zero | 9–12 | 0 | Enforced (J436) |
 | N38 | Contradicted later: a line later in the chapter that contradicts the answer (“Calm” → “This one is for the busy days.”) | zero | 2–3 | 0 | Enforced (J436) |
 | N39 | The person’s words in Aurelia’s mouth: “my”, “our”, “mine” outside quotes (“Start with my coat and the door”) | zero | 1 | 0 | Enforced (J436) |
@@ -361,17 +361,20 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N50 | Says the opposite of the last chapter: “we’ll switch the approach”, then “the same as last time” | zero | 0–2 | 0 | Enforced (J436) |
 | N51 | Notation or a metric’s name on a card (“first 4→6”, HRV) | zero | 13–15 | 0 | Enforced (J436) |
 | N52 | Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting | zero | 8–9 | 0 | Enforced (J438) |
+| N53 | A plan change alone in the morning: the coach's change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own; it is said with the next offer, and only when it happened | zero | 2–7 | 0 | Enforced (J439) |
+| N54 | Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina's “this morning’s 7-minute rest” at 21:42) | zero | 1 | 0 | Enforced (J439) |
 
-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N52.
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N54.
 
 **Every seed (J438, the lead's decision on O83 as head of product):** every seed an iteration shows or summarises passes
 the gate, not only the board's seed. `audit/seeds.mjs` rebuilds each iteration's shown arm seed by seed (equal to the
 committed file at "iter1") and lints it; `audit/seeds.json` is its record and `naturalness.test.ts` fails when it shows a
 finding or is stale. Zero-tolerance checks and J423's 15 are read on every seed; the rate checks (N1, N2, N3, N12, N13,
 N16, N18, N19, N22, N23, N24, N28) on the iteration's cohort, as the research defines them (shares: the mean over the
-seeds; per person: each person's messages pooled over the seeds), with each rate's per-seed spread recorded. N18 is
-measured on the cohort and not met (both medians 2 minutes; it holds on the board's seed): `COHORT_NOT_MET` in
-`seeds.mjs`, reported, never loosened.
+seeds; per person: each person's messages pooled over the seeds), with each rate's per-seed spread recorded. N18 was
+measured on the cohort and not met in J438 (both medians 2 minutes); J439 found the cause, a rendering defect (check-in notes
+that open with a no were timed as a quick tap), fixed it in the engine with the gate's own reading, and it is met on every
+cohort (2 vs 6 to 10 minutes); `COHORT_NOT_MET` in `seeds.mjs` is empty, the check unchanged.
 
 **J435 (the product owner’s third screenshot, after the gate had passed):** Maya ch 2, Iteration 6th: a five-sentence
 offer with “Let the mattress and pillow hold you” sent the evening before, then at 23:23 “How has that left you, against
@@ -621,3 +624,4 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   measurement fixes in the gate, each written next to its check (their own words said back are not a callback, a teaser
   or an evening word; a slip is read through; a kept habit is not a vent; one memory named twice is one).
 - 2026-12-20 · J438 / U331 · The read of 5th attempt 2 (Lina ch 6: “Sleep if you can.” at 19:04, her night shift starting) widened N44 and the phone's sleep-word rule to the person's whole day outside their night; a chapter played from a reminder moved before a night shift drops “After your shift” from its name. Words and display only, outcome-identical.
+- 2026-12-20 · J439 / U332 · Step 0 before Iteration 7th, from the read of 5th attempt 2: N53 (a plan change alone in the morning: it is now said with the next offer, and only when it happened) and N54 (a chapter called “this morning’s” after noon or “this afternoon’s” in the evening: Lina's chapter is “today’s”, and the phone fits the word to the hour) added; N36 widened to a statement after a chip answer (“Jaw” → “The jaw, then. Sitting is fine for this one.”); the 086 question no longer presumes a rough day; N18 met on every cohort (a check-in note that opens with a no takes a no's beat; it was timed as a tap). Words, rendering and display timing only, outcome-identical (strip-compare; `prereg/J439-refreeze.md`).

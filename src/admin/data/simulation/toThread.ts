@@ -134,6 +134,18 @@ export function awakeText(p: Pick<Persona, 'id'>, st: Stamp, text: string): stri
   return kept.length ? kept.join(' ') : text
 }
 
+/**
+ * J439 (step 0, N54): a chapter named by a time of day that has passed when the message is shown (“This afternoon’s
+ * 8-minute session” at 18:05, after a wait the timeline added) is today’s. Only the timeline knows the hour, so the
+ * words are fitted here, as the sleep words are.
+ */
+export function hourText(st: Stamp, text: string): string {
+  let t = text
+  if (st.at >= 12 * 60) t = t.replace(/\b([Tt])his morning(’s|'s)/g, (_, c: string, s: string) => `${c === 'T' ? 'T' : 't'}oday${s}`)
+  if (st.at >= 18 * 60 || st.at < 6 * 60) t = t.replace(/\b([Tt])his afternoon(’s|'s)/g, (_, c: string, s: string) => `${c === 'T' ? 'T' : 't'}oday${s}`)
+  return t
+}
+
 /** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
 const DAY1 = Date.UTC(2026, 0, 5)
 export const epoch = (s: Stamp) => DAY1 + (s.day - 1) * 86_400_000 + s.at * 60_000
@@ -187,7 +199,7 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
         const e = s.e
         // J436 (N44): words that send someone to sleep are dropped when the message is read in the first hours of their
         // day (a reply that came after bedtime is answered in the morning; "Sleep well." at 07:21 read as a misfire).
-        const text = st && e.window === 'After' ? awakeText(p, st, e.text) : e.text
+        const text = st ? hourText(st, e.window === 'After' ? awakeText(p, st, e.text) : e.text) : e.text
         const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
         // U311: the Apply / Review changes card replaces the change message's chips.
         items.push({ type: 'message', key, n: s.n, message: msg(text, answered || (e.apply && e.offer) ? undefined : opts), ...(e.hint && !answered ? { hint: e.hint } : {}) })

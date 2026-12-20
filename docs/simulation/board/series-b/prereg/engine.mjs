@@ -50,6 +50,10 @@ export const manifest = () => ({
     // J438: the naturalness gate on every seed (the lead's decision on O83). Words, rendering and display timing only;
     // outcome-identical to 37ddcf2, J435 and J436 (strip-compare); proof in prereg/J438-refreeze.md.
     { on: '2026-12-20', ref: 'J438', kind: 'words, rendering and display timing only (the gate on every seed), outcome-identical to 37ddcf2, J435 and J436', proof: 'docs/simulation/board/series-b/prereg/J438-refreeze.md' },
+    // J439 (step 0 before Iteration 7th): the read of 5th attempt 2: a plan change told with the next offer, a word back before a
+    // statement, time-of-day words that fit the hour, a no that takes a beat (N18). Outcome-identical (strip-compare); proof in
+    // prereg/J439-refreeze.md.
+    { on: '2026-12-20', ref: 'J439', kind: 'words, rendering and display timing only (the read of 5th attempt 2; N18), outcome-identical to 37ddcf2, J435, J436 and J438', proof: 'docs/simulation/board/series-b/prereg/J439-refreeze.md' },
   ],
   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
 })

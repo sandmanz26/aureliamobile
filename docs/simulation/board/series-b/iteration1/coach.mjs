@@ -58,7 +58,9 @@ export function pick(bank, id, used, salt = 0, fill = (x) => x, avoid = null) {
 const NOUN = { sleep: 'wind-down', stress: 'reset', anxiety: 'breather', 'low-mood': 'session' }
 /** Lina sleeps after night shifts; Tomás's reset is at his 16:00 desk break: neither hears "tonight" or "bed". */
 export function daypartOf(id, playAt) {
-  if (id === 'lina') return { when: 'after your shift', When: 'After your shift', poss: 'this morning’s', evening: false }
+  // J439 (step 0): Lina's chapter is not always offered in the morning (the day's second one at 21:42 was “this morning’s”):
+  // it is today’s chapter, at any hour.
+  if (id === 'lina') return { when: 'after your shift', When: 'After your shift', poss: 'today’s', evening: false }
   if (playAt < 12 * 60) return { when: 'this morning', When: 'This morning', poss: 'this morning’s', evening: false }
   if (playAt < 17 * 60) return { when: 'this afternoon', When: 'This afternoon', poss: 'this afternoon’s', evening: false }
   return { when: 'tonight', When: 'Tonight', poss: 'tonight’s', evening: true }
@@ -125,7 +127,9 @@ export const CHIP_Q = {
   '071': [{ t: 'What’s the earliest sign you’re winding up?', tone: 'any' }, { t: 'When you’re winding up, what do you notice first?', tone: 'short' }],
   '076': [{ t: 'How would you like the voice from here: fewer prompts, the same as now, or silence at the end?', tone: 'any' }, { t: 'For the voice from here: fewer prompts, the same, or silence at the end?', tone: 'short' }],
   '081': [{ t: 'How are tomorrow’s worries these days?', tone: 'any' }, { t: 'How are tomorrow’s worries now?', tone: 'short' }, { t: 'How do you handle tomorrow’s worries these days?', tone: 'warm' }],
-  '086': [{ t: 'After a {short}, what do you usually do now?', tone: 'any' }, { t: 'After a {short}, what do you do now?', tone: 'short' }],
+  // J439 (step 0): “After a rough day, what do you do now?” presumed today was rough (Tomás, back from a client trip): asked
+  // about any such day, not this one.
+  '086': [{ t: 'What do you usually do after a {short}?', tone: 'any' }, { t: 'After a {short}, what do you tend to do?', tone: 'short' }],
   '091': [{ t: 'Where else do these skills help you?', tone: 'any' }, { t: 'Where else in your day does this help?', tone: 'short' }],
   '100': [{ t: 'From here, keep a light version, or start a new goal?', tone: 'any' }, { t: 'A light version from here, or a new goal?', tone: 'short' }],
 }
@@ -343,6 +347,13 @@ export const LETGO = [
   { t: 'Fine to skip that one.', tone: 'any' }, { t: 'Only if you feel like saying.', tone: 'short' }, { t: 'No pressure to answer that.', tone: 'warm' },
 ]
 /** J436 (N47): the day's second chapter says it is another one. */
+/** J439 (step 0): a plan change (the brain's swap or shorter chapter) is told with the chapter it changes, never alone the next
+ *  morning: the first line of the next offer, and only when the change really happened (the lead differs; it is shorter). */
+export const CARRY = {
+  // (Not “same length”: the next chapter may be lighter or longer by the plan; the offer says its own length.)
+  swap: [{ t: 'This one tries a different approach.', tone: 'any' }, { t: 'A different approach this time.', tone: 'short' }, { t: 'The last two didn’t move much, so this one tries a different approach.', tone: 'warm' }, { t: 'We’re trying a different approach with this one.', tone: 'any' }],
+  down: [{ t: 'This one’s shorter, so it fits more easily.', tone: 'any' }, { t: 'A shorter one this time, easier to fit in.', tone: 'short' }, { t: 'This one’s a bit shorter, so it’s easier to fit in.', tone: 'warm' }],
+}
 export const SECOND = [{ t: 'One more today, if you’re up for it.', tone: 'any' }, { t: 'Another one today, if you want it.', tone: 'short' }, { t: 'A second one today, only if you feel like it.', tone: 'warm' }]
 /** J436 (N38): the busy-day chapter after "Calm" or "Normal" ("This one is for the busy days" contradicted them). */
 export const CALM_PREVIEW = 'This one is the short, simple version, and it works on any kind of day.'

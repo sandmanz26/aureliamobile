@@ -541,7 +541,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     onceUsed.set(x, (onceUsed.get(x) ?? 0) + 1)
     return x
   }
-  function naturalize({ ch, c, log, reminders, steerOut, pl, end, next, minutes }) {
+  function naturalize({ ch, c, log, reminders, steerOut, pl, end, next, minutes, leadNow = null }) {
     ch0 = ch
     const R = CO.chapterRef(P.id, P.flip, minutes, playAtNx(c, next), c.kind)
     // J435: is the check-in close to the person's sleep? The chapter starts on a typed or tapped yes on the day it is
@@ -631,6 +631,20 @@ function run(P, plan, playbook, data = null, lab = null) {
       // J438 (every seed, N33): after any word back to their answer (the tokens that open the bubble), not before it.
       if (target) target.text = target.text.replace(/^((?:\u0002\d+\u0002\s?)*)/, (m) => `${m}${say1(CO.SECOND, ch)} `)
     }
+    // J439 (step 0): the plan change from the last chapter, said with this offer when it really happened (another lead; a
+    // shorter chapter), so it is never a line alone the morning after. After any word back to their answer and after the
+    // day's second-chapter line (1d), before the rest of the offer.
+    if (nx.carry) {
+      const k = nx.carry
+      nx.carry = null
+      const happened = k.change === 'swap' ? leadNow !== null && k.lead !== null && leadNow !== k.lead : minutes < k.minutes
+      const target = log.find((x) => x.ui === 'confirm' && !x.quiet) ?? log.find((x) => visible(x) && x.ui !== 'talk')
+      if (happened && target) {
+        const line = say1(k.change === 'swap' ? CO.CARRY.swap : CO.CARRY.down, ch)
+        const sec = CO.SECOND.map((y) => y.t).find((y) => target.text.includes(y))
+        target.text = sec ? target.text.replace(sec, `${sec} ${line}`) : target.text.replace(/^((?:\u0002\d+\u0002\s?)*)/, (m) => `${m}${line} `)
+      }
+    }
     // 1b. the consent was not sent after an unanswered question: the question says the chapter is there either way
     const quietC = log.find((x) => x.ui === 'confirm' && x.quiet)
     if (quietC) {
@@ -672,7 +686,8 @@ function run(P, plan, playbook, data = null, lab = null) {
         // (Unless the next words already say theirs back: "Here’s the bigger picture …" after "The bigger picture".)
         const theirs = (src?.reply?.t ?? '').toLowerCase().split(/[^a-z’']+/).filter((w) => w.length >= 4)
         const echoed = theirs.some((w) => first.toLowerCase().includes(w))
-        if (!x && !echoed && src && src.reply?.t && src.ui !== 'change' && src.ui !== 'rating' && (/\?$/.test(first) || e.card || e.offer || e.ui === 'change')) x = ackShort(src)
+        // J439 (step 0): a chip answer followed by a statement gets a word back too (“Jaw” → “Sitting is fine for this one.”).
+        if (!x && !echoed && src && src.reply?.t && src.ui !== 'change' && src.ui !== 'rating' && (/\?$/.test(first) || e.card || e.offer || e.ui === 'change' || (src.ui === 'chips' && e.ui === 'say'))) x = ackShort(src)
         if (src) saidBack.set(src, x)
         if (x) nx.saidBackTexts.add(x)
         return x ? `${x} ` : ''
@@ -768,14 +783,17 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (e.ui === 'rating') {
         const { chip, note } = splitNote(r.t)
         const dir = visDir(e)
-        const d = display(key, { kind: 'tap', chip, text: note, pref: true, mood: dir < 0 ? 'neg' : dir > 0 ? 'pos' : 'neu', typo0 })
+        // J439 (step 0, N18): a note that opens with a no (“no change really”, “meh”) is a dispreferred reply: it takes a beat.
+        const noNote = !!note && NAT.NO_START.test(note.trim())
+        const d = display(key, { kind: 'tap', chip, text: note, pref: !noNote, dispref: noNote, mood: dir < 0 ? 'neg' : dir > 0 ? 'pos' : 'neu', typo0 })
         r.parts = d.parts; r.lat = d.lat
       } else if (r.kind === 'typed') {
         const deflect = r.style === 'deflect' || DEFLECT_RE.test(r.t.trim())
         let text = r.t
         for (const [re, to] of NAT.REPHRASE_NO_PRIOR) text = text.replace(re, to)
         // J438 (every seed, N18): a "no" is dispreferred too, not only a put-off.
-        const d = display(key, { kind: 'typed', text, pref: e.ui === 'confirm', dispref: deflect || /^(no|not really|nope|nah)\b/i.test(text.trim()), late: !!r.late, typo0 })
+        // J439 (step 0, N18): the same reading of a no as the gate's (“nothing”, “none”, “doesn’t” …).
+        const d = display(key, { kind: 'typed', text, pref: e.ui === 'confirm', dispref: deflect || /^(no|not really|nope|nah)\b/i.test(text.trim()) || NAT.NO_START.test(text.trim()), late: !!r.late, typo0 })
         r.parts = d.parts; r.lat = d.lat
       } else {
         // J438 (every seed, N18): a "no" chip (No, Not really, Not sure, Nothing …) is dispreferred: it takes longer.
@@ -879,7 +897,9 @@ function run(P, plan, playbook, data = null, lab = null) {
     // chapter is about and the offer; a "same one again" line goes first, then a framing line, then the preview.
     {
       const filled = (bank) => bank.map((x) => CO.fill(typeof x === 'string' ? x : x.t, { ...vals, cue: nx.cue ? nx.cue.toLowerCase() : '' })).sort((a, b) => b.length - a.length)
-      const drops = [filled(CO.REVISIT), frameLines, filled(Object.values(CO.PREVIEW).flat())]
+      // J439: a carried plan change is the last optional line to go (the change still happens; it is said when it fits).
+      const carryLines = [...CO.CARRY.swap, ...CO.CARRY.down].map((y) => y.t)
+      const drops = [filled(CO.REVISIT), frameLines, filled(Object.values(CO.PREVIEW).flat()), carryLines]
       const nS = (t) => (t.match(/[.?!](\s|$)/g) ?? []).length
       const shorter = [CO.OK_GOOD, CO.OK_SAID, CO.OK_NEUTRAL].map((b) => [b.find((x) => x.tone === 'any').t, b.find((x) => x.tone === 'short').t])
       for (const e of log) {
@@ -908,7 +928,7 @@ function run(P, plan, playbook, data = null, lab = null) {
         if (nS(e.text) > 3) e.text = e.text.replace(/(^|\s)(Hope (you’re through|you enjoyed|[^.?!]{3,40} (went alright|was a good one|wasn’t too much|has eased off|is going well))[^.?!]*\.|Thinking of you after [^.?!]*\.)\s*/, '$1').trim()
         if (nS(e.text) > 3) e.text = e.text.replace(/\.\s+((?:Start|Shall we|Ready|Want|Up for|Okay to|Is now|Fancy|Got a few|Time for|Would you)[^.?!]{0,60}\?)$/, (m, q) => `, ${q.charAt(0).toLowerCase()}${q.slice(1)}`)
         // Last: a two-sentence word back keeps its first sentence ("Coffee and spite. Running on fumes, then." → the first).
-        if (nS(e.text) > 3) { const ss = e.text.split(/(?<=[.!?])\s+/); if (ss.length >= 4 && !ss[1].includes('?') && ss[0].split(/\s+/).length <= 8 && ss[1].split(/\s+/).length <= 8) e.text = [ss[0], ...ss.slice(2)].join(' ') }
+        if (nS(e.text) > 3) { const ss = e.text.split(/(?<=[.!?])\s+/); if (ss.length >= 4 && !ss[1].includes('?') && ss[0].split(/\s+/).length <= 8 && ss[1].split(/\s+/).length <= 8 && !CO.SECOND.some((y) => y.t === ss[1]) && !carryLines.includes(ss[1])) e.text = [ss[0], ...ss.slice(2)].join(' ') }
         for (const x of CO.SECOND.map((y) => y.t)) {
           const at = e.text.indexOf(`${x} `)
           if (nS(e.text) <= 3 || at < 0) continue
@@ -957,6 +977,9 @@ function run(P, plan, playbook, data = null, lab = null) {
       x.text = `${CO.pick(bank, P.id, nx.used, ch + i, (t) => CO.fill(t, vals))}${m ? m[0] : ''}`
     })
     if (steerOut) { const say = CO.steerSay(steerOut, steerOut.change === 'dose-down' ? st.nextMinutes : minutes, minutes); if (say) steerOut.say = say }
+    // J439 (step 0): a plan change is told with the chapter it changes (the next offer's first line), never alone the next
+    // morning; the steer keeps its words for the admin's detail, and the phone (simulation.ts thread) does not show it as a message.
+    if (steerOut && (steerOut.change === 'swap' || steerOut.change === 'dose-down')) nx.carry = next && !end ? { change: steerOut.change, minutes, lead: leadNow } : null
     // 11b. J436 (N51): a card says its numbers in words, without notation or a metric's name (the card's data is
     // unchanged; only the words the phone shows; the brain's own insight text stays in its decision record).
     for (const e of log) if (e.card?.lines) e.card = { ...e.card, lines: e.card.lines.map(CO.plainCardLine) }
@@ -1678,7 +1701,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     const asked = log.filter((x) => x.reply && x.reply.kind !== 'n/a' && x.ui !== 'talk')
     const answered = asked.filter((x) => x.reply.kind !== 'none')
     // J429: the natural layer's post-pass (words and timing only; every roll above is already spent).
-    const nxLabel = NX ? naturalize({ ch, c, log, reminders, steerOut, pl, end, next, minutes }) : null
+    const nxLabel = NX ? naturalize({ ch, c, log, reminders, steerOut, pl, end, next, minutes, leadNow: planC.leadAkps[lead]?.id ?? lead }) : null
     const boTitle = [...new Set(group.map((g) => BO.find((x) => x.chapter === g).chapterTitle))].join(' + ')
     const dataOut = bd ? { day: bd.day, date: bd.date, used: bd.used, ignored: bd.ignored, decisions: bd.decisions.map((x) => {
       if (x.type === 'insight') {

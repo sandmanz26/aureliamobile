@@ -293,6 +293,8 @@ export const NCHECKS = {
   N51: 'Notation or a metric’s name on a card: an arrow (“first 4→6”) or HRV, readiness, Brier on a card the phone shows (0)',
   // J438: the product owner's screenshot spot once more (6th, Maya ch 2): "Before one is earlier than usual. Nice." reads
   // stilted; a person writes "Earlier than usual, nice." The reaction comes first, or their words stay a fragment.
+  N53: 'A plan change alone in the morning: the coach’s change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own, with nothing it answers or carries (J439) (0)',
+  N54: 'Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina’s “this morning’s 7-minute rest” at 21:42; J439) (0)',
   N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
 }
 /**
@@ -308,7 +310,7 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54']
 /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
 /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
 const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
@@ -374,7 +376,8 @@ const CHIP_Q = [
   { chips: 'Body|Mood|Not sure|Thoughts', q: /\b(what|where)\b.*\b(first|earliest)\b/i },
   { chips: 'Fewer prompts|Same as now|Silence at the end', q: /\b(fewer prompts|same as now|silence)\b|\bhow would you like\b/i },
   { chips: 'Park them|Still hard|Write them down', q: /\bhow\b.*\b(worries|tomorrow)\b/i },
-  { chips: 'Carry on|Catch up|Worry about it', q: /\bwhat do you (usually )?do\b/i },
+  // J439: the same question asked of any such day (“what do you usually do the next day?”, “what do you tend to do?”).
+  { chips: 'Carry on|Catch up|Worry about it', q: /\bwhat do you (usually |tend to )?do\b/i },
   { chips: 'Commute|Home|Not yet|Work', q: /\bwhere\b.*\b(else|help)\b/i },
   { chips: 'Light version|New goal', q: /\blight(er)? version\b.*\bor\b.*\bnew goal\b/i },
   // The consent: a question, or an offer the buttons answer ("… is ready whenever you are.").
@@ -785,9 +788,15 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         // (a) a short answer to a question, then straight to a new question or a card
         if (['chips', 'typed', 'talk'].includes(q.ui) && wordsN(ans) <= 5) {
           const s0 = sentencesOf(t2)[0] ?? ''
-          const moves = /\?$/.test(s0) || !!nx.x.e.card || !!nx.x.e.offer || nx.x.e.ui === 'change'
+          // J439 (step 0, widened): a chip answer followed by a plain statement needs a word back too (“Jaw” → “Sitting is
+          // fine for this one.”).
+          const moves = /\?$/.test(s0) || !!nx.x.e.card || !!nx.x.e.offer || nx.x.e.ui === 'change' || (q.ui === 'chips' && nx.x.e.ui === 'say')
           const stems = new Set(contentStems(ans))
-          const back = ACK_START.test(t2.trim()) || contentStems(s0).some((x) => stems.has(x)) || s0.toLowerCase().startsWith(ans.toLowerCase().replace(/[.!?]+$/, '').slice(0, 6))
+          // (J439, the widened part only: “The same, then.” says back “Same as now”: the answer's first word in the first
+          // sentence is a word back.)
+          const w0 = (ans.toLowerCase().match(/[a-z’']{3,}/) ?? [''])[0]
+          const sayCase = q.ui === 'chips' && nx.x.e.ui === 'say' && !/\?$/.test(s0) && !nx.x.e.card
+          const back = ACK_START.test(t2.trim()) || contentStems(s0).some((x) => stems.has(x)) || s0.toLowerCase().startsWith(ans.toLowerCase().replace(/[.!?]+$/, '').slice(0, 6)) || (sayCase && !!w0 && new RegExp(`\\b${w0}\\b`, 'i').test(s0))
           if (moves && !back) hit('N36', where, `“${ans}” → “${t2.slice(0, 60)}”`)
         }
         // (b) a question and something told, in one message: the told part is said back too
@@ -843,6 +852,15 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         // Read per sentence, questions left out: an offer (“… 7-minute rest now, or later?”) is not sent to sleep.
         else if (since > 240 && (st.at - r.bed + 240 + 1440) % 1440 >= (r.wake - r.bed + 240 + 1440) % 1440 && sentencesOf(it.message.text).some((x) => !/\?$/.test(x.trim()) && SLEEP_NOW.test(x))) hit('N44', where, `${String(Math.floor(st.at / 60)).padStart(2, '0')}:${String(st.at % 60).padStart(2, '0')}, ${Math.round(toBed / 60)} h before bed: “${it.message.text.slice(0, 60)}”`)
       }
+      // N54 (J439) a chapter called by a time of day that does not fit the hour the bubble is shown (as the phone shows it).
+      // (The possessive names a chapter still to come; “this morning” said back in the evening about the morning gone is fine.)
+      for (const it of items) {
+        if (it.type !== 'message' || it.message.from === 'user') continue
+        const st = stamps[Number(it.key.split('-').at(-1))]
+        if (!st) continue
+        const t = it.message.text, at = st.at
+        if ((/\bthis morning(’s|'s)/i.test(t) && at >= 12 * 60) || (/\bthis afternoon(’s|'s)/i.test(t) && (at >= 18 * 60 || at < 6 * 60))) hit('N54', where, `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')} “${t.slice(0, 60)}”`)
+      }
       // N45 the same thing asked twice in a chapter
       {
         const seen = new Map()
@@ -894,8 +912,21 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         if (wordsN(m[1]) >= 2 && contentStems(m[1]).some((x) => theirs.has(x))) hit('N52', where, `“${(b.words ?? '').slice(0, 40)}” → “${s0.slice(0, 60)}”`)
       }
       // N50 the opposite of what the last chapter said
-      if (swappedBefore) for (const { s } of ai) if (s.k === 'ai' && s.e.window === 'Before' && /\b(same (practice|one) as last time|a repeat of last time|same practice again|done this one before|this one you know|same as last time)\b/i.test(textOf(s))) { hit('N50', where, `after “switch the approach”: “${textOf(s).slice(0, 60)}”`); break }
-      swappedBefore = steps.some((x) => (x.k === 'steer' && /switch the approach/i.test(x.text)) || (x.k === 'ai' && /switch the approach/i.test(x.e.text)))
+      // J439: the change is now said with the chapter it changes (“This one tries a different approach”), so the same chapter
+      // is read too.
+      const SWITCH = /switch the approach|different approach/i
+      const swappedNow = steps.some((x) => x.k === 'ai' && x.e.window === 'Before' && SWITCH.test(x.e.text))
+      if (swappedBefore || swappedNow) for (const { s } of ai) if (s.k === 'ai' && s.e.window === 'Before' && /\b(same (practice|one) as last time|a repeat of last time|same practice again|done this one before|this one you know|same as last time)\b/i.test(textOf(s))) { hit('N50', where, `after “switch the approach”: “${textOf(s).slice(0, 60)}”`); break }
+      swappedBefore = steps.some((x) => (x.k === 'steer' && SWITCH.test(x.text)) || (x.k === 'ai' && /switch the approach/i.test(x.e.text)))
+      // N53 (J439) a plan change alone in the morning: a steer that is not the referral, in a morning turn of its own
+      steps.forEach((s, i) => {
+        if (s.k !== 'steer' || /plan paused|your check-ins have stayed low|get help/i.test(s.text) || !stamps[i]) return
+        if (stamps[i].at >= 12 * 60) return
+        let j = i - 1
+        while (j >= 0 && (steps[j].k === 'silent' || steps[j].k === 'build')) j--
+        const alone = j < 0 || !stamps[j] || A(i) - A(j) > 60 || steps[j].k !== 'ai'
+        if (alone) hit('N53', where, `${String(Math.floor(stamps[i].at / 60)).padStart(2, '0')}:${String(stamps[i].at % 60).padStart(2, '0')} “${s.text.slice(0, 60)}”`)
+      })
       // N48 the referral comes first: between the check-in that triggered it and the referral, one bridge line at most
       steps.forEach((s, i) => {
         if (s.k !== 'steer' || s.change !== 'referral') return
