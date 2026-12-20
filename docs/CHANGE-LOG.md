@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: a trend in the header (U326, J433)
+
+- U326 (J433): admin, `web_app` and `admin_cms` (staging). A compact trend card under the Simulation Board title: each iteration's step against the one before (mood per person with the official verdict row; end outcome, chapters played, goal reached, stopped and cost a chapter as small multiples), green better, red worse, grey no clear change; a column opens that iteration. Read from the committed runs only (snapshot checked by a test). Not on `web_prod`, `mobile_app` or `storybook` (admin only).
+
 ### 2026-12-20 — Simulation Board: Iterations 5th and 6th (U324, J431; U325, J432)
 
 - U324 (J431): admin, `web_app` and `admin_cms` (staging). Iteration 5th, a way back after missed days (after two missed days no second reminder; one warm line, no question, one tap to the 3-minute version), against Iteration 3rd's product, pre-registered with its own power check: Not better under rule v2 (chapters played better in 13 of 20 seeds, mood per person unchanged). The frozen engine is untouched: hook points are loaded at run time. Board: Iteration 5th, Way back section, mechanism power on Loop & math, the way-back notice on the phone. Not on `web_prod`, `mobile_app` or `storybook` (admin only).
