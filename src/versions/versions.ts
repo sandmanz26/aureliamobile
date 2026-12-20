@@ -755,7 +755,7 @@ export const UI_VERSIONS: UiVersion[] = [
         {
           id: 15,
           name: 'Version 15',
-          summary: 'Version 14 with guided journeys: a clear start to your first plan, five milestones with what your check-ins show, Aurelia reaching out at the right moments, Progress in two parts (You and Others), and the ask as one floating button.',
+          summary: 'Version 14 with guided journeys: a clear start to your first plan, five milestones with what your check-ins show, Aurelia reaching out at the right moments, Progress in Version 14’s look filled from your plan (and Others below), Data sources on Me, and the ask as one floating button.',
           previews: [
             {
               key: 'v15-create',
@@ -786,8 +786,8 @@ export const UI_VERSIONS: UiVersion[] = [
               screen: 'Progress',
               before: '/versions/v14/progress.webp',
               after: '/versions/v15/progress-path.webp',
-              caption: 'Your plan as a calm path of five milestones.',
-              changes: ['What each reached one showed you', 'What the next one takes', 'No points, nothing to lose'],
+              caption: 'Version 14’s Progress, filled from your plan: where you are, your own line, tonight’s chapter.',
+              changes: ['One sentence for where you are', 'The next chapter in plain words', 'The next milestone; your path one tap behind it'],
             },
             {
               key: 'v15-moment',
@@ -819,7 +819,15 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v14/player.webp',
               after: '/versions/v15/player.webp',
               caption: 'The player in the cover’s own colour, with the line being spoken and the time left.',
-              changes: ['One Play/Pause, no skip buttons', 'Big time left, a thin bar, the chapter under the title', 'Paused: Finish, and × Discard'],
+              changes: ['One Play/Pause, no skip buttons', 'Big time left, the Version 3 seek bar to drag', 'Paused: Finish, and × Discard'],
+            },
+            {
+              key: 'v15-me-sources',
+              screen: 'Me',
+              before: '/versions/v14/ask-me.webp',
+              after: '/versions/v15/me-sources.webp',
+              caption: 'Data sources sits right under Sessions on Me.',
+              changes: ['How many are connected', 'Opens Data sources; Back returns to Me'],
             },
             {
               key: 'v15-player-ask',
@@ -847,11 +855,12 @@ export const UI_VERSIONS: UiVersion[] = [
             },
           ],
           changes: [
-            { group: 'Start', items: ['Until a plan has begun, Create keeps its hero first and offers New here? Start with two questions under the composer: two questions, one plan in plain words with why and what it takes, and Begin plays chapter 1. Progress shows a preview of the path.'] },
-            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Arrived. Progress shows them as a path; Create shows the next one.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
-            { group: 'Player', items: ['The cover fills the top, fading into a panel in the cover’s own colour (darkened so text stays readable). One Play/Pause; the current line of the script over the fade; the time left large, a thin bar, the title and the chapter. The sparkle opens a small chat with the chapter as context. Paused, Finish ends the chapter and opens the chat.'] },
-            { group: 'Coaching', items: ['A card at the top of Create and Progress, and the first message in the chat: after a missed night, before tonight’s chapter, after a few nights in a row, or when it stalls (one change from the plan).'] },
-            { group: 'Progress: You and Others', items: ['Progress reads in two parts: You (your plan, milestones and how you feel) and Others (plays, recreations and coins from the sessions you shared, and what people did with them, without ranks). Example figures; See Your Social Impact when nothing is shared. A session’s About → Social Impact stays that one session’s view and links here.'] },
+            { group: 'Start', items: ['Until a plan has begun, Create keeps its hero first and offers New here? Start with two questions under the composer: two questions, one plan in plain words with why and what it takes, and Begin plays chapter 1. Progress says Start your first plan.'] },
+            { group: 'Milestones', items: ['Five milestones from the plan: First calm night, Three nights in a row, It feels easier, Halfway, Arrived. Progress and Create show the next one; Progress → Your path shows them all.', 'Each one reached gets a short moment with one sentence from your own check-ins (labelled Example on sample data).'] },
+            { group: 'Player', items: ['The cover fills the top, fading into a panel in the cover’s own colour (darkened so text stays readable). One Play/Pause; the current line of the script over the fade; the time left large, the Version 3 seek bar (the warm fill and a knob to drag; arrow keys move five seconds), the title and the chapter. The sparkle opens a small chat with the chapter as context. Paused, Finish ends the chapter and opens the chat.'] },
+            { group: 'Coaching', items: ['A card at the top of Create, a sentence on Progress, and the first message in the chat: after a missed night, before tonight’s chapter, after a few nights in a row, or when it stalls (one change from the plan).'] },
+            { group: 'Progress', items: ['Progress opens on Version 14’s view, filled from your plan: one sentence for where you are, your own check-ins as the line, the next chapter in plain words on the dark card, the next milestone under it (your path one tap behind), and the quiet rows; at most one coaching line, when a change is worth trying. Below it, Others (plays, recreations and coins from the sessions you shared, and what people did with them, without ranks). Example figures; See Your Social Impact when nothing is shared. A session’s About → Social Impact stays that one session’s view and links here.'] },
+            { group: 'Me', items: ['Data sources sits right under Sessions, with how many are connected; it opens Data sources, and Back returns to Me.'] },
             { group: 'Ask', items: ['The ask bar on Create (after the hero), Discover, Progress and Me is one floating sparkle button above the tab bar. A tap opens the same field with that menu’s words; Send opens the chat with what you typed already sent. It steps aside for the keyboard of another field, sheets and the feeling bar, rises above the floating player and the review pen.'] },
             { group: 'Good to know', items: ['Everything else is Version 14.', 'The Try the journey prototype is not offered in Version 15 (it has its own start).', 'Journey events are recorded in click insights (ids and numbers only) and shown in /__demo/insights.', 'Staging only. Not tested with real people.'] },
           ],

@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Design v15: the v3/v5 scrubber in the player, Data sources on Me, Progress in v14's look (U336, J441)
+
+- U336 (J441): consumer app, design v15 only, `web_app` and `admin_cms` (staging; `RELEASES.uiV15`, not on production). Three asks of the business owner, relayed by the product owner with screenshots: the v15 player uses the v3/v5 seek bar (one shared `Scrubber`, gradient fill and a white knob to drag, elapsed and remaining under it); v15 Me has a Data sources row under Sessions (how many are connected), opening the Data sources page, Back returns to Me; v15 Progress is v14's view built from v14's own parts and filled from the person's plan (a sentence for where they are, their check-ins as the line, the dark next-chapter card in plain practice names such as “Noticing your breath”, the milestones as one line with Your path behind it, one coach line at most, Others below). v1 to v14 render as before (v14 Progress DOM identical; screenshots within noise).
+- Branches: `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook` (a `Scrubber` story is a follow-up).
+
 ### 2026-12-20 — Simulation Board: Iteration 7th, attempt 1 (a learner that keeps what works), good on discovery and confirmation (U332, J439)
 
 - U332 (J439): admin, `web_app` and `admin_cms` (staging). The product owner asked to go on to the 7th and repeat until the result is good. Step 0, outcome-identical: the J438 read's notes fixed (a plan change told with the next offer; a word back before a statement; Lina's chapter today's; the 086 question), N18 found to be a rendering defect and met, N53 and N54 new, N36 widened. **Iteration 7th, attempt 1** on `/admin/simulation` (the default; trend column “7th”; summary row “7th, attempt 1”): learner L-v3, pre-registered and pushed before any run, judged by rule v3.1 under A-resp against 5th attempt 2. Simulated, 100 + 100 seeds: Better on discovery (mood 76 / 24 seeds) and on fresh confirmation (69 / 31), retention held; good at the first attempt, carried to the 8th. The gate on every seed of its 201 seeds: 0. Open item O84. Audit 245/245, page probe 375/375. Not on `web_prod`.
