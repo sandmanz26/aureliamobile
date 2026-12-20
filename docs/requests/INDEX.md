@@ -16,6 +16,8 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J445 | 2026-12-20 | [A simple PDF report of Simulation iterations 1st to 8th for the business owner (v1 and v2, from the one export)](J445-pdf-report-iterations-1-to-8.md) | The product owner | none |
+| J444 | 2026-12-20 | [The simulation library: an iteration is a config, one command runs it; Coverage, Why and Headroom; one export](J444-simulation-library.md) | The product owner | U338 |
 | J443 | 2026-12-20 | [Simulation Board: the business owner’s simulation metrics (the Cost report’s four) and a real-time AI cost ticker](J443-business-owner-simulation-metrics-cost-ticker.md) | The business owner, relayed by the product owner | U337 |
 | J442 | 2026-12-20 | [Simulation Board: a summary of iterations 1 to 8 against the metrics we set (answered in chat)](J442-iterations-1-to-8-against-the-metrics.md) | The product owner | none |
 | J441 | 2026-12-20 | [Design v15: the v3/v5 scrubber in the player, Data sources under Sessions on Me, Progress back to v14's look](J441-v15-scrubber-me-sources-progress-v14-look.md) | The business owner, relayed by the product owner | U336 |

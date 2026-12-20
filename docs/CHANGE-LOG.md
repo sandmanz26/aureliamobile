@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation library: an iteration is a config, one command, Coverage, Why and Headroom, one export (U338, J444); the business owner's PDF of iterations 1 to 8 (J445)
+
+- U338 (J444): admin and docs, `web_app` and `admin_cms` (staging). `docs/simulation/board/series-b/lib/` (registries world, coach, metrics, rules, reports; configs for every run; templates; worker-thread runner; gate, oracle, export, benchmarks) and `series-b/run.mjs` (one command for an iteration). Every run regenerates byte-identical through the library. Results gains "Why, coverage and headroom"; the Progress summary a coverage line and Why per row; both read `seriesB-report.json`. The naturalness gate and the page probe are faster with the same results. No consumer change; nothing on `web_prod`.
+- J445: `docs/reports/simulation-iterations/` (v1 PDF and source as sent; v2 built only from the export). Docs only.
+
 ### 2026-12-20 — Simulation Board: the business owner’s metrics (the Cost report’s four) and the AI cost ticker (U337, J443)
 
 - U337 (J443): admin, `web_app` and `admin_cms` (staging). The business owner’s simulation metrics are the Cost report’s four (cost to make one chapter, cost to help one person reach their StateFlip with the middle person’s chapters, profit per person helped at $19.99, when we start making money) plus a real-time ticker of AI cost rising over chapters. Every iteration shows them on Results from its own run (the report’s own functions, moved unchanged into `costFunction.ts`), compared with the iteration before over paired seeds, the report’s figures beside them and a three-bar reconciliation; the log’s cost box is now the ticker (all ten, chapter by chapter, with a line chart and chapter steps); the Progress summary has one row per iteration. No Cost report number changed. J442: the product owner’s question on iterations 1 to 8 against the metrics, answered in chat (no code).
