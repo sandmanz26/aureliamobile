@@ -1,0 +1,47 @@
+{
+ "id": "J432",
+ "iteration": 6,
+ "written": "20 Dec 2026, after Iteration 5th was committed and before any run of this change, its power check or the seeds below",
+ "engine": "37ddcf2",
+ "hooks": "docs/simulation/board/series-b/hooks/ (unchanged from J431)",
+ "change": {
+  "id": "lifeView",
+  "label": "A known life event stays in view",
+  "which": "life events the person told the coach (not calendar-only)",
+  "whileOn": "every later chapter offered on a day the event is still on: a harder event (not good) halves the chapter, at least 3 minutes, and except a deadline moves the reminder after a miss to the morning; a good day changes nothing in the chapter; one line that it is still on, no question (one such line a chapter)",
+  "minMinutes": 3,
+  "atEnd": "the first chapter offered on a day after the event's last day asks how it went, once, as its first question; never asked again",
+  "callback": "the natural layer's memory callback no longer brings up a told event; a chapter with one of these lines has no other callback"
+ },
+ "rules": {
+  "assumption": "none added (assumption registry unchanged)",
+  "whileOn": "existing play rule: no -0.12 when the full length was over maxMin and the half is within it; no -0.10 kids' bedtime clash when the reminder moves to the morning; A-life unchanged",
+  "atEnd": "a typed before-chapter question under the existing rules: answered if roll <person>|<chapter>|lvask|<event> < talk (x life event); one of the chapter's at most two questions; unanswered costs -0.10 on that chapter and stops further questions",
+  "answer": "a short line (under five words) from each person's own bank by the event's kind (busy, hard, good), new roll key <person>|<chapter>|lvask|<event>|txt"
+ },
+ "control": "Iteration 5th as committed (Iteration 3rd's product + the way back, learner L-v2 among the plan's own leads)",
+ "identical": "same learner, priors, Thompson keys, stay rule, people order, seeds and reality; only the lifeView switch differs (asserted)",
+ "inert": "the control reproduces Iteration 5th's committed row at seed it5-001 field for field, both realities; engine.mjs --check passes",
+ "reality": { "judged": "asIs", "asIs": "our rules (Iteration 3rd's reality: A-life, A-voice)", "assumed": "+ A-resp (reported, not judged)" },
+ "rule": { "version": 2, "alpha": 0.05, "source": "prereg/J430.json (unchanged)" },
+ "power": {
+  "seeds": "pw6-001 ... pw6-400 (fresh)",
+  "seedsTotal": 400,
+  "resamples": 2000,
+  "ns": [20, 30, 40, 50, 60, 80, 100, 200],
+  "base": "the control (Iteration 5th), as our rules are",
+  "arms": {
+   "null": "the base again (as our rules are an arm that changes nothing ends identically)",
+   "plant0.1": "every chapter offered on a later day of an event the person told has its play chance +0.1 on each of its days",
+   "plant0.2": "the same, +0.2",
+   "plant0.3": "the same, +0.3"
+  },
+  "size": "from the base arm only: over those chapters, the mean of 0.12 if the length was over maxMin and half is within it, + 0.10 for a kids' bedtime reminder the morning would avoid",
+  "adopt": "the smallest N of 20, 30, 40, 50, 60, 80, 100 at which plant0.2 moves chapters played or the end outcome better (more seeds better, p < 0.05) in >= 80% of resamples; else 20, labelled underpowered for this mechanism",
+  "target": 0.2
+ },
+ "seeds": "it6-001 ... it6-N, N adopted by the power check above (fresh)",
+ "expected": "told events about 10 to 15 a run; a handful of chapters adapted while an event is on; end-of-event questions about as many as told events whose end is reached, answered a third to a half; mood per person about the same; chapters played about the same; end outcome about the same; verdict Not better; event-span need lower; cost a little lower",
+ "attempts": "one; a defect (never a result) is fixed with a dated note and the run repeated once",
+ "needs": "feature and UI needs for every seed of the 6th arm as our rules are, aggregated"
+}
