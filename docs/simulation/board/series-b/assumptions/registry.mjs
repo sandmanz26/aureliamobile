@@ -17,6 +17,7 @@ const target = resolve(here, 'ASSUMPTIONS.json')
 
 const life = await import('../iteration3/life.mjs')
 const A2 = await import('../iteration5b/attempt2.mjs')
+const A8 = await import('../iteration8/attempts.mjs')
 const voices3 = await import('../iteration3/voices3.mjs')
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const LL = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
@@ -72,6 +73,11 @@ export function registry() {
         what: 'Not an assumption about people: the product change of the 7th’s attempt 1, the learner the coach chooses practices with. L-v2’s estimate (the same reward, model and priors), but it picks the highest posterior mean + OPTIMISM × sd, with no stay rule; ties by the caller’s Thompson uniforms (no new roll). No new modelled effect, so no sensitivity arm: it acts only through A-resp (unchanged), and as our rules are the arms end identically (checked on every seed).',
         values: { OPTIMISM: PL3.OPTIMISM, stay: 'none' },
       },
+      {
+        id: 'A-cohort', since: 'J440 (20 Dec 2026), 8th attempt 1 (registered in its own commit before prereg/J440-iteration8-attempt1.json)', where: 'docs/simulation/board/series-b/iteration8/attempts.mjs',
+        what: 'The earlier people a population prior learns from (COHORTS cohorts of ten) are like the measured ten: the same needs and profiles, their own days, answers, play, life events and own part of A-resp re-rolled under their own seed (<seed>~w<k>), and they live in the same world: each practice’s shared part of A-resp is the measured seed’s. Sensitivity: transfer false (the shared part re-rolled too, so nothing they taught carries), reported, never judged.',
+        values: { COHORTS: A8.COHORTS, earlierPeople: A8.COHORTS * 10, seeds: '<seed>~w1 … ~w<COHORTS>', ids: '<id>~w<k>', sensitivityArm: 'transfer: false' },
+      },
     ],
     // J434: decisions that set how an iteration is judged, read from the code the same way (not assumptions about people).
     decisions: [
@@ -89,6 +95,16 @@ export function registry() {
         id: 'D-7-good', by: 'the lead, as head of product, told to the product owner (“repeat with different parameters until the result is good”)', since: 'J439 (20 Dec 2026)', where: 'docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.{md,json}; iteration7/simulate.mjs',
         what: 'How the 7th to 10th are run: good = Better under rule v3.1 against the current best product on fresh discovery seeds AND on fresh confirmation seeds of the same size; each attempt a new pre-registered hypothesis, three at most per iteration; never the same comparison on other seeds, a changed analysis or assumed effect, or dropped seeds. A change acting only through which practice leads is judged under A-resp (as J430), our rules reported as the null check.',
         values: { attemptsMax: 3, confirmation: 'same size, fresh', rule: '3.1' },
+      },
+      {
+        id: 'D-O84', by: 'the lead, as head of product (the product owner: nothing needs asking)', since: 'J440 (20 Dec 2026), open item O84 closed', where: 'docs/simulation/board/series-b/prereg/J440-iteration8-attempt1.{md,json}; WORK-JOURNAL O84',
+        what: 'From the 8th each iteration is judged primarily under A-resp (each person responds differently to each practice): as our rules are no product change can move mood by construction, and per-person difference between practices is the premise of the personalisation. Every verdict also reports our rules as the null check; the board labels A-resp as an assumption the real pilot must verify (the pilot logs which practice each check-in follows).',
+        values: { primary: 'assumed (A-resp)', nullCheck: 'asIs (our rules)', from: 8 },
+      },
+      {
+        id: 'D-null-exact', by: 'the lead, as head of product', since: 'J440 (20 Dec 2026), step 0', where: 'docs/simulation/board/series-b/power/aa-null.mjs (aa-null.json); iteration8/power.mjs',
+        what: 'A power check’s A/A null is read with the test’s exact null (N seeds drawn without replacement, each pair’s arms swapped with probability 1/2), not by resampling one finite pool with replacement, which carries that pool’s chance A/A difference into every resample (the 7th’s 24% at N = 100; five fresh pools 0.2% to 10.8%; the exact null 1.9%, and the 7th re-read with it would have adopted 50, not 100). The bootstrap null is reported beside it. The attempt’s own power is still estimated by resampling.',
+        values: { null: 'exact (swap, without replacement)', reported: 'bootstrap', from: 8 },
       },
     ],
   }

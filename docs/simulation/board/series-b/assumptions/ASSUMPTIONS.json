@@ -354,6 +354,19 @@
     "OPTIMISM": 0.25,
     "stay": "none"
    }
+  },
+  {
+   "id": "A-cohort",
+   "since": "J440 (20 Dec 2026), 8th attempt 1 (registered in its own commit before prereg/J440-iteration8-attempt1.json)",
+   "where": "docs/simulation/board/series-b/iteration8/attempts.mjs",
+   "what": "The earlier people a population prior learns from (COHORTS cohorts of ten) are like the measured ten: the same needs and profiles, their own days, answers, play, life events and own part of A-resp re-rolled under their own seed (<seed>~w<k>), and they live in the same world: each practice’s shared part of A-resp is the measured seed’s. Sensitivity: transfer false (the shared part re-rolled too, so nothing they taught carries), reported, never judged.",
+   "values": {
+    "COHORTS": 3,
+    "earlierPeople": 30,
+    "seeds": "<seed>~w1 … ~w<COHORTS>",
+    "ids": "<id>~w<k>",
+    "sensitivityArm": "transfer: false"
+   }
   }
  ],
  "decisions": [
@@ -410,6 +423,30 @@
     "attemptsMax": 3,
     "confirmation": "same size, fresh",
     "rule": "3.1"
+   }
+  },
+  {
+   "id": "D-O84",
+   "by": "the lead, as head of product (the product owner: nothing needs asking)",
+   "since": "J440 (20 Dec 2026), open item O84 closed",
+   "where": "docs/simulation/board/series-b/prereg/J440-iteration8-attempt1.{md,json}; WORK-JOURNAL O84",
+   "what": "From the 8th each iteration is judged primarily under A-resp (each person responds differently to each practice): as our rules are no product change can move mood by construction, and per-person difference between practices is the premise of the personalisation. Every verdict also reports our rules as the null check; the board labels A-resp as an assumption the real pilot must verify (the pilot logs which practice each check-in follows).",
+   "values": {
+    "primary": "assumed (A-resp)",
+    "nullCheck": "asIs (our rules)",
+    "from": 8
+   }
+  },
+  {
+   "id": "D-null-exact",
+   "by": "the lead, as head of product",
+   "since": "J440 (20 Dec 2026), step 0",
+   "where": "docs/simulation/board/series-b/power/aa-null.mjs (aa-null.json); iteration8/power.mjs",
+   "what": "A power check’s A/A null is read with the test’s exact null (N seeds drawn without replacement, each pair’s arms swapped with probability 1/2), not by resampling one finite pool with replacement, which carries that pool’s chance A/A difference into every resample (the 7th’s 24% at N = 100; five fresh pools 0.2% to 10.8%; the exact null 1.9%, and the 7th re-read with it would have adopted 50, not 100). The bootstrap null is reported beside it. The attempt’s own power is still estimated by resampling.",
+   "values": {
+    "null": "exact (swap, without replacement)",
+    "reported": "bootstrap",
+    "from": 8
    }
   }
  ]
