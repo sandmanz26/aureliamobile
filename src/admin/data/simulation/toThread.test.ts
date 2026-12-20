@@ -57,9 +57,10 @@ describe('toItems: every action kind maps to the app’s own shapes', () => {
 
   it('a reply is a user message; a silence shows nothing; a card follows its message', () => {
     const p = by('maya')
-    const { c, steps } = all(p).find(({ steps }) => steps.some((s) => s.k === 'user'))!
+    // J435: a typed or quick-reply answer is the person's message; a check-in tapped on the scale is not (see below).
+    const { c, steps } = all(p).find(({ steps }) => steps.some((s) => s.k === 'user' && !s.text.includes('→')))!
     const items = toItems(p, c, steps, steps.length, false)
-    const u = steps.find((s) => s.k === 'user') as Extract<Step, { k: 'user' }>
+    const u = steps.find((s) => s.k === 'user' && !s.text.includes('→')) as Extract<Step, { k: 'user' }>
     expect(items.some((x) => x.type === 'message' && x.message.from === 'user' && x.message.text === u.text)).toBe(true)
     const withCard = all(by('tomas')).find(({ steps }) => steps.some((s) => s.k === 'ai' && s.e.card))!
     const ci = toItems(by('tomas'), withCard.c, withCard.steps, withCard.steps.length, false)
@@ -67,6 +68,16 @@ describe('toItems: every action kind maps to the app’s own shapes', () => {
     expect(ci[k - 1].type).toBe('message')
   })
 
+
+  it('J435: a check-in tapped on the scale shows as what was tapped, never as notation in a typed bubble', () => {
+    const p = by('maya')
+    const { c, steps } = all(p).find(({ steps }) => steps.some((s) => s.k === 'user' && s.text.includes('→')))!
+    const items = toItems(p, c, steps, steps.length, false)
+    expect(items.some((x) => x.type === 'message' && x.message.from === 'user' && x.message.text.includes('→'))).toBe(false)
+    const a = items.find((x) => x.type === 'answer')
+    expect(a && a.type === 'answer' && a.kind).toBe('checkin')
+    expect(a && a.type === 'answer' ? a.pills.map((x) => x.label) : []).toEqual(['Before', 'Now'])
+  })
   it('safety offers the app’s own “Get help now”', () => {
     const p = by('maya')
     const c = p.chapters[p.end.ch - 1]

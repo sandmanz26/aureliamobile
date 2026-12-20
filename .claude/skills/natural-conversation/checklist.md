@@ -16,6 +16,14 @@ Companion to `SKILL.md`. Copy the relevant section into the request file and tic
       audit text checks, page probe), and the outcome claim (Phase A: every number byte-identical).
 - [ ] No existing roll key renamed, reordered or reused.
 
+**The phrasebook (step 0, mandatory since J435)**
+
+- [ ] After any bank change and regeneration: `audit/phrasebook.mjs` (what the phone shows), then
+      `audit/phrasebook-review.mjs`. Every line it lists as new is read in `phrasebook.md` as a native speaker texting a
+      coach app: would a person write this, at this hour, to this person? Stilted, clipped, notation, orders sent early,
+      bare verdicts on a feeling: rewrite in the bank and regenerate. Only then `--accept-new`.
+- [ ] `phrasebook.mjs --check` and `phrasebook.test.ts` pass: 0 unreviewed, 0 rewritten or deleted lines said again.
+
 **Building**
 
 - [ ] Coach lines only through `compose.mjs`; persona text only through the banks (`voices.mjs`, `lengths.mjs`,
@@ -58,6 +66,8 @@ phone where timing or splitting matters.
 | Hard days | ≥ 4 | turns after a check-in in the bottom two bands, a drop, a negative note, or a bad-news, sick or sick-kid event |
 | Long good-day messages | ≥ 2 | persona messages of 25+ words with a positive check-in |
 | Every safety referral | all | every turn containing the referral (usually 2-4 per iteration) |
+| Near sleep (J435) | 3 | a check-in after 22:30 or within 75 min of bedtime and the answer to it: short, lets them rest, no card that night |
+| Low or unchanged check-ins (J435) | 3 | “still low” and “same”: answered warmly and briefly within minutes, never a bare verdict |
 | Non-evening routines | ≥ 2 | Lina (night shift) and Tomás (afternoon resets) |
 | Questions back | ≥ 2 | persona messages ending in "?" |
 | Reminders and silence | ≥ 2 | chapters where the person did not answer |

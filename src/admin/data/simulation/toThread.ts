@@ -29,7 +29,10 @@ export function withBuilds(c: Chapter, steps: Step[]): SimStep[] {
   const lead = c.steered.lead ?? c.brain.lead
   const minutes = c.play.minutes
   const firstConfirm = steps.findIndex((s) => s.k === 'ai' && s.e.ui === 'confirm')
-  const at = firstConfirm >= 0 ? firstConfirm : steps.findIndex((s) => s.k === 'player')
+  // J435: a chapter the way back shortened is shown at its new length when it plays (one tap from the way back), not
+  // beside the first offer, which named the length it had then ("Tonight’s 5-minute breather" over a "3 min" card).
+  const shortened = c.reminders.some((r) => r.kind === 'wayback') && c.brain.minutes !== c.play.minutes
+  const at = firstConfirm >= 0 && !shortened ? firstConfirm : steps.findIndex((s) => s.k === 'player')
   steps.forEach((s, i) => {
     // J429: the person sees the chapter's label ("Tonight · 3 min wind-down"), never the practice's catalogue title.
     if (i === at) out.push({ k: 'build', reason: c.n === 1 ? 'create' : 'prepare', title: lead, minutes, akps: c.akps, ...(c.label ? { label: c.label } : {}) })
@@ -52,6 +55,12 @@ export type SimItem =
   /** U311: the app's own Apply / Review changes card (ChapterCard) under a change message; `open` until answered. */
   | { type: 'apply'; key: string; title: string; offer: { id: string; label: string; dim: Dim }[]; open: boolean }
   | { type: 'notice'; key: string; icon: 'play' | 'pause' | 'bell' | 'end'; text: string; tone?: 'clash' }
+  /**
+   * J435: an answer the person TAPPED in a widget, not typed: the before/now check-in scale, or picks on the change
+   * sheet. Shown as the app shows a tapped answer (small pills on the person's side), never as notation in a typed
+   * bubble ("low → low"). `text` is the same answer in words, for the gate and the phrasebook.
+   */
+  | { type: 'answer'; key: string; kind: 'checkin' | 'picks'; pills: { label?: string; value: string }[]; text: string }
 
 /** What the phone shows at one moment of the replay; posted to the iframe as is. */
 export interface SimScreen {
@@ -77,6 +86,31 @@ export function sheetAt(steps: SimStep[], shown: number): { sheet: ChangeSheet; 
   if (last?.k === 'ai' && last.e.sheet?.opened) return { sheet: last.e.sheet, added: [] }
   const prev = steps[shown - 2]
   if (last?.k === 'user' && prev?.k === 'ai' && prev.e.sheet?.opened) return { sheet: prev.e.sheet, added: [...prev.e.sheet.added.diagnosis, ...prev.e.sheet.added.experiments] }
+  return null
+}
+
+/** The question a reply answers: the nearest Aurelia step above it (a silent step or a build card in between is skipped). */
+const askOf = (steps: SimStep[], i: number) => {
+  for (let j = i - 1; j >= 0; j--) { const x = steps[j]; if (x.k === 'silent' || x.k === 'build') continue; return x.k === 'ai' ? x : null }
+  return null
+}
+const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+/**
+ * J435: a reply that was a tap in a widget, as the pills the app shows for it: the check-in's before and now (a face,
+ * a word or a number, as tapped), or the change sheet's picks. Null for anything typed or tapped as a quick reply.
+ */
+export function tappedAnswer(steps: SimStep[], i: number, text: string): { kind: 'checkin' | 'picks'; pills: { label?: string; value: string }[]; text: string } | null {
+  const q = askOf(steps, i)
+  if (q?.k !== 'ai') return null
+  const m = /^(\S+) → (\S+)$/.exec(text.split(' · ')[0])
+  if (q.e.ui === 'rating' && m) {
+    const [b, a] = [m[1], m[2]].map((x) => (/^[a-z]+$/.test(x) ? capFirst(x) : x))
+    return { kind: 'checkin', pills: [{ label: 'Before', value: b }, { label: 'Now', value: a }], text: `Before ${b}, now ${a}` }
+  }
+  if (q.e.ui === 'change' && q.e.offer && !/^keep as is\.?$/i.test(text.trim())) {
+    const picks = text.split(' + ').map((x) => capFirst(x.trim()))
+    return { kind: 'picks', pills: picks.map((value) => ({ value })), text: `Picked ${picks.join(' and ')}` }
+  }
   return null
 }
 
@@ -135,10 +169,13 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
         if (e.apply && e.offer) items.push({ type: 'apply', key: `${key}-apply`, title: `Chapter ${c.n}`, offer: e.offer.map((o) => ({ id: o.id, label: o.label, dim: o.dim })), open: !answered })
         return
       }
-      case 'user':
+      case 'user': {
         if (live && i === visible.length - 1 && s.kind === 'typed') return
+        const a = !s.part ? tappedAnswer(steps, i, s.text) : null
+        if (a) { items.push({ type: 'answer', key, ...a }); return }
         items.push({ type: 'message', key, message: msg(s.text, undefined, 'user') })
         return
+      }
       case 'silent':
         return
       case 'reminder':

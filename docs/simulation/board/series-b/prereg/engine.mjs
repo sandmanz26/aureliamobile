@@ -40,12 +40,15 @@ const sha = (f) => createHash('sha256').update(readFileSync(resolve(root, f))).d
 export const manifest = () => ({
   frozen: '37ddcf2',
   what: 'J429 natural conversation engine (Phase A + B): the engine every compared iteration runs on from J430. Iteration generators (iteration2–4/simulate.mjs), the verdict rule and the power check are not the engine.',
+  // J435: re-frozen for words and rendering only (the product owner's third screenshot). Every outcome, verdict input and
+  // power number is identical to the 37ddcf2 freeze (strip-compare); proof and the list of what moved in prereg/J435-refreeze.md.
+  refrozen: [{ on: '2026-12-20', ref: 'J435', kind: 'words only, outcome-identical to 37ddcf2', proof: 'docs/simulation/board/series-b/prereg/J435-refreeze.md' }],
   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
 })
 const json = `${JSON.stringify(manifest(), null, 1)}\n`
 if (process.argv.includes('--check')) {
   const same = readFileSync(target, 'utf8') === json
-  console.log(same ? `check: engine unchanged since ${manifest().frozen} (${ENGINE_FILES.length} files)` : 'check: the engine CHANGED since its freeze')
+  console.log(same ? `check: engine unchanged since its last freeze (${manifest().frozen}${manifest().refrozen?.length ? `, words re-frozen ${manifest().refrozen.at(-1).ref}` : ''}; ${ENGINE_FILES.length} files)` : 'check: the engine CHANGED since its freeze')
   process.exit(same ? 0 : 1)
 }
 writeFileSync(target, json)

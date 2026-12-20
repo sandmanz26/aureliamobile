@@ -210,6 +210,18 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
           {x.card.lines.map((l) => <span key={l} className="block text-[13px] leading-[18px] text-text-secondary">{l}</span>)}
         </div>
       )
+    case 'answer':
+      // J435: what the person tapped in a widget (the check-in scale, the change sheet), on their side, as pills.
+      return (
+        <div data-sim-answer={x.kind} aria-label={x.text} className="mt-4 flex flex-wrap justify-end gap-6">
+          {x.pills.map((p, k) => (
+            <span key={k} className="inline-flex items-center gap-6 rounded-full border border-border-subtle bg-surface-default px-12 py-6 text-[14px] leading-[20px] text-text-primary">
+              {p.label && <span className="text-[12px] leading-[16px] text-text-secondary">{p.label}</span>}
+              <span>{p.value}</span>
+            </span>
+          ))}
+        </div>
+      )
     case 'notice': {
       const Icon = x.icon === 'play' ? Play : x.icon === 'pause' ? Pause : x.icon === 'bell' ? Bell : CircleCheck
       return (

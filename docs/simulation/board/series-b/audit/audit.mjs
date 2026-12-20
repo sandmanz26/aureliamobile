@@ -337,7 +337,7 @@ if (IT[6]) {
   const reg = firstTime('docs/simulation/board/series-b/assumptions/ASSUMPTIONS.json'), pre = firstTime('docs/simulation/board/series-b/prereg/J430.json'), data = lastTime('src/admin/data/simulation/seriesB-iteration4.json'), pwr = lastTime('src/admin/data/simulation/seriesB-power.json')
   check('9 Pre-registration', 'assumptions committed alone before the pre-registration; the pre-registration before the power and 4th data', reg !== null && pre !== null && reg <= pre && pre <= pwr && pre <= data, `registry ${reg ? 'committed' : 'missing'} ≤ prereg ${pre ? 'committed' : 'missing'} ≤ power and 4th data: ${reg <= pre && pre <= pwr && pre <= data ? 'in order' : 'OUT OF ORDER'}`)
   const engineOk = (() => { try { execFileSync('node', [resolve(here, '../prereg/engine.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
-  check('9 Pre-registration', 'engine frozen: every engine file hashes as at 37ddcf2 (prereg/ENGINE.json)', engineOk, 'engine.mjs --check')
+  check('9 Pre-registration', 'engine frozen: every engine file hashes as at its freeze (37ddcf2; J435 re-froze words only, outcome-identical; prereg/ENGINE.json)', engineOk, 'engine.mjs --check')
   const regOk = (() => { try { execFileSync('node', [resolve(here, '../assumptions/registry.mjs'), '--check'], { cwd: root, stdio: 'pipe' }); return true } catch { return false } })()
   check('9 Pre-registration', 'assumptions: the code equals ASSUMPTIONS.json (A-resp, A-card, A-life, A-voice, L-v1)', regOk, 'registry.mjs --check')
   // J431: each later iteration's pre-registration was committed before its power check and its data.

@@ -30,13 +30,22 @@ describe('natural-conversation skill', () => {
     for (const w of ['Simulation Board iteration', 'compose.mjs', 'voices.mjs', 'lengths.mjs', 'persona', 'coach', 'check-in', 'reminders']) expect(desc, w).toContain(w)
   })
 
-  it('lists every enforced gate check and N1–N28 in its gate table, each N with a status', async () => {
+  it('lists every enforced gate check and every N check in its gate table, each N with a status', async () => {
     const skill = readFileSync(resolve(dir, 'SKILL.md'), 'utf8')
-    const gate = (await import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/audit/naturalness.mjs')).href)) as { CHECKS: Record<string, string> }
+    const gate = (await import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/audit/naturalness.mjs')).href)) as { CHECKS: Record<string, string>; NCHECKS: Record<string, string> }
     const keys = Object.keys(gate.CHECKS)
     expect(keys.length).toBeGreaterThanOrEqual(15)
     for (const k of keys) expect(skill, `gate check ${k}`).toMatch(new RegExp(`^\\| \`${k}\` \\|`, 'm'))
-    for (let n = 1; n <= 28; n++) expect(skill, `N${n}`).toMatch(new RegExp(`^\\| N${n} \\|.*\\| (Pending|Enforced)[^|]*\\|$`, 'm'))
+    // J435: N29–N33 joined N1–N28; every N in the gate has its row and status here.
+    const ns = Object.keys(gate.NCHECKS)
+    expect(ns.length).toBeGreaterThanOrEqual(33)
+    for (const n of ns) expect(skill, n).toMatch(new RegExp(`^\\| ${n} \\|.*\\| (Pending|Enforced)[^|]*\\|$`, 'm'))
+  })
+
+  it('makes the phrasebook review a mandatory step (J435)', () => {
+    const skill = readFileSync(resolve(dir, 'SKILL.md'), 'utf8')
+    expect(skill).toContain('phrasebook')
+    expect(skill).toMatch(/every new template enters the phrasebook reviewed before a run/i)
   })
 
   it('keeps the non-negotiables and the coach rules C1–C12', () => {

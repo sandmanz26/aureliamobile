@@ -62,7 +62,7 @@ export const EVENT_MSG = {
   ken: { good: ['My daughter arrives today.', 'Family visiting this week.'], 'bad-news': ['Today is a difficult date for me.', 'Not a good day, I am afraid.'] },
   lina: { 'shift-change': ['on nights from today', 'rota flipped, nights again'], sick: ['off sick', 'got a cold, in bed'] },
   arjun: { travel: ['Flying out today, back next week.', 'On the road, different time zone.'], deadline: ['On call this week.', 'Pager week, sleep will be patchy.'] },
-  sofia: { deadline: ['report week', 'busy, reports'], sick: ['sick', 'home with a cold'] },
+  sofia: { deadline: ['report week', 'busy, reports'], sick: ['sick today', 'home with a cold'] },
   budi: { deadline: ['crunch week, investor deadline', 'gonna be slammed till friday'], travel: ['flying to the pitch tmrw', 'on the road for pitches'], 'bad-news': ['deal just died', 'bad news on the round'] },
   grace: { sick: ['I’ve got the flu.', 'Not well, staying in bed.'], good: ['My sister’s coming to stay.', 'Visitor this weekend.'] },
   hana: { deadline: ['Exams start tomorrow :(', 'Exam week, wish me luck'], 'bad-news': ['Got some bad news from home', 'Really not okay today'], good: ['Got invited to a party!', 'Going out with classmates tonight :)'] },

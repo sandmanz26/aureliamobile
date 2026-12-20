@@ -21,12 +21,12 @@ export const STILL_ON = {
   busy: [
     { t: '{Gist} is still on, so it’s a short one again.', tone: 'any' }, { t: 'Short again while {gist} lasts.', tone: 'short' },
     { t: 'With {gist} still going, I’ve kept this one short.', tone: 'warm' }, { t: 'Still in the middle of {gist}, so a shorter one.', tone: 'any' },
-    { t: '{Gist} still. Short one.', tone: 'short' }, { t: 'I know {gist} isn’t over yet, so this one is shorter.', tone: 'warm' },
+    { t: '{Gist} is still going, so a short one.', tone: 'short' }, { t: 'I know {gist} isn’t over yet, so this one is shorter.', tone: 'warm' },
   ],
   hard: [
     { t: 'Keeping it short while {gist} lasts.', tone: 'any' }, { t: 'Short again, with {gist}.', tone: 'short' },
     { t: 'With {gist} still here, a shorter one, no pressure.', tone: 'warm' }, { t: 'Still {gist}, so a short one.', tone: 'any' },
-    { t: '{Gist}: short one again.', tone: 'short' }, { t: 'I haven’t forgotten {gist}. This one is shorter, whenever suits.', tone: 'warm' },
+    { t: 'Another short one, with {gist}.', tone: 'short' }, { t: 'I haven’t forgotten {gist}. This one is shorter, whenever suits.', tone: 'warm' },
   ],
   good: [
     { t: 'Enjoy {gist}. This one is here if you want it.', tone: 'any' }, { t: '{Gist} first. This can wait.', tone: 'short' },
@@ -36,21 +36,21 @@ export const STILL_ON = {
 /** The same line without the event's name, for a chapter that already calls back another memory (C2: one a chapter;
  *  J432 check, 20 Dec 2026: the first run named the event beside the person's cue in two chapters). */
 export const STILL_ON_PLAIN = {
-  busy: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept short again.'],
-  hard: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept short again.'],
+  busy: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept it short again.'],
+  hard: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept it short again.'],
   good: ['This one can wait if it needs to.', 'No rush with this one.', 'Here whenever suits.'],
 }
 export const END_Q = {
   busy: [
-    { t: 'How did {gist} go?', tone: 'any' }, { t: '{Gist}: how did it go?', tone: 'short' }, { t: 'How did you get on with {gist}?', tone: 'warm' },
-    { t: 'How was {gist} in the end?', tone: 'any' }, { t: 'All through {gist}?', tone: 'short' }, { t: 'Now that {gist} is over, how did it go?', tone: 'warm' },
+    { t: 'How did {gist} go?', tone: 'any' }, { t: 'So, how did {gist} go?', tone: 'short' }, { t: 'How did you get on with {gist}?', tone: 'warm' },
+    { t: 'How was {gist} in the end?', tone: 'any' }, { t: 'Are you through {gist} now?', tone: 'short' }, { t: 'Now that {gist} is over, how did it go?', tone: 'warm' },
   ],
   hard: [
-    { t: 'How are you after {gist}?', tone: 'any' }, { t: '{Gist}: how are you now?', tone: 'short' }, { t: 'How have you been since {gist}?', tone: 'warm' },
+    { t: 'How are you after {gist}?', tone: 'any' }, { t: 'How are you doing since {gist}?', tone: 'short' }, { t: 'How have you been since {gist}?', tone: 'warm' },
     { t: 'How are things now, after {gist}?', tone: 'any' }, { t: 'How are you, since {gist}?', tone: 'short' }, { t: 'How are you feeling now, after {gist}?', tone: 'warm' },
   ],
   good: [
-    { t: 'How was {gist}?', tone: 'any' }, { t: 'Good, {gist}?', tone: 'short' }, { t: 'How did {gist} turn out?', tone: 'warm' },
+    { t: 'How was {gist}?', tone: 'any' }, { t: 'Was {gist} good?', tone: 'short' }, { t: 'How did {gist} turn out?', tone: 'warm' },
   ],
 }
 /** Each person's own answers to "how did it go", by the event's type where a person has two busy ones (J432 check, 20 Dec

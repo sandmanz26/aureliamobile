@@ -43,6 +43,14 @@ interface Gate {
 const gatePath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/audit/naturalness.mjs')).href
 const load = async () => (await import(/* @vite-ignore */ gatePath)) as Gate
 const helpers = { thread, withBuilds, toItems, clockAt, stampChapter, routineOf, akpNames: [...new Set(akps().map((a) => a.name))] }
+// J435: N31 reads the phrasebook review (every rewritten or deleted line may not return).
+const auditFile = (f: string) => pathToFileURL(resolve(__dirname, `../../../../docs/simulation/board/series-b/${f}`)).href
+const withPhrasebook = async () => {
+  const PB = (await import(/* @vite-ignore */ auditFile('audit/phrasebook.mjs'))) as { extract: (d: SimData, h: unknown) => Map<string, unknown> }
+  const CO = (await import(/* @vite-ignore */ auditFile('iteration1/coach.mjs'))) as { EVENT_GIST: unknown }
+  const book = (await import(/* @vite-ignore */ auditFile('audit/phrasebook.json'), { with: { type: 'json' } })) as { default: unknown }
+  return { ...helpers, phrasebook: book.default, phrasebookExtract: (d: SimData) => PB.extract(d, { ...helpers, eventGist: CO.EVENT_GIST }) }
+}
 const RUNS: [string, SimData][] = [
   ['Iteration 1st', d1 as unknown as SimData],
   ['Iteration 2nd', d2 as unknown as SimData],
@@ -63,11 +71,14 @@ describe('naturalness gate', () => {
     }, 60_000)
   }
 
-  // J429: N1–N28, a person texting a coach that listens (.claude/skills/natural-conversation/reference/research.md §8).
+  // J429: N1–N28, a person texting a coach that listens (.claude/skills/natural-conversation/reference/research.md §8);
+  // J435: N29–N33 (notation in a person's bubble, an unanswered feeling, the phrasebook's banned lines, near sleep,
+  // paragraphs and early orders).
   for (const [name, d] of RUNS) {
-    it(`${name}: N1–N28 pass`, async () => {
+    it(`${name}: N1–N33 pass`, async () => {
       const { lintNatural, NCHECKS, NOT_MET } = await load()
-      const res = lintNatural(d, helpers)
+      const res = lintNatural(d, await withPhrasebook())
+      expect(res.checks.N31.value).not.toBe('n/a')
       // J429: N20, N21 and N25 are measured and reported as not met (NOT_MET, with the reason); every other check must pass.
       const failing = Object.entries(res.checks).filter(([k, v]) => !v.pass && !NOT_MET[k]).map(([k, v]) => `${k} (${NCHECKS[k]}): ${v.value}${v.info ? ` [${v.info}]` : ''}\n  ${res.examples[k].join('\n  ')}`)
       expect(failing).toEqual([])

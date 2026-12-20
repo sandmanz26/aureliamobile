@@ -1,6 +1,6 @@
 ---
 name: natural-conversation
-description: Mandatory standard for every piece of text that Aurelia's AI coach and a person exchange, so chats read like real people texting. Use it whenever you plan, pre-register, run or review a Simulation Board iteration; edit compose.mjs, voices.mjs, voices3.mjs, lengths.mjs, life.mjs, a series-b simulate.mjs's reply code, timeline.ts, toThread.ts or checkInSteer.ts; write or change persona replies, AI coach lines, chat copy, check-in questions and their chips, reminders and notification bodies, coach moments (src/v15/coach.ts), the ask dock, onboarding questions, the pilot check-in or the safety bridge before a referral; or judge whether a conversation sounds natural. Holds the non-negotiables, coach style rules C1-C12, the persona realism model, the naturalness gate (J423's 15 checks plus N1-N28) and the per-iteration reading process. Product owner, 2026-12-19.
+description: Mandatory standard for every piece of text that Aurelia's AI coach and a person exchange, so chats read like real people texting. Use it whenever you plan, pre-register, run or review a Simulation Board iteration; edit compose.mjs, voices.mjs, voices3.mjs, lengths.mjs, life.mjs, a series-b simulate.mjs's reply code, timeline.ts, toThread.ts or checkInSteer.ts; write or change persona replies, AI coach lines, chat copy, check-in questions and their chips, reminders and notification bodies, coach moments (src/v15/coach.ts), the ask dock, onboarding questions, the pilot check-in or the safety bridge before a referral; or judge whether a conversation sounds natural. Holds the non-negotiables, coach style rules C1-C12, the persona realism model, the naturalness gate (J423's 15 checks plus N1-N33), the phrasebook of every reviewed line and the per-iteration reading process. Product owner, 2026-12-19.
 ---
 
 # Natural conversation: the standard for coach and persona text
@@ -299,7 +299,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
 no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
 `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
 
-### 5.2 N1-N28 (research §8; written before implementation)
+### 5.2 N1-N33 (N1-N28 research §8, written before implementation; N29-N33 J435)
 
 All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
 Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
@@ -337,8 +337,21 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N26 | Note sentiment contradicting the visible band | zero | 3 | 0 | Enforced (J429) |
 | N27 | Persona false memory ("like I said" without a prior fact) | zero | 1 | 0 | Enforced (J429) |
 | N28 | Reminder variety: most frequent body ÷ reminders | rate | 34/34 | ≤ 30% | Enforced (J429) |
+| N29 | Notation in a person’s bubble: an arrow (“low → low”), a “+” list or a “label: value” pick typed as a message instead of shown as a tap | zero | 88–97 | 0 | Enforced (J435) |
+| N30 | Unanswered feeling: a check-in, or words that carry a feeling, with no Aurelia bubble within 10 minutes (the safety referral, with its bridge, answers it) | zero | 4–19 | 0 | Enforced (J435) |
+| N31 | Banned phrasing: a coach line or person bubble the phrasebook review rewrote or deleted, said again | zero | 453–529 | 0 | Enforced (J435) |
+| N32 | Near sleep (after 22:30 or within 75 min of bedtime): a check-in over 10 words, or an answer that night that asks, shows a card, runs past 2 bubbles or does not let them rest | zero | 31–39 | 0 | Enforced (J435) |
+| N33 | Paragraphs and early orders: an Aurelia bubble of more than 3 sentences, or a body instruction (“Let the mattress …”) more than an hour before the chapter | zero | 17–22 | 0 | Enforced (J435) |
 
-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27. **Rate checks** fail outside their band.
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33.
+
+**J435 (the product owner’s third screenshot, after the gate had passed):** Maya ch 2, Iteration 6th: a five-sentence
+offer with “Let the mattress and pillow hold you” sent the evening before, then at 23:23 “How has that left you, against
+before?”, then “low → low” in her bubble, then “Unchanged. Okay.”. The gate counted shapes (bubbles, questions,
+reflections); nobody had read every line, so stilted phrasing that was grammatical and short passed every check. N29–N33
+were written to fail on that spot (they do: N29, N31, N32 and N33 all fire on it) and on the files before the fix (the
+baseline column), and pass after. The **phrasebook** (`series-b/audit/phrasebook.json` and `.md`) is the other half: every
+distinct template on the phone, read and given a verdict. **Rate checks** fail outside their band.
 Lexical checks read the person's words, not the composer's tags, so the composer never grades itself.
 
 **Phase A** (text and timing only; every outcome byte-identical, proven by `series-b/audit/strip-compare.mjs`, to be
@@ -365,6 +378,12 @@ measured and reported as not met (`NOT_MET` in `naturalness.mjs`, with the reaso
 
 The full checklist, the reading sheet and the blind-read protocol are in `checklist.md`. In short:
 
+0. **The phrasebook (mandatory, J435): every new template enters the phrasebook reviewed before a run.** After any change
+   to a bank, regenerate, run `node docs/simulation/board/series-b/audit/phrasebook.mjs` (what the phone shows) and
+   `phrasebook-review.mjs` (new lines are marked `unreviewed` and `phrasebook.test.ts` fails); read every new line in
+   `phrasebook.md` as a native speaker texting a coach app (keep, or rewrite it in the bank and regenerate); only then
+   `phrasebook-review.mjs --accept-new`. A line reviewed `rewrite` or `delete` may never return (N31). Never accept
+   without reading.
 1. **Load this skill** and read the previous iteration's reading notes in its request file.
 2. **Pre-register** (commit before regenerating): what text changes, new roll keys, banks, rates, thresholds, the
    expected text-derived deltas, and the outcome claim (Phase A: byte-identical; Phase B: what may move and why).
@@ -441,6 +460,13 @@ the referral **byte-identical** with "Get help now".
 | False memory | "like I said I would" with no earlier mention | Memory store, `REPHRASE_NO_PRIOR` (§4.6) |
 | Note contradicts chip | "😐 → 😐 · Yes, better." | Note from the visible band (N26) |
 | Product name on a chip | Lina's cue "Open Aurelia" | Chip relabelled or removed (NN5) |
+| Notation in a person's bubble (J435) | "low → low", "slower music + binaural" typed as a message | A tap shows as what was tapped: pills, "Before Low · Now Low" (N29) |
+| Stilted, grammatical, short (J435) | "How has that left you, against before?", "the body side of settling", "… will keep" | Read every template; plain words people text (phrasebook, N31) |
+| Bare verdict on a feeling (J435) | "low → low" → "Unchanged. Okay." | Warm and brief, by band: "Still low, then. Sorry it didn’t lift." (N30, N31) |
+| Ignoring the hour (J435) | a check-in at 23:23 and an answer that keeps them up | Near sleep: short question, short answer that lets them rest, card in the morning (N32) |
+| An order sent a day early (J435) | "Let the mattress and pillow hold you." at 21:12 for a chapter played the next night | Describe the chapter, never instruct the body outside it; one preview per offer (N33) |
+| Paragraph after a card (J435) | preview + frame + revisit + offer in one bubble | At most three sentences; the trimmer drops revisit, frame, preview in that order (N33) |
+| Ack folded into the morning (J435) | "Lighter, then." at 07:13 for a check-in at 23:22 | The answer right after the check-in, in its own bubble (N30) |
 
 ---
 
@@ -485,7 +511,7 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   N check is implemented, flip its Status in §5.2. Keep `reference/research.md` verbatim; a new study goes in as a
   new reference file, summarised in §8.
 - **The guard.** `src/admin/data/simulation/naturalConversationSkill.test.ts` fails `npm run check` if this file is
-  missing, loses its frontmatter, its gate table (every `CHECKS` key in `naturalness.mjs`, and N1-N28), or the
+  missing, loses its frontmatter, its gate table (every `CHECKS` key and every N check in `naturalness.mjs`), or the
   references to it in `CLAUDE.md` and HANDOFF. A check added to the gate must be added here too.
 - **Open decisions** (from research §11): Phase B1-B3 go-ahead; Lina's "Late workouts" card for a night-shift nurse
   (`personaSignals.ts`, separate labelled change); faces for every age or the word scale for older personas (product
@@ -514,3 +540,9 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   (`iteration6/lifeview.mjs`: while-on lines with no question, one end question, each person's short answers by event
   type). Gate 0 on both; three read findings fixed before showing 6th (one memory a chapter, answers that fit the
   question, no "Good." after a hard answer).
+- 2026-12-20 · J435 / U328 · The product owner's third screenshot (Maya ch 2, Iteration 6th) passed the gate: stilted
+  phrasing, "low → low" in her bubble, a bare verdict at 23:28, an order for the body sent a day early. N29–N33 added
+  (fail before on every iteration and on that spot, 0 after); the phrasebook (every template on the phone, 1,242 reviewed:
+  keep / rewrite / delete) and `phrasebook.test.ts` (100% coverage, banned lines cannot return) added; the phrasebook
+  review is now step 0 of every iteration ("every new template enters the phrasebook reviewed before a run"); the
+  check-in is shown as a tap (pills), not notation. Words and rendering only: every outcome identical (strip-compare).

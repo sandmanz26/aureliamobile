@@ -259,6 +259,13 @@ export const NCHECKS = {
   N26: 'Note vs chip: a note whose sense contradicts the before → now it is sent with (0)',
   N27: 'Persona false memory: “like I said” with nothing said before (0)',
   N28: 'Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)',
+  // J435 (the product owner's third screenshot: "How has that left you, against before?", "low → low" and no word back,
+  // at 23:25): five checks written to fail on that spot, run on the files before the fix, then kept.
+  N29: 'Notation in a person’s bubble: an arrow, a “+” list or a “label: value” pick typed as a message, not a tap (0)',
+  N30: 'Unanswered feeling: a check-in, or words that carry a feeling, with no Aurelia bubble within 10 minutes (0)',
+  N31: 'Banned phrasing: a coach line or person bubble the phrasebook review rewrote or deleted, said again (0)',
+  N32: 'Near sleep: a check-in after 22:30 or within 75 min of bedtime longer than 10 words, or an answer the same night that asks, shows a card, runs past 2 bubbles or does not let them rest (0)',
+  N33: 'Paragraphs and early orders: an Aurelia bubble of more than 3 sentences, or a body instruction (“Let the mattress …”) sent more than an hour before the chapter plays (0)',
 }
 /**
  * J429: checks measured but NOT met after the fix, kept at their thresholds (never loosened) and reported as such on
@@ -273,7 +280,13 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33']
+/** J435: the near-sleep window (N32), this gate's own copy: after 22:30, before 04:00, or within 75 minutes of bedtime. */
+export const NEAR_SLEEP = { clock: 22 * 60 + 30, beforeBed: 75 }
+const nearSleep = (at, bed) => at >= NEAR_SLEEP.clock || at < 4 * 60 || (bed !== undefined && (bed - at + 1440) % 1440 <= NEAR_SLEEP.beforeBed)
+const NOTATION = /→|\s\+\s|^[a-z][a-z ]+: [a-z]/i
+const BODY_ORDER = /^(let the|let whatever|let your|breathe|lie back|sit back|keep it dim|feel the|notice your)\b/i
+const REST = /\b(sleep|rest)\b/i
 export const NTHRESH = { N1: 0.25, N2: 0.45, N3: 0.85, N12: 1.0, N16: 0.3, N19: 0.12, N20: [0.8, 0.98], N21: 0.7, N22: [0.5, 1.0], N22share: 0.4, N23: 0.25, N25: [0.6, 0.9], N28: 0.3 }
 const NAMES = ['Maya', 'Tomás', 'Siti', 'Ken', 'Lina', 'Arjun', 'Sofia', 'Budi', 'Grace', 'Hana']
 const STOP = new Set(('a an the and or but if so to of in on at by for with from up out off as is am are was were be been being it its it’s its i i’m im i’ve ive i’d id me my mine you your you’re youre we our they them their he she him her his hers this that these those there here then than too very just really '
@@ -591,6 +604,44 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         for (const i of t) { const tx = textOf(steps[i]); if (STAGEY.test(tx) || TEASER.test(tx)) { hit('N10', where, `after “${(b.words || first.text).slice(0, 30)}”: “${tx.slice(0, 50)}”`); break } }
         if (b.wn >= 6 && cardAfter(t[0]) && steps[t[0]].k === 'ai') hit('N10', where, `a card on the bubble right after a vent: “${textOf(steps[t[0]]).slice(0, 50)}”`)
       }
+      // N29 notation typed into a person's bubble (what the phone shows)
+      for (const it of items) if (it.type === 'message' && it.message.from === 'user' && NOTATION.test(it.message.text)) hit('N29', where, `“${it.message.text.slice(0, 50)}”`)
+      // N30 a feeling left unanswered: a check-in, or words with a feeling in them, and no Aurelia bubble within 10 min
+      for (const b of bursts) {
+        const first = steps[b.start]
+        const ch = chipOf(first.text)
+        const feels = !!ch || (b.wn >= 3 && !b.userFirst && (NEG_NOTE.test(b.words) || NEU_NOTE.test(b.words)) && !DEFLECTION.test(b.words.trim()))
+        if (!feels) continue
+        const ni = steps.findIndex((x, j) => j > b.end && (x.k === 'ai' || x.k === 'steer'))
+        // The safety referral answers it (its bridge says their words back; its time is the safety rule's, not ours).
+        const toReferral = ni >= 0 && steps.slice(ni).find((x) => x.k === 'steer' || (x.k === 'ai' && x.e.window === 'Before'))?.change === 'referral'
+        if (toReferral) continue
+        const gap = ni >= 0 ? A(ni) - A(b.end) : null
+        if (gap === null || gap > 10) hit('N30', where, `“${(b.words || first.text).slice(0, 40)}” at ${stamps[b.end] ? `${String(Math.floor(stamps[b.end].at / 60)).padStart(2, '0')}:${String(stamps[b.end].at % 60).padStart(2, '0')}` : '?'}, ${gap === null ? 'no answer' : `answered ${gap} min later`}`)
+      }
+      // N32 near sleep: the check-in is short; the answer that night lets them rest (no question, no card, ≤ 2 bubbles)
+      steps.forEach((s, i) => {
+        if (s.k !== 'ai' || s.e.ui !== 'rating' || !stamps[i]) return
+        if (!nearSleep(stamps[i].at, r.bed)) return
+        if (wordsN(s.e.text) > 10) hit('N32', where, `check-in at ${String(Math.floor(stamps[i].at / 60)).padStart(2, '0')}:${String(stamps[i].at % 60).padStart(2, '0')}: “${s.e.text.slice(0, 60)}”`)
+        const b = bursts.find((x) => x.start > i && steps.slice(i + 1, x.start).every((y) => y.k === 'silent' || y.k === 'build'))
+        if (!b || !stamps[b.end] || stamps[b.end].day !== stamps[i].day && stamps[b.end].at >= 4 * 60) return
+        if (!nearSleep(stamps[b.end].at, r.bed)) return
+        const t = turns.find((x) => x[0] > b.end)
+        if (!t) return
+        const sameNight = t.filter((k) => A(k) - A(b.end) <= 60)
+        if (!sameNight.length) return
+        const said = sameNight.map((k) => textOf(steps[k])).join(' ')
+        if (sameNight.length > 2 || said.includes('?') || sameNight.some((k) => cardAfter(k)) || (!REST.test(said) && !sameNight.some((k) => steps[k].k === 'steer'))) hit('N32', where, `answered at ${String(Math.floor(stamps[b.end].at / 60)).padStart(2, '0')}:${String(stamps[b.end].at % 60).padStart(2, '0')}, then “${said.slice(0, 60)}”`)
+      })
+      // N33 paragraphs, and orders for the body sent long before the chapter
+      for (const { s, i } of ai) {
+        const t = textOf(s)
+        // Sentences end with . ? or ! (a colon introduces, it does not end one: “If you want: what …?” is one).
+        const n = (t.match(/[.?!](\s|$)/g) ?? []).length
+        if (n > 3) hit('N33', where, `${n} sentences: “${t.slice(0, 70)}”`)
+        if (pi >= 0 && i < pi && stamps[pi] && A(i) !== null && A(pi) - A(i) > 60 && sentencesOf(t).some((x) => BODY_ORDER.test(x))) hit('N33', where, `${Math.round((A(pi) - A(i)) / 60)} h before the chapter: “${t.slice(0, 60)}”`)
+      }
       // N11 the referral
       steps.forEach((s, i) => {
         if (s.k !== 'steer' || s.change !== 'referral') return
@@ -724,6 +775,14 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
   const top = Math.max(0, ...reminders.values())
   out.N28 = { value: remN ? top / remN : 0, n: remN, pass: !remN || top / remN <= NTHRESH.N28 }
   if (!out.N28.pass) ex.N28.push(`${top} of ${remN} reminders say “${[...reminders].find(([, n]) => n === top)?.[0]}”`)
+  // N31 the phrasebook's rewritten and deleted lines, said again (J435)
+  if (h.phrasebook && h.phrasebookExtract) {
+    const gone = new Set(h.phrasebook.entries.filter((e) => e.verdict === 'rewrite' || e.verdict === 'delete').map((e) => `${e.side}\u0000${e.key}`))
+    const found = h.phrasebookExtract(d)
+    let n31 = 0
+    for (const [k, e] of found) if (gone.has(k)) { n31 += e.n; if (ex.N31.length < examplesPerCheck) ex.N31.push(`${e.n}× ${e.side}: “${e.key.slice(0, 60)}”`) }
+    out.N31 = { value: n31, pass: n31 === 0 }
+  } else out.N31 = { value: 'n/a', pass: true, info: 'no phrasebook given' }
   // zero-tolerance and per-person checks
   for (const k of NZERO) out[k] = { value: cnt[k], pass: cnt[k] === 0 }
   out.N5 = { value: cnt.N5, pass: cnt.N5 === 0 }
@@ -764,7 +823,10 @@ if (isMain) {
     }
   }
   const { akps } = await (async () => { const s2 = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' }); const m = await s2.ssrLoadModule('/src/admin/data/akps.ts'); await s2.close(); return m })()
-  const hn = { ...h, akpNames: [...new Set(akps().map((a) => a.name))] }
+  const PB = await import('./phrasebook.mjs')
+  const CO = await import('../iteration1/coach.mjs')
+  const pbFile = resolve(here, 'phrasebook.json')
+  const hn = { ...h, akpNames: [...new Set(akps().map((a) => a.name))], ...(existsSync(pbFile) ? { phrasebook: JSON.parse(readFileSync(pbFile, 'utf8')), phrasebookExtract: (d) => PB.extract(d, { ...h, eventGist: CO.EVENT_GIST }) } : {}) }
   let badN = 0
   for (const n of ITERATION_FILES) {
     const f = resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`)

@@ -3,7 +3,7 @@
 // Brier, seeds, verdict inputs, power, cost) and compared byte for byte with a saved copy of the files before.
 // The J420 method (strip and compare), written before the naturalness layer was built.
 //
-//   node docs/simulation/board/series-b/audit/strip-compare.mjs <dir with the files before>
+//   node docs/simulation/board/series-b/audit/strip-compare.mjs <dir with the files before> [--paths]
 //
 // Stripped: every message text (Aurelia's and the person's), the person's display parts, latency and typing stamps,
 // chip captions, reminder bodies, card intros and labels, statements (messages nobody answers: they carry no roll),
@@ -50,5 +50,15 @@ for (const f of files) {
   let i = 0
   while (i < a.length && a[i] === b[i]) i++
   console.log(`DIFFERS    ${f}  at byte ${i}:\n  before …${a.slice(Math.max(0, i - 160), i + 120)}\n  after  …${b.slice(Math.max(0, i - 160), i + 120)}`)
+  // J435: `--paths` lists every differing path, so a reader can see that only text-derived counts moved.
+  if (process.argv.includes('--paths')) for (const d of diffPaths(JSON.parse(a), JSON.parse(b)).slice(0, 80)) console.log(`    ${d}`)
+}
+function diffPaths(x, y, at = '') {
+  if (JSON.stringify(x) === JSON.stringify(y)) return []
+  if (x && y && typeof x === 'object' && typeof y === 'object' && Array.isArray(x) === Array.isArray(y)) {
+    const keys = [...new Set([...Object.keys(x), ...Object.keys(y)])]
+    return keys.flatMap((k) => diffPaths(x[k], y[k], `${at}.${k}`))
+  }
+  return [`${at}: ${JSON.stringify(x)?.slice(0, 80)} → ${JSON.stringify(y)?.slice(0, 80)}`]
 }
 process.exit(bad ? 1 : 0)
