@@ -12,7 +12,7 @@ import { milestoneInsight, type JourneyProgress, type Milestone } from './milest
 export function MilestonePathV15({ flip, milestones, progress, checkIns, example }: { flip: KickFlip; milestones: Milestone[]; progress: JourneyProgress; checkIns: CheckIn[]; example: boolean }) {
   const nextId = progress.next?.milestone.id
   return (
-    <section data-v15-path="" aria-label="Your plan" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
+    <section data-v15-path="" aria-label="Your plan">
       <div className="flex items-start justify-between gap-12">
         <div className="min-w-0">
           <h2 className="text-[18px] font-medium leading-[24px] text-text-primary">{flipName(flip)}</h2>

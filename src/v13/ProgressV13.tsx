@@ -36,7 +36,8 @@ import { useV15 } from '../v15/useV15'
 import { impactFor } from '../v15/impact'
 import { CURRENT_USER } from '../lib/people'
 import { SESSIONS, findSession, isPublished } from '../lib/sessions'
-import { applySampleFromSearch, readV15Journey } from '../v15/store'
+import { applySampleFromSearch } from '../v15/store'
+import { connectedSourcesV15 } from '../v15/sources'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 import { protoHome } from '../v14/proto/protoHome'
 import { useProtoSnapshot } from '../v14/proto/protoStore'
@@ -64,15 +65,16 @@ import { WellnessGraphV13 } from './WellnessGraphV13'
 import { V13Dialog } from './V13Dialog'
 import { TRAJECTORY_CHAT_URL, journeyChatUrl, journeyDates, moodInWords, moodShort } from './journeyDetail'
 
-// v15: the StateFlip's coach card and milestone path lead Progress (lazy: only v15 loads it).
-const JourneyProgressV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyProgressV15 })))
+// v15 (U336): Progress in v14's look, filled from the plan, and the plan's path behind it (lazy: only v15 loads them).
+const ProgressHomeV15 = lazy(() => import('../v15/ProgressHomeV15').then((m) => ({ default: m.ProgressHomeV15 })))
+const JourneyPathDetailV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyPathDetailV15 })))
 // v15: Others, how your sessions helped other people (the second half of Progress).
 const ImpactCardV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactCardV15 })))
 const ImpactDetailV15 = lazy(() => import('../v15/ImpactV15').then((m) => ({ default: m.ImpactDetailV15 })))
 
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed' | 'Others'
+export type ProgressTabV13 = 'Overview' | 'Analytics' | 'Plan' | 'Connect' | 'Noticed' | 'Others' | 'Path'
 
 const TABS: readonly { id: ProgressTabV13; label: string }[] = [
   { id: 'Overview', label: 'Overview' },
@@ -305,11 +307,9 @@ export default function ProgressV13({
   const navigate = useNavigate()
   const v14 = useV14()
   const v15 = useV15()
-  // A review sample (`?journey=`) is loaded before reading whether a StateFlip has begun.
-  const [v15Started] = useState(() => {
-    if (!v15) return false
-    applySampleFromSearch(window.location.search)
-    return !!readV15Journey()
+  // A review sample (`?journey=`) is loaded before anything reads the journey.
+  useState(() => {
+    if (v15) applySampleFromSearch(window.location.search)
   })
   // U290: while the v14 journey prototype runs, Progress tells its simulated journey.
   const proto = useProtoSnapshot()
@@ -401,6 +401,19 @@ export default function ProgressV13({
       {v14 && tab === 'Overview' && (
         <div className="mt-20">
           {!v15 && <ProtoEntryV14 where="progress" className="mb-20" />}
+          {v15 ? (
+            <Suspense fallback={null}>
+              <ProgressHomeV15
+                photoOf={(kick) => domainPhotoOf(kick === 'stress' || kick === 'worry' ? 'calm' : kick === 'sleep' ? 'sleep' : 'morning')}
+                works={progressHome(calm, noticed).works}
+                first={demoState === 'first_time'}
+                journeys={overview.journeys.length}
+                sources={connectedSourcesV15()}
+                onOpen={onTabChange}
+                others={impact ? <Suspense fallback={null}><ImpactCardV15 impact={impact} onOpen={() => onTabChange('Others')} onPublish={shareASession} /></Suspense> : undefined}
+              />
+            </Suspense>
+          ) : (
           <ProgressHomeV14
             key={demoState}
             calm={calm}
@@ -409,11 +422,16 @@ export default function ProgressV13({
             journeys={overview.journeys.length}
             sources={Object.values(readSources(onboardingAnswers()?.wearable)).filter((at) => at !== null).length}
             onOpen={onTabChange}
-            lead={v15 ? { node: <Suspense fallback={null}><JourneyProgressV15 /></Suspense>, replacesStory: v15Started } : undefined}
             onNext={() => navigate(calm.next.slug ? `/chat/${calm.next.slug}` : buildChatStateUrl({ state: 'empty', from: 'home' }))}
-            others={impact ? <Suspense fallback={null}><ImpactCardV15 impact={impact} onOpen={() => onTabChange('Others')} onPublish={shareASession} /></Suspense> : undefined}
           />
+          )}
         </div>
+      )}
+      {/* v15 (U336): the plan's full path, one tap behind the line under the next-chapter card. */}
+      {v15 && tab === 'Path' && (
+        <Suspense fallback={null}>
+          <JourneyPathDetailV15 />
+        </Suspense>
       )}
       {impact && tab === 'Others' && (
         <Suspense fallback={null}>

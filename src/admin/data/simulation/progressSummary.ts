@@ -1,6 +1,6 @@
 import { ITERATIONS, type IterationEntry, type SimData } from './simulation'
 import { ordinal } from './iterationCompare'
-import { POST_HOC_V3, ruleVersionFor, type CheckId, type Verdict } from './verdict'
+import { POST_HOC_V3, ruleVersionFor, type CheckId, type Tally, type Verdict } from './verdict'
 import POWER31_FILE from './seriesB-power31.json'
 import { TREND, TREND_METRICS, fmtDelta, type TrendMetric, type TrendPoint } from './trend'
 import { MECHANISM_POWER } from './mechanismPower'
@@ -9,6 +9,7 @@ import { nextFor, type PlanItem } from './nextIteration'
 import { featureNeeds, levelOf, onTop, toBuild, type NeedStatus, type PriorityLevel } from './featureNeeds'
 import { uiNeeds } from './uiNeeds'
 import SUMMARY_FILE from './seriesB-summary.json'
+import { money, ownerBlock, reportCost, type OwnerArm, type OwnerBlock, type OwnerMetricId } from './ownerMetrics'
 
 const POWER31_UNDER = (POWER31_FILE as { underpowered: boolean }).underpowered
 
@@ -286,3 +287,70 @@ export function nextDigest(its: IterationEntry[] = ITERATIONS): NextDigest {
 export const NEXT_STATUS_TEXT: Record<NextStatus, string> = { ran: 'Ran', 'pre-registered': 'Pre-registered', 'not-planned': 'Not planned yet' }
 /** The post-hoc reading is only ever for these iterations (verdict.ts, pre-registered in J434). */
 export const POST_HOC_ITERATIONS = POST_HOC_V3
+
+/* ------------------------------------------------------------ the business owner's metrics (J441) */
+
+/**
+ * One row per iteration with the Cost report's four, from its own run (the trend snapshot's `owner`, rebuilt from the runs
+ * by trend.test.ts). The baseline (1st) is the control arm of the first step against it, on that step's seeds. The small
+ * bars are each step's paired change (new − previous, J433: never a line through levels). Cost is reported, never judged.
+ */
+export interface OwnerRow {
+  id: string
+  short: string
+  /** "5th·2": for a narrow column. */
+  tag: string
+  baseline: boolean
+  seeds: number
+  arm: OwnerArm
+  /** The iteration it is compared with, and the paired change (absent for the baseline). */
+  against?: string
+  paired?: Record<OwnerMetricId, Tally>
+}
+
+export function ownerRows(rows: SeriesRow[] = seriesRows()): OwnerRow[] {
+  return rows.flatMap((r): OwnerRow[] => {
+    const s = TREND.steps.find((x) => x.id === r.id)
+    if (s) return [{ id: r.id, short: r.short, tag: stepShort(r.id), baseline: false, seeds: s.owner.seeds, arm: s.owner.now, against: stepShort(s.baseline), paired: s.owner.paired }]
+    const next = TREND.steps.find((x) => x.baseline === r.id)
+    return next ? [{ id: r.id, short: r.short, tag: stepShort(r.id), baseline: true, seeds: next.owner.seeds, arm: next.owner.prev }] : []
+  })
+}
+
+/** The largest paired median of a measure over the steps, so the small bars share one scale. */
+export const ownerMaxDelta = (rows: OwnerRow[], k: OwnerMetricId) => Math.max(...rows.map((r) => Math.abs(r.paired?.[k].median ?? 0)), 1e-9)
+
+const usd2 = (x: number) => Number(x.toFixed(2))
+/**
+ * The block's one sentence, built from the rows (cite keys, recomputed by ownerMetrics.test.ts from the runs):
+ *   owner.rows                     iterations with a row
+ *   owner.perChapter.min|max       cost per chapter played, lowest and highest row, $ as shown
+ *   owner.perFlip.min|max          cost per person who reached their StateFlip, $ as shown
+ *   owner.profitPositive           rows whose profit per person helped is ≥ 0
+ *   report.perFlip                 the Cost report's cost to help one person today, $ as shown
+ *   report.price                   the report's price per person helped, $ as shown
+ */
+export function ownerFinding(rows: OwnerRow[] = ownerRows()): Finding | null {
+  const flips = rows.map((r) => r.arm.perFlip).filter((x): x is number => x !== null)
+  if (!rows.length || !flips.length) return null
+  const ch = rows.map((r) => r.arm.perChapter)
+  const rc = reportCost()
+  const pos = rows.filter((r) => (r.arm.profit ?? -1) >= 0).length
+  const c = { chMin: usd2(Math.min(...ch)), chMax: usd2(Math.max(...ch)), fMin: usd2(Math.min(...flips)), fMax: usd2(Math.max(...flips)) }
+  return {
+    id: 'owner', icon: 'practices',
+    text: `Over ${rows.length} iterations a chapter cost ${money(c.chMin)} to ${money(c.chMax)} and helping one person ${money(c.fMin)} to ${money(c.fMax)}, against the Cost report’s ${money(rc.perFlip.today)}; at ${money(rc.price)} per person helped, ${pos} of ${rows.length} make money before a chat turn is priced.`,
+    tip: 'The same supplier prices as the Cost report, at each chapter’s own 3 to 8 minutes (the report prices 10). The ten reach their StateFlip in fewer chapters per person helped than the report’s sleep group. Chat turns are priced in neither. A floor, not a forecast.',
+    cites: [{ key: 'owner.rows', value: rows.length }, { key: 'owner.perChapter.min', value: c.chMin }, { key: 'owner.perChapter.max', value: c.chMax }, { key: 'owner.perFlip.min', value: c.fMin }, { key: 'owner.perFlip.max', value: c.fMax }, { key: 'report.perFlip', value: usd2(rc.perFlip.today) }, { key: 'report.price', value: usd2(rc.price) }, { key: 'owner.profitPositive', value: pos }, { key: 'owner.rows', value: rows.length }],
+  }
+}
+
+/** The arm and comparison an iteration shows: its own run, else (the baseline) the control of the first step against it. */
+export function ownerOf(d: SimData, it: Pick<IterationEntry, 'id'>): { block: OwnerBlock | null; arm: OwnerArm | null; seeds: number; against: string | null } {
+  if (d.iteration) {
+    const block = ownerBlock(d.iteration)
+    return { block, arm: block.now, seeds: block.seeds, against: stepShort(d.iteration.baseline) }
+  }
+  const next = TREND.steps.find((s) => s.baseline === it.id)
+  return { block: null, arm: next?.owner.prev ?? null, seeds: next?.owner.seeds ?? 0, against: null }
+}

@@ -12,6 +12,8 @@ const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
 const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
 const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
 const Trend = await server.ssrLoadModule('/src/admin/data/simulation/trend.ts')
+const Owner = await server.ssrLoadModule('/src/admin/data/simulation/ownerMetrics.ts')
+const Prog = await server.ssrLoadModule('/src/admin/data/simulation/progressSummary.ts')
 await server.close()
 const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6, 'series-b-iteration-5b': '5b', 'series-b-iteration-7a1': '7a1', 'series-b-iteration-8a1': '8a1' }
 const { chromium } = await import(pwPath)
@@ -130,6 +132,40 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
   cmp('summary focus returns', await page.evaluate(() => document.activeElement?.hasAttribute('data-sim-summary-button') ?? false), true)
   await page.goto(`${url}/admin/simulation?summary=1`)
   cmp('summary opens from the URL', await page.waitForSelector('[role="dialog"][aria-modal="true"]', { timeout: 30000 }).then(() => true, () => false), true)
+}
+// J441: the business owner's metrics on Results (every registered iteration, from its own run) and the cost ticker,
+// against ownerMetrics.ts on the raw run files; and the Progress summary's block. A new iteration is covered once registered.
+{
+  const keyOf = (id) => id.match(/(\d+(?:b|a\d+)?)$/)[1]
+  const stage = (s) => (s ? `Stage ${s} of 3` : 'Never')
+  for (const it of Reg.ITERATIONS) {
+    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${keyOf(it.id)}.json`), 'utf8'))
+    const arm = d.iteration ? Owner.ownerBlock(d.iteration).now : Trend.TREND.steps.find((s) => s.baseline === it.id)?.owner.prev
+    if (!arm) continue
+    await page.goto(`${url}/admin/simulation?it=${it.id}&tab=results`)
+    await page.waitForSelector('[data-sim-owner-metrics]', { timeout: 60000 })
+    const v = async (k) => (await page.textContent(`[data-sim-owner-value="${k}"]`))?.trim()
+    cmp(`${it.id} owner cost a chapter`, await v('chapter'), Owner.money(arm.perChapter))
+    cmp(`${it.id} owner cost a StateFlip`, await v('flip'), Owner.money(arm.perFlip))
+    cmp(`${it.id} owner profit`, await v('profit'), Owner.money(arm.profit))
+    cmp(`${it.id} owner when`, await v('when'), stage(arm.stage))
+    cmp(`${it.id} owner middle person`, (await page.textContent('[data-sim-owner-middle] b'))?.trim(), arm.middle === null ? '–' : String(arm.middle))
+    cmp(`${it.id} owner report`, (await page.textContent('[data-sim-owner-report="flip"]'))?.includes(Owner.money(Owner.reportCost().perFlip.today)), true)
+  }
+  const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${keyOf(Reg.ITERATIONS[0].id)}.json`), 'utf8'))
+  const t = Owner.costTicker(d, d.personas[0])
+  await page.goto(`${url}/admin/simulation?tab=simulation`); await page.waitForSelector('[data-sim-ticker]', { timeout: 60000 })
+  await page.click('[aria-label="Pause log"]').catch(() => {})
+  for (let i = 0; i < 4; i++) await page.click('[data-sim-log-step="next"]')
+  await page.waitForTimeout(900)
+  const ch = Number(await page.getAttribute('[data-sim-ticker]', 'data-sim-ticker'))
+  cmp('ticker steps a chapter at a time', ch, 5)
+  cmp('ticker all ten so far', (await page.textContent('[data-sim-ticker-all]'))?.trim(), Owner.money(t.points[ch - 1].all))
+  cmp('ticker this chapter', (await page.textContent('[data-sim-ticker-chapter]'))?.trim(), `+${Owner.money(t.chapterCost.get(ch))}`)
+  await page.goto(`${url}/admin/simulation?summary=1`); await page.waitForSelector('[data-sim-summary-owner]', { timeout: 60000 })
+  const ids = await page.$$eval('[data-sim-summary-owner-row]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-owner-row')))
+  cmp('summary owner rows', ids.join(','), Prog.ownerRows().map((r) => r.id).join(','))
+  cmp('summary owner covers every iteration', ids.length, Reg.ITERATIONS.length)
 }
 await b.close()
 console.log(`${n - bad.length} of ${n} page numbers match the data`)

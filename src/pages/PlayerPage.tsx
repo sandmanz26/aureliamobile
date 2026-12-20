@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import type { CSSProperties, FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowUp,
@@ -21,6 +21,7 @@ import { useAudioPlayer } from '../audio/AudioPlayerContext'
 import { AlignmentPanel } from '../components/wellness/AlignmentPanel'
 import { CoinPill } from '../components/ui/CoinPill'
 import { CoverImage } from '../components/ui/CoverImage'
+import { Scrubber } from '../components/ui/Scrubber'
 import { SessionDetails } from '../components/ui/SessionDetails'
 import { PhotoCircle } from '../components/ui/PhotoCircle'
 import { TagRow } from '../components/ui/TagRow'
@@ -531,31 +532,14 @@ function ClassicPlayer() {
               {/* Laid out as the 7px strip the frame draws, with the 28px
                   control centred over it — so the times below stay where they
                   are while the thing you grab is 28 tall. */}
-              <input
-                type="range"
-                className="u-scrubber absolute top-1/2 left-0 -translate-y-1/2"
-                aria-label="Seek"
-                aria-valuetext={`${clock(shown)} of ${clock(duration)}`}
-                min={0}
-                max={duration}
-                step={0.01}
-                value={shown}
-                onChange={(event) => seek(Number(event.target.value))}
-                onKeyDown={(event) => {
-                  // The element's own arrow step is one `step` — a hundredth of
-                  // a second, which is not a seek. Media keys move in seconds.
-                  const by =
-                    event.key === 'ArrowLeft' || event.key === 'ArrowDown'
-                      ? -NUDGE
-                      : event.key === 'ArrowRight' || event.key === 'ArrowUp'
-                        ? NUDGE
-                        : 0
-                  if (by) {
-                    event.preventDefault()
-                    seek(elapsed + by)
-                  }
-                }}
-                style={{ '--fill': `${progress * 100}%` } as CSSProperties}
+              <Scrubber
+                className="absolute top-1/2 left-0 -translate-y-1/2"
+                shown={shown}
+                duration={duration}
+                elapsed={elapsed}
+                seek={seek}
+                nudge={NUDGE}
+                valueText={`${clock(shown)} of ${clock(duration)}`}
               />
             </div>
             {/* The frame puts the times 4px under the track, which works there

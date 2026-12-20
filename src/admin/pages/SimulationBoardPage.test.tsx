@@ -263,11 +263,34 @@ describe('SimulationBoardPage', () => {
     expect(document.querySelector('[data-sim-next="After Iteration 4th"]')).toBeTruthy()
   })
 
+  it('Results shows the business owner’s four beside the Cost report, and the log’s ticker rises as it steps (J441)', { timeout: 20000 }, async () => {
+    const { unmount } = render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
+    const ids = [...document.querySelectorAll('[data-sim-owner]')].map((x) => x.getAttribute('data-sim-owner'))
+    expect(ids).toEqual(['chapter', 'flip', 'profit', 'when'])
+    for (const id of ['chapter', 'flip', 'profit']) expect(document.querySelector(`[data-sim-owner-value="${id}"]`)!.textContent).toMatch(/^−?\$\d+\.\d\d$/)
+    expect(document.querySelector('[data-sim-owner-report="flip"]')!.textContent).toMatch(/Cost report: \$26\.46 today → \$2\.51 learned/)
+    expect([...document.querySelectorAll('[data-sim-owner-badge]')].map((x) => x.textContent)).toEqual(['Estimate', 'Simulated', 'Assumption', 'Assumption'])
+    expect(document.querySelectorAll('[data-sim-owner-step]').length).toBe(3)
+    unmount()
+    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Real-time log' }, { timeout: 5000 })
+    fireEvent.click(screen.getByRole('button', { name: 'Pause log' }))
+    const at = () => Number(document.querySelector('[data-sim-ticker]')!.getAttribute('data-sim-ticker'))
+    const before = at()
+    fireEvent.click(screen.getByRole('button', { name: 'Log: next chapter' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Log: next chapter' }))
+    expect(at()).toBe(before + 2)
+    expect(document.querySelector('[data-sim-ticker-chapter]')!.textContent).toMatch(/^\+\$\d+\.\d\d$/)
+    expect(document.querySelector('[data-sim-ticker-chart]')).toBeTruthy()
+  })
+
   it('Results: the verdict first, then People, AI, Cost and Caveats, each with more detail behind a disclosure (U313)', { timeout: 20000 }, async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
-    expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
+    // J441: the business owner's metrics sit right after the verdict.
+    expect(groups).toEqual(['verdict', 'owner', 'people', 'ai', 'needs', 'cost', 'caveats'])
     const v = document.querySelector('[data-sim-iteration-verdict]')!
     // J423: Not better → Worse; J430 (re-run with the fixed learner, rule version 2 on 20 fresh seeds): Not better.
     // J431 / J432: the default was Iteration 6th, Not better than 5th (5th: Not better than 3rd).

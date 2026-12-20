@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
-import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker } from 'lucide-react'
+import { ArrowLeft, ChevronRight, LifeBuoy, Menu, Pencil, Settings, Share2, Shuffle, Sparkles, Sticker, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
@@ -10,6 +10,8 @@ import { useHasUnreadNotifications } from '../lib/notificationsSeen'
 import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
+import { useV15 } from '../v15/useV15'
+import { connectedSourcesV15, sourcesHint } from '../v15/sources'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 import { V13_GOLD } from '../v13/meCover'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
@@ -77,6 +79,8 @@ export function ProfilePage() {
   const v10 = useV10()
   const v12 = useV12()
   const v13Me = useV13() && me
+  // v15 (U336, the business owner): Data sources sits under Sessions on Me.
+  const v15Me = useV15() && me
 
   if (!person) {
     // U283: someone who has told a story but published no session still has a profile.
@@ -216,6 +220,16 @@ export function ProfilePage() {
         <ProtoEntryV14 where="me" className="mt-20" />
         <nav aria-label="Your account" data-pg-section="me.menu" className={`${v13Me ? 'mt-24 shadow-sm' : 'mt-32'} flex flex-col overflow-hidden rounded-[20px] border border-border-subtle bg-surface-default`}>
           <MeRow to="/sessions" icon={<PlaylistIcon size={24} />} label={v13Me ? 'Sessions' : 'Library'} hint={v9 ? undefined : v13Me ? 'Made by you, and the ones you played' : 'Sessions you made and played'} />
+          {v15Me && (
+            <MeRow
+              to="/wellness"
+              state={{ tab: 'Connect', from: 'me' }}
+              data="v15-me-sources"
+              icon={<Watch size={22} strokeWidth={1.5} />}
+              label="Data sources"
+              hint={sourcesHint(connectedSourcesV15())}
+            />
+          )}
           <MeRow to="/credits" icon={v9 ? <Sparkles size={22} strokeWidth={1.5} /> : <CoinMark size={24} />} label={v9 ? 'Plan' : 'Credits & plan'} value={v9 ? undefined : '1,323'} />
           {isEnabled('notifications') && (
             <MeRow
@@ -291,9 +305,9 @@ export function ProfilePage() {
 }
 
 /** One row of Me (v4): what it is, an optional line or figure, and a chevron. */
-function MeRow({ to, icon, label, hint, value }: { to: string; icon: ReactNode; label: string; hint?: string; value?: string }) {
+function MeRow({ to, state, data, icon, label, hint, value }: { to: string; state?: unknown; data?: string; icon: ReactNode; label: string; hint?: string; value?: string }) {
   return (
-    <Link to={to} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
+    <Link to={to} state={state} {...(data ? { [`data-${data}`]: '' } : {})} className="u-press flex items-center gap-14 border-b border-border-subtle px-16 py-14 last:border-b-0">
       <span className="flex size-24 shrink-0 items-center justify-center text-icon-default">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-2">
         <span data-pg={`me.row.${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-style-body text-text-primary">{label}</span>

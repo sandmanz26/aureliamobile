@@ -18,9 +18,20 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: the business owner’s metrics (the Cost report’s four) and the AI cost ticker (U337, J443)
+
+- U337 (J443): admin, `web_app` and `admin_cms` (staging). The business owner’s simulation metrics are the Cost report’s four (cost to make one chapter, cost to help one person reach their StateFlip with the middle person’s chapters, profit per person helped at $19.99, when we start making money) plus a real-time ticker of AI cost rising over chapters. Every iteration shows them on Results from its own run (the report’s own functions, moved unchanged into `costFunction.ts`), compared with the iteration before over paired seeds, the report’s figures beside them and a three-bar reconciliation; the log’s cost box is now the ticker (all ten, chapter by chapter, with a line chart and chapter steps); the Progress summary has one row per iteration. No Cost report number changed. J442: the product owner’s question on iterations 1 to 8 against the metrics, answered in chat (no code).
+- Branches: `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook` (admin only).
+
+### 2026-12-20 — Design v15: the v3/v5 scrubber in the player, Data sources on Me, Progress in v14's look (U336, J441)
+
+- U336 (J441): consumer app, design v15 only, `web_app` and `admin_cms` (staging; `RELEASES.uiV15`, not on production). Three asks of the business owner, relayed by the product owner with screenshots: the v15 player uses the v3/v5 seek bar (one shared `Scrubber`, gradient fill and a white knob to drag, elapsed and remaining under it); v15 Me has a Data sources row under Sessions (how many are connected), opening the Data sources page, Back returns to Me; v15 Progress is v14's view built from v14's own parts and filled from the person's plan (a sentence for where they are, their check-ins as the line, the dark next-chapter card in plain practice names such as “Noticing your breath”, the milestones as one line with Your path behind it, one coach line at most, Others below). v1 to v14 render as before (v14 Progress DOM identical; screenshots within noise).
+- Branches: `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook` (a `Scrubber` story is a follow-up).
+
 ### 2026-12-20 — Simulation Board: Iteration 8th, attempt 1 (a population prior), good on discovery and confirmation; the 7th's A/A null explained (U333, J440)
 
 - U333 (J440): admin, `web_app` and `admin_cms` (staging). The product owner asked to repeat until good up to the 10th. Step 0: the 7th's power check's A/A null (24% at 100 seeds) was a finite-pool artifact (1,000 fresh seeds: no asymmetry, the test's exact null 1.9%); the 7th's verdict stands; from the 8th the A/A bar reads the exact null. Words, outcome-identical: no filler bridge before a referral, Siti's dinner line, “About last night.” on a bridge shown the next morning (the referral and its timing unchanged, O79). **O84 decided** (the lead): each step judged under A-resp first, our rules as the null check, labelled an assumption the pilot must verify (“under A-resp” ⓘ in the progress summary). **Iteration 8th, attempt 1** on `/admin/simulation` (the default; trend column “8th”; summary row “8th, attempt 1”): a population prior (the coach starts each person from what 30 earlier people with the same needs taught it), pre-registered after its assumption A-cohort, each pushed alone before any run. Simulated, 30 + 30 seeds (its own power check): Better on discovery (mood 27 / 3 seeds, +0.133) and on fresh confirmation (26 / 4, +0.135), retention held / up; A-cohort at zero Not better (reported); good at the first attempt, carried to the 9th. The gate on every seed of its 61 seeds: 0 (a third words pass, outcome-identical). Audit 255/255. Not on `web_prod`.
+- Branches: `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook` (admin only).
 
 ### 2026-12-20 — Simulation Board: Iteration 7th, attempt 1 (a learner that keeps what works), good on discovery and confirmation (U332, J439)
 

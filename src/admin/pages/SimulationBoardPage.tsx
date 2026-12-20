@@ -2,6 +2,7 @@ import {
   Activity,
   Bell,
   CalendarDays,
+  CircleDollarSign,
   CircleAlert,
   Bot,
   Coins,
@@ -55,6 +56,7 @@ import { PageHeader } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+import { OwnerMetrics } from './SimulationOwnerMetrics'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
@@ -1186,6 +1188,11 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
           {hasModule(it, 'featureNeeds') && <TopNeedLine d={d} />}
           <Mod id="changes"><IterationChangesBlock d={d} /></Mod>
         </SimSection>
+        {d.series === 'B' && (
+          <SimSection id="owner" icon={CircleDollarSign} title="The business owner’s metrics" sub="The Cost report’s four, from this run, beside the report. Cost is shown, never judged.">
+            <OwnerMetrics d={d} it={it} onWatch={() => setTab('simulation')} />
+          </SimSection>
+        )}
         <SimSection id="people" icon={Users} title="People’s outcomes" sub="Who reached the goal, how they felt, who was paused for safety and who stopped."
           moreLabel="goals, exchanges, safety"
           more={<>
@@ -1299,9 +1306,9 @@ export function SimulationBoardPage() {
         eyebrow="Simulation"
         description="10 made-up people use Aurelia, chapter by chapter. Tap anyone to see their chat."
         actions={
-          <div className="flex flex-wrap items-center gap-8">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-8">
             <label className="sr-only" htmlFor="sim-iteration">Iteration</label>
-            <select id="sim-iteration" value={it.id} onChange={(e) => setItId(e.target.value)} className="h-30 min-w-0 max-w-full rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
+            <select id="sim-iteration" value={it.id} onChange={(e) => setItId(e.target.value)} className="h-30 w-full min-w-0 max-w-full sm:w-auto rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
               {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
             </select>
             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">

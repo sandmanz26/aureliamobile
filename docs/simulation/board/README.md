@@ -82,6 +82,13 @@ rewriting the board:
 4. **Older iterations need no change:** a value, metric, section or tab they do not declare shows "not measured in this
    iteration" (values and sections), a "not measured" mark (metrics), or "not measured in Iteration 1st" (a whole tab).
 5. Tests: `iterationRegistry.test.ts` checks every declared id exists; the page test plugs in a probe iteration.
+6. **The business owner's metrics come for free (J443 / U337).** The Cost report's four (cost to make one chapter, cost
+   to help one person reach their StateFlip with the middle person's chapters, profit per person helped at the report's
+   price, when we start making money) and the cost ticker are computed from the run file by
+   `src/admin/data/simulation/ownerMetrics.ts` (`ownerBlock(run)`, `costTicker(d, p)`), reusing the Cost report's own
+   `costFunction` / `breakEvenStage` (`src/admin/data/costFunction.ts`). Results shows them for any Series B iteration;
+   the Progress summary reads them from the trend snapshot, so after adding the run to the trend
+   (`TREND_WRITE=1 npx vitest run trend`) the new row appears. Cost is reported, never judged.
 
 ## Iteration 2nd (J416 / U310)
 

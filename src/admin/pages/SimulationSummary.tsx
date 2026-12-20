@@ -1,5 +1,5 @@
 import {
-  ArrowRight, CircleCheck, CircleDot, CirclePause, FlaskConical, Gavel, HeartPulse, Lightbulb, Link2, ListChecks, Route, Scale, Search, ShieldAlert, Sparkles, Triangle, Users, Wrench, type LucideIcon,
+  ArrowRight, CircleCheck, CircleDollarSign, CircleDot, CirclePause, FlaskConical, Gavel, HeartPulse, Lightbulb, Link2, ListChecks, Route, Scale, Search, ShieldAlert, Sparkles, Triangle, Users, Wrench, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Drawer } from '../components/Drawer'
@@ -8,11 +8,12 @@ import { SIM_H3, SIM_LABEL, VERDICT_PILL } from './simulationUi'
 import { VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
 import { fmtDelta, fmtValue } from '../data/simulation/trend'
 import {
-  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, seriesRows, stepKey, stepShort,
+  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, ownerRows, seriesRows, stepKey, stepShort,
   type FindingIcon, type NeedsDigest, type SeriesRow,
 } from '../data/simulation/progressSummary'
 import type { PriorityLevel, NeedStatus } from '../data/simulation/featureNeeds'
 import type { PlanItem } from '../data/simulation/nextIteration'
+import { OwnerSummary } from './SimulationOwnerMetrics'
 
 /**
  * Simulation Board → Progress summary (J437 / U330). The product owner: "add one button in the header to see a progress
@@ -84,6 +85,8 @@ function Section({ id, icon: I, title, tip, children, extra }: { id: string; ico
 }
 
 const ROWS = seriesRows()
+/** J441: the business owner's metrics, one row per iteration (the trend snapshot's `owner`). */
+const OWNER_ROWS = ownerRows(ROWS)
 
 /* ------------------------------------------------------------ 1 · the series */
 
@@ -281,6 +284,10 @@ export function ProgressSummarySheet({ open, onClose }: { open: boolean; onClose
 
         <Section id="series" icon={Route} title="The series at a glance" tip={<>Each iteration against the one before it, paired by seed over its 20 seeds: the verdict by the rule pre-registered for it, and the mean change in mood per person and in retention (chapters played). Bars: right of the line is better, green a clear move (sign test p &lt; 0.05), grey no clear change. Levels are not chained across runs (fresh seeds).</>}>
           <SeriesList />
+        </Section>
+
+        <Section id="owner" icon={CircleDollarSign} title="The business owner’s metrics" tip={<>The Cost report’s four, from each iteration’s own run and the same cost model: cost to make one chapter, cost to help one person reach their StateFlip, chapters to it for the middle person, profit per person helped at the report’s price. Shown, never judged. The cost ticker plays on the board’s Simulation tab.</>}>
+          <OwnerSummary rows={OWNER_ROWS} />
         </Section>
 
         <Section id="learned" icon={Lightbulb} title="What we learned">
