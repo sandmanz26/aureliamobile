@@ -5,6 +5,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
 import { PageMeta } from '../components/PageMeta'
 import { CoverImage } from '../components/ui/CoverImage'
+import { Scrubber } from '../components/ui/Scrubber'
 import { ShareSheet } from '../components/ui/ShareSheet'
 import { COVER_PHOTOS, unsplash } from '../lib/photos'
 import { findVersion } from '../lib/progress'
@@ -67,7 +68,6 @@ export function PlayerV15() {
 
   const shown = Math.min(elapsed, duration)
   const remaining = Math.max(0, duration - shown)
-  const progress = duration > 0 ? Math.min(1, shown / duration) : 0
   const line = SCRIPT_LINES[transcriptIndex(SCRIPT_LINES.length, shown, duration)]
   const paused = finishVisible(playing, elapsed)
   const title = named?.title ?? version?.title ?? session.title
@@ -177,23 +177,20 @@ export function PlayerV15() {
           </div>
         </div>
 
-        <div className="relative mt-16 h-20">
-          <div aria-hidden="true" className="absolute top-1/2 right-0 left-0 h-3 -translate-y-1/2 rounded-full bg-white/25">
-            <div className="h-full rounded-full bg-white" style={{ width: `${progress * 100}%` }} />
-          </div>
-          <input
-            type="range"
-            aria-label="Seek"
-            aria-valuetext={`${clock(shown)} of ${clock(duration)}`}
-            min={0}
-            max={duration}
-            step={0.01}
-            value={shown}
-            onChange={(e) => seek(Number(e.target.value))}
-            className="absolute inset-0 w-full cursor-pointer opacity-0"
+        {/* U336 (the business owner: "include this detail"): the v3/v5 seek bar, the same
+            component, a gradient fill and a white knob to drag; 14px in either side so the
+            knob stays on the track. */}
+        <div data-v15-scrubber="" className="relative mx-14 mt-24 h-7">
+          <Scrubber
+            className="absolute top-1/2 left-0 -translate-y-1/2"
+            shown={shown}
+            duration={duration}
+            elapsed={elapsed}
+            seek={seek}
+            valueText={`${clock(shown)} of ${clock(duration)}`}
           />
         </div>
-        <div className="mt-4 flex justify-between text-[12px] text-white/75 tabular-nums">
+        <div className="mt-12 flex justify-between text-[12px] text-white/75 tabular-nums">
           <span>{clock(shown)}</span>
           <span>-{clock(remaining)}</span>
         </div>

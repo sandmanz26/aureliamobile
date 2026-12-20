@@ -11,7 +11,7 @@ import { useCoachAction } from './useCoachAction'
 import { useJourneyV15, type JourneyV15 } from './useJourneyV15'
 
 /** The moment for the oldest milestone not yet celebrated; logged when shown and when closed. */
-function Moment({ j }: { j: JourneyV15 }) {
+export function JourneyMomentV15({ j }: { j: JourneyV15 }) {
   const logged = useRef<string | null>(null)
   const id = j.unseen[0] ?? null
   const milestone = j.milestones.find((m) => m.id === id)
@@ -53,8 +53,8 @@ export function JourneyCreateV15() {
   return (
     <div data-v15-create="" className="pt-8 text-left">
       <CoachCardV15 coach={j.coach} where="create" onAction={act} />
-      {j.progress && <NextMilestoneLine progress={j.progress} onOpen={() => navigate('/wellness#journey')} />}
-      <Moment j={j} />
+      {j.progress && <NextMilestoneLine progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
+      <JourneyMomentV15 j={j} />
     </div>
   )
 }
@@ -87,15 +87,22 @@ export function JourneyStartLinkV15() {
   )
 }
 
-/** Progress, v15: Aurelia's moment, then the plan as a path of milestones; before a plan, a preview of that path. */
-export function JourneyProgressV15() {
+/**
+ * Progress → Your path, v15 (U336): the plan as its path of milestones, one
+ * tap behind the line under the next-chapter card; before a plan, a preview
+ * of that path. Progress itself is v14's view (ProgressHomeV15).
+ */
+export function JourneyPathDetailV15() {
   const j = useJourneyV15()
   const act = useCoachAction(j)
   return (
-    <div data-v15-progress="" id="journey" className="flex flex-col gap-14">
-      {j.flip ? <CoachCardV15 coach={j.coach} where="progress" onAction={act} /> : <PathPreviewV15 onStart={() => act(j.coach)} />}
-      {j.flip && j.progress && <MilestonePathV15 flip={j.flip} milestones={j.milestones} progress={j.progress} checkIns={j.checkIns} example={!!j.record?.example} />}
-      <Moment j={j} />
+    <div data-v15-path-detail="" id="journey" className="mt-20 flex flex-col gap-14">
+      {j.flip && j.progress ? (
+        <MilestonePathV15 flip={j.flip} milestones={j.milestones} progress={j.progress} checkIns={j.checkIns} example={!!j.record?.example} />
+      ) : (
+        <PathPreviewV15 onStart={() => act(j.coach)} />
+      )}
+      <JourneyMomentV15 j={j} />
     </div>
   )
 }
@@ -109,7 +116,7 @@ function PathPreviewV15({ onStart }: { onStart: () => void }) {
   useEffect(() => logEvent('coach.shown', { c: 'kickstart', at: 'progress' }), [])
   const steps = milestonesFor(KICK_FLIPS[0])
   return (
-    <section data-v15-coach="kickstart" data-v15-path-preview="" aria-labelledby="v15-path-preview" className="rounded-24 border border-[#EFE6D8] bg-white p-16">
+    <section data-v15-coach="kickstart" data-v15-path-preview="" aria-labelledby="v15-path-preview">
       <h2 id="v15-path-preview" className="text-[18px] font-medium leading-[24px] text-text-primary">Your path shows here</h2>
       <p className="mt-4 text-[14px] leading-[20px] text-text-secondary">Once you start a plan, each milestone lights up as you reach it.</p>
       <ol aria-label="The five milestones of a plan" className="mt-14 flex flex-col gap-8">

@@ -36,11 +36,12 @@ function tabFor(pathname: string): TabId | null {
 }
 
 export function TabBar() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navigate = useNavigate()
   const gate = useSignInGate()
   const unread = useHasUnreadNotifications()
-  const active = tabFor(pathname)
+  // v15 (U336): Data sources opened from Me stays under Me.
+  const active = (state as { from?: string } | null)?.from === 'me' && pathname === '/wellness' ? 'me' : tabFor(pathname)
 
   // Page-level bottom bars and the floating player move up above the bar
   // (versions.css, `data-tabbar`), the way they already do for the player.

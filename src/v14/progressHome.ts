@@ -34,3 +34,18 @@ export function progressHome(calm: CalmOverview, noticed: Noticed | null): Progr
     works,
   }
 }
+
+export type ProgressRow = { view: string; label: string; value: string }
+
+/** The quiet rows: what works and the journeys once there is a history, and the data sources. */
+export function progressRows(first: boolean, works: string | null, journeys: number, sources: number): ProgressRow[] {
+  return [
+    ...(first
+      ? []
+      : [
+          { view: 'Noticed', label: 'What works for you', value: works ?? '' },
+          { view: 'Analytics', label: 'Your journeys', value: String(journeys) },
+        ]),
+    { view: 'Connect', label: 'Data sources', value: sources ? `${sources} on` : 'None yet' },
+  ]
+}

@@ -1,6 +1,7 @@
 import type { CheckIn } from '../lib/journey'
 import { layerOf, type KickFlip } from './kickstart'
 import type { JourneyProgress } from './milestones'
+import { plainPracticeInline } from './plainNames'
 
 /**
  * Design v15: when Aurelia reaches out, and what it says. One moment at a
@@ -42,7 +43,9 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
     }
   }
   const next = progress.done + 1
-  const leads = flip.leads[layerOf(next, flip.shape)]
+  const layer = flip.leads[layerOf(next, flip.shape)]
+  // J436 / U336: plain practice names, never the catalogue's ("Respiratory Awareness").
+  const leads = { lead: plainPracticeInline(layer.lead), alternate: plainPracticeInline(layer.alternate) }
   if (progress.daysSinceLast !== null && progress.daysSinceLast >= 2) {
     return {
       kind: 'missed',
@@ -57,9 +60,9 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
       kind: 'stall',
       eyebrow: 'One small change',
       title: 'It has felt about the same lately',
-      line: `Try ${leads.alternate.toLowerCase()} instead of ${leads.lead.toLowerCase()} for three nights, then we look again.`,
+      line: `Try ${leads.alternate} instead of ${leads.lead} for three nights, then we look again.`,
       action: { label: 'Talk it through', to: 'chat' },
-      ask: `It has felt about the same lately. Can we try ${leads.alternate.toLowerCase()} instead of ${leads.lead.toLowerCase()} for three nights?`,
+      ask: `It has felt about the same lately. Can we try ${leads.alternate} instead of ${leads.lead} for three nights?`,
     }
   }
   if (progress.playedToday && progress.currentStreak >= 3) {
@@ -86,8 +89,8 @@ export function pickCoachMoment(input: { flip: KickFlip | null; checkIns: CheckI
     title: 'Why tonight matters',
     line:
       next === 1
-        ? `Your first chapter: ${leads.lead.toLowerCase()}, a few quiet minutes.`
-        : `It builds on last night’s ${leads.lead.toLowerCase()}. Small and regular is what moves it.`,
+        ? `Your first chapter: ${leads.lead}, a few quiet minutes.`
+        : `More ${leads.lead}, building on last night. Small and regular is what moves it.`,
     action: { label: 'Play tonight', to: 'play' },
   }
 }

@@ -101,6 +101,17 @@ describe('v15 player screen', () => {
     expect(screen.getByRole('button', { name: /Discard/ })).toBeTruthy()
   })
 
+  it('seeks with the v3/v5 scrubber: a slider with its value, the arrow keys move five seconds (U336)', () => {
+    renderPlayer()
+    const seek = screen.getByRole('slider', { name: 'Seek' })
+    expect(seek.className).toContain('u-scrubber')
+    expect(seek.closest('[data-v15-scrubber]')).not.toBeNull()
+    expect(seek.getAttribute('aria-valuetext')).toMatch(/^0:00 of \d+:\d\d$/)
+    fireEvent.keyDown(seek, { key: 'ArrowRight' })
+    expect(seek.getAttribute('aria-valuetext')).toMatch(/^0:05 of /)
+    expect((seek.style.getPropertyValue('--fill'))).not.toBe('0%')
+  })
+
   it('the sparkle opens the peek sheet with the context chip, in a portal', () => {
     renderPlayer()
     fireEvent.click(screen.getByLabelText('Ask Aurelia about this chapter'))

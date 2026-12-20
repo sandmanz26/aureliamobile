@@ -256,6 +256,14 @@ body {
   border-radius: 999px;
   background: #fff;
 }
+/* v15's player (U336) puts the same scrubber on a solid panel in the cover's
+   dark tone, where the 40% black track would vanish: a light track there. */
+[data-v15-player] .u-scrubber::-webkit-slider-runnable-track {
+  background-color: rgb(255 255 255 / 0.22);
+}
+[data-v15-player] .u-scrubber::-moz-range-track {
+  background: rgb(255 255 255 / 0.22);
+}
 /* Over a photograph, so the ring is white rather than the browser's. */
 .u-scrubber:focus-visible {
   outline: 2px solid #fff;

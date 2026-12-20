@@ -1,12 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
 import { CalendarDays, ChevronRight, CloudSun, Dumbbell, HeartPulse, ListChecks, MessagesSquare, Smartphone, Watch } from 'lucide-react'
 import { useState } from 'react'
-import { z } from 'zod'
-import { CONSENT_STATES, transition, type ConsentMap, type ConsentState } from '../admin/data/dataConsent'
-import { LEGACY_SOURCE, PRIVACY_PROMISE, appSources, isNativeOnly, type DataSource, type SourceCategory } from '../admin/data/sourceRegistry'
-import { readSources } from '../lib/sourceSync'
-import { onboardingAnswers } from '../lib/onboarding'
-import { readJson, writeJson } from '../lib/storage'
+import { transition, type ConsentMap, type ConsentState } from '../admin/data/dataConsent'
+import { PRIVACY_PROMISE, appSources, isNativeOnly, type DataSource, type SourceCategory } from '../admin/data/sourceRegistry'
+import { writeJson } from '../lib/storage'
+import { SOURCES_KEY, readConsentV15 } from './sources'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 
 /**
@@ -24,22 +22,6 @@ const CATEGORY_ICON: Record<SourceCategory, LucideIcon> = {
   calendar: CalendarDays,
   environment: CloudSun,
   internal: MessagesSquare,
-}
-
-const KEY = 'aurelia.sources.v15'
-const schema = z.record(z.string(), z.enum(CONSENT_STATES))
-
-/** First visit: what v6–v14 had connected on this device, mapped to the registry (Apple Watch → Apple Health). */
-function initialConsent(): ConsentMap {
-  const stored = readJson<ConsentMap | null>(KEY, schema.nullable(), null)
-  if (stored) return stored
-  const legacy = readSources(onboardingAnswers()?.wearable)
-  const out: ConsentMap = {}
-  for (const [id, synced] of Object.entries(legacy)) {
-    const to = LEGACY_SOURCE[id]
-    if (to && synced !== null && !isNativeOnly({ platform: appSources().find((s) => s.id === to)?.platform ?? 'internal' })) out[to] = 'connected'
-  }
-  return out
 }
 
 function Row({ source, state, onToggle }: { source: DataSource; state: ConsentState; onToggle: () => void }) {
@@ -78,7 +60,7 @@ function Row({ source, state, onToggle }: { source: DataSource; state: ConsentSt
 }
 
 export function DataSourcesV15({ onRequest, fromChat = false }: { onRequest: () => void; fromChat?: boolean }) {
-  const [consent, setConsent] = useState<ConsentMap>(initialConsent)
+  const [consent, setConsent] = useState<ConsentMap>(readConsentV15)
   const list = appSources()
   const approved = list.filter((s) => s.status === 'approved')
   const extras = list.filter((s) => s.status === 'existing')
@@ -88,7 +70,7 @@ export function DataSourcesV15({ onRequest, fromChat = false }: { onRequest: () 
     const next = transition(cur, cur === 'connected' ? 'pause' : cur === 'paused' ? 'resume' : 'connect')
     const map = { ...consent, [id]: next }
     setConsent(map)
-    writeJson(KEY, map)
+    writeJson(SOURCES_KEY, map)
   }
 
   const section = (label: string, items: DataSource[]) => (

@@ -9,6 +9,7 @@ import { isStalled, pickCoachMoment } from './coach'
 import { EVENT_NAMES, coachConversions, featuresUsed, fmtEvent, kickstartFunnel, milestoneFunnel, parseEvent, screenTimes } from './events'
 import { DAYS_A_WEEK, KICK_FLIPS, PLAN_SHAPE, flipName, layerOf, whatItTakes } from './kickstart'
 import { journeyProgress, milestoneInsight, milestonesFor, unseenMilestones } from './milestones'
+import { plainPracticeInline } from './plainNames'
 import { SAMPLES, sampleCheckIns } from './store'
 
 const NOW = new Date(2026, 11, 16, 20, 0).getTime()
@@ -91,7 +92,9 @@ describe('v15 coach moments', () => {
     expect(isStalled(checkIns)).toBe(true)
     const c = pick(checkIns)
     expect(c.kind).toBe('stall')
-    expect(c.ask).toContain(sleep.leads.mood.alternate.toLowerCase())
+    // In plain words (J436 / U336): never the catalogue's name.
+    expect(c.ask).toContain(plainPracticeInline(sleep.leads.mood.alternate))
+    expect(`${c.line} ${c.ask}`).not.toMatch(new RegExp(`${sleep.leads.mood.lead}|${sleep.leads.mood.alternate}`, 'i'))
   })
   it('a quiet celebration after three nights, otherwise why tonight matters', () => {
     expect(pick([day(2), day(1), day(0)]).kind).toBe('streak')

@@ -28,10 +28,10 @@ import { DataSourcesV6 } from '../components/wellness/DataSourcesV6'
 // v6 (U178): read from the AI brain's chapter plan, so it loads only in v6.
 const ProgressAnalyticsV6 = lazy(() => import('../components/wellness/ProgressAnalyticsV6'))
 
-type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed' | 'Others'
+type WellnessTab = 'Overview' | 'Analytics' | 'Connect' | 'Plan' | 'Noticed' | 'Others' | 'Path'
 
 /** v14 (U285): the three quiet rows open as screens of their own, each with a way back. */
-const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you', Others: 'Your impact on others' }
+const V14_TITLES: Partial<Record<WellnessTab, string>> = { Analytics: 'Your journeys', Plan: 'Your journeys', Connect: 'Data sources', Noticed: 'What works for you', Others: 'Your impact on others', Path: 'Your path' }
 
 // v7 (U182): the Coach Planner, read from the AI brain's chapter time model, so it loads only in v7.
 const CoachPlannerV7 = lazy(() => import('../components/wellness/CoachPlannerV7'))
@@ -197,6 +197,8 @@ export function WellnessPage() {
   const fromChat = v13 && chatReturn !== null
   const v14 = useV14()
   const v15 = useV15()
+  // v15 (U336): Data sources opened from Me goes back to Me, not to Progress.
+  const [fromMe] = useState(() => v15 && (location.state as { from?: string } | null)?.from === 'me')
   const [demoState, setDemoState] = useState<ProgressDemoState>(() => {
     const param = new URLSearchParams(location.search).get('demo')
     if (param === 'first_time' || param === 'new') return 'first_time'
@@ -206,7 +208,7 @@ export function WellnessPage() {
   // U281: the demo states are a review tool, so they show only on /wellness?demo=active|rough|new.
   const [showStates] = useState(() => new URLSearchParams(location.search).has('demo'))
   const [tab, setTab] = useState<WellnessTab>(
-    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
+    asked === 'Connect' && v6 ? 'Connect' : asked === 'Others' && v15 ? 'Others' : v15 && (asked === 'Path' || location.hash === '#journey') ? 'Path' : v13 ? 'Overview' : v7 && !v8 ? 'Plan' : 'Analytics',
   )
   const detail = v14 && !fromChat ? V14_TITLES[tab] : undefined
   const [requestSent, setRequestSent] = useState(false)
@@ -265,9 +267,12 @@ export function WellnessPage() {
           {(fromChat || detail) && (
             <button
               type="button"
-              aria-label={fromChat ? 'Back to chat' : 'Back to Progress'}
+              aria-label={fromChat ? 'Back to chat' : fromMe && tab === 'Connect' ? 'Back to Me' : 'Back to Progress'}
               onClick={() => {
                 if (fromChat) navigate(chatReturn)
+                // Back in history when Me is the page before (the usual way here), else to Me.
+                else if (fromMe && tab === 'Connect' && (window.history.state as { idx?: number } | null)?.idx) navigate(-1)
+                else if (fromMe && tab === 'Connect') navigate('/profile', { replace: true })
                 else setTab('Overview')
                 window.scrollTo(0, 0)
               }}
