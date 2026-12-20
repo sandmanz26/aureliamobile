@@ -82,6 +82,39 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
     n++; if (!ok) bad.push(`power3 ${k} @${N}: page “${t}” vs ${x}`)
   })
 }
+// J437: the header's Progress summary button and its sheet, against the runs (not the sheet's own module).
+{
+  const runs = Object.fromEntries(Object.values(files).map((k) => [k, JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${k}.json`), 'utf8'))]))
+  await page.goto(`${url}/admin/simulation`); await page.waitForSelector('[data-sim-summary-button]', { timeout: 30000 })
+  cmp('summary button label', (await page.textContent('[data-sim-summary-button]'))?.trim(), 'Progress summary')
+  await page.click('[data-sim-summary-button]')
+  await page.waitForSelector('[role="dialog"] [data-sim-summary-need]', { timeout: 30000 })
+  cmp('summary url', new URL(page.url()).searchParams.get('summary'), '1')
+  const rows = await page.$$eval('[data-sim-summary-row]', (xs) => xs.map((x) => [Number(x.getAttribute('data-sim-summary-row')), x.getAttribute('data-verdict'), x.querySelector('[data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc') ?? null, x.querySelector('[data-sim-summary-delta="mood"]')?.textContent ?? null, x.querySelector('[data-sim-summary-delta="played"]')?.textContent ?? null]))
+  cmp('summary rows', rows.map((r) => r[0]).join(','), Object.values(files).join(','))
+  const mood = Trend.TREND_METRICS.find((m) => m.id === 'mood'), played = Trend.TREND_METRICS.find((m) => m.id === 'played')
+  for (const [k, verdict, ph, mt, pt] of rows) {
+    const run = runs[k].iteration
+    const it = Reg.ITERATIONS.find((x) => x.id === `series-b-iteration-${k}`)
+    if (it.changes.baseline || !run) { cmp(`summary ${k} baseline`, verdict, 'baseline'); continue }
+    const v = Ver.iterationVerdict(run), s = Trend.trendStep(it.id, k, run)
+    cmp(`summary ${k} verdict`, verdict, v.judgement.verdict)
+    cmp(`summary ${k} post hoc`, ph, v.postHocV3 ? v.postHocV3.verdict : null)
+    cmp(`summary ${k} mood change`, mt?.includes(Trend.fmtDelta(mood, s.points.mood.delta)), true)
+    cmp(`summary ${k} retention change`, pt?.includes(Trend.fmtDelta(played, s.points.played.delta)), true)
+  }
+  const latest = Reg.ITERATIONS[0], dl = runs[Number(latest.id.match(/(\d+)$/)[1])]
+  const top = Needs.toBuild(Needs.featureNeeds(dl).needs)
+  const want = top.slice(0, Math.min(5, Needs.onTop(top.map((x) => Needs.levelOf(x.priority))))).map((x) => x.id).join(',')
+  cmp('summary needs', (await page.$$eval('[data-sim-summary-need]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-need')))).join(','), want)
+  cmp('summary UI notes held', (await page.textContent('[data-sim-summary-held]'))?.trim(), 'Held as notes')
+  cmp('summary next', await page.getAttribute('[data-sim-summary-next]', 'data-sim-summary-next'), 'not-planned')
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200)
+  cmp('summary Escape closes', await page.$('[role="dialog"]').then((x) => !!x), false)
+  cmp('summary focus returns', await page.evaluate(() => document.activeElement?.hasAttribute('data-sim-summary-button') ?? false), true)
+  await page.goto(`${url}/admin/simulation?summary=1`)
+  cmp('summary opens from the URL', await page.waitForSelector('[role="dialog"][aria-modal="true"]', { timeout: 30000 }).then(() => true, () => false), true)
+}
 await b.close()
 console.log(`${n - bad.length} of ${n} page numbers match the data`)
 for (const x of bad) console.log('MISMATCH', x)

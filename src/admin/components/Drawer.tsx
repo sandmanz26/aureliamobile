@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom'
  * initial in a coloured circle), then kicker, title and `meta` in one column,
  * then the close button, all on one grid line so every drawer aligns.
  */
-export function Drawer({ open, title, kicker, icon, meta, onClose, footer, children }: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
+export function Drawer({ open, title, kicker, icon, meta, onClose, footer, wide = false, children }: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; /** J437: a wider panel at lg (720px instead of 460px); below lg it is the same full-width sheet. */ wide?: boolean; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   const titleId = useId()
@@ -67,7 +67,7 @@ export function Drawer({ open, title, kicker, icon, meta, onClose, footer, child
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-full w-full flex-col bg-adm-surface shadow-2xl lg:max-w-[460px]"
+        className={`relative flex h-full w-full flex-col bg-adm-surface shadow-2xl ${wide ? 'lg:max-w-[720px]' : 'lg:max-w-[460px]'}`}
       >
         <div data-drawer-header="" className="flex items-center gap-12 border-b border-adm-line px-16 py-16 lg:px-20">
           {icon && <span className="flex size-40 shrink-0 items-center justify-center">{icon}</span>}
