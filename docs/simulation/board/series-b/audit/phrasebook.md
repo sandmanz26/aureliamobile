@@ -297,7 +297,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | card | Nothing has clearly helped yet: {practice}, ±N on average over N check-ins (simulated). | 10 | 1 | a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins |
 | card | Your body looks less rested than usual {when}, going by your readings. | 9 | 1 | a card title or line in plain words |
 | card | Nothing has clearly helped yet: {practice}, ±N on average over N check-in (simulated). | 3 | 1 | a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins |
-| coach | {Said}, then. | 181 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
+| coach | {Said}, then. | 163 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Sleep well. | 139 | 8 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
 | coach | {Said}, okay. | 136 | 8 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | How do you feel now? | 112 | 7 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
@@ -326,6 +326,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | {Said} it is. | 45 | 5 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | How are you feeling, before you sleep? | 45 | 3 | CHECKIN_LATE: near sleep the check-in is short and lets them go (J435) |
 | coach | How do you feel now, compared with when you started? | 45 | 3 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
+| coach | The same cue most days is enough. | 45 | 5 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | Just the {said}, then. | 44 | 5 | CHIP_SAY: an action or state said back in words (J435) |
 | coach | Still not great. | 43 | 3 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
 | coach | The last two haven’t moved much, so we’ll switch the approach, same length. | 43 | 6 | a playbook or brain line in plain words, read in full (C6, C12) |
@@ -348,10 +349,8 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | Easier, then. | 36 | 4 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
 | coach | For later, nothing to act on: | 36 | 5 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | If you want: | 36 | 4 | FIRST_Q: the first question, optional, in their terms |
-| coach | Okay, {said}. | 36 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | One more {when}, if you’re up for it. | 36 | 5 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Sorry it’s still hard. | 36 | 2 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
-| coach | The same cue most days is enough. | 36 | 4 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | Where do you feel the tension? | 36 | 4 | CHIP_Q: a question each chip answers (C5) |
 | coach | You {said}, then. | 36 | 4 | CHIP_SAY: an action or state said back in words (J435) |
 | coach | {when}’s N-minute {noun}, whenever you like. | 35 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
@@ -397,6 +396,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | How is it now, compared with before? | 27 | 3 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
 | coach | No need to say much. | 27 | 3 | CHECKIN_LATE: near sleep the check-in is short and lets them go (J435) |
 | coach | Okay to start {when}’s N-minute {noun}? | 27 | 3 | a playbook or brain line in plain words, read in full (C6, C12) |
+| coach | Okay, {said}. | 27 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | One rough day doesn’t undo the trend. | 27 | 3 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | Start now? | 27 | 2 | CONSENT_Q: one plain offer of the chapter (T3), its length said once |
 | coach | Still hard. | 27 | 3 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
@@ -473,6 +473,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | Shall we begin? | 18 | 2 | CONSENT_Q: one plain offer of the chapter (T3), its length said once |
 | coach | Shall we do {when}’s N-minute {noun}? | 18 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Shall we start {when}’s N-minute {noun}? | 18 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
+| coach | Small and repeatable beats perfect. | 18 | 2 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | Take one, or leave things as they are: | 18 | 2 | CHANGE: the change sheet, offered plainly with the option to keep it |
 | coach | Thanks for doing it anyway. | 18 | 2 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
 | coach | That helped a bit. | 18 | 2 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
@@ -769,7 +770,6 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
 | coach | Scary, and someone nodded. | 9 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Shall we start {when}’s lighter N-minute one? | 9 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
 | coach | Short, and it counts. | 9 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
-| coach | Small and repeatable beats perfect. | 9 | 1 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
 | coach | Small, and it matters. | 9 | 1 | reflect.mjs: their own words said back, with a short human reaction where it carries feeling (C1) |
 | coach | Some people keep a short phrase for closing the day, something like “{said}”. | 9 | 1 | TYPED_Q: a question asked plainly |
 | coach | Something from your data, for later: | 9 | 3 | a playbook or brain line in plain words, read in full (C6, C12) |

@@ -294,6 +294,7 @@ export const NCHECKS = {
   // J438: the product owner's screenshot spot once more (6th, Maya ch 2): "Before one is earlier than usual. Nice." reads
   // stilted; a person writes "Earlier than usual, nice." The reaction comes first, or their words stay a fragment.
   N53: 'A plan change alone in the morning: the coach’s change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own, with nothing it answers or carries (J439) (0)',
+  N55: 'Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”; J446) (0)',
   N54: 'Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina’s “this morning’s 7-minute rest” at 21:42; J439) (0)',
   N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
 }
@@ -310,7 +311,7 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55']
 /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
 /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
 const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
@@ -893,6 +894,22 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         if (!st) continue
         const t = it.message.text, at = st.at
         if ((/\bthis morning(’s|'s)/i.test(t) && at >= 12 * 60) || (/\bthis afternoon(’s|'s)/i.test(t) && (at >= 18 * 60 || at < 6 * 60))) hit('N54', where, `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')} “${t.slice(0, 60)}”`)
+      }
+      // N55 (J446, the read of iterations 1 to 8: Maya ch 3 “Tea” → “Tea, then. Tea it is.”, Ken ch 3 “Okay, tea. Tea it
+      // is.”) a short answer said back twice in the coach's next bubble: two of its sentences carry the person's words.
+      {
+        let last = null
+        for (const it of items) {
+          if (it.type !== 'message') continue
+          if (it.message.from === 'user') { last = it.message.text; continue }
+          const said = (last ?? '').toLowerCase().replace(/[^a-z’' ]+/g, ' ').trim()
+          last = null
+          if (!said || said.split(/\s+/).length > 3 || said.length < 3) continue
+          // Echo-shaped sentences only (“Tea.”, “Tea, then.”, “Okay, tea.”, “Tea it is.”): a reflection that reuses a word
+          // (“Busy, then flat, and wired now. Is the wired part …”) is not an echo.
+          const re = new RegExp(`^(okay|ok|right|so),? ${said.replace(/[’']/g, '[’\']')}[.,]|^${said.replace(/[’']/g, '[’\']')}(, (then|okay|good)| it is)?[.,]`, 'i')
+          if (sentencesOf(it.message.text).filter((x) => re.test(x)).length >= 2) hit('N55', where, `“${said}” → “${it.message.text.slice(0, 60)}”`)
+        }
       }
       // N45 the same thing asked twice in a chapter
       {

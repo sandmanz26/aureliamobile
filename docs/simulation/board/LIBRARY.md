@@ -148,3 +148,12 @@ mood under A-resp, and Headroom shows how far the run is from the oracle ceiling
 Still to do (listed in J444): per-need and per-segment results with stated multiplicity control; distinct new profiles
 from the persona library (needs reviewed voice banks); the 791 plain names for the full catalogue; a cause tag on missed
 days so retention gets a ceiling.
+
+## The mapping audit (J446)
+
+`node docs/simulation/board/series-b/audit/mapping.mjs [--check]` checks every link a run walks against the admin catalogue
+(need → StateFlip → lead, kit and candidate pool → chapter; plain names; slot modality; duplicates; small pools; coach
+modules that never act) and tags each missed day by cause (`life` when the day's life events pushed the roll over, else
+`product`). Read-only; writes `audit/mapping.json`. `akpGraph(file, { admin })` builds the graph on the admin catalogue
+(4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
+`docs/requests/J446-mapping-and-naturalness-recap.md`.

@@ -712,7 +712,9 @@ function run(P, plan, playbook, data = null, lab = null) {
         // (J440, every seed of the 8th, N36: a word the coach's own lines use, “tonight”, “today”, is not their words said back:
         // “Going to a party tonight!” then “Time for tonight’s 8-minute session?” passed it over.)
         const theirs = (src?.reply?.t ?? '').toLowerCase().split(/[^a-z’']+/).filter((w) => w.length >= 4 && !FACT_COMMON.has(w))
-        const echoed = theirs.some((w) => first.toLowerCase().includes(w))
+        // (J446, N55: a short answer of any length said back whole is an echo too: “Tea” before “Tea it is.” was said twice.)
+        const whole = (src?.reply?.base ?? src?.reply?.t ?? '').toLowerCase().replace(/[.!?]+$/, '').trim()
+        const echoed = theirs.some((w) => first.toLowerCase().includes(w)) || (whole.length >= 3 && whole.split(/\s+/).length <= 3 && new RegExp(`(^|[^a-z])${whole.replace(/[^a-z ]/g, '.')}([^a-z]|$)`).test(first.toLowerCase()))
         // J439 (step 0): a chip answer followed by a statement gets a word back too (“Jaw” → “Sitting is fine for this one.”).
         if (!x && !echoed && src && src.reply?.t && src.ui !== 'change' && src.ui !== 'rating' && (/\?$/.test(first) || e.card || e.offer || e.ui === 'change' || (src.ui === 'chips' && e.ui === 'say'))) x = ackShort(src)
         if (src) saidBack.set(src, x)
