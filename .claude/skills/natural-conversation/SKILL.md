@@ -299,7 +299,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
 no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
 `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
 
-### 5.2 N1-N33 (N1-N28 research §8, written before implementation; N29-N33 J435)
+### 5.2 N1-N51 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436)
 
 All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
 Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
@@ -342,8 +342,26 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N31 | Banned phrasing: a coach line or person bubble the phrasebook review rewrote or deleted, said again | zero | 453–529 | 0 | Enforced (J435) |
 | N32 | Near sleep (after 22:30 or within 75 min of bedtime): a check-in over 10 words, or an answer that night that asks, shows a card, runs past 2 bubbles or does not let them rest | zero | 31–39 | 0 | Enforced (J435) |
 | N33 | Paragraphs and early orders: an Aurelia bubble of more than 3 sentences, or a body instruction (“Let the mattress …”) more than an hour before the chapter | zero | 17–22 | 0 | Enforced (J435) |
+| N34 | Hanging question: a question before the chapter the person never answers, with Aurelia’s next bubble under 10 minutes later, or nothing (in the question or after it) that lets it go | zero | 28–39 | 0 | Enforced (J436) |
+| N35 | Unanchored question: built on a bare “it” or a clipped fragment (“More the clock, or tomorrow?”, “Which could shift a little?”) | zero | 45–55 | 0 | Enforced (J436) |
+| N36 | Answer passed over: a short answer followed by a new question, a card or the change sheet with no word back; or a question plus something told whose told part is not said back | zero | 18–21 | 0 | Enforced (J436) |
+| N37 | Glued chapter line: a subjectless line about the chapter (“A repeat of last time.”) after the person’s words in one bubble | zero | 9–12 | 0 | Enforced (J436) |
+| N38 | Contradicted later: a line later in the chapter that contradicts the answer (“Calm” → “This one is for the busy days.”) | zero | 2–3 | 0 | Enforced (J436) |
+| N39 | The person’s words in Aurelia’s mouth: “my”, “our”, “mine” outside quotes (“Start with my coat and the door”) | zero | 1 | 0 | Enforced (J436) |
+| N40 | Catalogue names on a card (lines, title or rows): “Respiratory Awareness” | zero | 28–78 | 0 | Enforced (J436) |
+| N41 | The morning after a low check-in: a data card without a word about it first; “helped most” on ±0 or less, or on one check-in | zero | 9–16 | 0 | Enforced (J436) |
+| N42 | Misread: “Glad you feel ok” after a bare “ok” to a card; “not enough readings to compare” after three check-ins | zero | 1–5 | 0 | Enforced (J436) |
+| N43 | An empty Aurelia bubble | zero | 0–2 | 0 | Enforced (J436) |
+| N44 | Sleep words (“Sleep well.”, “Get some rest.”) in a bubble in the first four hours after the person wakes, as the phone shows it | zero | 0–1 | 0 | Enforced (J436) |
+| N45 | The same thing asked twice in a chapter (“Where do you feel it now?” … “Where do you feel it?”) | zero | 1 | 0 | Enforced (J436) |
+| N46 | Curriculum after hard news: a stage line in the chapter where the person told bad news or illness | zero | 0 (1–2 on other seeds) | 0 | Enforced (J436) |
+| N47 | The day’s second chapter offered as if it were the only one | zero | 12–17 | 0 | Enforced (J436) |
+| N48 | Referral not first (NN1): a card, or more than the one bridge line, between the check-in that triggered it and the referral | zero | 0–2 | 0 | Enforced (J436) |
+| N49 | Parrot: news the person wrote first answered with only their own words (“slept before one lol” → “Before one. Nice.”) | zero | 5 | 0 | Enforced (J436) |
+| N50 | Says the opposite of the last chapter: “we’ll switch the approach”, then “the same as last time” | zero | 0–2 | 0 | Enforced (J436) |
+| N51 | Notation or a metric’s name on a card (“first 4→6”, HRV) | zero | 13–15 | 0 | Enforced (J436) |
 
-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33.
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N51.
 
 **J435 (the product owner’s third screenshot, after the gate had passed):** Maya ch 2, Iteration 6th: a five-sentence
 offer with “Let the mattress and pillow hold you” sent the evening before, then at 23:23 “How has that left you, against
@@ -353,6 +371,15 @@ were written to fail on that spot (they do: N29, N31, N32 and N33 all fire on it
 baseline column), and pass after. The **phrasebook** (`series-b/audit/phrasebook.json` and `.md`) is the other half: every
 distinct template on the phone, read and given a verdict. **Rate checks** fail outside their band.
 Lexical checks read the person's words, not the composer's tags, so the composer never grades itself.
+
+**J436 (the product owner a fourth time: “no chat that is strange or makes no sense”, Iterations 4th–6th):** a full read of
+every chapter of every person on the board's seed and three other seeds found fourteen more classes the shape checks
+let through; the lead's own example was Maya ch 2 again (“Before one. Nice. Where do you hold it most, would you say?”
+then the chapter card and the offer in the same minute, and the next morning “Helped most so far: Respiratory
+Awareness, +1” after “Still hard, then. Get some rest.”). N34–N51 were written from that read, run on the committed files
+and the before renderer (the baseline column; every one fails somewhere before), and pass at 0 after on 1st to 6th and on
+the three spot-check seeds. Two product decisions came with it (§9): plain practice names on the phone, and no data card
+the morning after a low check-in without a word about the night first.
 
 **Phase A** (text and timing only; every outcome byte-identical, proven by `series-b/audit/strip-compare.mjs`, to be
 written): C1-C12, the memory store, the fingerprint rendering, latency, splitting, repair, initiations conditioned on
@@ -466,6 +493,24 @@ the referral **byte-identical** with "Get help now".
 | Ignoring the hour (J435) | a check-in at 23:23 and an answer that keeps them up | Near sleep: short question, short answer that lets them rest, card in the morning (N32) |
 | An order sent a day early (J435) | "Let the mattress and pillow hold you." at 21:12 for a chapter played the next night | Describe the chapter, never instruct the body outside it; one preview per offer (N33) |
 | Paragraph after a card (J435) | preview + frame + revisit + offer in one bubble | At most three sentences; the trimmer drops revisit, frame, preview in that order (N33) |
+| Hanging question (J436) | “Where do you hold it most?” then the chapter card and the offer in the same minute | Wait 12–30 min after silence (display), and the next bubble lets it go: “Fine to skip that one.” (N34) |
+| Question with no referent (J436) | “More the clock, or tomorrow?”, “Which could shift a little?” | Each question names what it is about (N35) |
+| Answer passed over (J436) | “Shoulders” → “More the clock, or tomorrow?” | A word back before the next question, card or sheet (N36) |
+| Chapter line glued to their words (J436) | “A head that keeps listing things. A repeat of last time.” | The line names its subject: “We’re staying on this part of the plan a little longer.” (N37) |
+| Contradicted later (J436) | “Calm” → “This one is for the busy days.” | “This one is the short, simple version, and it works on any kind of day.” (N38) |
+| Their words in the coach’s mouth (J436) | “Start with my coat and the door” | Turned to “your coat and the door” (N39) |
+| Catalogue name on a card (J436) | “Helped most so far: Respiratory Awareness” | A plain label (“noticing your breath”), catalogue name in admin only (N40) |
+| Data card the morning after a low night (J436) | “Still hard, then. Get some rest.” → 07:12 “+1 on average” | “Sorry the last one didn’t lift. For later, nothing to act on:” and an honest line (N41) |
+| Misread or nonsense from the brain (J436) | “ok” (to a card) → “Good to hear you feel ok.”; “Not enough readings to compare” at ch 26 | “Your last check-in was a good one, so the plan stays as it is.” (N42) |
+| Empty bubble (J436) | a blank Aurelia bubble at 07:15 | An entry with no words is not a bubble (N43) |
+| “Sleep well” at breakfast (J436) | “A dip, then. Sleep if you can.” at 07:21 | The phone drops sleep words in the first hours of the person’s day (N44) |
+| Asked twice (J436) | “Where do you feel it now?” … “Where do you feel it?” | One question per topic a chapter (N45) |
+| Curriculum after bad news (J436) | grandma in hospital → “From here, we work on making this a habit.” | The stage line waits (N46, C8) |
+| Two “tonight’s” in one evening (J436) | 18:43 and 21:56, both “tonight’s wind-down” | “One more today, if you’re up for it.” (N47) |
+| A card before the referral (J436) | the morning card, then “Your check-ins have stayed low …” | The referral first; no card (N48, NN1) |
+| Parrot (J436) | “slept before one lol” → “Before one. Nice.” | A reaction that adds something: “Before one is earlier than usual. Nice.” (N49) |
+| Says the opposite (J436) | “we’ll switch the approach” → “Same practice as last time.” | “We’re staying on this part of the plan” (true after a swap) (N50) |
+| Notation on a card (J436) | “first 4→6, latest 4→4”, “HRV under your usual” | “the first went from 4 to 6, the latest stayed at 4” (N51) |
 | Ack folded into the morning (J435) | "Lighter, then." at 07:13 for a check-in at 23:22 | The answer right after the check-in, in its own bubble (N30) |
 
 ---
@@ -526,6 +571,8 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
 | 2026-12-19 | Every iteration passes the naturalness gate plus a 30-turn read (rule 17) | the product owner | J423 |
 | 2026-12-19 | All personas and the coach in English only (resolves research §11 Q2) | the product owner | J427 |
 | 2026-12-19 | This skill is the mandatory standard for every iteration and all conversation text (rule 18) | the product owner | J427 |
+| 2026-12-20 | The phone never shows a practice’s catalogue name: plain labels (`coach.mjs` `PLAIN_NAME`, every practice any run can put on a card, reviewed in the phrasebook, side “name”); the catalogue name stays in the admin detail; a practice with no label makes the generator throw | the lead as head of product, for the product owner’s request | J436 |
+| 2026-12-20 | After a low or lower check-in, a data card said later (the next morning) opens with a word about it (“Sorry the last one didn’t lift.”); a card never says a practice “helped most” on ±0 or less or on one check-in; in a referral chapter no card comes before the referral | the lead as head of product, for the product owner’s request | J436 |
 
 ### Changelog (append-only, newest last)
 
@@ -546,3 +593,10 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   keep / rewrite / delete) and `phrasebook.test.ts` (100% coverage, banned lines cannot return) added; the phrasebook
   review is now step 0 of every iteration ("every new template enters the phrasebook reviewed before a run"); the
   check-in is shown as a tap (pills), not notation. Words and rendering only: every outcome identical (strip-compare).
+- 2026-12-20 · J436 / U329 · The product owner a fourth time (“no chat that is strange or makes no sense”, Iterations 4th
+  to 6th). A full read (every chapter of every person on the board's seed, three other seeds) found 18 classes the gate let
+  through; N34–N51 added (each fails before, 0 after on 1st to 6th and the three seeds), fixed at the root in the banks,
+  the composer's post-pass, the timeline (a wait after a question left unanswered) and the phone (plain names, sleep words
+  dropped in the morning). Two product decisions (§9). Words, turn-taking and display timing only: every outcome
+  identical (strip-compare; engine re-frozen, `prereg/J436-refreeze.md`). The 30-turn read now also samples hanging
+  questions, the day's second chapter and the morning after a low check-in (checklist §2).

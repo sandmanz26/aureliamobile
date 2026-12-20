@@ -69,6 +69,9 @@ phone where timing or splitting matters.
 | Near sleep (J435) | 3 | a check-in after 22:30 or within 75 min of bedtime and the answer to it: short, lets them rest, no card that night |
 | Low or unchanged check-ins (J435) | 3 | “still low” and “same”: answered warmly and briefly within minutes, never a bare verdict |
 | Non-evening routines | ≥ 2 | Lina (night shift) and Tomás (afternoon resets) |
+| Questions left unanswered (J436) | 3 | a question before the chapter with no reply: the next bubble comes after a wait and lets it go |
+| The day's second chapter (J436) | 2 | two chapters offered on one day: the second says it is another one |
+| The morning after a low check-in (J436) | 2 | a card the next morning: a word about the night first, plain practice names, no “helped most” on no help |
 | Questions back | ≥ 2 | persona messages ending in "?" |
 | Reminders and silence | ≥ 2 | chapters where the person did not answer |
 | Random fill | rest | seeded: sort `turnsOf` by `hash(p + ch + index)`, take from the top |
@@ -84,6 +87,9 @@ Keep the same seed for the sample across before and after so the same turns are 
 
 - Persona: sounds like this person (case, punctuation, emoji, laughter, length); not the coach's words; no false
   "like I said"; a note agrees with its chip; timing plausible for the length and for yes vs no.
+- Coach (J436): every question says what it is about (no bare “it”); a short answer gets a word back before the next
+  question; no line about the chapter glued to their words; nothing later in the chapter contradicts an answer; no
+  catalogue name or notation on a card.
 - Coach: reflects their words after a disclosure; no stock "Noted." / "Thanks for saying."; ≤ 2 bubbles, ≤ 1
   question; check-in asks one thing; chips answer the question; nothing presupposed; register and daypart fit; hard
   day shaped right; no lone dawn teaser; reminders varied; no internal names.

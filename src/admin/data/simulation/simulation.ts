@@ -32,6 +32,8 @@ export interface Reply {
   parts?: Bubble[]
   lat?: number
   consent?: boolean
+  /** J436 (N34): a question left unanswered: the minutes the coach waits before its next bubble (display only). */
+  wait?: number
 }
 /** J429: one bubble of a persona message: its text, minutes after the bubble before it, and whether it fixes a typo. */
 export interface Bubble { t: string; gap: number; repair?: boolean }
@@ -51,7 +53,8 @@ export interface Card {
   /** J429: `stage` marks a block that is one of the plan's stages (its `lead` is then the stage's plain name). */
   plan?: { from: string; to: string; chapters: number; stage: string | null; blocks: { from: number; to: number; lead: string; stage?: boolean }[]; more: number }
   series?: number[][]
-  rows?: { id: string; name: string; avg: number; n: number }[]
+  /** J436: `plain` is the practice's label on the phone; `name` (the catalogue's) stays for the admin's detail. */
+  rows?: { id: string; name: string; plain?: string; avg: number; n: number }[]
   /** Series B: the brain's insights this card carries (rule id, the bad-state trigger it points at, the sources). */
   brain?: { rule: string; trigger: string | null; sources: string[] }[]
   /** Series B: the connected sources a data card's summary came from. */
@@ -700,7 +703,8 @@ export function akpsReceived(p: Persona): number {
 export type Step =
   | { k: 'ai'; n: number; e: LogEntry }
   | { k: 'user'; text: string; kind: 'tap' | 'typed'; late?: number; lat?: number; part?: number; gap?: number; repair?: boolean; bc?: boolean; consent?: boolean }
-  | { k: 'silent' }
+  /** J436: `wait` = the minutes the coach waits after a question left unanswered before it speaks again (display only). */
+  | { k: 'silent'; wait?: number }
   | { k: 'reminder'; text: string; wayBack?: number }
   | { k: 'player'; lead: string; minutes: number; ok: boolean; day: number; tries: number; label?: string }
   | { k: 'steer'; text: string; change: string }
@@ -721,7 +725,7 @@ export function thread(p: Persona, c: Chapter): Step[] {
       // J429: the reply as the person sent it, one bubble at a time (the first one a check-in's chip is a tap).
       r.parts.forEach((b, i) => out.push({ k: 'user', text: b.t, kind: i === 0 ? (r.kind as 'tap' | 'typed') : 'typed', part: i, ...(i === 0 ? { lat: r.lat, ...(r.late ? { late: r.late } : {}), ...(r.consent ? { consent: true } : {}) } : { gap: b.gap }), ...(b.repair ? { repair: true } : {}) }))
     } else if (answeredOk(r)) out.push({ k: 'user', text: r.t ?? '', kind: r.kind as 'tap' | 'typed', ...(r.late ? { late: r.late } : {}) })
-    else out.push({ k: 'silent' })
+    else out.push({ k: 'silent', ...(r.wait ? { wait: r.wait } : {}) })
   }
   const pushSaid = (e: LogEntry) => {
     if (e.saidParts?.length) e.saidParts.forEach((b, i) => out.push({ k: 'user', text: b.t, kind: 'typed', part: i, ...(i === 0 ? { lat: e.saidLat ?? 0 } : { gap: b.gap }), ...(b.repair ? { repair: true } : {}) }))

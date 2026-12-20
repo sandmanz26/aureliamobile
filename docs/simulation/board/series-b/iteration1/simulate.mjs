@@ -46,7 +46,7 @@ const { planForBadState } = await server.ssrLoadModule('/src/admin/data/badState
 const { akps, norm, akpsForFlip } = await server.ssrLoadModule('/src/admin/data/akps.ts')
 const { simulatedSignals } = await server.ssrLoadModule('/src/admin/data/simulation/personaSignals.ts')
 const { decideFromSignals, ruleById } = await server.ssrLoadModule('/src/admin/data/signalRules.ts')
-const { routineOf, clashes, hhmm } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
+const { routineOf, clashes, hhmm, jitter, reminderTime } = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
 // U308: the pipelined evaluation loop (learned weights, Thompson choice) for the learned-weights variant.
 const { Learner, RESP_MOOD, RESP_PLAY, RESP_SHARED, SUPPORT_SHARE, CREDIT_LABEL, responsiveness } = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
 // U309: the board's own measures, run per seed here so the multi-seed table is computed once and committed.
@@ -275,6 +275,8 @@ function run(P, plan, playbook, data = null, lab = null) {
   const LIFE = MODE.life ? lifeOf(P.id, roll) : []
   // J429: the natural layer, for a run with data sources (the persona types from voices.mjs).
   const NX = MODE.natural && MODE.compose && !!data
+  // J436: cards in this run name practices by their plain label (CO.PLAIN_NAME), never the catalogue's.
+  st.nat = NX
   const NB = MODE.nb ?? {}
   const FP = NAT.FINGERPRINT[P.id]
   const nx = { used: new Map(), q: new Map(), facts: [], teaser: null, lastBand: null, talk: 0, toks: new Map(), tok: 0, cue: null, lastWords: null }
@@ -384,7 +386,13 @@ function run(P, plan, playbook, data = null, lab = null) {
     }
     const t = r.base ?? r.t
     const ab = CO.answerBack(t)
-    if (ab) return ab
+    if (ab) {
+      // J436 (N36): a message with a question and something told: the answer first (T5), then their words said back.
+      const { head, add } = partsOfMsg(t, r.core)
+      const told = [head, add].filter((x) => x && !CO.answerBack(x))
+      const refl = told.map((x) => CO.reflectionOf(x)).find(Boolean)
+      return refl ? `${ab} ${refl.split(/(?<=[.!?])\s+/)[0]}` : ab
+    }
     // J435: "how did it go?" after a told life event is answered by what kind of event it was and how it went.
     if (e.id === 'LV-ask' && e.hook) {
       const ty = e.hook.type, bad = CO.LV_NOT_GOOD.test(t)
@@ -407,6 +415,17 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (said.split(/\s+/).length <= 4 && /^[a-z’' ,]+$/i.test(said)) return say1(CO.SHORT_ECHO, salt, { said: cap1(said) })
     return ''
   }
+  /** J436 (N36): a word back for a short answer when the next thing is a new question or a card (never nothing). */
+  const ackShort = (e) => {
+    const t = (e.reply.base ?? e.reply.t ?? '').trim()
+    const salt = ch0 * 3 + (e.slot ?? 0) + 1
+    if (t in CO.CHIP_ECHO_SAY) return CO.CHIP_ECHO_SAY[t]
+    if (t === 'Keep as is') return ''
+    if (e.reply.kind === 'tap') return t in CO.CHIP_SAY && CO.CHIP_SAY[t] ? CO.CHIP_SAY[t] : say1(CO.CHIP_ECHO.filter((x) => x.t), salt, { chip: t, chipLc: t.toLowerCase() })
+    if (e.reply.style === 'deflect' || DEFLECT_RE.test(t)) return 'That’s fine.'
+    const said = t.replace(/[.!?]+$/, '').replace(/^\W+/, '')
+    return /^[a-z’' ,]+$/i.test(said) && said.split(/\s+/).length <= 5 ? say1(CO.SHORT_ECHO, salt, { said: cap1(said) }) : 'Okay.'
+  }
   let ch0 = 0
   /** When this chapter plays: an early chapter (two planned on one day) moves to before the usual chat (timeline.ts). */
   const playAtNx = (c, next) => (next && next.day <= c.day ? routine.chat - (routine.play - routine.chat + 40) + 20 : routine.play)
@@ -421,16 +440,22 @@ function run(P, plan, playbook, data = null, lab = null) {
     const ce = log.find((x) => x.ui === 'confirm' && !x.quiet)
     const yes = !!ce?.reply && ce.reply.kind !== 'none' && (ce.reply.consent || ce.reply.t === 'Ready')
     let start = routine.play + shift + 3
+    // J436: the day's second chapter starts after the first one's evening (timeline.ts chatStart); a question left
+    // unanswered adds the coach's wait (N34) before the next bubble.
+    const t0 = Math.max(routine.chat + shift + 3, nx.prevEarly && (pl.attempts[0]?.day ?? c.day) <= nx.prevEarly.day ? nx.prevEarly.end : -Infinity)
+    const waits = log.filter((x) => x.window === 'Before' && !x.quiet && x.reply?.wait).reduce((a, x) => a + x.reply.wait, 0)
+    start = Math.max(start, t0 + waits + 1)
     if (yes && pl.attempts.length === 1 && pl.attempts[0].ok) {
-      let t = routine.chat + shift + 3
+      let t = t0
       for (const x of log) {
         if (x.window !== 'Before' || x.quiet) continue
         if (x.userFirst && x.saidLat) t += x.saidLat
         const r = x.reply
         if (r && r.kind !== 'none' && r.kind !== 'n/a' && r.t != null) t += (r.lat ?? 2) + 1
+        if (r?.wait) t += r.wait
         if (x === ce) break
       }
-      start = Math.min(t, routine.play + shift - 10) + 1
+      start = Math.max(Math.min(t, routine.play + shift - 10 + waits), t0 + waits) + 1
     }
     // A reminder on the day it is played comes first (a way back's one tap starts it right then).
     const playDay = pl.attempts[pl.attempts.length - 1]?.day
@@ -501,12 +526,19 @@ function run(P, plan, playbook, data = null, lab = null) {
     // J435 (C6): a cue named in this chapter is not followed by "Any small cue works" as if nobody had answered.
     {
       const cueQ = log.find((x) => x.id === '036' && x.reply && x.reply.kind !== 'none' && x.reply.t && !/^(Open Aurelia)$/i.test(x.reply.t))
-      if (cueQ) for (const x of log.slice(log.indexOf(cueQ) + 1)) {
-        for (const g of CO.FRAME['037'].filter((y) => !y.needs)) if (x.text.includes(g.t)) {
-          // The cue is said back here, once ("Tea it is."), so the answer itself gets no separate echo.
-          const cue = cap1(cueQ.reply.t.replace(/[.!?]+$/, '').trim())
-          x.text = x.text.replace(g.t, `${cue} it is. ${g.tone === 'short' ? 'The same cue most days is enough.' : 'Small and repeatable beats perfect. The same cue most days is enough.'}`)
-          cueQ.noEcho = true
+      if (cueQ) {
+        // J436 (N36): said back here only when this is the very next bubble; with another question in between, the
+        // answer gets its own word back and the frame line goes (it would follow the next answer, not the cue).
+        const nextVis = log.slice(log.indexOf(cueQ) + 1).find((y) => y.window === 'Before' && !y.quiet)
+        for (const x of log.slice(log.indexOf(cueQ) + 1)) {
+          for (const g of CO.FRAME['037'].filter((y) => !y.needs)) if (x.text.includes(g.t)) {
+            // The cue is said back here, once ("Tea it is."), so the answer itself gets no separate echo.
+            const cue = cap1(cueQ.reply.t.replace(/[.!?]+$/, '').trim())
+            if (x === nextVis) {
+              x.text = x.text.replace(g.t, `${cue} it is. ${g.tone === 'short' ? 'The same cue most days is enough.' : 'Small and repeatable beats perfect. The same cue most days is enough.'}`)
+              cueQ.noEcho = true
+            } else if (x.text.replace(g.t, '').trim()) x.text = x.text.replace(g.t, '').replace(/\s{2,}/g, ' ').trim()
+          }
         }
       }
     }
@@ -533,6 +565,28 @@ function run(P, plan, playbook, data = null, lab = null) {
         ;(first.merged ??= []).push(...ids)
       }
       nx.teaser = null
+    }
+    // 1a. J436 (N38): the busy-day chapter after "Calm" or "Normal" is not called a busy-day one.
+    {
+      const dq = log.find((x) => x.id === '061' && x.reply && /^(Calm|Normal)$/.test(x.reply.t ?? ''))
+      if (dq) for (const x of log.slice(log.indexOf(dq) + 1)) for (const pv of CO.PREVIEW['060']) if (x.text.includes(pv)) x.text = x.text.replace(pv, CO.CALM_PREVIEW)
+    }
+    // 1c. J436 (N46): after bad news or illness the person told this chapter, no curriculum line (C8: it waits).
+    {
+      const ev = log.find((x) => x.id === 'EV' && x.event && ['bad-news', 'sick', 'sick-kid'].includes(x.event.type))
+      if (ev) {
+        const stageLines = Object.values(CO.STAGE).flat().map((x) => x.t).sort((a, b) => b.length - a.length)
+        for (const x of log.slice(log.indexOf(ev) + 1)) {
+          if (x.window !== 'Before') continue
+          for (const l of stageLines) if (x.text.includes(l)) x.text = x.text.replace(l, '').replace(/\s{2,}/g, ' ').trim()
+          if (!x.text && x.card) x.text = 'The plan as it stands, for whenever you want it:'
+        }
+      }
+    }
+    // 1d. J436 (N47): the day's second chapter says it is another one, on its offer (else its first bubble).
+    if (nx.prevEarly && (pl.attempts[0]?.day ?? c.day) <= nx.prevEarly.day) {
+      const target = log.find((x) => x.ui === 'confirm' && !x.quiet) ?? log.find(visible)
+      if (target) target.text = `${say1(CO.SECOND, ch)} ${target.text}`
     }
     // 1b. the consent was not sent after an unanswered question: the question says the chapter is there either way
     const quietC = log.find((x) => x.ui === 'confirm' && x.quiet)
@@ -565,11 +619,24 @@ function run(P, plan, playbook, data = null, lab = null) {
     for (let i = log.length - 1; i >= 0; i--) if (log[i].tease && log[i].text === '\u0001') { log.splice(i, 1); teased = true }
     for (const e of log) {
       if (e.text.includes('\u0001')) { e.text = e.text.replace(/\u0001\s?/g, '').trim(); teased = true }
-      e.text = e.text.replace(/\u0002(\d+)\u0002\s?/g, (_, k) => { const src = nx.toks.get(Number(k)); const x = replyTo(src); if (src) saidBack.set(src, x); return x ? `${x} ` : '' }).trim()
+      e.text = e.text.replace(/\u0002(\d+)\u0002\s?/g, (_, k, off, all) => {
+        const src = nx.toks.get(Number(k))
+        let x = replyTo(src)
+        // J436 (N36): a short answer followed straight by a new question, or a card, gets a word back, never nothing.
+        const rest = all.slice(off).replace(/\u0002(\d+)\u0002\s?/g, '').trim()
+        const first = rest.split(/(?<=[.?!:])\s+/)[0] ?? ''
+        // (Unless the next words already say theirs back: "Here’s the bigger picture …" after "The bigger picture".)
+        const theirs = (src?.reply?.t ?? '').toLowerCase().split(/[^a-z’']+/).filter((w) => w.length >= 4)
+        const echoed = theirs.some((w) => first.toLowerCase().includes(w))
+        if (!x && !echoed && src && src.reply?.t && src.ui !== 'change' && src.ui !== 'rating' && (/\?$/.test(first) || e.card || e.offer || e.ui === 'change')) x = ackShort(src)
+        if (src) saidBack.set(src, x)
+        return x ? `${x} ` : ''
+      }).trim()
     }
     if (teased && nx.teaseNow && next && !end) nx.teaser = nx.teaseNow
     nx.teaseNow = null
-    for (let i = log.length - 1; i >= 0; i--) if (!log[i].text && !log[i].card && log[i].reply?.kind === 'n/a' && !log[i].userFirst) log.splice(i, 1)
+    // J436 (N43): an entry whose words were all taken (a "next" line that left for the next chapter) is not a bubble.
+    for (let i = log.length - 1; i >= 0; i--) if (!log[i].text && !log[i].card && (!log[i].reply || log[i].reply.kind === 'n/a') && !log[i].userFirst) log.splice(i, 1)
     // 4. a check-in without words still gets a word back (C8: the same or lower is acknowledged, not skipped)
     if (lastRating && !lastRating.reply.t.includes(' · ') && !referral) {
       const dir = visDir(lastRating)
@@ -599,13 +666,23 @@ function run(P, plan, playbook, data = null, lab = null) {
         }
       }
     }
+    // J436 (N43): 4b can leave the entry it took the answer from with no words: it is not a bubble either.
+    for (let i = log.length - 1; i >= 0; i--) if (!log[i].text && !log[i].card && (!log[i].reply || log[i].reply.kind === 'n/a') && !log[i].userFirst) log.splice(i, 1)
     // 5. a hard day: the data card after a low check-in waits behind a hold line (C8)
     if (lastRating && (visDir(lastRating) < 0 || visBand(lastRating, 'after') <= 1)) {
       const cd = log.find((x) => x.window === 'After' && x.card?.brain && x.id === 'DS-insight')
       if (cd) cd.text = say1(CO.HOLD, ch)
     }
+    // 5b. J436 (N41): after a low or lower check-in, a card said later (the next morning) opens with a word about it.
+    if (lastRating && !referral && !isEarlyNx(next, pl) && (visDir(lastRating) < 0 || (visDir(lastRating) <= 0 && visBand(lastRating, 'after') <= 1))) {
+      const cd = log.slice(log.indexOf(lastRating) + 1).find((x) => x.window === 'After' && x.card && x.id !== 'AI-answer')
+      if (cd) cd.text = say1(CO.HOLD_LOW, ch)
+    }
     // 6. the referral: one line that says back their words, then the rule's text, unchanged (C10)
     if (referral && lastRating) {
+      // J436 (NN1, N48): nothing but the one bridge line between the check-in and the referral: a data card that would
+      // have come the next morning is not shown before it (the plan pauses; a card there reads as business as usual).
+      for (const x of log.slice(log.indexOf(lastRating) + 1)) if (x.window === 'After' && x.card) x.quiet = true
       const { note } = splitNote(lastRating.reply.t)
       const ans = log.find((x) => x.id === 'AI-answer')
       if (note) {
@@ -613,7 +690,7 @@ function run(P, plan, playbook, data = null, lab = null) {
         const add = note.length > head.length ? note.slice(head.length).trim() : null
         const bridge = CO.reflectionOf(add) ?? CO.reflectionOf(head) ?? `${cap1(note.replace(/[.!?]+$/, ''))}, then.`
         if (ans) log.splice(log.indexOf(ans), 1)
-        const after = log.filter((x) => x.window === 'After' && log.indexOf(x) > log.indexOf(lastRating))
+        const after = log.filter((x) => x.window === 'After' && !x.quiet && log.indexOf(x) > log.indexOf(lastRating))
         if (after.length) { after[0].text = `${bridge} ${after[0].text}`; for (const x of after.slice(1)) if (!x.card) log.splice(log.indexOf(x), 1) }
         else log.push({ id: 'AI-bridge', slot: 5, window: 'After', agent: AGENTS.FC, ui: 'bridge', text: bridge, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: one line before the referral.' }, sys: 'bridge before the referral (J429, C10): their words, no advice' })
       }
@@ -640,6 +717,16 @@ function run(P, plan, playbook, data = null, lab = null) {
         const d = display(key, { kind: 'tap', chip: r.t, pref: true, late: !!r.late })
         r.parts = d.parts; r.lat = d.lat
       }
+    }
+    // 7b. J436 (N34): a question before the chapter that the person leaves unanswered is not followed a minute later by
+    // the next bubble: the coach waits (12–30 minutes, its own roll key, display only) and the next bubble lets it go,
+    // unless the question already said it was optional ("If you want: …").
+    for (const e of log) {
+      if (e.window !== 'Before' || e.quiet || e.ui === 'confirm' || e.reply?.kind !== 'none' || !e.text.includes('?')) continue
+      const nxt = log.slice(log.indexOf(e) + 1).find((y) => y.window === 'Before' && !y.quiet)
+      if (!nxt) continue
+      e.reply.wait = 12 + Math.floor(roll(`${P.id}|${ch}|${e.id}|nxwait`) * 19)
+      if (!CO.LETGO_Q.test(e.text)) nxt.text = `${say1(CO.LETGO, ch)} ${nxt.text.replace(/^No rush\. |(?<=\. )No rush\. /, '')}`
     }
     // J435: a check-in close to the person's sleep (its time from the replies' own timing, as timeline.ts places them)
     // is short and lets them go; an answer that arrives after bedtime is read in the morning and gets the plain words.
@@ -708,8 +795,9 @@ function run(P, plan, playbook, data = null, lab = null) {
         const t = (r.core ?? r.base ?? r.t).trim()
         if (!DEFLECT_RE.test(t) && r.style !== 'deflect' && !/^(Open Aurelia|none|no|nope|nah|skip|nothing|doesn.t work.*|doesnt work.*|i do not think.*|i cannot.*|can.t|no idea.*)\.?$/i.test(t)) {
           const kind = e.id === '082' ? 'boundary' : 'cue'
-          nx.facts.push({ kind, said: t.replace(/[.!?]+$/, ''), ch, gist: t })
-          if (kind === 'cue') nx.cue = t.replace(/[.!?]+$/, '')
+          // J436 (N39): a cue is said back unquoted, so its words turn to the coach's ("my coat" → "your coat").
+          nx.facts.push({ kind, said: kind === 'cue' ? CO.toYou(t.replace(/[.!?]+$/, '')) : t.replace(/[.!?]+$/, ''), ch, gist: t })
+          if (kind === 'cue') nx.cue = CO.toYou(t.replace(/[.!?]+$/, ''))
         }
       }
       if (e.id === 'EV' && e.said && e.event) nx.facts.push({ kind: 'event', said: e.said, ch, gist: CO.EVENT_GIST[P.id]?.[e.event.type] ?? e.event.what.toLowerCase(), to: e.event.to, good: e.event.type === 'good', bad: ['bad-news', 'sick', 'sick-kid'].includes(e.event.type) })
@@ -721,6 +809,17 @@ function run(P, plan, playbook, data = null, lab = null) {
       x.text = `${CO.pick(bank, P.id, nx.used, ch + i, (t) => CO.fill(t, vals))}${m ? m[0] : ''}`
     })
     if (steerOut) { const say = CO.steerSay(steerOut, steerOut.change === 'dose-down' ? st.nextMinutes : minutes); if (say) steerOut.say = say }
+    // 11b. J436 (N51): a card says its numbers in words, without notation or a metric's name (the card's data is
+    // unchanged; only the words the phone shows; the brain's own insight text stays in its decision record).
+    for (const e of log) if (e.card?.lines) e.card = { ...e.card, lines: e.card.lines.map(CO.plainCardLine) }
+    // 12a. J436: when this chapter is the day's early one, when its evening ends (timeline.ts chatStart), so the next
+    // chapter's check-in clock and its offer know (N44, N47).
+    if (isEarlyNx(next, pl)) {
+      const pd = pl.attempts[pl.attempts.length - 1].day
+      let end = routine.play + jitter(`${P.id}:${ch}:play`) - (routine.play - routine.chat + 40) + minutes + 25
+      for (const x of reminders ?? []) if (Number(/day (\d+)\)/.exec(x.text)?.[1] ?? NaN) === pd) end = Math.max(end, (reminderTime(x.text) ?? routine.reminder) + minutes + 25)
+      nx.prevEarly = { day: pd, end }
+    } else nx.prevEarly = null
     // 12. what the next chapter needs to know, and the answer-back marks (featureNeeds reads them)
     nx.lastUp = !!lastRating && visDir(lastRating) > 0
     if (lastRating) nx.lastBand = visBand(lastRating, 'after')
@@ -1451,10 +1550,12 @@ function cardBase(st, plan, ui) {
   if (ui === 'data') return { kind: 'data', series: h.map((x) => [x.chapter, x.before, x.after]), lines: [`${h.length} check-ins; first ${h[0].before}→${h[0].after}, latest ${h.at(-1).before}→${h.at(-1).after} (0–10, simulated).`] }
   const by = {}
   for (const x of h) (by[x.lead] ??= []).push(x.after - x.before)
-  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? (MODE.compose ? byId.get(id)?.name ?? id : id), avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
-  return { kind: 'insight', rows, lines: [MODE.compose ? CK.helpedLine(rows[0]) : `Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
+  const rows = Object.entries(by).map(([id, ds]) => ({ id, name: Object.values(plan.leadAkps).find((a) => a && a.id === id)?.name ?? (MODE.compose ? byId.get(id)?.name ?? id : id), ...(st.nat ? { plain: plainOf(id) } : {}), avg: r2(ds.reduce((s, d) => s + d, 0) / ds.length), n: ds.length })).sort((a, b) => b.avg - a.avg)
+  return { kind: 'insight', rows, lines: [st.nat ? CO.helpedLineNat(rows[0]) : MODE.compose ? CK.helpedLine(rows[0]) : `Helped most: ${rows[0].name} (${rows[0].id}), average +${rows[0].avg} over ${rows[0].n} check-in(s) (simulated).`] }
 }
 
+/** J436: a practice's plain label for the phone; a practice without one may not reach a card (the catalogue name would). */
+const plainOf = (id) => { const x = CO.PLAIN_NAME[id]; if (!x) throw new Error(`no plain name for practice ${id} (add it to CO.PLAIN_NAME and review it in the phrasebook)`); return x }
 /* ---------- Iteration 3rd helpers (MODE.variety / MODE.once) ---------- */
 // Titles for the brain's insights, written like the app's own insight cards ("Less coffee, better sleep"). Plain, no
 // diagnosis: each passes the brain's own guard (assertNoDiagnosis) in the generator.

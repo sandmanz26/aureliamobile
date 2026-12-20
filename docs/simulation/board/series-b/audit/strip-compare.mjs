@@ -7,6 +7,7 @@
 //
 // Stripped: every message text (Aurelia's and the person's), the person's display parts, latency and typing stamps,
 // chip captions, reminder bodies, card intros and labels, statements (messages nobody answers: they carry no roll),
+// the coach's wait after a question left unanswered (J436: `reply.wait`, a time like `lat`),
 // the composer's merge bookkeeping, and the persona voice brief. Kept: every log entry that asks something (its id,
 // kind, roll, threshold, answer kind, check-in, swap, trial, sheet picks), every chapter's play, steer change, data
 // decisions, life events, agent actions, choice, and every number in the iteration, variant and power files.
@@ -16,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
-const DROP = new Set(['text', 'said', 'parts', 'lat', 'bc', 'hint', 'say', 'label', 'voice', 'merged', 'folded', 'nx', 'natural', 'saidParts', 'saidLat', 'tease', 'quiet', 'sys', 'core', 'len', 'base', 'consent'])
+const DROP = new Set(['text', 'said', 'parts', 'lat', 'bc', 'hint', 'say', 'label', 'voice', 'merged', 'folded', 'nx', 'natural', 'saidParts', 'saidLat', 'tease', 'quiet', 'sys', 'core', 'len', 'base', 'consent', 'wait'])
 const ASK_KEYS = ['id', 'ui', 'slot', 'window', 'reply', 'checkin', 'swap', 'trial', 'sheet', 'offer', 'brain', 'format']
 function strip(x, key = '') {
   if (Array.isArray(x)) {

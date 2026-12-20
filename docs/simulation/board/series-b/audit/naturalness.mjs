@@ -266,6 +266,26 @@ export const NCHECKS = {
   N31: 'Banned phrasing: a coach line or person bubble the phrasebook review rewrote or deleted, said again (0)',
   N32: 'Near sleep: a check-in after 22:30 or within 75 min of bedtime longer than 10 words, or an answer the same night that asks, shows a card, runs past 2 bubbles or does not let them rest (0)',
   N33: 'Paragraphs and early orders: an Aurelia bubble of more than 3 sentences, or a body instruction (“Let the mattress …”) sent more than an hour before the chapter plays (0)',
+  // J436 (the product owner, a fourth time: "no chat that is strange or makes no sense"): written from a full read of
+  // Iterations 4th to 6th (every chapter of every person on the board's seed, and three other seeds), before any fix.
+  N34: 'Hanging question: a question before the chapter that the person never answers, with Aurelia’s next bubble under 10 minutes later, or with nothing (in the question or after it) that lets it go (0)',
+  N35: 'Unanchored question: a question built on a bare “it” or a clipped fragment (“More the clock, or tomorrow?”, “Which could shift a little?”) that does not say what it is about (0)',
+  N36: 'Answer passed over: a short answer followed by a new question or a card with no word back, or a message with a question and something told whose told part is not said back (0)',
+  N37: 'Glued chapter line: a subjectless line about the chapter (“A repeat of last time.”, “Nothing new tonight.”) after the person’s words in the same bubble, so it reads as being about them (0)',
+  N38: 'Contradicted later: a line anywhere later in the chapter that contradicts what the person answered (“Calm” → “This one is for the busy days.”) (0)',
+  N39: 'The person’s own words in Aurelia’s mouth: “my”, “our” or “mine” outside quotes (“Start with my coat and the door …”) (0)',
+  N40: 'Catalogue names on a card: a practice’s catalogue name (“Respiratory Awareness”) on a card the phone shows (0)',
+  N41: 'The morning after a low check-in: a data card that does not first say a word about the night, or a card that says a practice “helped most” on no help (±0 or lower) or on a single check-in (0)',
+  N42: 'Misread: “Glad you feel ok” right after a bare “ok” to a card, or “not enough readings to compare” once the person has three check-ins (0)',
+  N43: 'An empty Aurelia bubble (0)',
+  N44: 'Sleep words at the wrong hour: “sleep well”, “get some rest” and the like in a bubble in the first four hours after the person wakes (0)',
+  N45: 'The same thing asked twice in a chapter (“Where do you feel it now?” … “Where do you feel it?”) (0)',
+  N46: 'Curriculum after hard news: a stage line (“From here, we work on making this a habit.”) in the chapter where the person told bad news, or that they or a child are ill (0)',
+  N47: 'A second chapter on one day offered as if it were the only one: nothing says it is another one (0)',
+  N48: 'Referral not first (NN1): a card, or more than the one bridge line, between the check-in that triggered the safety referral and the referral (0)',
+  N49: 'Parrot: Aurelia’s answer to news the person wrote first opens with only their own words said back, adding nothing (“slept before one lol” → “Before one. Nice.”) (0)',
+  N50: 'Says the opposite of the last chapter: “we’ll switch the approach”, then the next chapter is called “the same as last time” (0)',
+  N51: 'Notation or a metric’s name on a card: an arrow (“first 4→6”) or HRV, readiness, Brier on a card the phone shows (0)',
 }
 /**
  * J429: checks measured but NOT met after the fix, kept at their thresholds (never loosened) and reported as such on
@@ -280,7 +300,36 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51']
+/* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
+/** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
+const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
+const LETGO_NEXT = /^(no worries|no need to answer|fine to skip|that can wait|no pressure to answer|that one can wait|only if you|if not,|anyway)\b/i
+/** N35: clipped or "it"-built questions found in the read (the gate's own list). */
+const UNANCHORED = [/^more the clock, or tomorrow\?/i, /^today: busy, normal or calm\?/i, /^fewer prompts, same as now, or silence/i, /^(are you thinking about )?one rough (night|day), or the bigger picture\?/i, /^which (could shift|is easiest)\b/i, /^what do you notice first\?/i, /^your own (cue|phrase)\b/i, /^body or thoughts, where does it sit/i, /^where else does it help\?/i]
+const DANGLING_IT = /\b(hold|feel|notice) it\b|\bdoes it (sit|help)\b|\bwhen it flares\b|\beats into it\b|\bphrase (of your own )?for it\b/i
+/** N36: what an acknowledgement opens with (besides saying back a word of the answer). */
+const ACK_START = /^(okay|ok|right|sure|fair|good|nice|thanks|no problem|that’s fine|that's fine|that’s alright|fine|got it|yes|sorry|of course|not at all|either is fine|lamp off)\b/i
+const QSENT = (x) => /\?$/.test(x) || /^(is it|is that|should i|can i|do i|how do i|what if i|does it|is it ok)\b/i.test(x)
+/** N37: a line about the chapter with no subject; fine as an opener, not glued to the person's words. */
+const SUBJECTLESS = /^(same (one|practice|ground)\b|a repeat of last time|nothing new( tonight| today| this (morning|afternoon|evening)| after your shift)?\.|a familiar one\b|the same one again)/i
+/** N38: the person's answer → words Aurelia must not say anywhere later in the chapter (this gate's own table). */
+const CONTRA_LATER = [
+  ...CONTRA,
+  { q: /busy, normal or calm|busy, calm|calm or busy/i, a: /^(Calm|Normal)$/i, bad: /\bfor (the )?busy days\b|\bversion for busy days\b|\bbusy day like this\b/i },
+]
+/** N41: a word about a hard night before a card. */
+const ACK_LOW = /\b(sorry|hard|rough|heavy|low|didn.t lift|last night|yesterday|tough|not great)\b/i
+/** N44: words that tell someone to go to sleep. */
+const SLEEP_NOW = /\b(sleep well|get some sleep|sleep if you can|sleep when you can|before you sleep|rest now|rest well|get some rest|then sleep|off to sleep|try to sleep|rest if you can|try to get some rest|then rest|you can rest)\b/i
+/** N45: what a question is about, when two different words ask the same thing. */
+const TOPIC = [[/\bwhere\b[^?]*\b(feel|hold|sit|notice)\b/i, 'where in the body']]
+/** N46: a stage (curriculum) line. */
+const STAGE_LINE = /\b(making (it|this) a habit|more down to you|do more of it on your own|lead more of it yourself|feeling a bit steadier|the focus is making)\b/i
+/** N47: words that say a chapter is the day's second. */
+const SECOND = /\b(another one|one more|a second|second one|again today|twice today|two today)\b/i
+const HARD_EVENT = new Set(['bad-news', 'sick', 'sick-kid'])
+const unquote = (t) => t.replace(/“[^”]*”|"[^"]*"/g, '')
 /** J435: the near-sleep window (N32), this gate's own copy: after 22:30, before 04:00, or within 75 minutes of bedtime. */
 export const NEAR_SLEEP = { clock: 22 * 60 + 30, beforeBed: 75 }
 const nearSleep = (at, bed) => at >= NEAR_SLEEP.clock || at < 4 * 60 || (bed !== undefined && (bed - at + 1440) % 1440 <= NEAR_SLEEP.beforeBed)
@@ -388,6 +437,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
     bubbleWords[p.id] = []
     let lastCheckinBand = null
     let cueGiven = false
+    // J436: check-ins so far (N42) and the day the last chapter played (N47)
+    let checkinsN = 0, lastPlayed = null, swappedBefore = false
     p.chapters.forEach((c, ci) => {
       const where = `${p.id} ch ${c.n}`
       const steps = h.withBuilds(c, h.thread(p, c))
@@ -395,6 +446,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       const items = h.toItems(p, c, steps, steps.length, false, stamps)
       // The last check-in the person had sent before this chapter (a statement before the chapter can only know that).
       const bandAtStart = lastCheckinBand
+      const checkinsAtStart = checkinsN
       wk.add(Math.floor(((c.play.attempts[0]?.day ?? c.brain.day) - 1) / 7))
       const A = (i) => (stamps[i] ? (stamps[i].day - 1) * 1440 + stamps[i].at : null)
       const pi = steps.findIndex((s) => s.k === 'player')
@@ -435,6 +487,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         // N26 note vs chip
         if (ch) {
           lastCheckinBand = ch.a
+          checkinsN++
           // What the note says about the chip is its first sentence (the rest is about their day).
           const note0 = parts.slice(1).length ? parts.slice(1).map((x) => x.text).join(' ') : ch.note
           const note = note0 ? sentencesOf(note0)[0] ?? note0 : note0
@@ -642,6 +695,155 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         if (n > 3) hit('N33', where, `${n} sentences: “${t.slice(0, 70)}”`)
         if (pi >= 0 && i < pi && stamps[pi] && A(i) !== null && A(pi) - A(i) > 60 && sentencesOf(t).some((x) => BODY_ORDER.test(x))) hit('N33', where, `${Math.round((A(pi) - A(i)) / 60)} h before the chapter: “${t.slice(0, 60)}”`)
       }
+      /* ---------- J436: N34–N47 ---------- */
+      const prevSay = (i) => { for (let j = i - 1; j >= 0; j--) { const x = steps[j]; if (x.k === 'silent' || x.k === 'build') continue; return { x, j } } return null }
+      const nextSay = (i) => { for (let j = i + 1; j < steps.length; j++) { const x = steps[j]; if (x.k === 'silent' || x.k === 'build') continue; return { x, j } } return null }
+      const isAi = (x) => x && (x.k === 'ai' || x.k === 'steer')
+      // N34 a question before the chapter, never answered, and what comes next
+      steps.forEach((s, i) => {
+        if (s.k !== 'ai' || s.e.window !== 'Before' || !s.e.text.includes('?')) return
+        const nx = nextSay(i)
+        if (!nx || !isAi(nx.x)) return
+        const gap = A(nx.j) - A(i)
+        const t2 = textOf(nx.x)
+        const letGo = LETGO_Q.test(s.e.text) || LETGO_NEXT.test(t2.trim())
+        if (gap < 10 || !letGo) hit('N34', where, `“${(sentencesOf(s.e.text).filter((x) => x.includes('?')).at(-1) ?? s.e.text).slice(0, 50)}” then ${gap} min later “${t2.slice(0, 50)}”`)
+      })
+      for (const { s } of ai) {
+        const t = textOf(s)
+        const sents = sentencesOf(t)
+        // N35 unanchored questions
+        for (const x of sents) if (/\?$/.test(x) && !(s.k === 'ai' && s.e.ui === 'confirm') && (UNANCHORED.some((re) => re.test(x)) || DANGLING_IT.test(x))) hit('N35', where, `“${x.slice(0, 60)}”`)
+        // N37 a subjectless chapter line glued after other words
+        sents.slice(1).forEach((x) => { if (SUBJECTLESS.test(x)) hit('N37', where, `“${t.slice(0, 70)}”`) })
+        // N39 first person in Aurelia's speech
+        if (/\b(my|mine|our|ours)\b/i.test(unquote(t))) hit('N39', where, `“${t.slice(0, 70)}”`)
+        // N42 "glad you feel ok" after a bare ok; "not enough readings" after three check-ins
+        if (/\b(glad|good to hear) you feel ok\b/i.test(t)) {
+          const i = steps.indexOf(s)
+          const pv = prevSay(i)
+          if (pv?.x.k === 'user' && !chipOf(pv.x.text) && (pv.x.bc || wordsN(pv.x.text) <= 2)) hit('N42', where, `after “${pv.x.text}”: “${t.slice(0, 50)}”`)
+        }
+        if (/\b(not enough|too few) readings\b/i.test(t) && checkinsAtStart >= 3) hit('N42', where, `${checkinsAtStart} check-ins so far: “${t.slice(0, 60)}”`)
+        // N43 empty
+        if (!t.trim()) hit('N43', where, 'an empty bubble')
+      }
+      // N36 an answer passed over
+      for (const b of bursts) {
+        const first = steps[b.start]
+        if (chipOf(first.text) || b.userFirst || first.bc) continue
+        const pv = prevSay(b.start)
+        const nx = nextSay(b.end)
+        if (!pv || pv.x.k !== 'ai' || !nx || nx.x.k !== 'ai') continue
+        const t2 = nx.x.e.text
+        const q = pv.x.e
+        const ans = b.idx.map((i) => steps[i].text).join(' ')
+        // (a) a short answer to a question, then straight to a new question or a card
+        if (['chips', 'typed', 'talk'].includes(q.ui) && wordsN(ans) <= 5) {
+          const s0 = sentencesOf(t2)[0] ?? ''
+          const moves = /\?$/.test(s0) || !!nx.x.e.card || !!nx.x.e.offer || nx.x.e.ui === 'change'
+          const stems = new Set(contentStems(ans))
+          const back = ACK_START.test(t2.trim()) || contentStems(s0).some((x) => stems.has(x)) || s0.toLowerCase().startsWith(ans.toLowerCase().replace(/[.!?]+$/, '').slice(0, 6))
+          if (moves && !back) hit('N36', where, `“${ans}” → “${t2.slice(0, 60)}”`)
+        }
+        // (b) a question and something told, in one message: the told part is said back too
+        const sents = sentencesOf(ans)
+        const told = sents.filter((x) => !QSENT(x)).join(' ')
+        if (sents.some(QSENT) && wordsN(told) >= 6 && contentStems(told).length >= 2) {
+          // A word said back counts when one stem starts the other (asked / asking).
+          const stems = contentStems(told)
+          if (!contentStems(t2).some((x) => stems.some((y) => x.startsWith(y) || y.startsWith(x)))) hit('N36', where, `told “${told.slice(0, 40)}” with a question; said back: “${t2.slice(0, 50)}”`)
+        }
+      }
+      // N38 an answer contradicted later in the chapter
+      steps.forEach((s, i) => {
+        if (s.k !== 'ai' || !s.e.reply) return
+        const nx = steps[i + 1]
+        if (nx?.k !== 'user') return
+        for (const row of CONTRA_LATER) {
+          if (!row.q.test(s.e.text) || !row.a.test(nx.text.trim())) continue
+          for (const y of steps.slice(i + 2)) if (y.k === 'ai' && y.e.window === 'Before' && row.bad.test(y.e.text)) hit('N38', where, `“${nx.text}” → later “${y.e.text.slice(0, 60)}”`)
+        }
+      })
+      // N40 catalogue names on a card
+      // the card's title, its lines and its rows as the phone shows them (a row's plain label when it has one)
+      for (const it of items) if (it.type === 'card') for (const l of [it.card.title ?? '', ...(it.card.lines ?? []), ...(it.card.rows ?? []).map((x) => x.plain ?? x.name)]) { const nm = nameIn(l) ?? (names.includes(l) ? l : null); if (nm) hit('N40', where, `“${nm}” in “${l.slice(0, 60)}”`) }
+      // N41 a card the morning after a low check-in; "helped most" on no help
+      for (const b of bursts) {
+        const c0 = chipOf(steps[b.start].text)
+        // Low as the coach's own answer reads it: lower than before, or still in the bottom two bands and not up.
+        if (!c0 || !(c0.dir < 0 || (c0.a <= 1 && c0.dir <= 0))) continue
+        // The first card before the person speaks again or the next chapter plays: said the same evening, the words
+        // before it in that stretch count; the next morning, its own bubble must say a word about the night.
+        for (let k = b.end + 1; k < steps.length; k++) {
+          const y = steps[k]
+          if (y.k === 'user' || y.k === 'player' || y.k === 'reminder') break
+          if (!cardAfter(k)) continue
+          const same = A(k) !== null && A(b.end) !== null && A(k) - A(b.end) <= 60
+          const said = (same ? steps.slice(b.end + 1, k + 1).filter(isAi) : [y]).map(textOf).join(' ')
+          if (!ACK_LOW.test(said)) hit('N41', where, `after “${steps[b.start].text.split(' · ')[0]}”, ${stamps[k] ? `day ${stamps[k].day} ${String(Math.floor(stamps[k].at / 60)).padStart(2, '0')}:${String(stamps[k].at % 60).padStart(2, '0')}` : ''}: “${textOf(y).slice(0, 50)}”`)
+          break
+        }
+      }
+      for (const it of items) if (it.type === 'card') for (const l of it.card.lines ?? []) if (/\bhelped most\b/i.test(l) && (/(±0|[−-]\d)/.test(l) || /\bover 1 check-in\b/.test(l))) hit('N41', where, `“${l.slice(0, 70)}”`)
+      // N44 words for going to sleep, early in the person's day (as the phone shows the message)
+      for (const it of items) {
+        if (it.type !== 'message' || it.message.from === 'user') continue
+        const st = stamps[Number(it.key.split('-').at(-1))]
+        if (!st) continue
+        const since = (st.at - r.wake + 1440) % 1440
+        const toBed = (r.bed - st.at + 1440) % 1440
+        if (since <= 240 && toBed > 120 && SLEEP_NOW.test(it.message.text)) hit('N44', where, `${String(Math.floor(st.at / 60)).padStart(2, '0')}:${String(st.at % 60).padStart(2, '0')}, ${Math.round(since)} min after waking: “${it.message.text.slice(0, 60)}”`)
+      }
+      // N45 the same thing asked twice in a chapter
+      {
+        const seen = new Map()
+        for (const { s } of ai) for (const x of sentencesOf(textOf(s)).filter((y) => /\?$/.test(y))) {
+          const topic = TOPIC.find(([re]) => re.test(x))?.[1] ?? templateOf(x)
+          if (seen.has(topic)) hit('N45', where, `“${seen.get(topic).slice(0, 40)}” … “${x.slice(0, 40)}”`)
+          else seen.set(topic, x)
+        }
+      }
+      // N46 a stage line in a chapter where the person told hard news
+      {
+        const hardAt = bursts.find((b) => b.userFirst && HARD_EVENT.has(steps[b.end + 1]?.e?.event?.type))
+        if (hardAt) for (const { s, i } of ai) if (i > hardAt.end && s.k === 'ai' && s.e.window === 'Before' && STAGE_LINE.test(textOf(s))) hit('N46', where, `after “${hardAt.words.slice(0, 40)}”: “${textOf(s).slice(0, 60)}”`)
+      }
+      // N47 the day's second chapter, offered as if it were the only one
+      {
+        // Days as the run has them (the day a chapter was offered and the day the last one played), as timeline.ts
+        // places a day's early chapter; a chapter played just after midnight is still that evening's.
+        const offer = steps.findIndex((x) => x.k === 'ai' && x.e.ui === 'confirm')
+        const offered = c.play.attempts[0]?.day ?? c.brain.day
+        if (ai.length && lastPlayed !== null && offered <= lastPlayed && pi >= 0) {
+          const said = ai.filter(({ i }) => i <= (offer >= 0 ? offer : pi)).map(({ s }) => textOf(s)).join(' ')
+          if (!SECOND.test(said)) hit('N47', where, `day ${lastPlayed}: “${said.slice(0, 70)}”`)
+        }
+        lastPlayed = c.play.ok ? c.play.attempts[c.play.attempts.length - 1]?.day ?? c.brain.day : null
+      }
+      // N51 a card in words: no notation, no metric names
+      for (const it of items) if (it.type === 'card') for (const l of it.card.lines ?? []) if (/→|\b(HRV|readiness|Brier|goal score)\b/.test(l)) hit('N51', where, `“${l.slice(0, 70)}”`)
+      // N49 a parrot: news the person wrote first, answered with only their own words
+      for (const b of bursts) {
+        if (!b.userFirst || steps[b.end + 1]?.e?.event || /\?/.test(b.words ?? '')) continue
+        const nx = nextSay(b.end)
+        if (!nx || nx.x.k !== 'ai') continue
+        const s0 = sentencesOf(nx.x.e.text)[0] ?? ''
+        const theirs = new Set(contentStems(b.words))
+        const mine = contentStems(s0)
+        if (mine.length && mine.every((x) => theirs.has(x))) hit('N49', where, `“${(b.words ?? '').slice(0, 40)}” → “${s0.slice(0, 50)}”`)
+      }
+      // N50 the opposite of what the last chapter said
+      if (swappedBefore) for (const { s } of ai) if (s.k === 'ai' && s.e.window === 'Before' && /\b(same (practice|one) as last time|a repeat of last time|same practice again|done this one before|this one you know|same as last time)\b/i.test(textOf(s))) { hit('N50', where, `after “switch the approach”: “${textOf(s).slice(0, 60)}”`); break }
+      swappedBefore = steps.some((x) => (x.k === 'steer' && /switch the approach/i.test(x.text)) || (x.k === 'ai' && /switch the approach/i.test(x.e.text)))
+      // N48 the referral comes first: between the check-in that triggered it and the referral, one bridge line at most
+      steps.forEach((s, i) => {
+        if (s.k !== 'steer' || s.change !== 'referral') return
+        const lb = [...bursts].reverse().find((b) => b.end < i && chipOf(steps[b.start].text))
+        if (!lb) return
+        const between = steps.slice(lb.end + 1, i).filter((x) => x.k === 'ai' || x.k === 'steer')
+        if (between.some((x) => x.k === 'ai' && x.e.card) || between.length > 1) hit('N48', where, `${between.length} bubble(s)${between.some((x) => x.k === 'ai' && x.e.card) ? ' and a card' : ''} before the referral: “${between.map(textOf).join(' / ').slice(0, 60)}”`)
+      })
       // N11 the referral
       steps.forEach((s, i) => {
         if (s.k !== 'steer' || s.change !== 'referral') return

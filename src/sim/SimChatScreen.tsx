@@ -188,7 +188,7 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
                 <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{ins ? 'Insight from your data' : 'Your check-ins and data'}</p>
                 {x.card.rows?.map((r) => (
                   <span key={r.id} className="flex justify-between border-t border-[#F1DDB4] py-4 text-[13px] text-text-primary">
-                    <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
+                    <span className="truncate">{r.plain ?? r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
                   </span>
                 ))}
                 {x.card.lines.map((l) => <p key={l} className={`mt-6 ${ins ? 'text-[15px] leading-[22px] text-text-primary' : 'text-[13px] leading-[18px] text-[#6B5A49]'}`}>{l}</p>)}
@@ -204,7 +204,7 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
           <p className="text-style-label mb-6 text-text-primary">{x.card.kind === 'data' ? 'Your check-ins' : 'What helped'}</p>
           {x.card.rows?.map((r) => (
             <span key={r.id} className="flex justify-between border-t border-border-subtle py-4 text-[13px] text-text-primary">
-              <span className="truncate">{r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
+              <span className="truncate">{r.plain ?? r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
             </span>
           ))}
           {x.card.lines.map((l) => <span key={l} className="block text-[13px] leading-[18px] text-text-secondary">{l}</span>)}
@@ -284,7 +284,7 @@ function RichCard({ card }: { card: Card }) {
         <ul className="mt-10 flex flex-col gap-8">
           {card.rows.slice(0, 4).map((r) => (
             <li key={r.id} className="flex flex-col gap-4">
-              <span className="flex justify-between text-[14px] leading-[18px] text-text-primary"><span className="truncate">{r.name}</span><span className="tabular-nums text-text-secondary">{r.avg > 0 ? '+' : ''}{r.avg} · {r.n}×</span></span>
+              <span className="flex justify-between text-[14px] leading-[18px] text-text-primary"><span className="truncate">{r.plain ?? r.name}</span><span className="tabular-nums text-text-secondary">{r.avg > 0 ? '+' : ''}{r.avg} · {r.n}×</span></span>
               <span className="h-8 w-full overflow-hidden rounded-full bg-background-elevated"><span className="block h-full rounded-full" style={{ width: `${Math.max(4, (Math.max(0, r.avg) / max) * 100)}%`, background: r.avg > 0 ? '#FF881B' : '#D9D2C8' }} /></span>
             </li>
           ))}

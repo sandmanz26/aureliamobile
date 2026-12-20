@@ -229,6 +229,12 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
           } else now += s.late
         }
         out.push(stamp(now))
+        // J436 (N34): after a question the person leaves unanswered, the coach waits before its next bubble (the person
+        // went quiet; the offer is not sent a minute later). Never later than 10 minutes before bed.
+        if (s.k === 'silent' && s.wait && phase === 'before') {
+          const bedAbs = A(first, r.bed) + (r.bed < r.chat ? 1440 : 0)
+          now = Math.max(now, Math.min(now + s.wait, bedAbs - 10))
+        }
         if (s.k === 'user' && phase === 'before' && s.text === 'Ready' && steps[i - 1]?.k === 'ai') {
           const q = steps[i - 1]
           if (q.k === 'ai' && q.e.ui === 'confirm') readyAt = now

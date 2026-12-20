@@ -42,7 +42,12 @@ export const manifest = () => ({
   what: 'J429 natural conversation engine (Phase A + B): the engine every compared iteration runs on from J430. Iteration generators (iteration2–4/simulate.mjs), the verdict rule and the power check are not the engine.',
   // J435: re-frozen for words and rendering only (the product owner's third screenshot). Every outcome, verdict input and
   // power number is identical to the 37ddcf2 freeze (strip-compare); proof and the list of what moved in prereg/J435-refreeze.md.
-  refrozen: [{ on: '2026-12-20', ref: 'J435', kind: 'words only, outcome-identical to 37ddcf2', proof: 'docs/simulation/board/series-b/prereg/J435-refreeze.md' }],
+  // J436: re-frozen again for words, turn-taking and timing only (the product owner, a fourth time: "no chat that is strange
+  // or makes no sense"). Outcome-identical to 37ddcf2 and to J435 (strip-compare); proof in prereg/J436-refreeze.md.
+  refrozen: [
+    { on: '2026-12-20', ref: 'J435', kind: 'words only, outcome-identical to 37ddcf2', proof: 'docs/simulation/board/series-b/prereg/J435-refreeze.md' },
+    { on: '2026-12-20', ref: 'J436', kind: 'words, turn-taking and display timing only, outcome-identical to 37ddcf2 and J435', proof: 'docs/simulation/board/series-b/prereg/J436-refreeze.md' },
+  ],
   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
 })
 const json = `${JSON.stringify(manifest(), null, 1)}\n`

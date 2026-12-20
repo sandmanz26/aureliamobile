@@ -103,32 +103,33 @@ export const EITHER_WAY = [
 
 /* ---------- C5: every chip question phrased so each chip answers it (the gate keeps its own copy) ---------- */
 export const CHIP_Q = {
-  '006': [{ t: 'When things wind you up, is it more in your body or your thoughts?', tone: 'any' }, { t: 'Body or thoughts, where does it sit most?', tone: 'short' }, { t: 'When the day winds you up, does it sit more in your body or in your thoughts?', tone: 'warm' }],
-  '016': [{ t: 'Where do you notice the bracing most?', tone: 'any' }, { t: 'Where does it sit in your body?', tone: 'short' }, { t: 'Where in your body do you notice the heaviness most?', tone: 'warm' }, { t: 'Where do you hold it most, would you say?', tone: 'any' }, { t: 'Where do you feel it?', tone: 'short' }],
-  '021': [{ t: 'Is it more the clock or tomorrow’s worries that keep you up?', tone: 'any' }, { t: 'More the clock, or tomorrow?', tone: 'short' }, { t: 'What keeps you on more: watching the clock, or worries about tomorrow?', tone: 'warm' }],
-  '021d': [{ t: 'Is it more the clock or tomorrow’s worries that keep you switched on?', tone: 'any' }, { t: 'More the clock, or tomorrow?', tone: 'short' }],
+  // J436 (N35): no question built on a bare "it" or a clipped fragment; each says what it is about.
+  '006': [{ t: 'When things wind you up, is it more in your body or your thoughts?', tone: 'any' }, { t: 'When you’re wound up, is it more body or thoughts?', tone: 'short' }, { t: 'When the day winds you up, is that more in your body or in your thoughts?', tone: 'warm' }],
+  '016': [{ t: 'Where do you notice the tension most?', tone: 'any' }, { t: 'Where in your body does the tension sit?', tone: 'short' }, { t: 'Where in your body do you notice the heaviness most?', tone: 'warm' }, { t: 'Where do you hold the tension most, would you say?', tone: 'any' }, { t: 'Where do you feel the tension?', tone: 'short' }],
+  '021': [{ t: 'Is it more the clock or tomorrow’s worries that keep you up?', tone: 'any' }, { t: 'Is it more the clock, or tomorrow’s worries?', tone: 'short' }, { t: 'What keeps you on more: watching the clock, or worries about tomorrow?', tone: 'warm' }],
+  '021d': [{ t: 'Is it more the clock or tomorrow’s worries that keep you switched on?', tone: 'any' }, { t: 'Is it more the clock, or tomorrow’s worries?', tone: 'short' }],
   '026': [{ t: 'What mostly keeps you wired before you sleep?', tone: 'any' }, { t: 'What wires you most before sleep?', tone: 'short' }],
   '036': [{ t: 'What could be your cue to wind down?', tone: 'any' }, { t: 'Which cue would you use?', tone: 'short' }, { t: 'What small thing could be your cue to wind down?', tone: 'warm' }],
-  '041': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What eats into it most, if anything?', tone: 'short' }],
-  '041d': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What eats into it most, if anything?', tone: 'short' }],
-  '046': [{ t: 'Are you thinking about one rough {night}, or the bigger picture?', tone: 'any' }, { t: 'One rough {night}, or the bigger picture?', tone: 'short' }],
+  '041': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What gets in the way of your {noun} most, if anything?', tone: 'short' }],
+  '041d': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What gets in the way of your {noun} most, if anything?', tone: 'short' }],
+  '046': [{ t: 'When you think about how it’s going, is it one rough {night}, or the bigger picture?', tone: 'any' }, { t: 'Thinking about how it’s going, is it one rough {night}, or the bigger picture?', tone: 'short' }],
   '051': [{ t: 'When you wake at night, what usually happens first?', tone: 'any' }, { t: 'Woken at night, what happens first?', tone: 'short' }],
-  '051o': [{ t: 'When it flares up, what usually happens first?', tone: 'any' }, { t: 'When it flares, what happens first?', tone: 'short' }],
-  '056': [{ t: 'Which of these could shift a little in your day?', tone: 'any' }, { t: 'Which could shift a little?', tone: 'short' }],
-  '061': [{ t: 'How is today: busy, normal or calm?', tone: 'any' }, { t: 'Today: busy, normal or calm?', tone: 'short' }],
-  '066': [{ t: 'Which step feels easiest to keep?', tone: 'any' }, { t: 'Which is easiest to keep?', tone: 'short' }],
-  '071': [{ t: 'What’s the earliest sign you’re winding up?', tone: 'any' }, { t: 'What do you notice first?', tone: 'short' }],
-  '076': [{ t: 'How would you like it from here: fewer prompts, the same as now, or silence at the end?', tone: 'any' }, { t: 'Fewer prompts, same as now, or silence at the end?', tone: 'short' }],
+  '051o': [{ t: 'When things flare up, what usually happens first?', tone: 'any' }, { t: 'When things flare up, what happens first?', tone: 'short' }],
+  '056': [{ t: 'Which of these could shift a little in your day?', tone: 'any' }, { t: 'Which of these could you shift a little?', tone: 'short' }],
+  '061': [{ t: 'How is today: busy, normal or calm?', tone: 'any' }, { t: 'Is today busy, normal or calm?', tone: 'short' }],
+  '066': [{ t: 'Which step feels easiest to keep?', tone: 'any' }, { t: 'Which part is easiest to keep up?', tone: 'short' }],
+  '071': [{ t: 'What’s the earliest sign you’re winding up?', tone: 'any' }, { t: 'When you’re winding up, what do you notice first?', tone: 'short' }],
+  '076': [{ t: 'How would you like the voice from here: fewer prompts, the same as now, or silence at the end?', tone: 'any' }, { t: 'For the voice from here: fewer prompts, the same, or silence at the end?', tone: 'short' }],
   '081': [{ t: 'How are tomorrow’s worries these days?', tone: 'any' }, { t: 'How are tomorrow’s worries now?', tone: 'short' }, { t: 'How do you handle tomorrow’s worries these days?', tone: 'warm' }],
   '086': [{ t: 'After a {short}, what do you usually do now?', tone: 'any' }, { t: 'After a {short}, what do you do now?', tone: 'short' }],
-  '091': [{ t: 'Where else do these skills help you?', tone: 'any' }, { t: 'Where else does it help?', tone: 'short' }],
+  '091': [{ t: 'Where else do these skills help you?', tone: 'any' }, { t: 'Where else in your day does this help?', tone: 'short' }],
   '100': [{ t: 'From here, keep a light version, or start a new goal?', tone: 'any' }, { t: 'A light version from here, or a new goal?', tone: 'short' }],
 }
 /** The typed questions, plainly. */
 export const TYPED_Q = {
   '011': [{ t: 'What would you call the loudest thought, in a few words?', tone: 'any' }, { t: 'If the loudest thought had a name, what would it be?', tone: 'short' }, { t: 'If the loudest thought had a short label, what would it be?', tone: 'warm' }],
-  '072': [{ t: 'What could your own reset cue be, in a word or two?', tone: 'any' }, { t: 'Your own cue, in a word or two?', tone: 'short' }, { t: 'What small thing could be your own reset cue, in a word or two?', tone: 'warm' }],
-  '082': [{ t: 'Have you got a phrase of your own for it, something like “that’s for tomorrow”?', tone: 'any' }, { t: 'Your own phrase for it? Like “that’s for tomorrow”.', tone: 'short' }, { t: 'Some people keep a short phrase for it, something like “that’s for tomorrow”. Have you got one of your own?', tone: 'warm' }],
+  '072': [{ t: 'What could your own reset cue be, in a word or two?', tone: 'any' }, { t: 'What could your own cue be, in a word or two?', tone: 'short' }, { t: 'What small thing could be your own reset cue, in a word or two?', tone: 'warm' }],
+  '082': [{ t: 'Have you got a phrase of your own for closing the day, something like “that’s for tomorrow”?', tone: 'any' }, { t: 'Got a phrase of your own for closing the day? Like “that’s for tomorrow”.', tone: 'short' }, { t: 'Some people keep a short phrase for closing the day, something like “that’s for tomorrow”. Have you got one of your own?', tone: 'warm' }],
 }
 /** The data ask (the brain's "missing" rule), plainly. */
 export const MISSING_Q = [
@@ -156,10 +157,12 @@ export const FRAME = {
   '052': [{ t: '[[If you wake, keeping it dim and quiet helps sleepiness come back.||If it flares, keeping things slow and quiet helps it pass.]]', tone: 'any' }, { t: '[[If you wake, keep it dim.||If it flares, go slow.]]', tone: 'short' }],
   '067': [{ t: 'Here’s how it’s gone so far:', tone: 'any' }, { t: 'How it’s gone so far:', tone: 'short' }],
   '077': [{ t: 'Your own pace now. The voice is there if you want it.', tone: 'any' }, { t: 'Your own pace from here.', tone: 'short' }, { t: 'Trust your own pace now. The voice is there if you want it, not to keep you in line.', tone: 'warm' }],
-  '087': [{ t: '[[One off night is just one. No need to make up for it.||One off day is just one. No need to make up for it.]]', tone: 'any' }, { t: 'One off day is just one.', tone: 'short' }],
+  '087': [{ t: '[[One off night is just one. No need to make up for it.||One off day is just one. No need to make up for it.]]', tone: 'any' }, { t: '[[One off night is just one.||One off day is just one.]]', tone: 'short' }],
   '092': [{ t: '[[Good sleep is what a steady day leaves behind, not something you force.||Feeling better is what a steady day leaves behind, not something you force.]]', tone: 'any' }, { t: 'It comes from steady days, not force.', tone: 'short' }],
   '031': [{ t: 'Here’s how your check-ins have moved since the start.', tone: 'any' }, { t: 'Your check-ins since the start:', tone: 'short' }],
   '096': [{ t: 'You at the start and you now, from your own check-ins:', tone: 'any' }, { t: 'Start and now:', tone: 'short' }],
+  // J436: "Your habit stage so far" named an internal stage; the card intro says what it shows.
+  '069': [{ t: 'How the last few have gone, from your own check-ins:', tone: 'any' }, { t: 'Your recent check-ins:', tone: 'short' }, { t: 'Here’s how the last few have gone, from your own check-ins:', tone: 'warm' }],
   'bigger': [{ t: 'Here’s the bigger picture, from your own check-ins:', tone: 'any' }],
 }
 /** The change sheet's line. */
@@ -186,7 +189,8 @@ export const PREVIEW = {
   '035': ['From here it’s about doing it most days.', 'This is where it becomes a habit, most days around the same time.'],
   '040': ['{cue} first, then this one.', 'Your cue, {cue}, starts this one.'],
   '040n': ['This one is about doing it around the same time most days.', 'This one is about a steady time, most days.'],
-  '045': ['[[This one is about the morning after, and looking at it calmly.||This one is about looking back on the day, calmly.]]', '[[This one is for the morning after.||This one looks back on the day, calmly.]]'],
+  // J436: "This one is for the morning after." said at night had no referent (after what?).
+  '045': ['[[This one is about looking back on a rough night, calmly.||This one is about looking back on the day, calmly.]]', '[[This one helps you look back on a bad night without dwelling on it.||This one looks back on the day, calmly.]]'],
   '050': ['[[This one is about waking in the night, and not fighting it.||This one is about the moments it flares up, without fighting it.]]', '[[This one is for waking at night.||This one is for when it flares up.]]'],
   '055': ['This one is about small things in your day that help.', 'This one is about small anchors in the day.'],
   '060': ['This one is for the busy days.', 'This is a version for busy days.'],
@@ -271,7 +275,7 @@ export const CHIP_SAY = {
   'Tense up': 'You tense up, then.', 'Check the time': 'Checking the time, then.', 'Try harder': 'Trying harder, then.', 'Phone': 'The phone, then.',
   'Worry about it': 'Worrying about it, then.', 'Catch up': 'Catching up, then.', 'Carry on': 'Carrying on, good.', 'Write them down': 'Writing them down, good.',
   'Park them': 'Parking them, good.', 'Still hard': 'Still hard, then.', 'Wash up': 'Washing up, okay.', 'One rough one': 'Just the one rough one, then.',
-  'Calm': 'Calm, good.', 'Busy': 'Busy, then.', 'Not sure': '', 'Neither': '', 'Same as now': '', 'Not yet': '', 'Keep as is': '',
+  'Calm': 'Calm, good.', 'Busy': 'Busy, then.', 'The bigger picture': '', 'Morning light': 'Morning light, good, that one is for the daytime.', 'Caffeine timing': 'Caffeine timing, good, that one is for the daytime.', 'Movement': 'Movement, good, that one is for the daytime.', 'Not sure': '', 'Neither': '', 'Same as now': '', 'Not yet': '', 'Keep as is': '',
 }
 /** After a short typed answer: its echo, or a plain word. */
 export const SHORT_ECHO = [{ t: '{said}, okay.', tone: 'any' }, { t: '{said}. Good.', tone: 'any' }, { t: '{said}, then.', tone: 'short' }, { t: '“{said}”. That works.', tone: 'warm' }]
@@ -316,6 +320,27 @@ export const NOTE_BACK = {
 /* ---------- C8: a hard day ---------- */
 /** A card after a vent waits behind this line, in the same turn. */
 export const HOLD = [{ t: 'One thing from your data, whenever you want it. Nothing to act on:', tone: 'any' }, { t: 'From your data, for whenever. Nothing to act on:', tone: 'short' }, { t: 'No need to look now. One thing from your data, nothing to act on:', tone: 'warm' }]
+/** J436 (N41): a card after a low or lower check-in, said later (the next morning): a word about it first, then the card
+ *  for whenever. "the last one" is the chapter, so it fits Lina's mornings too. */
+export const HOLD_LOW = [
+  { t: 'Sorry the last one was hard going. One thing from your data, for whenever:', tone: 'any' }, { t: 'Sorry the last one didn’t lift. For later, nothing to act on:', tone: 'short' },
+  { t: 'The last one sounded hard, so no need to look at this now. One thing from your data, for whenever:', tone: 'warm' }, { t: 'After a hard one, no need to look now. Something from your data, for later:', tone: 'any' },
+]
+/** J436 (N34): a question that already says it is optional ("If you want: …"); its next bubble needs no let-go. */
+export const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
+/** J436 (N39): the person's own words turned to the coach's ("My coat and the door" → "your coat and the door"). */
+export const toYou = (t) => t.replace(/\b(I’m|I'm)\b/g, 'you’re').replace(/\bmy\b/g, 'your').replace(/\bMy\b/g, 'Your').replace(/\bmine\b/gi, 'yours').replace(/\bour\b/g, 'your').replace(/\bOur\b/g, 'Your').replace(/\bme\b/g, 'you').replace(/\bI\b/g, 'you')
+/** J436 (N34): after a question the person left unanswered, the next bubble lets it go (and comes after a wait). */
+export const LETGO = [
+  { t: 'No worries if not.', tone: 'any' }, { t: 'No need to answer that.', tone: 'short' }, { t: 'No worries if you’d rather not say.', tone: 'warm' },
+  { t: 'Fine to skip that one.', tone: 'any' }, { t: 'Only if you feel like saying.', tone: 'short' }, { t: 'No pressure to answer that.', tone: 'warm' },
+]
+/** J436 (N47): the day's second chapter says it is another one. */
+export const SECOND = [{ t: 'One more today, if you’re up for it.', tone: 'any' }, { t: 'Another one today, if you want it.', tone: 'short' }, { t: 'A second one today, only if you feel like it.', tone: 'warm' }]
+/** J436 (N38): the busy-day chapter after "Calm" or "Normal" ("This one is for the busy days" contradicted them). */
+export const CALM_PREVIEW = 'This one is the short, simple version, and it works on any kind of day.'
+/** J436 (N36): what the coach says to a short answer when a new question follows (never nothing). */
+export const CHIP_ECHO_SAY = { 'Not sure': 'That’s fine.', 'Neither': 'Neither, okay.', 'Same as now': 'The same, then.', 'Not yet': 'Not yet, that’s fine.' }
 /** Card intros (insight from data, the week, the ranking, the check-in chart). */
 export const INSIGHT_INTRO = [
   { t: 'Something your data shows:', tone: 'any' }, { t: 'From your data:', tone: 'short' }, { t: 'One thing from your data, nothing you need to do:', tone: 'warm' },
@@ -335,17 +360,24 @@ export const STAGE = {
   habit: [{ t: 'From here, the focus is making it a habit.', tone: 'any' }, { t: 'Now it’s about making it a habit.', tone: 'short' }, { t: 'From here, we work on making this a habit.', tone: 'warm' }],
   skill: [{ t: 'From here, you do more of it on your own.', tone: 'any' }, { t: 'Now it’s more down to you.', tone: 'short' }, { t: 'From here, you lead more of it yourself.', tone: 'warm' }],
 }
+// J436 (N37): each line says what it is about ("{poss} one"), so after the person's words it never reads as being about
+// them ("A head that keeps listing things. A repeat of last time.").
 export const REVISIT = [
-  { t: 'Same practice as last time.', tone: 'any' }, { t: 'Same one again.', tone: 'short' }, { t: 'We’re staying with this one a little longer. Repeats are where it starts to stick.', tone: 'warm' },
-  { t: 'A familiar one {when}.', tone: 'any' }, { t: 'A familiar one.', tone: 'short' }, { t: 'You know this one already, so there’s nothing to get right.', tone: 'warm' },
-  { t: 'Same ground again, on purpose.', tone: 'any' }, { t: 'The same one again.', tone: 'short' }, { t: 'Back to a practice you’ve done before. Let it be easy.', tone: 'warm' },
-  { t: 'Nothing new {when}.', tone: 'any' }, { t: 'A repeat of last time.', tone: 'short' }, { t: 'Nothing new {when}, just the same practice again.', tone: 'warm' },
+  // J436: the line is said when this part of the plan repeats (the practice itself may have changed after a swap), so it
+  // never claims "the same practice as last time"; it names what it is about, so after the person's words it reads as
+  // being about the chapter (N37), and after "we'll switch the approach" it does not contradict it (N49).
+  { t: 'We’re staying on this part of the plan a little longer.', tone: 'any' }, { t: 'Same part of the plan this time.', tone: 'short' }, { t: 'We’re staying on this part of the plan a little longer. Repeats are where it starts to stick.', tone: 'warm' },
+  { t: 'This part of the plan gets one more go.', tone: 'any' }, { t: 'One more on this part of the plan.', tone: 'short' }, { t: 'One more go at this part of the plan, so there’s nothing new to learn.', tone: 'warm' },
+  { t: 'This one stays on the same part of the plan, on purpose.', tone: 'any' }, { t: 'Still on this part of the plan.', tone: 'short' }, { t: 'Back to a part of the plan you’ve done before. Let it be easy.', tone: 'warm' },
+  { t: 'Nothing new to learn in this one.', tone: 'any' }, { t: 'This one stays on familiar ground.', tone: 'short' }, { t: 'Nothing new to learn this time, just more of the same part of the plan.', tone: 'warm' },
 ]
 /** The brain's "already ok" (C6: "Glad you feel ok" only when the last check-in the person saw was ok or better). */
 // J429: no offer in words without a button to take it (the product has no "lighter rhythm" switch in the chat yet).
 export const OK_GOOD = [{ t: 'Steady nights in your data this week. The plan carries on as it is.', tone: 'any' }, { t: 'A steady week in your data, so we’ll keep going as we are.', tone: 'short' }, { t: 'Your readings look settled this week. Nothing needs to change.', tone: 'warm' }]
-export const OK_SAID = [{ t: 'Glad you feel ok. Not enough readings to compare yet, so the plan carries on.', tone: 'any' }, { t: 'Good to hear you feel ok. We’ll keep going as we are.', tone: 'short' }]
-export const OK_NEUTRAL = [{ t: 'Not enough readings to compare yet, so the plan carries on.', tone: 'any' }, { t: 'Too few readings to compare yet, so we’ll keep going.', tone: 'short' }]
+// J436 (N42): "Glad you feel ok" after a bare "ok" to a card read as a misread, and "not enough readings to compare" after
+// twenty check-ins as nonsense (the readings meant are a wearable's): said plainly, from the person's last check-in.
+export const OK_SAID = [{ t: 'Your last check-in was a good one, so the plan stays as it is.', tone: 'any' }, { t: 'The last one went well, so we’ll keep going as we are.', tone: 'short' }]
+export const OK_NEUTRAL = [{ t: 'The plan stays as it is for now.', tone: 'any' }, { t: 'We’ll keep going as we are for now.', tone: 'short' }]
 /** The person told a life event: the reflection, then what the coach did. */
 export const EVENT_PLAN = [{ t: 'Today’s is a shorter one, and it can wait.', tone: 'any' }, { t: 'Shorter today, no pressure.', tone: 'short' }, { t: 'I’ve made today’s shorter, and there’s no pressure on when.', tone: 'warm' }]
 export const EVENT_GOOD = [{ t: 'It’s here if you want it.', tone: 'any' }, { t: 'No pressure to do it.', tone: 'short' }, { t: 'It’s here if you want it, and fine to skip.', tone: 'warm' }]
@@ -377,7 +409,7 @@ export const ANSWER_BACK = [
   [/lamp off/i, 'Lamp off works.'],
   [/kitchen/i, 'Yes, the kitchen is fine.'],
   [/in the car/i, 'Yes, parked up is fine. Never while driving.'],
-  [/skip the talking|mute the voice/i, 'You can: fewer words is an option on the change sheet.'],
+  [/skip the talking|mute the voice/i, 'You can: “Fewer words” is one of the changes you can pick.'],
   [/on the sofa/i, 'Yes, the sofa works.'],
   [/at my desk/i, 'Yes, at the desk is fine.'],
   [/headphones|earplugs/i, 'Yes, that works fine.'],
@@ -451,6 +483,78 @@ export function fill(t, v) {
 /** True when a line uses evening words (C7: not for people whose chapter is in the day). */
 export const EVENING_WORDS = /\b(evening|evenings|tonight|tonight’s|bed|bedtime|wind-down)\b/i
 export { wordsN }
+
+/**
+ * J436 (product decision by the lead as head of product, the open question J435 left): the phone never shows a
+ * practice's catalogue name ("Respiratory Awareness"). Each practice that can lead a chapter, and so can appear on a
+ * card's rows or lines, has a plain label here, in words a coach texts; the catalogue name stays in the data for the
+ * admin's detail (Behind the scenes, the log). Every row the generator puts on a card must have a label here, or it
+ * throws (simulate.mjs cardBase), so a new practice can never reach the phone under its catalogue name. Reviewed in the
+ * phrasebook (side "name").
+ */
+export const PLAIN_NAME = {
+  'WS-BL-02': 'Relaxing routine', 'WS-C1-09': 'Steadying after a hard day', 'WS-C3-02': 'Feeling capable', 'WS-C3-03': 'Small lifts of energy',
+  'WS-C6-07': 'Calm picturing', 'WS-F11': 'Slow breathing', 'WS-F12': 'Noticing the moment', 'WS-F13': 'Seeing thoughts differently',
+  'WS-F15': 'Noticing what helps', 'WS-F16': 'Small goals', 'WS-F20': 'Picturing a calm place', 'WS-F26': 'Noticing what you’re grateful for',
+  'WS-F27': 'Being kind to yourself', 'WS-F8': 'One small step', 'WS-H1': 'Grounding through the body', 'WS-H2': 'Breath awareness',
+  'WS-H3': 'Writing it down', 'WS-H5': 'Relaxing muscle by muscle', 'WS-HT-03': 'Sleep habits', 'WS-HT-06': 'Settling for sleep',
+  'WS-HT-09': 'A steady sleep routine', 'WS-LI-08': 'Letting go', 'WS-LI-12': 'Letting the day go', 'WS-LU-01': 'Noticing your breath',
+  'WS-LU-02': 'Breathing in rhythm', 'WS-M2': 'Calming down', 'WS-OB005-E01': 'A short reflection', 'WS-S1': 'Keeping your focus',
+  'WS-S2': 'Calm focus', 'WS-S4': 'Steadiness', 'WS-S7': 'Easing off alert', 'WS-S9': 'Recharging',
+  'WS-SK1': 'Getting grounded', 'WS-SK10': 'Body and breath together', 'WS-SK2': 'Riding out feelings', 'WS-SK3': 'Bouncing back',
+  'WS-SK5': 'Confidence', 'WS-SK6': 'Going with change', 'WS-SK7': 'Noticing your body', 'WS-SK9': 'Recovering from stress',
+  'WS-SP-02': 'Naming feelings', 'WS-TB002-E02': 'A quick reminder', 'WS-TQ016': 'Noting three good things', 'WS-TQ030': 'Not trying to sleep',
+  'WS-TQ045': 'Feet on the ground', 'WS-TQ006': 'A longer out-breath',
+  // Iteration 4th attempt 1's wider pool (practices that led a chapter only there).
+  'WS-TQ068': 'Setting an aim for the day', 'WS-LU-04': 'Letting feelings out with the breath', 'WS-M1': 'Staying steady', 'WS-F9': 'Questions to reflect on',
+  'WS-F10': 'A short story', 'WS-F17': 'Shared experiences', 'WS-F7': 'Guided picturing', 'WS-SK4': 'A clearer head',
+  'WS-TB002-E01': 'A short picturing exercise', 'WS-F6': 'Kind words to yourself', 'WS-S5': 'Steady posture', 'WS-TQ009': 'Tensing and relaxing',
+  'WS-M10': 'Feeling safe', 'WS-F18': 'A lighter tone', 'WS-LI-10': 'Clearing your head', 'WS-TB002-E03': 'What you noticed',
+  'WS-TQ017': 'A kindness break', 'WS-F5': 'Prompts to answer', 'WS-ST-09': 'Looking after yourself', 'WS-H4': 'Resting your eyes on one thing',
+  'WS-ST-03': 'Noticing comfort eating', 'WS-M8': 'Feeling content', 'WS-ST-04': 'Eating slowly', 'WS-TQ027': 'Picturing yourself later on',
+  'WS-LI-11': 'Balance in the day', 'WS-F14': 'Familiar references', 'WS-F19': 'Seeing the good side', 'WS-C6-04': 'A wider view',
+  'WS-C6-06': 'Feeling connected', 'WS-ST-07': 'Looking after your energy', 'WS-M6': 'Staying steady through change', 'WS-OB006-E01': 'A short recap',
+  'WS-C3-06': 'What matters to you', 'WS-OB005-E02': 'A quiet pause', 'WS-F21': 'Anchoring', 'WS-C1-03': 'Feeling rooted',
+  'WS-TQ069': 'Looking back on the day', 'WS-ST-05': 'Mindful eating', 'WS-C3-04': 'Standing tall', 'WS-ST-02': 'Noticing what you eat',
+  'WS-TQ002': 'Breathing in fours and eights', 'WS-TQ065': 'Thanking your body', 'WS-TQ007': 'Humming breath', 'WS-TQ070': 'Counting down to sleep',
+  'WS-TQ038': 'A kind letter to yourself', 'WS-C4-05': 'Letting go of resentment', 'WS-C2-09': 'Noticing the senses', 'WS-TB002-E04': 'A word of encouragement',
+  'WS-TQ010': 'Five things you can see', 'WS-LI-09': 'Steady eating habits', 'WS-TQ004': 'Two breaths in, one long out', 'WS-M7': 'Staying focused',
+  'WS-LI-07': 'Easing tension in the belly', 'WS-PC-01': 'Gentle boundaries', 'WS-C6-03': 'Seeing further ahead', 'WS-C3-05': 'Making a decision',
+  'WS-TQ036': 'Writing to forgive', 'WS-ST-01': 'Eating regularly', 'WS-TQ062': 'Sitting quietly', 'WS-C1-06': 'Steady relationships',
+  'WS-ST-08': 'Eating calmly', 'WS-TQ048': 'Breathing into the chest', 'WS-TQ005': 'One nostril at a time', 'WS-TQ020': 'Resting through the body',
+  'WS-OB001-E03': 'A thought to start', 'WS-KI-08': 'Feeling at ease in your body', 'WS-PC-08': 'Calming the heartbeat', 'WS-PC-07': 'Evening out the ups and downs',
+  'WS-ST-06': 'Feeling balanced', 'WS-PC-03': 'Getting ready to relax', 'WS-HT-04': 'Settling after waking', 'WS-M9': 'Taking it slowly',
+  'WS-BL-05': 'Drinking water through the day', 'WS-SP-06': 'Calming the body', 'WS-TQ067': 'Checking your energy', 'WS-C6-02': 'Trusting your gut',
+  'WS-C7-04': 'Looking up and out', 'WS-C6-09': 'Feeling part of something', 'WS-TB002-E05': 'A moment of silence', 'WS-C6-08': 'Looking up at the stars',
+  // The learner test's planted practices (power/learner.mjs; that file carries no chat, but every card the engine builds
+  // names its practices through this map).
+  'WS-TQ060': 'Watching a candle', 'WS-PC-09': 'Relaxing, even on hard days', 'WS-TB-01': 'Finding a steady pace', 'WS-TQ066': 'Easing how pain feels',
+  'WS-C6-01': 'Listening to your gut', 'WS-OB001-E01': 'A short welcome', 'WS-OB001-E02': 'Getting comfortable', 'WS-TQ003': 'Slow, even breathing',
+  'WS-C7-02': 'Feeling connected to something bigger', 'WS-SI-05': 'Easing tight shoulders', 'WS-TQ064': 'A letter you don’t send', 'WS-TQ061': 'Listening to sound',
+  'WS-TQ063': 'What went well', 'WS-TQ008': 'Body scan, feet to head', 'WS-TB-03': 'Saying what you need', 'WS-TB-02': 'Getting used to change',
+  'WS-PC-06': 'Relaxing more easily', 'WS-C7-01': 'Quiet awareness', 'WS-TQ071': 'Morning light', 'WS-C6-05': 'Picturing what’s ahead',
+  'WS-TQ001': 'Breathing in even counts', 'WS-TB-04': 'Keeping your balance', 'WS-C7-03': 'Feeling at one', 'WS-PC-04': 'Protecting your calm',
+  'WS-TQ046': 'Picturing light', 'WS-PC-02': 'Calming your heart rate',
+}
+/** J436 (N51): a card line in words people read: no arrows, no metric names. */
+export function plainCardLine(l) {
+  const m = /^(\d+) check-ins; first (\d+)→(\d+), latest (\d+)→(\d+) \(0–10, simulated\)\.$/.exec(l)
+  if (m) {
+    const [, n, fb, fa, lb, la] = m
+    const move = (b, a) => (a === b ? `stayed at ${a}` : `went from ${b} to ${a}`)
+    return `${n} check-ins so far: the first ${move(fb, fa)}, the latest ${move(lb, la)} (0 to 10, simulated).`
+  }
+  return l.replace(/^Recovery looks lower today: HRV under your usual\.$/, 'Your body looks less rested than usual today, going by your readings.')
+}
+/** J436 (N41): a card's one line about the practices, honest about how much it can say. */
+export function helpedLineNat(row) {
+  const name = (PLAIN_NAME[row.id] ?? row.name).replace(/^./, (c) => c.toLowerCase())
+  const sign = row.avg > 0 ? '+' : row.avg < 0 ? '−' : '±'
+  const v = `${sign}${Math.abs(row.avg)}`
+  if (row.avg <= 0) return `Nothing has clearly helped yet: ${name}, ${v} on average over ${row.n} check-in${row.n === 1 ? '' : 's'} (simulated).`
+  if (row.n < 2) return `Too early to say what helps: ${name}, ${v} after 1 check-in (simulated).`
+  return `What has helped most so far: ${name}, ${v} on average over ${row.n} check-ins (simulated).`
+}
 
 /** C2: how the coach names a told life event later (each holds a word from life.mjs's own description). */
 export const EVENT_GIST = {

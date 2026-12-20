@@ -8,7 +8,7 @@
  */
 import type { Message } from '../../../chat/thread'
 import type { Akp, Card, ChangeSheet, Chapter, Dim, Persona, Step } from './simulation'
-import { dayLabel, gapDays, hhmm, offerDay, reminderBody, stampChapter, type Stamp } from './timeline'
+import { dayLabel, gapDays, hhmm, offerDay, reminderBody, routineOf, stampChapter, type Stamp } from './timeline'
 
 export type BuildReason = 'create' | 'tweak' | 'prepare'
 export type SimStep =
@@ -114,6 +114,21 @@ export function tappedAnswer(steps: SimStep[], i: number, text: string): { kind:
   return null
 }
 
+/** J436 (N44): the sentences that send someone to sleep. */
+const SLEEP_NOW = /^(sleep well|get some sleep|sleep if you can|sleep when you can|rest now|rest well|get some rest( now)?|try to get some rest|try to sleep|rest if you can|then sleep|then rest|you can rest|nothing more to do now)\.$/i
+/**
+ * J436 (N44): a message read in the first four hours after the person wakes (and not close to their bed) loses the
+ * sentences that send them to sleep. Only the timeline knows when a late reply is answered, so the words are fitted here.
+ */
+export function awakeText(p: Pick<Persona, 'id'>, st: Stamp, text: string): string {
+  const r = routineOf(p)
+  const since = (st.at - r.wake + 1440) % 1440
+  const toBed = (r.bed - st.at + 1440) % 1440
+  if (since > 240 || toBed <= 120) return text
+  const kept = text.split(/(?<=[.?!])\s+/).filter((x) => !SLEEP_NOW.test(x.trim()))
+  return kept.length ? kept.join(' ') : text
+}
+
 /** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
 const DAY1 = Date.UTC(2026, 0, 5)
 export const epoch = (s: Stamp) => DAY1 + (s.day - 1) * 86_400_000 + s.at * 60_000
@@ -128,6 +143,7 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
   let lastDay: number | null = null
   let lastFrom: string | null = null
   let lastAt = -1e9
+  let waited = false
   const visible = steps.slice(0, shown)
   visible.forEach((s, i) => {
     const st = stamps[i]
@@ -141,9 +157,11 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
     const from = s.k === 'user' ? 'You' : 'Aurelia'
     const speaks = s.k === 'ai' || s.k === 'user' || s.k === 'steer' || s.k === 'build'
     const atAbs = st ? (st.day - 1) * 1440 + st.at : 0
-    if (speaks && st && (from !== lastFrom || atAbs - lastAt > 20)) {
+    // J436 (N34): after a question left unanswered the coach waited; its next bubble shows its own time, so the pause reads.
+    if (speaks && st && (from !== lastFrom || atAbs - lastAt > 20 || waited)) {
       items.push({ type: 'time', key: `${key}-t`, label: `${from} · ${hhmm(st.at)}` })
       lastFrom = from
+      waited = false
     }
     if (st && s.k !== 'silent') lastAt = atAbs
     const answered = (() => {
@@ -162,9 +180,12 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
     switch (s.k) {
       case 'ai': {
         const e = s.e
+        // J436 (N44): words that send someone to sleep are dropped when the message is read in the first hours of their
+        // day (a reply that came after bedtime is answered in the morning; "Sleep well." at 07:21 read as a misfire).
+        const text = st && e.window === 'After' ? awakeText(p, st, e.text) : e.text
         const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
         // U311: the Apply / Review changes card replaces the change message's chips.
-        items.push({ type: 'message', key, n: s.n, message: msg(e.text, answered || (e.apply && e.offer) ? undefined : opts), ...(e.hint && !answered ? { hint: e.hint } : {}) })
+        items.push({ type: 'message', key, n: s.n, message: msg(text, answered || (e.apply && e.offer) ? undefined : opts), ...(e.hint && !answered ? { hint: e.hint } : {}) })
         if (e.card) items.push({ type: 'card', key: `${key}-card`, card: e.card })
         if (e.apply && e.offer) items.push({ type: 'apply', key: `${key}-apply`, title: `Chapter ${c.n}`, offer: e.offer.map((o) => ({ id: o.id, label: o.label, dim: o.dim })), open: !answered })
         return
@@ -177,6 +198,7 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
         return
       }
       case 'silent':
+        if (s.wait) waited = true
         return
       case 'reminder':
         // J431 (Iteration 5th): the way back after two missed days is that day's one message, with its one tap.

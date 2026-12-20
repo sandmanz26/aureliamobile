@@ -18,7 +18,11 @@ import { META } from '../iteration1/reflect.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../../..')
 const before = JSON.parse(readFileSync(resolve(here, 'phrasebook-before.json'), 'utf8'))
-const now = JSON.parse(readFileSync(resolve(here, 'phrasebook-extract.json'), 'utf8'))
+const now0 = JSON.parse(readFileSync(resolve(here, 'phrasebook-extract.json'), 'utf8'))
+// J436: every practice's plain label (CO.PLAIN_NAME), whether or not this run's cards show it, is a line to review: the
+// phone may show any of them. Its example is the catalogue name it stands for (admin only).
+const nameSeen = new Map(now0.filter((e) => e.side === 'name').map((e) => [e.key, e]))
+const now = [...now0.filter((e) => e.side !== 'name'), ...Object.entries(CO.PLAIN_NAME).map(([id, l]) => ({ side: 'name', key: l, n: nameSeen.get(l)?.n ?? 0, people: nameSeen.get(l)?.people ?? 0, ex: `${id}` }))]
 const SRC = ['iteration1/coach.mjs', 'iteration1/reflect.mjs', 'iteration1/compose.mjs', 'iteration1/simulate.mjs', 'iteration1/natural.mjs', 'iteration1/voices.mjs', 'iteration1/lengths.mjs', 'iteration3/voices3.mjs', 'iteration5/wayback.mjs', 'iteration6/lifeview.mjs']
   .map((f) => readFileSync(resolve(root, 'docs/simulation/board/series-b', f), 'utf8')).join('\n')
 
@@ -79,6 +83,25 @@ const GONE_PERSON = [
   [/^\{before\} → \{now\}$/, 'rewrite', 'notation (“low → low”), not something a person types; the check-in is now shown as what they tapped: Before Low · Now Low (pills, toThread.ts `answer`)'],
   [/ \+ |^(softer bed|steadier pulse|fewer words, slower voice|warmer, lower voice|clearer voice|longer exhale|slower music)/i, 'rewrite', 'a change-sheet pick typed as a “+” list or “label: value” in the person’s bubble; now the tapped picks as pills'],
 ]
+/**
+ * J436 (the fourth full read, Iterations 4th to 6th and three other seeds): lines the read rewrote. A line kept before and
+ * no longer on the phone is matched here by its example sentence; the reason says what a reader found wrong.
+ */
+const UPDATE_ECHO = ['Before one.', 'An ok night, actually.', 'Up before the alarm, for once.', 'No laptop in bed.', 'That’s the one.', 'Less wired this morning.', 'Looser jaw today.', 'Out on time.', 'A quiet morning.', 'Slept through.', 'Kids down easy.', 'A bit better sleep.', 'A quieter head.', 'A calm breakfast.', 'The river again this morning.', 'Slept a little better.', 'A chat over the fence with your neighbour.', 'Soup, and some taken next door.', 'The club after all.', 'Slept after nights.', 'The blinds again.', 'Less groggy.', 'No three o’clock wake-up.', 'Through to the alarm again.', 'Before midnight, two nights running.', 'Phone in the kitchen again.', 'Quiet morning.', 'Six hours.', 'Progress.', 'No panic on waking, for once.', 'Up a bit earlier.', 'Curtains open this morning.', 'Breakfast with your flatmate.', 'An okay night.', 'Someone from class messaged you.', 'Waking up lighter.', 'The jaw again.']
+const GONE_J436 = [
+  [/^(where do you hold it most|where does it sit in your body|where do you feel it\??$|where do you feel it now|body or thoughts, where does it sit|more the clock, or tomorrow|what eats into it most|(are you thinking about )?one rough (night|day), or the bigger picture|when it flares( up)?, what (usually )?happens first|which could shift a little|today: busy, normal or calm|which is easiest to keep|what do you notice first|(how would you like it from here: )?fewer prompts, same as now|how would you like it from here|where else does it help|your own cue, in a word or two|your own phrase for it|have you got a phrase of your own for it|some people keep a short phrase for it|when the day winds you up, does it sit)/i, 'rewrite', 'J436: a question built on a bare “it” or a clipped fragment, with nothing saying what it is about (N35: “Where do you hold it most?” when nobody had said what “it” was); now each question names it (“Where do you hold the tension most?”, “Is it more the clock, or tomorrow’s worries?”)'],
+  [/^(same practice as last time|same one again|we’re staying with this one a little longer|a familiar one\b|you know this one already|same ground again|the same one again|back to a practice you’ve done before|nothing new (tonight|today|this|after|\{when\})|a repeat of last time)/i, 'rewrite', 'J436: a line about the chapter with no subject, glued after the person’s words, read as being about them (“A head that keeps listing things. A repeat of last time.”, N37); and “the same practice” was untrue the day after “we’ll switch the approach” (N50); now “We’re staying on this part of the plan a little longer.” and the like (REVISIT)'],
+  [/^(glad you feel ok|good to hear you feel ok|not enough readings to compare yet|too few readings to compare yet)/i, 'rewrite', 'J436: “Good to hear you feel ok” right after a bare “ok” to a card read as a misread, and “not enough readings to compare” after twenty check-ins as nonsense (N42); now “Your last check-in was a good one, so the plan stays as it is.” (OK_*)'],
+  [/^this one is (about the morning after|for the morning after)/i, 'rewrite', 'J436: “the morning after” said the evening before has no referent (after what?); now “This one is about looking back on a rough night, calmly.” (PREVIEW 045)'],
+  [/^your habit stage so far/i, 'rewrite', 'J436: “habit stage” is the plan’s internal stage name; now “How the last few have gone, from your own check-ins:”'],
+  [/change sheet/i, 'rewrite', 'J436: “the change sheet” is product jargon a person never sees named; now ““Fewer words” is one of the changes you can pick.”'],
+]
+const whyGone436 = (e) => {
+  if (e.side === 'coach' && UPDATE_ECHO.includes(e.ex)) return { verdict: 'rewrite', why: 'J436: news the person wrote first answered with only their own words said back (N49: “slept before one lol” → “Before one. Nice.”); now a short reaction that adds something (“Before one is earlier than usual. Nice.”, natural.mjs UPDATE)' }
+  if (e.side === 'coach') for (const [re, verdict, why] of GONE_J436) if (re.test(e.ex ?? e.key)) return { verdict, why }
+  if (e.side === 'person' && /^(jaw, as always|went to the club after all)$/.test(e.key)) return { verdict: 'rewrite', why: e.key.startsWith('jaw') ? 'J436: Tomás said “Jaw, as always.” to “Where do you feel it now?”, and the next question asked where he feels it again (N45); now the talk asks about a break' : 'J436: “after all” presupposes a doubt Ken never told the coach; now “Went to the club today.”' }
+  return null
+}
 /** Lines reviewed one by one where no pattern above says it (key → verdict, reason). */
 const ONE = {
   'Your pace now.': ['rewrite', 'clipped; now “Your own pace from here.” (FRAME 077)'],
@@ -130,14 +153,16 @@ for (const e of now) {
   if (!accept) { entries.push({ side: e.side, key: e.key, n: e.n, people: e.people, verdict: 'unreviewed', why: 'new on the phone: read it, then re-run with --accept-new', example: e.ex }); added.push(e); continue }
   added.push(e)
   const b = e.side === 'coach' ? bankOf(e.ex) : null
-  const why = e.side === 'person' ? (e.key.startsWith('[tap]') ? 'a tap in a widget, shown as pills on their side (J435)' : 'the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)')
-    : e.side === 'reminder' ? 'a reminder that sounds like a person, by the time of day (C11)' : e.side === 'card' ? 'a card title in plain words' : b ? `${b.name}: ${b.why}` : 'a playbook or brain line in plain words, read in full (C6, C12)'
+  const why = e.side === 'name' ? `the plain label the phone shows for catalogue practice ${e.ex} (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)` : e.side === 'person' ? (e.key.startsWith('[tap]') ? 'a tap in a widget, shown as pills on their side (J435)' : 'the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)')
+    : e.side === 'reminder' ? 'a reminder that sounds like a person, by the time of day (C11)' : e.side === 'card' ? (/\{practice\}/.test(e.key) ? 'a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins' : 'a card title or line in plain words') : b ? `${b.name}: ${b.why}` : 'a playbook or brain line in plain words, read in full (C6, C12)'
   entries.push({ side: e.side, key: e.key, n: e.n, people: e.people, verdict: 'keep', why, example: e.ex })
 }
+const beforeKeys = new Set(before.map((e) => `${e.side}\u0000${e.key}`))
 for (const e of before) {
   if (nowKeys.has(`${e.side}\u0000${e.key}`)) continue
   const old = prev.get(`${e.side}\u0000${e.key}`)
-  if (old) { entries.push(old); continue }
+  // J436: a line kept before and no longer said is reviewed again against what this read rewrote.
+  if (old) { const g = old.verdict === 'keep' ? whyGone436({ ...old, ex: old.example }) : null; entries.push(g ? { ...old, verdict: g.verdict, why: g.why } : old); continue }
   // Still a sentence the current banks can say: kept (not banned), only not said in this run.
   const still = e.side !== 'person' && !ONE[e.key] && bankOf(e.ex)
   if (still) { entries.push({ side: e.side, key: e.key, n: e.n, people: e.people, verdict: 'keep', why: `${still.name}: still in the bank, reviewed; not said in this run`, example: e.ex }); continue }
@@ -152,6 +177,13 @@ for (const e of before) {
   if (refl) { entries.push({ side: e.side, key: e.key, n: e.n, people: e.people, verdict: 'rewrite', why: `a bare phrase said back reads as a parrot; now with a short human reaction: “${refl.r}” (reflect.mjs)`, example: e.ex }); continue }
   unexplained.push(e)
 }
+// J436: every entry the ledger held stays in it (J435 rebuilt it from the lines before and now only, so a line added in
+// J435 and gone since would have left the ledger and could have come back unread).
+for (const [k, old] of prev) {
+  if (nowKeys.has(k) || beforeKeys.has(k)) continue
+  const g = old.verdict === 'keep' ? whyGone436({ ...old, ex: old.example }) : null
+  entries.push(g ? { ...old, verdict: g.verdict, why: g.why } : old)
+}
 if (unexplained.length) {
   console.error(`${unexplained.length} templates gone without a reviewed reason:`)
   for (const e of unexplained) console.error(`  ${e.side} | ${e.n} | ${e.key} | ${e.ex}`)
@@ -160,7 +192,7 @@ if (unexplained.length) {
 entries.sort((a, b) => a.side.localeCompare(b.side) || (a.verdict === 'keep' ? 1 : 0) - (b.verdict === 'keep' ? 1 : 0) || b.n - a.n || a.key.localeCompare(b.key))
 const count = (f) => entries.filter(f).length
 const summary = { templates: entries.length, unreviewed: count((e) => e.verdict === 'unreviewed'), now: now.length, before: before.length, keep: count((e) => e.verdict === 'keep'), rewrite: count((e) => e.verdict === 'rewrite'), delete: count((e) => e.verdict === 'delete') }
-writeFileSync(resolve(here, 'phrasebook.json'), `${JSON.stringify({ reviewed: '2026-12-20', by: 'J435 review, line by line (the natural-conversation skill §6 step 0)', summary, entries }, null, 1)}\n`)
+writeFileSync(resolve(here, 'phrasebook.json'), `${JSON.stringify({ reviewed: '2026-12-20', by: 'J435 review, line by line (the natural-conversation skill §6 step 0); J436 read of Iterations 4th to 6th and three other seeds, every new line read before it was accepted', summary, entries }, null, 1)}\n`)
 const md = [
   '# Phrasebook: every line on the Simulation Board’s phone, reviewed',
   '',

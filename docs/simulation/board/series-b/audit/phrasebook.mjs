@@ -71,8 +71,17 @@ export function extract(d, h, into = new Map(), tag = '') {
         } else if (it.type === 'notice' && it.icon === 'bell') {
           const body = it.text.replace(/^(Reminder|Way back) [\d:]+ · /, '').replace(/ · Start, \d+ min/, '').replace(/ · during .*$/, '')
           add('reminder', coachKey(body, { said: [], gists: [] }), p.id, body)
-        } else if (it.type === 'card' && it.card.title) {
-          add('card', coachKey(it.card.title, { said: [], gists: [] }), p.id, it.card.title)
+        } else if (it.type === 'card') {
+          if (it.card.title) add('card', coachKey(it.card.title, { said: [], gists: [] }), p.id, it.card.title)
+          // J436: a card's own line and the practices on its rows, as the phone shows them (a row's plain label).
+          const labels = (it.card.rows ?? []).map((x) => x.plain ?? x.name)
+          for (const l of labels) add('name', l, p.id, l)
+          for (const l of it.card.lines ?? []) {
+            let t = l
+            for (const x of [...labels].sort((a, b) => b.length - a.length)) t = t.split(x).join('{practice}').split(x.replace(/^./, (c) => c.toLowerCase())).join('{practice}')
+            t = t.replace(/^(What has helped most so far|Too early to say what helps|Nothing has clearly helped yet): (.+?), (?=[+±−])/, '$1: {practice}, ')
+            add('card', coachKey(t, { said: [], gists: [] }), p.id, l)
+          }
         }
       }
     }
@@ -135,7 +144,7 @@ if (isMain) {
   if (process.argv.includes('--check')) {
     const book = JSON.parse(readFileSync(resolve(here, 'phrasebook.json'), 'utf8'))
     const { unreviewed, banned } = coverage(found, book)
-    console.log(`phrasebook: ${found.size} templates on the phone (${rows.filter((r) => r.side === 'coach').length} coach sentences, ${rows.filter((r) => r.side === 'person').length} person bubbles, ${rows.filter((r) => r.side === 'reminder').length} reminders, ${rows.filter((r) => r.side === 'card').length} card titles); ${unreviewed.length} not reviewed, ${banned.length} reviewed rewrite/delete but still said`)
+    console.log(`phrasebook: ${found.size} templates on the phone (${rows.filter((r) => r.side === 'coach').length} coach sentences, ${rows.filter((r) => r.side === 'person').length} person bubbles, ${rows.filter((r) => r.side === 'reminder').length} reminders, ${rows.filter((r) => r.side === 'card').length} card titles and lines, ${rows.filter((r) => r.side === 'name').length} practice labels); ${unreviewed.length} not reviewed, ${banned.length} reviewed rewrite/delete but still said`)
     for (const e of [...unreviewed.slice(0, 20)]) console.log(`  NOT REVIEWED ${e.side}: “${e.key}” (${e.n}×)`)
     for (const e of [...banned.slice(0, 20)]) console.log(`  STILL SAID ${e.side}: “${e.key}” (${e.n}×)`)
     process.exit(unreviewed.length || banned.length ? 1 : 0)
