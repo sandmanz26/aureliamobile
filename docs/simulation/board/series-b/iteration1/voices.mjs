@@ -130,6 +130,12 @@ export function pickLine(bank, r, used) {
   const seen = used.get(bank) ?? new Set()
   if (seen.size >= n) seen.clear()
   while (seen.has(i)) i = (i + 1) % n
+  // J438 (every seed, personaRepeat): once a bank comes round again, a line of three words or more this person already
+  // sent waits while a shorter one is free (people do not retype the same sentence word for word).
+  const said = used.get('said3') ?? new Set()
+  used.set('said3', said)
+  if (said.has(bank[i])) for (let k = 1; k < n; k++) { const j = (i + k) % n; if (!seen.has(j) && !said.has(bank[j])) { i = j; break } }
+  if (bank[i].trim().split(/\s+/).length >= 3) said.add(bank[i])
   seen.add(i)
   used.set(bank, seen)
   return bank[i]

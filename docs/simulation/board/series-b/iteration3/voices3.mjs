@@ -30,7 +30,7 @@ export const STYLE = {
 export const DEFLECT = {
   maya: ['idk', 'dunno tbh', 'not sure', 'cant say rn'],
   tomas: ['Pass.', 'No idea.', 'Ask me later.', 'Not now.'],
-  siti: ['dont know', 'no idea sorry', 'later ok', 'not sure tbh'],
+  siti: ['dont know', 'no idea sorry', 'not now ok', 'not sure tbh'],
   ken: ['I am not sure what to say.', 'Let me think about that.', 'I could not tell you.', 'Hard to put into words.'],
   lina: ['dunno', 'no idea', 'pass', 'later'],
   arjun: ['Not sure.', 'No data on that.', 'Hard to say.', 'Unclear.'],

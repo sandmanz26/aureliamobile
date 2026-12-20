@@ -47,6 +47,9 @@ export const manifest = () => ({
   refrozen: [
     { on: '2026-12-20', ref: 'J435', kind: 'words only, outcome-identical to 37ddcf2', proof: 'docs/simulation/board/series-b/prereg/J435-refreeze.md' },
     { on: '2026-12-20', ref: 'J436', kind: 'words, turn-taking and display timing only, outcome-identical to 37ddcf2 and J435', proof: 'docs/simulation/board/series-b/prereg/J436-refreeze.md' },
+    // J438: the naturalness gate on every seed (the lead's decision on O83). Words, rendering and display timing only;
+    // outcome-identical to 37ddcf2, J435 and J436 (strip-compare); proof in prereg/J438-refreeze.md.
+    { on: '2026-12-20', ref: 'J438', kind: 'words, rendering and display timing only (the gate on every seed), outcome-identical to 37ddcf2, J435 and J436', proof: 'docs/simulation/board/series-b/prereg/J438-refreeze.md' },
   ],
   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
 })

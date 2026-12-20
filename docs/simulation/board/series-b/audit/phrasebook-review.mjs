@@ -157,6 +157,30 @@ for (const e of now) {
     : e.side === 'reminder' ? 'a reminder that sounds like a person, by the time of day (C11)' : e.side === 'card' ? (/\{practice\}/.test(e.key) ? 'a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins' : 'a card title or line in plain words') : b ? `${b.name}: ${b.why}` : 'a playbook or brain line in plain words, read in full (C6, C12)'
   entries.push({ side: e.side, key: e.key, n: e.n, people: e.people, verdict: 'keep', why, example: e.ex })
 }
+/* J438: lines replaced in this read (the gate on every seed, and the product owner's spot once more). A line said by none
+ * of the runs now and found here is a rewrite: it may not return (N31). */
+const R438 = 'J438: their words made the subject of a full clause before the reaction reads stilted (“Before one is earlier than usual. Nice.”); a person reacts first or keeps their words a fragment (N52)'
+const REWRITE_438 = {
+  'Before one is earlier than usual. Nice.': `${R438}: now “Earlier than usual, nice.”`, 'Before one is earlier than usual.': `${R438}: now “Earlier than usual, nice.”`,
+  'Short again while the {gist} lasts.': 'J438: “while the tax returns lasts” broke agreement; now “Short again while {gist} is on.”',
+  'A looser jaw is a good sign.': `${R438}: now “Good sign, a looser jaw.”`, 'Leaving on time is no small thing.': `${R438}: now “On time, that’s no small thing.”`,
+  'An easy bedtime for the kids makes a difference.': `${R438}: now “That makes a difference, an easy bedtime.”`, 'A bit better sleep helps.': `${R438}: now “That helps, a bit better sleep.”`,
+  'A quieter head is a good start to the day.': `${R438}: now “Good start to the day, a quieter head.”`, 'A little better sleep is worth noticing.': `${R438}: now “Worth noticing, a little better sleep.”`,
+  'A chat over the fence counts as company.': `${R438}: now “That counts as company, a chat over the fence.”`, 'Making soup for next door as well is kind.': `${R438}: now “Lovely, soup for next door too.”`,
+  'Less groggy is a good sign.': `${R438}: now “Less groggy, good sign.”`, 'Two nights before midnight looks like a pattern starting.': `${R438}: now “Two nights running, that looks like a pattern starting.”`,
+  'Keeping the phone in the kitchen seems to be sticking.': `${R438}: now “That habit is sticking, the phone in the kitchen again.”`, 'Six hours is real progress.': `${R438}: now “Six hours, that’s real progress.”`,
+  'Curtains open is a good start.': `${R438}: now “Curtains open, good start.”`, 'Breakfast with your flatmate sounds nice.': `${R438}: now “Nice, breakfast with your flatmate.”`,
+  'An okay night helps.': `${R438}: now “An okay night, that helps.”`, 'Someone from class reaching out is nice.': `${R438}: now “Nice, someone from class reaching out.”`,
+  'Waking up lighter is good to hear.': `${R438}: now “Good to hear, waking up lighter.”`, 'First thing in your head is good.': `${R438}: now “That works, the first thing in your head.”`,
+  'Made up on the spot still counts.': `${R438}: now “That still counts, even made up on the spot.”`, 'The evenings are the hardest part.': `${R438}: now “So the evenings are still the hardest.”`,
+  'Better? One of them asked how my day was': 'J438: a “Better?” with a question mark read as a question the coach never answered (on 19 of 20 seeds); now “Better I think. …”',
+  'later ok': 'J438: “later ok” to a cue question read as a cue (“later”) by a reader; the put-off is now “not now ok”',
+  'Glad you feel ok.': 'J438: the brain’s mixed already-ok kept “Glad you feel ok.” (reviewed rewrite in J436) on other seeds; now OK_MIXED without it',
+  'Short again while {gist} lasts.': 'J438: “while the tax returns lasts” broke agreement; now “Short again while {gist} is on.”',
+  'Keeping it short while {gist} lasts.': 'J438: the same agreement; now “Keeping it short while {gist} is going on.”',
+  'Last one went well. Same plan.': 'J438: two sentences where one does (it pushed offers past three sentences); now “Last one went well, so same plan.”',
+}
+const r438 = (e) => REWRITE_438[e.key] ?? REWRITE_438[(e.example ?? e.ex ?? '').trim()] ?? null
 const beforeKeys = new Set(before.map((e) => `${e.side}\u0000${e.key}`))
 for (const e of before) {
   if (nowKeys.has(`${e.side}\u0000${e.key}`)) continue
@@ -182,8 +206,11 @@ for (const e of before) {
 for (const [k, old] of prev) {
   if (nowKeys.has(k) || beforeKeys.has(k)) continue
   const g = old.verdict === 'keep' ? whyGone436({ ...old, ex: old.example }) : null
-  entries.push(g ? { ...old, verdict: g.verdict, why: g.why } : old)
+  const w = old.verdict === 'keep' && !g ? r438(old) : null
+  entries.push(g ? { ...old, verdict: g.verdict, why: g.why } : w ? { ...old, verdict: 'rewrite', why: w } : old)
 }
+// J438: a line still in the ledger from before J435 and replaced now is a rewrite too.
+for (const e of entries) if (e.verdict === 'keep' && !nowKeys.has(`${e.side}\u0000${e.key}`) && r438(e)) { e.why = r438(e); e.verdict = 'rewrite' }
 if (unexplained.length) {
   console.error(`${unexplained.length} templates gone without a reviewed reason:`)
   for (const e of unexplained) console.error(`  ${e.side} | ${e.n} | ${e.key} | ${e.ex}`)

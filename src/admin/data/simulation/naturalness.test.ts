@@ -86,6 +86,28 @@ describe('naturalness gate', () => {
     }, 120_000)
   }
 
+  // J438 (the lead's decision on O83, as head of product): every seed an iteration shows or summarises passes the gate.
+  // audit/seeds.mjs rebuilds each iteration's shown arm seed by seed (checked equal to the committed file at "iter1") and
+  // lints it; its record, seeds.json, must show no finding, every rate check met on the cohort (or listed as not met with
+  // its reason, never loosened), and be current: written on the engine and gate as they are now.
+  it('every seed: the record shows the gate at 0 and is current', async () => {
+    const { createHash } = await import('node:crypto')
+    const { readFileSync } = await import('node:fs')
+    const base = resolve(__dirname, '../../../..')
+    const rec = JSON.parse(readFileSync(resolve(base, 'docs/simulation/board/series-b/audit/seeds.json'), 'utf8')) as { engine: string; gate: string; iterations: Record<string, { seeds: number; findings: Record<string, number>; failingSeeds: Record<string, unknown>; cohort: Record<string, { pass: boolean; notMet?: string }> }> }
+    for (const n of ['1', '2', '3', '4', '5', '6']) expect(rec.iterations[n], `iteration ${n} in seeds.json`).toBeDefined()
+    for (const [n, it] of Object.entries(rec.iterations)) {
+      expect(it.seeds, `iteration ${n}`).toBeGreaterThanOrEqual(20)
+      expect(it.findings, `iteration ${n}`).toEqual({})
+      expect(it.failingSeeds, `iteration ${n}`).toEqual({})
+      for (const [k, v] of Object.entries(it.cohort)) expect(v.pass || !!v.notMet, `iteration ${n} cohort ${k}`).toBe(true)
+    }
+    const sha = (f: string) => createHash('sha256').update(readFileSync(resolve(base, f))).digest('hex')
+    const engine = JSON.parse(readFileSync(resolve(base, 'docs/simulation/board/series-b/prereg/ENGINE.json'), 'utf8')) as { files: Record<string, string> }
+    expect(createHash('sha256').update(Object.keys(engine.files).sort().map((f) => `${f}:${sha(f)}`).join('\n')).digest('hex').slice(0, 16), 'seeds.json is stale: run audit/seeds.mjs --write').toBe(rec.engine)
+    expect(createHash('sha256').update(['docs/simulation/board/series-b/audit/naturalness.mjs', 'docs/simulation/board/series-b/audit/phrasebook.json', 'src/admin/data/simulation/toThread.ts', 'src/admin/data/simulation/simulation.ts'].map(sha).join('\n')).digest('hex').slice(0, 16), 'seeds.json is stale: run audit/seeds.mjs --write').toBe(rec.gate)
+  })
+
   it('the Loop & math validity line quotes the gate', async () => {
     const { CHECKS, lintRun } = await load()
     expect(VALIDITY.natural.checks).toBe(Object.keys(CHECKS).length)

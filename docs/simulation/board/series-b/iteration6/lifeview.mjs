@@ -19,12 +19,12 @@ const shorter = (m) => Math.min(m, Math.max(MIN_MIN, Math.round(m / 2)))
 /* ---------- the coach's words (natural-conversation skill: C3, C5, C7; the event named as the coach already names it) ---------- */
 export const STILL_ON = {
   busy: [
-    { t: '{Gist} is still on, so it’s a short one again.', tone: 'any' }, { t: 'Short again while {gist} lasts.', tone: 'short' },
+    { t: '{Gist} is still on, so it’s a short one again.', tone: 'any' }, { t: 'Short again while {gist} is on.', tone: 'short' },
     { t: 'With {gist} still going, I’ve kept this one short.', tone: 'warm' }, { t: 'Still in the middle of {gist}, so a shorter one.', tone: 'any' },
     { t: '{Gist} is still going, so a short one.', tone: 'short' }, { t: 'I know {gist} isn’t over yet, so this one is shorter.', tone: 'warm' },
   ],
   hard: [
-    { t: 'Keeping it short while {gist} lasts.', tone: 'any' }, { t: 'Short again, with {gist}.', tone: 'short' },
+    { t: 'Keeping it short while {gist} is going on.', tone: 'any' }, { t: 'Short again, with {gist}.', tone: 'short' },
     { t: 'With {gist} still here, a shorter one, no pressure.', tone: 'warm' }, { t: 'Still {gist}, so a short one.', tone: 'any' },
     { t: 'Another short one, with {gist}.', tone: 'short' }, { t: 'I haven’t forgotten {gist}. This one is shorter, whenever suits.', tone: 'warm' },
   ],
@@ -139,7 +139,10 @@ export function hooks({ lifeView = false, plant = 0, size = null } = {}) {
           if (!ln) return
           const others = log.map((e) => (e.text ?? '').replace(ln.text, '')).join(' ').toLowerCase()
           const named = nx.facts.some((f) => f.kind !== 'event' && f.ch < ch && f.said && others.includes(f.said.toLowerCase()))
-          if (!named) return
+          // J438 (every seed, N5): the same when the chapter also asks how another told event went (two events named in
+          // one bubble read as a list of everything the coach remembers).
+          const asks = log.some((e) => e.id === 'LV-ask')
+          if (!named && !asks) return
           const plain = STILL_ON_PLAIN[ln.kind][ch % STILL_ON_PLAIN[ln.kind].length]
           for (const e of log) if (e.text?.includes(ln.text)) e.text = e.text.replace(ln.text, plain)
         },

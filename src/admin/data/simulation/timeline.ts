@@ -153,6 +153,9 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
   const nextChat = next ? chatStart(p, chapters, next) : Infinity
   // `now` is the absolute minute of the newest step; every stamp is max(proposed, now).
   let now = chatStart(p, chapters, c)
+  // J438 (every seed, N34): the person's next bedtime after this chapter's chat starts (a night-shift worker chatting in
+  // her evening sleeps the next morning, not the morning already gone).
+  const nextBed = (() => { let b = A(first, r.bed); while (b <= now) b += 1440; return b })()
   let phase: 'before' | 'after' | 'morning' = 'before'
   const playAt = A(playDay, r.play + jitter(`${seed}:play`) + shift)
   // A late reply before the chapter lands at the latest ten minutes before the slot on the day it was offered.
@@ -160,7 +163,8 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
   const morningAt = () => (early ? now : A(playDay + (r.wake < r.play ? 1 : 0), r.wake + jitter(`${seed}:wake`)))
   // Bedtime after the chapter (the routine's bed, the next day when it is past midnight); an early chapter's evening
   // ends before the day's second chapter starts.
-  const bedAt = early ? nextChat - 15 : A(playDay, r.bed) + (r.bed < r.play ? 1440 : 0)
+  // J438 (every seed, time): an early chapter's evening also ends at the person's own bedtime.
+  const bedAt = early ? Math.min(nextChat - 15, A(playDay, r.bed) + (r.bed < r.play ? 1440 : 0)) : A(playDay, r.bed) + (r.bed < r.play ? 1440 : 0)
   const stamp = (x: number, clash?: string): Stamp => {
     now = Math.max(now, x)
     return { day: Math.floor(now / 1440) + 1, at: now % 1440, ...(clash ? { clash } : {}) }
@@ -200,14 +204,19 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
         return
       default:
         if (natural && s.k === 'user' && (s.lat !== undefined || s.part)) {
-          if (s.part) now += s.gap ?? 0
+          // J438 (every seed, time): the rest of one message never runs past bedtime (it was typed in one go).
+          if (s.part) now = phase === 'after' && now - 1 < bedAt ? Math.min(now + (s.gap ?? 0), Math.max(now - 1, bedAt - 1)) : now + (s.gap ?? 0)
           else {
             // The fastest it could have been typed (at a slow 20 words a minute), so a clamp never makes it instant.
             const floor = now + Math.min(s.lat ?? 1, 1 + (s.kind === 'typed' ? Math.ceil(words(s.text) / 20) : 0))
             const want = now + (s.lat ?? 1)
             if (phase === 'before') now = Math.max(floor, Math.min(want, offerPlayAt - 10))
             else if (phase === 'after') {
-              if (want < bedAt) now = want
+              // J438 (every seed, N17/time): the whole message (its later bubbles too) must be typed before bed, or it is
+              // sent in the morning.
+              let rest = 0
+              for (let j = i + 1; j < steps.length; j++) { const x = steps[j]; if (x.k !== 'user' || !x.part) break; rest += Math.ceil(words(x.text) / 40) }
+              if (want + rest < bedAt) now = want
               else if (early) now = Math.max(floor, bedAt)
               else { phase = 'morning'; now = Math.max(floor, morningAt() + ((s.lat ?? 0) % 40)) }
             } else now = want
@@ -230,10 +239,9 @@ export function stampChapter(p: Persona | Pick<Persona, 'id'>, c: Chapter, steps
         }
         out.push(stamp(now))
         // J436 (N34): after a question the person leaves unanswered, the coach waits before its next bubble (the person
-        // went quiet; the offer is not sent a minute later). Never later than 10 minutes before bed.
+        // went quiet; the offer is not sent a minute later). Never later than 5 minutes before their next bedtime (J438).
         if (s.k === 'silent' && s.wait && phase === 'before') {
-          const bedAbs = A(first, r.bed) + (r.bed < r.chat ? 1440 : 0)
-          now = Math.max(now, Math.min(now + s.wait, bedAbs - 10))
+          now = Math.max(now, Math.min(now + s.wait, nextBed - 5))
         }
         if (s.k === 'user' && phase === 'before' && s.text === 'Ready' && steps[i - 1]?.k === 'ai') {
           const q = steps[i - 1]

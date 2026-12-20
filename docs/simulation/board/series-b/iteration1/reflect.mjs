@@ -12,6 +12,24 @@
 // `kind` marks a fact the coach may remember (C2): hypothesis, people, event. `gist` is how the coach names it later.
 
 export const META = {
+  // ---- J438 (every seed, N4): short add-ons and messages that, with a word before them, reach six words ----
+  'still tired but less wired': { r: 'Less wired, even if still tired.' },
+  'quiet ward last night': { r: 'A quiet ward for once.' },
+  'blinds worked for once': { r: 'The blinds did their job.' },
+  'didnt wake at noon': { r: 'No waking at noon this time.' },
+  'still at my desk, skip': { r: 'Long day at the desk, then. Skipping is fine.' },
+  'kids still up, maybe later': { r: 'Fair enough with the kids still up. Later works, or not at all.' },
+  'little one awake, cant': { r: 'Fair enough with the little one awake. Another time.' },
+  'too late now, tomorrow': { r: 'Fine, tomorrow it is.' },
+  'Too late now, tomorrow?': { r: 'Tomorrow works fine.' },
+  'Not this evening, I am afraid.': { r: 'That’s fine, another evening.' },
+  'Skipping today, late deploy.': { r: 'Fair enough, the deploy comes first.' },
+  'talked to mum, a bit better': { r: 'Talking to your mum helped a bit.' },
+  'done, waiting for marks': { r: 'Done, and now the wait for marks.' },
+  'survived exam week': { r: 'Exam week survived.' },
+  'It was a hard day, as expected.': { r: 'A hard day, as you thought it would be.' },
+  'It was lovely having her here.': { r: 'Lovely to have her there.' },
+  'The house felt full for a while.': { r: 'The house full for a while.' },
   // ---- maya (lengths.mjs MORE / LONG / QMORE / STORY, voices.mjs, voices3.mjs) ----
   'actually shut the laptop before eleven': { r: 'Laptop shut before eleven. That was you deciding the day was over.' },
   'didnt check slack in bed for once': { r: 'No Slack in bed for once. That’s a real change.' },
@@ -77,7 +95,7 @@ export const META = {
   'too tired to even sit down properly': { r: 'Too tired even to sit down.' },
   'kids asleep early, had a minute': { r: 'Kids asleep early, a minute for you.' },
   'what if something happens to them': { r: 'That fear that something happens to them. It’s a heavy one at night.' },
-  'it was the first thing in my head': { r: 'First thing in your head is good.' },
+  'it was the first thing in my head': { r: 'That works, the first thing in your head.' },
   'i can try another one later': { r: 'That one works, no need for another.' },
   'honestly a nice evening for once. kids went to bed early, husband was home so i didnt have to do everything, and i actually sat down with a tea and nobody needed anything. didnt even think about the bills, which is rare for me':
     { r: 'Kids down early, help at home, tea and no bills in your head.' },
@@ -109,7 +127,7 @@ export const META = {
   'I found one of her cardigans in the wardrobe.': { r: 'Finding one of her cardigans in the wardrobe. That would stop anyone.' },
   'Nobody rang, which is not unusual, but still.': { r: 'Nobody rang. Not unusual, and it still lands.' },
   'I meant to go to the club but could not face it.': { r: 'You meant to go to the club and couldn’t face it today.' },
-  'The evenings are the hardest part, I find.': { r: 'The evenings are the hardest part. That makes sense.' },
+  'The evenings are the hardest part, I find.': { r: 'So the evenings are still the hardest. That makes sense.' },
   'Had a good walk by the river.': { r: 'A good walk by the river. Glad you got out.', kind: 'place', gist: 'the river walks' },
   'Listened to the radio for a while.': { r: 'A while with the radio. Good company.' },
   'A neighbour stopped by for tea.': { r: 'A neighbour in for tea. Company helps.', kind: 'people', gist: 'your neighbour' },
@@ -228,7 +246,7 @@ export const META = {
   'another no from a fund today': { r: 'Another no from a fund. That’s a hard one.' },
   'kinda feel like im wasting time here': { r: 'Feeling like this is wasted time. Fair to say.' },
   'idk if thats the right answer lol': { r: 'No right answer. That one works.' },
-  'kinda made that up on the spot': { r: 'Made up on the spot still counts.' },
+  'kinda made that up on the spot': { r: 'That still counts, even made up on the spot.' },
   'ok not gonna lie today was good. investor call went better than expected, they want a second meeting next week. went for a run after, didnt open my laptop till nine. slept like a normal person. weird feeling lol':
     { r: 'A second meeting, a run, laptop shut till nine. Slept like a normal person.' },
   'idk man same as always. calls all day, deck changes, cofounder and i argued about pricing again. i do the listening thing at night but im kinda sceptical it does much, my brain is still running through numbers when i lie down':

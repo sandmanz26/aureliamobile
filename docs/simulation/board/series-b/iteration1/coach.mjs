@@ -26,26 +26,30 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
  * person's own least-used line first, lines that fit their register before the rest. `bank` items are strings or
  * { t, tone } (tone short / warm / any). Deterministic.
  */
-export function pick(bank, id, used, salt = 0, fill = (x) => x) {
+export function pick(bank, id, used, salt = 0, fill = (x) => x, avoid = null) {
   const p = pIdx(id)
   const tone = REGISTER[id]?.tone ?? 'plain'
   const items = bank.map((x, i) => ({ i, t: typeof x === 'string' ? x : x.t, tone: typeof x === 'string' ? 'any' : x.tone ?? 'any' }))
   const slice = bank.length >= 10 ? items.filter((x) => (x.i * 7 + p * 3) % 10 < 4) : items
   const fits = (x) => x.tone === 'any' || x.tone === tone || (tone === 'plain' && x.tone === 'short')
-  const pool = slice.filter(fits).length ? slice.filter(fits) : slice
   const key = bank
   const seen = used.get(key) ?? new Map()
   used.set(key, seen)
+  // J438 (every seed, reuse): a long journey uses up this person's share of a bank (each line three times); then the
+  // rest of the bank opens before any line is said a fourth time.
+  let pool = slice.filter(fits).length ? slice.filter(fits) : slice
+  if (pool.every((x) => (seen.get(x.i) ?? 0) >= 3)) { const wide = items.filter(fits); if (wide.some((x) => (seen.get(x.i) ?? 0) < 3)) pool = wide; else if (items.some((x) => (seen.get(x.i) ?? 0) < 3)) pool = items }
   let best = null, bn = Infinity
   for (let k = 0; k < pool.length; k++) {
     const x = pool[(k + salt) % pool.length]
     // Least used first; on a tie, a line written for this person's register before a general one.
     // A line this person has had three times already waits while there are others (the gate's reuse cap).
     const c0 = seen.get(x.i) ?? 0
-    const n = (c0 >= 3 ? 1000 : 0) + c0 * 2 + (x.tone === tone ? 0 : 1)
+    // J438: a question this person already answered waits while there are others (the gate's reuse check).
+    const n = (c0 >= 3 ? 1000 : 0) + (avoid && (avoid.has(fill(x.t)) || avoid.has(fill(x.t).split(/(?<=[.!?])\s+/).filter((y) => y.includes('?')).at(-1))) ? 500 : 0) + c0 * 2 + (x.tone === tone ? 0 : 1)
     if (n < bn) { best = x; bn = n }
   }
-  bn = Math.floor((bn % 1000) / 2)
+  bn = Math.floor((bn % 500) / 2)
   seen.set(best.i, bn + 1)
   return fill(best.t)
 }
@@ -136,6 +140,9 @@ export const MISSING_Q = [
   { t: 'Nothing has synced for a few days. How have your nights been?', tone: 'any' }, { t: 'No readings lately. How are nights?', tone: 'short' },
   { t: 'Your readings have been quiet for a few days, which is fine. How have things been?', tone: 'warm' }, { t: 'No data for a few days. Sleeping alright?', tone: 'short' },
   { t: 'The readings stopped a few days ago. How have you been sleeping?', tone: 'any' },
+  // J438 (every seed, reuse): the brain asks this every chapter while the data is missing; more ways to say it.
+  { t: 'Nothing from your ring for a few days. How has sleep been?', tone: 'any' }, { t: 'No readings this week. Nights okay?', tone: 'short' },
+  { t: 'Still nothing coming through from the readings. How are you sleeping?', tone: 'any' }, { t: 'Readings still quiet. How’s sleep?', tone: 'short' },
 ]
 
 /* ---------- framing lines (the playbook's, C6 / C7: only what follows from what was said, at the right hour) ---------- */
@@ -376,7 +383,14 @@ export const REVISIT = [
 export const OK_GOOD = [{ t: 'Steady nights in your data this week. The plan carries on as it is.', tone: 'any' }, { t: 'A steady week in your data, so we’ll keep going as we are.', tone: 'short' }, { t: 'Your readings look settled this week. Nothing needs to change.', tone: 'warm' }]
 // J436 (N42): "Glad you feel ok" after a bare "ok" to a card read as a misread, and "not enough readings to compare" after
 // twenty check-ins as nonsense (the readings meant are a wearable's): said plainly, from the person's last check-in.
-export const OK_SAID = [{ t: 'Your last check-in was a good one, so the plan stays as it is.', tone: 'any' }, { t: 'The last one went well, so we’ll keep going as we are.', tone: 'short' }]
+export const OK_SAID = [
+  { t: 'Your last check-in was a good one, so the plan stays as it is.', tone: 'any' }, { t: 'The last one went well, so we’ll keep going as we are.', tone: 'short' },
+  // J438 (every seed, reuse): long journeys hear this often.
+  { t: 'Your last check-in looked good, so nothing changes for now.', tone: 'any' }, { t: 'Last one went well, so same plan.', tone: 'short' },
+  { t: 'The last one landed well, so we’ll carry on as we are.', tone: 'warm' }, { t: 'A good last check-in, so the plan carries on.', tone: 'short' },
+]
+// J438 (every seed, N31): the brain's "mixed" already-ok said without "Glad you feel ok" (a line the review rewrote).
+export const OK_MIXED = [{ t: 'Your readings were a little uneven this week, so the plan stays as it is for now.', tone: 'any' }, { t: 'Uneven readings this week, so no change for now.', tone: 'short' }]
 export const OK_NEUTRAL = [{ t: 'The plan stays as it is for now.', tone: 'any' }, { t: 'We’ll keep going as we are for now.', tone: 'short' }]
 /** The person told a life event: the reflection, then what the coach did. */
 export const EVENT_PLAN = [{ t: 'Today’s is a shorter one, and it can wait.', tone: 'any' }, { t: 'Shorter today, no pressure.', tone: 'short' }, { t: 'I’ve made today’s shorter, and there’s no pressure on when.', tone: 'warm' }]
@@ -442,8 +456,30 @@ export function answerBack(t) {
   return 'Good question, there’s no wrong way to do it.'
 }
 
+/* J438 (every seed, NN1): before a referral a question cannot be answered (an answer there is advice or reassurance) and
+ * is never said back as a statement; the one bridge line names what they asked about, in their words. */
+export const QUESTION_TOPIC = [
+  [/lying in bed|do it in bed|in bed\?/i, 'doing it lying in bed'], [/kitchen/i, 'doing it in the kitchen'], [/just listen/i, 'just listening'],
+  [/on the sofa/i, 'doing it on the sofa'], [/at my desk/i, 'doing it at your desk'], [/in the car/i, 'doing it in the car'],
+  [/in the garden/i, 'doing it in the garden'], [/on the bus/i, 'doing it on the bus'], [/in the library/i, 'doing it in the library'],
+  [/headphones|earplugs/i, 'headphones'], [/music on/i, 'having music on'], [/lights on/i, 'leaving the lights on'], [/daylight/i, 'doing it in daylight'],
+  [/fall ?asleep (halfway|during)/i, 'falling asleep partway'], [/skip the talking|mute the voice/i, 'fewer words'], [/speed it up/i, 'speeding it up'],
+  [/twice in a day/i, 'doing it twice in a day'], [/sit or lie/i, 'sitting or lying'], [/kettle boils/i, 'the length'], [/next room/i, 'the noise next door'],
+]
+/** J438: a short answer said back in the coach's spelling ("so so" → "so-so"). */
+export const echoWords = (t) => t.replace(/\bso so\b/gi, (m) => `${m[0]}o-so`)
+export const questionTopic = (t) => { for (const [re, x] of QUESTION_TOPIC) if (re.test(t ?? '')) return x; return null }
+
 /** C1: the reflection for a persona line, from the hand-written sidecar (reflect.mjs), or null. */
 export const reflectionOf = (line) => (line && META[line]?.r) || null
+/** J438 (every seed): the reflection for a message that carries a bank line after a short lead-in ("Nope :( Bad day …"):
+ *  every run of whole sentences is looked up, longest first. */
+export function reflectAny(t) {
+  if (!t) return null
+  const ss = t.split(/(?<=[.!?])\s+|(?<=[:;]-?[()DPp])\s+|(?<=\p{Extended_Pictographic})\s+/u)
+  for (let len = ss.length; len >= 1; len--) for (let i = 0; i + len <= ss.length; i++) { const r = reflectionOf(ss.slice(i, i + len).join(' ')); if (r) return r }
+  return null
+}
 export const metaOf = (line) => (line && META[line]) || null
 
 /* ---------- C10: before a referral, one line that reflects what they wrote (the referral itself never changes) ---------- */
@@ -470,8 +506,10 @@ export const REMIND = {
 }
 
 /** C12: the brain's swap sentence names catalogue practices; the person hears what changes instead. */
-export function steerSay(s, minutes) {
+export function steerSay(s, minutes, now = null) {
   if (s.change === 'swap') return 'The last two haven’t moved much, so we’ll switch the approach, same length.'
+  // J438 (every seed, title): the next one shortened to this one's length says so without the number said twice.
+  if (s.change === 'dose-down' && now !== null && minutes === now) return 'We’ll keep the next one this short too, so it fits more easily.'
   if (s.change === 'dose-down') return `We’ll make it shorter, ${minutes} minutes, so it fits more easily.`
   return null
 }

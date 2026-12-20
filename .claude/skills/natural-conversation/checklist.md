@@ -39,6 +39,8 @@ Companion to `SKILL.md`. Copy the relevant section into the request file and tic
 - [ ] Series A reproduction checks still byte-identical.
 - [ ] Phase A only: strip-and-compare identical on every outcome number.
 - [ ] `node docs/simulation/board/series-b/audit/naturalness.mjs --check` exits 0.
+- [ ] `node docs/simulation/board/series-b/audit/seeds.mjs --write` then `--check` exits 0: the gate on every seed the
+      iteration shows or summarises (J438), rate checks on its cohort.
 - [ ] Every implemented N check inside its threshold (`SKILL.md` §5.2).
 - [ ] `npx vitest run --maxWorkers=2 src/admin/data/simulation` passes (`personaVoice`, `naturalness`,
       `naturalConversationSkill`, iteration tests).

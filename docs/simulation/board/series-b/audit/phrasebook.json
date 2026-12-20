@@ -2,12 +2,12 @@
  "reviewed": "2026-12-20",
  "by": "J435 review, line by line (the natural-conversation skill §6 step 0); J436 read of Iterations 4th to 6th and three other seeds, every new line read before it was accepted",
  "summary": {
-  "templates": 1504,
+  "templates": 1539,
   "unreviewed": 0,
-  "now": 1234,
+  "now": 1202,
   "before": 996,
-  "keep": 1266,
-  "rewrite": 237,
+  "keep": 1298,
+  "rewrite": 240,
   "delete": 1
  },
  "entries": [
@@ -19,15 +19,6 @@
    "verdict": "keep",
    "why": "a card title in plain words",
    "example": "Your week"
-  },
-  {
-   "side": "card",
-   "key": "What helps you most",
-   "n": 50,
-   "people": 5,
-   "verdict": "keep",
-   "why": "a card title in plain words",
-   "example": "What helps you most"
   },
   {
    "side": "card",
@@ -58,6 +49,15 @@
   },
   {
    "side": "card",
+   "key": "What helps you most",
+   "n": 39,
+   "people": 4,
+   "verdict": "keep",
+   "why": "a card title in plain words",
+   "example": "What helps you most"
+  },
+  {
+   "side": "card",
    "key": "Calendar: N commitments past N:N this week (simulated)",
    "n": 36,
    "people": 3,
@@ -68,7 +68,7 @@
   {
    "side": "card",
    "key": "Tasks still open at N:N on N nights this week: a common start of a busy mind at bedtime.",
-   "n": 35,
+   "n": 30,
    "people": 1,
    "verdict": "keep",
    "why": "a card title or line in plain words",
@@ -77,8 +77,8 @@
   {
    "side": "card",
    "key": "Too early to say what helps: {practice}, +N after N check-in (simulated).",
-   "n": 34,
-   "people": 7,
+   "n": 30,
+   "people": 6,
    "verdict": "keep",
    "why": "a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins",
    "example": "Too early to say what helps: noticing your breath, +1 after 1 check-in (simulated)."
@@ -86,7 +86,7 @@
   {
    "side": "card",
    "key": "What has helped most so far: {practice}, +N on average over N check-ins (simulated).",
-   "n": 34,
+   "n": 30,
    "people": 4,
    "verdict": "keep",
    "why": "a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins",
@@ -193,15 +193,6 @@
   },
   {
    "side": "card",
-   "key": "What has helped most so far: {practice}, +N.N on average over N check-ins (simulated).",
-   "n": 9,
-   "people": 2,
-   "verdict": "keep",
-   "why": "a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins",
-   "example": "What has helped most so far: a steady sleep routine, +1.67 on average over 3 check-ins (simulated)."
-  },
-  {
-   "side": "card",
    "key": "From feeling anxious or on edge to security",
    "n": 8,
    "people": 2,
@@ -235,6 +226,15 @@
    "verdict": "keep",
    "why": "a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins",
    "example": "Nothing has clearly helped yet: a short reflection, ±0 on average over 2 check-ins (simulated)."
+  },
+  {
+   "side": "card",
+   "key": "What has helped most so far: {practice}, +N.N on average over N check-ins (simulated).",
+   "n": 6,
+   "people": 2,
+   "verdict": "keep",
+   "why": "a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins",
+   "example": "What has helped most so far: a steady sleep routine, +1.67 on average over 3 check-ins (simulated)."
   },
   {
    "side": "card",
@@ -1039,6 +1039,15 @@
   },
   {
    "side": "coach",
+   "key": "Glad you feel {said}.",
+   "n": 12,
+   "people": 1,
+   "verdict": "rewrite",
+   "why": "J436: “Good to hear you feel ok” right after a bare “ok” to a card read as a misread, and “not enough readings to compare” after twenty check-ins as nonsense (N42); now “Your last check-in was a good one, so the plan stays as it is.” (OK_*)",
+   "example": "Glad you feel ok."
+  },
+  {
+   "side": "coach",
    "key": "Go for {when}’s N-minute {noun}?",
    "n": 12,
    "people": 2,
@@ -1522,6 +1531,15 @@
    "verdict": "rewrite",
    "why": "J436: a question built on a bare “it” or a clipped fragment, with nothing saying what it is about (N35: “Where do you hold it most?” when nobody had said what “it” was); now each question names it (“Where do you hold the tension most?”, “Is it more the clock, or tomorrow’s worries?”)",
    "example": "Are you thinking about one rough day, or the bigger picture?"
+  },
+  {
+   "side": "coach",
+   "key": "Before one is earlier than usual.",
+   "n": 6,
+   "people": 1,
+   "verdict": "rewrite",
+   "why": "J438: their words made the subject of a full clause before the reaction reads stilted (“Before one is earlier than usual. Nice.”); a person reacts first or keeps their words a fragment (N52): now “Earlier than usual, nice.”",
+   "example": "Before one is earlier than usual."
   },
   {
    "side": "coach",
@@ -2209,6 +2227,15 @@
   },
   {
    "side": "coach",
+   "key": "Short again while the {gist} lasts.",
+   "n": 1,
+   "people": 1,
+   "verdict": "rewrite",
+   "why": "J438: “while the tax returns lasts” broke agreement; now “Short again while {gist} is on.”",
+   "example": "Short again while the quarter-end close lasts."
+  },
+  {
+   "side": "coach",
    "key": "The {gist} still.",
    "n": 1,
    "people": 1,
@@ -2227,6 +2254,15 @@
   },
   {
    "side": "coach",
+   "key": "Sleep well.",
+   "n": 94,
+   "people": 8,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Sleep well."
+  },
+  {
+   "side": "coach",
    "key": "{Said}, okay.",
    "n": 74,
    "people": 8,
@@ -2236,30 +2272,30 @@
   },
   {
    "side": "coach",
-   "key": "Sleep well.",
-   "n": 64,
-   "people": 8,
+   "key": "Get some sleep.",
+   "n": 68,
+   "people": 5,
    "verdict": "keep",
    "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Sleep well."
+   "example": "Get some sleep."
   },
   {
    "side": "coach",
    "key": "How do you feel now?",
-   "n": 58,
-   "people": 6,
+   "n": 64,
+   "people": 7,
    "verdict": "keep",
    "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
    "example": "How do you feel now?"
   },
   {
    "side": "coach",
-   "key": "Good.",
-   "n": 54,
+   "key": "Rest now.",
+   "n": 64,
    "people": 5,
    "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Good."
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Rest now."
   },
   {
    "side": "coach",
@@ -2287,6 +2323,15 @@
    "verdict": "keep",
    "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
    "example": "How do you feel?"
+  },
+  {
+   "side": "coach",
+   "key": "Rest well.",
+   "n": 50,
+   "people": 4,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Rest well."
   },
   {
    "side": "coach",
@@ -2344,12 +2389,21 @@
   },
   {
    "side": "coach",
-   "key": "Your check-ins so far:",
-   "n": 41,
-   "people": 6,
+   "key": "Get some {noun}.",
+   "n": 40,
+   "people": 4,
    "verdict": "keep",
-   "why": "FRAME: what the chapter is like, said as a description, not an order (C6, J435)",
-   "example": "Your check-ins so far:"
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Get some rest."
+  },
+  {
+   "side": "coach",
+   "key": "Good.",
+   "n": 40,
+   "people": 4,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Good."
   },
   {
    "side": "coach",
@@ -2362,12 +2416,30 @@
   },
   {
    "side": "coach",
+   "key": "how are you feeling?",
+   "n": 38,
+   "people": 4,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "how are you feeling?"
+  },
+  {
+   "side": "coach",
    "key": "Okay.",
    "n": 38,
    "people": 4,
    "verdict": "keep",
    "why": "CANT_BACK: still in the bank, reviewed; not said in this run",
    "example": "Okay."
+  },
+  {
+   "side": "coach",
+   "key": "Sorry.",
+   "n": 38,
+   "people": 5,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Sorry."
   },
   {
    "side": "coach",
@@ -2380,30 +2452,12 @@
   },
   {
    "side": "coach",
-   "key": "Get some sleep.",
-   "n": 36,
-   "people": 3,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Get some sleep."
-  },
-  {
-   "side": "coach",
    "key": "One more {when}, if you’re up for it.",
    "n": 36,
    "people": 5,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "One more today, if you’re up for it."
-  },
-  {
-   "side": "coach",
-   "key": "Rest now.",
-   "n": 36,
-   "people": 5,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Rest now."
   },
   {
    "side": "coach",
@@ -2416,21 +2470,21 @@
   },
   {
    "side": "coach",
-   "key": "how are you feeling?",
-   "n": 34,
-   "people": 4,
-   "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "how are you feeling?"
-  },
-  {
-   "side": "coach",
    "key": "Now?",
    "n": 34,
    "people": 5,
    "verdict": "keep",
    "why": "CONSENT_Q: still in the bank, reviewed; not said in this run",
    "example": "Now?"
+  },
+  {
+   "side": "coach",
+   "key": "Your check-ins so far:",
+   "n": 34,
+   "people": 5,
+   "verdict": "keep",
+   "why": "FRAME: what the chapter is like, said as a description, not an order (C6, J435)",
+   "example": "Your check-ins so far:"
   },
   {
    "side": "coach",
@@ -2443,33 +2497,6 @@
   },
   {
    "side": "coach",
-   "key": "Nothing to fix {when}.",
-   "n": 32,
-   "people": 8,
-   "verdict": "keep",
-   "why": "FRAME: what the chapter is like, said as a description, not an order (C6, J435)",
-   "example": "Nothing to fix tonight."
-  },
-  {
-   "side": "coach",
-   "key": "Rest well.",
-   "n": 32,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Rest well."
-  },
-  {
-   "side": "coach",
-   "key": "Sorry.",
-   "n": 32,
-   "people": 5,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Sorry."
-  },
-  {
-   "side": "coach",
    "key": "{Said} it is.",
    "n": 30,
    "people": 5,
@@ -2479,21 +2506,21 @@
   },
   {
    "side": "coach",
-   "key": "A bit easier, then.",
-   "n": 30,
-   "people": 3,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "A bit easier, then."
-  },
-  {
-   "side": "coach",
    "key": "How are you doing now, compared with before?",
    "n": 30,
    "people": 3,
    "verdict": "keep",
    "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
    "example": "How are you doing now, compared with before?"
+  },
+  {
+   "side": "coach",
+   "key": "How are you feeling, before you sleep?",
+   "n": 30,
+   "people": 3,
+   "verdict": "keep",
+   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
+   "example": "How are you feeling, before you sleep?"
   },
   {
    "side": "coach",
@@ -2512,24 +2539,6 @@
    "verdict": "keep",
    "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
    "example": "How do you feel now, compared with when you started?"
-  },
-  {
-   "side": "coach",
-   "key": "Nothing new to learn in this one.",
-   "n": 30,
-   "people": 3,
-   "verdict": "keep",
-   "why": "REVISIT: a repeat said once, plainly",
-   "example": "Nothing new to learn in this one."
-  },
-  {
-   "side": "coach",
-   "key": "Still not great, then.",
-   "n": 30,
-   "people": 3,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Still not great, then."
   },
   {
    "side": "coach",
@@ -2569,12 +2578,30 @@
   },
   {
    "side": "coach",
-   "key": "Sorry it’s still hard.",
+   "key": "Nothing new to learn in this one.",
+   "n": 29,
+   "people": 3,
+   "verdict": "keep",
+   "why": "REVISIT: a repeat said once, plainly",
+   "example": "Nothing new to learn in this one."
+  },
+  {
+   "side": "coach",
+   "key": "Still not great, then.",
    "n": 28,
    "people": 3,
    "verdict": "keep",
    "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Sorry it’s still hard."
+   "example": "Still not great, then."
+  },
+  {
+   "side": "coach",
+   "key": "Still not great.",
+   "n": 28,
+   "people": 3,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Still not great."
   },
   {
    "side": "coach",
@@ -2587,6 +2614,24 @@
   },
   {
    "side": "coach",
+   "key": "A little better.",
+   "n": 26,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "A little better."
+  },
+  {
+   "side": "coach",
+   "key": "Better than before.",
+   "n": 26,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Better than before."
+  },
+  {
+   "side": "coach",
    "key": "Is it more the clock, or tomorrow’s worries?",
    "n": 26,
    "people": 5,
@@ -2596,12 +2641,12 @@
   },
   {
    "side": "coach",
-   "key": "Sorry it didn’t lift.",
+   "key": "Nothing to fix {when}.",
    "n": 26,
-   "people": 2,
+   "people": 7,
    "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Sorry it didn’t lift."
+   "why": "FRAME: what the chapter is like, said as a description, not an order (C6, J435)",
+   "example": "Nothing to fix tonight."
   },
   {
    "side": "coach",
@@ -2632,21 +2677,21 @@
   },
   {
    "side": "coach",
-   "key": "This one moves from your head into your body.",
-   "n": 25,
-   "people": 5,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one moves from your head into your body."
-  },
-  {
-   "side": "coach",
    "key": "{when}’s N-minute {noun} now, or later?",
    "n": 24,
    "people": 3,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Tonight’s 7-minute wind-down now, or later?"
+  },
+  {
+   "side": "coach",
+   "key": "A bit easier, then.",
+   "n": 24,
+   "people": 3,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "A bit easier, then."
   },
   {
    "side": "coach",
@@ -2668,15 +2713,6 @@
   },
   {
    "side": "coach",
-   "key": "How are you feeling, before you sleep?",
-   "n": 24,
-   "people": 3,
-   "verdict": "keep",
-   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
-   "example": "How are you feeling, before you sleep?"
-  },
-  {
-   "side": "coach",
    "key": "How are you now?",
    "n": 24,
    "people": 3,
@@ -2695,21 +2731,12 @@
   },
   {
    "side": "coach",
-   "key": "This time you lead, and the voice follows.",
-   "n": 24,
-   "people": 3,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This time you lead, and the voice follows."
-  },
-  {
-   "side": "coach",
-   "key": "We’re staying on this part of the plan a little longer.",
+   "key": "Sorry it’s still hard.",
    "n": 24,
    "people": 2,
    "verdict": "keep",
-   "why": "REVISIT: a repeat said once, plainly",
-   "example": "We’re staying on this part of the plan a little longer."
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Sorry it’s still hard."
   },
   {
    "side": "coach",
@@ -2728,15 +2755,6 @@
    "verdict": "keep",
    "why": "CHIP_SAY: an action or state said back in words (J435)",
    "example": "You tense up, then."
-  },
-  {
-   "side": "coach",
-   "key": "You lead this one, and the voice follows.",
-   "n": 24,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "You lead this one, and the voice follows."
   },
   {
    "side": "coach",
@@ -2767,48 +2785,30 @@
   },
   {
    "side": "coach",
+   "key": "Glad it eased a bit.",
+   "n": 22,
+   "people": 3,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Glad it eased a bit."
+  },
+  {
+   "side": "coach",
+   "key": "how do you feel?",
+   "n": 22,
+   "people": 3,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "how do you feel?"
+  },
+  {
+   "side": "coach",
    "key": "Sorry the last one didn’t lift.",
    "n": 22,
    "people": 4,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Sorry the last one didn’t lift."
-  },
-  {
-   "side": "coach",
-   "key": "Still hard.",
-   "n": 22,
-   "people": 4,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Still hard."
-  },
-  {
-   "side": "coach",
-   "key": "Still not great.",
-   "n": 22,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Still not great."
-  },
-  {
-   "side": "coach",
-   "key": "That’s fine.",
-   "n": 22,
-   "people": 4,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "That’s fine."
-  },
-  {
-   "side": "coach",
-   "key": "This one helps you look back on a bad night without dwelling on it.",
-   "n": 22,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one helps you look back on a bad night without dwelling on it."
   },
   {
    "side": "coach",
@@ -2857,6 +2857,15 @@
   },
   {
    "side": "coach",
+   "key": "Done.",
+   "n": 20,
+   "people": 3,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "Done."
+  },
+  {
+   "side": "coach",
    "key": "fewer prompts, the same, or silence at the end?",
    "n": 20,
    "people": 4,
@@ -2881,15 +2890,6 @@
    "verdict": "keep",
    "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
    "example": "How are you now, before you sleep?"
-  },
-  {
-   "side": "coach",
-   "key": "how do you feel?",
-   "n": 20,
-   "people": 3,
-   "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "how do you feel?"
   },
   {
    "side": "coach",
@@ -2926,6 +2926,15 @@
    "verdict": "keep",
    "why": "EVENT_PLAN: a told event changes the plan, said plainly",
    "example": "Shorter today, no pressure."
+  },
+  {
+   "side": "coach",
+   "key": "Sleep if you can.",
+   "n": 20,
+   "people": 3,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Sleep if you can."
   },
   {
    "side": "coach",
@@ -2992,39 +3001,12 @@
   },
   {
    "side": "coach",
-   "key": "Sitting is fine for this one.",
-   "n": 19,
-   "people": 4,
-   "verdict": "keep",
-   "why": "FRAME: what the chapter is like, said as a description, not an order (C6, J435)",
-   "example": "Sitting is fine for this one."
-  },
-  {
-   "side": "coach",
-   "key": "This one is for the day after a bad one.",
-   "n": 19,
-   "people": 3,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is for the day after a bad one."
-  },
-  {
-   "side": "coach",
    "key": "Up for {when}’s N-minute {noun}?",
    "n": 19,
    "people": 3,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Up for this afternoon’s 7-minute reset?"
-  },
-  {
-   "side": "coach",
-   "key": "{Said} first, then this one.",
-   "n": 18,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "Tea first, then this one."
   },
   {
    "side": "coach",
@@ -3055,30 +3037,21 @@
   },
   {
    "side": "coach",
+   "key": "And how are you feeling now?",
+   "n": 18,
+   "people": 3,
+   "verdict": "keep",
+   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
+   "example": "And how are you feeling now?"
+  },
+  {
+   "side": "coach",
    "key": "And now, compared with before?",
    "n": 18,
    "people": 2,
    "verdict": "keep",
    "why": "plain; dropped when the check-in bank was rewritten as a whole (not banned)",
    "example": "And now, compared with before?"
-  },
-  {
-   "side": "coach",
-   "key": "Better than before.",
-   "n": 18,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Better than before."
-  },
-  {
-   "side": "coach",
-   "key": "Glad it eased a bit.",
-   "n": 18,
-   "people": 3,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Glad it eased a bit."
   },
   {
    "side": "coach",
@@ -3190,12 +3163,39 @@
   },
   {
    "side": "coach",
+   "key": "Still heavy, then.",
+   "n": 18,
+   "people": 3,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Still heavy, then."
+  },
+  {
+   "side": "coach",
+   "key": "This time you lead, and the voice follows.",
+   "n": 18,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This time you lead, and the voice follows."
+  },
+  {
+   "side": "coach",
    "key": "Want to do {when}’s N-minute {noun} now?",
    "n": 18,
    "people": 2,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Want to do tonight’s 6-minute wind-down now?"
+  },
+  {
+   "side": "coach",
+   "key": "We’re staying on this part of the plan a little longer.",
+   "n": 18,
+   "people": 1,
+   "verdict": "keep",
+   "why": "REVISIT: a repeat said once, plainly",
+   "example": "We’re staying on this part of the plan a little longer."
   },
   {
    "side": "coach",
@@ -3217,30 +3217,21 @@
   },
   {
    "side": "coach",
-   "key": "This one is yours to lead.",
+   "key": "This one moves from your head into your body.",
    "n": 17,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is yours to lead."
-  },
-  {
-   "side": "coach",
-   "key": "You set the pace in this one, and the voice keeps up.",
-   "n": 17,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "You set the pace in this one, and the voice keeps up."
-  },
-  {
-   "side": "coach",
-   "key": "{Said}.",
-   "n": 16,
    "people": 3,
    "verdict": "keep",
-   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
-   "example": "Coffee and spite."
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one moves from your head into your body."
+  },
+  {
+   "side": "coach",
+   "key": "{Said} first, then this one.",
+   "n": 16,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "Tea first, then this one."
   },
   {
    "side": "coach",
@@ -3262,6 +3253,15 @@
   },
   {
    "side": "coach",
+   "key": "Before you put the phone down:",
+   "n": 16,
+   "people": 3,
+   "verdict": "keep",
+   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
+   "example": "Before you put the phone down:"
+  },
+  {
+   "side": "coach",
    "key": "Either way, it’s ready.",
    "n": 16,
    "people": 4,
@@ -3271,21 +3271,12 @@
   },
   {
    "side": "coach",
-   "key": "How are you feeling after that?",
+   "key": "How are you feeling, now it’s done?",
    "n": 16,
-   "people": 2,
+   "people": 3,
    "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "How are you feeling after that?"
-  },
-  {
-   "side": "coach",
-   "key": "How do you feel after that one?",
-   "n": 16,
-   "people": 2,
-   "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "How do you feel after that one?"
+   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
+   "example": "How are you feeling, now it’s done?"
   },
   {
    "side": "coach",
@@ -3295,6 +3286,15 @@
    "verdict": "keep",
    "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
    "example": "how do you feel now?"
+  },
+  {
+   "side": "coach",
+   "key": "Sorry it didn’t lift.",
+   "n": 16,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Sorry it didn’t lift."
   },
   {
    "side": "coach",
@@ -3316,21 +3316,21 @@
   },
   {
    "side": "coach",
+   "key": "{Said}.",
+   "n": 15,
+   "people": 3,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "Coffee and spite."
+  },
+  {
+   "side": "coach",
    "key": "{when}’s N-minute {noun} is {said} whenever you are.",
    "n": 15,
    "people": 3,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Tonight’s 9-minute wind-down is ready whenever you are."
-  },
-  {
-   "side": "coach",
-   "key": "This one is about small anchors in the day.",
-   "n": 15,
-   "people": 3,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about small anchors in the day."
   },
   {
    "side": "coach",
@@ -3343,39 +3343,12 @@
   },
   {
    "side": "coach",
-   "key": "A little better.",
-   "n": 14,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "A little better."
-  },
-  {
-   "side": "coach",
    "key": "Add something small, or keep it as is:",
    "n": 14,
    "people": 3,
    "verdict": "keep",
    "why": "CHANGE: the change sheet, offered plainly with the option to keep it",
    "example": "Add something small, or keep it as is:"
-  },
-  {
-   "side": "coach",
-   "key": "Before you put the phone down:",
-   "n": 14,
-   "people": 3,
-   "verdict": "keep",
-   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
-   "example": "Before you put the phone down:"
-  },
-  {
-   "side": "coach",
-   "key": "Done.",
-   "n": 14,
-   "people": 2,
-   "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "Done."
   },
   {
    "side": "coach",
@@ -3388,15 +3361,6 @@
   },
   {
    "side": "coach",
-   "key": "Get some {noun}.",
-   "n": 14,
-   "people": 3,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Get some rest."
-  },
-  {
-   "side": "coach",
    "key": "how are you feeling now?",
    "n": 14,
    "people": 2,
@@ -3406,21 +3370,21 @@
   },
   {
    "side": "coach",
+   "key": "How do you feel after that one?",
+   "n": 14,
+   "people": 2,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "How do you feel after that one?"
+  },
+  {
+   "side": "coach",
    "key": "Last thing before sleep:",
    "n": 14,
    "people": 2,
    "verdict": "keep",
    "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
    "example": "Last thing before sleep:"
-  },
-  {
-   "side": "coach",
-   "key": "No rush.",
-   "n": 14,
-   "people": 2,
-   "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "No rush."
   },
   {
    "side": "coach",
@@ -3451,12 +3415,57 @@
   },
   {
    "side": "coach",
+   "key": "Sitting is fine for this one.",
+   "n": 14,
+   "people": 3,
+   "verdict": "keep",
+   "why": "FRAME: what the chapter is like, said as a description, not an order (C6, J435)",
+   "example": "Sitting is fine for this one."
+  },
+  {
+   "side": "coach",
+   "key": "Sleep when you can.",
+   "n": 14,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Sleep when you can."
+  },
+  {
+   "side": "coach",
    "key": "Start {when}’s N-minute {noun}?",
    "n": 14,
    "people": 3,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Start tonight’s 7-minute breather?"
+  },
+  {
+   "side": "coach",
+   "key": "Still hard, then.",
+   "n": 14,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Still hard, then."
+  },
+  {
+   "side": "coach",
+   "key": "Still low, then.",
+   "n": 14,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Still low, then."
+  },
+  {
+   "side": "coach",
+   "key": "That’s fine.",
+   "n": 14,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "That’s fine."
   },
   {
    "side": "coach",
@@ -3469,12 +3478,12 @@
   },
   {
    "side": "coach",
-   "key": "This one is the short, simple version, and it works on any kind of day.",
+   "key": "Try to get some {noun}.",
    "n": 14,
    "people": 3,
    "verdict": "keep",
-   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
-   "example": "This one is the short, simple version, and it works on any kind of day."
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Try to get some rest."
   },
   {
    "side": "coach",
@@ -3487,15 +3496,6 @@
   },
   {
    "side": "coach",
-   "key": "Your last check-in was a good one, so the plan stays as it is.",
-   "n": 14,
-   "people": 2,
-   "verdict": "keep",
-   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
-   "example": "Your last check-in was a good one, so the plan stays as it is."
-  },
-  {
-   "side": "coach",
    "key": "Your recent check-ins:",
    "n": 14,
    "people": 3,
@@ -3505,12 +3505,12 @@
   },
   {
    "side": "coach",
-   "key": "Nothing to act on:",
+   "key": "Something from your data:",
    "n": 13,
-   "people": 2,
+   "people": 3,
    "verdict": "keep",
-   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
-   "example": "Nothing to act on:"
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "Something from your data:"
   },
   {
    "side": "coach",
@@ -3520,15 +3520,6 @@
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
    "example": "This one is about letting your body settle."
-  },
-  {
-   "side": "coach",
-   "key": "This one is about making it part of your routine.",
-   "n": 13,
-   "people": 3,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about making it part of your routine."
   },
   {
    "side": "coach",
@@ -3631,15 +3622,6 @@
   },
   {
    "side": "coach",
-   "key": "And how are you feeling now?",
-   "n": 12,
-   "people": 2,
-   "verdict": "keep",
-   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
-   "example": "And how are you feeling now?"
-  },
-  {
-   "side": "coach",
    "key": "Any of these, or none:",
    "n": 12,
    "people": 2,
@@ -3673,15 +3655,6 @@
    "verdict": "keep",
    "why": "CHIP_Q: a question each chip answers (C5)",
    "example": "fewer prompts, the same as now, or silence at the end?"
-  },
-  {
-   "side": "coach",
-   "key": "Glad you feel {said}.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
-   "example": "Glad you feel ok."
   },
   {
    "side": "coach",
@@ -3802,15 +3775,6 @@
   },
   {
    "side": "coach",
-   "key": "Same, then.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Same, then."
-  },
-  {
-   "side": "coach",
    "key": "Shall I start {when}’s N-minute {noun}?",
    "n": 12,
    "people": 2,
@@ -3847,15 +3811,6 @@
   },
   {
    "side": "coach",
-   "key": "Sleep when you can.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Sleep when you can."
-  },
-  {
-   "side": "coach",
    "key": "Small and repeatable beats perfect.",
    "n": 12,
    "people": 2,
@@ -3865,21 +3820,12 @@
   },
   {
    "side": "coach",
-   "key": "Something from your data:",
+   "key": "Still hard.",
    "n": 12,
-   "people": 2,
+   "people": 3,
    "verdict": "keep",
-   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
-   "example": "Something from your data:"
-  },
-  {
-   "side": "coach",
-   "key": "Steady nights in your data this week.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "OK_GOOD: the brain’s “already ok” as a statement",
-   "example": "Steady nights in your data this week."
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Still hard."
   },
   {
    "side": "coach",
@@ -3889,6 +3835,15 @@
    "verdict": "keep",
    "why": "CHANGE: the change sheet, offered plainly with the option to keep it",
    "example": "Take one, or leave things as they are:"
+  },
+  {
+   "side": "coach",
+   "key": "Thanks for doing it anyway.",
+   "n": 12,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Thanks for doing it anyway."
   },
   {
    "side": "coach",
@@ -3910,30 +3865,12 @@
   },
   {
    "side": "coach",
-   "key": "The last one went well, so we’ll keep going as we are.",
-   "n": 12,
-   "people": 2,
-   "verdict": "keep",
-   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
-   "example": "The last one went well, so we’ll keep going as we are."
-  },
-  {
-   "side": "coach",
    "key": "The last seven days:",
    "n": 12,
    "people": 2,
    "verdict": "keep",
    "why": "WEEK_INTRO: a card introduced in a few plain words",
    "example": "The last seven days:"
-  },
-  {
-   "side": "coach",
-   "key": "The plan carries on as it is.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "OK_GOOD: the brain’s “already ok” as a statement",
-   "example": "The plan carries on as it is."
   },
   {
    "side": "coach",
@@ -4000,21 +3937,12 @@
   },
   {
    "side": "coach",
-   "key": "This one is about a phrase that closes the day.",
+   "key": "This one is about small anchors in the day.",
    "n": 12,
    "people": 2,
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about a phrase that closes the day."
-  },
-  {
-   "side": "coach",
-   "key": "This one is about putting your thoughts down for the day.",
-   "n": 12,
-   "people": 3,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about putting your thoughts down for the day."
+   "example": "This one is about small anchors in the day."
   },
   {
    "side": "coach",
@@ -4024,24 +3952,6 @@
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
    "example": "This one is for when it flares up."
-  },
-  {
-   "side": "coach",
-   "key": "This one stays on familiar ground.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "REVISIT: a repeat said once, plainly",
-   "example": "This one stays on familiar ground."
-  },
-  {
-   "side": "coach",
-   "key": "This one takes it into the {noun} of your day.",
-   "n": 12,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one takes it into the rest of your day."
   },
   {
    "side": "coach",
@@ -4078,15 +3988,6 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "What has helped most so far, from your own check-ins:"
-  },
-  {
-   "side": "coach",
-   "key": "What seems to work, from your check-ins:",
-   "n": 12,
-   "people": 3,
-   "verdict": "keep",
-   "why": "RANK_INTRO: a card introduced in a few plain words",
-   "example": "What seems to work, from your check-ins:"
   },
   {
    "side": "coach",
@@ -4153,21 +4054,30 @@
   },
   {
    "side": "coach",
+   "key": "You lead this one, and the voice follows.",
+   "n": 12,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "You lead this one, and the voice follows."
+  },
+  {
+   "side": "coach",
+   "key": "You set the pace in this one, and the voice keeps up.",
+   "n": 12,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "You set the pace in this one, and the voice keeps up."
+  },
+  {
+   "side": "coach",
    "key": "Your first one is short:",
    "n": 12,
    "people": 2,
    "verdict": "keep",
    "why": "FIRST_CONSENT_Q: the first offer, plainly",
    "example": "Your first one is short:"
-  },
-  {
-   "side": "coach",
-   "key": "Your readings were a little uneven this week, so the plan stays as it is for now.",
-   "n": 12,
-   "people": 1,
-   "verdict": "keep",
-   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
-   "example": "Your readings were a little uneven this week, so the plan stays as it is for now."
   },
   {
    "side": "coach",
@@ -4216,21 +4126,21 @@
   },
   {
    "side": "coach",
-   "key": "This one is about drawing a line under your thoughts.",
+   "key": "This one is yours to lead.",
    "n": 11,
-   "people": 2,
+   "people": 1,
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about drawing a line under your thoughts."
+   "example": "This one is yours to lead."
   },
   {
    "side": "coach",
-   "key": "This one is about waking in the night, and not fighting it.",
+   "key": "This one takes it into the {noun} of your day.",
    "n": 11,
    "people": 2,
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about waking in the night, and not fighting it."
+   "example": "This one takes it into the rest of your day."
   },
   {
    "side": "coach",
@@ -4252,30 +4162,21 @@
   },
   {
    "side": "coach",
-   "key": "From here it’s about doing it most days.",
+   "key": "A quick one, and then sleep:",
    "n": 10,
-   "people": 3,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "From here it’s about doing it most days."
-  },
-  {
-   "side": "coach",
-   "key": "Go easy.",
-   "n": 10,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Go easy."
-  },
-  {
-   "side": "coach",
-   "key": "How are you feeling, now it’s done?",
-   "n": 10,
-   "people": 2,
+   "people": 1,
    "verdict": "keep",
    "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
-   "example": "How are you feeling, now it’s done?"
+   "example": "A quick one, and then sleep:"
+  },
+  {
+   "side": "coach",
+   "key": "How are you feeling after that?",
+   "n": 10,
+   "people": 2,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "How are you feeling after that?"
   },
   {
    "side": "coach",
@@ -4297,12 +4198,12 @@
   },
   {
    "side": "coach",
-   "key": "This one is about looking back on the day, calmly.",
+   "key": "Sorry it’s still low.",
    "n": 10,
    "people": 3,
    "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about looking back on the day, calmly."
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Sorry it’s still low."
   },
   {
    "side": "coach",
@@ -4315,21 +4216,30 @@
   },
   {
    "side": "coach",
-   "key": "This part of the plan gets one more go.",
-   "n": 10,
+   "key": "No need to look now.",
+   "n": 9,
    "people": 2,
    "verdict": "keep",
-   "why": "REVISIT: a repeat said once, plainly",
-   "example": "This part of the plan gets one more go."
+   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
+   "example": "No need to look now."
   },
   {
    "side": "coach",
-   "key": "Still on this part of the plan.",
+   "key": "Nothing to act on:",
    "n": 9,
-   "people": 3,
+   "people": 2,
    "verdict": "keep",
-   "why": "REVISIT: a repeat said once, plainly",
-   "example": "Still on this part of the plan."
+   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
+   "example": "Nothing to act on:"
+  },
+  {
+   "side": "coach",
+   "key": "One thing from your data, nothing to act on:",
+   "n": 9,
+   "people": 2,
+   "verdict": "keep",
+   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
+   "example": "One thing from your data, nothing to act on:"
   },
   {
    "side": "coach",
@@ -4339,15 +4249,6 @@
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
    "example": "This one is about looking back on a rough night, calmly."
-  },
-  {
-   "side": "coach",
-   "key": "This part of the plan gets one more {said}.",
-   "n": 9,
-   "people": 1,
-   "verdict": "keep",
-   "why": "REVISIT: a repeat said once, plainly",
-   "example": "This part of the plan gets one more go."
   },
   {
    "side": "coach",
@@ -4375,6 +4276,15 @@
    "verdict": "keep",
    "why": "CHIP_Q: a question each chip answers (C5)",
    "example": "After a short night, what do you do now?"
+  },
+  {
+   "side": "coach",
+   "key": "From here it’s about doing it most days.",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "From here it’s about doing it most days."
   },
   {
    "side": "coach",
@@ -4441,6 +4351,15 @@
   },
   {
    "side": "coach",
+   "key": "How are you now, compared with when you started?",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "How are you now, compared with when you started?"
+  },
+  {
+   "side": "coach",
    "key": "How are you, now that’s done?",
    "n": 8,
    "people": 2,
@@ -4486,12 +4405,39 @@
   },
   {
    "side": "coach",
+   "key": "Lower this time.",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Lower this time."
+  },
+  {
+   "side": "coach",
    "key": "No problem.",
    "n": 8,
    "people": 2,
    "verdict": "keep",
    "why": "CANT_BACK: a “can’t tonight” met without pressure",
    "example": "No problem."
+  },
+  {
+   "side": "coach",
+   "key": "No rush.",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
+   "example": "No rush."
+  },
+  {
+   "side": "coach",
+   "key": "Noticed something:",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "Noticed something:"
   },
   {
    "side": "coach",
@@ -4513,15 +4459,6 @@
   },
   {
    "side": "coach",
-   "key": "One thing from your data, whenever you want it.",
-   "n": 8,
-   "people": 2,
-   "verdict": "keep",
-   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
-   "example": "One thing from your data, whenever you want it."
-  },
-  {
-   "side": "coach",
    "key": "Rest if you can.",
    "n": 8,
    "people": 2,
@@ -4540,21 +4477,21 @@
   },
   {
    "side": "coach",
-   "key": "Sorry it’s still low.",
+   "key": "Steady nights in your data this week.",
    "n": 8,
-   "people": 2,
+   "people": 1,
    "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Sorry it’s still low."
+   "why": "OK_GOOD: the brain’s “already ok” as a statement",
+   "example": "Steady nights in your data this week."
   },
   {
    "side": "coach",
-   "key": "Still hard, then.",
+   "key": "The plan carries on as it is.",
    "n": 8,
-   "people": 2,
+   "people": 1,
    "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Still hard, then."
+   "why": "OK_GOOD: the brain’s “already ok” as a statement",
+   "example": "The plan carries on as it is."
   },
   {
    "side": "coach",
@@ -4567,21 +4504,21 @@
   },
   {
    "side": "coach",
-   "key": "This is where it becomes a habit, most days around the same time.",
-   "n": 8,
-   "people": 4,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This is where it becomes a habit, most days around the same time."
-  },
-  {
-   "side": "coach",
-   "key": "This one is about a steady time, most days.",
+   "key": "This one is about looking back on the day, calmly.",
    "n": 8,
    "people": 2,
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about a steady time, most days."
+   "example": "This one is about looking back on the day, calmly."
+  },
+  {
+   "side": "coach",
+   "key": "This one is about putting your thoughts down for the day.",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is about putting your thoughts down for the day."
   },
   {
    "side": "coach",
@@ -4591,6 +4528,15 @@
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
    "example": "This one uses slow breathing on the busy thoughts."
+  },
+  {
+   "side": "coach",
+   "key": "This part of the plan gets one more go.",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "REVISIT: a repeat said once, plainly",
+   "example": "This part of the plan gets one more go."
   },
   {
    "side": "coach",
@@ -4609,6 +4555,15 @@
    "verdict": "keep",
    "why": "TYPED_Q: a question asked plainly",
    "example": "What could your own reset cue be, in a word or two?"
+  },
+  {
+   "side": "coach",
+   "key": "What seems to work, from your check-ins:",
+   "n": 8,
+   "people": 2,
+   "verdict": "keep",
+   "why": "RANK_INTRO: a card introduced in a few plain words",
+   "example": "What seems to work, from your check-ins:"
   },
   {
    "side": "coach",
@@ -4666,12 +4621,21 @@
   },
   {
    "side": "coach",
-   "key": "Something your data shows:",
+   "key": "One thing from your data, whenever you want it.",
    "n": 7,
-   "people": 1,
+   "people": 2,
    "verdict": "keep",
-   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
-   "example": "Something your data shows:"
+   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
+   "example": "One thing from your data, whenever you want it."
+  },
+  {
+   "side": "coach",
+   "key": "This one is for the day after a bad one.",
+   "n": 7,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is for the day after a bad one."
   },
   {
    "side": "coach",
@@ -4936,15 +4900,6 @@
   },
   {
    "side": "coach",
-   "key": "A quick one, and then sleep:",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "CHECKIN_LATE: near sleep the check-in is short and lets them go (J435)",
-   "example": "A quick one, and then sleep:"
-  },
-  {
-   "side": "coach",
    "key": "A roast and the crossword together.",
    "n": 6,
    "people": 1,
@@ -4996,6 +4951,15 @@
    "verdict": "keep",
    "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
    "example": "About the same, then."
+  },
+  {
+   "side": "coach",
+   "key": "About where you started.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "About where you started."
   },
   {
    "side": "coach",
@@ -5086,15 +5050,6 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Back asleep by four."
-  },
-  {
-   "side": "coach",
-   "key": "Before one is earlier than usual.",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
-   "example": "Before one is earlier than usual."
   },
   {
    "side": "coach",
@@ -5350,6 +5305,15 @@
   },
   {
    "side": "coach",
+   "key": "Earlier than usual, nice.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "Earlier than usual, nice."
+  },
+  {
+   "side": "coach",
    "key": "Egg on toast, and not much appetite for more.",
    "n": 6,
    "people": 1,
@@ -5476,18 +5440,9 @@
   },
   {
    "side": "coach",
-   "key": "From here, you lead more of it yourself.",
-   "n": 6,
-   "people": 2,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "From here, you lead more of it yourself."
-  },
-  {
-   "side": "coach",
    "key": "From your data:",
    "n": 6,
-   "people": 1,
+   "people": 2,
    "verdict": "keep",
    "why": "INSIGHT_INTRO: a card introduced in a few plain words",
    "example": "From your data:"
@@ -5584,15 +5539,6 @@
   },
   {
    "side": "coach",
-   "key": "How are nights?",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "MISSING_Q: the data ask, plainly",
-   "example": "How are nights?"
-  },
-  {
-   "side": "coach",
    "key": "How are the evenings this week?",
    "n": 6,
    "people": 1,
@@ -5662,15 +5608,6 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "How are you holding up with it?"
-  },
-  {
-   "side": "coach",
-   "key": "How are you now, compared with when you started?",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips",
-   "example": "How are you now, compared with when you started?"
   },
   {
    "side": "coach",
@@ -5851,6 +5788,15 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "How was your day?"
+  },
+  {
+   "side": "coach",
+   "key": "How’s sleep?",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "MISSING_Q: the data ask, plainly",
+   "example": "How’s sleep?"
   },
   {
    "side": "coach",
@@ -6205,12 +6151,30 @@
   },
   {
    "side": "coach",
+   "key": "Much the same, and that’s fine.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Much the same, and that’s fine."
+  },
+  {
+   "side": "coach",
    "key": "Nice.",
    "n": 6,
    "people": 1,
    "verdict": "keep",
    "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
    "example": "Nice."
+  },
+  {
+   "side": "coach",
+   "key": "Nights okay?",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "MISSING_Q: the data ask, plainly",
+   "example": "Nights okay?"
   },
   {
    "side": "coach",
@@ -6259,15 +6223,6 @@
   },
   {
    "side": "coach",
-   "key": "No need to look now.",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
-   "example": "No need to look now."
-  },
-  {
-   "side": "coach",
    "key": "No phone, just lying there.",
    "n": 6,
    "people": 1,
@@ -6286,12 +6241,12 @@
   },
   {
    "side": "coach",
-   "key": "No readings lately.",
+   "key": "No readings this week.",
    "n": 6,
    "people": 1,
    "verdict": "keep",
    "why": "MISSING_Q: the data ask, plainly",
-   "example": "No readings lately."
+   "example": "No readings this week."
   },
   {
    "side": "coach",
@@ -6340,15 +6295,6 @@
   },
   {
    "side": "coach",
-   "key": "Not much lift.",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Not much lift."
-  },
-  {
-   "side": "coach",
    "key": "Not weird at all, the quiet part often feels long at first.",
    "n": 6,
    "people": 1,
@@ -6364,6 +6310,15 @@
    "verdict": "keep",
    "why": "ANSWER_BACK: still in the bank, reviewed; not said in this run",
    "example": "Not weird at all."
+  },
+  {
+   "side": "coach",
+   "key": "Nothing more to do now.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
+   "example": "Nothing more to do now."
   },
   {
    "side": "coach",
@@ -6448,15 +6403,6 @@
   },
   {
    "side": "coach",
-   "key": "One thing from your data, nothing to act on:",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
-   "example": "One thing from your data, nothing to act on:"
-  },
-  {
-   "side": "coach",
    "key": "Only if you want:",
    "n": 6,
    "people": 1,
@@ -6490,6 +6436,15 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Reading again."
+  },
+  {
+   "side": "coach",
+   "key": "Readings still quiet.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "MISSING_Q: the data ask, plainly",
+   "example": "Readings still quiet."
   },
   {
    "side": "coach",
@@ -6544,6 +6499,15 @@
    "verdict": "keep",
    "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
    "example": "Same as before."
+  },
+  {
+   "side": "coach",
+   "key": "Same, then.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Same, then."
   },
   {
    "side": "coach",
@@ -6682,15 +6646,6 @@
   },
   {
    "side": "coach",
-   "key": "Still low, then.",
-   "n": 6,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Still low, then."
-  },
-  {
-   "side": "coach",
    "key": "Stopping at nine, even if it felt odd.",
    "n": 6,
    "people": 1,
@@ -6724,15 +6679,6 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Sundays carry that."
-  },
-  {
-   "side": "coach",
-   "key": "Thanks for doing it anyway.",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Thanks for doing it anyway."
   },
   {
    "side": "coach",
@@ -6925,6 +6871,15 @@
   },
   {
    "side": "coach",
+   "key": "The last one went well, so we’ll keep going as we are.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
+   "example": "The last one went well, so we’ll keep going as we are."
+  },
+  {
+   "side": "coach",
    "key": "The long afternoons, the radio, and wondering what she would have said.",
    "n": 6,
    "people": 1,
@@ -7033,12 +6988,21 @@
   },
   {
    "side": "coach",
-   "key": "This one carries it into the {noun} of the day.",
+   "key": "This one is about a phrase that closes the day.",
    "n": 6,
    "people": 1,
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one carries it into the rest of the day."
+   "example": "This one is about a phrase that closes the day."
+  },
+  {
+   "side": "coach",
+   "key": "This one is about a steady time, most days.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is about a steady time, most days."
   },
   {
    "side": "coach",
@@ -7048,15 +7012,6 @@
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
    "example": "This one is about bouncing back after an off night."
-  },
-  {
-   "side": "coach",
-   "key": "This one is about doing it around the same time most days.",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
-   "example": "This one is about doing it around the same time most days."
   },
   {
    "side": "coach",
@@ -7087,6 +7042,15 @@
   },
   {
    "side": "coach",
+   "key": "This one is the short, simple version, and it works on any kind of day.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "This one is the short, simple version, and it works on any kind of day."
+  },
+  {
+   "side": "coach",
    "key": "This one looks back on the day, calmly.",
    "n": 6,
    "people": 1,
@@ -7102,6 +7066,24 @@
    "verdict": "keep",
    "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
    "example": "This one rounds off the first part."
+  },
+  {
+   "side": "coach",
+   "key": "This one stays on familiar ground.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "REVISIT: a repeat said once, plainly",
+   "example": "This one stays on familiar ground."
+  },
+  {
+   "side": "coach",
+   "key": "This part of the plan gets one more {said}.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "REVISIT: a repeat said once, plainly",
+   "example": "This part of the plan gets one more go."
   },
   {
    "side": "coach",
@@ -7159,15 +7141,6 @@
   },
   {
    "side": "coach",
-   "key": "Try to get some {noun}.",
-   "n": 6,
-   "people": 2,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Try to get some rest."
-  },
-  {
-   "side": "coach",
    "key": "Two admissions at four.",
    "n": 6,
    "people": 1,
@@ -7192,6 +7165,15 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Two deals left, and tight."
+  },
+  {
+   "side": "coach",
+   "key": "Uneven readings this week, so {said} for now.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "Uneven readings this week, so no change for now."
   },
   {
    "side": "coach",
@@ -7933,6 +7915,24 @@
   },
   {
    "side": "coach",
+   "key": "Your last check-in looked good, so nothing changes for now.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
+   "example": "Your last check-in looked good, so nothing changes for now."
+  },
+  {
+   "side": "coach",
+   "key": "Your readings were a little uneven this week, so the plan stays as it is for now.",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "Your readings were a little uneven this week, so the plan stays as it is for now."
+  },
+  {
+   "side": "coach",
    "key": "Your things are there, and so are the stairs and the quiet.",
    "n": 6,
    "people": 1,
@@ -7951,39 +7951,12 @@
   },
   {
    "side": "coach",
-   "key": "A pattern in your data:",
-   "n": 5,
-   "people": 2,
-   "verdict": "keep",
-   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
-   "example": "A pattern in your data:"
-  },
-  {
-   "side": "coach",
    "key": "After a hard one, no need to look now.",
    "n": 5,
    "people": 2,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "After a hard one, no need to look now."
-  },
-  {
-   "side": "coach",
-   "key": "From your data, for whenever.",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
-   "example": "From your data, for whenever."
-  },
-  {
-   "side": "coach",
-   "key": "From your readings this week:",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
-   "example": "From your readings this week:"
   },
   {
    "side": "coach",
@@ -8023,15 +7996,6 @@
   },
   {
    "side": "coach",
-   "key": "Noticed something:",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
-   "example": "Noticed something:"
-  },
-  {
-   "side": "coach",
    "key": "One thing from your data, nothing you need to do:",
    "n": 5,
    "people": 1,
@@ -8059,12 +8023,57 @@
   },
   {
    "side": "coach",
+   "key": "Something your data shows:",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "Something your data shows:"
+  },
+  {
+   "side": "coach",
    "key": "These helped you most so far.",
    "n": 5,
    "people": 1,
    "verdict": "keep",
    "why": "CHANGE: the change sheet, offered plainly with the option to keep it",
    "example": "These helped you most so far."
+  },
+  {
+   "side": "coach",
+   "key": "This one carries it into the {noun} of the day.",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one carries it into the rest of the day."
+  },
+  {
+   "side": "coach",
+   "key": "This one helps you look back on a bad night without dwelling on it.",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one helps you look back on a bad night without dwelling on it."
+  },
+  {
+   "side": "coach",
+   "key": "This one is about drawing a line under your thoughts.",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is about drawing a line under your thoughts."
+  },
+  {
+   "side": "coach",
+   "key": "This one is about waking in the night, and not fighting it.",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is about waking in the night, and not fighting it."
   },
   {
    "side": "coach",
@@ -8221,12 +8230,30 @@
   },
   {
    "side": "coach",
+   "key": "From here, you lead more of it yourself.",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "From here, you lead more of it yourself."
+  },
+  {
+   "side": "coach",
    "key": "From your own check-ins so far:",
    "n": 4,
    "people": 1,
    "verdict": "keep",
    "why": "RANK_INTRO: a card introduced in a few plain words",
    "example": "From your own check-ins so far:"
+  },
+  {
+   "side": "coach",
+   "key": "Go easy.",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Go easy."
   },
   {
    "side": "coach",
@@ -8356,15 +8383,6 @@
   },
   {
    "side": "coach",
-   "key": "Nothing more to do now.",
-   "n": 4,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Nothing more to do now."
-  },
-  {
-   "side": "coach",
    "key": "Restless, and you test everything, which is fair.",
    "n": 4,
    "people": 1,
@@ -8419,6 +8437,15 @@
   },
   {
    "side": "coach",
+   "key": "The last one landed well, so we’ll carry on as we are.",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
+   "example": "The last one landed well, so we’ll carry on as we are."
+  },
+  {
+   "side": "coach",
    "key": "The little ones coming, and the house full of noise again.",
    "n": 4,
    "people": 1,
@@ -8446,6 +8473,15 @@
   },
   {
    "side": "coach",
+   "key": "This is where it becomes a habit, most days around the same time.",
+   "n": 4,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This is where it becomes a habit, most days around the same time."
+  },
+  {
+   "side": "coach",
    "key": "This part is about doing it on your own.",
    "n": 4,
    "people": 2,
@@ -8461,6 +8497,15 @@
    "verdict": "keep",
    "why": "ANSWER_BACK: still in the bank, reviewed; not said in this run",
    "example": "Yes, that works fine."
+  },
+  {
+   "side": "coach",
+   "key": "Your last check-in was a good one, so the plan stays as it is.",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "OK_SAID: the brain’s “already ok” after they said so (C6)",
+   "example": "Your last check-in was a good one, so the plan stays as it is."
   },
   {
    "side": "coach",
@@ -8644,12 +8689,39 @@
   },
   {
    "side": "coach",
+   "key": "From your data, for whenever.",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "HOLD: after a hard evening the card waits for the morning, nothing to act on (C8)",
+   "example": "From your data, for whenever."
+  },
+  {
+   "side": "coach",
+   "key": "From your readings this week:",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "From your readings this week:"
+  },
+  {
+   "side": "coach",
    "key": "Hope you’re through {gist} now.",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "CALLBACK: one remembered thing said back (C2)",
    "example": "Hope you’re through the work trip now."
+  },
+  {
+   "side": "coach",
+   "key": "How are nights?",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "MISSING_Q: the data ask, plainly",
+   "example": "How are nights?"
   },
   {
    "side": "coach",
@@ -8689,15 +8761,6 @@
   },
   {
    "side": "coach",
-   "key": "Lower this time.",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Lower this time."
-  },
-  {
-   "side": "coach",
    "key": "No need to push through anything else.",
    "n": 2,
    "people": 1,
@@ -8707,12 +8770,30 @@
   },
   {
    "side": "coach",
+   "key": "No readings lately.",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "MISSING_Q: the data ask, plainly",
+   "example": "No readings lately."
+  },
+  {
+   "side": "coach",
    "key": "Nobody rang.",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "reflect.mjs: their own words said back, with a short human reaction where it carries feeling (C1)",
    "example": "Nobody rang."
+  },
+  {
+   "side": "coach",
+   "key": "Not much lift.",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
+   "example": "Not much lift."
   },
   {
    "side": "coach",
@@ -8734,15 +8815,6 @@
   },
   {
    "side": "coach",
-   "key": "One thing from your readings:",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
-   "example": "One thing from your readings:"
-  },
-  {
-   "side": "coach",
    "key": "Resting counts too.",
    "n": 2,
    "people": 1,
@@ -8761,30 +8833,21 @@
   },
   {
    "side": "coach",
-   "key": "Sleep if you can.",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435)",
-   "example": "Sleep if you can."
-  },
-  {
-   "side": "coach",
-   "key": "Still heavy, then.",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
-   "example": "Still heavy, then."
-  },
-  {
-   "side": "coach",
    "key": "Still low.",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435)",
    "example": "Still low."
+  },
+  {
+   "side": "coach",
+   "key": "Still on this part of the plan.",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "REVISIT: a repeat said once, plainly",
+   "example": "Still on this part of the plan."
   },
   {
    "side": "coach",
@@ -8797,12 +8860,39 @@
   },
   {
    "side": "coach",
+   "key": "The blinds did their job.",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "reflect.mjs: their own words said back, with a short human reaction where it carries feeling (C1)",
+   "example": "The blinds did their job."
+  },
+  {
+   "side": "coach",
    "key": "The readings stopped a few days ago.",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "MISSING_Q: the data ask, plainly",
    "example": "The readings stopped a few days ago."
+  },
+  {
+   "side": "coach",
+   "key": "This one is about doing it around the same time most days.",
+   "n": 2,
+   "people": 2,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is about doing it around the same time most days."
+  },
+  {
+   "side": "coach",
+   "key": "This one is about making it part of your routine.",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "PREVIEW: what the chapter is about, said once when it is offered (C9)",
+   "example": "This one is about making it part of your routine."
   },
   {
    "side": "coach",
@@ -8896,6 +8986,33 @@
   },
   {
    "side": "coach",
+   "key": "{gist} is still on, so it’s a short one again.",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "The work trip is still on, so it’s a short one again."
+  },
+  {
+   "side": "coach",
+   "key": "A pattern in your data:",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "A pattern in your data:"
+  },
+  {
+   "side": "coach",
+   "key": "Coffee and spite.",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "Coffee and spite."
+  },
+  {
+   "side": "coach",
    "key": "Enjoy {gist}.",
    "n": 1,
    "people": 1,
@@ -8911,6 +9028,15 @@
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
    "example": "Glad you had them."
+  },
+  {
+   "side": "coach",
+   "key": "Here’s something from your readings, just to see:",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "Here’s something from your readings, just to see:"
   },
   {
    "side": "coach",
@@ -8959,6 +9085,15 @@
   },
   {
    "side": "coach",
+   "key": "Lovely to have her there.",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "reflect.mjs: their own words said back, with a short human reaction where it carries feeling (C1)",
+   "example": "Lovely to have her there."
+  },
+  {
+   "side": "coach",
    "key": "No rush with this one.",
    "n": 1,
    "people": 1,
@@ -8968,12 +9103,30 @@
   },
   {
    "side": "coach",
-   "key": "Short again while the {gist} lasts.",
+   "key": "One thing from your readings:",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "One thing from your readings:"
+  },
+  {
+   "side": "coach",
+   "key": "Short again while {gist} is on.",
    "n": 1,
    "people": 1,
    "verdict": "keep",
    "why": "a playbook or brain line in plain words, read in full (C6, C12)",
-   "example": "Short again while the quarter-end close lasts."
+   "example": "Short again while the rota change is on."
+  },
+  {
+   "side": "coach",
+   "key": "Short again while the {gist} is on.",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "a playbook or brain line in plain words, read in full (C6, C12)",
+   "example": "Short again while the quarter-end close is on."
   },
   {
    "side": "coach",
@@ -9066,9 +9219,18 @@
    "example": "Your calendar looks full this week (launch week at work), so today’s is a shorter one."
   },
   {
+   "side": "coach",
+   "key": "Your data shows this:",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "INSIGHT_INTRO: a card introduced in a few plain words",
+   "example": "Your data shows this:"
+  },
+  {
    "side": "name",
    "key": "Recovering from stress",
-   "n": 32,
+   "n": 27,
    "people": 4,
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-SK9 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
@@ -9077,7 +9239,7 @@
   {
    "side": "name",
    "key": "A steady sleep routine",
-   "n": 21,
+   "n": 17,
    "people": 2,
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-HT-09 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
@@ -9086,7 +9248,7 @@
   {
    "side": "name",
    "key": "Letting the day go",
-   "n": 18,
+   "n": 16,
    "people": 2,
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-LI-12 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
@@ -9095,29 +9257,11 @@
   {
    "side": "name",
    "key": "Settling for sleep",
-   "n": 18,
+   "n": 15,
    "people": 2,
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-HT-06 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
    "example": "WS-HT-06"
-  },
-  {
-   "side": "name",
-   "key": "Calming down",
-   "n": 13,
-   "people": 2,
-   "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-M2 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-M2"
-  },
-  {
-   "side": "name",
-   "key": "Noticing your breath",
-   "n": 13,
-   "people": 2,
-   "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-LU-01 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-LU-01"
   },
   {
    "side": "name",
@@ -9130,12 +9274,12 @@
   },
   {
    "side": "name",
-   "key": "Not trying to sleep",
+   "key": "Calming down",
    "n": 12,
    "people": 2,
    "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-TQ030 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-TQ030"
+   "why": "the plain label the phone shows for catalogue practice WS-M2 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-M2"
   },
   {
    "side": "name",
@@ -9148,6 +9292,15 @@
   },
   {
    "side": "name",
+   "key": "Noticing your breath",
+   "n": 11,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the plain label the phone shows for catalogue practice WS-LU-01 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-LU-01"
+  },
+  {
+   "side": "name",
    "key": "Sleep habits",
    "n": 11,
    "people": 1,
@@ -9157,21 +9310,21 @@
   },
   {
    "side": "name",
-   "key": "Body and breath together",
+   "key": "Not trying to sleep",
    "n": 9,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the plain label the phone shows for catalogue practice WS-TQ030 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-TQ030"
+  },
+  {
+   "side": "name",
+   "key": "Body and breath together",
+   "n": 7,
    "people": 2,
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-SK10 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
    "example": "WS-SK10"
-  },
-  {
-   "side": "name",
-   "key": "Bouncing back",
-   "n": 7,
-   "people": 3,
-   "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-SK3 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-SK3"
   },
   {
    "side": "name",
@@ -9193,12 +9346,12 @@
   },
   {
    "side": "name",
-   "key": "Grounding through the body",
-   "n": 5,
-   "people": 2,
+   "key": "Bouncing back",
+   "n": 6,
+   "people": 3,
    "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-H1 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-H1"
+   "why": "the plain label the phone shows for catalogue practice WS-SK3 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-SK3"
   },
   {
    "side": "name",
@@ -9217,15 +9370,6 @@
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-H5 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
    "example": "WS-H5"
-  },
-  {
-   "side": "name",
-   "key": "Steadiness",
-   "n": 5,
-   "people": 2,
-   "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-S4 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-S4"
   },
   {
    "side": "name",
@@ -9265,21 +9409,12 @@
   },
   {
    "side": "name",
-   "key": "Noticing your body",
-   "n": 4,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-SK7 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-SK7"
-  },
-  {
-   "side": "name",
-   "key": "Riding out feelings",
+   "key": "Grounding through the body",
    "n": 4,
    "people": 2,
    "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-SK2 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-SK2"
+   "why": "the plain label the phone shows for catalogue practice WS-H1 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-H1"
   },
   {
    "side": "name",
@@ -9310,21 +9445,21 @@
   },
   {
    "side": "name",
-   "key": "Going with change",
-   "n": 2,
+   "key": "Noticing your body",
+   "n": 3,
    "people": 1,
    "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-SK6 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-SK6"
+   "why": "the plain label the phone shows for catalogue practice WS-SK7 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-SK7"
   },
   {
    "side": "name",
-   "key": "One small step",
-   "n": 2,
-   "people": 1,
+   "key": "Riding out feelings",
+   "n": 3,
+   "people": 2,
    "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-F8 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-F8"
+   "why": "the plain label the phone shows for catalogue practice WS-SK2 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-SK2"
   },
   {
    "side": "name",
@@ -9334,6 +9469,15 @@
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-C3-03 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
    "example": "WS-C3-03"
+  },
+  {
+   "side": "name",
+   "key": "Going with change",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the plain label the phone shows for catalogue practice WS-SK6 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-SK6"
   },
   {
    "side": "name",
@@ -9355,21 +9499,21 @@
   },
   {
    "side": "name",
-   "key": "Naming feelings",
-   "n": 1,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the plain label the phone shows for catalogue practice WS-SP-02 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
-   "example": "WS-SP-02"
-  },
-  {
-   "side": "name",
    "key": "Noticing what helps",
    "n": 1,
    "people": 1,
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-F15 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
    "example": "WS-F15"
+  },
+  {
+   "side": "name",
+   "key": "One small step",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the plain label the phone shows for catalogue practice WS-F8 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-F8"
   },
   {
    "side": "name",
@@ -9388,6 +9532,15 @@
    "verdict": "keep",
    "why": "the plain label the phone shows for catalogue practice WS-F16 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
    "example": "WS-F16"
+  },
+  {
+   "side": "name",
+   "key": "Steadiness",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the plain label the phone shows for catalogue practice WS-S4 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-S4"
   },
   {
    "side": "name",
@@ -10057,6 +10210,15 @@
   },
   {
    "side": "name",
+   "key": "Naming feelings",
+   "n": 0,
+   "people": 0,
+   "verdict": "keep",
+   "why": "the plain label the phone shows for catalogue practice WS-SP-02 (J436 decision: never the catalogue name on the phone; the catalogue name stays in the admin detail)",
+   "example": "WS-SP-02"
+  },
+  {
+   "side": "name",
    "key": "Noticing comfort eating",
    "n": 0,
    "people": 0,
@@ -10598,8 +10760,8 @@
   {
    "side": "person",
    "key": "ok",
-   "n": 31,
-   "people": 4,
+   "n": 30,
+   "people": 3,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "ok"
@@ -10635,7 +10797,7 @@
    "side": "person",
    "key": "yes",
    "n": 20,
-   "people": 4,
+   "people": 3,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Yes."
@@ -10876,12 +11038,30 @@
   },
   {
    "side": "person",
+   "key": "sure",
+   "n": 9,
+   "people": 2,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "sure"
+  },
+  {
+   "side": "person",
    "key": "[tap] picked: softer bed: felt piano",
    "n": 8,
    "people": 2,
    "verdict": "keep",
    "why": "a tap in a widget, shown as pills on their side (J435)",
    "example": "Picked Softer bed: felt piano"
+  },
+  {
+   "side": "person",
+   "key": "mm",
+   "n": 8,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "mm"
   },
   {
    "side": "person",
@@ -10918,15 +11098,6 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Thoughts"
-  },
-  {
-   "side": "person",
-   "key": "yeah",
-   "n": 8,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "yeah"
   },
   {
    "side": "person",
@@ -11016,7 +11187,7 @@
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "a book maybe. i used to read a lot"
+   "example": "A book maybe. i used to read a lot"
   },
   {
    "side": "person",
@@ -11098,6 +11269,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Better."
+  },
+  {
+   "side": "person",
+   "key": "better i think",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "better i think"
   },
   {
    "side": "person",
@@ -11209,15 +11389,6 @@
   },
   {
    "side": "person",
-   "key": "can i do it on the sofa",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "can i do it on the sofa lol"
-  },
-  {
-   "side": "person",
    "key": "can i do it while the kettle boils",
    "n": 6,
    "people": 1,
@@ -11290,21 +11461,21 @@
   },
   {
    "side": "person",
-   "key": "coffee and spite",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "coffee and spite lol"
-  },
-  {
-   "side": "person",
    "key": "didnt look at slack after dinner",
    "n": 6,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "didnt look at slack after dinner"
+  },
+  {
+   "side": "person",
+   "key": "does it matter if i fall asleep during it",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Does it matter if i fall asleep during it"
   },
   {
    "side": "person",
@@ -11323,15 +11494,6 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Does the time I do it matter much?"
-  },
-  {
-   "side": "person",
-   "key": "doing it now",
-   "n": 6,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "doing it now"
   },
   {
    "side": "person",
@@ -11368,6 +11530,24 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "fine. tired of talking"
+  },
+  {
+   "side": "person",
+   "key": "finished the thing i was dreading by four, went for a walk without my phone, and when i got into bed i didnt do the usual scrolling till one",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "finished the thing i was dreading by four, went for a walk without my phone, and when i got into bed i didnt do the usual scrolling till one"
+  },
+  {
+   "side": "person",
+   "key": "finishing the spec. then i can breathe",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "finishing the spec. then i can breathe."
   },
   {
    "side": "person",
@@ -11515,6 +11695,15 @@
   },
   {
    "side": "person",
+   "key": "is it ok to do it lying in bed?",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Is it ok to do it lying in bed?"
+  },
+  {
+   "side": "person",
    "key": "it can wait. i need five minutes",
    "n": 6,
    "people": 1,
@@ -11605,6 +11794,15 @@
   },
   {
    "side": "person",
+   "key": "maybe. my manager pings late though",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "maybe. my manager pings late though"
+  },
+  {
+   "side": "person",
    "key": "money again. car needs fixing",
    "n": 6,
    "people": 1,
@@ -11637,7 +11835,7 @@
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "My best friend back home but she’s asleep haha 🙂"
+   "example": "my best friend back home but she’s asleep haha 🥲"
   },
   {
    "side": "person",
@@ -11754,7 +11952,7 @@
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "not enough. shes in another city."
+   "example": "not enough. shes in another city"
   },
   {
    "side": "person",
@@ -11767,12 +11965,30 @@
   },
   {
    "side": "person",
+   "key": "not saying im fixed but it felt different",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "not saying im fixed but it felt different"
+  },
+  {
+   "side": "person",
    "key": "not today",
    "n": 6,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Not today."
+  },
+  {
+   "side": "person",
+   "key": "noted",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Noted."
   },
   {
    "side": "person",
@@ -11827,6 +12043,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "ok quick"
+  },
+  {
+   "side": "person",
+   "key": "ok so weirdly good day",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "ok so weirdly good day"
   },
   {
    "side": "person",
@@ -11929,6 +12154,15 @@
   },
   {
    "side": "person",
+   "key": "same i guess",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "same i guess"
+  },
+  {
+   "side": "person",
    "key": "scary but nice. someone nodded",
    "n": 6,
    "people": 1,
@@ -12007,6 +12241,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Stomach"
+  },
+  {
+   "side": "person",
+   "key": "stopped coding at nine. felt odd",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Stopped coding at nine. Felt odd."
   },
   {
    "side": "person",
@@ -12133,6 +12376,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "tuesday, after year nine"
+  },
+  {
+   "side": "person",
+   "key": "ugh ok",
+   "n": 6,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "ugh ok"
   },
   {
    "side": "person",
@@ -12298,21 +12550,21 @@
   },
   {
    "side": "person",
+   "key": "coffee and spite",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "coffee and spite lol"
+  },
+  {
+   "side": "person",
    "key": "does it work in daylight",
    "n": 5,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "does it work in daylight"
-  },
-  {
-   "side": "person",
-   "key": "finishing the spec. then i can breathe",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "finishing the spec. then i can breathe"
   },
   {
    "side": "person",
@@ -12334,24 +12586,6 @@
   },
   {
    "side": "person",
-   "key": "maybe. my manager pings late though",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "maybe. my manager pings late though"
-  },
-  {
-   "side": "person",
-   "key": "no laptop in bed last night",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "no laptop in bed last night"
-  },
-  {
-   "side": "person",
    "key": "srue",
    "n": 5,
    "people": 1,
@@ -12361,30 +12595,21 @@
   },
   {
    "side": "person",
-   "key": "stopped coding at nine. felt odd",
-   "n": 5,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "Stopped coding at nine. Felt odd."
-  },
-  {
-   "side": "person",
-   "key": "sure",
-   "n": 5,
-   "people": 2,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "sure."
-  },
-  {
-   "side": "person",
    "key": "work",
    "n": 5,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Work"
+  },
+  {
+   "side": "person",
+   "key": "yes plaese",
+   "n": 5,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Yes plaese"
   },
   {
    "side": "person",
@@ -12415,12 +12640,12 @@
   },
   {
    "side": "person",
-   "key": "does it matter if i fall asleep during it",
+   "key": "doing it now",
    "n": 4,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "does it matter if i fall asleep during it"
+   "example": "doing it now"
   },
   {
    "side": "person",
@@ -12466,15 +12691,6 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Hard to tell. The house is very quiet after six."
-  },
-  {
-   "side": "person",
-   "key": "hm",
-   "n": 4,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "hm"
   },
   {
    "side": "person",
@@ -12532,12 +12748,21 @@
   },
   {
    "side": "person",
-   "key": "noted",
+   "key": "no laptop in bed last night",
    "n": 4,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "Noted."
+   "example": "no laptop in bed last night"
+  },
+  {
+   "side": "person",
+   "key": "okay",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Okay."
   },
   {
    "side": "person",
@@ -12556,6 +12781,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Pager week, sleep will be patchy."
+  },
+  {
+   "side": "person",
+   "key": "quite so",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words (a slip of the thumb or a split that falls elsewhere now): kept, not said in this run",
+   "example": "Quite so."
   },
   {
    "side": "person",
@@ -12595,6 +12829,15 @@
   },
   {
    "side": "person",
+   "key": "sunday eevning, nobody in the kitchen, felt so far from home",
+   "n": 4,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Sunday eevning, nobody in the kitchen, felt so far from home."
+  },
+  {
+   "side": "person",
    "key": "sunday eevning, nobody in the kitchen, felt so far from home. is it ok to do it lying in bed?",
    "n": 4,
    "people": 1,
@@ -12610,15 +12853,6 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Very well."
-  },
-  {
-   "side": "person",
-   "key": "yeah a bit",
-   "n": 4,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "yeah a bit"
   },
   {
    "side": "person",
@@ -12649,12 +12883,48 @@
   },
   {
    "side": "person",
+   "key": "*sure",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "*sure"
+  },
+  {
+   "side": "person",
    "key": "*weird",
    "n": 3,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "*weird"
+  },
+  {
+   "side": "person",
+   "key": "can i do it on the sfoa",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "can i do it on the sfoa"
+  },
+  {
+   "side": "person",
+   "key": "can i do it on the sofa",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "can i do it on the sofa lol"
+  },
+  {
+   "side": "person",
+   "key": "cool",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words (a slip of the thumb or a split that falls elsewhere now): kept, not said in this run",
+   "example": "cool"
   },
   {
    "side": "person",
@@ -12676,21 +12946,39 @@
   },
   {
    "side": "person",
-   "key": "same i guess",
-   "n": 3,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "same i guess"
-  },
-  {
-   "side": "person",
    "key": "smae i guess",
    "n": 3,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Smae i guess"
+  },
+  {
+   "side": "person",
+   "key": "suer",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "suer"
+  },
+  {
+   "side": "person",
+   "key": "yeah",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "yeah"
+  },
+  {
+   "side": "person",
+   "key": "yeah a bit. is it weird that the quiet bit felt long",
+   "n": 3,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "yeah a bit. is it weird that the quiet bit felt long"
   },
   {
    "side": "person",
@@ -12721,21 +13009,21 @@
   },
   {
    "side": "person",
+   "key": "*night",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "*night"
+  },
+  {
+   "side": "person",
    "key": "*yeah",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "*yeah"
-  },
-  {
-   "side": "person",
-   "key": "better i think",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "better i think"
   },
   {
    "side": "person",
@@ -12775,6 +13063,15 @@
   },
   {
    "side": "person",
+   "key": "doign it now",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "doign it now"
+  },
+  {
+   "side": "person",
    "key": "drove home in the daylight completely wired and then lay in bed with my heart going. got maybe three hours broken",
    "n": 2,
    "people": 1,
@@ -12790,6 +13087,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "Fnie, go"
+  },
+  {
+   "side": "person",
+   "key": "hm",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "hm"
   },
   {
    "side": "person",
@@ -12852,7 +13158,7 @@
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "kinda. is it weird that the quiet bit felt long."
+   "example": "kinda. is it weird that the quiet bit felt long"
   },
   {
    "side": "person",
@@ -12874,15 +13180,6 @@
   },
   {
    "side": "person",
-   "key": "mm",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "mm"
-  },
-  {
-   "side": "person",
    "key": "much as before. the house is very quiet after six",
    "n": 2,
    "people": 1,
@@ -12898,6 +13195,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "No idea."
+  },
+  {
+   "side": "person",
+   "key": "no laptop in bed last nigth",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "no laptop in bed last nigth"
   },
   {
    "side": "person",
@@ -12919,15 +13225,6 @@
   },
   {
    "side": "person",
-   "key": "okay",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "Okay."
-  },
-  {
-   "side": "person",
    "key": "quiet. sat in the garden for a bit",
    "n": 2,
    "people": 1,
@@ -12946,15 +13243,6 @@
   },
   {
    "side": "person",
-   "key": "quite so",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words (a slip of the thumb or a split that falls elsewhere now): kept, not said in this run",
-   "example": "Quite so."
-  },
-  {
-   "side": "person",
    "key": "somewhat",
    "n": 2,
    "people": 1,
@@ -12964,12 +13252,12 @@
   },
   {
    "side": "person",
-   "key": "suer",
+   "key": "sunday evening, nobody in the kitchen, felt so far from home",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "Suer"
+   "example": "Sunday evening, nobody in the kitchen, felt so far from home."
   },
   {
    "side": "person",
@@ -13009,15 +13297,6 @@
   },
   {
    "side": "person",
-   "key": "ugh ok",
-   "n": 2,
-   "people": 1,
-   "verdict": "keep",
-   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "ugh ok"
-  },
-  {
-   "side": "person",
    "key": "worse",
    "n": 2,
    "people": 1,
@@ -13036,12 +13315,21 @@
   },
   {
    "side": "person",
+   "key": "yeah a bit",
+   "n": 2,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "yeah a bit lol"
+  },
+  {
+   "side": "person",
    "key": "yeah ok",
    "n": 2,
    "people": 1,
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
-   "example": "yeah ok"
+   "example": "Yeah ok"
   },
   {
    "side": "person",
@@ -13099,12 +13387,21 @@
   },
   {
    "side": "person",
-   "key": "cool",
+   "key": "*that",
    "n": 1,
    "people": 1,
    "verdict": "keep",
-   "why": "the person’s own words (a slip of the thumb or a split that falls elsewhere now): kept, not said in this run",
-   "example": "cool"
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "*that"
+  },
+  {
+   "side": "person",
+   "key": "coffee and sptie",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "coffee and sptie lol"
   },
   {
    "side": "person",
@@ -13159,6 +13456,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "is it weird that the quiet bit felt long"
+  },
+  {
+   "side": "person",
+   "key": "it was lovely haivng her here",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "It was lovely haivng her here."
   },
   {
    "side": "person",
@@ -13222,6 +13528,15 @@
    "verdict": "keep",
    "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
    "example": "stopped coding at nnie. Felt odd."
+  },
+  {
+   "side": "person",
+   "key": "yeah a bit. is it weird thta the quiet bit felt long",
+   "n": 1,
+   "people": 1,
+   "verdict": "keep",
+   "why": "the person’s own words from their bank, rendered with their texting fingerprint (§4); neutral, no product words (NN5)",
+   "example": "Yeah a bit. is it weird thta the quiet bit felt long"
   },
   {
    "side": "reminder",

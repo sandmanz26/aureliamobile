@@ -64,8 +64,11 @@ export const typeMin = (fp, t) => words(t) / fp.wpm
  */
 export function latencyOf(fp, { text, kind, pref, dispref, late, r, rLate }) {
   const type = kind === 'typed' ? typeMin(fp, text) : 0
-  const base = late ? lognormal(60, 0.8, rLate) : lognormal(fp.think[0], fp.think[1], r) * (pref ? 0.5 : dispref ? 1.8 : 1)
-  return Math.max(1, Math.ceil(type), Math.round(Math.max(late ? 15 : 0, base) + type))
+  // J438 (every seed, N18): a "no" or a put-off also takes a beat before it is sent (at least a minute more than a yes).
+  const base = late ? lognormal(60, 0.8, rLate) : lognormal(fp.think[0], fp.think[1], r) * (pref ? 0.5 : dispref ? 1.8 : 1) + (dispref ? 1 : 0)
+  // J438 (every seed, N16/N18): a quick tap lands in the same minute as the question (whole-minute stamps put every
+  // fast tap at exactly one minute, so one delay held a third of all replies on most seeds).
+  return Math.max(kind === 'tap' && !late ? 0 : 1, Math.ceil(type), Math.round(Math.max(late ? 15 : 0, base) + type))
 }
 
 /** The person's case and end punctuation on one bubble; `flip` breaks the profile once (autocorrect, a stray stop). */
@@ -123,16 +126,16 @@ export const CANT = {
 }
 /** A small update the day after a played chapter whose check-in went up. */
 export const UPDATE = {
-  maya: [{ a: 'slept before one lol', r: 'Before one is earlier than usual. Nice.' }, { a: 'actually slept ok last night', r: 'An ok night makes a difference.' }, { a: 'woke up before the alarm for once', r: 'Beating the alarm for once, nice.' }, { a: 'no laptop in bed last night', r: 'No laptop in bed, that’s a real change.' }, { a: 'less wired this morning', r: 'Less wired this morning, good to see.' }],
-  tomas: [{ a: 'Jaw was looser today.', r: 'A looser jaw is a good sign.' }, { a: 'Left work on time.', r: 'Leaving on time is no small thing.' }, { a: 'Quiet morning, for once.', r: 'A quiet morning for a change. Good.' }, { a: 'Slept through.', r: 'A full night’s sleep. Good.' }],
-  siti: [{ a: 'kids went down easy last night', r: 'An easy bedtime for the kids makes a difference.' }, { a: 'slept a bit better', r: 'A bit better sleep helps.' }, { a: 'quieter head this morning', r: 'A quieter head is a good start to the day.' }, { a: 'had a calm breakfast for once', r: 'A calm breakfast for a change. Nice.' }],
-  ken: [{ a: 'Walked to the river again this morning.', r: 'Down to the river again, that’s becoming a habit.' }, { a: 'I slept a little better, I think.', r: 'A little better sleep is worth noticing.' }, { a: 'Had a chat with the neighbour over the fence.', r: 'A chat over the fence counts as company.' }, { a: 'Made soup and took some next door.', r: 'Making soup for next door as well is kind.' }, { a: 'Went to the club today.', r: 'You made it to the club, good.' }],
-  lina: [{ a: 'slept after nights for once', r: 'Sleep after nights for a change, good.' }, { a: 'blinds trick again, ok sleep', r: 'The blinds are doing their job, then.' }, { a: 'woke up less groggy', r: 'Less groggy is a good sign.' }],
-  arjun: [{ a: 'No three am wake-up last night.', r: 'No three o’clock wake-up, a good sign.' }, { a: 'Slept through till the alarm again.', r: 'Through to the alarm again, that’s a run of them.' }, { a: 'Asleep before midnight two nights running.', r: 'Two nights before midnight looks like a pattern starting.' }, { a: 'Phone stayed in the kitchen again.', r: 'Keeping the phone in the kitchen seems to be sticking.' }],
+  maya: [{ a: 'slept before one lol', r: 'Earlier than usual, nice.' }, { a: 'actually slept ok last night', r: 'An ok night makes a difference.' }, { a: 'woke up before the alarm for once', r: 'Beating the alarm for once, nice.' }, { a: 'no laptop in bed last night', r: 'No laptop in bed, that’s a real change.' }, { a: 'less wired this morning', r: 'Less wired this morning, good to see.' }],
+  tomas: [{ a: 'Jaw was looser today.', r: 'Good sign, a looser jaw.' }, { a: 'Left work on time.', r: 'On time, that’s no small thing.' }, { a: 'Quiet morning, for once.', r: 'A quiet morning for a change. Good.' }, { a: 'Slept through.', r: 'A full night’s sleep. Good.' }],
+  siti: [{ a: 'kids went down easy last night', r: 'That makes a difference, an easy bedtime.' }, { a: 'slept a bit better', r: 'That helps, a bit better sleep.' }, { a: 'quieter head this morning', r: 'Good start to the day, a quieter head.' }, { a: 'had a calm breakfast for once', r: 'A calm breakfast for a change. Nice.' }],
+  ken: [{ a: 'Walked to the river again this morning.', r: 'Down to the river again, that’s becoming a habit.' }, { a: 'I slept a little better, I think.', r: 'Worth noticing, a little better sleep.' }, { a: 'Had a chat with the neighbour over the fence.', r: 'That counts as company, a chat over the fence.' }, { a: 'Made soup and took some next door.', r: 'Lovely, soup for next door too.' }, { a: 'Went to the club today.', r: 'You made it to the club, good.' }],
+  lina: [{ a: 'slept after nights for once', r: 'Sleep after nights for a change, good.' }, { a: 'blinds trick again, ok sleep', r: 'The blinds are doing their job, then.' }, { a: 'woke up less groggy', r: 'Less groggy, good sign.' }],
+  arjun: [{ a: 'No three am wake-up last night.', r: 'No three o’clock wake-up, a good sign.' }, { a: 'Slept through till the alarm again.', r: 'Through to the alarm again, that’s a run of them.' }, { a: 'Asleep before midnight two nights running.', r: 'Two nights running, that looks like a pattern starting.' }, { a: 'Phone stayed in the kitchen again.', r: 'That habit is sticking, the phone in the kitchen again.' }],
   sofia: [{ a: 'quiet morning', r: 'Good, a quiet start.' }, { a: 'slept fine', r: 'Good, that helps.' }],
-  budi: [{ a: 'slept like six hours lol', r: 'Six hours is real progress.' }, { a: 'woke up not panicking for once', r: 'Waking up calm for a change, nice.' }],
-  grace: [{ a: 'Got up a bit earlier.', r: 'Up a bit earlier, that takes effort.' }, { a: 'Opened the curtains this morning.', r: 'Curtains open is a good start.' }],
-  hana: [{ a: 'Had breakfast with my flatmate :)', r: 'Breakfast with your flatmate sounds nice.' }, { a: 'Slept okay for once', r: 'An okay night helps.' }, { a: 'Someone from class messaged me', r: 'Someone from class reaching out is nice.' }, { a: 'Woke up feeling lighter', r: 'Waking up lighter is good to hear.' }],
+  budi: [{ a: 'slept like six hours lol', r: 'Six hours, that’s real progress.' }, { a: 'woke up not panicking for once', r: 'Waking up calm for a change, nice.' }],
+  grace: [{ a: 'Got up a bit earlier.', r: 'Up a bit earlier, that takes effort.' }, { a: 'Opened the curtains this morning.', r: 'Curtains open, good start.' }],
+  hana: [{ a: 'Had breakfast with my flatmate :)', r: 'Nice, breakfast with your flatmate.' }, { a: 'Slept okay for once', r: 'An okay night, that helps.' }, { a: 'Someone from class messaged me', r: 'Nice, someone from class reaching out.' }, { a: 'Woke up feeling lighter', r: 'Good to hear, waking up lighter.' }],
 }
 /** A question of their own (answered by the coach's ANSWER_BACK bank in compose.mjs). */
 export const ASKS_FIRST = {
@@ -272,7 +275,7 @@ export const TALK = {
   hana: [
     [{ q: 'How was your day?', a: 'Okay! Seminar was good, I actually spoke up', r: 'You spoke up in the seminar.' }, { q: 'How did that feel?', a: 'Scary but nice. Someone nodded haha', r: 'Scary, and someone nodded. That’s a good one.' }],
     [{ q: 'What’s the evening been like?', a: 'Quiet. Cooked rice, called nobody', r: 'Rice, and nobody to call tonight.' }, { q: 'Who would you have liked to call?', a: 'My best friend back home but she’s asleep', r: 'Your best friend, asleep on the other side of the world.' }],
-    [{ q: 'How are things with your flatmates?', a: 'Better? One of them asked how my day was', r: 'One of them asking about your day.' }, { q: 'Do you think you’ll get to know them more?', a: 'Maybe. Is it weird to invite them for dinner?', back: true, r: 'Not weird at all. Dinner is a good way in.' }],
+    [{ q: 'How are things with your flatmates?', a: 'Better I think. One of them asked how my day was', r: 'One of them asking about your day.' }, { q: 'Do you think you’ll get to know them more?', a: 'Maybe. Is it weird to invite them for dinner?', back: true, r: 'Not weird at all. Dinner is a good way in.' }],
     [{ q: 'How’s the course going?', a: 'Hard. Everyone seems ahead of me', r: 'Everyone seeming ahead of you.' }, { q: 'Is that what they say, or how it feels?', a: 'How it feels mostly. Nobody said anything', r: 'How it feels, more than anything said.' }],
     [{ q: 'Anything you’re looking forward to?', a: 'Mum’s visiting next month!!', r: 'Your mum visiting next month.' }, { q: 'What will you show her first?', a: 'The little bakery by the station', r: 'The bakery by the station. Good choice.' }],
     [{ q: 'How are you sleeping?', a: 'Late, always on my phone till one', r: 'Phone till one.' }, { q: 'What are you usually doing on it?', a: 'Watching stuff from home. Makes me miss it', r: 'Watching home and missing it.' }],

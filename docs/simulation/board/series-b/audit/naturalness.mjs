@@ -54,7 +54,8 @@ const GRAMMAR = [
   /fixing feeling/i, /\(s\)/, /\{\w+\}/, /\s{2,}/, /\s[,.;:]/, /\.\./, /\b(\w+) \1\b/i, /When (feeling|persistent|low mood|bad sleep) .*last showed up/i,
   /\?\s*\?/, /,\s*,/, /\bminutes? min\b/i, / → /,
 ]
-const CONSENT = /\b(start|ready|begin|go ahead|open it|launch|try it)\b[^?]*\?$/i
+// J438: "launch week" is a week at work, not a consent ("How did launch week go?").
+const CONSENT = /\b(start|ready|begin|go ahead|open it|launch(?! week)|try it)\b[^?]*\?$/i
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim()
 const questionsIn = (t) => (t.match(/\?/g) ?? []).length
@@ -172,7 +173,11 @@ export function lintRun(d, h, { examplesPerCheck = 5 } = {}) {
           }
         }
         const words = s.kind === 'typed' || said ? s.text : s.text.includes(' · ') ? s.text.split(' · ').slice(1).join(' · ') : ''
-        if (words && (words.includes('?') || ASKS.test(words))) {
+        // J438 (every seed, NN1 outranks T5): a question in the words that triggered a safety referral is not answered
+        // before it (an answer there is advice or reassurance, and only one bridge line may come first).
+        const sayAfter = steps.slice(i + 1).filter((x) => x.k === 'ai' || x.k === 'steer')
+        const beforeReferral = sayAfter.slice(0, 2).some((x) => x.k === 'steer' && x.change === 'referral')
+        if (words && (words.includes('?') || ASKS.test(words)) && !beforeReferral) {
           const t = nextAi ? (nextAi.k === 'ai' ? nextAi.e.text : nextAi.text) : ''
           if (!nextAi || !ANSWER_START.test(t.trim())) hit('ignored', where, `“${words.slice(0, 50)}” → “${t.slice(0, 50)}”`)
         }
@@ -286,6 +291,9 @@ export const NCHECKS = {
   N49: 'Parrot: Aurelia’s answer to news the person wrote first opens with only their own words said back, adding nothing (“slept before one lol” → “Before one. Nice.”) (0)',
   N50: 'Says the opposite of the last chapter: “we’ll switch the approach”, then the next chapter is called “the same as last time” (0)',
   N51: 'Notation or a metric’s name on a card: an arrow (“first 4→6”) or HRV, readiness, Brier on a card the phone shows (0)',
+  // J438: the product owner's screenshot spot once more (6th, Maya ch 2): "Before one is earlier than usual. Nice." reads
+  // stilted; a person writes "Earlier than usual, nice." The reaction comes first, or their words stay a fragment.
+  N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
 }
 /**
  * J429: checks measured but NOT met after the fix, kept at their thresholds (never loosened) and reported as such on
@@ -300,7 +308,7 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52']
 /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
 /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
 const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
@@ -327,6 +335,8 @@ const TOPIC = [[/\bwhere\b[^?]*\b(feel|hold|sit|notice)\b/i, 'where in the body'
 /** N46: a stage (curriculum) line. */
 const STAGE_LINE = /\b(making (it|this) a habit|more down to you|do more of it on your own|lead more of it yourself|feeling a bit steadier|the focus is making)\b/i
 /** N47: words that say a chapter is the day's second. */
+/** N52: their words as the subject of a clause, then the verdict. */
+const RESTATE = /^(.{3,60}?)\s+(is|are|was|sounds|makes|helps|counts|looks|seems)\b/i
 const SECOND = /\b(another one|one more|a second|second one|again today|twice today|two today)\b/i
 const HARD_EVENT = new Set(['bad-news', 'sick', 'sick-kid'])
 const unquote = (t) => t.replace(/“[^”]*”|"[^"]*"/g, '')
@@ -371,6 +381,7 @@ const CHIP_Q = [
   { chips: 'Not now|Ready', q: /\?\s*$|\b(ready|here|wait|waiting|keep|there|whenever)\b[^.?]*\.?\s*$/i },
 ]
 const DEFLECTION = /^(idk|dunno|no idea|not sure|pass|skip|none|nope|no\b|nah|can.t think|cant think|don.t have|dont have|haven.t got|i am not sure|i could not|hard to|let me think|ask me later|not now|next q|meh|no clue|nothing|i will think|i cannot|i do not think|doesn.t|doesnt|not really|can.t\.|no\.)/i
+const KEPT_HABIT = /\b(didn.?t (check|look at|use|pick up|touch|open|scroll|reach for)|no (phone|laptop|screens?|coffee|scrolling|clock|email|three ?am|3 ?am|wake-?up))\b[^.?!]*/gi
 const NEG_NOTE = /\b(worse|nope|nah|not really|didn.t|didnt|heavy|heavier|still (wired|loud|lonely|sad|worried|buzzing)|too (tired|wired|busy)|not today|did not lift|no\b)|:\(/i
 const NEU_NOTE = /\b(same|no change|no diff|no real change|about the same|much as before|neither|so so|so-so|flat|neutral|unclear|hard to (say|tell)|can.t (say|tell)|not sure|dunno|idk|meh|eh\b|hm+\b)/i
 const POS_NOTE = /\b(better|lighter|easier|calmer|quieter|warmer|nicer|brighter|clearer|looser|helped|good|yes|yeah|a bit|a little|kinda|somewhat|slightly|less wired|fine)\b|:\)/i
@@ -383,7 +394,24 @@ const chipOf = (t) => { const m = /^(\S+) → (\S+)(?: · (.*))?$/s.exec(t ?? ''
 const wpmOf = (age) => (age < 30 ? 42 : age < 40 ? 38 : age < 50 ? 34 : age < 60 ? 30 : 26)
 /** N20: each person's written profile (VOICES.profile), this gate's own reading: lowercase or not; ends with a stop or not (null: not judged). */
 const PROFILE = { maya: { lower: true, stop: false }, tomas: { lower: false, stop: true }, siti: { lower: true, stop: false }, ken: { lower: false, stop: true }, lina: { lower: true, stop: false }, arjun: { lower: false, stop: true }, sofia: { lower: true, stop: false }, budi: { lower: true, stop: false }, grace: { lower: false, stop: true }, hana: { lower: false, stop: null } }
-const N5_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'settli'])
+// J438: 'through' (stem 'throug': "Through it, then.", "Hope you’re through …"), 'later' and 'hard' ("Still hard, then.")
+// are a coach's words too, not a fact's.
+/** J438: a word's letters, sorted: the same key for a word and its transposed slip ("ktetle", "kettle"). */
+const typoKeys = (t) => [...new Set((t ?? '').split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z]/g, '')).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => [...w].sort().join('')))]
+/** J438: the coach quotes the start of their words ("not toady" → "Your phrase, “not today”"), slips read through. */
+const lettersOf = (t) => (t ?? '').toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z]/g, '')).filter(Boolean)
+const quotes = (said, fact) => {
+  const f = lettersOf(fact.split(/(?<=[.!?])\s+/)[0]).slice(0, 3), w = lettersOf(said)
+  if (f.length < 2) return false
+  const same = (a, b) => a === b || (a.length === b.length && [...a].sort().join('') === [...b].sort().join(''))
+  for (let i = 0; i + f.length <= w.length; i++) if (f.every((x, j) => same(x, w[i + j]))) return true
+  return false
+}
+/** J438: a put-off read through a slip ("dunon" is "dunno"). */
+const DEFLECT_HEADS = new Map(['dunno', 'nope', 'skip', 'pass', 'later', 'next', 'sure', 'idea', 'know', 'think'].map((w) => [[...w].sort().join(''), w]))
+const untypo = (t) => t.replace(/[a-z]+/gi, (w) => DEFLECT_HEADS.get([...w.toLowerCase()].sort().join('')) ?? w)
+const N5_PRACTICE = new Set(['dim', 'light', 'lighte', 'breath', 'close', 'clos', 'fine', 'hope', 'hop', 'late', 'shift', 'differ'])
+const N5_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'settli', 'throug', 'later', 'hard', 'down', 'tomorr'])
 const SPLITTERS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
 const NO_SPLIT = new Set(['ken', 'tomas', 'arjun'])
 const TYPOS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
@@ -410,6 +438,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
   const cnt = Object.fromEntries(Object.keys(NCHECKS).map((k) => [k, 0]))
   const hit = (k, where, what) => { cnt[k]++; if (ex[k].length < examplesPerCheck) ex[k].push(`${where}: ${what}`) }
   const tplPeople = new Map(), tplN = new Map()
+  let n24 = null
   let sentN = 0
   let n3 = 0, n3ok = 0, n12R = 0, n12Q = 0, globalQ = 0
   const delays = [], pref = [], dispref = []
@@ -434,7 +463,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
     const typedBubbles = []
     let repairs = 0
     const wk = new Set()
-    bubbleWords[p.id] = []
+    bubbleWords[p.id] ??= [] // J438: a cohort of seeds pools each person's bubbles
     let lastCheckinBand = null
     let cueGiven = false
     // J436: check-ins so far (N42) and the day the last chapter played (N47)
@@ -476,7 +505,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         parts.forEach((x, k) => {
           if (k === 0 && ch) { if (ch.note) words.push(ch.note) }
           else if (k === 0 && x.kind === 'tap' && !userFirst) { /* a chip label */ }
-          else words.push(x.text)
+          // J438 (every seed; measurement): a retyped or starred fix repeats words already sent; it adds none.
+          else if (!(k > 0 && isRepair(x.text, parts[k - 1].text))) words.push(x.text)
         })
         const wtext = words.join(' ')
         b.words = wtext
@@ -490,7 +520,9 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           checkinsN++
           // What the note says about the chip is its first sentence (the rest is about their day).
           const note0 = parts.slice(1).length ? parts.slice(1).map((x) => x.text).join(' ') : ch.note
-          const note = note0 ? sentencesOf(note0)[0] ?? note0 : note0
+          // J438 (every seed; measurement): someone who types without full stops has no first sentence, so its opening
+          // words (at most eight) are what the note says about the chip.
+          const note = note0 ? (sentencesOf(note0)[0] ?? note0).split(/\s+/).slice(0, 8).join(' ') : note0
           if (note) {
             // The direction the person sees: a number's own change, or the face or word band's.
             const dir = ch.dir
@@ -572,10 +604,12 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         const qText = prevAi?.k === 'ai' ? (sentencesOf(prevAi.e.text).filter((x) => x.includes('?')).at(-1) ?? prevAi.e.text) : ''
         // a cue (a chip or typed answer to a cue question) or a boundary phrase (typed), not a change-sheet pick
         const factQ = prevAi?.k === 'ai' && ['chips', 'typed'].includes(prevAi.e.ui) && (/\bcue\b/i.test(qText) || (prevAi.e.ui === 'typed' && /\bphrase\b/i.test(qText)))
-        if (!userFirst && ask && factQ && !ch) {
+        // J438 (every seed; measurement): an answer the persona engine marks as a drift into their day or a put-off (its
+        // bank's own kind, `aside` / `deflect`, not the composer's) is not a cue or phrase to remember.
+        if (!userFirst && ask && factQ && !ch && !['aside', 'deflect'].includes(prevAi.e.reply?.style)) {
           const t = first.text
           // A product name is not a fact the coach should repeat (NN4, NN5).
-          if (t && !DEFLECTION.test(t.trim()) && !/^Open Aurelia$/i.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true }
+          if (t && !DEFLECTION.test(t.trim()) && !DEFLECTION.test(untypo(t.trim())) && !/^Open Aurelia$/i.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true }
         }
         // A told life event is remembered by what it is (the event's own description), not every word of the message.
         if (userFirst && steps[b.end + 1].e.event) facts.push({ ci, ch: c.n, text: steps[b.end + 1].e.event.what, kind: 'event' })
@@ -594,7 +628,10 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           tplPeople.get(k).add(p.id)
         }
         // N14 daypart
-        if (!evening && DAYPART.test(t)) hit('N14', where, `${p.name} plays at ${String(Math.floor(playAt / 60)).padStart(2, '0')}:${String(playAt % 60).padStart(2, '0')}: “${t.slice(0, 60)}”`)
+        // J438 (every seed; measurement): "the evenings this week" is about evenings, not the hour; and their own words
+        // said back ("A cold, and in bed.") are theirs.
+        const tOwn = (() => { const own = new Set(steps.filter((y) => y.k === 'user').flatMap((y) => contentStems(y.text))); return sentencesOf(t).filter((x) => !(DAYPART.test(x) && contentStems(x).some((w) => own.has(w) && DAYPART.test(w)))).join(' ').replace(/\bevenings\b/gi, '') })()
+        if (!evening && DAYPART.test(tOwn)) hit('N14', where, `${p.name} plays at ${String(Math.floor(playAt / 60)).padStart(2, '0')}:${String(playAt % 60).padStart(2, '0')}: “${t.slice(0, 60)}”`)
         // N15 names
         const nm = nameIn(t)
         if (nm) hit('N15', where, `“${nm}” in “${t.slice(0, 60)}”`)
@@ -649,12 +686,18 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         const first = steps[b.start]
         const ch = chipOf(first.text)
         // A check-in is low by what the person tapped; words alone (no chip) by their sense.
-        const low = ch ? ch.a < ch.b || ch.a <= 1 : !!(b.words && NEG_NOTE.test(b.words) && b.wn >= 3)
+        // J438 (every seed; measurement): a habit kept is good news, not a vent ("Didn’t check the phone", "No laptop in bed"),
+        // and a plain "No." that answers a yes/no question is the answer, not a feeling ("No. Ate a sandwich on mute.").
+        const low = ch ? ch.a < ch.b || ch.a <= 1 : !!(b.words && NEG_NOTE.test(b.words.replace(KEPT_HABIT, '').replace(/^\s*no[.,!]\s+/i, '')) && b.wn >= 3)
         const evBad = b.userFirst && ['bad-news', 'sick', 'sick-kid'].includes(steps[b.end + 1].e.event?.type)
         if (!low && !evBad) continue
         const t = turns.find((x) => x[0] > b.end)
         if (!t) continue
-        for (const i of t) { const tx = textOf(steps[i]); if (STAGEY.test(tx) || TEASER.test(tx)) { hit('N10', where, `after “${(b.words || first.text).slice(0, 30)}”: “${tx.slice(0, 50)}”`); break } }
+        // J438 (every seed; measurement): their own words said back ("Straight into the next one, no break.") are not a
+        // teaser; only the coach's other sentences are read.
+        const own = new Set(contentStems(b.words || ''))
+        const notTheirs = (tx) => sentencesOf(tx).filter((x) => contentStems(x).filter((w) => own.has(w)).length < 2).join(' ')
+        for (const i of t) { const tx = notTheirs(textOf(steps[i])); if (STAGEY.test(tx) || TEASER.test(tx)) { hit('N10', where, `after “${(b.words || first.text).slice(0, 30)}”: “${tx.slice(0, 50)}”`); break } }
         if (b.wn >= 6 && cardAfter(t[0]) && steps[t[0]].k === 'ai') hit('N10', where, `a card on the bubble right after a vent: “${textOf(steps[t[0]]).slice(0, 50)}”`)
       }
       // N29 notation typed into a person's bubble (what the phone shows)
@@ -833,6 +876,18 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         const mine = contentStems(s0)
         if (mine.length && mine.every((x) => theirs.has(x))) hit('N49', where, `“${(b.words ?? '').slice(0, 40)}” → “${s0.slice(0, 50)}”`)
       }
+      // N52 (J438) their words made the subject of a full clause before the reaction ("Before one is earlier than usual.")
+      for (const b of bursts) {
+        // (An answer to their question leads with the answer, "Yes, the sofa works.": not this.)
+        if (!b.words || wordsN(b.words) < 2 || b.words.includes('?') || ASKS.test(b.words)) continue
+        const nx = nextSay(b.end)
+        if (!nx || nx.x.k !== 'ai') continue
+        const s0 = sentencesOf(nx.x.e.text)[0] ?? ''
+        const m = RESTATE.exec(s0)
+        if (!m || /^(that|it|this|there|what|how|which|you|your|we|i|nothing|anything|either|both|so|and|but|yes|no|not|sure)\b/i.test(m[1]) || /,|\b(while|whether|when|if|because|it|that|who)\b/i.test(m[1])) continue
+        const theirs = new Set(contentStems(b.words))
+        if (wordsN(m[1]) >= 2 && contentStems(m[1]).some((x) => theirs.has(x))) hit('N52', where, `“${(b.words ?? '').slice(0, 40)}” → “${s0.slice(0, 60)}”`)
+      }
       // N50 the opposite of what the last chapter said
       if (swappedBefore) for (const { s } of ai) if (s.k === 'ai' && s.e.window === 'Before' && /\b(same (practice|one) as last time|a repeat of last time|same practice again|done this one before|this one you know|same as last time)\b/i.test(textOf(s))) { hit('N50', where, `after “switch the approach”: “${textOf(s).slice(0, 60)}”`); break }
       swappedBefore = steps.some((x) => (x.k === 'steer' && /switch the approach/i.test(x.text)) || (x.k === 'ai' && /switch the approach/i.test(x.e.text)))
@@ -853,7 +908,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         const between = steps.slice(lb.end + 1, i).filter((x) => x.k === 'ai' || x.k === 'steer')
         const bridge = between.at(-1)
         const st = new Set(contentStems(lb.words))
-        if (between.length !== 1 || !contentStems(textOf(bridge)).some((x) => st.has(x))) hit('N11', where, `after “${lb.words.slice(0, 40)}”: ${between.length} bubble(s) before the referral${bridge ? `, “${textOf(bridge).slice(0, 40)}”` : ''}`)
+        const sk = new Set(typoKeys(lb.words))
+        if (between.length !== 1 || !(contentStems(textOf(bridge)).some((x) => st.has(x)) || typoKeys(textOf(bridge)).some((x) => sk.has(x)))) hit('N11', where, `after “${lb.words.slice(0, 40)}”: ${between.length} bubble(s) before the referral${bridge ? `, “${textOf(bridge).slice(0, 40)}”` : ''}`)
         else if (BRIDGE_BAD.test(textOf(bridge))) hit('N11', where, `bridge “${textOf(bridge).slice(0, 60)}”`)
       })
       // N15 in the phone's chapter card and notices
@@ -869,11 +925,14 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       const later = p.chapters.filter((c) => c.n > f.ch)
       if (later.length < 3) continue
       const st = new Set(contentStems(f.text))
+      // J438 (every seed; measurement, written before the fix): a reader reads through a person's slip ("ktetle" is the
+      // kettle), so a word with the same letters counts as the same word.
+      const sk = new Set(typoKeys(f.text))
       const win = later.slice(0, 5)
       let found = false
       for (const c of win) {
         const steps = h.withBuilds(c, h.thread(p, c))
-        if (steps.some((s) => (s.k === 'ai' || s.k === 'steer') && contentStems(s.k === 'ai' ? s.e.text : s.text).some((x) => st.has(x)))) { found = true; break }
+        if (steps.some((s) => (s.k === 'ai' || s.k === 'steer') && (contentStems(s.k === 'ai' ? s.e.text : s.text).some((x) => st.has(x)) || typoKeys(s.k === 'ai' ? s.e.text : s.text).some((x) => sk.has(x)) || quotes(s.k === 'ai' ? s.e.text : s.text, f.text)))) { found = true; break }
       }
       if (!found) hit('N5', p.id, `${f.kind} “${f.text.slice(0, 40)}” (ch ${f.ch}) never called back in the next ${win.length} chapters`)
     }
@@ -881,10 +940,21 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       const steps = h.withBuilds(c, h.thread(p, c))
       const said = steps.filter((s) => s.k === 'ai').map((s) => s.e.text).join(' ')
       // Words too common in a coach's own lines to mark a callback (work, home …) do not count as one.
-      const distinct = (t) => contentStems(t).filter((x) => !N5_COMMON.has(x))
-      const refs = facts.filter((f) => f.ch < c.n && distinct(f.text).some((x) => contentStems(said).includes(x)))
-      byCh.set(c.n, refs.length)
-      if (refs.length > 1) hit('N5', `${p.id} ch ${c.n}`, `${refs.length} callbacks in one chapter (${refs.map((f) => `“${f.text}”`).join(', ')})`)
+      // J438 (every seed; measurement, written before the fix): a word the person wrote earlier in the same chapter is
+      // said back as a reflection, not remembered ("the review tomorrow" → "The review tomorrow."), so it is not a callback.
+      const own = new Set(steps.filter((s) => s.k === 'user').flatMap((s) => contentStems(s.text)))
+      const distinct = (t) => contentStems(t).filter((x) => !N5_COMMON.has(x) && !own.has(x))
+      // J438 (every seed; measurement): for the cap, a word the practices and the coach's own stock lines use (“keep it
+      // dim”, “tonight’s breather”, “close the day”, “lighter”, “Hope …”, “that’s fine”) does not mark a callback on its
+      // own; "called back" above still counts any shared word.
+      const capWords = (t) => distinct(t).filter((x) => !N5_PRACTICE.has(x))
+      const refs = facts.filter((f) => f.ch < c.n && capWords(f.text).some((x) => contentStems(said).includes(x)))
+      // J438 (every seed; measurement): two facts that share a distinctive word are one memory (his daughter's visit,
+      // told as an event and again in an answer; "Dim lights" and "Tea and fairy lights" named by one "lights").
+      const groups = []
+      for (const f of refs) { const st = new Set(capWords(f.text)); const g = groups.find((x) => [...x].some((w) => st.has(w))); if (g) for (const w of st) g.add(w); else groups.push(st) }
+      byCh.set(c.n, groups.length)
+      if (groups.length > 1) hit('N5', `${p.id} ch ${c.n}`, `${groups.length} callbacks in one chapter (${refs.map((f) => `“${f.text}”`).join(', ')})`)
     }
     // N20 fingerprint fidelity
     const prof = PROFILE[p.id]
@@ -899,11 +969,15 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       const share = ok / judged.length
       if (share < NTHRESH.N20[0] || share > NTHRESH.N20[1]) hit('N20', p.id, `${Math.round(share * 100)}% of ${judged.length} typed bubbles match the profile`)
     }
-    // N24 repair
-    if (TYPOS.has(p.id) && typedBubbles.length >= 10 && repairs === 0) hit('N24', p.id, `${typedBubbles.length} typed bubbles, no visible repair`)
+    // N24 repair (J438: per person over every run in the file; one run per person on the board's own files, so the same
+    // there; a pooled cohort of seeds is judged per person across it, as the other rate checks are)
+    const rp = (n24 ??= new Map()).get(p.id) ?? { typed: 0, repairs: 0 }
+    rp.typed += typedBubbles.length; rp.repairs += repairs
+    n24.set(p.id, rp)
     for (const x of typedBubbles) typedTexts.push({ p: p.id, t: x.t })
     weeks += wk.size
   }
+  for (const [id, rp] of n24 ?? []) if (TYPOS.has(id) && rp.typed >= 10 && rp.repairs === 0) hit('N24', id, `${rp.typed} typed bubbles, no visible repair`)
   const out = {}
   // N1 / N2
   let crossN = 0

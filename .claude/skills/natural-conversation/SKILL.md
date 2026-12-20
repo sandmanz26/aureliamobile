@@ -360,8 +360,18 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N49 | Parrot: news the person wrote first answered with only their own words (“slept before one lol” → “Before one. Nice.”) | zero | 5 | 0 | Enforced (J436) |
 | N50 | Says the opposite of the last chapter: “we’ll switch the approach”, then “the same as last time” | zero | 0–2 | 0 | Enforced (J436) |
 | N51 | Notation or a metric’s name on a card (“first 4→6”, HRV) | zero | 13–15 | 0 | Enforced (J436) |
+| N52 | Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting | zero | 8–9 | 0 | Enforced (J438) |
 
-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N51.
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N52.
+
+**Every seed (J438, the lead's decision on O83 as head of product):** every seed an iteration shows or summarises passes
+the gate, not only the board's seed. `audit/seeds.mjs` rebuilds each iteration's shown arm seed by seed (equal to the
+committed file at "iter1") and lints it; `audit/seeds.json` is its record and `naturalness.test.ts` fails when it shows a
+finding or is stale. Zero-tolerance checks and J423's 15 are read on every seed; the rate checks (N1, N2, N3, N12, N13,
+N16, N18, N19, N22, N23, N24, N28) on the iteration's cohort, as the research defines them (shares: the mean over the
+seeds; per person: each person's messages pooled over the seeds), with each rate's per-seed spread recorded. N18 is
+measured on the cohort and not met (both medians 2 minutes; it holds on the board's seed): `COHORT_NOT_MET` in
+`seeds.mjs`, reported, never loosened.
 
 **J435 (the product owner’s third screenshot, after the gate had passed):** Maya ch 2, Iteration 6th: a five-sentence
 offer with “Let the mattress and pillow hold you” sent the evening before, then at 23:23 “How has that left you, against
@@ -508,7 +518,8 @@ the referral **byte-identical** with "Get help now".
 | Curriculum after bad news (J436) | grandma in hospital → “From here, we work on making this a habit.” | The stage line waits (N46, C8) |
 | Two “tonight’s” in one evening (J436) | 18:43 and 21:56, both “tonight’s wind-down” | “One more today, if you’re up for it.” (N47) |
 | A card before the referral (J436) | the morning card, then “Your check-ins have stayed low …” | The referral first; no card (N48, NN1) |
-| Parrot (J436) | “slept before one lol” → “Before one. Nice.” | A reaction that adds something: “Before one is earlier than usual. Nice.” (N49) |
+| Parrot (J436) | “slept before one lol” → “Before one. Nice.” | A reaction that adds something: “Earlier than usual, nice.” (N49) |
+| Restated as a clause (J438) | “slept before one lol” → “Before one is earlier than usual. Nice.”; “A looser jaw is a good sign.” | React first, or keep their words a fragment: “Earlier than usual, nice.”, “Good sign, a looser jaw.” (N52) |
 | Says the opposite (J436) | “we’ll switch the approach” → “Same practice as last time.” | “We’re staying on this part of the plan” (true after a swap) (N50) |
 | Notation on a card (J436) | “first 4→6, latest 4→4”, “HRV under your usual” | “the first went from 4 to 6, the latest stayed at 4” (N51) |
 | Ack folded into the morning (J435) | "Lighter, then." at 07:13 for a check-in at 23:22 | The answer right after the check-in, in its own bubble (N30) |
@@ -572,6 +583,7 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
 | 2026-12-19 | All personas and the coach in English only (resolves research §11 Q2) | the product owner | J427 |
 | 2026-12-19 | This skill is the mandatory standard for every iteration and all conversation text (rule 18) | the product owner | J427 |
 | 2026-12-20 | The phone never shows a practice’s catalogue name: plain labels (`coach.mjs` `PLAIN_NAME`, every practice any run can put on a card, reviewed in the phrasebook, side “name”); the catalogue name stays in the admin detail; a practice with no label makes the generator throw | the lead as head of product, for the product owner’s request | J436 |
+| 2026-12-20 | Every seed an iteration shows or summarises must pass the gate (open item O83 closed); zero-tolerance checks on every seed, rate checks on the iteration's cohort of seeds | the lead as head of product | J438 |
 | 2026-12-20 | After a low or lower check-in, a data card said later (the next morning) opens with a word about it (“Sorry the last one didn’t lift.”); a card never says a practice “helped most” on ±0 or less or on one check-in; in a referral chapter no card comes before the referral | the lead as head of product, for the product owner’s request | J436 |
 
 ### Changelog (append-only, newest last)
@@ -600,3 +612,11 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   dropped in the morning). Two product decisions (§9). Words, turn-taking and display timing only: every outcome
   identical (strip-compare; engine re-frozen, `prereg/J436-refreeze.md`). The 30-turn read now also samples hanging
   questions, the day's second chapter and the morning after a low check-in (checklist §2).
+- 2026-12-20 · J438 / U331 · The gate on every seed (O83): `audit/seeds.mjs` and `seeds.json`; before, on every seed of 1st to
+  6th: 1,300+ findings over 35 checks (ignored 112, N32 133, N5 118, N33 108, reuse 59, N47 34, N31 34 …); after: 0 on every
+  seed, rate checks met on each cohort (N18 not met on the cohort, reported). Fixed at the root in the banks, the composer's
+  post-pass, the timeline (a night-shift chat's next bed, a message typed before bed, a wait that fits) and the latency model
+  (a quick tap in the same minute; a “no” takes a beat); outcome-identical (strip-compare, `prereg/J438-refreeze.md`). N52
+  added from the product owner's spot (“Before one is earlier than usual. Nice.” → “Earlier than usual, nice.”); a few
+  measurement fixes in the gate, each written next to its check (their own words said back are not a callback, a teaser
+  or an evening word; a slip is read through; a kept habit is not a vent; one memory named twice is one).
