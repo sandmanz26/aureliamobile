@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: Iterations 5th and 6th (U324, J431; U325, J432)
+
+- U324 (J431): admin, `web_app` and `admin_cms` (staging). Iteration 5th, a way back after missed days (after two missed days no second reminder; one warm line, no question, one tap to the 3-minute version), against Iteration 3rd's product, pre-registered with its own power check: Not better under rule v2 (chapters played better in 13 of 20 seeds, mood per person unchanged). The frozen engine is untouched: hook points are loaded at run time. Board: Iteration 5th, Way back section, mechanism power on Loop & math, the way-back notice on the phone. Not on `web_prod`, `mobile_app` or `storybook` (admin only).
+- U325 (J432): admin, `web_app` and `admin_cms` (staging). Iteration 6th, a known life event stays in view (kept while it lasts, asked about once after), against 5th, pre-registered with its own power check (underpowered, 20 seeds by the rule): Not better, almost nothing moved; the event-span feature need falls from 17.7 to 0.6. Board default is now Iteration 6th. Not on `web_prod`, `mobile_app` or `storybook` (admin only).
+
 ### 2026-12-19 — Simulation Board: Iteration 4th perfected before 5th and 6th (U323, J430)
 
 - U323 (J430): admin, `web_app` and `admin_cms` (staging). The adversarial review's nine fixes: engine frozen at 37ddcf2 (hash manifest), assumptions in their own registry commit, verdict rule version 2 pre-registered before any run (mood per person decides; end outcome and chapters played under Holm; goal score a diagnostic), the power check extended on 400 fresh seeds (20 seeds kept), learner L-v2 in both arms of Iteration 4th's one-attempt re-run (Not better under A-resp; its proof test: no novelty bias, but a planted better practice not found more often), feature needs over every seed, cost labelled chapter builds only, Iteration 4th relabelled and the pilot document's overclaim corrected. Verdicts: 2nd vs 1st under A-card Worse → Not better, 3rd unchanged, 4th Worse → Not better. Not on `web_prod`, `mobile_app` or `storybook` (admin only).

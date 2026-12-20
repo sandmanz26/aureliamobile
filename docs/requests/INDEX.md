@@ -16,6 +16,8 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J432 | 2026-12-20 | [Simulation Board: Iteration 6th, a known life event stays in view](J432-iteration6-life-event-in-view.md) | The product owner | U325 |
+| J431 | 2026-12-19 | [Simulation Board: Iteration 5th, a way back after missed days](J431-iteration5-way-back.md) | The product owner | U324 |
 | J430 | 2026-12-19 | [Simulation Board: Iteration 4th perfected before 5th and 6th (the review's nine fixes)](J430-iteration4-perfected.md) | The product owner | U323 |
 | J429 | 2026-12-19 | [Simulation Board: a person talking with a coach that listens (natural conversation, Phase A and B)](J429-simulator-natural-conversation.md) | The product owner | U322 |
 | J428 | 2026-12-19 | [Simulation Board: a simpler Next iteration with features to build and UI to work on](J428-simulator-next-iteration-features-and-ui.md) | The product owner | U321 |

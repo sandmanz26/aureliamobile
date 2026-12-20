@@ -508,3 +508,9 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
 - 2026-12-19 · J429 / U322 · N1-N28 implemented in `naturalness.mjs` (`lintNatural`) and `naturalness.test.ts`; the
   natural layer (`coach.mjs`, `natural.mjs`, `reflect.mjs`) and Phase B1-B4 landed. N1-N19, N22-N24, N26-N28 enforced
   at 0 / in band in all four iterations; N20, N21, N25 measured and not met (§5.2 notes). `strip-compare.mjs` written.
+- 2026-12-20 · J431 / U324, J432 / U325 · First iterations whose change carries its own coach and persona words, kept in
+  the iteration's folder, not the engine: the way back after missed days (`series-b/iteration5/wayback.mjs`: no question,
+  no guilt, length once, a "shorter" line only when the chapter was shortened) and a known life event in view
+  (`iteration6/lifeview.mjs`: while-on lines with no question, one end question, each person's short answers by event
+  type). Gate 0 on both; three read findings fixed before showing 6th (one memory a chapter, answers that fit the
+  question, no "Good." after a hard answer).
