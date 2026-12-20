@@ -6,7 +6,7 @@
 | **Requested by** | product owner (through the lead; the lead decided O84 as head of product, the product owner having said nothing needs asking) |
 | **Kind** | Code + simulation |
 | **Journal** | J440 in `docs/WORK-JOURNAL.md` |
-| **Update** | U333 in `docs/UPDATE-LOG.md`; patch `docs/update-log/patches/U333-<sha>.patch` (code and docs from `75077ce` to the board commit, without the generated JSON) |
+| **Update** | U333 (`ee4f020`) in `docs/UPDATE-LOG.md`; patch `docs/update-log/patches/U333-ee4f020.patch` (code and docs from `75077ce` to `ee4f020`, without the generated JSON) |
 
 ## Original request
 
@@ -114,6 +114,17 @@ measured people only): $1,308 → $1,336 and $1,361 → $1,427 over 30 seeds (mo
 and $0.368 → $0.370. Why it moved: the lead's hidden response 0.131 → 0.202 and 0.115 → 0.189; the best of the plan's own
 leads picked in 46% → 54% and 46% → 56% of choices; the lead changed between played chapters 35% → 23% of the time.
 
+**The business owner's metrics** (the Cost report's four, `ownerMetrics.ts`, J443; under A-resp, means over each run's own
+seeds, the step's product against its baseline on the same seeds):
+
+| Step | Cost a chapter | Cost a StateFlip | Chapters to a StateFlip | Profit a person helped |
+| --- | --- | --- | --- | --- |
+| 7th, attempt 1 (100 seeds; 5th·2 → 7th) | $0.3698 → $0.3696 | $11.40 → $11.20 | 30.8 → 30.3 | $8.59 → $8.79 |
+| 8th, attempt 1 (30 seeds; 7th → 8th) | $0.3692 → $0.3704 | $11.47 → $11.04 | 31.1 → 29.8 | $8.52 → $8.95 |
+
+Per seed the 8th's cost a StateFlip and profit moved the right way in 19 of 30 seeds (p 0.2): not a clear move on its own,
+reported, never judged.
+
 ### The gate on every seed of the 8th (a third words pass, outcome-identical)
 
 The 8th shows and summarises 61 seeds. Linted before any fix: 10 failing (N11 4, N5 5, N36 1); after the first fixes, one more on the 7th's seeds (N15 1, from a new line). Fixed at the root, words only:
@@ -208,12 +219,24 @@ No non-negotiable broken; the referral text and chip byte-identical everywhere (
 
 ## Verification
 
-VERIFICATION
+- Generators `--check` byte-identical: `iteration8/simulate.mjs --attempt 1` (after the last words pass); the other
+  generators regenerated and strip-compared (outcomes identical on every file; 5th·2's display measure only).
+  `engine.mjs --check` (re-frozen J440), `registry.mjs --check` (A-cohort, D-O84, D-null-exact), `phrasebook.mjs --check` and
+  `phrasebook-review.mjs` (0 unreviewed), `naturalness.mjs --check` (board seeds 0 on 1st to 8th), `seeds.mjs --write`
+  (every seed 0: 1st to 6th, 5th·2, the 7th's 201 and the 8th's 61). `power/aa-null.mjs` and `iteration8/power.mjs` were
+  run once each (deterministic; their `--check` reruns take 20 and 8 minutes and were not repeated).
+- Audit **272/272** (new since J439: the 8th's discovery, confirmation, power adoption, fresh seeds, null check, learner,
+  population prior, sensitivity reading and pre-registration order, and step 0's A/A null). Page probe **487/487** (the 8th
+  added: the sensitivity line and “under A-resp” on each summary row).
+- `npm run typecheck`, `npm run lint`, `npx vitest run --maxWorkers=2`, `npm run build`.
+- Screenshots (1440 and 375): verdict, trend, progress summary and its rows, and three chat spots (Ken's “About last night.”
+  bridge, Tomás's practice change said with the offer, Maya's card naming what helped), in the session's scratchpad `it8/`.
 
 ## Commits
 
 `d143160` (step 0), `a47864d` (A-cohort, D-O84, D-null-exact), `f355a09` (pre-registration, pushed alone before any run),
-COMMITS
+`1878fcb` (its power check), `3e06434` (the run, pushed), `ee4f020` (the board and the third words pass), `0ea90b9` (merge of
+J441 to J443: the 8th's trend step carries the business owner's metrics); the records in the commit after it.
 
 ## Open questions and follow-ups
 

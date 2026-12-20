@@ -10,7 +10,7 @@ export const VALIDITY = {
   /** audit.json's summary. */
   automated: { checks: 272, pass: 272, fail: 0 },
   /** The page against the data (series-b/audit/page-probe.mjs). */
-  page: { numbers: 428, match: 428 },
+  page: { numbers: 487, match: 487 },
   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
   fixed: 9,
   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */
