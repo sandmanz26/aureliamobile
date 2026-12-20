@@ -58,6 +58,7 @@ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './Simu
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
+import { WayBackCard } from './SimulationChain'
 import { Disclosure, SimSection } from './SimulationSection'
 import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
 import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
@@ -1204,6 +1205,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
             </div>
           </Mod>
           <Mod id="values"><IterationValues d={d} only={PEOPLE_VALUES} /></Mod>
+          {hasModule(it, 'wayBack') && <WayBackCard d={d} />}
         </SimSection>
         <SimSection id="ai" icon={Bot} title="How the AI performed" sub="How its forecasts and picks did against what really happened in the run."
           moreLabel="predictions, learning, agents, data sources"

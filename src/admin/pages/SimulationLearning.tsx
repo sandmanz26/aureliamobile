@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { HowWeKnow } from './SimulationVerdict'
+import { MechanismPower } from './SimulationChain'
 import { NEG_WEIGHT, POINTS_PER_OBS, POS_WEIGHT, PRIOR_A, PRIOR_B } from '../../brain/akpWeights'
 import { MOOD_PRIOR, MOOD_PRIOR_WEIGHT, PRIOR_WEIGHT, PRIORS } from '../../brain/analysis'
 import { MOOD_CAP, SCORE_WEIGHTS } from '../../brain/goalScore'
@@ -571,6 +572,7 @@ export function LoopMathTab() {
 
       <SimSection id="proof" icon={ShieldCheck} title="How we know it works" sub="The verdict rule tested on changes with a known answer, and the validity audit.">
         <HowWeKnow />
+        <MechanismPower />
         <ValidityLine />
       </SimSection>
 

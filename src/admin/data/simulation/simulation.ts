@@ -156,8 +156,13 @@ export interface Chapter {
   boTitle: string
   akps: Akp[]
   log: LogEntry[]
-  reminders: { agent: string; text: string; day: number; n: number }[]
-  play: { attempts: { day: number; p: number; roll: number; ok: boolean }[]; ok: boolean; rule: string; p: number; minutes: number }
+  /** J431 (Iteration 5th): `kind: 'wayback'` marks the way back sent instead of a second reminder, with its length. */
+  reminders: { agent: string; text: string; day: number; n: number; kind?: 'wayback'; minutes?: number }[]
+  /** J431: an attempt on a way-back day carries what the way back did; `built` lists every length the chapter was built
+   *  at when the way back made a shorter version (both are priced). */
+  play: { attempts: { day: number; p: number; roll: number; ok: boolean; wayBack?: { minutes: number; from: number; lift: number; was: number } }[]; ok: boolean; rule: string; p: number; minutes: number; built?: number[] }
+  /** J431 (Iteration 5th): the way back this chapter got after two missed days. */
+  wayBack?: { day: number; minutes: number; from: number; played: boolean; lift: number; p: number; was: number }
   steer: { change: string; sentence: string; rule: string; why?: string; say?: string } | null
   /** J429: the natural layer ran on this chapter (the timeline reads the persona's own timing), and the chapter's card label. */
   natural?: boolean
@@ -315,6 +320,7 @@ export const MODULES = {
   poolDiagnosis: { label: 'AKP pool and diagnosis', tab: 'results', since: 'U312' },
   featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
   uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
+  wayBack: { label: 'Way back after missed days', tab: 'results', since: 'U324' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
 export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
@@ -364,6 +370,10 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
  * (uiNeeds.ts, on the Next iteration tab) join it on the same terms.
  */
 export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
+/** J431 (U324): the section Iteration 5th added (its way backs); earlier iterations read "not measured". */
+const NEW_IN_5: ModuleId[] = ['wayBack']
+/** Sections that read a learned-weights variant file (the Learning tab); 5th on runs none (its change does not touch the lead). */
+const LEARNING_TAB: ModuleId[] = ['learningVariant', 'multiSeed', 'ranking', 'causalNetwork']
 /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
 const ONLY_3: ModuleId[] = ['ablations', 'replyVariety', 'insightAgent', 'safety']
 const variant3 = () => import('./seriesB-iteration3-variant.json?raw').then((m) => JSON.parse(m.default) as VariantFile)
@@ -404,12 +414,39 @@ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) 
 
 export const ITERATIONS: IterationEntry[] = [
   {
+    id: 'series-b-iteration-5',
+    label: 'Iteration 5th',
+    ran: '19 Dec 2026 · 20 fresh seeds',
+    model: 'One change: a way back after missed days. Not better: more chapters played, mood per person the same.',
+    detail: 'Iteration 3rd’s product with one change: after two missed days in a row the coach sends no second reminder; it sends one warm line that refers to where the person left off, with no question, and one tap starts the 3-minute version of that chapter. Control: Iteration 3rd’s product on the frozen engine with the fixed learner (L-v2) among the plan’s own leads, the control of 4th’s re-run (4th itself was not adopted: Not better, its end outcome leaning worse). Pre-registered before any run; the mechanism’s own power check kept 20 fresh seeds. Judged as our rules are (no new assumption): Not better. Mood per person better in 7 seeds, worse in 6 (p 1); end outcome better in 7, worse in 2 (p 0.18); chapters played better in 13 seeds, worse in none (p < 0.001). Over the 20 seeds people stopped 66 → 54 times, reached their goal 69 → 78, safety pauses 65 → 68; cost up in every seed (the 3-minute builds). Rule version 2 decides on mood per person, which no rule ties to a way back: a change that keeps people going can only be Not better or Worse under it.',
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m)).concat('safety'),
+    metrics: ALL_METRICS,
+    values: VALUES_3,
+    load: () => import('./seriesB-iteration5.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    changes: {
+      against: 'series-b-iteration-3',
+      changed: [
+        { icon: 'change', text: 'A way back after missed days', tip: 'The one change (the product owner’s choice for 5th). After two missed days in a row: no second reminder; one line that refers to where the person left off (“Picking up where you left off, with a short one: 3 minutes.”, “The first one is ready whenever you are, and it’s only 3 minutes.”), no question and no guilt, and one tap starts the 3-minute version of that chapter (or its own length if shorter). The day-1 reminder is unchanged, so nothing repeats. 191 way backs over 20 seeds, 137 played.' },
+        { icon: 'change', text: 'Compared with Iteration 3rd, not 4th', tip: 'Iteration 4th (the wide pool) was Not better than 3rd and its end outcome leaned worse (better in 4 seeds, worse in 11), so it was not adopted. As our rules are, 3rd and 4th end identically. The control is 3rd’s product on the frozen engine with the fixed learner L-v2 among the plan’s own leads: exactly 4th’s re-run control, which the control reproduces field for field at seed it4r-001.' },
+        { icon: 'engine', text: 'Frozen engine, loaded with hook points', tip: 'The engine’s files and hash (37ddcf2) are unchanged and 1st to 4th still run on them. A generator that needs to act inside a chapter loads the same file with named insertions (docs/simulation/board/series-b/hooks/), which do nothing without a hook: the engine’s Iteration 1st self-check passes through them on every import.' },
+        { icon: 'engine', text: 'Our rules read it on that day only', tip: 'No new assumption. On the way-back day the play rule’s −0.10 per unanswered question before the chapter and −0.12 for a chapter longer than the person’s limit do not apply (nothing is asked; 3 minutes is within everyone’s limit); the base, +0.05 after a miss, the kids’ bedtime clash, the life event and the roll are the engine’s own. Measured on the control before the run: +0.11 on a third-day chance on average, 79% of third days lifted.' },
+        { icon: 'engine', text: 'Cost: the 3-minute version is a second build', tip: 'Priced by the same cost model (each length built is priced; chapter builds only, chat not priced). Cost per chapter played is up in all 20 seeds.' },
+      ],
+      added: [
+        { icon: 'module', text: 'Way back after missed days', tip: 'Results: way backs offered and played, third days played before → after, who stopped, and every way back of seed iter1 with its line and the chance it changed.' },
+        { icon: 'module', text: 'Power check for this mechanism (J431)', tip: 'Loop & math: plants of +0.1, +0.2 and +0.3 on the third day’s chance, 400 fresh seeds. Chapters played sees +0.1 in 99% of resamples at 20 seeds, so 20 seeds were kept; the verdict calls such a plant Better in under 1% at every count, because mood per person does not read it.' },
+        { icon: 'value', text: 'Rows: third days, way backs, extra builds', tip: 'In the seed rows: third days offered and played, way backs offered and played, chapters built twice. The control has no way back.' },
+      ],
+      same: ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life) and how people answer (A-voice)', 'Iteration 3rd’s five changes', 'Data sources and signals', 'Plans and playbook', 'Persona rules (no new assumption)', 'Learner L-v2 in both arms, the plan’s own leads', 'Verdict rule version 2', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'Seeds: it5-001 … 020 (fresh)'],
+    },
+  },
+  {
     id: 'series-b-iteration-4',
     label: 'Iteration 4th',
     ran: '19 Dec 2026 · re-run · 20 fresh seeds',
     model: 'One change: far more AKPs to choose from. Re-run with a fixed learner and rule v2: Not better, no detectable difference.',
     detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality. Attempt 1 (the wide pool, 152 AKPs, 5 to 71 per stage) and attempt 2 (a shortlist of 7, which tested a slightly larger pool, not far more AKPs) used a learner biased toward untried practices and 20 seeds; their “Worse” came from more safety referrals when the lead switched often, a model artefact pending the clinical lead. J430 re-ran the original question once, as pre-registered: the wide pool against the plan’s own leads, the fixed learner (L-v2) in both arms, verdict rule version 2, 20 fresh seeds. Result under A-resp: Not better (mood per person better in 7 seeds, worse in 13, p 0.26; end outcome 4 / 11, Holm p 0.24). As our rules are: Same. Results show the re-run; attempts 1 and 2 are in Changes.',
-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m)),
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && !NEW_IN_5.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
     load: () => import('./seriesB-iteration4.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -443,7 +480,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · 20 seeds',
     model: 'Five changes at once: real exchanges, varied AI replies, life events, insight once, an Insight agent.',
     detail: 'The product owner’s plan for Iteration 3rd, approved to run all at once. Control: Iteration 2nd’s product under Iteration 3rd’s reality (the same people, life events, ways of answering, sources, plans, rules, scoring, cost model, learning loop and 20 seeds). Each change is also run alone against the control, because five changes at once make attribution unclear. Two realities: our rules plus life events (A-life), and the same with A-card. The learned-weights variant was re-run under it and now differs, so it has its own file.',
-    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
+    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
     load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -480,7 +517,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · 20 seeds',
     model: 'One change: every new insight on a card.',
     detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
-    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
+    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -512,7 +549,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · seed “iter1”',
     model: 'First run with data sources (watch, calendar, to-dos).',
     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
-    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m)),
+    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -635,7 +672,7 @@ export type Step =
   | { k: 'ai'; n: number; e: LogEntry }
   | { k: 'user'; text: string; kind: 'tap' | 'typed'; late?: number; lat?: number; part?: number; gap?: number; repair?: boolean; bc?: boolean; consent?: boolean }
   | { k: 'silent' }
-  | { k: 'reminder'; text: string }
+  | { k: 'reminder'; text: string; wayBack?: number }
   | { k: 'player'; lead: string; minutes: number; ok: boolean; day: number; tries: number; label?: string }
   | { k: 'steer'; text: string; change: string }
   | { k: 'end'; outcome: Outcome; text: string }
@@ -670,7 +707,7 @@ export function thread(p: Persona, c: Chapter): Step[] {
     if (e.userFirst && e.said) pushSaid(e)
     out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e)
   }
-  for (const r of c.reminders) out.push({ k: 'reminder', text: r.text })
+  for (const r of c.reminders) out.push({ k: 'reminder', text: r.text, ...(r.kind === 'wayback' ? { wayBack: r.minutes } : {}) })
   const lastTry = c.play.attempts[c.play.attempts.length - 1]
   out.push({ k: 'player', lead: c.steered.lead ?? c.brain.lead, minutes: c.play.minutes, ok: c.play.ok, day: lastTry?.day ?? c.brain.day, tries: c.play.attempts.length, ...(c.label ? { label: c.label } : {}) })
   if (c.play.ok) for (const e of after) { out.push({ k: 'ai', n: ++n, e }); pushReply(e); pushBc(e) }

@@ -607,7 +607,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       for (const it of items) {
         const t = it.type === 'build' ? `${it.title} · ${it.status}` : it.type === 'notice' && it.icon !== 'bell' ? it.text : null
         if (t) { const nm = nameIn(t) ?? (names.includes(c.steered.lead ?? c.brain.lead) && t.includes(c.steered.lead ?? c.brain.lead) ? c.steered.lead ?? c.brain.lead : null); if (nm) hit('N15', where, `“${nm}” in “${t.slice(0, 60)}”`) }
-        if (it.type === 'notice' && it.icon === 'bell') { remN++; const body = it.text.replace(/^Reminder [\d:]+ · /, '').replace(/ · during .*$/, ''); reminders.set(body, (reminders.get(body) ?? 0) + 1) }
+        if (it.type === 'notice' && it.icon === 'bell') { remN++; const body = it.text.replace(/^(Reminder|Way back) [\d:]+ · /, '').replace(/ · Start, \d+ min/, '').replace(/ · during .*$/, ''); reminders.set(body, (reminders.get(body) ?? 0) + 1) }
       }
     })
     // N5 memory callbacks
@@ -734,9 +734,11 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
 }
 
 /* ---------- CLI ---------- */
+// J431: Iterations 5th and 6th join the gate as their files land (both must pass, like 1st to 4th).
+export const ITERATION_FILES = [1, 2, 3, 4, 5, 6]
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
-  const { readFileSync } = await import('node:fs')
+  const { readFileSync, existsSync } = await import('node:fs')
   const { dirname, resolve } = await import('node:path')
   const { fileURLToPath } = await import('node:url')
   const { createServer } = await import('vite')
@@ -749,8 +751,10 @@ if (isMain) {
   await server.close()
   const h = { thread: sim.thread, withBuilds: tt.withBuilds, toItems: tt.toItems, clockAt: tt.clockAt, stampChapter: tl.stampChapter, routineOf: tl.routineOf }
   let bad = 0
-  for (const n of [1, 2, 3, 4]) {
-    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`), 'utf8'))
+  for (const n of ITERATION_FILES) {
+    const f = resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`)
+    if (!existsSync(f)) continue
+    const d = JSON.parse(readFileSync(f, 'utf8'))
     const res = lintRun(d, h, { examplesPerCheck: process.argv.includes('--verbose') ? 12 : 2 })
     bad += res.failed
     console.log(`Iteration ${n}: ${res.turns} turns, ${res.aiBubbles} Aurelia bubbles, ${res.failed} findings`)
@@ -762,8 +766,10 @@ if (isMain) {
   const { akps } = await (async () => { const s2 = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' }); const m = await s2.ssrLoadModule('/src/admin/data/akps.ts'); await s2.close(); return m })()
   const hn = { ...h, akpNames: [...new Set(akps().map((a) => a.name))] }
   let badN = 0
-  for (const n of [1, 2, 3, 4]) {
-    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`), 'utf8'))
+  for (const n of ITERATION_FILES) {
+    const f = resolve(root, `src/admin/data/simulation/seriesB-iteration${n}.json`)
+    if (!existsSync(f)) continue
+    const d = JSON.parse(readFileSync(f, 'utf8'))
     const res = lintNatural(d, hn, { examplesPerCheck: process.argv.includes('--verbose') ? 12 : 2 })
     badN += Object.entries(res.checks).filter(([k, v]) => !v.pass && !NOT_MET[k]).length
     console.log(`Iteration ${n} · N1–N28: ${res.failed} failing`)

@@ -15,22 +15,23 @@ const TOO_LONG = 0.12
 export const WAY_BACK = {
   started: [
     { t: 'Picking up where you left off, with a short one: {short}.', tone: 'any' },
-    { t: 'Same place as before, just shorter. {short}.', tone: 'short' },
+    { shorter: true, t: 'Same place as before, just shorter. {short}.', tone: 'short' },
     { t: '{Done} in, and the next one is only {short}. One tap and it starts.', tone: 'any' },
     { t: 'No catching up to do. The next one is {short}.', tone: 'short' },
-    { t: 'We can carry on from where you were. I’ve made the next one {short}, whenever suits.', tone: 'warm' },
-    { t: 'Where you left off, only shorter: {short}.', tone: 'short' },
+    { shorter: true, t: 'We can carry on from where you were. I’ve made the next one {short}, whenever suits.', tone: 'warm' },
+    { shorter: true, t: 'Where you left off, only shorter: {short}.', tone: 'short' },
     { t: 'You’d got {done} done. The next is a short one, {short}, ready when you are.', tone: 'warm' },
     { t: 'Nothing to make up. Carry on with a {adj} one whenever.', tone: 'any' },
-    { t: 'Back to where you were, with {short} this time.', tone: 'short' },
-    { t: 'It picks up right where you were, and it’s {short} now.', tone: 'any' },
+    { shorter: true, t: 'Back to where you were, with {short} this time.', tone: 'short' },
+    { shorter: true, t: 'It picks up right where you were, and it’s {short} now.', tone: 'any' },
     { t: 'No need to start over. {Done} done, and the next is {short}.', tone: 'warm' },
     { t: 'Still here, from where you left off. {short}, one tap.', tone: 'short' },
+    { t: 'Carry on from where you were. {short}, whenever.', tone: 'short' },
   ],
   first: [
     { t: 'The first one is ready whenever you are, and it’s only {short}.', tone: 'any' },
     { t: 'First one, {short}. One tap.', tone: 'short' },
-    { t: 'No rush to begin. I’ve made the first one {short}.', tone: 'warm' },
+    { shorter: true, t: 'No rush to begin. I’ve made the first one {short}.', tone: 'warm' },
     { t: 'Whenever you’d like to start, the first is {short}.', tone: 'any' },
     { t: 'A {adj} start, whenever suits.', tone: 'short' },
     { t: 'Starting small is fine. The first one is just {short}.', tone: 'warm' },
@@ -38,6 +39,9 @@ export const WAY_BACK = {
     { t: 'Just {short} to begin with.', tone: 'short' },
   ],
 }
+// A line that says the chapter was made shorter is only said when it was (`shorter`); fixed banks, so the least-used
+// memory of the coach's picks carries across chapters.
+const SAME = { started: WAY_BACK.started.filter((x) => !x.shorter), first: WAY_BACK.first.filter((x) => !x.shorter) }
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
 const inWords = (n) => WORDS[n] ?? String(n)
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -71,7 +75,7 @@ export function hooks({ wayback = false, plant = 0, size = null } = {}) {
         const wb = at.wayBack
         const done = chapters.slice(0, -1).filter((x) => x.play.ok).length
         const vals = { short: `${wb.minutes} minutes`, adj: `${wb.minutes}-minute`, done: inWords(done), Done: cap(inWords(done)) }
-        const bank = done ? WAY_BACK.started : WAY_BACK.first
+        const bank = (wb.minutes < wb.from ? WAY_BACK : SAME)[done ? 'started' : 'first']
         const r = rec.reminders[k - 1]
         if (!r) throw new Error(`way back: no reminder slot on day ${at.day} for ${rec.n}`)
         const m = /\s*\((?:sent at [\d:]+, )?day \d+\)$/.exec(r.text)
@@ -81,10 +85,10 @@ export function hooks({ wayback = false, plant = 0, size = null } = {}) {
         r.minutes = wb.minutes
         const played = rec.play.ok && k === rec.play.attempts.length - 1
         if (wb.minutes < wb.from) rec.play.built = [wb.from, wb.minutes]
-        if (played) {
-          rec.play.minutes = wb.minutes
-          if (rec.label) rec.label = rec.label.replace(/\b\d+ min\b/, `${wb.minutes} min`)
-        }
+        // The chapter last offered is the way-back version, played or not: its card says that length (J431 check, 19 Dec
+        // 2026: the first run kept the old length on a way back that was not played; display only, no number moved).
+        rec.play.minutes = wb.minutes
+        if (rec.label) rec.label = rec.label.replace(/\b\d+ min\b/, `${wb.minutes} min`)
         rec.play.rule = `${rec.play.rule}; Iteration 5th, a way back on day ${at.day}: no question before it${wb.lift ? ` and ${wb.minutes} minutes` : ''}, so the chance that day is ${at.p} (it would have been ${wb.was})`
         rec.wayBack = { day: at.day, minutes: wb.minutes, from: wb.from, played, lift: wb.lift, p: at.p, was: wb.was }
       },

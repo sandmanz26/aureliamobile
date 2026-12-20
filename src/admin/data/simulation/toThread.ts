@@ -142,7 +142,8 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
       case 'silent':
         return
       case 'reminder':
-        items.push({ type: 'notice', key, icon: 'bell', text: `Reminder ${st ? hhmm(st.at) : ''} · ${reminderBody(s.text)}${st?.clash ? ` · during ${st.clash}` : ''}`, tone: st?.clash ? 'clash' : undefined })
+        // J431 (Iteration 5th): the way back after two missed days is that day's one message, with its one tap.
+        items.push({ type: 'notice', key, icon: 'bell', text: `${s.wayBack ? 'Way back' : 'Reminder'} ${st ? hhmm(st.at) : ''} · ${reminderBody(s.text)}${s.wayBack ? ` · Start, ${s.wayBack} min` : ''}${st?.clash ? ` · during ${st.clash}` : ''}`, tone: st?.clash ? 'clash' : undefined })
         return
       case 'player':
         items.push({

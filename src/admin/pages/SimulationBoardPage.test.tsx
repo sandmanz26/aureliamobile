@@ -140,7 +140,8 @@ describe('SimulationBoardPage', () => {
   })
 
   it('shows velocity and density on Results, and the Learning and Loop & math tabs (U308)', { timeout: 20000 }, async () => {
-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    // J431: Iteration 5th on run no learned-weights variant; 4th is the newest with a Learning tab.
+    render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4']}><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Velocity and density' }, { timeout: 5000 })
     expect(document.querySelectorAll('[data-sim-velocity-person]').length).toBe(10)
     expect(screen.getAllByText('Uplift per $').length).toBeGreaterThan(0)
@@ -161,7 +162,7 @@ describe('SimulationBoardPage', () => {
   })
 
   it('shows many seeds with bands and the credit change before → after (U309)', { timeout: 20000 }, async () => {
-    render(<MemoryRouter initialEntries={['/admin/simulation?tab=learning']}><SimulationBoardPage /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4&tab=learning']}><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Many seeds' }, { timeout: 8000 })
     expect(document.querySelectorAll('[data-sim-seed-row]').length).toBe(7)
     expect(document.querySelector('[data-sim-seeds-verdict]')?.textContent).toMatch(/20 seeds/)
@@ -289,7 +290,7 @@ describe('SimulationBoardPage', () => {
   })
 
   it('Feature needs on Results from Iteration 4th: summary, top 5 cards, see all, the top need beside the verdict, proposals on Next (U314)', { timeout: 20000 }, async () => {
-    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/admin/simulation?it=series-b-iteration-4']}><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
     const sum = document.querySelector('[data-sim-needs-summary]')!
     expect(sum.textContent).toMatch(/missing, .* partial.* — top need: /)

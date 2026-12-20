@@ -12,7 +12,7 @@ type Bank = Record<'pos' | 'neu' | 'neg', string[]>
 type Voice = { line: string; profile: Record<string, string>; noteRate: number; typed: Bank; note: Bank }
 
 // U310: every run on the board is linted; U313 (J420) adds Iteration 3rd and 4th (they carry the same persona text rules).
-const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
+const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json'], ['Iteration 5th', 'seriesB-iteration5.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
 const lengthsPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/lengths.mjs')).href
 type Lengths = { RATE: Record<string, { medium: number; long: number }>; MORE: Record<string, Bank>; LONG: Record<string, Bank>; QMORE: Record<string, string[]>; STORY: Record<string, Record<string, string[]>>; lengthOf: (id: string, o: { mood?: string; event?: boolean; kind?: string; r: number }) => 'short' | 'medium' | 'long' }
 const loadLengths = async () => (await import(/* @vite-ignore */ lengthsPath)) as Lengths

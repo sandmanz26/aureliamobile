@@ -25,10 +25,12 @@ describe('the iteration registry (U309)', () => {
     expect(iterationById('series-b-iteration-4-rerun')?.id).toBe('series-b-iteration-4')
     const NEW3 = ['safety', 'replyVariety', 'ablations', 'insightAgent', 'lifeEvents']
     const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds', 'uiNeeds']
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4])
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4])
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual(NEW4)
-    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent'])
+    // J431 (U324): the way-back section is 5th's own; 1st to 4th read “not measured”.
+    const NEW5 = ['wayBack']
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4, ...NEW5])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4, ...NEW5])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual([...NEW4, ...NEW5])
+    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent', ...NEW5])
     expect(boardTabs()).toEqual(TAB_ORDER)
     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')
@@ -36,7 +38,8 @@ describe('the iteration registry (U309)', () => {
 
   it('a later iteration with a new module plugs in; an older one without it reads as not measured', () => {
     const older: IterationEntry = { ...ITERATIONS[0], id: 'old', modules: ['outcomes', 'replay'], values: ['stateflips'] }
-    const later: IterationEntry = { ...ITERATIONS[0], id: 'new', values: [...ITERATIONS[0].values, 'goal-score'] }
+    const full = ITERATIONS.find((x) => x.id === 'series-b-iteration-4')!
+    const later: IterationEntry = { ...full, id: 'new', values: [...full.values, 'goal-score'] }
     expect(hasModule(older, 'multiSeed')).toBe(false)
     expect(tabMeasured(older, 'learning')).toBe(false)
     expect(tabMeasured(older, 'results')).toBe(true)

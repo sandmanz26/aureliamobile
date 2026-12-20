@@ -42,6 +42,13 @@ export interface CompareMeasures {
   /** J430: L-v2's stay rule kept the lead (share of choices), and how often the lead changed between played chapters. */
   stayed?: number
   switchRate?: number
+  /** J431 (Iteration 5th): chapters that reached a third day and were played then; way backs offered and played; chapters
+   *  built twice (the way back's shorter version). The control has no way back. */
+  thirdDays?: number
+  thirdPlayed?: number
+  wayBacks?: number
+  wayBackPlayed?: number
+  extraBuilds?: number
 }
 export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
 export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
@@ -91,7 +98,12 @@ export interface IterationRun {
   learner?: { id: string; file: string; preregistered: string }
   /** J430: feature and UI needs over every seed of the run (featureNeeds.ts / uiNeeds.ts per seed, aggregated). */
   needsAcross?: { seeds: number; arm: string; feature: NeedAcross[]; ui: NeedAcross[] }
+  /** J431: where the run was pre-registered. */
+  preregistered?: string
+  /** J431 (Iteration 5th): every way back of the run shown, the rule, and the mechanism's power check. */
+  wayBack?: { minutes: number; fromAttempt: number; rule: string; rows: WayBackRow[]; power: { adopted: number; target: number; mechanism: { attempts: number; mean: number; withLift: number; note: string }; thirdDays: { perSeed: number; playedShare: number } } }
 }
+export interface WayBackRow { id: string; name: string; ch: number; day: number; minutes: number; from: number; played: boolean; lift: number; p: number; was: number; text: string }
 export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number; stayed?: number; switchRate?: number; below?: number }
 export interface Attempt {
   n: number

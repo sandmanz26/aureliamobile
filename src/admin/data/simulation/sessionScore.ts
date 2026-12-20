@@ -48,6 +48,8 @@ export interface ChapterCost { ch: number; minutes: number; builds: number; usd:
 
 export function chapterCost(c: Chapter): ChapterCost {
   const rebuilds = c.log.filter((e) => e.ui === 'change' && e.swap).length
+  // J431 (Iteration 5th): a way back builds a shorter version of the chapter; each length built is priced.
+  if (c.play.built) return { ch: c.n, minutes: c.play.minutes, builds: c.play.built.length + rebuilds, usd: c.play.built.reduce((t, m) => t + chapterPrice(m), 0) + rebuilds * chapterPrice(c.play.built[0]), played: c.play.ok }
   const builds = 1 + rebuilds
   return { ch: c.n, minutes: c.play.minutes, builds, usd: builds * chapterPrice(c.play.minutes), played: c.play.ok }
 }

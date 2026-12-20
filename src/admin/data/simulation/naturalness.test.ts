@@ -13,6 +13,7 @@ import d1 from './seriesB-iteration1.json'
 import d2 from './seriesB-iteration2.json'
 import d3 from './seriesB-iteration3.json'
 import d4 from './seriesB-iteration4.json'
+import d5 from './seriesB-iteration5.json'
 import { thread, type SimData } from './simulation'
 import { routineOf, stampChapter } from './timeline'
 import { VALIDITY } from './validity'
@@ -46,6 +47,7 @@ const RUNS: [string, SimData][] = [
   ['Iteration 2nd', d2 as unknown as SimData],
   ['Iteration 3rd', d3 as unknown as SimData],
   ['Iteration 4th', d4 as unknown as SimData],
+  ['Iteration 5th', d5 as unknown as SimData],
 ]
 
 describe('naturalness gate', () => {

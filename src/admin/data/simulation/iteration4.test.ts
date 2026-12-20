@@ -94,7 +94,8 @@ describe('Iteration 4th: the diagnosis and the fix (U312)', () => {
   })
 
   it('the registry has one Iteration 4th; the old rerun id resolves to it; the Next tabs say what ran and that we stopped', () => {
-    expect(ITERATIONS.slice(0, 2).map((x) => x.id)).toEqual(['series-b-iteration-4', 'series-b-iteration-3'])
+    // J431: 5th (and later) sit above it, newest first.
+    expect(ITERATIONS.map((x) => x.id).filter((id) => /-(3|4)$/.test(id))).toEqual(['series-b-iteration-4', 'series-b-iteration-3'])
     expect(ITERATIONS.filter((x) => /4th/.test(x.label))).toHaveLength(1)
     expect(resolveIterationId('series-b-iteration-4-rerun')).toBe('series-b-iteration-4')
     expect(iterationById('series-b-iteration-4-rerun')?.label).toBe('Iteration 4th')

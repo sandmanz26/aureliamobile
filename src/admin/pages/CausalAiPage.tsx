@@ -25,7 +25,7 @@ import { PageHeader } from '../components/ui'
 import { NEG_WEIGHT, POS_WEIGHT } from '../../brain/akpWeights'
 import { beatsRandom, paired, rankRows, type VariantFile } from '../data/simulation/learning'
 import { SUPPORT_SHARE, learnRun } from '../data/simulation/learningLoop'
-import { DEFAULT_ITERATION, type SimData } from '../data/simulation/simulation'
+import { DEFAULT_ITERATION, ITERATIONS, type SimData } from '../data/simulation/simulation'
 import { Big } from './SimulationScore'
 import { InfoTip } from './SimulationInfoTip'
 
@@ -87,7 +87,8 @@ function Chain() {
 }
 
 export function CausalAiPage() {
-  const it = DEFAULT_ITERATION
+  // J431: the newest iteration that ran a learned-weights variant (5th on run none: their change does not touch the lead).
+  const it = ITERATIONS.find((x) => x.variant) ?? DEFAULT_ITERATION
   const [d, setD] = useState<SimData | null>(null)
   const [v, setV] = useState<VariantFile | null>(null)
   useEffect(() => {
