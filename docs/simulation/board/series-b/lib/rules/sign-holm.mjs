@@ -1,0 +1,1 @@
+export default { id: 'sign-holm', title: 'Paired sign test per seed, Holm across the co-primaries and guards', since: '1st (J420)', request: 'J420', file: 'src/admin/data/simulation/verdict.ts tally, holm' }

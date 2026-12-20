@@ -572,6 +572,23 @@ for (const nn of NS_ALL.filter((k) => k >= 4)) {
   }
 }
 
+/* ------------------------------------------------------------ 9 the simulation library (J444) */
+{
+  const { librarySnapshot, ORDER, loadTs } = await import('../lib/snapshot.mjs')
+  const { CONFIGS } = await import('../lib/configs/index.mjs')
+  const built = `${JSON.stringify(librarySnapshot(await loadTs()), null, 1)}\n`
+  check('9 Library', 'the one export (seriesB-report.json) is exactly what the run files, the trend, the power files and the oracle readings give', readFileSync(resolve(root, 'src/admin/data/simulation/seriesB-report.json'), 'utf8') === built, `${built.length} bytes`)
+  check('9 Library', 'every run on the board has a config, oldest first', ORDER.join(',') === '1,2,3,4,5,5b,6,7a1,8a1' && ORDER.every((k) => CONFIGS[k]), ORDER.join(', '))
+  const R = JSON.parse(built)
+  const cat = JSON.parse(readFileSync(resolve(root, 'docs/akp/akps.json'), 'utf8'))
+  let leadOk = true
+  for (const r of R.runs) { const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${r.key}.json`), 'utf8')); const led = new Set(d.personas.flatMap((p) => p.chapters.filter((c) => c.play.ok).map((c) => c.akps.find((a) => a.src === 'lead')?.id)).filter(Boolean)); if (led.size !== r.coverage.akps.leading) leadOk = false }
+  check('9 Library', 'Coverage: practices leading a played chapter recomputed from every run file (independent)', leadOk, R.runs.map((r) => `${r.short} ${r.coverage.akps.leading}`).join(', '))
+  check('9 Library', 'Coverage: the denominators are the admin catalogue (4,058 AKPs, its wellness strategies) and the 125 StateFlips', R.catalogue.all === 4058 && R.catalogue.wellness > 943 && R.catalogue.stateflips === cat.stateflips.length, `${R.catalogue.wellness} / ${R.catalogue.all} / ${R.catalogue.stateflips}`)
+  const asIs = R.runs.filter((r) => r.why.readings.canMove?.reality === 'asIs')
+  check('9 Library', 'Headroom: under our rules the mood ceiling is the run itself', asIs.every((r) => { const m = r.headroom.metrics.find((x) => x.id === 'mood'); return m.ceiling === m.now && m.remainingPct === 0 }), asIs.map((r) => r.short).join(', '))
+}
+
 const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }
 const out = JSON.stringify({ summary, checks }, null, 1) + '\n'
 const file = resolve(here, 'audit.json')

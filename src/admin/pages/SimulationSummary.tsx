@@ -14,6 +14,7 @@ import {
 import type { PriorityLevel, NeedStatus } from '../data/simulation/featureNeeds'
 import type { PlanItem } from '../data/simulation/nextIteration'
 import { OwnerSummary } from './SimulationOwnerMetrics'
+import { pctText, reportOf } from '../data/simulation/libraryReport'
 
 /**
  * Simulation Board → Progress summary (J437 / U330). The product owner: "add one button in the header to see a progress
@@ -88,6 +89,30 @@ const ROWS = seriesRows()
 /** J441: the business owner's metrics, one row per iteration (the trend snapshot's `owner`). */
 const OWNER_ROWS = ownerRows(ROWS)
 
+/**
+ * J444: one coverage line and the Why per row, from the one export (seriesB-report.json), the same numbers as the board's
+ * Coverage, Why and Headroom and the PDF report.
+ */
+function CoverageLine({ id }: { id: string }) {
+  const rep = reportOf(id)
+  if (!rep) return null
+  const c = rep.coverage
+  const mood = rep.headroom.metrics.find((m) => m.id === 'mood')
+  return (
+    <div className="flex min-w-0 flex-col gap-2" data-sim-summary-coverage={rep.key}>
+      <p className="flex min-w-0 flex-wrap items-center gap-x-10 gap-y-2 text-11 tabular-nums text-adm-muted">
+        <span className="inline-flex items-center gap-2"><Users size={11} aria-hidden="true" />{c.personas.n}/{c.personas.of}</span>
+        <span>StateFlips {c.needs.stateflips}/{c.needs.stateflipsOf}</span>
+        <span>practices {c.akps.inRun} · {pctText(c.akps.pctInRun)}</span>
+        <span>coach {c.coach.on}/{c.coach.of}</span>
+        {mood && mood.remainingPct !== null && mood.remainingPct !== undefined && <span data-sim-summary-headroom={mood.remainingPct}>mood headroom {mood.remainingPct <= 0.05 ? '0%' : pctText(mood.remainingPct)}</span>}
+        <InfoTip label={`${rep.short}: coverage`}>{rep.different} Practices the run names, of the {c.akps.ofWellness} wellness strategies; coach behaviours on of {c.coach.of}; mood headroom = how far from the simulation’s own ceiling (not the product’s real limit).</InfoTip>
+      </p>
+      {!rep.why.baseline && <p className="text-11 leading-[1.45] text-adm-ink-2" data-sim-summary-why={rep.key}>{rep.why.sentence}</p>}
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------ 1 · the series */
 
 function SeriesList() {
@@ -130,6 +155,7 @@ function SeriesList() {
                 <DeltaBar row={r} k="played" />
               </div>
             )}
+            <CoverageLine id={r.id} />
             {r.postHoc && (
               <p className="flex flex-wrap items-center gap-x-6 text-11 text-adm-muted" data-sim-summary-posthoc={r.postHoc.verdict}>
                 <FlaskConical size={11} aria-hidden="true" className="shrink-0" />

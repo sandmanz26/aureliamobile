@@ -1,0 +1,1 @@
+export default { id: 'owner-cost-flip', title: 'Cost to help one person reach their StateFlip', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'perFlip', up: false, role: 'reported', digits: 2 }

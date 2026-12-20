@@ -289,8 +289,14 @@ describe('SimulationBoardPage', () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
-    // J441: the business owner's metrics sit right after the verdict.
-    expect(groups).toEqual(['verdict', 'owner', 'people', 'ai', 'needs', 'cost', 'caveats'])
+    // J441: the business owner's metrics sit right after the verdict. J444: Why, coverage and headroom right after the
+    // verdict, before the owner's metrics.
+    expect(groups).toEqual(['verdict', 'library', 'owner', 'people', 'ai', 'needs', 'cost', 'caveats'])
+    // J444: the panels read the one export: the 8th's Why sentence and its coverage tiles.
+    expect(document.querySelector('[data-sim-why-sentence]')?.textContent).toMatch(/^Better: mood up in 27 of 30 seeds/)
+    expect(document.querySelector('[data-sim-coverage="personas"]')?.textContent).toContain('10/10')
+    expect(document.querySelectorAll('[data-sim-coach]').length).toBe(18)
+    expect([...document.querySelectorAll('[data-sim-headroom]')].map((x) => x.getAttribute('data-sim-headroom'))).toEqual(['mood', 'fit', 'retention', 'costFlip'])
     const v = document.querySelector('[data-sim-iteration-verdict]')!
     // J423: Not better → Worse; J430 (re-run with the fixed learner, rule version 2 on 20 fresh seeds): Not better.
     // J431 / J432: the default was Iteration 6th, Not better than 5th (5th: Not better than 3rd).

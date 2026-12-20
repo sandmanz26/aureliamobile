@@ -1,0 +1,1 @@
+export default { id: 'v2', title: 'Rule v2: mood per person decides; end outcome and played guard (Holm)', since: '1st to 6th (J430)', request: 'J430', judge: 'judge', file: 'src/admin/data/simulation/verdict.ts', prereg: 'docs/simulation/board/series-b/prereg/J430.json' }

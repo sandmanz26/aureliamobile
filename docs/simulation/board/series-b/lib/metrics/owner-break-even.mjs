@@ -1,0 +1,1 @@
+export default { id: 'owner-break-even', title: 'When we start making money (the report’s stage rule)', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'stage', up: true, role: 'reported', digits: 0 }

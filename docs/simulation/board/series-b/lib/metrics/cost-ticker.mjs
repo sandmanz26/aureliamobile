@@ -1,0 +1,1 @@
+export default { id: 'cost-ticker', title: 'Cost ticker: the AI cost of each person, chapter by chapter', since: '8th (J443)', request: 'J443', aRow: 'A172', ticker: 'src/admin/data/simulation/ownerMetrics.ts costTicker', role: 'reported' }

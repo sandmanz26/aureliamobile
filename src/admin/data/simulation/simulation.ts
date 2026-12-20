@@ -325,6 +325,9 @@ export const MODULES = {
   uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
   wayBack: { label: 'Way back after missed days', tab: 'results', since: 'U324' },
   lifeView: { label: 'A known life event in view', tab: 'results', since: 'U325' },
+  why: { label: 'Why', tab: 'results', since: 'U338' },
+  coverage: { label: 'Coverage', tab: 'results', since: 'U338' },
+  headroom: { label: 'Headroom to the ceiling', tab: 'results', since: 'U338' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
 export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]

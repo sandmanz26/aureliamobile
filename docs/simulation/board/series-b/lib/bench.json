@@ -1,0 +1,104 @@
+{
+ "note": "J444 scale benchmarks on the worker-thread runner; timings depend on the machine (cores below).",
+ "cores": 4,
+ "workers": 4,
+ "people": [
+  {
+   "people": 10,
+   "arms": 1,
+   "wallS": 20.4,
+   "armCpuS": 0.3,
+   "perPersonMs": 33,
+   "processRssMb": 914,
+   "workerHeapMb": 352
+  },
+  {
+   "people": 100,
+   "arms": 10,
+   "wallS": 36.4,
+   "armCpuS": 6.2,
+   "perPersonMs": 62,
+   "processRssMb": 3560,
+   "workerHeapMb": 388
+  },
+  {
+   "people": 1000,
+   "arms": 100,
+   "wallS": 46.6,
+   "armCpuS": 49.1,
+   "perPersonMs": 49,
+   "processRssMb": 3554,
+   "workerHeapMb": 448
+  }
+ ],
+ "practices": [
+  {
+   "practices": 64,
+   "arms": 4,
+   "wallS": 48.7,
+   "perArmS": 0.9,
+   "workerHeapMb": 385,
+   "distinctLed": 31,
+   "checkinsPerPractice": 2.49
+  },
+  {
+   "practices": 152,
+   "arms": 4,
+   "wallS": 39.8,
+   "perArmS": 0.5,
+   "workerHeapMb": 378,
+   "distinctLed": 20,
+   "checkinsPerPractice": 2.82
+  }
+ ],
+ "gate": {
+  "people": 100,
+  "cohortsWallS": 41.2,
+  "lintCpuS": 3.2,
+  "pooledRateChecksS": 1.2
+ },
+ "practicesNote": "End to end only with named practices (coach.mjs PLAIN_NAME: 152 reviewed plain names); 943 measured on the choice step alone.",
+ "choose": [
+  {
+   "practices": 64,
+   "choices": 400,
+   "totalMs": 32,
+   "perChoiceMs": 0.08
+  },
+  {
+   "practices": 152,
+   "choices": 400,
+   "totalMs": 54,
+   "perChoiceMs": 0.14
+  },
+  {
+   "practices": 943,
+   "choices": 400,
+   "totalMs": 333,
+   "perChoiceMs": 0.83
+  }
+ ],
+ "extrapolated": [
+  {
+   "people": 10,
+   "seeds": 60,
+   "armRunsPerSeed": 14,
+   "wallMin": 1.7,
+   "at16cores": 0.4
+  },
+  {
+   "people": 100,
+   "seeds": 60,
+   "armRunsPerSeed": 14,
+   "wallMin": 17.2,
+   "at16cores": 4.3
+  },
+  {
+   "people": 1000,
+   "seeds": 60,
+   "armRunsPerSeed": 14,
+   "wallMin": 171.5,
+   "at16cores": 42.9
+  }
+ ]
+}

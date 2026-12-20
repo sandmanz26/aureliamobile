@@ -1,0 +1,1 @@
+export default { id: 'v3.1', title: 'Rule v3.1: as v3, the safety-pause guard a rate per chapter played', since: '5th·2 (J438)', request: 'J438', judge: 'judge31', file: 'src/admin/data/simulation/verdict.ts', prereg: 'docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json' }

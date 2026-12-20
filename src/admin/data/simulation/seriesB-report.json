@@ -1,0 +1,4967 @@
+{
+ "note": "J444: the one export the board’s Coverage, Why and Headroom, the progress summary and the PDF report read. Built from the committed run files by docs/simulation/board/series-b/lib/snapshot.mjs; each step’s numbers copied from seriesB-trend.json. Simulated people, not real users.",
+ "headroomNote": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+ "costReport": {
+  "planPerFlip": 4.98,
+  "price": 19.99,
+  "perFlipToday": 26.46
+ },
+ "catalogue": {
+  "wellness": 1680,
+  "all": 4058,
+  "stateflips": 125,
+  "sources": 13
+ },
+ "context": {
+  "prototype": 10087,
+  "talkedOf": 120000,
+  "fromWorkbooks": 637,
+  "reviewed": 0,
+  "source": "docs/briefs/EUGENE-CONTEXT.md A24, A49"
+ },
+ "coachModules": 18,
+ "runs": [
+  {
+   "id": "series-b-iteration-1",
+   "key": "1",
+   "short": "1st",
+   "label": "Iteration 1st",
+   "template": "legacy",
+   "baseline": null,
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "learner-v1"
+   ],
+   "changed": [],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources"
+   ],
+   "different": "Baseline: the ten personas with their connected data.",
+   "step": null,
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 60,
+     "pctInRun": 3.6,
+     "notInRun": 1620,
+     "used": 53,
+     "pctUsed": 3.2,
+     "offered": 24,
+     "leading": 24,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 24,
+     "leadingWellness": 24,
+     "offeredInCatalogue": 24,
+     "leadingInCatalogue": 24,
+     "pctOfferedWellness": 1.4,
+     "pctLeadingWellness": 1.4,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.6
+    },
+    "coach": {
+     "on": 5,
+     "of": 18,
+     "pct": 27.8,
+     "firedOn": 4,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 107,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 22,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 111,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": false,
+     "events": 0,
+     "missedDays": 39,
+     "nightShiftChapters": 5,
+     "personWeeks": 33.7,
+     "weeks": 38,
+     "weeksWithEvent": 0,
+     "pctWeeksWithEvent": null,
+     "missedPerWeek": 1.16
+    },
+    "actions": {
+     "of": 100,
+     "reached": 98
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 0,
+     "confirmation": 0,
+     "reality": null,
+     "world": [],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "baseline": true,
+    "sentence": "The first run: every later step is read against it.",
+    "readings": {}
+   },
+   "headroom": {
+    "baseline": true,
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "metrics": []
+   }
+  },
+  {
+   "id": "series-b-iteration-2",
+   "key": "2",
+   "short": "2nd",
+   "label": "Iteration 2nd",
+   "template": "legacy",
+   "baseline": "series-b-iteration-1",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "learner-v1"
+   ],
+   "changed": [
+    "insight-card"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources"
+   ],
+   "different": "vs 1st: Insight on a card after the chapter it fires in.",
+   "step": {
+    "id": "series-b-iteration-2",
+    "n": 2,
+    "baseline": "series-b-iteration-1",
+    "reality": "asIs",
+    "seeds": 20,
+    "verdict": "same",
+    "points": {
+     "mood": {
+      "prev": 0.6548,
+      "now": 0.6548,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     },
+     "end": {
+      "prev": 10.1,
+      "now": 10.1,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     },
+     "played": {
+      "prev": 126.5,
+      "now": 126.5,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     },
+     "flip": {
+      "prev": 3.75,
+      "now": 3.75,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     },
+     "drop": {
+      "prev": 2.6,
+      "now": 2.6,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     },
+     "perChapter": {
+      "prev": 0.3746,
+      "now": 0.3746,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     }
+    },
+    "owner": {
+     "reality": "asIs",
+     "seeds": 20,
+     "now": {
+      "perChapter": 0.3756,
+      "perFlip": 12.6719,
+      "perFlipAt10": 15.8504,
+      "playedPerFlip": 33.7333,
+      "profit": 7.3181,
+      "stage": 1,
+      "flips": 3.75,
+      "played": 126.5,
+      "usd": 47.5195,
+      "middle": 17,
+      "reached": 2
+     },
+     "prev": {
+      "perChapter": 0.3756,
+      "perFlip": 12.6719,
+      "perFlipAt10": 15.8504,
+      "playedPerFlip": 33.7333,
+      "profit": 7.3181,
+      "stage": 1,
+      "flips": 3.75,
+      "played": 126.5,
+      "usd": 47.5195,
+      "middle": 17,
+      "reached": 2
+     },
+     "paired": {
+      "perChapter": {
+       "better": 0,
+       "worse": 0,
+       "same": 20,
+       "n": 20,
+       "median": 0,
+       "p": 1
+      },
+      "perFlip": {
+       "better": 0,
+       "worse": 0,
+       "same": 19,
+       "n": 19,
+       "median": 0,
+       "p": 1
+      },
+      "profit": {
+       "better": 0,
+       "worse": 0,
+       "same": 19,
+       "n": 19,
+       "median": 0,
+       "p": 1
+      },
+      "playedPerFlip": {
+       "better": 0,
+       "worse": 0,
+       "same": 19,
+       "n": 19,
+       "median": 0,
+       "p": 1
+      }
+     }
+    }
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 60,
+     "pctInRun": 3.6,
+     "notInRun": 1620,
+     "used": 53,
+     "pctUsed": 3.2,
+     "offered": 24,
+     "leading": 24,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 24,
+     "leadingWellness": 24,
+     "offeredInCatalogue": 24,
+     "leadingInCatalogue": 24,
+     "pctOfferedWellness": 1.4,
+     "pctLeadingWellness": 1.4,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.6
+    },
+    "coach": {
+     "on": 6,
+     "of": 18,
+     "pct": 33.3,
+     "firedOn": 5,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 107,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 22,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 111,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 42,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": true
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": false,
+     "events": 0,
+     "missedDays": 39,
+     "nightShiftChapters": 5,
+     "personWeeks": 33.7,
+     "weeks": 38,
+     "weeksWithEvent": 0,
+     "pctWeeksWithEvent": null,
+     "missedPerWeek": 1.16
+    },
+    "actions": {
+     "of": 100,
+     "reached": 98
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 20,
+     "confirmation": 0,
+     "reality": "asIs",
+     "world": [],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "same",
+    "reality": "asIs",
+    "sentence": "Same because under our rules a coach change cannot move mood: mood identical on 20 of 20 seeds; the effect went to insight cards seen (up in 20, down in 0 of 20 seeds, p 0).",
+    "readings": {
+     "fired": [
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "total": 42,
+       "per": {
+        "maya": 27,
+        "tomas": 0,
+        "siti": 6,
+        "ken": 0,
+        "lina": 7,
+        "arjun": 0,
+        "sofia": 0,
+        "budi": 0,
+        "grace": 0,
+        "hana": 2
+       },
+       "zeroFor": [
+        "tomas",
+        "ken",
+        "arjun",
+        "sofia",
+        "budi",
+        "grace"
+       ],
+       "seeds": {
+        "n": 20,
+        "fired": 20,
+        "mean": 58.2
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "asIs",
+      "moodSame": 20,
+      "n": 20,
+      "identical": 20,
+      "otherReality": "assumed",
+      "otherIdentical": 16,
+      "otherN": 20
+     },
+     "safety": {
+      "before": 2.885,
+      "now": 2.885,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power.json",
+      "adopted": 20,
+      "underpowered": false,
+      "used": 20
+     },
+     "went": {
+      "id": "insightsSeen",
+      "label": "insight cards seen",
+      "better": 20,
+      "worse": 0,
+      "n": 20,
+      "p": 0,
+      "mean": 50.55
+     },
+     "perPractice": {
+      "now": 1.747,
+      "people": 8,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": null,
+     "mood": {
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "median": 0,
+      "p": 1
+     },
+     "retention": {
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "median": 0,
+      "p": 1
+     }
+    }
+   },
+   "headroom": {
+    "reality": "asIs",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": null,
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.655,
+      "ceiling": 0.655,
+      "reachedPct": 100,
+      "remainingPct": 0,
+      "how": "Under our rules no rule reads which practice leads, so no coach choice can move mood: the ceiling is where the run is."
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": null,
+      "ceiling": null,
+      "notMeasured": "Not read under our rules: the run’s verdict did not use A-resp."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 126.5,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 12.672,
+      "ceiling": 4.507,
+      "lowerIsBetter": true,
+      "reachedPct": 35.6,
+      "remainingPct": 64.4,
+      "how": "A floor: the run’s cost per chapter ($0.3756) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-3",
+   "key": "3",
+   "short": "3rd",
+   "label": "Iteration 3rd",
+   "template": "legacy",
+   "baseline": "series-b-iteration-2",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "learner-v1"
+   ],
+   "changed": [
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers"
+   ],
+   "different": "vs 2nd: Check-in in rotating formats: a face, a word, now and then a number; Replies like the app’s chat: plan, weekly data, ranking and insight cards; An insight said once, again only when it changes; Insight agent: decides when an insight is shown, held or acted on.",
+   "step": {
+    "id": "series-b-iteration-3",
+    "n": 3,
+    "baseline": "series-b-iteration-2",
+    "reality": "asIs",
+    "seeds": 20,
+    "verdict": "not-better",
+    "points": {
+     "mood": {
+      "prev": 0.644,
+      "now": 0.6292,
+      "delta": -0.0148,
+      "better": 5,
+      "worse": 12,
+      "same": 3,
+      "n": 20,
+      "p": 0.143,
+      "mark": "flat"
+     },
+     "end": {
+      "prev": 9.15,
+      "now": 10.85,
+      "delta": 1.7,
+      "better": 13,
+      "worse": 4,
+      "same": 3,
+      "n": 20,
+      "p": 0.049,
+      "mark": "up"
+     },
+     "played": {
+      "prev": 119.2,
+      "now": 127,
+      "delta": 7.8,
+      "better": 13,
+      "worse": 5,
+      "same": 2,
+      "n": 20,
+      "p": 0.096,
+      "mark": "flat"
+     },
+     "flip": {
+      "prev": 3.3,
+      "now": 4,
+      "delta": 0.7,
+      "better": 12,
+      "worse": 4,
+      "same": 4,
+      "n": 20,
+      "p": 0.077,
+      "mark": "flat"
+     },
+     "drop": {
+      "prev": 2.55,
+      "now": 2.85,
+      "delta": 0.3,
+      "better": 1,
+      "worse": 6,
+      "same": 13,
+      "n": 20,
+      "p": 0.125,
+      "mark": "flat"
+     },
+     "perChapter": {
+      "prev": 0.3725,
+      "now": 0.3633,
+      "delta": -0.0092,
+      "better": 16,
+      "worse": 4,
+      "same": 0,
+      "n": 20,
+      "p": 0.012,
+      "mark": "up"
+     }
+    },
+    "owner": {
+     "reality": "asIs",
+     "seeds": 20,
+     "now": {
+      "perChapter": 0.3637,
+      "perFlip": 11.5468,
+      "perFlipAt10": 14.9185,
+      "playedPerFlip": 31.75,
+      "profit": 8.4432,
+      "stage": 1,
+      "flips": 4,
+      "played": 127,
+      "usd": 46.187,
+      "middle": 17,
+      "reached": 2
+     },
+     "prev": {
+      "perChapter": 0.3736,
+      "perFlip": 13.495,
+      "perFlipAt10": 16.9725,
+      "playedPerFlip": 36.1212,
+      "profit": 6.495,
+      "stage": 1,
+      "flips": 3.3,
+      "played": 119.2,
+      "usd": 44.5335,
+      "middle": 17,
+      "reached": 2
+     },
+     "paired": {
+      "perChapter": {
+       "better": 16,
+       "worse": 4,
+       "same": 0,
+       "n": 20,
+       "median": -0.01,
+       "p": 0.012
+      },
+      "perFlip": {
+       "better": 15,
+       "worse": 4,
+       "same": 0,
+       "n": 19,
+       "median": -1.148,
+       "p": 0.019
+      },
+      "profit": {
+       "better": 15,
+       "worse": 4,
+       "same": 0,
+       "n": 19,
+       "median": 1.148,
+       "p": 0.019
+      },
+      "playedPerFlip": {
+       "better": 12,
+       "worse": 5,
+       "same": 2,
+       "n": 19,
+       "median": -3,
+       "p": 0.143
+      }
+     }
+    }
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 60,
+     "pctInRun": 3.6,
+     "notInRun": 1620,
+     "used": 53,
+     "pctUsed": 3.2,
+     "offered": 24,
+     "leading": 24,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 24,
+     "leadingWellness": 24,
+     "offeredInCatalogue": 24,
+     "leadingInCatalogue": 24,
+     "pctOfferedWellness": 1.4,
+     "pctLeadingWellness": 1.4,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.6
+    },
+    "coach": {
+     "on": 10,
+     "of": 18,
+     "pct": 55.6,
+     "firedOn": 9,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 106,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 22,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 109,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": true
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 47,
+       "changed": true
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 69,
+       "changed": true
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 70,
+       "changed": true
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 41,
+     "nightShiftChapters": 5,
+     "personWeeks": 33.4,
+     "weeks": 37,
+     "weeksWithEvent": 15,
+     "pctWeeksWithEvent": 40.5,
+     "missedPerWeek": 1.23
+    },
+    "actions": {
+     "of": 100,
+     "reached": 98
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 20,
+     "confirmation": 0,
+     "reality": "asIs",
+     "world": [
+      "life-events",
+      "real-answers"
+     ],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "not-better",
+    "reality": "asIs",
+    "sentence": "Not better because under our rules mood moves only with what is played (a check-in = lift + noise): mood 5 better / 12 worse of 20; the effect went to insight cards seen (up in 0, down in 20 of 20 seeds, p 0).",
+    "readings": {
+     "fired": [
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "total": 69,
+       "per": {
+        "maya": 17,
+        "tomas": 13,
+        "siti": 4,
+        "ken": 7,
+        "lina": 6,
+        "arjun": 12,
+        "sofia": 9,
+        "budi": 0,
+        "grace": 0,
+        "hana": 1
+       },
+       "zeroFor": [
+        "budi",
+        "grace"
+       ]
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "total": 70,
+       "per": {
+        "maya": 17,
+        "tomas": 13,
+        "siti": 5,
+        "ken": 6,
+        "lina": 5,
+        "arjun": 13,
+        "sofia": 5,
+        "budi": 1,
+        "grace": 1,
+        "hana": 4
+       },
+       "zeroFor": []
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "total": 31,
+       "per": {
+        "maya": 23,
+        "tomas": 0,
+        "siti": 4,
+        "ken": 0,
+        "lina": 2,
+        "arjun": 0,
+        "sofia": 0,
+        "budi": 1,
+        "grace": 0,
+        "hana": 1
+       },
+       "zeroFor": [
+        "tomas",
+        "ken",
+        "arjun",
+        "sofia",
+        "grace"
+       ]
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "total": 47,
+       "per": {
+        "maya": 27,
+        "tomas": 3,
+        "siti": 5,
+        "ken": 0,
+        "lina": 6,
+        "arjun": 3,
+        "sofia": 2,
+        "budi": 0,
+        "grace": 0,
+        "hana": 1
+       },
+       "zeroFor": [
+        "ken",
+        "budi",
+        "grace"
+       ]
+      }
+     ],
+     "canMove": {
+      "reality": "asIs",
+      "moodSame": 3,
+      "n": 20,
+      "identical": 2,
+      "otherReality": "assumed",
+      "otherIdentical": 1,
+      "otherN": 20
+     },
+     "safety": {
+      "before": 3.482,
+      "now": 2.48,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power.json",
+      "adopted": 20,
+      "underpowered": false,
+      "used": 20
+     },
+     "went": {
+      "id": "insightsSeen",
+      "label": "insight cards seen",
+      "better": 0,
+      "worse": 20,
+      "n": 20,
+      "p": 0,
+      "mean": -39.1
+     },
+     "perPractice": {
+      "now": 1.77,
+      "people": 8,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": null,
+     "mood": {
+      "better": 5,
+      "worse": 12,
+      "same": 3,
+      "n": 20,
+      "median": -0.015,
+      "p": 0.143
+     },
+     "retention": {
+      "better": 13,
+      "worse": 5,
+      "same": 2,
+      "n": 20,
+      "median": 6.5,
+      "p": 0.096
+     }
+    }
+   },
+   "headroom": {
+    "reality": "asIs",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": null,
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.629,
+      "ceiling": 0.629,
+      "reachedPct": 100,
+      "remainingPct": 0,
+      "how": "Under our rules no rule reads which practice leads, so no coach choice can move mood: the ceiling is where the run is."
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": null,
+      "ceiling": null,
+      "notMeasured": "Not read under our rules: the run’s verdict did not use A-resp."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 127,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 11.547,
+      "ceiling": 4.364,
+      "lowerIsBetter": true,
+      "reachedPct": 37.8,
+      "remainingPct": 62.2,
+      "how": "A floor: the run’s cost per chapter ($0.3637) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-4",
+   "key": "4",
+   "short": "4th",
+   "label": "Iteration 4th",
+   "template": "legacy",
+   "baseline": "series-b-iteration-3",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "learner-v2",
+    "catalogue-pool"
+   ],
+   "changed": [
+    "catalogue-pool"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers"
+   ],
+   "different": "vs 3rd: Chooses the lead practice from the catalogue, not only the plan’s own.",
+   "step": {
+    "id": "series-b-iteration-4",
+    "n": 4,
+    "baseline": "series-b-iteration-3",
+    "reality": "assumed",
+    "seeds": 20,
+    "verdict": "not-better",
+    "points": {
+     "mood": {
+      "prev": 0.7434,
+      "now": 0.7131,
+      "delta": -0.0303,
+      "better": 7,
+      "worse": 13,
+      "same": 0,
+      "n": 20,
+      "p": 0.263,
+      "mark": "flat"
+     },
+     "end": {
+      "prev": 9.9,
+      "now": 9.35,
+      "delta": -0.55,
+      "better": 4,
+      "worse": 11,
+      "same": 5,
+      "n": 20,
+      "p": 0.118,
+      "mark": "flat"
+     },
+     "played": {
+      "prev": 114.55,
+      "now": 109.35,
+      "delta": -5.2,
+      "better": 9,
+      "worse": 11,
+      "same": 0,
+      "n": 20,
+      "p": 0.824,
+      "mark": "flat"
+     },
+     "flip": {
+      "prev": 3.55,
+      "now": 3.25,
+      "delta": -0.3,
+      "better": 4,
+      "worse": 7,
+      "same": 9,
+      "n": 20,
+      "p": 0.549,
+      "mark": "flat"
+     },
+     "drop": {
+      "prev": 2.8,
+      "now": 2.85,
+      "delta": 0.05,
+      "better": 4,
+      "worse": 5,
+      "same": 11,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "perChapter": {
+      "prev": 0.3585,
+      "now": 0.3563,
+      "delta": -0.0022,
+      "better": 12,
+      "worse": 6,
+      "same": 2,
+      "n": 20,
+      "p": 0.238,
+      "mark": "flat"
+     }
+    },
+    "owner": {
+     "reality": "assumed",
+     "seeds": 20,
+     "now": {
+      "perChapter": 0.3585,
+      "perFlip": 12.0635,
+      "perFlipAt10": 15.8095,
+      "playedPerFlip": 33.6462,
+      "profit": 7.9265,
+      "stage": 1,
+      "flips": 3.25,
+      "played": 109.35,
+      "usd": 39.2065,
+      "middle": 20,
+      "reached": 3
+     },
+     "prev": {
+      "perChapter": 0.3599,
+      "perFlip": 11.6118,
+      "perFlipAt10": 15.1617,
+      "playedPerFlip": 32.2676,
+      "profit": 8.3782,
+      "stage": 1,
+      "flips": 3.55,
+      "played": 114.55,
+      "usd": 41.222,
+      "middle": 18.5,
+      "reached": 4
+     },
+     "paired": {
+      "perChapter": {
+       "better": 12,
+       "worse": 6,
+       "same": 2,
+       "n": 20,
+       "median": -0.002,
+       "p": 0.238
+      },
+      "perFlip": {
+       "better": 7,
+       "worse": 11,
+       "same": 0,
+       "n": 18,
+       "median": 0.183,
+       "p": 0.481
+      },
+      "profit": {
+       "better": 7,
+       "worse": 11,
+       "same": 0,
+       "n": 18,
+       "median": -0.182,
+       "p": 0.481
+      },
+      "playedPerFlip": {
+       "better": 7,
+       "worse": 11,
+       "same": 0,
+       "n": 18,
+       "median": 0.875,
+       "p": 0.481
+      }
+     }
+    }
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 184,
+     "pctInRun": 11,
+     "notInRun": 1496,
+     "used": 67,
+     "pctUsed": 4,
+     "offered": 152,
+     "leading": 34,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 152,
+     "leadingWellness": 34,
+     "offeredInCatalogue": 152,
+     "leadingInCatalogue": 34,
+     "pctOfferedWellness": 9,
+     "pctLeadingWellness": 2,
+     "pctOfferedCatalogue": 3.7,
+     "pctLeadingCatalogue": 0.8,
+     "perSeedLeading": {
+      "min": 17,
+      "max": 42,
+      "seeds": 20
+     }
+    },
+    "coach": {
+     "on": 11,
+     "of": 18,
+     "pct": 61.1,
+     "firedOn": 11,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 106,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 22,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 109,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 47,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 69,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 71,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": true,
+       "fired": 109,
+       "seeds": {
+        "field": "poolMean",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": true
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 109,
+       "seeds": {
+        "field": "choices",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 41,
+     "nightShiftChapters": 5,
+     "personWeeks": 33.4,
+     "weeks": 37,
+     "weeksWithEvent": 15,
+     "pctWeeksWithEvent": 40.5,
+     "missedPerWeek": 1.23
+    },
+    "actions": {
+     "of": 100,
+     "reached": 98
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 20,
+     "confirmation": 0,
+     "reality": "assumed",
+     "world": [
+      "life-events",
+      "real-answers"
+     ],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "not-better",
+    "reality": "assumed",
+    "sentence": "Not better because mood moved 7 better / 13 worse of 20 seeds (p 0.263); the effect went to practices that led a chapter (up in 19, down in 1 of 20 seeds, p 0); the learner had about 1.653 check-ins per practice per person to learn from.",
+    "readings": {
+     "fired": [
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "total": 109,
+       "per": {
+        "maya": 27,
+        "tomas": 18,
+        "siti": 6,
+        "ken": 17,
+        "lina": 9,
+        "arjun": 16,
+        "sofia": 11,
+        "budi": 1,
+        "grace": 1,
+        "hana": 3
+       },
+       "zeroFor": [],
+       "seeds": {
+        "n": 20,
+        "fired": 20,
+        "mean": 21.939
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "assumed",
+      "moodSame": 0,
+      "n": 20,
+      "identical": 0,
+      "otherReality": "asIs",
+      "otherIdentical": 20,
+      "otherN": 20
+     },
+     "safety": {
+      "before": 3.186,
+      "now": 3.567,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power.json",
+      "adopted": 20,
+      "underpowered": false,
+      "used": 20
+     },
+     "went": {
+      "id": "distinct",
+      "label": "practices that led a chapter",
+      "better": 19,
+      "worse": 1,
+      "n": 20,
+      "p": 0,
+      "mean": 14.05
+     },
+     "perPractice": {
+      "now": 1.653,
+      "people": 8,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": null,
+     "mood": {
+      "better": 7,
+      "worse": 13,
+      "same": 0,
+      "n": 20,
+      "median": -0.05,
+      "p": 0.263
+     },
+     "retention": {
+      "better": 9,
+      "worse": 11,
+      "same": 0,
+      "n": 20,
+      "median": -2,
+      "p": 0.824
+     }
+    }
+   },
+   "headroom": {
+    "reality": "assumed",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": {
+     "n": 20,
+     "which": "the verdict’s discovery seeds"
+    },
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.713,
+      "ceiling": 1.701,
+      "reachedPct": 41.9,
+      "remainingPct": 58.1,
+      "how": "Oracle arm on the verdict’s own 20 discovery seeds under A-resp: the coach always leads with each person’s truly best practice."
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": 0.071,
+      "ceiling": 0.688,
+      "reachedPct": 10.3,
+      "remainingPct": 89.7,
+      "how": "The lead practice’s hidden response (A-resp), the run against the oracle on the same seeds."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 109.35,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 12.064,
+      "ceiling": 4.302,
+      "lowerIsBetter": true,
+      "reachedPct": 35.7,
+      "remainingPct": 64.3,
+      "how": "A floor: the run’s cost per chapter ($0.3585) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-5",
+   "key": "5",
+   "short": "5th",
+   "label": "Iteration 5th",
+   "template": "legacy",
+   "baseline": "series-b-iteration-3",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "way-back",
+    "learner-v2"
+   ],
+   "changed": [
+    "way-back"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers"
+   ],
+   "different": "vs 3rd: A shorter way back after two missed days.",
+   "step": {
+    "id": "series-b-iteration-5",
+    "n": 5,
+    "baseline": "series-b-iteration-3",
+    "reality": "asIs",
+    "seeds": 20,
+    "verdict": "not-better",
+    "points": {
+     "mood": {
+      "prev": 0.6384,
+      "now": 0.6362,
+      "delta": -0.0022,
+      "better": 7,
+      "worse": 6,
+      "same": 7,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "end": {
+      "prev": 10.2,
+      "now": 10.5,
+      "delta": 0.3,
+      "better": 7,
+      "worse": 2,
+      "same": 11,
+      "n": 20,
+      "p": 0.18,
+      "mark": "flat"
+     },
+     "played": {
+      "prev": 117.7,
+      "now": 125.75,
+      "delta": 8.05,
+      "better": 13,
+      "worse": 0,
+      "same": 7,
+      "n": 20,
+      "p": 0,
+      "mark": "up"
+     },
+     "flip": {
+      "prev": 3.45,
+      "now": 3.9,
+      "delta": 0.45,
+      "better": 7,
+      "worse": 0,
+      "same": 13,
+      "n": 20,
+      "p": 0.016,
+      "mark": "up"
+     },
+     "drop": {
+      "prev": 3.3,
+      "now": 2.7,
+      "delta": -0.6,
+      "better": 9,
+      "worse": 0,
+      "same": 11,
+      "n": 20,
+      "p": 0.004,
+      "mark": "up"
+     },
+     "perChapter": {
+      "prev": 0.3599,
+      "now": 0.3697,
+      "delta": 0.0098,
+      "better": 0,
+      "worse": 20,
+      "same": 0,
+      "n": 20,
+      "p": 0,
+      "mark": "down"
+     }
+    },
+    "owner": {
+     "reality": "asIs",
+     "seeds": 20,
+     "now": {
+      "perChapter": 0.3712,
+      "perFlip": 11.9681,
+      "perFlipAt10": 15.1505,
+      "playedPerFlip": 32.2436,
+      "profit": 8.0219,
+      "stage": 1,
+      "flips": 3.9,
+      "played": 125.75,
+      "usd": 46.6755,
+      "middle": 17,
+      "reached": 2
+     },
+     "prev": {
+      "perChapter": 0.3613,
+      "perFlip": 12.3259,
+      "perFlipAt10": 16.0302,
+      "playedPerFlip": 34.1159,
+      "profit": 7.6641,
+      "stage": 1,
+      "flips": 3.45,
+      "played": 117.7,
+      "usd": 42.5245,
+      "middle": 17,
+      "reached": 2
+     },
+     "paired": {
+      "perChapter": {
+       "better": 0,
+       "worse": 20,
+       "same": 0,
+       "n": 20,
+       "median": 0.009,
+       "p": 0
+      },
+      "perFlip": {
+       "better": 7,
+       "worse": 13,
+       "same": 0,
+       "n": 20,
+       "median": 0.336,
+       "p": 0.263
+      },
+      "profit": {
+       "better": 7,
+       "worse": 13,
+       "same": 0,
+       "n": 20,
+       "median": -0.335,
+       "p": 0.263
+      },
+      "playedPerFlip": {
+       "better": 7,
+       "worse": 6,
+       "same": 7,
+       "n": 20,
+       "median": 0,
+       "p": 1
+      }
+     }
+    }
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 63,
+     "pctInRun": 3.8,
+     "notInRun": 1617,
+     "used": 53,
+     "pctUsed": 3.2,
+     "offered": 25,
+     "leading": 22,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 25,
+     "leadingWellness": 22,
+     "offeredInCatalogue": 25,
+     "leadingInCatalogue": 22,
+     "pctOfferedWellness": 1.5,
+     "pctLeadingWellness": 1.3,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.5,
+     "perSeedLeading": {
+      "min": 20,
+      "max": 25,
+      "seeds": 20
+     }
+    },
+    "coach": {
+     "on": 11,
+     "of": 18,
+     "pct": 61.1,
+     "firedOn": 11,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 106,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 26,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 123,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 47,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 74,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 75,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 123,
+       "seeds": {
+        "field": "choices",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": true,
+       "fired": 9,
+       "seeds": {
+        "field": "wayBacks",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": true
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 5,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 46,
+     "nightShiftChapters": 5,
+     "personWeeks": 36.6,
+     "weeks": 40,
+     "weeksWithEvent": 17,
+     "pctWeeksWithEvent": 42.5,
+     "missedPerWeek": 1.26
+    },
+    "actions": {
+     "of": 100,
+     "reached": 99
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 20,
+     "confirmation": 0,
+     "reality": "asIs",
+     "world": [
+      "life-events",
+      "real-answers"
+     ],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "not-better",
+    "reality": "asIs",
+    "sentence": "Not better because under our rules mood moves only with what is played (a check-in = lift + noise): mood 7 better / 6 worse of 20; the effect went to check-ins (up in 13, down in 0 of 20 seeds, p 0).",
+    "readings": {
+     "fired": [
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "total": 9,
+       "per": {
+        "maya": 0,
+        "tomas": 1,
+        "siti": 1,
+        "ken": 0,
+        "lina": 3,
+        "arjun": 0,
+        "sofia": 0,
+        "budi": 1,
+        "grace": 2,
+        "hana": 1
+       },
+       "zeroFor": [
+        "maya",
+        "ken",
+        "arjun",
+        "sofia"
+       ],
+       "seeds": {
+        "n": 20,
+        "fired": 20,
+        "mean": 9.55
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "asIs",
+      "moodSame": 7,
+      "n": 20,
+      "identical": 7,
+      "otherReality": "assumed",
+      "otherIdentical": 6,
+      "otherN": 20
+     },
+     "safety": {
+      "before": 2.761,
+      "now": 2.704,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power5.json",
+      "adopted": 20,
+      "underpowered": false,
+      "used": 20
+     },
+     "went": {
+      "id": "checkins",
+      "label": "check-ins",
+      "better": 13,
+      "worse": 0,
+      "n": 20,
+      "p": 0,
+      "mean": 4.95
+     },
+     "perPractice": {
+      "now": 1.955,
+      "people": 9,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": null,
+     "mood": {
+      "better": 7,
+      "worse": 6,
+      "same": 7,
+      "n": 20,
+      "median": 0,
+      "p": 1
+     },
+     "retention": {
+      "better": 13,
+      "worse": 0,
+      "same": 7,
+      "n": 20,
+      "median": 6,
+      "p": 0
+     }
+    }
+   },
+   "headroom": {
+    "reality": "asIs",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": {
+     "n": 1,
+     "which": "the verdict’s discovery seeds"
+    },
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.636,
+      "ceiling": 0.636,
+      "reachedPct": 100,
+      "remainingPct": 0,
+      "how": "Under our rules no rule reads which practice leads, so no coach choice can move mood: the ceiling is where the run is.",
+      "check": {
+       "seed": "iter1",
+       "moodOracle": 0.613,
+       "moodRun": 0.613,
+       "playedOracle": 120,
+       "playedRun": 120,
+       "same": true
+      }
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": null,
+      "ceiling": null,
+      "notMeasured": "Not read under our rules: the run’s verdict did not use A-resp."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 125.75,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 11.968,
+      "ceiling": 4.454,
+      "lowerIsBetter": true,
+      "reachedPct": 37.2,
+      "remainingPct": 62.8,
+      "how": "A floor: the run’s cost per chapter ($0.3712) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-5b",
+   "key": "5b",
+   "short": "5th·2",
+   "label": "Iteration 5th, attempt 2",
+   "template": "legacy",
+   "baseline": "series-b-iteration-3",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "way-back",
+    "pace-by-routine",
+    "one-a-day",
+    "learner-v2"
+   ],
+   "changed": [
+    "way-back",
+    "pace-by-routine",
+    "one-a-day"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers",
+    "A-pace",
+    "A-day"
+   ],
+   "different": "vs 3rd: A shorter way back after two missed days; Pace by routine: no reminder inside the person’s busy window; One chapter a day.",
+   "step": {
+    "id": "series-b-iteration-5b",
+    "n": 5,
+    "baseline": "series-b-iteration-3",
+    "reality": "asIs",
+    "seeds": 20,
+    "verdict": "better",
+    "points": {
+     "mood": {
+      "prev": 0.6016,
+      "now": 0.5992,
+      "delta": -0.0024,
+      "better": 7,
+      "worse": 7,
+      "same": 6,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "end": {
+      "prev": 9.65,
+      "now": 10.55,
+      "delta": 0.9,
+      "better": 11,
+      "worse": 2,
+      "same": 7,
+      "n": 20,
+      "p": 0.022,
+      "mark": "up"
+     },
+     "played": {
+      "prev": 114.7,
+      "now": 124.45,
+      "delta": 9.75,
+      "better": 14,
+      "worse": 0,
+      "same": 6,
+      "n": 20,
+      "p": 0,
+      "mark": "up"
+     },
+     "flip": {
+      "prev": 3.5,
+      "now": 4.35,
+      "delta": 0.85,
+      "better": 12,
+      "worse": 2,
+      "same": 6,
+      "n": 20,
+      "p": 0.013,
+      "mark": "up"
+     },
+     "drop": {
+      "prev": 2.65,
+      "now": 1.85,
+      "delta": -0.8,
+      "better": 11,
+      "worse": 0,
+      "same": 9,
+      "n": 20,
+      "p": 0.001,
+      "mark": "up"
+     },
+     "perChapter": {
+      "prev": 0.3561,
+      "now": 0.366,
+      "delta": 0.0099,
+      "better": 2,
+      "worse": 18,
+      "same": 0,
+      "n": 20,
+      "p": 0,
+      "mark": "down"
+     }
+    },
+    "owner": {
+     "reality": "asIs",
+     "seeds": 20,
+     "now": {
+      "perChapter": 0.3668,
+      "perFlip": 10.4932,
+      "perFlipAt10": 13.4427,
+      "playedPerFlip": 28.6092,
+      "profit": 9.4968,
+      "stage": 1,
+      "flips": 4.35,
+      "played": 124.45,
+      "usd": 45.6455,
+      "middle": 18,
+      "reached": 3
+     },
+     "prev": {
+      "perChapter": 0.3566,
+      "perFlip": 11.6867,
+      "perFlipAt10": 15.3985,
+      "playedPerFlip": 32.7714,
+      "profit": 8.3033,
+      "stage": 1,
+      "flips": 3.5,
+      "played": 114.7,
+      "usd": 40.9035,
+      "middle": 17,
+      "reached": 2
+     },
+     "paired": {
+      "perChapter": {
+       "better": 2,
+       "worse": 18,
+       "same": 0,
+       "n": 20,
+       "median": 0.009,
+       "p": 0
+      },
+      "perFlip": {
+       "better": 12,
+       "worse": 8,
+       "same": 0,
+       "n": 20,
+       "median": -1.5,
+       "p": 0.503
+      },
+      "profit": {
+       "better": 12,
+       "worse": 8,
+       "same": 0,
+       "n": 20,
+       "median": 1.5,
+       "p": 0.503
+      },
+      "playedPerFlip": {
+       "better": 12,
+       "worse": 2,
+       "same": 6,
+       "n": 20,
+       "median": -5.333,
+       "p": 0.013
+      }
+     }
+    },
+    "rule": "v3.1",
+    "attempt": 2
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 63,
+     "pctInRun": 3.8,
+     "notInRun": 1617,
+     "used": 53,
+     "pctUsed": 3.2,
+     "offered": 25,
+     "leading": 22,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 25,
+     "leadingWellness": 22,
+     "offeredInCatalogue": 25,
+     "leadingInCatalogue": 22,
+     "pctOfferedWellness": 1.5,
+     "pctLeadingWellness": 1.3,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.5,
+     "perSeedLeading": {
+      "min": 21,
+      "max": 26,
+      "seeds": 20
+     }
+    },
+    "coach": {
+     "on": 13,
+     "of": 18,
+     "pct": 72.2,
+     "firedOn": 13,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 103,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 27,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 132,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 49,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 78,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 76,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 132,
+       "seeds": {
+        "field": "choices",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": true,
+       "fired": 11,
+       "seeds": {
+        "field": "wayBacks",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": true
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": true,
+       "fired": 6,
+       "changed": true
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": true,
+       "fired": 18,
+       "seeds": {
+        "field": "movedDays",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": true
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 52,
+     "nightShiftChapters": 5,
+     "personWeeks": 43.1,
+     "weeks": 47,
+     "weeksWithEvent": 17,
+     "pctWeeksWithEvent": 36.2,
+     "missedPerWeek": 1.21
+    },
+    "actions": {
+     "of": 100,
+     "reached": 99
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 20,
+     "confirmation": 0,
+     "reality": "asIs",
+     "world": [
+      "life-events",
+      "real-answers",
+      "A-pace",
+      "A-day"
+     ],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "better",
+    "reality": "asIs",
+    "sentence": "Better: retention up in 14 of 20 seeds (median +7.5 chapters); retry days lifted (A-pace): 0 of 20 seeds (0 on Siti, the one person it could lift), so the gain came from the other changes.",
+    "readings": {
+     "fired": [
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "total": 11,
+       "per": {
+        "maya": 0,
+        "tomas": 1,
+        "siti": 1,
+        "ken": 0,
+        "lina": 3,
+        "arjun": 0,
+        "sofia": 0,
+        "budi": 1,
+        "grace": 4,
+        "hana": 1
+       },
+       "zeroFor": [
+        "maya",
+        "ken",
+        "arjun",
+        "sofia"
+       ],
+       "seeds": {
+        "n": 20,
+        "fired": 20,
+        "mean": 9.3
+       }
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "total": 6,
+       "per": {
+        "maya": 0,
+        "tomas": 0,
+        "siti": 0,
+        "ken": 0,
+        "lina": 3,
+        "arjun": 0,
+        "sofia": 3,
+        "budi": 0,
+        "grace": 0,
+        "hana": 0
+       },
+       "zeroFor": [
+        "maya",
+        "tomas",
+        "siti",
+        "ken",
+        "arjun",
+        "budi",
+        "grace",
+        "hana"
+       ],
+       "acted": {
+        "label": "retry days lifted (A-pace)",
+        "total": 0,
+        "per": {
+         "maya": 0,
+         "tomas": 0,
+         "siti": 0,
+         "ken": 0,
+         "lina": 0,
+         "arjun": 0,
+         "sofia": 0,
+         "budi": 0,
+         "grace": 0,
+         "hana": 0
+        },
+        "seeds": 0
+       }
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "total": 18,
+       "per": {
+        "maya": 4,
+        "tomas": 1,
+        "siti": 0,
+        "ken": 2,
+        "lina": 1,
+        "arjun": 2,
+        "sofia": 2,
+        "budi": 0,
+        "grace": 6,
+        "hana": 0
+       },
+       "zeroFor": [
+        "siti",
+        "budi",
+        "hana"
+       ],
+       "seeds": {
+        "n": 20,
+        "fired": 20,
+        "mean": 14.3
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "asIs",
+      "moodSame": 6,
+      "n": 20,
+      "identical": 5,
+      "otherReality": "assumed",
+      "otherIdentical": 5,
+      "otherN": 20
+     },
+     "safety": {
+      "before": 3.357,
+      "now": 3.053,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power31.json",
+      "adopted": 20,
+      "underpowered": false,
+      "used": 20
+     },
+     "went": {
+      "id": "played",
+      "label": "chapters played",
+      "better": 14,
+      "worse": 0,
+      "n": 20,
+      "p": 0,
+      "mean": 9.75
+     },
+     "perPractice": {
+      "now": 1.945,
+      "people": 9,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": null,
+     "mood": {
+      "better": 7,
+      "worse": 7,
+      "same": 6,
+      "n": 20,
+      "median": 0,
+      "p": 1
+     },
+     "retention": {
+      "better": 14,
+      "worse": 0,
+      "same": 6,
+      "n": 20,
+      "median": 7.5,
+      "p": 0
+     }
+    }
+   },
+   "headroom": {
+    "reality": "asIs",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": {
+     "n": 1,
+     "which": "the verdict’s discovery seeds"
+    },
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.599,
+      "ceiling": 0.599,
+      "reachedPct": 100,
+      "remainingPct": 0,
+      "how": "Under our rules no rule reads which practice leads, so no coach choice can move mood: the ceiling is where the run is.",
+      "check": {
+       "seed": "iter1",
+       "moodOracle": 0.657,
+       "moodRun": 0.657,
+       "playedOracle": 129,
+       "playedRun": 129,
+       "same": true
+      }
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": null,
+      "ceiling": null,
+      "notMeasured": "Not read under our rules: the run’s verdict did not use A-resp."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 124.45,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 10.493,
+      "ceiling": 4.402,
+      "lowerIsBetter": true,
+      "reachedPct": 42,
+      "remainingPct": 58,
+      "how": "A floor: the run’s cost per chapter ($0.3668) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-6",
+   "key": "6",
+   "short": "6th",
+   "label": "Iteration 6th",
+   "template": "legacy",
+   "baseline": "series-b-iteration-5",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "way-back",
+    "event-in-view",
+    "learner-v2"
+   ],
+   "changed": [
+    "event-in-view"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers"
+   ],
+   "different": "vs 5th: A told life event kept in view while it is on.",
+   "step": {
+    "id": "series-b-iteration-6",
+    "n": 6,
+    "baseline": "series-b-iteration-5",
+    "reality": "asIs",
+    "seeds": 20,
+    "verdict": "not-better",
+    "points": {
+     "mood": {
+      "prev": 0.623,
+      "now": 0.6227,
+      "delta": -0.0004,
+      "better": 1,
+      "worse": 2,
+      "same": 17,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "end": {
+      "prev": 9.7,
+      "now": 9.75,
+      "delta": 0.05,
+      "better": 1,
+      "worse": 0,
+      "same": 19,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "played": {
+      "prev": 118.5,
+      "now": 118.9,
+      "delta": 0.4,
+      "better": 2,
+      "worse": 1,
+      "same": 17,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "flip": {
+      "prev": 3.55,
+      "now": 3.55,
+      "delta": 0,
+      "better": 0,
+      "worse": 0,
+      "same": 20,
+      "n": 20,
+      "p": 1,
+      "mark": "same"
+     },
+     "drop": {
+      "prev": 2.6,
+      "now": 2.65,
+      "delta": 0.05,
+      "better": 0,
+      "worse": 1,
+      "same": 19,
+      "n": 20,
+      "p": 1,
+      "mark": "flat"
+     },
+     "perChapter": {
+      "prev": 0.3715,
+      "now": 0.3651,
+      "delta": -0.0064,
+      "better": 20,
+      "worse": 0,
+      "same": 0,
+      "n": 20,
+      "p": 0,
+      "mark": "up"
+     }
+    },
+    "owner": {
+     "reality": "asIs",
+     "seeds": 20,
+     "now": {
+      "perChapter": 0.3657,
+      "perFlip": 12.2492,
+      "perFlipAt10": 15.7375,
+      "playedPerFlip": 33.493,
+      "profit": 7.7408,
+      "stage": 1,
+      "flips": 3.55,
+      "played": 118.9,
+      "usd": 43.4845,
+      "middle": 17,
+      "reached": 2
+     },
+     "prev": {
+      "perChapter": 0.372,
+      "perFlip": 12.4182,
+      "perFlipAt10": 15.6846,
+      "playedPerFlip": 33.3803,
+      "profit": 7.5718,
+      "stage": 1,
+      "flips": 3.55,
+      "played": 118.5,
+      "usd": 44.0845,
+      "middle": 17,
+      "reached": 2
+     },
+     "paired": {
+      "perChapter": {
+       "better": 20,
+       "worse": 0,
+       "same": 0,
+       "n": 20,
+       "median": -0.007,
+       "p": 0
+      },
+      "perFlip": {
+       "better": 18,
+       "worse": 2,
+       "same": 0,
+       "n": 20,
+       "median": -0.195,
+       "p": 0
+      },
+      "profit": {
+       "better": 18,
+       "worse": 2,
+       "same": 0,
+       "n": 20,
+       "median": 0.195,
+       "p": 0
+      },
+      "playedPerFlip": {
+       "better": 1,
+       "worse": 2,
+       "same": 17,
+       "n": 20,
+       "median": 0,
+       "p": 1
+      }
+     }
+    }
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 63,
+     "pctInRun": 3.8,
+     "notInRun": 1617,
+     "used": 53,
+     "pctUsed": 3.2,
+     "offered": 25,
+     "leading": 22,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 25,
+     "leadingWellness": 22,
+     "offeredInCatalogue": 25,
+     "leadingInCatalogue": 22,
+     "pctOfferedWellness": 1.5,
+     "pctLeadingWellness": 1.3,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.5,
+     "perSeedLeading": {
+      "min": 21,
+      "max": 25,
+      "seeds": 20
+     }
+    },
+    "coach": {
+     "on": 12,
+     "of": 18,
+     "pct": 66.7,
+     "firedOn": 12,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 106,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 25,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 123,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 59,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 74,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 74,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 123,
+       "seeds": {
+        "field": "choices",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": true,
+       "fired": 9,
+       "seeds": {
+        "field": "wayBacks",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": true,
+       "fired": 11,
+       "seeds": {
+        "field": "keptChapters",
+        "n": 20,
+        "fired": 20
+       },
+       "changed": true
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 5,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 46,
+     "nightShiftChapters": 5,
+     "personWeeks": 36.6,
+     "weeks": 40,
+     "weeksWithEvent": 17,
+     "pctWeeksWithEvent": 42.5,
+     "missedPerWeek": 1.26
+    },
+    "actions": {
+     "of": 100,
+     "reached": 99
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 20,
+     "confirmation": 0,
+     "reality": "asIs",
+     "world": [
+      "life-events",
+      "real-answers"
+     ],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "not-better",
+    "reality": "asIs",
+    "sentence": "Not better because under our rules mood moves only with what is played (a check-in = lift + noise): mood 1 better / 2 worse of 20; its power check was underpowered (asked for more than 20 seeds).",
+    "readings": {
+     "fired": [
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "total": 11,
+       "per": {
+        "maya": 1,
+        "tomas": 3,
+        "siti": 0,
+        "ken": 3,
+        "lina": 2,
+        "arjun": 2,
+        "sofia": 0,
+        "budi": 0,
+        "grace": 0,
+        "hana": 0
+       },
+       "zeroFor": [
+        "siti",
+        "sofia",
+        "budi",
+        "grace",
+        "hana"
+       ],
+       "seeds": {
+        "n": 20,
+        "fired": 20,
+        "mean": 5.25
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "asIs",
+      "moodSame": 17,
+      "n": 20,
+      "identical": 17,
+      "otherReality": "assumed",
+      "otherIdentical": 20,
+      "otherN": 20
+     },
+     "safety": {
+      "before": 3.249,
+      "now": 3.196,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power6.json",
+      "adopted": 20,
+      "underpowered": true,
+      "used": 20
+     },
+     "went": {
+      "id": "care",
+      "label": "safety pauses",
+      "better": 0,
+      "worse": 1,
+      "n": 20,
+      "p": 1,
+      "mean": -0.05
+     },
+     "perPractice": {
+      "now": 1.955,
+      "people": 9,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": null,
+     "mood": {
+      "better": 1,
+      "worse": 2,
+      "same": 17,
+      "n": 20,
+      "median": 0,
+      "p": 1
+     },
+     "retention": {
+      "better": 2,
+      "worse": 1,
+      "same": 17,
+      "n": 20,
+      "median": 0,
+      "p": 1
+     }
+    }
+   },
+   "headroom": {
+    "reality": "asIs",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": {
+     "n": 1,
+     "which": "the verdict’s discovery seeds"
+    },
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.623,
+      "ceiling": 0.623,
+      "reachedPct": 100,
+      "remainingPct": 0,
+      "how": "Under our rules no rule reads which practice leads, so no coach choice can move mood: the ceiling is where the run is.",
+      "check": {
+       "seed": "iter1",
+       "moodOracle": 0.613,
+       "moodRun": 0.613,
+       "playedOracle": 120,
+       "playedRun": 120,
+       "same": true
+      }
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": null,
+      "ceiling": null,
+      "notMeasured": "Not read under our rules: the run’s verdict did not use A-resp."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 118.9,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 12.249,
+      "ceiling": 4.388,
+      "lowerIsBetter": true,
+      "reachedPct": 35.8,
+      "remainingPct": 64.2,
+      "how": "A floor: the run’s cost per chapter ($0.3657) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-7a1",
+   "key": "7a1",
+   "short": "7th",
+   "label": "Iteration 7th, attempt 1",
+   "template": "attempt-vs-best",
+   "baseline": "series-b-iteration-5b",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "way-back",
+    "pace-by-routine",
+    "one-a-day",
+    "learner-v3"
+   ],
+   "changed": [
+    "learner-v3"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers"
+   ],
+   "different": "vs 5th·2: Learner L-v3: keeps the practice doing best for the person.",
+   "step": {
+    "id": "series-b-iteration-7a1",
+    "n": 7,
+    "baseline": "series-b-iteration-5b",
+    "reality": "assumed",
+    "seeds": 100,
+    "verdict": "better",
+    "points": {
+     "mood": {
+      "prev": 0.6627,
+      "now": 0.7548,
+      "delta": 0.0921,
+      "better": 76,
+      "worse": 24,
+      "same": 0,
+      "n": 100,
+      "p": 0,
+      "mark": "up"
+     },
+     "end": {
+      "prev": 10.08,
+      "now": 10.28,
+      "delta": 0.2,
+      "better": 36,
+      "worse": 32,
+      "same": 32,
+      "n": 100,
+      "p": 0.716,
+      "mark": "flat"
+     },
+     "played": {
+      "prev": 121.15,
+      "now": 124.52,
+      "delta": 3.37,
+      "better": 55,
+      "worse": 38,
+      "same": 7,
+      "n": 100,
+      "p": 0.097,
+      "mark": "flat"
+     },
+     "flip": {
+      "prev": 3.93,
+      "now": 4.11,
+      "delta": 0.18,
+      "better": 32,
+      "worse": 29,
+      "same": 39,
+      "n": 100,
+      "p": 0.798,
+      "mark": "flat"
+     },
+     "drop": {
+      "prev": 2.22,
+      "now": 2.06,
+      "delta": -0.16,
+      "better": 23,
+      "worse": 14,
+      "same": 63,
+      "n": 100,
+      "p": 0.188,
+      "mark": "flat"
+     },
+     "perChapter": {
+      "prev": 0.3693,
+      "now": 0.369,
+      "delta": -0.0003,
+      "better": 39,
+      "worse": 48,
+      "same": 13,
+      "n": 100,
+      "p": 0.391,
+      "mark": "flat"
+     }
+    },
+    "owner": {
+     "reality": "assumed",
+     "seeds": 100,
+     "now": {
+      "perChapter": 0.3696,
+      "perFlip": 11.198,
+      "perFlipAt10": 14.2357,
+      "playedPerFlip": 30.2968,
+      "profit": 8.792,
+      "stage": 1,
+      "flips": 4.11,
+      "played": 124.52,
+      "usd": 46.0236,
+      "middle": 22,
+      "reached": 4
+     },
+     "prev": {
+      "perChapter": 0.3698,
+      "perFlip": 11.3999,
+      "perFlipAt10": 14.4848,
+      "playedPerFlip": 30.827,
+      "profit": 8.5901,
+      "stage": 1,
+      "flips": 3.93,
+      "played": 121.15,
+      "usd": 44.8018,
+      "middle": 18.5,
+      "reached": 4
+     },
+     "paired": {
+      "perChapter": {
+       "better": 39,
+       "worse": 48,
+       "same": 13,
+       "n": 100,
+       "median": 0,
+       "p": 0.391
+      },
+      "perFlip": {
+       "better": 41,
+       "worse": 56,
+       "same": 2,
+       "n": 99,
+       "median": 0.217,
+       "p": 0.155
+      },
+      "profit": {
+       "better": 41,
+       "worse": 56,
+       "same": 2,
+       "n": 99,
+       "median": -0.217,
+       "p": 0.155
+      },
+      "playedPerFlip": {
+       "better": 41,
+       "worse": 51,
+       "same": 7,
+       "n": 99,
+       "median": 0.433,
+       "p": 0.348
+      }
+     }
+    },
+    "rule": "v3.1",
+    "attempt": 1
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 63,
+     "pctInRun": 3.8,
+     "notInRun": 1617,
+     "used": 54,
+     "pctUsed": 3.2,
+     "offered": 25,
+     "leading": 25,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 25,
+     "leadingWellness": 25,
+     "offeredInCatalogue": 25,
+     "leadingInCatalogue": 25,
+     "pctOfferedWellness": 1.5,
+     "pctLeadingWellness": 1.5,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.6,
+     "perSeedLeading": {
+      "min": 18,
+      "max": 26,
+      "seeds": 200
+     }
+    },
+    "coach": {
+     "on": 13,
+     "of": 18,
+     "pct": 72.2,
+     "firedOn": 13,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 103,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 27,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 132,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 200,
+        "fired": 200
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 49,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 78,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 74,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": true,
+       "fired": 11,
+       "seeds": {
+        "field": "wayBacks",
+        "n": 200,
+        "fired": 200
+       },
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": true,
+       "fired": 6,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": true,
+       "fired": 18,
+       "seeds": {
+        "field": "movedDays",
+        "n": 200,
+        "fired": 200
+       },
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 132,
+       "seeds": {
+        "field": "choices",
+        "n": 200,
+        "fired": 200
+       },
+       "changed": true
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 52,
+     "nightShiftChapters": 5,
+     "personWeeks": 43.1,
+     "weeks": 47,
+     "weeksWithEvent": 17,
+     "pctWeeksWithEvent": 36.2,
+     "missedPerWeek": 1.21
+    },
+    "actions": {
+     "of": 100,
+     "reached": 99
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 100,
+     "confirmation": 100,
+     "reality": "assumed",
+     "world": [
+      "life-events",
+      "real-answers"
+     ],
+     "sensitivity": null
+    }
+   },
+   "why": {
+    "verdict": "better",
+    "reality": "assumed",
+    "sentence": "Better: mood up in 76 of 100 seeds (median +0.089); confirmed on 100 fresh seeds (Better).",
+    "readings": {
+     "fired": [
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "total": 132,
+       "per": {
+        "maya": 27,
+        "tomas": 18,
+        "siti": 6,
+        "ken": 17,
+        "lina": 9,
+        "arjun": 16,
+        "sofia": 11,
+        "budi": 1,
+        "grace": 24,
+        "hana": 3
+       },
+       "zeroFor": [],
+       "seeds": {
+        "n": 100,
+        "fired": 100,
+        "mean": 126.58
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "assumed",
+      "moodSame": 0,
+      "n": 100,
+      "identical": 0,
+      "otherReality": "asIs",
+      "otherIdentical": 100,
+      "otherN": 100
+     },
+     "safety": {
+      "before": 3.178,
+      "now": 3.076,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power7a1.json",
+      "adopted": 100,
+      "underpowered": true,
+      "used": 100
+     },
+     "went": {
+      "id": "leadResp",
+      "label": "fit of the lead practice",
+      "better": 79,
+      "worse": 21,
+      "n": 100,
+      "p": 0,
+      "mean": 0.057
+     },
+     "perPractice": {
+      "now": 2.22,
+      "people": 9,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": null,
+     "confirmation": {
+      "verdict": "better",
+      "n": 100
+     },
+     "mood": {
+      "better": 76,
+      "worse": 24,
+      "same": 0,
+      "n": 100,
+      "median": 0.089,
+      "p": 0
+     },
+     "retention": {
+      "better": 55,
+      "worse": 38,
+      "same": 7,
+      "n": 100,
+      "median": 2.5,
+      "p": 0.097
+     }
+    }
+   },
+   "headroom": {
+    "reality": "assumed",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": {
+     "n": 100,
+     "which": "the verdict’s discovery seeds"
+    },
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.755,
+      "ceiling": 1.143,
+      "reachedPct": 66.1,
+      "remainingPct": 33.9,
+      "how": "Oracle arm on the verdict’s own 100 discovery seeds under A-resp: the coach always leads with each person’s truly best practice."
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": 0.121,
+      "ceiling": 0.363,
+      "reachedPct": 33.3,
+      "remainingPct": 66.7,
+      "how": "The lead practice’s hidden response (A-resp), the run against the oracle on the same seeds."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 124.52,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 11.198,
+      "ceiling": 4.435,
+      "lowerIsBetter": true,
+      "reachedPct": 39.6,
+      "remainingPct": 60.4,
+      "how": "A floor: the run’s cost per chapter ($0.3696) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "series-b-iteration-8a1",
+   "key": "8a1",
+   "short": "8th",
+   "label": "Iteration 8th, attempt 1",
+   "template": "attempt-vs-best",
+   "baseline": "series-b-iteration-7a1",
+   "product": [
+    "data-signals",
+    "change-sheet",
+    "natural-turns",
+    "referral-bridge",
+    "insight-card",
+    "check-in-formats",
+    "reply-variety",
+    "insight-once",
+    "insight-agent",
+    "way-back",
+    "pace-by-routine",
+    "one-a-day",
+    "learner-v3",
+    "population-prior"
+   ],
+   "changed": [
+    "population-prior"
+   ],
+   "world": [
+    "personas",
+    "needs",
+    "data-sources",
+    "life-events",
+    "real-answers",
+    "A-cohort"
+   ],
+   "different": "vs 7th: Population prior: start from what earlier people with the same needs taught it.",
+   "step": {
+    "id": "series-b-iteration-8a1",
+    "n": 8,
+    "baseline": "series-b-iteration-7a1",
+    "reality": "assumed",
+    "seeds": 30,
+    "verdict": "better",
+    "points": {
+     "mood": {
+      "prev": 0.6898,
+      "now": 0.8417,
+      "delta": 0.1519,
+      "better": 27,
+      "worse": 3,
+      "same": 0,
+      "n": 30,
+      "p": 0,
+      "mark": "up"
+     },
+     "end": {
+      "prev": 9.9,
+      "now": 10.3333,
+      "delta": 0.4333,
+      "better": 15,
+      "worse": 12,
+      "same": 3,
+      "n": 30,
+      "p": 0.701,
+      "mark": "flat"
+     },
+     "played": {
+      "prev": 118.0667,
+      "now": 120.2333,
+      "delta": 2.1667,
+      "better": 12,
+      "worse": 14,
+      "same": 4,
+      "n": 30,
+      "p": 0.845,
+      "mark": "flat"
+     },
+     "flip": {
+      "prev": 3.8,
+      "now": 4.0333,
+      "delta": 0.2333,
+      "better": 12,
+      "worse": 9,
+      "same": 9,
+      "n": 30,
+      "p": 0.664,
+      "mark": "flat"
+     },
+     "drop": {
+      "prev": 2.3,
+      "now": 2.2667,
+      "delta": -0.0333,
+      "better": 9,
+      "worse": 7,
+      "same": 14,
+      "n": 30,
+      "p": 0.804,
+      "mark": "flat"
+     },
+     "perChapter": {
+      "prev": 0.3682,
+      "now": 0.3695,
+      "delta": 0.0014,
+      "better": 12,
+      "worse": 17,
+      "same": 1,
+      "n": 30,
+      "p": 0.458,
+      "mark": "flat"
+     }
+    },
+    "owner": {
+     "reality": "assumed",
+     "seeds": 30,
+     "now": {
+      "perChapter": 0.3704,
+      "perFlip": 11.0424,
+      "perFlipAt10": 14.0069,
+      "playedPerFlip": 29.8099,
+      "profit": 8.9476,
+      "stage": 1,
+      "flips": 4.0333,
+      "played": 120.2333,
+      "usd": 44.5377,
+      "middle": 19,
+      "reached": 6
+     },
+     "prev": {
+      "perChapter": 0.3692,
+      "perFlip": 11.4724,
+      "perFlipAt10": 14.5991,
+      "playedPerFlip": 31.0702,
+      "profit": 8.5176,
+      "stage": 1,
+      "flips": 3.8,
+      "played": 118.0667,
+      "usd": 43.595,
+      "middle": 22,
+      "reached": 4
+     },
+     "paired": {
+      "perChapter": {
+       "better": 12,
+       "worse": 17,
+       "same": 1,
+       "n": 30,
+       "median": 0.002,
+       "p": 0.458
+      },
+      "perFlip": {
+       "better": 19,
+       "worse": 11,
+       "same": 0,
+       "n": 30,
+       "median": -0.214,
+       "p": 0.2
+      },
+      "profit": {
+       "better": 19,
+       "worse": 11,
+       "same": 0,
+       "n": 30,
+       "median": 0.215,
+       "p": 0.2
+      },
+      "playedPerFlip": {
+       "better": 15,
+       "worse": 11,
+       "same": 4,
+       "n": 30,
+       "median": -0.125,
+       "p": 0.557
+      }
+     }
+    },
+    "rule": "v3.1",
+    "attempt": 1
+   },
+   "coverage": {
+    "personas": {
+     "n": 10,
+     "of": 10,
+     "pct": 100,
+     "library": 1000,
+     "pctLibrary": 1,
+     "libraryLabel": "the 1,000-person library (persona sets v4 and v5)"
+    },
+    "needs": {
+     "shapes": 10,
+     "goals": 4,
+     "goalsOf": 5,
+     "pctGoals": 80,
+     "missing": [
+      "fog"
+     ],
+     "stateflipsMissing": 121,
+     "cells": 7,
+     "cellsOf": 15,
+     "pctCells": 46.7,
+     "stateflips": 4,
+     "stateflipsOf": 125,
+     "pctStateflips": 3.2
+    },
+    "akps": {
+     "inRun": 63,
+     "pctInRun": 3.8,
+     "notInRun": 1617,
+     "used": 51,
+     "pctUsed": 3,
+     "offered": 25,
+     "leading": 20,
+     "ofWellness": 1680,
+     "ofCatalogue": 4058,
+     "offeredWellness": 25,
+     "leadingWellness": 20,
+     "offeredInCatalogue": 25,
+     "leadingInCatalogue": 20,
+     "pctOfferedWellness": 1.5,
+     "pctLeadingWellness": 1.2,
+     "pctOfferedCatalogue": 0.6,
+     "pctLeadingCatalogue": 0.5,
+     "perSeedLeading": {
+      "min": 12,
+      "max": 20,
+      "seeds": 60
+     }
+    },
+    "coach": {
+     "on": 14,
+     "of": 18,
+     "pct": 77.8,
+     "firedOn": 14,
+     "rows": [
+      {
+       "id": "data-signals",
+       "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+       "label": "decisions from data",
+       "on": true,
+       "fired": 103,
+       "changed": false
+      },
+      {
+       "id": "change-sheet",
+       "title": "Change sheet: the person picks what goes into the next chapter",
+       "label": "change sheets shown",
+       "on": true,
+       "fired": 27,
+       "changed": false
+      },
+      {
+       "id": "natural-turns",
+       "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+       "label": "chapters with natural turns",
+       "on": true,
+       "fired": 132,
+       "changed": false
+      },
+      {
+       "id": "insight-card",
+       "title": "Insight on a card after the chapter it fires in",
+       "label": "insight cards shown",
+       "on": true,
+       "fired": 10,
+       "seeds": {
+        "field": "insightsSeen",
+        "n": 60,
+        "fired": 60
+       },
+       "changed": false
+      },
+      {
+       "id": "insight-once",
+       "title": "An insight said once, again only when it changes",
+       "label": "repeat insights held back",
+       "on": true,
+       "fired": 31,
+       "changed": false
+      },
+      {
+       "id": "insight-agent",
+       "title": "Insight agent: decides when an insight is shown, held or acted on",
+       "label": "agent actions",
+       "on": true,
+       "fired": 49,
+       "changed": false
+      },
+      {
+       "id": "check-in-formats",
+       "title": "Check-in in rotating formats: a face, a word, now and then a number",
+       "label": "face or word check-ins",
+       "on": true,
+       "fired": 78,
+       "changed": false
+      },
+      {
+       "id": "reply-variety",
+       "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+       "label": "cards in replies",
+       "on": true,
+       "fired": 77,
+       "changed": false
+      },
+      {
+       "id": "learner-v1",
+       "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "catalogue-pool",
+       "title": "Chooses the lead practice from the catalogue, not only the plan’s own",
+       "label": "choices with a catalogue practice in the pool",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v2",
+       "title": "Learner L-v2: per person and shared estimate, Thompson draw, stays two chapters",
+       "label": "choices among 2+ practices",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "way-back",
+       "title": "A shorter way back after two missed days",
+       "label": "way backs offered",
+       "on": true,
+       "fired": 11,
+       "seeds": {
+        "field": "wayBacks",
+        "n": 60,
+        "fired": 60
+       },
+       "changed": false
+      },
+      {
+       "id": "pace-by-routine",
+       "title": "Pace by routine: no reminder inside the person’s busy window",
+       "label": "reminders moved",
+       "on": true,
+       "fired": 6,
+       "changed": false
+      },
+      {
+       "id": "one-a-day",
+       "title": "One chapter a day",
+       "label": "chapters moved to the next day",
+       "on": true,
+       "fired": 18,
+       "seeds": {
+        "field": "movedDays",
+        "n": 60,
+        "fired": 60
+       },
+       "changed": false
+      },
+      {
+       "id": "event-in-view",
+       "title": "A told life event kept in view while it is on",
+       "label": "event lines and end questions",
+       "on": false,
+       "fired": 0,
+       "changed": false
+      },
+      {
+       "id": "learner-v3",
+       "title": "Learner L-v3: keeps the practice doing best for the person",
+       "label": "choices among 2+ practices",
+       "on": true,
+       "fired": 132,
+       "seeds": {
+        "field": "choices",
+        "n": 60,
+        "fired": 60
+       },
+       "changed": false
+      },
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "on": true,
+       "fired": 132,
+       "seeds": {
+        "field": "choices",
+        "n": 60,
+        "fired": 60
+       },
+       "changed": true
+      },
+      {
+       "id": "referral-bridge",
+       "title": "A short bridge before a referral; the referral itself never delayed",
+       "label": "referrals (each pauses the plan)",
+       "on": true,
+       "fired": 4,
+       "changed": false
+      }
+     ]
+    },
+    "sources": {
+     "connected": 4,
+     "used": 4,
+     "of": 5,
+     "pctUsed": 80,
+     "registry": 13,
+     "pctRegistry": 30.8,
+     "notYet": 9,
+     "ids": [
+      "google-calendar",
+      "todoist",
+      "apple-health",
+      "health-connect"
+     ]
+    },
+    "life": {
+     "tested": true,
+     "events": 23,
+     "missedDays": 52,
+     "nightShiftChapters": 5,
+     "personWeeks": 43.1,
+     "weeks": 47,
+     "weeksWithEvent": 17,
+     "pctWeeksWithEvent": 36.2,
+     "missedPerWeek": 1.21
+    },
+    "actions": {
+     "of": 100,
+     "reached": 99
+    },
+    "seeds": {
+     "board": "iter1",
+     "discovery": 30,
+     "confirmation": 30,
+     "reality": "assumed",
+     "world": [
+      "life-events",
+      "real-answers",
+      "A-cohort"
+     ],
+     "sensitivity": "A-cohort at zero"
+    }
+   },
+   "why": {
+    "verdict": "better",
+    "reality": "assumed",
+    "sentence": "Better: mood up in 27 of 30 seeds (median +0.133); confirmed on 30 fresh seeds (Better); at A-cohort zero it is Not better, so the gain rests on that assumption.",
+    "readings": {
+     "fired": [
+      {
+       "id": "population-prior",
+       "title": "Population prior: start from what earlier people with the same needs taught it",
+       "label": "choices made with the prior",
+       "total": 132,
+       "per": {
+        "maya": 27,
+        "tomas": 18,
+        "siti": 6,
+        "ken": 17,
+        "lina": 9,
+        "arjun": 16,
+        "sofia": 11,
+        "budi": 1,
+        "grace": 24,
+        "hana": 3
+       },
+       "zeroFor": [],
+       "seeds": {
+        "n": 30,
+        "fired": 30,
+        "mean": 122.5
+       }
+      }
+     ],
+     "canMove": {
+      "reality": "assumed",
+      "moodSame": 0,
+      "n": 30,
+      "identical": 0,
+      "otherReality": "asIs",
+      "otherIdentical": 30,
+      "otherN": 30
+     },
+     "safety": {
+      "before": 3.303,
+      "now": 3.077,
+      "per": 100
+     },
+     "power": {
+      "file": "seriesB-power8a1.json",
+      "adopted": 30,
+      "underpowered": false,
+      "used": 30
+     },
+     "went": {
+      "id": "distinct",
+      "label": "practices that led a chapter",
+      "better": 0,
+      "worse": 30,
+      "n": 30,
+      "p": 0,
+      "mean": -7.733
+     },
+     "perPractice": {
+      "now": 2.557,
+      "people": 9,
+      "note": "rated check-ins per practice that led a played chapter, per person (the board’s seed)"
+     },
+     "sensitivity": {
+      "assumption": "A-cohort",
+      "at": "zero: earlier people share nothing with this world",
+      "verdict": "not-better",
+      "mood": {
+       "better": 16,
+       "worse": 14,
+       "median": 0.011,
+       "p": 0.856
+      }
+     },
+     "confirmation": {
+      "verdict": "better",
+      "n": 30
+     },
+     "mood": {
+      "better": 27,
+      "worse": 3,
+      "same": 0,
+      "n": 30,
+      "median": 0.133,
+      "p": 0
+     },
+     "retention": {
+      "better": 12,
+      "worse": 14,
+      "same": 4,
+      "n": 30,
+      "median": 0,
+      "p": 0.845
+     }
+    }
+   },
+   "headroom": {
+    "reality": "assumed",
+    "note": "The simulation’s ceiling, set by its own assumptions; not the product’s real limit. When headroom is near 0, the next lesson needs the real pilot.",
+    "seeds": {
+     "n": 30,
+     "which": "the verdict’s discovery seeds"
+    },
+    "metrics": [
+     {
+      "id": "mood",
+      "label": "Mood per person",
+      "now": 0.842,
+      "ceiling": 1.116,
+      "reachedPct": 75.4,
+      "remainingPct": 24.6,
+      "how": "Oracle arm on the verdict’s own 30 discovery seeds under A-resp: the coach always leads with each person’s truly best practice."
+     },
+     {
+      "id": "fit",
+      "label": "Practice fit",
+      "now": 0.202,
+      "ceiling": 0.378,
+      "reachedPct": 53.4,
+      "remainingPct": 46.6,
+      "how": "The lead practice’s hidden response (A-resp), the run against the oracle on the same seeds."
+     },
+     {
+      "id": "retention",
+      "label": "Retention",
+      "now": 120.233,
+      "ceiling": null,
+      "notMeasured": "Not measurable yet: the engine does not record whether a missed day came from the product or from life, so an arm with no product-caused drop-off cannot be built without an engine change."
+     },
+     {
+      "id": "costFlip",
+      "label": "Cost per StateFlip",
+      "now": 11.042,
+      "ceiling": 4.445,
+      "lowerIsBetter": true,
+      "reachedPct": 40.3,
+      "remainingPct": 59.7,
+      "how": "A floor: the run’s cost per chapter ($0.3704) × the fewest chapters to a StateFlip the world allows (12, the shortest plan among the ten)."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -18,6 +18,12 @@ Companion to `SKILL.md`. Copy the relevant section into the request file and tic
 
 **The phrasebook (step 0, mandatory since J435)**
 
+- [ ] **Before any verdict run (J444):** `node docs/simulation/board/series-b/run.mjs <key> --only prereg,words`. The
+      words step builds the attempt's phone on the board's seed and every planned seed (worker threads) BEFORE the run:
+      every line on the board's seed must already be reviewed "keep" in `phrasebook.json`, and no line reviewed
+      "rewrite" or "delete" may be said on any seed. New lines land in `lib/drafts/<key>/words-to-review.json`; read and
+      review them now, so there is no second words pass after the run.
+
 - [ ] After any bank change and regeneration: `audit/phrasebook.mjs` (what the phone shows), then
       `audit/phrasebook-review.mjs`. Every line it lists as new is read in `phrasebook.md` as a native speaker texting a
       coach app: would a person write this, at this hour, to this person? Stilted, clipped, notation, orders sent early,

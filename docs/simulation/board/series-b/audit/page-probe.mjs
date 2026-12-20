@@ -14,11 +14,18 @@ const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts
 const Trend = await server.ssrLoadModule('/src/admin/data/simulation/trend.ts')
 const Owner = await server.ssrLoadModule('/src/admin/data/simulation/ownerMetrics.ts')
 const Prog = await server.ssrLoadModule('/src/admin/data/simulation/progressSummary.ts')
+const OM = await server.ssrLoadModule('/src/admin/data/simulation/ownerMetrics.ts')
 await server.close()
+const { librarySnapshot, loadTs } = await import('../lib/snapshot.mjs')
+// The export as the library builds it from the run files now (the page must show exactly this).
+const LIB = JSON.parse(JSON.stringify(librarySnapshot(await loadTs())))
 const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6, 'series-b-iteration-5b': '5b', 'series-b-iteration-7a1': '7a1', 'series-b-iteration-8a1': '8a1' }
 const { chromium } = await import(pwPath)
 const b = await chromium.launch({ executablePath: exe })
 const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+// J444 (speed): every read below runs after the page has rendered (an explicit 30 s wait for its last group); an attribute a
+// run does not have (a post-hoc line, a confirmation) is read as null after 2 s instead of 30 s each (the probe took ~20 min).
+page.setDefaultTimeout(2000)
 await page.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) }, lock)
 let n = 0
 const bad = []
@@ -66,6 +73,19 @@ for (const [id, k] of Object.entries(files)) {
       cmp(`${id} trend mark ${m.id}`, await page.getAttribute(`[data-sim-trend-dot="${m.id}:${k}"]`, 'data-mark'), s.points[m.id].mark)
       cmp(`${id} trend delta ${m.id}`, (await page.textContent(`[data-sim-trend-delta="${m.id}"]`))?.trim(), Trend.fmtDelta(m, s.points[m.id].delta))
     }
+  }
+  // J444: Why, Coverage and Headroom on Results show the one export (seriesB-report.json), checked against the export
+  // rebuilt here from the run files by the library itself (lib/snapshot.mjs), not against the page's own module.
+  {
+    const rep = LIB.runs.find((x) => x.id === id)
+    cmp(`${id} why sentence`, (await page.textContent('[data-sim-why-sentence]').catch(() => null))?.trim(), rep.why.sentence)
+    cmp(`${id} coverage personas`, (await page.textContent('[data-sim-coverage="personas"] p.text-\\[22px\\]').catch(() => null))?.trim(), `${rep.coverage.personas.n}/${rep.coverage.personas.of}`)
+    cmp(`${id} coverage coach`, (await page.textContent('[data-sim-coverage="coach"] p.text-\\[22px\\]').catch(() => null))?.trim(), `${rep.coverage.coach.on}/${rep.coverage.coach.of}`)
+    cmp(`${id} coverage sources`, (await page.textContent('[data-sim-coverage="sources"] p.text-\\[22px\\]').catch(() => null))?.trim(), `${rep.coverage.sources.used}/${rep.coverage.sources.registry}`)
+    const chips = await page.$$eval('[data-sim-coach]', (xs) => xs.map((x) => `${x.getAttribute('data-sim-coach')}:${x.getAttribute('data-state')}`))
+    cmp(`${id} coverage coach chips`, chips.join(','), rep.coverage.coach.rows.map((c) => `${c.id}:${!c.on ? 'off' : c.fired > 0 ? 'fired' : 'silent'}`).join(','))
+    const hr = await page.$$eval('[data-sim-headroom]', (xs) => xs.map((x) => `${x.getAttribute('data-sim-headroom')}:${x.getAttribute('data-remaining')}`))
+    cmp(`${id} headroom`, hr.join(','), rep.headroom.baseline ? '' : rep.headroom.metrics.map((m) => `${m.id}:${m.remainingPct ?? ''}`).join(','))
   }
   if (it.modules.includes('featureNeeds')) {
     const r = Needs.featureNeeds(d)
@@ -120,6 +140,11 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
     cmp(`summary ${k} retention change`, pt?.includes(Trend.fmtDelta(played, s.points.played.delta)), true)
     // J440 (O84): a step whose verdict reads A-resp says so in its row (with an ⓘ).
     cmp(`summary ${k} under A-resp`, await page.$(`[data-sim-summary-row="${k}"] [data-sim-summary-aresp]`).then((x) => !!x), s.reality === 'assumed')
+  }
+  // J444: each row's coverage line and Why, from the export.
+  for (const r of LIB.runs) {
+    cmp(`summary ${r.key} coverage line`, await page.$(`[data-sim-summary-coverage="${r.key}"]`).then((x) => !!x), true)
+    if (!r.why.baseline) cmp(`summary ${r.key} why`, (await page.textContent(`[data-sim-summary-why="${r.key}"]`))?.trim(), r.why.sentence)
   }
   const latest = Reg.ITERATIONS[0], dl = runs[latest.id.match(/(\d+(?:b|a\d+)?)$/)[1]]
   const top = Needs.toBuild(Needs.featureNeeds(dl).needs)

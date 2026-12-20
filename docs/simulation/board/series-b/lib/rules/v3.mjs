@@ -1,0 +1,1 @@
+export default { id: 'v3', title: 'Rule v3: mood and retention co-primary (Holm); pause count guard', since: '7th (J434)', request: 'J434', judge: 'judge3', file: 'src/admin/data/simulation/verdict.ts', prereg: 'docs/simulation/board/series-b/prereg/J434-rule-v3.json' }

@@ -18,6 +18,16 @@ Source of the private artifact "Aurelia simulation board", https://claude.ai/art
 | `canvas-app.js` | The canvas behaviour (five frames, pan/zoom, toolbar); holds the `/*PLANS*/` placeholder. |
 | `aurelia-simulation-board.html` | The built, single-file page that was published. |
 
+## The simulation library (J444 / U338): start here for a new iteration
+
+**An iteration is a config, not a generator.** Read [`LIBRARY.md`](LIBRARY.md): five registries under `series-b/lib/`
+(world, coach, metrics, rules, reports), configs for every run, one command `node docs/simulation/board/series-b/run.mjs
+<key>` (prereg → words → power → run → trend → oracle → report → gate → audit → probe → shots → records), seeds on worker
+threads, and one export (`src/admin/data/simulation/seriesB-report.json`) that Results → "Why, coverage and headroom", the
+Progress summary and the business owner's PDF (`docs/reports/simulation-iterations/`) read. Standing rules: iterations
+change only the coach's brain (no new features or UI in the consumer app); Dashboard and Board metrics stay separate; one
+data source.
+
 ## Board layout: three tabs (J412 / U306)
 
 Under the iteration picker the board has three tabs, kept in the URL as `?tab=results|simulation|data` (default `results`):

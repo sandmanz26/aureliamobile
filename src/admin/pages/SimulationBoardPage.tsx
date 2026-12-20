@@ -48,6 +48,7 @@ import {
   SkipForward,
   Sparkles,
   SquareStack,
+  Target,
   Wind,
   type LucideIcon,
 } from 'lucide-react'
@@ -57,6 +58,8 @@ import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { OwnerMetrics } from './SimulationOwnerMetrics'
+import { CoverageCard, HeadroomCard, WhyCard } from './SimulationLibrary'
+import { reportOf } from '../data/simulation/libraryReport'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
 import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
 import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
@@ -1188,6 +1191,13 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
           {hasModule(it, 'featureNeeds') && <TopNeedLine d={d} />}
           <Mod id="changes"><IterationChangesBlock d={d} /></Mod>
         </SimSection>
+        {d.series === 'B' && reportOf(it.id) && (
+          <SimSection id="library" icon={Target} title="Why, coverage and headroom" sub="Why the step landed where it did, what the run covered, and how far it is from the simulation’s ceiling.">
+            <Mod id="why"><WhyCard r={reportOf(it.id)!} /></Mod>
+            <Mod id="coverage"><CoverageCard r={reportOf(it.id)!} /></Mod>
+            <Mod id="headroom"><HeadroomCard r={reportOf(it.id)!} /></Mod>
+          </SimSection>
+        )}
         {d.series === 'B' && (
           <SimSection id="owner" icon={CircleDollarSign} title="The business owner’s metrics" sub="The Cost report’s four, from this run, beside the report. Cost is shown, never judged.">
             <OwnerMetrics d={d} it={it} onWatch={() => setTab('simulation')} />

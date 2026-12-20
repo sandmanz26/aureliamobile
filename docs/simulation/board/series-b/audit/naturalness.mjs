@@ -474,7 +474,23 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
   // inside a sentence (so “calmness” the word is not “Calmness” the practice).
   const multi = names.filter((x) => /\s/.test(x) && /^[A-Z]/.test(x))
   const single = new Set(names.filter((x) => !/\s/.test(x)))
-  const nameIn = (t) => { const m = multi.find((x) => t.includes(x)); if (m) return m; for (const s of sentencesOf(t)) for (const w of s.split(/\s+/).slice(1)) { const c = w.replace(/[^A-Za-zÀ-ÿ-]/g, ''); if (single.has(c)) return c } return null }
+  // J444 (speed, the same answer): a multi-word name can only be in t where t holds its first word, which starts with a
+  // capital; candidates come from an index of first words (looked up at each capital in t), and the first in list order
+  // that t includes wins, exactly as `multi.find` did. Answers are memoised per text (lines repeat across seeds).
+  const firstIdx = new Map(), firstLens = new Set()
+  multi.forEach((x, i) => { const f = x.split(' ')[0]; firstLens.add(f.length); if (!firstIdx.has(f)) firstIdx.set(f, []); firstIdx.get(f).push(i) })
+  const findMulti = (t) => {
+    let best = Infinity
+    for (let i = 0; i < t.length; i++) {
+      const ch = t.charCodeAt(i)
+      if (ch < 65 || ch > 90) continue // every multi-word name starts with A–Z
+      for (const L of firstLens) { const c = firstIdx.get(t.substr(i, L)); if (c) for (const j of c) { if (j >= best) break; if (t.includes(multi[j])) { best = j; break } } }
+    }
+    return best === Infinity ? undefined : multi[best]
+  }
+  const nameMemo = new Map()
+  const nameIn = (t) => { if (nameMemo.has(t)) return nameMemo.get(t); const r = nameIn0(t); nameMemo.set(t, r); return r }
+  const nameIn0 = (t) => { const m = findMulti(t); if (m) return m; for (const s of sentencesOf(t)) for (const w of s.split(/\s+/).slice(1)) { const c = w.replace(/[^A-Za-zÀ-ÿ-]/g, ''); if (single.has(c)) return c } return null }
   for (const p of d.personas) {
     const wpm = wpmOf(p.age ?? 40)
     const r = h.routineOf(p)
@@ -1074,15 +1090,28 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
   const elig = [...byP].filter(([, xs]) => xs.length >= 5)
   const sums = new Map(elig.map(([k, xs]) => { const m = new Map(); for (const x of xs) for (const [g, v] of x.f) m.set(g, (m.get(g) ?? 0) + v); return [k, m] }))
   let right = 0, tot = 0
+  // J444 (speed, the same arithmetic): another person's centroid does not depend on the message, so it is built once per
+  // person (the same Map, filled in the same order, so every sum and product is the same float as before); only the
+  // message's own person is rebuilt leave-one-out. Was O(messages × people × vocabulary), the gate's slowest line.
+  const centOf = new Map(elig.map(([k2, xs2]) => {
+    const sum = sums.get(k2), nn = xs2.length, cent = new Map()
+    for (const [g, v] of sum) { const w = (v - 0) / nn; if (w) cent.set(g, w) }
+    let norm = 0
+    for (const v of cent.values()) norm += v * v
+    return [k2, { cent, norm }]
+  }))
   for (const [k, xs] of elig) for (const x of xs) {
     let best = null, bs = -Infinity
     for (const [k2, xs2] of elig) {
-      const sum = sums.get(k2), nn = k2 === k ? xs2.length - 1 : xs2.length
+      const nn = k2 === k ? xs2.length - 1 : xs2.length
       if (!nn) continue
-      let dot = 0, norm = 0
-      const cent = new Map()
-      for (const [g, v] of sum) { const w = (v - (k2 === k ? x.f.get(g) ?? 0 : 0)) / nn; if (w) cent.set(g, w) }
-      for (const v of cent.values()) norm += v * v
+      let dot = 0, norm = 0, cent
+      if (k2 === k) {
+        const sum = sums.get(k2)
+        cent = new Map()
+        for (const [g, v] of sum) { const w = (v - (x.f.get(g) ?? 0)) / nn; if (w) cent.set(g, w) }
+        for (const v of cent.values()) norm += v * v
+      } else ({ cent, norm } = centOf.get(k2))
       for (const [g, v] of x.f) dot += v * (cent.get(g) ?? 0)
       const sim = dot / (Math.sqrt(norm) || 1)
       if (sim > bs) { bs = sim; best = k2 }
