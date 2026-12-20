@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: Iteration 7th, attempt 1 (a learner that keeps what works), good on discovery and confirmation (U332, J439)
+
+- U332 (J439): admin, `web_app` and `admin_cms` (staging). The product owner asked to go on to the 7th and repeat until the result is good. Step 0, outcome-identical: the J438 read's notes fixed (a plan change told with the next offer; a word back before a statement; Lina's chapter today's; the 086 question), N18 found to be a rendering defect and met, N53 and N54 new, N36 widened. **Iteration 7th, attempt 1** on `/admin/simulation` (the default; trend column “7th”; summary row “7th, attempt 1”): learner L-v3, pre-registered and pushed before any run, judged by rule v3.1 under A-resp against 5th attempt 2. Simulated, 100 + 100 seeds: Better on discovery (mood 76 / 24 seeds) and on fresh confirmation (69 / 31), retention held; good at the first attempt, carried to the 8th. The gate on every seed of its 201 seeds: 0. Open item O84. Audit 245/245, page probe 375/375. Not on `web_prod`.
+
 ### 2026-12-20 — Simulation Board: Iteration 5th, attempt 2, rule v3.1 and the gate on every seed (U331, J438)
 
 - U331 (J438): admin, `web_app` and `admin_cms` (staging). The product owner asked to re-check the 5th following the earlier chat-engine feedback (UI/UX held as notes). A new, pre-registered **Iteration 5th, attempt 2** on `/admin/simulation` (the default iteration, trend column “5th·2”, progress summary row): the 5th's way back plus pace by routine and one chapter a day, judged by **rule v3.1** (O81 decided: safety pauses per chapter played, the count beside it). Simulated, 20 seeds: Better than its control (retention 14 / 0 seeds), Not better than the 5th. The naturalness gate now holds on every seed of 1st to 6th (O83; `audit/seeds.mjs`), N52 new, N44 widened; outcomes of 1st to 6th identical. Post-hoc v3.1 lines on 5th and 6th, labelled. Audit 238/238, page probe 326/326.

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J439 | 2026-12-20 | [Simulation Board: Iteration 7th (repeat until good, up to the 10th): step 0, attempt 1 (a learner that keeps what works), good on discovery and confirmation](J439-iteration7-to-10.md) | The product owner | U332 |
 | J438 | 2026-12-20 | [Simulation Board: Iteration 5th, attempt 2 (the 5th's way back plus the chat-engine feedback), rule v3.1, the gate on every seed](J438-5th-attempt-2.md) | The product owner | U331 |
 | J437 | 2026-12-20 | [Simulation Board: one header button for a progress summary](J437-simulator-progress-summary.md) | The product owner | U330 |
 | J436 | 2026-12-20 | [Simulation Board: no strange or senseless chat in Iterations 4th to 6th (a full read, 18 classes, gate N34–N51)](J436-simulator-no-strange-chat-4th-to-6th.md) | The product owner | U329 |
