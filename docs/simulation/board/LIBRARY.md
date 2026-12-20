@@ -52,9 +52,9 @@ their own generators (`template: 'legacy'`), run byte for byte by `lib/build.mjs
 | 1st to 6th, 5th·2 | config → own generator | identical | 19–110 s each | unchanged |
 | the gate on every seed (406 seeds) | `lib/gate.mjs` on workers | `seeds.json` identical except the gate hash (simulation.ts and naturalness.mjs changed) | 441 s | 202 s |
 
-The 8th was also run with 1, 2 and 4 workers: the same bytes every time (determinism across cores). Power, learner and
-A/A files are unchanged (the power template is written to reproduce `seriesB-power7a1.json` and `seriesB-power8a1.json`;
-those two re-checks take about 8 minutes each and are listed in J444 as not re-run).
+The 8th was also run with 1, 2 and 4 workers: the same bytes every time (determinism across cores). The power template
+regenerates `seriesB-power8a1.json` (145 s, 4 workers) and `seriesB-power7a1.json` (93 s) byte for byte
+(`lib/build.mjs <key> --power --check`). Learner and A/A files are untouched.
 
 ## How to run an iteration
 

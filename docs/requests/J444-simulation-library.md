@@ -116,7 +116,9 @@ findings) is identical except its gate hash. Power, learner and A/A files unchan
 | The gate on every seed (406 seeds) | 441 s | 202 s (166 s in the dry run) |
 | Pooled rate checks, 210 people | 8.6 s | 2.8 s |
 | Audit | 5.6 s | 5.6 s |
-| The whole pipeline, dry-run config | hand-run, about 4 to 4.5 h an iteration | see `lib/drafts/dry/` step timings in the J444 journal row |
+| The power check (200 seeds) | not measured before (serial) | 8th 145 s, 7th 93 s, byte-identical |
+| The page probe | about 20 min (30 s per absent marker) | 103 s (558 / 558) |
+| The whole pipeline, dry-run config | about 4 to 4.5 h an iteration, hand-assembled | about 7.5 min of machine time |
 
 **Coverage and Why per iteration** (from `seriesB-report.json`):
 
@@ -146,9 +148,11 @@ names are reviewed. The gate at 100 people: 3.2 s of lint, 1.2 s pooled.
 
 `node docs/simulation/board/series-b/lib/build.mjs 7a1 --check` and `8a1 --check` (identical, 4 workers; 8a1 also with 1
 and 2), `build.mjs <1…6, 5b> --check`, `lib/gate.mjs` (406 seeds, 0 findings), `prereg/engine.mjs --check`,
-`audit.mjs --check`, `page-probe.mjs` against a dev server, `npm run check`, `npm run build`. Not re-run: the power
-template against `seriesB-power7a1.json` and `seriesB-power8a1.json` (about 8 minutes each; the template is the two
-scripts' code made config-driven), `power/learner.mjs` and `power/aa-null.mjs` (their files are untouched).
+`audit.mjs --check`, `page-probe.mjs` against a dev server, `npm run check`, `npm run build`. The power template
+regenerates `seriesB-power8a1.json` (145 s) and `seriesB-power7a1.json` (93 s) byte for byte (`build.mjs <key> --power
+--check`). Not re-run: `power/learner.mjs` and `power/aa-null.mjs` (their files are untouched). The whole pipeline on the
+dry-run config, step by step: words 45 s, run (8 seeds) 56 s, trend 20 s, oracle 40 s, report 2 s, gate 166 s, audit 6 s,
+probe 103 s, shots 7 s: about 7.5 minutes of machine time end to end (was about 4 to 4.5 hours of hand assembly).
 Screenshots of Why, Coverage and Headroom at 1440 and 375 for the 2nd, 4th, 5th·2 and 8th.
 
 ## Commits
