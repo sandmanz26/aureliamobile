@@ -1,0 +1,996 @@
+diff --git a/docs/simulation/board/series-b/audit/page-probe.mjs b/docs/simulation/board/series-b/audit/page-probe.mjs
+index 4969488..777fce3 100644
+--- a/docs/simulation/board/series-b/audit/page-probe.mjs
++++ b/docs/simulation/board/series-b/audit/page-probe.mjs
+@@ -82,6 +82,39 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
+     n++; if (!ok) bad.push(`power3 ${k} @${N}: page “${t}” vs ${x}`)
+   })
+ }
++// J437: the header's Progress summary button and its sheet, against the runs (not the sheet's own module).
++{
++  const runs = Object.fromEntries(Object.values(files).map((k) => [k, JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${k}.json`), 'utf8'))]))
++  await page.goto(`${url}/admin/simulation`); await page.waitForSelector('[data-sim-summary-button]', { timeout: 30000 })
++  cmp('summary button label', (await page.textContent('[data-sim-summary-button]'))?.trim(), 'Progress summary')
++  await page.click('[data-sim-summary-button]')
++  await page.waitForSelector('[role="dialog"] [data-sim-summary-need]', { timeout: 30000 })
++  cmp('summary url', new URL(page.url()).searchParams.get('summary'), '1')
++  const rows = await page.$$eval('[data-sim-summary-row]', (xs) => xs.map((x) => [Number(x.getAttribute('data-sim-summary-row')), x.getAttribute('data-verdict'), x.querySelector('[data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc') ?? null, x.querySelector('[data-sim-summary-delta="mood"]')?.textContent ?? null, x.querySelector('[data-sim-summary-delta="played"]')?.textContent ?? null]))
++  cmp('summary rows', rows.map((r) => r[0]).join(','), Object.values(files).join(','))
++  const mood = Trend.TREND_METRICS.find((m) => m.id === 'mood'), played = Trend.TREND_METRICS.find((m) => m.id === 'played')
++  for (const [k, verdict, ph, mt, pt] of rows) {
++    const run = runs[k].iteration
++    const it = Reg.ITERATIONS.find((x) => x.id === `series-b-iteration-${k}`)
++    if (it.changes.baseline || !run) { cmp(`summary ${k} baseline`, verdict, 'baseline'); continue }
++    const v = Ver.iterationVerdict(run), s = Trend.trendStep(it.id, k, run)
++    cmp(`summary ${k} verdict`, verdict, v.judgement.verdict)
++    cmp(`summary ${k} post hoc`, ph, v.postHocV3 ? v.postHocV3.verdict : null)
++    cmp(`summary ${k} mood change`, mt?.includes(Trend.fmtDelta(mood, s.points.mood.delta)), true)
++    cmp(`summary ${k} retention change`, pt?.includes(Trend.fmtDelta(played, s.points.played.delta)), true)
++  }
++  const latest = Reg.ITERATIONS[0], dl = runs[Number(latest.id.match(/(\d+)$/)[1])]
++  const top = Needs.toBuild(Needs.featureNeeds(dl).needs)
++  const want = top.slice(0, Math.min(5, Needs.onTop(top.map((x) => Needs.levelOf(x.priority))))).map((x) => x.id).join(',')
++  cmp('summary needs', (await page.$$eval('[data-sim-summary-need]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-need')))).join(','), want)
++  cmp('summary UI notes held', (await page.textContent('[data-sim-summary-held]'))?.trim(), 'Held as notes')
++  cmp('summary next', await page.getAttribute('[data-sim-summary-next]', 'data-sim-summary-next'), 'not-planned')
++  await page.keyboard.press('Escape'); await page.waitForTimeout(200)
++  cmp('summary Escape closes', await page.$('[role="dialog"]').then((x) => !!x), false)
++  cmp('summary focus returns', await page.evaluate(() => document.activeElement?.hasAttribute('data-sim-summary-button') ?? false), true)
++  await page.goto(`${url}/admin/simulation?summary=1`)
++  cmp('summary opens from the URL', await page.waitForSelector('[role="dialog"][aria-modal="true"]', { timeout: 30000 }).then(() => true, () => false), true)
++}
+ await b.close()
+ console.log(`${n - bad.length} of ${n} page numbers match the data`)
+ for (const x of bad) console.log('MISMATCH', x)
+diff --git a/src/admin/components/Drawer.tsx b/src/admin/components/Drawer.tsx
+index 919d3a0..b7d238b 100644
+--- a/src/admin/components/Drawer.tsx
++++ b/src/admin/components/Drawer.tsx
+@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom'
+  * initial in a coloured circle), then kicker, title and `meta` in one column,
+  * then the close button, all on one grid line so every drawer aligns.
+  */
+-export function Drawer({ open, title, kicker, icon, meta, onClose, footer, children }: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; children: ReactNode }) {
++export function Drawer({ open, title, kicker, icon, meta, onClose, footer, wide = false, children }: { open: boolean; title: string; kicker?: string; icon?: ReactNode; meta?: ReactNode; onClose: () => void; footer?: ReactNode; /** J437: a wider panel at lg (720px instead of 460px); below lg it is the same full-width sheet. */ wide?: boolean; children: ReactNode }) {
+   const panel = useRef<HTMLDivElement>(null)
+   const closeRef = useRef(onClose)
+   const titleId = useId()
+@@ -67,7 +67,7 @@ export function Drawer({ open, title, kicker, icon, meta, onClose, footer, child
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby={titleId}
+-        className="relative flex h-full w-full flex-col bg-adm-surface shadow-2xl lg:max-w-[460px]"
++        className={`relative flex h-full w-full flex-col bg-adm-surface shadow-2xl ${wide ? 'lg:max-w-[720px]' : 'lg:max-w-[460px]'}`}
+       >
+         <div data-drawer-header="" className="flex items-center gap-12 border-b border-adm-line px-16 py-16 lg:px-20">
+           {icon && <span className="flex size-40 shrink-0 items-center justify-center">{icon}</span>}
+diff --git a/src/admin/data/simulation/progressSummary.test.ts b/src/admin/data/simulation/progressSummary.test.ts
+new file mode 100644
+index 0000000..a0e44ed
+--- /dev/null
++++ b/src/admin/data/simulation/progressSummary.test.ts
+@@ -0,0 +1,172 @@
++import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import {
++  OPEN_DECISIONS, PREREGISTERED, SUMMARY, changedLine, findings, glance, iterationN, needsDigest, needsSource, nextDigest, seriesRows,
++  type PostHocLine, type SummaryFile,
++} from './progressSummary'
++import { ITERATIONS, type SimData } from './simulation'
++import { POST_HOC_V3, iterationVerdict, judge3, markOf, pairsOf, ruleVersionFor, tally, CHECK_GET, GROUPS } from './verdict'
++import { TREND, fmtDelta, TREND_METRICS } from './trend'
++import { featureNeeds, levelOf, onTop, toBuild } from './featureNeeds'
++import { uiNeeds } from './uiNeeds'
++import { nextFor } from './nextIteration'
++
++/**
++ * Simulation Board → Progress summary (J437): every row, finding and number in the sheet is derived from the data, and
++ * this test recomputes it from the raw files (the runs, the power and learner checks, the journal's open items and the
++ * pre-registration folder), never from the sheet's own module. Regenerate the post-hoc snapshot:
++ * SUMMARY_WRITE=1 npx vitest run progressSummary
++ */
++
++const dir = __dirname
++const read = (k: number) => JSON.parse(readFileSync(resolve(dir, `seriesB-iteration${k}.json`), 'utf8')) as SimData
++const ns = ITERATIONS.map((x) => iterationN(x.id)).sort((a, b) => a - b)
++const runs = new Map(ns.map((k) => [k, read(k)]))
++
++const built: SummaryFile = {
++  postHoc: POST_HOC_V3.map((k): PostHocLine => {
++    const j = judge3(pairsOf(runs.get(k)!.iteration!, runs.get(k)!.iteration!.defaultReality ?? 'asIs'))
++    return { id: `series-b-iteration-${k}`, n: k, rule: 3, verdict: j.verdict, checks: j.checks.map((c) => ({ id: c.id, better: c.t.better, worse: c.t.worse, n: c.t.n, p: c.t.p })) }
++  }),
++}
++if (process.env.SUMMARY_WRITE) writeFileSync(resolve(dir, 'seriesB-summary.json'), `${JSON.stringify(built, null, 2)}\n`)
++
++/** Every fact a finding may cite, recomputed here from the raw files. */
++function facts(): Record<string, number> {
++  const f: Record<string, number> = {}
++  const steps = ns.filter((k) => runs.get(k)!.iteration && !ITERATIONS.find((x) => iterationN(x.id) === k)!.changes.baseline)
++  f.steps = steps.length
++  const played = GROUPS.flatMap((g) => g.metrics).find((m) => m.id === 'played')!
++  const mood = GROUPS.flatMap((g) => g.metrics).find((m) => m.id === 'mood')!
++  let moodUp = 0, better = 0
++  for (const k of ns) f[`iteration.${k}`] = k
++  for (const k of steps) {
++    const run = runs.get(k)!.iteration!
++    const pairs = pairsOf(run, run.defaultReality ?? 'asIs')
++    const v = iterationVerdict(run)
++    if (markOf(tally(pairs, mood.get, true)) === 'up') moodUp++
++    if (v.judgement.verdict === 'better') better++
++    const t = tally(pairs, played.get, true)
++    const d = pairs.reduce((a, p) => a + (CHECK_GET.played(p.second)! - CHECK_GET.played(p.first)!), 0) / pairs.length
++    f[`step.${k}.played.better`] = t.better
++    f[`step.${k}.played.n`] = t.n
++    f[`step.${k}.played.delta`] = Number(Math.abs(d).toFixed(2))
++    if (v.postHocV3) f[`posthoc.${k}.better`] = v.postHocV3.verdict === 'better' ? 1 : 0
++  }
++  f['steps.moodUp'] = moodUp
++  f['steps.better'] = better
++  f['rule.2'] = 2
++  f['rule.3'] = 3
++  const p3 = JSON.parse(readFileSync(resolve(dir, 'seriesB-power3.json'), 'utf8'))
++  for (const [s, arms] of Object.entries(p3.corrected as Record<string, Record<string, { improved: number }>>)) {
++    f[`power3.seeds.${s}`] = Number(s)
++    for (const [a, r] of Object.entries(arms)) f[`power3.${s}.${a}.improved%`] = Math.round(r.improved * 100)
++  }
++  const lr = JSON.parse(readFileSync(resolve(dir, 'seriesB-learner.json'), 'utf8'))
++  f['learner.seeds'] = lr.seedsTotal
++  for (const g of lr.golds as number[]) f[`learner.gold.${g}`] = g
++  for (const [key, row] of Object.entries(lr.table as Record<string, Record<string, number>>)) for (const [field, x] of Object.entries(row)) f[`learner.${key}.${field}%`] = Math.round(x * 100)
++  return f
++}
++
++describe('Simulation Board progress summary (J437)', () => {
++  it('the post-hoc snapshot is exactly what the runs give, and only for 5th and 6th', () => {
++    expect(SUMMARY).toEqual(built)
++    expect(SUMMARY.postHoc.map((x) => x.n)).toEqual([5, 6])
++    expect(SUMMARY.postHoc.map((x) => x.verdict)).toEqual(['better', 'not-better'])
++  })
++
++  it('one row per iteration in the registry, oldest first, every trend step included with its own verdict', () => {
++    const rows = seriesRows()
++    expect(rows.map((r) => r.id)).toEqual([...ITERATIONS].reverse().map((x) => x.id))
++    for (const s of TREND.steps) {
++      const r = rows.find((x) => x.id === s.id)!
++      expect(r.verdict).toBe(s.verdict)
++      expect(r.verdict).toBe(iterationVerdict(runs.get(s.n)!.iteration!).judgement.verdict)
++      expect(r.rule).toBe(ruleVersionFor(s.n))
++      expect(r.mood).toEqual(s.points.mood)
++      expect(r.played).toEqual(s.points.played)
++      expect(r.against).toBe(`${iterationN(s.baseline)}${['', 'st', 'nd', 'rd'][iterationN(s.baseline)] ?? 'th'}`)
++    }
++    expect(rows.filter((r) => r.baseline).map((r) => r.n)).toEqual([1])
++    expect(rows.filter((r) => !r.baseline).length).toBe(TREND.steps.length)
++    // The post-hoc line rides only where pre-registered, and never replaces the verdict.
++    expect(rows.filter((r) => r.postHoc).map((r) => r.n)).toEqual(POST_HOC_V3)
++    expect(rows.find((r) => r.n === 5)!.verdict).toBe('not-better')
++    expect(rows.find((r) => r.n === 5)!.postHoc!.verdict).toBe('better')
++    // Underpowered: 6th's own power check (and not 5th's).
++    expect(rows.filter((r) => r.underpowered).map((r) => r.n)).toEqual([6])
++  })
++
++  it('each row says what it changed in one line, from the registry', () => {
++    for (const it of ITERATIONS) {
++      const l = changedLine(it)
++      expect(l.length).toBeGreaterThan(10)
++      expect(l.length).toBeLessThanOrEqual(110)
++      expect(it.model?.startsWith(l.replace(/\.$/, ''))).toBe(true)
++      expect(l).not.toMatch(/[—–]/)
++    }
++    expect(changedLine(ITERATIONS.find((x) => x.id === 'series-b-iteration-5')!)).toBe('One change: a way back after missed days.')
++  })
++
++  it('at a glance: iterations, steps Better, the next iteration and its rule', () => {
++    const g = glance()
++    expect(g).toEqual({ iterations: ITERATIONS.length, steps: TREND.steps.length, better: TREND.steps.filter((s) => s.verdict === 'better').length, next: Math.max(...ns) + 1, nextRule: ruleVersionFor(Math.max(...ns) + 1) })
++  })
++
++  it('every number in every finding is a cited fact, and every cited fact matches the raw files', () => {
++    const f = facts()
++    const fs = findings()
++    expect(fs.length).toBeGreaterThanOrEqual(3)
++    expect(fs.length).toBeLessThanOrEqual(5)
++    for (const x of fs) {
++      for (const c of x.cites) expect([x.id, c.key, f[c.key]]).toEqual([x.id, c.key, c.value])
++      const nums = (x.text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
++      for (const n of nums) expect([x.id, n, x.cites.some((c) => c.value === n)]).toEqual([x.id, n, true])
++      expect(x.text).not.toMatch(/[—–]/)
++    }
++    // Today's reading, written out so a change in the data is seen here first.
++    const t = Object.fromEntries(fs.map((x) => [x.id, x.text]))
++    expect(t.retention).toBe(`5th raised chapters played: more in ${f['step.5.played.better']} of 20 seeds, ${fmtDelta(TREND_METRICS[2], TREND.steps.find((s) => s.n === 5)!.points.played.delta)} chapters a run.`)
++    expect(t.mood).toBe('No step has lifted mood per person yet: 0 of 5.')
++    expect(t.verdict).toBe('Better under its own rule: 0 of 5 steps. Post hoc, rule v3 would call 5th Better, for information only.')
++    expect(t.guard).toMatch(/73% at 20 seeds but only 8% at 60/)
++    expect(t.practices).toMatch(/26% of later picks against 13% by chance \(100 seeds\)/)
++  })
++
++  it('the needs are the newest run’s, the cards the Next tab puts on top', () => {
++    const src = needsSource()!
++    expect(src.id).toBe(ITERATIONS[0].id)
++    const d = runs.get(iterationN(src.id))!
++    const n = needsDigest(d, src.id)
++    const f = toBuild(featureNeeds(d).needs)
++    const u = uiNeeds(d).needs
++    expect(n.features.map((x) => x.id)).toEqual(f.slice(0, Math.min(5, onTop(f.map((x) => levelOf(x.priority))))).map((x) => x.id))
++    expect(n.ui.map((x) => x.id)).toEqual(u.slice(0, Math.min(5, onTop(u.map((x) => x.level)))).map((x) => x.id))
++    expect([n.featuresAll, n.uiAll]).toEqual([f.length, u.length])
++    expect(n.features.length).toBeGreaterThan(0)
++  })
++
++  it('every open decision is still open in the journal’s Open items', () => {
++    const j = readFileSync(resolve(dir, '../../../../docs/WORK-JOURNAL.md'), 'utf8')
++    for (const o of OPEN_DECISIONS) {
++      const row = j.split('\n').find((l) => l.startsWith(`| ${o.id} |`))
++      expect([o.id, !!row]).toEqual([o.id, true])
++      expect(row).not.toMatch(/^\| O\d+ \| \*\*(Done|Decided|Closed)/)
++      expect(o.title).not.toMatch(/[—–]/)
++      expect(o.why).not.toMatch(/[—–]/)
++    }
++  })
++
++  it('next: the iteration after the newest, its rule, and whether it is pre-registered (checked against the folder)', () => {
++    const files = readdirSync(resolve(dir, '../../../../docs/simulation/board/series-b/prereg'))
++    const found = files.map((x) => x.match(/^J\d+-iteration(\d+).*\.md$/)).filter(Boolean).map((m) => ({ n: Number(m![1]), file: m![0] }))
++    expect(found.sort((a, b) => a.n - b.n)).toEqual(PREREGISTERED)
++    const nx = nextDigest()
++    expect(nx.n).toBe(Math.max(...ns) + 1)
++    expect(nx.rule).toBe(3)
++    expect(nx.status).toBe(PREREGISTERED.some((p) => p.n === nx.n) ? 'pre-registered' : 'not-planned')
++    expect(nx.plan.map((p) => p.id)).toEqual(nextFor(ITERATIONS[0].id).plan.map((p) => p.id))
++  })
++})
+diff --git a/src/admin/data/simulation/progressSummary.ts b/src/admin/data/simulation/progressSummary.ts
+new file mode 100644
+index 0000000..6a780f8
+--- /dev/null
++++ b/src/admin/data/simulation/progressSummary.ts
+@@ -0,0 +1,255 @@
++import { ITERATIONS, type IterationEntry, type SimData } from './simulation'
++import { ordinal } from './iterationCompare'
++import { POST_HOC_V3, ruleVersionFor, type CheckId, type Verdict } from './verdict'
++import { TREND, TREND_METRICS, fmtDelta, type TrendMetric, type TrendPoint } from './trend'
++import { MECHANISM_POWER } from './mechanismPower'
++import { LEARNER, POWER3 } from './power'
++import { nextFor, type PlanItem } from './nextIteration'
++import { featureNeeds, levelOf, onTop, toBuild, type NeedStatus, type PriorityLevel } from './featureNeeds'
++import { uiNeeds } from './uiNeeds'
++import SUMMARY_FILE from './seriesB-summary.json'
++
++/**
++ * Simulation Board → Progress summary (J437 / U330). The product owner: "add one button in the header to see a progress
++ * summary". One sheet that answers "where are we in the iteration series, and what has it taught us?".
++ *
++ * Everything here is derived, never typed in: the series rows from the registry (ITERATIONS) and the header trend
++ * (TREND, itself rebuilt from the runs by trend.test.ts), the post-hoc rule v3 lines from a small snapshot
++ * (seriesB-summary.json, rebuilt from the runs by progressSummary.test.ts), the engine's needs from the newest run, the
++ * next step from the Next tab's plan. A 7th iteration appears once its run is in ITERATIONS and the trend.
++ *
++ * The findings are sentences built from the data; each lists the facts it cites (`cites`), and the test recomputes every
++ * cited fact from the raw files and checks that every number in the sentence is one of them, so the words cannot drift
++ * from the numbers.
++ */
++
++/* ------------------------------------------------------------ the series, one row per iteration */
++
++export const iterationN = (id: string) => Number(id.match(/(\d+)$/)?.[1] ?? 1)
++
++export interface PostHocCheck { id: CheckId; better: number; worse: number; n: number; p: number }
++export interface PostHocLine { id: string; n: number; rule: 3; verdict: Verdict; checks: PostHocCheck[] }
++export interface SummaryFile { postHoc: PostHocLine[] }
++/** The snapshot of the post-hoc rule v3 lines (5th and 6th only, pre-registered); tested against the runs. */
++export const SUMMARY = SUMMARY_FILE as SummaryFile
++
++export interface SeriesRow {
++  id: string
++  n: number
++  /** "5th" */
++  short: string
++  /** What it changed, one line (the registry's own first sentence). */
++  changed: string
++  /** The run's date. */
++  ran: string
++  baseline: boolean
++  /** The iteration it is judged against ("3rd"). */
++  against?: string
++  verdict?: Verdict
++  /** The rule it was judged by (its own pre-registration's). */
++  rule?: 2 | 3
++  mood?: TrendPoint
++  played?: TrendPoint
++  /** Rule v3 read after the fact: shown for information, never as the verdict. */
++  postHoc?: PostHocLine
++  /** Its own mechanism's power check said underpowered. */
++  underpowered: boolean
++}
++
++/** The registry's model line up to its first full stop: "One change: a way back after missed days." */
++export function changedLine(it: IterationEntry): string {
++  const m = (it.model ?? it.label).trim()
++  const i = m.search(/\.(\s|$)/)
++  return i < 0 ? m : m.slice(0, i + 1)
++}
++
++export function seriesRows(its: IterationEntry[] = ITERATIONS): SeriesRow[] {
++  return [...its].reverse().map((it) => {
++    const n = iterationN(it.id)
++    const s = TREND.steps.find((x) => x.id === it.id)
++    const ph = SUMMARY.postHoc.find((x) => x.id === it.id)
++    return {
++      id: it.id,
++      n,
++      short: ordinal(n),
++      changed: changedLine(it),
++      ran: it.ran.split(' · ')[0],
++      baseline: !!it.changes.baseline,
++      ...(s ? { against: ordinal(iterationN(s.baseline)), verdict: s.verdict, rule: ruleVersionFor(n), mood: s.points.mood, played: s.points.played } : {}),
++      ...(ph ? { postHoc: ph } : {}),
++      underpowered: !!MECHANISM_POWER.find((m) => m.it === n)?.file.underpowered,
++    }
++  })
++}
++
++export const MOOD: TrendMetric = TREND_METRICS.find((m) => m.id === 'mood')!
++export const PLAYED: TrendMetric = TREND_METRICS.find((m) => m.id === 'played')!
++/** The largest change of a measure over the series, so the small bars share one scale. */
++export const maxDelta = (rows: SeriesRow[], k: 'mood' | 'played') => Math.max(...rows.map((r) => Math.abs(r[k]?.delta ?? 0)), 1e-9)
++
++/* ------------------------------------------------------------ at a glance */
++
++export interface Glance { iterations: number; steps: number; better: number; next: number; nextRule: 2 | 3 }
++export function glance(rows: SeriesRow[] = seriesRows()): Glance {
++  const steps = rows.filter((r) => !r.baseline)
++  const next = Math.max(...rows.map((r) => r.n)) + 1
++  return { iterations: rows.length, steps: steps.length, better: steps.filter((r) => r.verdict === 'better').length, next, nextRule: ruleVersionFor(next) }
++}
++
++/* ------------------------------------------------------------ what we learned */
++
++export type FindingIcon = 'retention' | 'mood' | 'verdict' | 'guard' | 'practices'
++/** A fact a finding cites: `key` names it, so the test can recompute it from the raw files. */
++export interface Cite { key: string; value: number }
++export interface Finding { id: string; icon: FindingIcon; text: string; tip: string; cites: Cite[] }
++
++const pct = (x: number) => Math.round(x * 100)
++const absDelta = (m: TrendMetric, x: number) => Number(fmtDelta(m, x).replace(/[^\d.]/g, ''))
++
++/**
++ * Cite keys (recomputed by the test from the runs and the power and learner files):
++ *   iteration.N                 an iteration that exists (an ordinal in the text)
++ *   steps                       steps judged (every iteration after the baseline)
++ *   steps.moodUp                steps whose mood per person moved clearly up (the chip's mark)
++ *   steps.better                steps whose verdict is Better
++ *   step.N.played.better|n|delta  a step's chapters played: seeds better, seeds, |mean change| as shown
++ *   rule.N                      a verdict rule version
++ *   posthoc.N.better            1 when the post-hoc rule v3 line of iteration N says Better
++ *   power3.S.ARM.improved%      rule v3's power check: % of resamples called Better at S seeds
++ *   power3.seeds.S              a seed count of rule v3's power check
++ *   learner.KEY.FIELD%          the learner test's table, as a %
++ *   learner.gold.G              a gold size of the learner test
++ *   learner.seeds               seeds of the learner test
++ */
++export function findings(rows: SeriesRow[] = seriesRows()): Finding[] {
++  const out: Finding[] = []
++  const steps = rows.filter((r) => !r.baseline)
++  const stepCite: Cite = { key: 'steps', value: steps.length }
++
++  // 1 · Retention: the steps that moved chapters played clearly up.
++  const ret = steps.filter((r) => r.played?.mark === 'up')
++  if (ret.length) {
++    const parts = ret.map((r) => `${r.short} raised chapters played: more in ${r.played!.better} of ${r.played!.n} seeds, ${fmtDelta(PLAYED, r.played!.delta)} chapters a run`)
++    out.push({
++      id: 'retention', icon: 'retention',
++      text: `${parts.join('; ')}.`,
++      tip: 'Chapters played by all 10 people, paired by seed (new − previous). A clear move is more seeds one way with a sign test p < 0.05.',
++      cites: ret.flatMap((r) => [{ key: `iteration.${r.n}`, value: r.n }, { key: `step.${r.n}.played.better`, value: r.played!.better }, { key: `step.${r.n}.played.n`, value: r.played!.n }, { key: `step.${r.n}.played.delta`, value: absDelta(PLAYED, r.played!.delta) }]),
++    })
++  }
++
++  // 2 · Mood: how many steps moved mood per person clearly up.
++  const moodUp = steps.filter((r) => r.mood?.mark === 'up').length
++  out.push({
++    id: 'mood', icon: 'mood',
++    text: moodUp === 0 ? `No step has lifted mood per person yet: 0 of ${steps.length}.` : `${moodUp} of ${steps.length} steps lifted mood per person.`,
++    tip: 'Mood per person: each person’s mean felt change per check-in, averaged over people; the rule’s primary until 6th and a co-primary from 7th.',
++    cites: [stepCite, { key: 'steps.moodUp', value: moodUp }],
++  })
++
++  // 3 · Verdicts: Better under their own rule, and the post-hoc rule v3 reading (for information only).
++  const better = steps.filter((r) => r.verdict === 'better').length
++  const phBetter = rows.filter((r) => r.postHoc?.verdict === 'better')
++  out.push({
++    id: 'verdict', icon: 'verdict',
++    text: `Better under its own rule: ${better} of ${steps.length} steps.${phBetter.length ? ` Post hoc, rule v3 would call ${phBetter.map((r) => r.short).join(' and ')} Better, for information only.` : ''}`,
++    tip: 'Each step is judged by the rule pre-registered before it ran: rule v2 for 2nd to 6th (mood decides), rule v3 from 7th (mood and retention). A rule written after a result was seen can never change that result.',
++    cites: [stepCite, { key: 'steps.better', value: better }, ...(phBetter.length ? [{ key: 'rule.3', value: 3 }] : []), ...phBetter.flatMap((r) => [{ key: `iteration.${r.n}`, value: r.n }, { key: `posthoc.${r.n}.better`, value: 1 }])],
++  })
++
++  // 4 · Rule v3's safety-pause guard holds back retention gains (O81).
++  const r20 = POWER3.corrected['20']?.['ret0.1'], r60 = POWER3.corrected['60']?.['ret0.1']
++  if (POWER3.underpowered && r20 && r60 && r60.improved < r20.improved) {
++    out.push({
++      id: 'guard', icon: 'guard',
++      text: `Rule v3 holds back retention gains: a 5th-like gain passes in ${pct(r20.improved)}% at 20 seeds but only ${pct(r60.improved)}% at 60, because safety pauses are counted, not rated.`,
++      tip: 'Rule v3’s power check on 400 fresh seeds: people who keep playing meet the referral rule more often, so the count of safety pauses rises and its guard reads that as harm. Count or rate is an open decision.',
++      cites: [{ key: 'rule.3', value: 3 }, { key: 'iteration.5', value: 5 }, { key: 'power3.20.ret0.1.improved%', value: pct(r20.improved) }, { key: 'power3.seeds.20', value: 20 }, { key: 'power3.60.ret0.1.improved%', value: pct(r60.improved) }, { key: 'power3.seeds.60', value: 60 }],
++    })
++  }
++
++  // 5 · Choosing practices is limited by what the learner knows, not by the size of the list.
++  const g = LEARNER.table['v2|short|1']
++  const four = rows.find((r) => r.n === 4)
++  if (g && four?.verdict && four.verdict !== 'better' && !LEARNER.pass.ok) {
++    out.push({
++      id: 'practices', icon: 'practices',
++      text: `Picking practices is short of information: a practice planted 1 point better was chosen in ${pct(g.goldShare2)}% of later picks against ${pct(g.chance2)}% by chance (${LEARNER.seedsTotal} seeds), and far more to choose from (4th) was not better.`,
++      tip: 'The learner test (J430): a practice planted 1 point better than the rest, learner L-v2 on the shortlist, second half of each run. It did not reach the pre-registered bar; real check-ins are the missing information.',
++      cites: [{ key: 'learner.gold.1', value: 1 }, { key: 'learner.v2|short|1.goldShare2%', value: pct(g.goldShare2) }, { key: 'learner.v2|short|1.chance2%', value: pct(g.chance2) }, { key: 'learner.seeds', value: LEARNER.seedsTotal }, { key: 'iteration.4', value: 4 }],
++    })
++  }
++  return out
++}
++
++/* ------------------------------------------------------------ what the chat engine still needs, UI notes held */
++
++export interface NeedItem { id: string; name: string; status: NeedStatus; priority: number; level: PriorityLevel }
++export interface UiItem { id: string; what: string; where: string; priority: number; level: PriorityLevel }
++export interface NeedsDigest { from: string; features: NeedItem[]; featuresAll: number; ui: UiItem[]; uiAll: number }
++
++/** At most this many of each list in the sheet; the Next tab has them all. */
++export const NEEDS_SHOWN = 5
++
++/** The newest iteration's needs, the cards the Next tab puts on top (`onTop`), capped at NEEDS_SHOWN. */
++export function needsDigest(d: SimData, from: string): NeedsDigest {
++  const f = toBuild(featureNeeds(d).needs)
++  const u = uiNeeds(d).needs
++  const fTop = Math.min(NEEDS_SHOWN, onTop(f.map((n) => levelOf(n.priority))))
++  const uTop = Math.min(NEEDS_SHOWN, onTop(u.map((n) => n.level)))
++  return {
++    from,
++    features: f.slice(0, fTop).map((n) => ({ id: n.id, name: n.name, status: n.status, priority: n.priority, level: levelOf(n.priority) })),
++    featuresAll: f.length,
++    ui: u.slice(0, uTop).map((n) => ({ id: n.id, what: n.what, where: n.where, priority: n.priority, level: n.level })),
++    uiAll: u.length,
++  }
++}
++
++/** The iteration whose needs the sheet reads: the newest one that measures them. */
++export const needsSource = (its: IterationEntry[] = ITERATIONS) => its.find((x) => x.modules.includes('featureNeeds'))
++
++/* ------------------------------------------------------------ open decisions */
++
++/**
++ * The open decisions that affect the series, by their ids in docs/WORK-JOURNAL.md's Open items table (the test fails
++ * when one is no longer open there, so this list is reviewed when a decision is made).
++ */
++export interface OpenDecision { id: string; title: string; why: string; owner: string }
++export const OPEN_DECISIONS: OpenDecision[] = [
++  { id: 'O81', title: 'Safety pauses: a count or a rate', why: 'Rule v3 counts pauses, so more people playing means more pauses and its guard holds back retention gains. Keep the count, or amend to pauses per chapter played with a fresh power check, before 7th.', owner: 'Product owner + clinical lead' },
++  { id: 'O79', title: 'Clinical review before real check-ins', why: 'The safety words, Get help now, the stop rules and the face and word check-in question are reviewed before the pilot goes live.', owner: 'Clinical lead' },
++  { id: 'O82', title: 'Retention in the pilot', why: 'Choose the window (for example chapters played in the first 21 days) and whether a chapter offered and missed, and a safety pause, are logged, so real data reads like the board.', owner: 'Product owner' },
++  { id: 'O78', title: 'Pilot recruiting and go-live', why: 'Who is invited, the batch size and the start date. Real check-ins answer what the simulator cannot.', owner: 'Product owner + business owner' },
++]
++
++/* ------------------------------------------------------------ next */
++
++/** Iterations with a pre-registration of their own in docs/simulation/board/series-b/prereg/ (tested against the folder). */
++export const PREREGISTERED: { n: number; file: string }[] = [
++  { n: 4, file: 'J430-iteration4-rerun.md' },
++  { n: 5, file: 'J431-iteration5.md' },
++  { n: 6, file: 'J432-iteration6.md' },
++]
++
++export type NextStatus = 'ran' | 'pre-registered' | 'not-planned'
++export interface NextDigest { n: number; short: string; status: NextStatus; rule: 2 | 3; ruleUnderpowered: boolean; adopted: number; plan: Pick<PlanItem, 'id' | 'kind' | 'title' | 'short' | 'when'>[]; tip: string }
++
++export function nextDigest(its: IterationEntry[] = ITERATIONS): NextDigest {
++  const latest = its[0]
++  const n = iterationN(latest.id) + 1
++  const spec = nextFor(latest.id)
++  const rule = ruleVersionFor(n)
++  const status: NextStatus = spec.ran ? 'ran' : PREREGISTERED.some((p) => p.n === n) ? 'pre-registered' : 'not-planned'
++  return {
++    n, short: ordinal(n), status, rule,
++    ruleUnderpowered: rule === 3 && POWER3.underpowered,
++    adopted: POWER3.adopted,
++    plan: spec.plan.map(({ id, kind, title, short, when }) => ({ id, kind, title, short, when })),
++    tip: spec.planTip,
++  }
++}
++
++export const NEXT_STATUS_TEXT: Record<NextStatus, string> = { ran: 'Ran', 'pre-registered': 'Pre-registered', 'not-planned': 'Not planned yet' }
++/** The post-hoc reading is only ever for these iterations (verdict.ts, pre-registered in J434). */
++export const POST_HOC_ITERATIONS = POST_HOC_V3
+diff --git a/src/admin/data/simulation/seriesB-summary.json b/src/admin/data/simulation/seriesB-summary.json
+new file mode 100644
+index 0000000..23cce7e
+--- /dev/null
++++ b/src/admin/data/simulation/seriesB-summary.json
+@@ -0,0 +1,76 @@
++{
++  "postHoc": [
++    {
++      "id": "series-b-iteration-5",
++      "n": 5,
++      "rule": 3,
++      "verdict": "better",
++      "checks": [
++        {
++          "id": "mood",
++          "better": 7,
++          "worse": 6,
++          "n": 20,
++          "p": 1
++        },
++        {
++          "id": "played",
++          "better": 13,
++          "worse": 0,
++          "n": 20,
++          "p": 0
++        },
++        {
++          "id": "end",
++          "better": 7,
++          "worse": 2,
++          "n": 20,
++          "p": 0.18
++        },
++        {
++          "id": "care",
++          "better": 0,
++          "worse": 3,
++          "n": 20,
++          "p": 0.25
++        }
++      ]
++    },
++    {
++      "id": "series-b-iteration-6",
++      "n": 6,
++      "rule": 3,
++      "verdict": "not-better",
++      "checks": [
++        {
++          "id": "mood",
++          "better": 1,
++          "worse": 2,
++          "n": 20,
++          "p": 1
++        },
++        {
++          "id": "played",
++          "better": 2,
++          "worse": 1,
++          "n": 20,
++          "p": 1
++        },
++        {
++          "id": "end",
++          "better": 1,
++          "worse": 0,
++          "n": 20,
++          "p": 1
++        },
++        {
++          "id": "care",
++          "better": 1,
++          "worse": 0,
++          "n": 20,
++          "p": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 920f6b9..adc7353 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -341,4 +341,35 @@ describe('SimulationBoardPage', () => {
+     // 5th: chapters played clearly up, yet the rule says Not better: the header says why
+     expect(trend.querySelector('[data-sim-trend-why]')?.textContent).toMatch(/more played.*mood decides → Not better/)
+   })
++
++  it('progress summary: one header button opens a sheet with every iteration, findings, needs, open decisions and next; Escape closes it and focus returns (J437)', { timeout: 20000 }, async () => {
++    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
++    const btn = screen.getByRole('button', { name: 'Progress summary' })
++    expect(btn.getAttribute('aria-haspopup')).toBe('dialog')
++    expect(screen.queryByRole('dialog')).toBeNull()
++    btn.focus()
++    fireEvent.click(btn)
++    const dlg = await screen.findByRole('dialog', { name: 'Progress summary' })
++    expect(dlg.getAttribute('aria-modal')).toBe('true')
++    const rows = [...dlg.querySelectorAll('[data-sim-summary-row]')]
++    expect(rows.map((r) => r.getAttribute('data-sim-summary-row'))).toEqual(['1', '2', '3', '4', '5', '6'])
++    expect(rows.map((r) => r.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
++    expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc')).toBe('better')
++    expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-verdict]')?.textContent).toBe('Not better')
++    expect(dlg.querySelectorAll('[data-sim-summary-finding]').length).toBeGreaterThanOrEqual(3)
++    expect([...dlg.querySelectorAll('[data-sim-summary-decision]')].map((x) => x.getAttribute('data-sim-summary-decision'))).toEqual(['O81', 'O79', 'O82', 'O78'])
++    expect(dlg.querySelector('[data-sim-summary-next]')?.getAttribute('data-sim-summary-next')).toBe('not-planned')
++    await within(dlg).findByRole('list', { name: 'Features to build' }, { timeout: 5000 })
++    expect(dlg.querySelectorAll('[data-sim-summary-need]').length).toBeGreaterThan(0)
++    expect(dlg.querySelector('[data-sim-summary-held]')?.textContent).toBe('Held as notes')
++    fireEvent.keyDown(document, { key: 'Escape' })
++    expect(screen.queryByRole('dialog')).toBeNull()
++    expect(document.activeElement).toBe(btn)
++  })
++
++  it('progress summary opens from the URL (?summary=1)', async () => {
++    render(<MemoryRouter initialEntries={['/admin/simulation?summary=1']}><SimulationBoardPage /></MemoryRouter>)
++    expect(await screen.findByRole('dialog', { name: 'Progress summary' })).toBeTruthy()
++  })
+ })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index c1792ab..f7dde19 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -65,6 +65,7 @@ import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
+ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+ import { PilotNextStep } from './SimulationPilotStep'
+ import { HeaderTrend } from './SimulationTrend'
++import { ProgressSummarySheet, SummaryButton } from './SimulationSummary'
+ import { RELEASES } from '../../versions/releases'
+ import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
+ import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
+@@ -1281,6 +1282,9 @@ export function SimulationBoardPage() {
+   const itId = resolveIterationId(itParam ?? DEFAULT_ITERATION.id)
+   const setItId = (id: string) => setParams((q) => { const n = new URLSearchParams(q); n.set('it', id); return n }, { replace: true })
+   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
++  // J437: the progress summary opens from the header button or from the URL (`?summary=1`), so it can be shared.
++  const summary = params.get('summary') === '1'
++  const setSummary = (on: boolean) => setParams((q) => { const n = new URLSearchParams(q); if (on) n.set('summary', '1'); else n.delete('summary'); return n }, { replace: true })
+   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
+   const [error, setError] = useState(false)
+   useEffect(() => {
+@@ -1303,10 +1307,12 @@ export function SimulationBoardPage() {
+             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">
+               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
+             </span>
++            <SummaryButton open={summary} onOpen={() => setSummary(true)} />
+           </div>
+         }
+       />
+       <HeaderTrend selected={it.id} onSelect={setItId} />
++      <ProgressSummarySheet open={summary} onClose={() => setSummary(false)} />
+       {error ? (
+         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
+       ) : data && data.id === it.id ? (
+diff --git a/src/admin/pages/SimulationSummary.tsx b/src/admin/pages/SimulationSummary.tsx
+new file mode 100644
+index 0000000..643267c
+--- /dev/null
++++ b/src/admin/pages/SimulationSummary.tsx
+@@ -0,0 +1,328 @@
++import {
++  ArrowRight, CircleCheck, CircleDot, CirclePause, FlaskConical, Gavel, HeartPulse, Lightbulb, Link2, ListChecks, Route, Scale, Search, ShieldAlert, Sparkles, Triangle, Users, Wrench, type LucideIcon,
++} from 'lucide-react'
++import { useEffect, useMemo, useState, type ReactNode } from 'react'
++import { Drawer } from '../components/Drawer'
++import { InfoTip } from './SimulationInfoTip'
++import { SIM_H3, SIM_LABEL, VERDICT_PILL } from './simulationUi'
++import { VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
++import { fmtDelta, fmtValue } from '../data/simulation/trend'
++import {
++  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, seriesRows,
++  type FindingIcon, type NeedsDigest, type SeriesRow,
++} from '../data/simulation/progressSummary'
++import type { PriorityLevel, NeedStatus } from '../data/simulation/featureNeeds'
++import type { PlanItem } from '../data/simulation/nextIteration'
++
++/**
++ * Simulation Board → Progress summary (J437 / U330). The product owner: "add one button in the header to see a progress
++ * summary". The button sits in the page header's action row (no extra height); the summary is a portalled sheet
++ * (Drawer: focus kept inside, Escape closes, focus returns to the button), full height below lg and 720px wide above,
++ * and it opens from the URL too (`?summary=1`), so it can be shared. Every number comes from progressSummary.ts.
++ */
++
++const GOLD = 'bg-[linear-gradient(90deg,#FFE682_0%,#F2B705_55%,#FF881B_100%)] text-adm-sidebar'
++
++export function SummaryButton({ open, onOpen }: { open: boolean; onOpen: () => void }) {
++  return (
++    <button
++      type="button"
++      onClick={onOpen}
++      aria-haspopup="dialog"
++      aria-expanded={open}
++      data-sim-summary-button
++      className={`-my-2 inline-flex h-24 min-w-28 shrink-0 items-center justify-center gap-6 rounded-8 px-7 text-12 sm:my-0 sm:h-30 sm:px-10 font-semibold shadow-sm hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-s1 active:translate-y-[1px] ${GOLD}`}
++    >
++      <ListChecks size={14} aria-hidden="true" className="shrink-0" />
++      <span className="sr-only sm:not-sr-only">Progress summary</span>
++    </button>
++  )
++}
++
++/* ------------------------------------------------------------ small parts */
++
++const MARK_BAR: Record<Mark, string> = { up: 'fill-adm-good', down: 'fill-adm-critical', flat: 'fill-adm-muted', same: 'fill-adm-line' }
++const MARK_TEXT: Record<Mark, string> = { up: 'text-adm-good-ink', down: 'text-adm-critical-ink', flat: 'text-adm-ink-2', same: 'text-adm-muted' }
++
++/** One measure's paired change as a bar from the middle line: right = better for the measure. */
++function DeltaBar({ row, k }: { row: SeriesRow; k: 'mood' | 'played' }) {
++  const p = row[k]
++  const m = k === 'mood' ? MOOD : PLAYED
++  if (!p) return null
++  const W = 64, H = 10, mid = W / 2
++  const w = (Math.abs(p.delta) / maxDelta(ROWS, k)) * (mid - 1)
++  const x = p.delta >= 0 ? mid : mid - w
++  return (
++    <span className="inline-flex min-w-0 items-center gap-6 text-11" data-sim-summary-delta={k} data-mark={p.mark}>
++      <span className="w-[52px] shrink-0 text-adm-muted">{k === 'mood' ? 'Mood' : 'Retention'}</span>
++      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" className="shrink-0">
++        <rect x={0} y={H / 2 - 0.5} width={W} height={1} className="fill-adm-line" />
++        <rect x={mid - 0.5} y={0} width={1} height={H} className="fill-adm-axis" />
++        {w > 0.5 && <rect x={x} y={2} width={w} height={H - 4} rx={1.5} className={MARK_BAR[p.mark]} />}
++      </svg>
++      <span className={`whitespace-nowrap tabular-nums ${MARK_TEXT[p.mark]}`}>
++        {p.mark === 'up' ? <Triangle size={8} aria-hidden="true" className="mr-2 inline fill-current align-baseline" /> : null}
++        {fmtDelta(m, p.delta)}
++      </span>
++      <span className="sr-only">{`${m.label}: ${fmtValue(m, p.prev)} to ${fmtValue(m, p.now)}, better in ${p.better} and worse in ${p.worse} of ${p.n} seeds.`}</span>
++    </span>
++  )
++}
++
++function Section({ id, icon: I, title, tip, children, extra }: { id: string; icon: LucideIcon; title: string; tip?: ReactNode; extra?: ReactNode; children: ReactNode }) {
++  return (
++    <section aria-labelledby={`sim-summary-${id}`} data-sim-summary-section={id} className="flex min-w-0 flex-col gap-12">
++      <h3 id={`sim-summary-${id}`} className={SIM_H3}>
++        <I size={16} aria-hidden="true" />
++        {title}
++        {tip && <InfoTip label={title}>{tip}</InfoTip>}
++        {extra}
++      </h3>
++      {children}
++    </section>
++  )
++}
++
++const ROWS = seriesRows()
++
++/* ------------------------------------------------------------ 1 · the series */
++
++function SeriesList() {
++  return (
++    <ol aria-label="Iterations, oldest first" className="flex min-w-0 flex-col">
++      {ROWS.map((r, i) => (
++        <li key={r.id} data-sim-summary-row={r.n} data-verdict={r.verdict ?? 'baseline'} className={`grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-10 py-10 ${i ? 'border-t border-adm-line' : ''}`}>
++          <span className={`mt-2 inline-flex h-24 w-32 items-center justify-center rounded-full text-11 font-bold tabular-nums ${i === ROWS.length - 1 ? GOLD : 'bg-adm-hover text-adm-ink'}`}>{r.short}</span>
++          <div className="flex min-w-0 flex-col gap-4">
++            <div className="flex min-w-0 flex-wrap items-start gap-x-10 gap-y-4">
++              <p className="min-w-0 flex-1 basis-[220px] text-13 font-medium leading-[1.45] text-adm-ink">{r.changed}</p>
++              <span className="flex shrink-0 flex-wrap items-center gap-6">
++                {r.baseline ? (
++                  <span className="rounded-full px-8 py-1 text-11 font-semibold text-adm-muted ring-1 ring-inset ring-adm-line">Baseline</span>
++                ) : (
++                  <>
++                    <span className={`rounded-full px-8 py-1 text-11 font-semibold ${VERDICT_PILL[r.verdict!]}`} data-sim-summary-verdict>{VERDICT_TEXT[r.verdict!]}</span>
++                    <span className="text-11 text-adm-muted" data-sim-summary-rule={r.rule}>rule v{r.rule}</span>
++                  </>
++                )}
++                {r.underpowered && (
++                  <span className="inline-flex items-center gap-2 rounded-full bg-adm-warning/20 px-8 py-1 text-11 font-semibold text-adm-ink" data-sim-summary-underpowered>
++                    Underpowered
++                    <InfoTip label={`${r.short}: underpowered`}>Its own power check, run before it on fresh seeds, found the change too small to see at any seed count up to 100, so 20 seeds were run as pre-registered. Not better here does not mean no effect.</InfoTip>
++                  </span>
++                )}
++              </span>
++            </div>
++            <p className="text-11 text-adm-muted">{r.ran}{r.against ? ` · vs ${r.against}` : ''}</p>
++            {!r.baseline && (
++              <div className="flex min-w-0 flex-wrap gap-x-16 gap-y-4">
++                <DeltaBar row={r} k="mood" />
++                <DeltaBar row={r} k="played" />
++              </div>
++            )}
++            {r.postHoc && (
++              <p className="flex flex-wrap items-center gap-x-6 text-11 text-adm-muted" data-sim-summary-posthoc={r.postHoc.verdict}>
++                <FlaskConical size={11} aria-hidden="true" className="shrink-0" />
++                <span>Post hoc, for information: rule v3 would say <b className="font-semibold text-adm-ink-2">{VERDICT_TEXT[r.postHoc.verdict]}</b></span>
++                <InfoTip label={`${r.short}: post hoc rule v3`}>
++                  <span className="block">Rule v3 (mood and retention) was written after this result was seen, so this line never counts; the verdict stays {VERDICT_TEXT[r.verdict!]} by rule v{r.rule}.</span>
++                  {r.postHoc.checks.map((c) => <span key={c.id} className="mt-2 block tabular-nums">{c.id === 'played' ? 'retention' : c.id === 'care' ? 'safety pauses' : c.id === 'end' ? 'end outcome' : 'mood'}: better in {c.better}, worse in {c.worse} of {c.n} · p {c.p}</span>)}
++                </InfoTip>
++              </p>
++            )}
++          </div>
++        </li>
++      ))}
++    </ol>
++  )
++}
++
++/* ------------------------------------------------------------ 2 · what we learned */
++
++const FINDING_ICON: Record<FindingIcon, LucideIcon> = { retention: Route, mood: HeartPulse, verdict: Gavel, guard: ShieldAlert, practices: Search }
++
++/* ------------------------------------------------------------ 3 · needs */
++
++const LEVEL_CLS: Record<PriorityLevel, string> = { High: 'bg-adm-critical/12 text-adm-critical-ink', Medium: 'bg-adm-warning/20 text-adm-ink', Low: 'bg-adm-hover text-adm-ink-2' }
++const STATUS_TEXT: Record<NeedStatus, string> = { missing: 'Missing', partial: 'Partial', exists: 'Exists' }
++
++function Skeleton() {
++  return (
++    <div aria-hidden="true" className="flex flex-col gap-8" data-sim-summary-loading>
++      {[0, 1, 2].map((i) => <span key={i} className="h-14 rounded-4 bg-adm-hover motion-safe:animate-pulse" style={{ width: `${88 - i * 14}%` }} />)}
++    </div>
++  )
++}
++
++function Needs({ digest, error }: { digest: NeedsDigest | null; error: boolean }) {
++  const from = ROWS.find((r) => r.id === digest?.from)?.short
++  return (
++    <>
++      <Section id="needs" icon={Wrench} title="What the chat engine still needs" tip={<>The features the newest run shows are needed and that are missing or partial in the code, highest priority first: the cards the Next iteration tab puts on top. From simulation; confirm with real users.</>}>
++        {error ? <p className="text-12 text-adm-critical-ink">The newest run could not be loaded.</p> : !digest ? <Skeleton /> : (
++          <>
++            <ol aria-label="Features to build" className="flex flex-col gap-6">
++              {digest.features.map((n) => (
++                <li key={n.id} data-sim-summary-need={n.id} className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2 text-13 text-adm-ink">
++                  <span className="min-w-0 flex-1 basis-[200px]">{n.name}</span>
++                  <span className="text-11 text-adm-muted">{STATUS_TEXT[n.status]}</span>
++                  <span className={`rounded-full px-8 py-1 text-11 font-semibold ${LEVEL_CLS[n.level]}`} title={`Priority ${n.priority}`}>{n.level}</span>
++                </li>
++              ))}
++            </ol>
++            <p className="text-11 text-adm-muted">{digest.features.length} of {digest.featuresAll} from Iteration {from}’s run · all on the Next iteration tab</p>
++          </>
++        )}
++      </Section>
++      <Section
++        id="ui"
++        icon={CirclePause}
++        title="UI/UX notes"
++        tip="The product owner put UI and UX feedback on hold: these are what the newest run’s phone showed, kept as notes, not scheduled."
++        extra={<span className="rounded-full bg-adm-hover px-8 py-1 text-11 font-semibold text-adm-ink-2 ring-1 ring-inset ring-adm-line" data-sim-summary-held>Held as notes</span>}
++      >
++        {error ? null : !digest ? <Skeleton /> : (
++          <>
++            <ul aria-label="UI notes held" className="flex flex-col gap-6">
++              {digest.ui.map((n) => (
++                <li key={n.id} data-sim-summary-ui={n.id} className="flex min-w-0 flex-col text-13 text-adm-ink-2">
++                  <span>{n.what}</span>
++                  <span className="text-11 text-adm-muted">{n.where}</span>
++                </li>
++              ))}
++            </ul>
++            <p className="text-11 text-adm-muted">{digest.ui.length} of {digest.uiAll} from Iteration {from}’s run</p>
++          </>
++        )}
++      </Section>
++    </>
++  )
++}
++
++/* ------------------------------------------------------------ 5 · next */
++
++const PLAN_ICON: Record<PlanItem['kind'], LucideIcon> = { change: Sparkles, variant: FlaskConical, fix: CircleCheck, gap: CircleDot }
++
++/* ------------------------------------------------------------ the sheet */
++
++export function ProgressSummarySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
++  const g = useMemo(() => glance(ROWS), [])
++  const fs = useMemo(() => findings(ROWS), [])
++  const nx = useMemo(() => nextDigest(), [])
++  const src = needsSource()
++  const [digest, setDigest] = useState<NeedsDigest | null>(null)
++  const [error, setError] = useState(false)
++  const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('')
++  useEffect(() => {
++    if (!open || digest || !src) return
++    let live = true
++    src.load().then((d) => { if (live) setDigest(needsDigest(d, src.id)) }, () => { if (live) setError(true) })
++    return () => { live = false }
++  }, [open, digest, src])
++
++  const copy = () => {
++    const u = new URL(window.location.href)
++    u.searchParams.set('summary', '1')
++    const done = (ok: boolean) => setCopied(ok ? 'ok' : 'fail')
++    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(u.toString()).then(() => done(true), () => done(false))
++    else done(false)
++  }
++
++  return (
++    <Drawer
++      open={open}
++      onClose={onClose}
++      wide
++      kicker="Simulation Board"
++      title="Progress summary"
++      icon={<span className={`flex size-40 items-center justify-center rounded-full ${GOLD}`}><ListChecks size={18} aria-hidden="true" /></span>}
++      meta={<span className="inline-flex items-center gap-4 text-12"><Sparkles size={12} aria-hidden="true" className="text-adm-muted" />Series B · simulated, not real users</span>}
++      footer={
++        <>
++          <button type="button" onClick={copy} className="inline-flex min-h-32 items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 text-13 font-semibold text-adm-ink-2 hover:bg-adm-hover hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1" data-sim-summary-copy>
++            <Link2 size={14} aria-hidden="true" /> Copy link
++          </button>
++          <span role="status" className="text-12 text-adm-muted">{copied === 'ok' ? 'Link copied' : copied === 'fail' ? 'Copy the address bar: it opens this summary' : ''}</span>
++        </>
++      }
++    >
++      <div className="flex min-w-0 flex-col gap-32 text-13" data-sim-summary>
++        {/* At a glance */}
++        <ul aria-label="At a glance" className="grid grid-cols-3 gap-8">
++          {[
++            { k: 'iterations', label: 'Iterations', value: String(g.iterations), sub: 'run' },
++            { k: 'better', label: 'Better', value: `${g.better} / ${g.steps}`, sub: 'steps, own rule' },
++            { k: 'next', label: 'Next', value: `${nx.short}`, sub: `rule v${g.nextRule}` },
++          ].map((t) => (
++            <li key={t.k} className="min-w-0 rounded-8 border border-adm-line px-10 py-8" data-sim-summary-glance={t.k}>
++              <p className={SIM_LABEL}>{t.label}</p>
++              <p className="text-[22px] font-semibold leading-[1.2] tabular-nums text-adm-ink">{t.value}</p>
++              <p className="truncate text-11 text-adm-muted">{t.sub}</p>
++            </li>
++          ))}
++        </ul>
++
++        <Section id="series" icon={Route} title="The series at a glance" tip={<>Each iteration against the one before it, paired by seed over its 20 seeds: the verdict by the rule pre-registered for it, and the mean change in mood per person and in retention (chapters played). Bars: right of the line is better, green a clear move (sign test p &lt; 0.05), grey no clear change. Levels are not chained across runs (fresh seeds).</>}>
++          <SeriesList />
++        </Section>
++
++        <Section id="learned" icon={Lightbulb} title="What we learned">
++          <ul aria-label="Findings" className="flex flex-col gap-10">
++            {fs.map((f) => {
++              const I = FINDING_ICON[f.icon]
++              return (
++                <li key={f.id} data-sim-summary-finding={f.id} className="flex min-w-0 items-start gap-10">
++                  <span className="mt-1 inline-flex size-24 shrink-0 items-center justify-center rounded-full bg-adm-brand-soft text-adm-brand-ink"><I size={13} aria-hidden="true" /></span>
++                  <p className="min-w-0 flex-1 leading-[1.5] text-adm-ink">{f.text} <InfoTip label={`Finding: ${f.id}`}>{f.tip}</InfoTip></p>
++                </li>
++              )
++            })}
++          </ul>
++        </Section>
++
++        <Needs digest={digest} error={error} />
++
++        <Section id="decisions" icon={Scale} title="Open decisions" tip="The decisions the next iterations wait on, from the journal’s Open items.">
++          <ul aria-label="Open decisions" className="flex flex-col gap-8">
++            {OPEN_DECISIONS.map((o) => (
++              <li key={o.id} data-sim-summary-decision={o.id} className="flex min-w-0 items-start gap-10">
++                <span className="mt-1 shrink-0 rounded-4 bg-adm-hover px-6 py-1 text-11 font-semibold tabular-nums text-adm-ink-2">{o.id}</span>
++                <div className="min-w-0 flex-1">
++                  <p className="flex flex-wrap items-center gap-x-6 text-13 font-medium text-adm-ink">{o.title}<InfoTip label={o.id}>{o.why}</InfoTip></p>
++                  <p className="flex items-center gap-4 text-11 text-adm-muted"><Users size={11} aria-hidden="true" />{o.owner}</p>
++                </div>
++              </li>
++            ))}
++          </ul>
++        </Section>
++
++        <Section id="next" icon={ArrowRight} title="Next" tip={nx.tip}>
++          <div className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line px-14 py-12" data-sim-summary-next={nx.status}>
++            <p className="flex flex-wrap items-center gap-x-8 gap-y-4">
++              <b className="text-15 font-semibold text-adm-ink">Iteration {nx.short}</b>
++              <span className="rounded-full bg-adm-hover px-8 py-1 text-11 font-semibold text-adm-ink-2 ring-1 ring-inset ring-adm-line">{NEXT_STATUS_TEXT[nx.status]}</span>
++              <span className="text-12 text-adm-ink-2">judged by rule v{nx.rule}</span>
++              {nx.ruleUnderpowered && (
++                <span className="inline-flex items-center gap-2 rounded-full bg-adm-warning/20 px-8 py-1 text-11 font-semibold text-adm-ink">
++                  Underpowered
++                  <InfoTip label={`Rule v${nx.rule}: underpowered`}>No seed count met the bar in rule v{nx.rule}’s power check (adopted {nx.adopted}, as pre-registered): safety pauses, counted, hold back most retention gains. Open decision O81.</InfoTip>
++                </span>
++              )}
++            </p>
++            <ul aria-label="Before the next iteration" className="flex flex-col gap-6">
++              {nx.plan.map((p) => {
++                const I = PLAN_ICON[p.kind]
++                return (
++                  <li key={p.id} data-sim-summary-plan={p.id} className="flex min-w-0 items-start gap-8 text-13">
++                    <I size={13} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" />
++                    <span className="min-w-0 flex-1 text-adm-ink">{p.title} <span className="text-11 text-adm-muted">· {p.when}</span></span>
++                  </li>
++                )
++              })}
++            </ul>
++          </div>
++        </Section>
++      </div>
++    </Drawer>
++  )
++}

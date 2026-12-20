@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: one header button for a progress summary (U330, J437)
+
+- U330 (J437): admin, `web_app` and `admin_cms` (staging). The product owner asked for one button in the header to see a progress summary. `/admin/simulation` has a **Progress summary** button in the header's action row (no added height) that opens a portalled sheet, also by URL (`?summary=1`): the series at a glance (each iteration's change, verdict and rule, mood and retention change as small bars, post-hoc rule v3 for 5th and 6th labelled for information, 6th underpowered), five findings built from the data with every number tested against the runs, the chat engine's top needs and the UI/UX notes held, open decisions O81, O79, O82, O78, and next (7th, not planned yet, rule v3). New `progressSummary.ts` (+ test, snapshot `seriesB-summary.json`), `SimulationSummary.tsx`; `Drawer` gains an optional `wide`. Page probe 286/286.
+- Branches: `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook`.
+
 ### 2026-12-20 — Simulation Board: every line read (the phrasebook), and a gate that catches what the product owner saw (U328, J435)
 
 - U328 (J435): admin, `web_app` and `admin_cms` (staging). The product owner's third screenshot of an unnatural phone chat (Iteration 6th, Maya ch 2: “How has that left you, against before?”, “low → low” in her bubble, “Unchanged. Okay.”, an order for the body sent a day early) had passed the gate. Every distinct line on the phone (1st to 6th) is now in a reviewed phrasebook (1,254: 1,068 keep, 185 rewrite, 1 delete) that a test holds the data to; the coach's words, the answer to a check-in, the near-sleep turn and the offer were rewritten; a tapped check-in shows as pills (Before Low · Now Low); the gate gained N29–N33 (notation, unanswered feeling, banned phrasing, near sleep, paragraphs and early orders), failing before on every iteration and on that spot, 0 after; the natural-conversation skill makes the phrasebook step 0. Words and rendering only: every outcome identical (strip-compare), the engine re-frozen with a dated note. Not on `web_prod`, `mobile_app` or `storybook` (admin only).
