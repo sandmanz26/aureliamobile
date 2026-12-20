@@ -415,6 +415,11 @@ const quotes = (said, fact) => {
 const DEFLECT_HEADS = new Map(['dunno', 'nope', 'skip', 'pass', 'later', 'next', 'sure', 'idea', 'know', 'think', 'idk'].map((w) => [[...w].sort().join(''), w]))
 /** J439: a slip fixed in the next bubble (“tae”, then “*tea”) read as fixed: the slipped word replaced by the fix. */
 const fixSlip = (t, rep) => { const fix = rep.replace(/^\*/, '').trim(); const key = [...fix.toLowerCase()].sort().join(''); const w = t.split(/\s+/).find((x) => [...x.toLowerCase().replace(/[^a-z]/g, '')].sort().join('') === key); return w ? t.replace(w, fix) : t }
+/** J440 (N11): a sentence that is filler only, nothing in it to say back. */
+const FILLER_ONLY = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much)( really| tbh| i guess)?$/i // the engine's EMPTY_TOLD
+/** J440 (N11): a slip in a filler word is read through (“saem i guess”), as N11 reads slips elsewhere. */
+const FILLER_WORDS = ['same', 'meh', 'idk', 'dunno', 'fine', 'okay', 'nah', 'sure', 'not', 'really', 'guess', 'much', 'about', 'pretty', 'change', 'nothing', 'today', 'idea', 'tbh']
+const fillerWord = (w) => FILLER_WORDS.find((f) => [...f].sort().join('') === [...w.toLowerCase()].sort().join('')) ?? w
 const untypo = (t) => t.replace(/[a-z]+/gi, (w) => DEFLECT_HEADS.get([...w.toLowerCase()].sort().join('')) ?? w)
 const N5_PRACTICE = new Set(['dim', 'light', 'lighte', 'breath', 'close', 'clos', 'fine', 'hope', 'hop', 'late', 'shift', 'differ'])
 // J439 (every seed of the 7th; measurement, for the cap only): “a look back at your week”, “what do you notice first”, “no
@@ -948,7 +953,11 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         if (!REFERRAL.has(s.text)) hit('N11', where, `referral text changed: “${s.text.slice(0, 60)}”`)
         const lb = [...bursts].reverse().find((b) => b.end < i)
         // (J439: a slip is read through: “Not srue” has nothing in it to say back.)
+        // (J440, measurement note written before the fix: a message of filler only, “idk”, “meh”, “same”, is no words to
+        // say back either, with the laughter or emoji the phone adds to it (“meh lol”); NN1 says the referral alone then. The
+        // 7th's read found “Idk, then.” flat.)
         if (!lb || !lb.words || !contentStems(untypo(lb.words)).length) return
+        if (lb.words.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim().replace(/\s*\b(lol|haha+|ha|hehe|lmao)\b/gi, '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim().replace(/[.!?]+$/, '').replace(/[a-z]+/gi, fillerWord)).filter(Boolean).every((x) => FILLER_ONLY.test(x))) return
         const between = steps.slice(lb.end + 1, i).filter((x) => x.k === 'ai' || x.k === 'steer')
         const bridge = between.at(-1)
         const st = new Set(contentStems(lb.words))

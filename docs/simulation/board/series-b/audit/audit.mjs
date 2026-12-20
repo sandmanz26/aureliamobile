@@ -36,7 +36,8 @@ const IT5B = existsSync(resolve(SRC, 'seriesB-iteration5b.json')) ? load('series
 const POWER31 = IT5B ? load('seriesB-power31.json') : null
 // J439: Iteration 7th's attempts (discovery and confirmation, rule v3.1 in the pre-registered reality), each with its own
 // power check. Kept out of IT for the same reason.
-const IT7 = Object.fromEntries(['7a1', '7a2', '7a3'].filter((k) => existsSync(resolve(SRC, `seriesB-iteration${k}.json`))).map((k) => [k, { run: load(`seriesB-iteration${k}.json`), power: load(`seriesB-power${k}.json`) }]))
+// J440: the 8th's attempts the same way (baseline the 7th's attempt 1, A-resp primary under O84).
+const IT7 = Object.fromEntries(['7a1', '7a2', '7a3', '8a1', '8a2', '8a3'].filter((k) => existsSync(resolve(SRC, `seriesB-iteration${k}.json`))).map((k) => [k, { run: load(`seriesB-iteration${k}.json`), power: load(`seriesB-power${k}.json`) }]))
 
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const B = {
@@ -305,19 +306,32 @@ for (const [k, { run: d7, power: pw }] of Object.entries(IT7)) {
   const same = (mj, bj) => bj.verdict === mj.verdict && ['mood', 'played', 'end', 'care'].every((id) => { const a = mj.checks[id], b = bj.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, b.t.median) && eq(a.p, b.t.p) && eq(a.pAdj, b.pAdj) })
   const md = myJudge3(run.seeds.rows.map((r) => r[real]), 'rate'), mcf = myJudge3(run.confirmation.rows.map((r) => r[real]), 'rate')
   const bd = B.verdict.iterationVerdict(run)
-  check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: discovery judged by rule v3.1 in the pre-registered reality (${real}: ${md.verdict}), recomputed independently, as the board shows it`, run.defaultReality === real && eq(run.rule, { version: 3, careGuard: 'rate', attempt: run.attempt }) && same(md, bd.judgement) && same(md, run.discovery), `${bd.judgement.verdict} vs ${md.verdict}`)
-  check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: confirmation on fresh seeds recomputed independently (${mcf.verdict}); good = Better on both (${md.improved && mcf.improved})`, same(mcf, run.confirmation) && run.good.good === (md.improved && mcf.improved), `${run.confirmation.verdict} vs ${mcf.verdict}`)
+  const IN = `Iteration ${run.n === 8 ? '8th' : '7th'}`
+  check('5 Verdict', `${IN}, attempt ${run.attempt}: discovery judged by rule v3.1 in the pre-registered reality (${real}: ${md.verdict}), recomputed independently, as the board shows it`, run.defaultReality === real && eq(run.rule, { version: 3, careGuard: 'rate', attempt: run.attempt }) && same(md, bd.judgement) && same(md, run.discovery), `${bd.judgement.verdict} vs ${md.verdict}`)
+  check('5 Verdict', `${IN}, attempt ${run.attempt}: confirmation on fresh seeds recomputed independently (${mcf.verdict}); good = Better on both (${md.improved && mcf.improved})`, same(mcf, run.confirmation) && run.good.good === (md.improved && mcf.improved), `${run.confirmation.verdict} vs ${mcf.verdict}`)
   const N = pw.adopted, ok = (n) => pw.table[n].t.better >= 0.8 && pw.table[n].null.better <= 0.05, small = pw.ns.find(ok)
-  check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: its power check adopted ${N}${pw.underpowered ? ' (underpowered)' : ''} by the pre-registered rule`, N === (small ?? pw.ns.at(-1)) && pw.underpowered === (small === undefined) && eq(pw.ns, pre.power.ns) && pw.resamples === pre.power.resamples, `table ${JSON.stringify(Object.fromEntries(pw.ns.map((n) => [n, [pw.table[n].t.better, pw.table[n].null.better]])))}`)
+  check('5 Verdict', `${IN}, attempt ${run.attempt}: its power check adopted ${N}${pw.underpowered ? ' (underpowered)' : ''} by the pre-registered rule`, N === (small ?? pw.ns.at(-1)) && pw.underpowered === (small === undefined) && eq(pw.ns, pre.power.ns) && pw.resamples === pre.power.resamples, `table ${JSON.stringify(Object.fromEntries(pw.ns.map((n) => [n, [pw.table[n].t.better, pw.table[n].null.better]])))}`)
   const D = run.seeds.seeds, Cf = run.confirmation.seeds
-  const used = new Set([...Object.values(IT).flatMap((x) => x.iteration?.seeds?.seeds ?? []), ...(IT5B?.iteration.seeds.seeds ?? []), ...pw.rows.map((r) => r.seed)])
-  check('1 Reproducibility', `Iteration 7th, attempt ${run.attempt}: ${N} discovery and ${N} confirmation seeds, as pre-registered, fresh and disjoint`, D.length === N && Cf.length === N && eq(D, Array.from({ length: N }, (_, i) => `${pre.seeds.discovery.split('-001')[0]}-${String(i + 1).padStart(3, '0')}`)) && eq(Cf, Array.from({ length: N }, (_, i) => `${pre.seeds.confirmation.split('-001')[0]}-${String(i + 1).padStart(3, '0')}`)) && ![...D, ...Cf].some((x) => used.has(x)) && !D.some((x) => Cf.includes(x)), `${D[0]} … ${D.at(-1)}; ${Cf[0]} … ${Cf.at(-1)}`)
+  const used = new Set([...Object.values(IT).flatMap((x) => x.iteration?.seeds?.seeds ?? []), ...(IT5B?.iteration.seeds.seeds ?? []), ...pw.rows.map((r) => r.seed), ...Object.entries(IT7).filter(([k2]) => k2 !== k).flatMap(([, x]) => [...x.run.iteration.seeds.seeds, ...x.run.iteration.confirmation.seeds, ...x.power.rows.map((r) => r.seed)])])
+  check('1 Reproducibility', `${IN}, attempt ${run.attempt}: ${N} discovery and ${N} confirmation seeds, as pre-registered, fresh and disjoint`, D.length === N && Cf.length === N && eq(D, Array.from({ length: N }, (_, i) => `${pre.seeds.discovery.split('-001')[0]}-${String(i + 1).padStart(3, '0')}`)) && eq(Cf, Array.from({ length: N }, (_, i) => `${pre.seeds.confirmation.split('-001')[0]}-${String(i + 1).padStart(3, '0')}`)) && ![...D, ...Cf].some((x) => used.has(x)) && !D.some((x) => Cf.includes(x)), `${D[0]} … ${D.at(-1)}; ${Cf[0]} … ${Cf.at(-1)}`)
   if (pre.reality.asIs?.startsWith('reported beside it as the null check')) {
     const keys = ['flip', 'care', 'drop', 'played', 'moodPerPerson', 'endScore']
     const nul = [...run.seeds.rows, ...run.confirmation.rows].every((r) => keys.every((x) => eq(r.asIs.first[x], r.asIs.second[x])))
-    check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: as our rules are, every outcome equal to the baseline on all ${2 * N} seeds (the null check)`, nul && run.discovery.other.verdict === 'same' && run.confirmation.other.verdict === 'same', `${run.discovery.other.verdict}, ${run.confirmation.other.verdict}`)
+    check('5 Verdict', `${IN}, attempt ${run.attempt}: as our rules are, every outcome equal to the baseline on all ${2 * N} seeds (the null check)`, nul && run.discovery.other.verdict === 'same' && run.confirmation.other.verdict === 'same', `${run.discovery.other.verdict}, ${run.confirmation.other.verdict}`)
   }
-  if (pre.treatment.learner) check('9 Pre-registration', `Iteration 7th, attempt ${run.attempt}: learner ${pre.treatment.learner.id} as pre-registered (optimism ${pre.treatment.learner.OPTIMISM})`, run.learner.id === pre.treatment.learner.id && run.learner.optimism === pre.treatment.learner.OPTIMISM, `${run.learner.id} ${run.learner.optimism}`)
+  if (pre.treatment.learner) check('9 Pre-registration', `${IN}, attempt ${run.attempt}: learner ${pre.treatment.learner.id} as pre-registered (optimism ${pre.treatment.learner.OPTIMISM})`, run.learner.id === pre.treatment.learner.id && run.learner.optimism === pre.treatment.learner.OPTIMISM, `${run.learner.id} ${run.learner.optimism}`)
+  if (pre.treatment.cohorts) {
+    // J440: the population prior as pre-registered, and its registered assumption at zero (reported, never judged).
+    check('9 Pre-registration', `${IN}, attempt ${run.attempt}: population prior from ${pre.treatment.cohorts} earlier cohorts as pre-registered`, run.prior?.cohorts === pre.treatment.cohorts && run.prior?.earlierPeople === pre.treatment.earlierPeople, JSON.stringify(run.prior ?? null))
+    const sz = run.sensitivity, mz = sz ? myJudge3(sz.rows.map((r) => ({ first: r.first, second: r.second })), 'rate') : null
+    check('5 Verdict', `${IN}, attempt ${run.attempt}: the sensitivity reading (A-cohort at zero, ${sz?.rows.length ?? 0} discovery seeds) recomputed independently (${mz?.verdict}), reported and not judged`, !!sz && sz.judged === false && eq(sz.rows.map((r) => r.seed), run.seeds.seeds) && same(mz, sz) && sz.rows.every((r, i) => eq(r.first, run.seeds.rows[i].assumed.first)), `${sz?.verdict} vs ${mz?.verdict}`)
+  }
+}
+// J440 step 0: the 7th's A/A null was a finite-pool artifact, not an asymmetry and not an anti-conservative test.
+if (existsSync(resolve(here, '../power/aa-null.json'))) {
+  const aa = JSON.parse(readFileSync(resolve(here, '../power/aa-null.json'), 'utf8'))
+  const o = aa.overall
+  check('5 Verdict', `Step 0 (J440): over ${o.seeds} fresh seeds the A/A difference centres on 0 (played ${o.unsaltedVsSalted.played.up} / ${o.unsaltedVsSalted.played.down}, mood ${o.unsaltedVsSalted.moodPerPerson.up} / ${o.unsaltedVsSalted.moodPerPerson.down}); the test's exact null at N ${aa.n} ≤ 5% (${aa.exact.swapped}); the bootstrap from one pool swings with that pool`, o.seeds === 1000 && ['played', 'moodPerPerson'].every((f) => o.unsaltedVsSalted[f].p > 0.05 && o.saltedVsSalted[f].p > 0.05) && aa.exact.swapped <= 0.05 && aa.exact.swappedSalted <= 0.05 && !aa.exact.disjoint.includes('better') && aa.seventh.bootstrap > 0.05 && aa.seventh.split.played.p < 0.05, `pools ${aa.pools.map((p) => p.bootstrap).join(', ')}; 7th ${aa.seventh.bootstrap}`)
 }
 // power check: the validity clause (each check must see r = 0.5 in ≥ 50% at 100 seeds) and the adoption criterion
 check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER && JSON.stringify(B.power.POWER) === JSON.stringify(POWER), Object.keys(POWER).join(', '))
@@ -473,7 +487,7 @@ if (IT[6]) {
   for (const k of Object.keys(IT7)) {
     const pf = IT7[k].run.iteration.preregistered.replace(/\.md$/, '.json')
     const p0 = firstTime(pf), pw0 = firstTime(`src/admin/data/simulation/seriesB-power${k}.json`), d0 = firstTime(`src/admin/data/simulation/seriesB-iteration${k}.json`)
-    check('9 Pre-registration', `Iteration 7th (${k}): pre-registration (${pf.split('/').pop()}) committed before its power check and its data`, p0 !== null && pw0 !== null && d0 !== null && p0 < pw0 && p0 < d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 < pw0 && p0 < d0 ? 'after it' : 'BEFORE it'}`)
+    check('9 Pre-registration', `Iteration ${k.startsWith('8') ? '8th' : '7th'} (${k}): pre-registration (${pf.split('/').pop()}) committed before its power check and its data`, p0 !== null && pw0 !== null && d0 !== null && p0 < pw0 && p0 < d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 < pw0 && p0 < d0 ? 'after it' : 'BEFORE it'}`)
   }
   if (IT5B) {
     const pf = IT5B.iteration.preregistered.replace(/\.md$/, '.json')

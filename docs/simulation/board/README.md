@@ -171,6 +171,23 @@ better; 4th Not better (both attempts).
 **Rule for later iterations:** any change to the verdict rule or the seed count is re-checked with `power.mjs` first;
 every generator asserts its arms are paired (same first-chapter life events and data signals per person, every seed).
 
+**The A/A null of a power check (J440, step 0 of the 8th; `series-b/power/aa-null.mjs`, `aa-null.json`).** The 7th's power
+check (`iteration7/power.mjs`) called its A/A null Better in 24% of resamples at 100 seeds (bar 5%). Three explanations were
+checked on 1,000 fresh seeds (`aa8-1-001 … aa8-5-200`, five pools of 200; the 7th's baseline, A-resp):
+(a) **a finite-pool artifact: confirmed.** The check resampled N seeds with replacement from one pool of 200 whose A/A arm
+happened to play more (110 better / 80 worse, sign p 0.035); every resample inherits that. The same bootstrap on the five
+fresh pools gives 0.2%, 1.4%, 1.4%, 0.7% and 10.8%, swinging with each pool's own split.
+(b) **a real asymmetry between the "identical" arms: ruled out.** Over the 1,000 seeds the A/A difference centres on 0
+(chapters played 464 / 489, p 0.44; mood 496 / 500, p 0.92), and two salted streams (`~aa` vs `~ab`) behave the same as the
+unsalted one against a salted one.
+(c) **an anti-conservative test: ruled out.** The test's exact null (N seeds drawn without replacement, each pair's arms
+swapped with probability 1/2, since under A/A the arms are exchangeable) calls Better 1.9% at N = 100 (2.6% salted vs
+salted); ten disjoint sets of 100 seeds call it Better 0 times (one Worse).
+**The 7th's verdict stands**: its discovery and confirmation sign tests ran on fresh seeds and are exact; read with the exact
+null its power check would have adopted 50 seeds (attempt 82%, null 1.7%), so running 100 was more than needed.
+**From the 8th** a power check reads its A/A bar with the exact null (registry decision `D-null-exact`); the bootstrap null
+is reported beside it; the attempt's own power is still estimated by resampling.
+
 ## The natural-conversation standard (mandatory, J427 / U320)
 
 **From the product owner (19 Dec 2026): the human, natural-language standard is a skill used as the reference for every

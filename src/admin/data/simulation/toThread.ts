@@ -146,6 +146,22 @@ export function hourText(st: Stamp, text: string): string {
   return t
 }
 
+/**
+ * J440 (the 7th's read, wording only; the referral's timing is open item O79 and unchanged): the one line that says back
+ * the person's words before a referral, when the phone shows it on a later day than their message (a low check-in late in
+ * the evening, the referral the next morning), says which message it is about: “About last night.” (their message in the
+ * evening or the night) or “About yesterday.”. The referral itself is never touched (NN1).
+ */
+export function laterDayBridge(steps: SimStep[], stamps: (Stamp | undefined)[], i: number, text: string): string {
+  const nx = steps[i + 1], st = stamps[i]
+  if (!st || !nx || nx.k !== 'steer' || nx.change !== 'referral') return text
+  let j = i - 1
+  while (j >= 0 && steps[j].k !== 'user') j--
+  const u = j >= 0 ? stamps[j] : undefined
+  if (!u || u.day >= st.day || /^about (last night|yesterday)/i.test(text) || text.split(/(?<=[.?!])\s+/).length > 2) return text
+  return `${u.at >= 17 * 60 || u.at < 4 * 60 ? 'About last night.' : 'About yesterday.'} ${text}`
+}
+
 /** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
 const DAY1 = Date.UTC(2026, 0, 5)
 export const epoch = (s: Stamp) => DAY1 + (s.day - 1) * 86_400_000 + s.at * 60_000
@@ -199,7 +215,7 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
         const e = s.e
         // J436 (N44): words that send someone to sleep are dropped when the message is read in the first hours of their
         // day (a reply that came after bedtime is answered in the morning; "Sleep well." at 07:21 read as a misfire).
-        const text = st ? hourText(st, e.window === 'After' ? awakeText(p, st, e.text) : e.text) : e.text
+        const text = st ? laterDayBridge(steps, stamps, i, hourText(st, e.window === 'After' ? awakeText(p, st, e.text) : e.text)) : e.text
         const opts = e.opts ?? (e.offer ? [...e.offer.map((o) => o.label), 'Keep as is'] : undefined)
         // U311: the Apply / Review changes card replaces the change message's chips.
         items.push({ type: 'message', key, n: s.n, message: msg(text, answered || (e.apply && e.offer) ? undefined : opts), ...(e.hint && !answered ? { hint: e.hint } : {}) })
