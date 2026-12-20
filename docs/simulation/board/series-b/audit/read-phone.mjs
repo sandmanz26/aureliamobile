@@ -1,4 +1,7 @@
-// TEMP reader (not committed): the phone as the board shows it. node _phone.mjs <file key> <persona> <ch,ch> [seed]
+// J439: read a chapter as the board's phone shows it (thread → stamps → toItems: the words, times and cards a person
+// would see), for the per-iteration read (natural-conversation skill §6). Read-only.
+//   node docs/simulation/board/series-b/audit/read-phone.mjs <file key, e.g. 7a1> <persona> <ch,ch> [seed]
+// Without a seed it reads the committed file (seed iter1); with one it rebuilds that seed's shown arm (seedArms.mjs).
 const { E, ARMS, h } = await import('./seedArms.mjs')
 const { readFileSync } = await import('node:fs')
 const [k, pid, chs, seed] = process.argv.slice(2)
