@@ -12,7 +12,7 @@ type Bank = Record<'pos' | 'neu' | 'neg', string[]>
 type Voice = { line: string; profile: Record<string, string>; noteRate: number; typed: Bank; note: Bank }
 
 // U310: every run on the board is linted; U313 (J420) adds Iteration 3rd and 4th (they carry the same persona text rules).
-const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json'], ['Iteration 5th', 'seriesB-iteration5.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
+const RUNS: [string, SimData][] = [['Iteration 1st', 'seriesB-iteration1.json'], ['Iteration 2nd', 'seriesB-iteration2.json'], ['Iteration 3rd', 'seriesB-iteration3.json'], ['Iteration 4th', 'seriesB-iteration4.json'], ['Iteration 5th', 'seriesB-iteration5.json'], ['Iteration 6th', 'seriesB-iteration6.json']].map(([n, f]) => [n, JSON.parse(readFileSync(resolve(__dirname, f), 'utf8')) as SimData])
 const lengthsPath = pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration1/lengths.mjs')).href
 type Lengths = { RATE: Record<string, { medium: number; long: number }>; MORE: Record<string, Bank>; LONG: Record<string, Bank>; QMORE: Record<string, string[]>; STORY: Record<string, Record<string, string[]>>; lengthOf: (id: string, o: { mood?: string; event?: boolean; kind?: string; r: number }) => 'short' | 'medium' | 'long' }
 const loadLengths = async () => (await import(/* @vite-ignore */ lengthsPath)) as Lengths
@@ -124,6 +124,13 @@ describe.each(RUNS)('persona voice in %s (standing rule J411)', (_name, d) => {
       if (e.ui !== 'typed' || !e.reply?.t) continue
       // Iteration 3rd's non-answers and asides are checked in iteration3.test.ts.
       if (e.reply.style) continue
+      // J432: Iteration 6th's question once a told life event ends is answered from the person's own bank for it.
+      if (e.id === 'LV-ask') {
+        const lv = (await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../../../../docs/simulation/board/series-b/iteration6/lifeview.mjs')).href)) as { AFTER: Record<string, Record<string, string[]>> }
+        expect(Object.values(lv.AFTER[p.id] ?? {}).flat(), `${p.id} answered LV-ask with “${e.reply.t}”`).toContain(e.reply.t)
+        n++
+        continue
+      }
       const intent = m.INTENT_OF[e.id]
       expect(intent, `${p.id} ${e.id} has no intent`).toBeTruthy()
       // J429 (B3): chapter 1's "last time" is answered as a memory under the natural layer.

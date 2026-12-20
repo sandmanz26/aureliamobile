@@ -1,4 +1,5 @@
 import power5 from './seriesB-power5.json'
+import power6 from './seriesB-power6.json'
 
 /**
  * Simulation Board (J431): the power checks for an iteration's own mechanism, run before it on fresh seeds and
@@ -36,6 +37,13 @@ export const MECHANISM_POWER: MechanismPower[] = [
     moment: 'the third day after two missed days',
     size: 'the way back itself lifts a third-day chance by',
     file: power5 as MechanismPowerFile,
+  },
+  {
+    it: 6,
+    label: 'Iteration 6th · a known life event in view',
+    moment: 'every chapter offered on a later day of a life event the person told',
+    size: 'keeping the event in view lifts such a chapter’s chance by',
+    file: power6 as MechanismPowerFile,
   },
 ]
 /** The planted arms in the order the board lists them (the null first). */

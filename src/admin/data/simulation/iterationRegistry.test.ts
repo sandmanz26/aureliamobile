@@ -27,10 +27,12 @@ describe('the iteration registry (U309)', () => {
     const NEW4 = ['improvement', 'poolDiagnosis', 'featureNeeds', 'uiNeeds']
     // J431 (U324): the way-back section is 5th's own; 1st to 4th read “not measured”.
     const NEW5 = ['wayBack']
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4, ...NEW5])
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4, ...NEW5])
-    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual([...NEW4, ...NEW5])
-    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent', ...NEW5])
+    // J432 (U325): the life-event section is 6th's own.
+    const NEW6 = ['lifeView']
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-1'), m))).toEqual(['vsBaseline', 'expectedActual', ...NEW3, ...NEW4, ...NEW5, ...NEW6])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-2'), m))).toEqual([...NEW3, ...NEW4, ...NEW5, ...NEW6])
+    expect(MODULE_IDS.filter((m) => !hasModule(by('series-b-iteration-3'), m))).toEqual([...NEW4, ...NEW5, ...NEW6])
+    for (const id of ['series-b-iteration-4']) expect(MODULE_IDS.filter((m) => !hasModule(by(id), m))).toEqual(['safety', 'replyVariety', 'ablations', 'insightAgent', ...NEW5, ...NEW6])
     expect(boardTabs()).toEqual(TAB_ORDER)
     expect(displayRunName('Series B · Iteration 2 (one change)')).toBe('Iteration 2nd (one change)')
     expect(displayRunName('Series B · Iteration 1-control: x')).toBe('Iteration 1st-control: x')

@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Footprints, Gauge } from 'lucide-react'
+import { CalendarClock, CircleAlert, CircleCheck, Footprints, Gauge } from 'lucide-react'
 import { SIM_CARD, SIM_H3, SIM_LABEL, SIM_TILE } from './simulationUi'
 import { InfoTip } from './SimulationInfoTip'
 import { MECHANISM_POWER, plantArms, type MechanismPower as MP } from '../data/simulation/mechanismPower'
@@ -10,7 +10,7 @@ import type { SimData } from '../data/simulation/simulation'
  * every seed and at the run shown); Loop & math → the power check for an iteration's own mechanism.
  */
 
-const sumOf = (d: SimData, k: 'thirdDays' | 'thirdPlayed' | 'wayBacks' | 'wayBackPlayed' | 'drop' | 'played', arm: 'first' | 'second') =>
+const sumOf = (d: SimData, k: 'thirdDays' | 'thirdPlayed' | 'wayBacks' | 'wayBackPlayed' | 'drop' | 'played' | 'toldEvents' | 'keptChapters' | 'keptPlayed' | 'endAsked' | 'endAnswered', arm: 'first' | 'second') =>
   (d.iteration?.seeds.rows ?? []).reduce((t, r) => t + ((r.asIs[arm][k] as number | undefined) ?? 0), 0)
 
 /** Results → what the way back did: third days played before → after, stops, and every way back of the run shown. */
@@ -68,6 +68,57 @@ export function WayBackCard({ d }: { d: SimData }) {
   )
 }
 
+/** Results → what keeping a told life event in view did: over every seed, and every told event of the run shown. */
+export function LifeViewCard({ d }: { d: SimData }) {
+  const l = d.iteration?.lifeView
+  if (!l) return null
+  const seeds = d.iteration!.seeds.rows.length
+  return (
+    <section aria-label="A known life event in view" className="flex min-w-0 flex-col gap-16" data-sim-lifeview={sumOf(d, 'keptChapters', 'second')}>
+      <h3 className={SIM_H3}><CalendarClock size={15} aria-hidden="true" /> A known life event in view
+        <InfoTip label="A known life event in view">{l.rule} Over {seeds} seeds, as our rules are. The control is Iteration 5th, which adapts only the chapter on the day an event is told.</InfoTip>
+      </h3>
+      <div className="grid min-w-0 gap-16 sm:grid-cols-3">
+        <div className={SIM_TILE}>
+          <p className={SIM_LABEL}>Told events</p>
+          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{sumOf(d, 'toldEvents', 'second')}</p>
+          <p className="mt-4 text-12 text-adm-ink-2">over {seeds} seeds of 10 people · control {sumOf(d, 'toldEvents', 'first')}</p>
+        </div>
+        <div className={SIM_TILE}>
+          <p className={SIM_LABEL}>Chapters kept in view</p>
+          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-lifeview-kept>{sumOf(d, 'keptChapters', 'second')}</p>
+          <p className="mt-4 text-12 text-adm-ink-2">{sumOf(d, 'keptPlayed', 'second')} played · offered while a told event was still on</p>
+        </div>
+        <div className={SIM_TILE}>
+          <p className={SIM_LABEL}>Asked how it went</p>
+          <p className="mt-6 text-[26px] font-semibold leading-none tabular-nums text-adm-ink">{sumOf(d, 'endAsked', 'second')}</p>
+          <p className="mt-4 text-12 text-adm-ink-2">{sumOf(d, 'endAnswered', 'second')} answered · once each, after it ended</p>
+        </div>
+      </div>
+      <div className={`${SIM_CARD} min-w-0 overflow-x-auto`}>
+        <table className="w-full min-w-[560px] text-12" aria-label="Every told life event of the run shown">
+          <thead>
+            <tr className="text-left text-11 uppercase tracking-[0.06em] text-adm-muted">
+              <th className="py-2 font-semibold">Who</th><th className="font-semibold">Event</th><th className="font-semibold">While it lasted</th><th className="font-semibold">After it ended</th>
+            </tr>
+          </thead>
+          <tbody>
+            {l.rows.map((r) => (
+              <tr key={`${r.id}-${r.type}-${r.from}`} className="border-t border-adm-line align-top" data-sim-lifeview-row={`${r.id}:${r.type}`}>
+                <td className="py-4 pr-8 font-medium text-adm-ink">{r.name}</td>
+                <td className="pr-8 text-adm-ink-2"><span className="block text-adm-ink">{r.label}, days {r.from}–{r.to}</span><span className="block">told in chapter {r.told}: “{r.said.length > 70 ? `${r.said.slice(0, 70)}…` : r.said}”</span></td>
+                <td className="pr-8 text-adm-ink-2">{r.on.length ? r.on.map((x) => <span key={x.ch} className="block">ch {x.ch} · {x.minutes} min{x.played ? '' : ' · not played'}{x.line ? ` · “${x.line}”` : ''}</span>) : 'no later chapter while it was on'}</td>
+                <td className="pr-8 text-adm-ink-2">{r.ask ? <><span className="block">ch {r.ask.ch} · “{r.ask.q.split(/(?<=[.!?])\s+/).filter((x) => x.includes('?')).at(-1) ?? r.ask.q}”</span><span className="block text-adm-ink">{r.ask.a ? `“${r.ask.a}”` : 'no reply'}</span></> : 'not reached'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-6 text-11 text-adm-muted">Seed iter1, as our rules are. “While it lasted”: later chapters offered on a day the event was still on and the line the coach said (the chapter’s length after the change). Simulated people.</p>
+      </div>
+    </section>
+  )
+}
+
 function MechanismTable({ m }: { m: MP }) {
   const f = m.file
   const ns = f.ns.filter((n) => n <= 100)
@@ -79,7 +130,7 @@ function MechanismTable({ m }: { m: MP }) {
         <InfoTip label="This mechanism’s power check">Pre-registered ({f.preregistered}). Base: {f.base}. Plants of a known size at {m.moment}, each paired with the base on the same seed ({f.paired} paired runs); {f.seedsTotal} fresh seeds ({f.seeds}), resampled {f.resamples.toLocaleString('en')} times. Adoption: {f.adoption}. {f.mechanism.note}</InfoTip>
       </p>
       <p className="flex items-start gap-4 text-12 text-adm-ink">{f.underpowered ? <CircleAlert size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-critical-ink" /> : <CircleCheck size={13} aria-hidden="true" className="mt-2 shrink-0 text-adm-good-ink" />}
-        <span>Seeds kept at <b className="font-semibold">{f.adopted}</b>: chapters played sees +{f.target} in {powerPct(at[`plant${f.target}`].up.played)} of resamples. The verdict calls it better in {powerPct(at[`plant${f.target}`].improved)}: mood per person decides, and this mechanism does not reach it. {m.size} {f.mechanism.mean > 0 ? '+' : ''}{f.mechanism.mean} on average ({powerPct(f.mechanism.withLift)} of them lifted).</span>
+        <span>Seeds kept at <b className="font-semibold">{f.adopted}</b>{f.underpowered ? ' (underpowered: no count up to 100 met the bar)' : ''}: chapters played sees +{f.target} in {powerPct(at[`plant${f.target}`].up.played)} of resamples. The verdict calls it better in {powerPct(at[`plant${f.target}`].improved)}: mood per person decides, and this mechanism does not reach it. {m.size} {f.mechanism.mean > 0 ? '+' : ''}{f.mechanism.mean} on average ({powerPct(f.mechanism.withLift)} of them lifted).</span>
       </p>
       <div className="min-w-0 overflow-x-auto">
         <table className="w-full min-w-[460px] text-12" aria-label={`How often each check moves: ${m.label}`}>

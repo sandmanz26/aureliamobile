@@ -12,7 +12,7 @@ const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
 const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
 const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
 await server.close()
-const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5 }
+const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6 }
 const { chromium } = await import(pwPath)
 const b = await chromium.launch({ executablePath: exe })
 const page = await b.newPage({ viewport: { width: 1440, height: 900 } })

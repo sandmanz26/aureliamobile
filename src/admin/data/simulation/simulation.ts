@@ -321,6 +321,7 @@ export const MODULES = {
   featureNeeds: { label: 'Feature needs', tab: 'results', since: 'U314' },
   uiNeeds: { label: 'UI to work on', tab: 'next', since: 'U321' },
   wayBack: { label: 'Way back after missed days', tab: 'results', since: 'U324' },
+  lifeView: { label: 'A known life event in view', tab: 'results', since: 'U325' },
 } as const satisfies Record<string, { label: string; tab: SimTab; since: string }>
 export type ModuleId = keyof typeof MODULES
 export const MODULE_IDS = Object.keys(MODULES) as ModuleId[]
@@ -372,6 +373,8 @@ const NEW_IN_4: ModuleId[] = ['improvement', 'poolDiagnosis']
 export const FROM_4_ON: ModuleId[] = ['featureNeeds', 'uiNeeds']
 /** J431 (U324): the section Iteration 5th added (its way backs); earlier iterations read "not measured". */
 const NEW_IN_5: ModuleId[] = ['wayBack']
+/** J432 (U325): the section Iteration 6th added (told life events kept in view); earlier iterations read "not measured". */
+const NEW_IN_6: ModuleId[] = ['lifeView']
 /** Sections that read a learned-weights variant file (the Learning tab); 5th on runs none (its change does not touch the lead). */
 const LEARNING_TAB: ModuleId[] = ['learningVariant', 'multiSeed', 'ranking', 'causalNetwork']
 /** Sections only Iteration 3rd's own changes fill (its ablations, replies, agent and safety line). */
@@ -414,12 +417,38 @@ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) 
 
 export const ITERATIONS: IterationEntry[] = [
   {
+    id: 'series-b-iteration-6',
+    label: 'Iteration 6th',
+    ran: '20 Dec 2026 · 20 fresh seeds',
+    model: 'One change on 5th: a known life event stays in view. Not better: almost nothing moved.',
+    detail: 'Iteration 5th with one change: when a person has told the coach about something going on (a deadline week, travel, a sick child, a cold, a rota change, bad news, a good day), every later chapter offered while it lasts is shorter (unless it is a good day), its reminder after a miss moves to the morning, and the coach says one line that it knows, with no question; once it is due to end the coach asks how it went, once; it is never brought up again. Control: Iteration 5th as committed. Pre-registered before any run; the mechanism’s own power check found it underpowered at every seed count (those chapters are mostly played anyway), so 20 fresh seeds, as the rule says. Judged as our rules are: Not better. Mood per person better in 1 seed, worse in 2; end outcome 1 / 0; chapters played 2 / 1 (p 1 each). Over 20 seeds: 176 told events, 105 chapters kept in view (all played), 146 end-of-event questions, 78 answered. Under A-resp: Same (no seed moved). The feature need “keep a known life event in view” falls from 17.7 to 0.6.',
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m) && m !== 'wayBack').concat('safety'),
+    metrics: ALL_METRICS,
+    values: VALUES_3,
+    load: () => import('./seriesB-iteration6.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    changes: {
+      against: 'series-b-iteration-5',
+      changed: [
+        { icon: 'change', text: 'A known life event stays in view', tip: 'The one change (the product owner’s, built on 5th). Told events only (one only in a calendar keeps today’s behaviour). While it lasts, every later chapter is half as long (at least 3 minutes) unless it is a good day, the reminder after a miss comes in the morning unless it is a deadline, and one line says the coach knows (“With the quarter-end close still going, I’ve kept this one short.”), with no question. When it is due to end, the next chapter asks how it went, once (“How did the conference go?” “Good talks, bad sleep”). The natural layer no longer brings a told event up by itself (it once said “Hope the rota change went alright” while the rota change was still on).' },
+        { icon: 'engine', text: 'Our rules read it in two places', tip: 'No new assumption. While an event is on: the play rule (no −0.12 when the half-length chapter fits the person’s limit; no −0.10 kids’ bedtime clash with a morning reminder). When it ends: a typed question before the chapter, under the existing rules (answered at the person’s talk rate; unanswered, −0.10 on that chapter and nothing more asked). Measured before the run: +0.02 on those chapters’ chance on average, 18% of them lifted.' },
+        { icon: 'engine', text: 'Same frozen engine and hook points as 5th', tip: 'The engine’s files and hash (37ddcf2) are unchanged. 6th adds its own hooks (iteration6/lifeview.mjs) beside 5th’s way back through the same hook points; the control reproduces 5th’s committed row at seed it5-001 field for field.' },
+        { icon: 'engine', text: 'Three words fixed in the check (dated)', tip: 'J432 check, 20 Dec 2026, words only, every number unchanged: a while-on line named the event in a chapter that already named the person’s cue (two memories in one chapter, N5), so it drops the event’s name there; end-of-event answers are picked by the event’s type for people with two busy events (a conference no longer gets an on-call answer); after an answer that is not good news the echo is “X, then.”, never “X. Good.”.' },
+      ],
+      added: [
+        { icon: 'module', text: 'A known life event in view', tip: 'Results: told events, chapters kept in view and played, end-of-event questions asked and answered over every seed, and every told event of seed iter1 with what the coach said while it lasted and after.' },
+        { icon: 'module', text: 'Power check for this mechanism (J432)', tip: 'Loop & math: plants of +0.1 to +0.3 on chapters offered while a told event is on, 400 fresh seeds. Chapters played sees them in 1% to 17% of resamples up to 100 seeds: underpowered, so 20 seeds as pre-registered.' },
+        { icon: 'value', text: 'Rows: told events, kept chapters, end questions', tip: 'In the seed rows: life events told, chapters kept in view and played, end-of-event questions asked and answered. The control has none of the last three.' },
+      ],
+      same: ['Everything in Iteration 5th, the way back included', 'Life events (A-life) and how people answer (A-voice)', 'Calendar-only events (the told day only, as before)', 'Persona rules (no new assumption)', 'Learner L-v2 in both arms, the plan’s own leads', 'Verdict rule version 2', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'Seeds: it6-001 … 020 (fresh)'],
+    },
+  },
+  {
     id: 'series-b-iteration-5',
     label: 'Iteration 5th',
     ran: '19 Dec 2026 · 20 fresh seeds',
     model: 'One change: a way back after missed days. Not better: more chapters played, mood per person the same.',
     detail: 'Iteration 3rd’s product with one change: after two missed days in a row the coach sends no second reminder; it sends one warm line that refers to where the person left off, with no question, and one tap starts the 3-minute version of that chapter. Control: Iteration 3rd’s product on the frozen engine with the fixed learner (L-v2) among the plan’s own leads, the control of 4th’s re-run (4th itself was not adopted: Not better, its end outcome leaning worse). Pre-registered before any run; the mechanism’s own power check kept 20 fresh seeds. Judged as our rules are (no new assumption): Not better. Mood per person better in 7 seeds, worse in 6 (p 1); end outcome better in 7, worse in 2 (p 0.18); chapters played better in 13 seeds, worse in none (p < 0.001). Over the 20 seeds people stopped 66 → 54 times, reached their goal 69 → 78, safety pauses 65 → 68; cost up in every seed (the 3-minute builds). Rule version 2 decides on mood per person, which no rule ties to a way back: a change that keeps people going can only be Not better or Worse under it.',
-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m)).concat('safety'),
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m) && !NEW_IN_6.includes(m)).concat('safety'),
     metrics: ALL_METRICS,
     values: VALUES_3,
     load: () => import('./seriesB-iteration5.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -446,7 +475,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '19 Dec 2026 · re-run · 20 fresh seeds',
     model: 'One change: far more AKPs to choose from. Re-run with a fixed learner and rule v2: Not better, no detectable difference.',
     detail: 'Iteration 3rd with one change: the lead practice of each chapter is chosen by the learning loop from Wellness practices of the 4,058-AKP catalogue that serve the person’s StateFlip area and the chapter’s stage, instead of the plan’s own two to four leads. Control: Iteration 3rd’s choosing arm, same reality. Attempt 1 (the wide pool, 152 AKPs, 5 to 71 per stage) and attempt 2 (a shortlist of 7, which tested a slightly larger pool, not far more AKPs) used a learner biased toward untried practices and 20 seeds; their “Worse” came from more safety referrals when the lead switched often, a model artefact pending the clinical lead. J430 re-ran the original question once, as pre-registered: the wide pool against the plan’s own leads, the fixed learner (L-v2) in both arms, verdict rule version 2, 20 fresh seeds. Result under A-resp: Not better (mood per person better in 7 seeds, worse in 13, p 0.26; end outcome 4 / 11, Holm p 0.24). As our rules are: Same. Results show the re-run; attempts 1 and 2 are in Changes.',
-    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && !NEW_IN_5.includes(m)),
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
     load: () => import('./seriesB-iteration4.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -480,7 +509,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · 20 seeds',
     model: 'Five changes at once: real exchanges, varied AI replies, life events, insight once, an Insight agent.',
     detail: 'The product owner’s plan for Iteration 3rd, approved to run all at once. Control: Iteration 2nd’s product under Iteration 3rd’s reality (the same people, life events, ways of answering, sources, plans, rules, scoring, cost model, learning loop and 20 seeds). Each change is also run alone against the control, because five changes at once make attribution unclear. Two realities: our rules plus life events (A-life), and the same with A-card. The learned-weights variant was re-run under it and now differs, so it has its own file.',
-    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
+    modules: MODULE_IDS.filter((m) => !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
     metrics: ALL_METRICS,
     values: VALUES_3,
     load: () => import('./seriesB-iteration3.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -517,7 +546,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · 20 seeds',
     model: 'One change: every new insight on a card.',
     detail: 'Iteration 1st with one change: when the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters. Same personas, voices, sources, seeds, plans, rules, scoring, cost model and learning loop. No persona rule reads a card, so it is reported twice: as our rules are (outcomes cannot move) and under a labelled assumption set before looking (A-card). The learned-weights variant re-run under it is identical to Iteration 1st’s (checked), so the Learning tab shows that file.',
-    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
+    modules: MODULE_IDS.filter((m) => !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration2.json?raw').then((m) => JSON.parse(m.default) as SimData),
@@ -549,7 +578,7 @@ export const ITERATIONS: IterationEntry[] = [
     ran: '18 Dec 2026 · seed “iter1”',
     model: 'First run with data sources (watch, calendar, to-dos).',
     detail: 'Baseline: the bad-state brain (planForBadState), the business owner’s original playbook (slot 1 typed), and data sources as the new input: each persona’s connected sources (our assumption), simulated signals, and decideFromSignals every chapter. Recorded until 18 Dec 2026 as “Series B · Iteration 1” (same run, same id and files).',
-    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m)),
+    modules: MODULE_IDS.filter((m) => !AGAINST_BASELINE.includes(m) && !NEW_IN_3.includes(m) && !NEW_IN_4.includes(m) && !FROM_4_ON.includes(m) && !NEW_IN_5.includes(m) && !NEW_IN_6.includes(m)),
     metrics: ALL_METRICS,
     values: ALL_VALUES,
     load: () => import('./seriesB-iteration1.json?raw').then((m) => JSON.parse(m.default) as SimData),

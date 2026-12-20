@@ -150,7 +150,7 @@ export function ExpectedActual({ d }: { d: SimData }) {
   if (!it) return null
   return (
     <section aria-label="Expected vs actual" className="flex min-w-0 flex-col gap-16" data-sim-expected-actual>
-      <h3 className={SIM_H3}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">What {labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are. The expectations are not rewritten after the run. The small line is the same measure under assumption A-card.</InfoTip></h3>
+      <h3 className={SIM_H3}><CircleCheck size={12} aria-hidden="true" /> Expected vs actual<InfoTip label="Expected vs actual">{it.preregistered ? `What the pre-registration expected (${it.preregistered.split('/').pop()}), written before this run, against what happened as our rules are.` : `What ${labelOf(it.baseline)}’s Next iteration tab expected, written before this run, against what happened as our rules are.`} The expectations are not rewritten after the run. The small line is {it.preregistered ? 'named on each row' : 'the same measure under assumption A-card'}.</InfoTip></h3>
       <ul className="grid gap-12 sm:grid-cols-2 xl:grid-cols-4">
         {checks.map((c) => {
           const V = VERDICT[c.verdict]

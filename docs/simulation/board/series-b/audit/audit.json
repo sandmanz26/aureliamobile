@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 175,
-  "pass": 175,
+  "checks": 218,
+  "pass": 218,
   "fail": 0
  },
  "checks": [
@@ -28,6 +28,12 @@
    "name": "Iteration 5: 20 fresh seeds it5-001 … (none run before, none of a power check)",
    "ok": true,
    "detail": "it5-001,it5-002,it5-003,it5-004,it5-005,it5-006,it5-007,it5-008,it5-009,it5-010,it5-011,it5-012,it5-013,it5-014,it5-015,it5-016,it5-017,it5-018,it5-019,it5-020"
+  },
+  {
+   "area": "1 Reproducibility",
+   "name": "Iteration 6: 20 fresh seeds it6-001 … (none run before, none of a power check)",
+   "ok": true,
+   "detail": "it6-001,it6-002,it6-003,it6-004,it6-005,it6-006,it6-007,it6-008,it6-009,it6-010,it6-011,it6-012,it6-013,it6-014,it6-015,it6-016,it6-017,it6-018,it6-019,it6-020"
   },
   {
    "area": "4 Metrics",
@@ -438,6 +444,90 @@
    "detail": "0.613 vs 0.613; 7 vs 7"
   },
   {
+   "area": "4 Metrics",
+   "name": "Iteration 6: StateFlips",
+   "ok": true,
+   "detail": "2 of 10 vs 2"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: mood uplift",
+   "ok": true,
+   "detail": "+58 vs 58"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: felt uplift",
+   "ok": true,
+   "detail": "+60 vs 60"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: typed answered",
+   "ok": true,
+   "detail": "12 of 32 vs 12/32"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: insights seen (held repeats out of the count)",
+   "ok": true,
+   "detail": "10 of 12 (29 repeats held (shown once)) vs 10 of 12; fired 41, held 29"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: distinct lead AKPs",
+   "ok": true,
+   "detail": "22 vs 22"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: Brier (independent loop)",
+   "ok": true,
+   "detail": "board 0.201/0.691/388 vs 0.201/0.691/388"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: goal score (independent)",
+   "ok": true,
+   "detail": "board -3.61 vs -3.61"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: cost per chapter and per StateFlip",
+   "ok": true,
+   "detail": "$43.86 / 123 = $0.36; per StateFlip $21.93"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: no skipped chapters, nothing after the end",
+   "ok": true,
+   "detail": "chapters 1…end for all 10"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: one check-in per chapter (no double counting)",
+   "ok": true,
+   "detail": "0 chapters with two counted check-ins"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: all 100 business-owner actions planned for every plan",
+   "ok": true,
+   "detail": "100 actions; unplanned: none"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: the file is seed iter1 of a stored arm (asIs)",
+   "ok": true,
+   "detail": "played 120, goal -3.61; default reality asIs"
+  },
+  {
+   "area": "4 Metrics",
+   "name": "Iteration 6: mood per person and end outcome (rule v2) recomputed",
+   "ok": true,
+   "detail": "0.613 vs 0.613; 7 vs 7"
+  },
+  {
    "area": "5 Verdict",
    "name": "Iteration 2 vs 1: rule version 2 recomputed independently (mood per person, end outcome and played under Holm)",
    "ok": true,
@@ -763,6 +853,90 @@
   },
   {
    "area": "5 Verdict",
+   "name": "Iteration 6 vs 5: rule version 2 recomputed independently (mood per person, end outcome and played under Holm)",
+   "ok": true,
+   "detail": "not-better; mood 1/2 p 1, end 1/0 Holm 1, played 2/1 Holm 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6 vs 5: the other reality (assumed) recomputed",
+   "ok": true,
+   "detail": "same"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Mood per person (primary)",
+   "ok": true,
+   "detail": "1/2 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure End outcome (StateFlip 2, stopped 1, pause 0)",
+   "ok": true,
+   "detail": "1/0 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Chapters played",
+   "ok": true,
+   "detail": "2/1 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Reached the goal",
+   "ok": true,
+   "detail": "0/0 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Safety pauses",
+   "ok": true,
+   "detail": "1/0 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Stopped",
+   "ok": true,
+   "detail": "0/1 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Felt mood uplift, summed (diagnostic)",
+   "ok": true,
+   "detail": "2/1 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Goal score (diagnostic)",
+   "ok": true,
+   "detail": "10/10 p 1"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Prediction error (Brier)",
+   "ok": true,
+   "detail": "7/11 p 0.481"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure Picked the best AKP, above random",
+   "ok": true,
+   "detail": "0/3 p 0.25"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure AI cost per chapter played, chapter builds only (chat not priced)",
+   "ok": true,
+   "detail": "20/0 p 0"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 6: chip measure AI cost, all, chapter builds only (chat not priced)",
+   "ok": true,
+   "detail": "18/2 p 0"
+  },
+  {
+   "area": "5 Verdict",
    "name": "sign test equals an independent log-binomial on all 231 splits of 0…20 seeds",
    "ok": true,
    "detail": "all equal"
@@ -804,6 +978,12 @@
    "detail": "adopted 20, recomputed 20"
   },
   {
+   "area": "5 Verdict",
+   "name": "Iteration 6: its mechanism's power check adopted 20 seeds by its pre-registered rule (plant 0.2 moves chapters played or the end outcome in ≥ 80%)",
+   "ok": true,
+   "detail": "adopted 20, recomputed 20"
+  },
+  {
    "area": "2 Pairing",
    "name": "Iteration 2 vs 1: same 10 people (identity, traits, sources, plan, voice)",
    "ok": true,
@@ -824,6 +1004,12 @@
   {
    "area": "2 Pairing",
    "name": "Iteration 5 vs 3: same 10 people (identity, traits, sources, plan, voice)",
+   "ok": true,
+   "detail": "identical"
+  },
+  {
+   "area": "2 Pairing",
+   "name": "Iteration 6 vs 5: same 10 people (identity, traits, sources, plan, voice)",
    "ok": true,
    "detail": "identical"
   },
@@ -856,6 +1042,30 @@
    "name": "Iteration 5 over every seed: the control has no way back; the change has one per third day",
    "ok": true,
    "detail": "control 0, change 191 of 191 third days"
+  },
+  {
+   "area": "2 Pairing",
+   "name": "Iteration 6 vs 5: same life events per person (A-life)",
+   "ok": true,
+   "detail": "iteration.life compared"
+  },
+  {
+   "area": "2 Pairing",
+   "name": "Iteration 6 over every seed: both arms keep the way back on every third day (5th is the control)",
+   "ok": true,
+   "detail": "control 189 of 189, change 194 of 194"
+  },
+  {
+   "area": "2 Pairing",
+   "name": "Iteration 6 over every seed: only the change keeps events in view or asks how they went",
+   "ok": true,
+   "detail": "kept 0 → 105, asked 0 → 146"
+  },
+  {
+   "area": "2 Pairing",
+   "name": "Iteration 6: each told event asked about once, only after its last day, one question; while-on lines ask nothing",
+   "ok": true,
+   "detail": "all"
   },
   {
    "area": "2 Pairing",
@@ -919,6 +1129,12 @@
   },
   {
    "area": "8 Records",
+   "name": "HANDOFF §4.8: 6th vs 5th as our rules are Not better (mood 1 / 2, end 1 / 0, played 2 / 1)",
+   "ok": true,
+   "detail": "not-better mood 1/2, end 1/0, played 2/1"
+  },
+  {
+   "area": "8 Records",
    "name": "HANDOFF §4.8 power: at 20 seeds het 0.25 found 100%, +0.25 100%, gold 0.5 4%, null better 1%, worse 5%",
    "ok": true,
    "detail": "het 0.997, target 1, gold 0.041, null 0.012/0.052"
@@ -948,6 +1164,12 @@
    "detail": "prereg committed; power and data after it"
   },
   {
+   "area": "9 Pre-registration",
+   "name": "Iteration 6: pre-registration (J432.json) committed before its power check and its data",
+   "ok": true,
+   "detail": "prereg committed; power and data after it"
+  },
+  {
    "area": "8 Records",
    "name": "Iteration 2: “What we learnt” names its own baseline (Iteration 1st) and assumption (A-card)",
    "ok": true,
@@ -972,8 +1194,14 @@
    "detail": "outcomes changed vs Iteration 3rd outcomes changed against Iteration 3rd, seed iter1, Our rules (3rd’s reality) (goal/safety/stopped 2/4/4 → 2/5/3). + assumptio"
   },
   {
+   "area": "8 Records",
+   "name": "Iteration 6: “What we learnt” names its own baseline (Iteration 5th) and assumption (A-resp)",
+   "ok": true,
+   "detail": "outcomes changed vs Iteration 5th outcomes changed against Iteration 5th, seed iter1, Our rules (3rd’s reality) (goal/safety/stopped 2/5/3 → 2/5/3). + assumptio"
+  },
+  {
    "area": "6 Text",
-   "name": "No diagnosis words in 3524 AI texts and card lines (5 iterations)",
+   "name": "No diagnosis words in 4322 AI texts and card lines (6 iterations)",
    "ok": true,
    "detail": "none"
   },
@@ -1054,6 +1282,36 @@
    "name": "Iteration 5: ranked over every seed (20): priority = the mean over all seeds, each need says in how many it was seen",
    "ok": true,
    "detail": "chat-cost 33 (20/20), answer-back 29 (20/20), pattern-persists 26 (20/20), band-hides-drop 20 (19/20), untested-rules 20 (20/20), event-span 18 (20/20), tap-first 16 (20/20), win-back 15 (20/20), untold-event 10 (20/20), unread-signals 6 (20/20), referral-size 4 (10/20)"
+  },
+  {
+   "area": "7 Feature needs",
+   "name": "Iteration 6: reads every persona word: typed answers, unprompted messages and check-in notes",
+   "ok": true,
+   "detail": "38 check-in notes"
+  },
+  {
+   "area": "7 Feature needs",
+   "name": "Iteration 6: 4 quotes are verbatim persona lines of the run",
+   "ok": true,
+   "detail": "can i do it on the sofa | yeah a bit. is it weird that t | That is for another day. | not now"
+  },
+  {
+   "area": "7 Feature needs",
+   "name": "Iteration 6: every status reference holds in the code",
+   "ok": true,
+   "detail": "19 references"
+  },
+  {
+   "area": "7 Feature needs",
+   "name": "Iteration 6: seed iter1: priority = round(100 × reach × severity ÷ 3 × confidence) for every need",
+   "ok": true,
+   "detail": "chat-cost 33, answer-back 28, pattern-persists 8, band-hides-drop 40, untested-rules 20, win-back 18, tap-first 16, untold-event 12, unread-signals 6, referral-size 12, event-span null"
+  },
+  {
+   "area": "7 Feature needs",
+   "name": "Iteration 6: ranked over every seed (20): priority = the mean over all seeds, each need says in how many it was seen",
+   "ok": true,
+   "detail": "chat-cost 33 (20/20), answer-back 27 (20/20), pattern-persists 26 (20/20), band-hides-drop 25 (19/20), untested-rules 20 (20/20), win-back 16 (20/20), tap-first 15 (20/20), untold-event 12 (19/20), unread-signals 6 (20/20), referral-size 2 (9/20), event-span 1 (3/20)"
   }
  ]
 }

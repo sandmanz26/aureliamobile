@@ -49,6 +49,13 @@ export interface CompareMeasures {
   wayBacks?: number
   wayBackPlayed?: number
   extraBuilds?: number
+  /** J432 (Iteration 6th): life events the person told; chapters kept in view while one was still on (and played);
+   *  end-of-event questions asked and answered. */
+  toldEvents?: number
+  keptChapters?: number
+  keptPlayed?: number
+  endAsked?: number
+  endAnswered?: number
 }
 export interface PersonEnd { outcome: 'flip' | 'care' | 'drop'; ch: number; played: number; seen: number; fired: number }
 export interface ComparePerson { id: string; name: string; first: PersonEnd; second: PersonEnd }
@@ -102,7 +109,11 @@ export interface IterationRun {
   preregistered?: string
   /** J431 (Iteration 5th): every way back of the run shown, the rule, and the mechanism's power check. */
   wayBack?: { minutes: number; fromAttempt: number; rule: string; rows: WayBackRow[]; power: { adopted: number; target: number; mechanism: { attempts: number; mean: number; withLift: number; note: string }; thirdDays: { perSeed: number; playedShare: number } } }
+  /** J432 (Iteration 6th): every told life event of the run shown (both arms), the rule and the mechanism's power. */
+  lifeView?: { minMinutes: number; rule: string; rows: LifeViewRow[]; control: LifeViewRow[]; power: { adopted: number; target: number; mechanism: { attempts: number; mean: number; withLift: number; note: string }; onTold: { perSeed: number } } }
 }
+/** J432: one told life event of the run shown, what happened while it was on and the question once it ended. */
+export interface LifeViewRow { id: string; name: string; type: string; label: string; from: number; to: number; told: number; said: string; on: { ch: number; kept: boolean; minutes: number; played: boolean; line: string | null }[]; ask: { ch: number; q: string; a: string | null } | null }
 export interface WayBackRow { id: string; name: string; ch: number; day: number; minutes: number; from: number; played: boolean; lift: number; p: number; was: number; text: string }
 export interface Diagnosis { choices: number; chosen: number; random: number; topShare: number; randomTopShare: number; explored: number; firstTries: number; poolMean: number; tried: number; weights: number; settled: number; onePick: number; stayed?: number; switchRate?: number; below?: number }
 export interface Attempt {

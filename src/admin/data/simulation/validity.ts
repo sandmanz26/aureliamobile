@@ -8,15 +8,15 @@ export const VALIDITY = {
   date: '19 Dec 2026',
   checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test',
   /** audit.json's summary. */
-  automated: { checks: 175, pass: 175, fail: 0 },
+  automated: { checks: 218, pass: 218, fail: 0 },
   /** The page against the data (series-b/audit/page-probe.mjs). */
-  page: { numbers: 120, match: 120 },
+  page: { numbers: 135, match: 135 },
   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
   fixed: 9,
   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */
   open: 1,
   /** J423: the naturalness gate (series-b/audit/naturalness.mjs; naturalness.test.ts runs it in `npm run check`). */
-  natural: { iterations: 5, checks: 15, findings: 0 },
+  natural: { iterations: 6, checks: 15, findings: 0 },
   file: 'docs/simulation/board/series-b/VALIDITY-AUDIT.md',
   url: 'https://github.com/sandmanz26/aureliamobile/blob/web_app/docs/simulation/board/series-b/VALIDITY-AUDIT.md',
 }

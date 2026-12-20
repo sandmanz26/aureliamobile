@@ -10,6 +10,9 @@ import { EVENT_GIST } from '../iteration1/coach.mjs'
 export const MIN_MIN = 3
 const TOO_LONG = 0.12
 const CLASH = 0.1
+const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1)
+/** An answer that is not plain good news (the coach does not say "Good" after it). */
+const NOT_GOOD = /\b(still|bad|awful|raw|annoyed|tired|sniffly|quieter|hard|barely|mind|meh)\b/i
 const kindOf = (type) => (type === 'good' ? 'good' : ['bad-news', 'sick', 'sick-kid'].includes(type) ? 'hard' : 'busy')
 const shorter = (m) => Math.min(m, Math.max(MIN_MIN, Math.round(m / 2)))
 
@@ -30,6 +33,13 @@ export const STILL_ON = {
     { t: 'Hope {gist} is going well. No rush with this one.', tone: 'warm' },
   ],
 }
+/** The same line without the event's name, for a chapter that already calls back another memory (C2: one a chapter;
+ *  J432 check, 20 Dec 2026: the first run named the event beside the person's cue in two chapters). */
+export const STILL_ON_PLAIN = {
+  busy: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept short again.'],
+  hard: ['Short one again, no pressure.', 'A shorter one again today.', 'Kept short again.'],
+  good: ['This one can wait if it needs to.', 'No rush with this one.', 'Here whenever suits.'],
+}
 export const END_Q = {
   busy: [
     { t: 'How did {gist} go?', tone: 'any' }, { t: '{Gist}: how did it go?', tone: 'short' }, { t: 'How did you get on with {gist}?', tone: 'warm' },
@@ -43,16 +53,17 @@ export const END_Q = {
     { t: 'How was {gist}?', tone: 'any' }, { t: 'Good, {gist}?', tone: 'short' }, { t: 'How did {gist} turn out?', tone: 'warm' },
   ],
 }
-/** Each person's own answers to "how did it go", by the event's kind: short, in their register, no digits. */
+/** Each person's own answers to "how did it go", by the event's type where a person has two busy ones (J432 check, 20 Dec
+ *  2026: by kind alone, a conference could get an on-call answer), else by its kind: short, in their register, no digits. */
 export const AFTER = {
-  maya: { busy: ['survived it', 'done finally', 'mostly ok now', 'it went fine i think'], hard: ['still a bit raw', 'better than it was', 'meh. getting there'] },
-  tomas: { busy: ['Closed. Finally.', 'Done. Tired.', 'Went fine.', 'Over, thankfully.'] },
+  maya: { deadline: ['survived it', 'launched. finally', 'done finally'], travel: ['good to be home', 'it went fine i think', 'hotel bed was awful'], hard: ['still a bit raw', 'better than it was', 'meh. getting there'] },
+  tomas: { deadline: ['Closed. Finally.', 'Done. Tired.', 'Numbers in.'], travel: ['Went fine.', 'Over, thankfully.', 'Good meeting.'] },
   siti: { hard: ['she’s better now', 'fever’s gone', 'still tired, both of us'], busy: ['filed. barely', 'done, thank god', 'got through it'] },
   ken: { good: ['It was lovely having her here.', 'The house felt full for a while.', 'We had a good few days.'], hard: ['It was a hard day, as expected.', 'I got through it.', 'Quieter now.'] },
   lina: { busy: ['back on days now', 'still adjusting', 'sorted mostly'], hard: ['cold’s gone', 'still sniffly', 'better ish'] },
-  arjun: { busy: ['Back, mostly adjusted.', 'Jet lag is fading.', 'Survived on-call.', 'Quiet week in the end.'] },
+  arjun: { travel: ['Back, mostly adjusted.', 'Jet lag is fading.', 'Good talks, bad sleep.'], deadline: ['Survived on-call.', 'Quiet week in the end.', 'Two pages, both small.'] },
   sofia: { busy: ['done', 'all marked', 'finished'], hard: ['better', 'over it', 'gone now'] },
-  budi: { busy: ['shipped it lol', 'deadline met, barely', 'trip went ok', 'back home'], hard: ['moving on', 'its fine. next one', 'still annoyed'] },
+  budi: { deadline: ['shipped it lol', 'deadline met, barely', 'sent it at midnight'], travel: ['trip went ok', 'back home', 'pitch went fine'], hard: ['moving on', 'its fine. next one', 'still annoyed'] },
   grace: { hard: ['A bit better now.', 'Still tired.', 'Over the worst.'], good: ['It was nice having her.', 'Quiet again now.'] },
   hana: { busy: ['exams are done', 'survived exam week', 'done, waiting for marks'], hard: ['talked to mum, a bit better', 'still on my mind', 'better today'], good: ['it was really fun', 'needed that'] },
 }
@@ -68,6 +79,7 @@ export function hooks({ lifeView = false, plant = 0, size = null } = {}) {
       const told = new Map() // ev.i -> { ev, ch }
       const asked = new Set()
       const lined = new Set() // chapters with a while-on line or the end question (their one callback)
+      const lines = new Map() // chapter -> { text, kind } of its while-on line
       let cur = null // { ch, minutes, from, lift, clash } for the chapter being offered, when a told event is still on
       const gist = (ev) => EVENT_GIST[P.id]?.[ev.type] ?? ev.what.toLowerCase()
       return {
@@ -86,6 +98,7 @@ export function hooks({ lifeView = false, plant = 0, size = null } = {}) {
           if (!lined.has(ch)) {
             lined.add(ch)
             const text = NX ? say1(STILL_ON[k], ch, { gist: gist(ev), Gist: gist(ev) }) : STILL_ON[k][0].t.replace(/\{gist\}/gi, gist(ev))
+            lines.set(ch, { text, kind: k })
             log.push({ id: 'LV-on', slot: 1, window: 'Before', agent: 'Insight agent', ui: 'say', text, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach keeps a told event in view.' }, sys: `life event still on (told in ch ${t.ch}): ${ev.type}${hard ? ` → ${minutes} → ${m} min` : ''}`, lifeView: { type: ev.type, from: ev.from, to: ev.to, told: t.ch } })
           }
           const acts = [{ action: 'plan', event: ev.type, why: `still on, told in chapter ${t.ch}: ${ev.what}`, effect: hard ? (m === minutes ? `already ${m} min` : `${minutes} → ${m} min`) : 'nothing to change on a good day' }]
@@ -100,7 +113,7 @@ export function hooks({ lifeView = false, plant = 0, size = null } = {}) {
           asked.add(ev.i)
           lined.add(ch)
           const k = kindOf(ev.type)
-          const bank = AFTER[P.id]?.[k] ?? AFTER[P.id]?.busy ?? ['ok']
+          const bank = AFTER[P.id]?.[ev.type] ?? AFTER[P.id]?.[k] ?? AFTER[P.id]?.busy ?? ['ok']
           return {
             id: 'LV-ask', key: `${P.id}|${ch}|lvask|${ev.i}`, what: `how a told life event went: ${ev.type}`,
             text: say1(END_Q[k], ch, { gist: gist(ev), Gist: gist(ev) }),
@@ -109,7 +122,27 @@ export function hooks({ lifeView = false, plant = 0, size = null } = {}) {
           }
         },
         noCallback: (ch) => lifeView && lined.has(ch),
-        facts({ nx }) { if (lifeView) for (const f of nx.facts) if (f.kind === 'event') f.done = f.done ?? -1 },
+        facts({ nx, ch, log }) {
+          if (!lifeView) return
+          for (const f of nx.facts) if (f.kind === 'event') f.done = f.done ?? -1
+          // C8 (J432 check, 20 Dec 2026): the natural layer's short echo can add "Good." or "That works." to a short
+          // answer; after an answer that is not good news ("still tired", "bad sleep") the echo stays neutral.
+          for (const [i, e] of log.entries()) {
+            if (e.id !== 'LV-ask' || !e.reply?.t || !NOT_GOOD.test(e.reply.t)) continue
+            const S = cap1(e.reply.t.replace(/[.!?]+$/, '').replace(/^\W+/, ''))
+            const nx1 = log.slice(i + 1).find((x) => x.text)
+            if (nx1) for (const v of [`${S}. Good.`, `“${S}”. That works.`]) if (nx1.text.startsWith(v)) nx1.text = `${S}, then.${nx1.text.slice(v.length)}`
+          }
+          // One memory a chapter (C2): when the chapter's other lines already name the person's cue or phrase, the
+          // while-on line keeps its point and drops the event's name. Words only.
+          const ln = lines.get(ch)
+          if (!ln) return
+          const others = log.map((e) => (e.text ?? '').replace(ln.text, '')).join(' ').toLowerCase()
+          const named = nx.facts.some((f) => f.kind !== 'event' && f.ch < ch && f.said && others.includes(f.said.toLowerCase()))
+          if (!named) return
+          const plain = STILL_ON_PLAIN[ln.kind][ch % STILL_ON_PLAIN[ln.kind].length]
+          for (const e of log) if (e.text?.includes(ln.text)) e.text = e.text.replace(ln.text, plain)
+        },
         attempt({ i, ch, pi, clash, r2, clamp }) {
           if (!cur || cur.ch !== ch) return null
           if (size && i >= 1 && clash && !cur.clashed) { cur.clashed = true; cur.lift = r2(cur.lift + CLASH) }

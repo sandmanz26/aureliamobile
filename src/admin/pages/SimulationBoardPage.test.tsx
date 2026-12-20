@@ -269,8 +269,9 @@ describe('SimulationBoardPage', () => {
     expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
     const v = document.querySelector('[data-sim-iteration-verdict]')!
     // J423: Not better → Worse; J430 (re-run with the fixed learner, rule version 2 on 20 fresh seeds): Not better.
+    // J431 / J432: the default is now Iteration 6th, Not better than 5th (5th: Not better than 3rd).
     expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-better')
-    expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
+    expect(v.textContent).toMatch(/Not better than Iteration 5th/)
     expect(v.textContent).toMatch(/20 seeds/)
     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
     for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/20 seeds/)
