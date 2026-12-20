@@ -73,9 +73,10 @@ describe('naturalness gate', () => {
 
   // J429: N1–N28, a person texting a coach that listens (.claude/skills/natural-conversation/reference/research.md §8);
   // J435: N29–N33 (notation in a person's bubble, an unanswered feeling, the phrasebook's banned lines, near sleep,
-  // paragraphs and early orders).
+  // paragraphs and early orders); J436: N34–N51 (a full read of 4th to 6th: hanging questions, unanchored questions,
+  // answers passed over, catalogue names and notation on cards, the morning after a low check-in, and the rest).
   for (const [name, d] of RUNS) {
-    it(`${name}: N1–N33 pass`, async () => {
+    it(`${name}: N1–N51 pass`, async () => {
       const { lintNatural, NCHECKS, NOT_MET } = await load()
       const res = lintNatural(d, await withPhrasebook())
       expect(res.checks.N31.value).not.toBe('n/a')

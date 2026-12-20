@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import data from './seriesB-iteration1.json'
 import type { Persona, SimData, Step } from './simulation'
 import { thread } from './simulation'
-import { clockAt, toAllScreen, toItems, toScreen, withBuilds, type SimItem } from './toThread'
+import { awakeText, clockAt, toAllScreen, toItems, toScreen, withBuilds, type SimItem } from './toThread'
+import { stampChapter } from './timeline'
 
 const d = data as unknown as SimData
 const by = (id: string) => d.personas.find((p) => p.id === id) as Persona
@@ -139,5 +140,37 @@ describe('message ids', () => {
     const p = by('maya')
     const ids = toAllScreen(p, all(p).map((x) => x.steps)).items.flatMap((x) => (x.type === 'message' ? [x.message.id] : []))
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('J436: the pause after a question left unanswered, and sleep words in the morning', () => {
+  it('waits after a question nobody answered, and shows the time on the bubble after the wait', () => {
+    let seen = 0
+    for (const p of d.personas) for (const c of p.chapters) {
+      const steps = withBuilds(c, thread(p, c))
+      const stamps = stampChapter(p, c, steps)
+      steps.forEach((s, i) => {
+        if (s.k !== 'silent' || !s.wait) return
+        const q = steps.slice(0, i).reverse().find((x) => x.k === 'ai')
+        const nx = steps.findIndex((x, j) => j > i && x.k === 'ai')
+        if (!q || nx < 0 || !stamps[nx] || !stamps[i - 1]) return
+        seen++
+        const gap = (stamps[nx].day - stamps[i - 1].day) * 1440 + stamps[nx].at - stamps[i - 1].at
+        expect(gap).toBeGreaterThanOrEqual(10)
+        const items = toItems(p, c, steps, steps.length, false, stamps)
+        const at = items.findIndex((x) => x.key === `${c.n}-${nx}`)
+        // the item before the bubble (or before its chapter card) is its own time label
+        const before = items.slice(0, at).reverse().find((x) => x.type === 'time' || x.type === 'message')
+        expect(before?.type).toBe('time')
+      })
+    }
+    expect(seen).toBeGreaterThan(10)
+  })
+
+  it('drops the words that send someone to sleep from a message read just after they wake, not at night', () => {
+    const maya = by('maya') // wakes 07:10, in bed 23:45
+    expect(awakeText(maya, { day: 3, at: 7 * 60 + 21 }, 'A dip, then. Sleep if you can.')).toBe('A dip, then.')
+    expect(awakeText(maya, { day: 3, at: 23 * 60 + 20 }, 'A dip, then. Sleep if you can.')).toBe('A dip, then. Sleep if you can.')
+    expect(awakeText(maya, { day: 3, at: 7 * 60 + 21 }, 'Sleep well.')).toBe('Sleep well.')
   })
 })

@@ -17,6 +17,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
 | J437 | 2026-12-20 | [Simulation Board: one header button for a progress summary](J437-simulator-progress-summary.md) | The product owner | U330 |
+| J436 | 2026-12-20 | [Simulation Board: no strange or senseless chat in Iterations 4th to 6th (a full read, 18 classes, gate N34–N51)](J436-simulator-no-strange-chat-4th-to-6th.md) | The product owner | U329 |
 | J435 | 2026-12-20 | [Simulation Board: every line read (the phrasebook), and a gate that catches what the product owner saw](J435-simulator-phrasebook-natural-gate.md) | The product owner | U328 |
 | J434 | 2026-12-20 | [Simulation Board: verdict rule version 3, judge on mood and retention from 7th](J434-verdict-rule-v3-mood-retention.md) | The product owner | U327 |
 | J433 | 2026-12-20 | [Simulation Board: a trend in the header, each step vs the one before](J433-simulator-header-trend.md) | The product owner | U326 |
