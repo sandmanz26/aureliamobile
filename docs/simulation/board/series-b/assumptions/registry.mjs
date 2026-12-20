@@ -16,6 +16,7 @@ const root = resolve(here, '../../../../..')
 const target = resolve(here, 'ASSUMPTIONS.json')
 
 const life = await import('../iteration3/life.mjs')
+const A2 = await import('../iteration5b/attempt2.mjs')
 const voices3 = await import('../iteration3/voices3.mjs')
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const LL = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
@@ -55,6 +56,16 @@ export function registry() {
         what: 'The learner Iterations 1st to 4th (attempts 1 and 2) choose with: a Beta weight per AKP shared by everyone, lead-only credit against the brain’s adaptive forecast, minus counted NEG_WEIGHT times in the evidence, Thompson sampling. Kept unchanged for every file that already used it.',
         values: { NEG_WEIGHT: AW.NEG_WEIGHT, POS_WEIGHT: AW.POS_WEIGHT, POINTS_PER_OBS: AW.POINTS_PER_OBS, PRIOR_A: AW.PRIOR_A, PRIOR_B: AW.PRIOR_B, SUPPORT_SHARE: LL.SUPPORT_SHARE },
       },
+      {
+        id: 'A-pace', since: 'J438 (20 Dec 2026), 5th attempt 2', where: 'docs/simulation/board/series-b/iteration5b/attempt2.mjs',
+        what: 'Pace by routine: a reminder or way back never lands in the person’s busy window; it is sent AFTER_BUSY minutes after it. Our rules read a reminder in the busy window only for a person whose trait says so (Siti: the persona rule’s −0.10 on a day after a miss); moved out of it, that existing term no longer applies (CLASH_LIFT, the term undone, no new number). Sensitivity: the arm zeroPace moves the reminder and keeps the term (the effect at zero).',
+        values: { CLASH_LIFT: A2.CLASH_LIFT, AFTER_BUSY: A2.AFTER_BUSY, sensitivityArm: 'zeroPace' },
+      },
+      {
+        id: 'A-day', since: 'J438 (20 Dec 2026), 5th attempt 2', where: 'docs/simulation/board/series-b/iteration5b/attempt2.mjs',
+        what: 'One chapter a day: a chapter the plan puts on the day the last one was played (or earlier) is offered NEXT_DAY later. No new probability: no term of the play rule reads the calendar; days move which life events (A-life) and night-shift weeks a chapter meets. Sensitivity: the arm paceOnly (the way back and pace without it).',
+        values: { NEXT_DAY: A2.NEXT_DAY, sensitivityArm: 'paceOnly' },
+      },
     ],
     // J434: decisions that set how an iteration is judged, read from the code the same way (not assumptions about people).
     decisions: [
@@ -62,6 +73,11 @@ export function registry() {
         id: 'D-rule-v3', by: 'the product owner', since: 'J434 (20 Dec 2026)', where: 'src/admin/data/simulation/verdict.ts (RULE3, judge3); pre-registered in docs/simulation/board/series-b/prereg/J434-rule-v3.json',
         what: 'Asked what a retention change like Iteration 5th is judged on from the next iteration, the product owner answered “Mood dan retensi” (mood and retention). Verdict rule version 3 from Iteration 7th: mood per person and retention (chapters played per person) are co-primaries under Holm; Better when one is clearly better and the other held; guards end outcome and safety pauses. Iterations 1st to 6th keep their rule v2 verdicts.',
         values: { version: V.RULE3.version, from: V.RULE3.from, alpha: V.RULE3.p, coPrimaries: V.RULE3.coPrimaries, guards: V.RULE3.guards, moodMargin: V.RULE3.moodMargin },
+      },
+      {
+        id: 'D-rule-v3.1', by: 'the lead, as head of product (the product owner delegated it: “the best, and in line with the business owner’s goal”)', since: 'J438 (20 Dec 2026), open item O81', where: 'src/admin/data/simulation/verdict.ts (RULE3_1, judge31); pre-registered in docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json',
+        what: 'Rule version 3, amended: the safety-pause guard reads safety pauses per chapter played (a rate, per arm and seed), the count shown beside it. A count penalises a retention gain (more chapters played, more pauses, though no chapter is riskier), which blocks the business owner’s goal of more people coming back; a rate still guards that each chapter is not riskier. Power-checked again (power/power3.mjs, rate). Still to be confirmed by the clinical lead (a note under O79, not a blocker). 1st to 6th keep their verdicts; 5th and 6th show a post-hoc rule v3.1 line, labelled.',
+        values: { amendment: V.RULE3_1.amendment, careGuard: V.RULE3_1.careGuard, version: V.RULE3_1.version, alpha: V.RULE3_1.p, coPrimaries: V.RULE3_1.coPrimaries, guards: V.RULE3_1.guards, moodMargin: V.RULE3_1.moodMargin },
       },
     ],
   }

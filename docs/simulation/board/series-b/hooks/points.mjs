@@ -20,6 +20,8 @@
 //   callback   the natural layer's one memory callback in a chapter: hk.noCallback(ch) can hold it
 //   attempt    each day's play chance: hk.attempt(...) may change one attempt's chance (Iteration 5th's way back, and the
 //              power checks' planted effects); the attempt is marked
+//   chapterStart  (J438) before a chapter's length is set: hk.chapterStart(...) may move the chapter to a later day
+//   early      (J438) with hk.oneADay, no chapter is the day's early one (the natural layer's words follow the calendar)
 //   facts      the end of the natural layer's post-pass: hk.facts(...) sees the memory store
 //   end        after a chapter is recorded: hk.end(...) may rewrite its reminders, its label and what it built
 export const POINTS = [
@@ -85,6 +87,20 @@ export const POINTS = [
     anchor: '        attempts.push({ day: c.day + st.day + i, p: pi, roll: r, ok: r < pi })\n',
     insert: 'replace',
     code: '        attempts.push({ day: c.day + st.day + i, p: pi, roll: r, ok: r < pi, ...(hp?.mark ?? {}) })\n',
+  },
+  // J438 (5th, attempt 2): one chapter a day. A chapter the plan puts on a day the last one was played (or earlier) is
+  // offered the next day; and the natural layer is told that no chapter is the day's early one any more.
+  {
+    id: 'chapterStart',
+    anchor: '    let minutes = st.nextMinutes ?? c.minutes\n',
+    insert: 'before',
+    code: '    if (hk?.chapterStart) hk.chapterStart({ c, st, chapters, ch })\n',
+  },
+  {
+    id: 'early',
+    anchor: '  const isEarlyNx = (next, pl) => !!next && pl.ok && next.day + st.day <= pl.attempts[pl.attempts.length - 1].day\n',
+    insert: 'replace',
+    code: '  const isEarlyNx = (next, pl) => !(hk?.oneADay) && !!next && pl.ok && next.day + st.day <= pl.attempts[pl.attempts.length - 1].day\n',
   },
   {
     id: 'facts',

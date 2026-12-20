@@ -323,6 +323,27 @@
     "PRIOR_B": 2,
     "SUPPORT_SHARE": 0.25
    }
+  },
+  {
+   "id": "A-pace",
+   "since": "J438 (20 Dec 2026), 5th attempt 2",
+   "where": "docs/simulation/board/series-b/iteration5b/attempt2.mjs",
+   "what": "Pace by routine: a reminder or way back never lands in the person’s busy window; it is sent AFTER_BUSY minutes after it. Our rules read a reminder in the busy window only for a person whose trait says so (Siti: the persona rule’s −0.10 on a day after a miss); moved out of it, that existing term no longer applies (CLASH_LIFT, the term undone, no new number). Sensitivity: the arm zeroPace moves the reminder and keeps the term (the effect at zero).",
+   "values": {
+    "CLASH_LIFT": 0.1,
+    "AFTER_BUSY": 5,
+    "sensitivityArm": "zeroPace"
+   }
+  },
+  {
+   "id": "A-day",
+   "since": "J438 (20 Dec 2026), 5th attempt 2",
+   "where": "docs/simulation/board/series-b/iteration5b/attempt2.mjs",
+   "what": "One chapter a day: a chapter the plan puts on the day the last one was played (or earlier) is offered NEXT_DAY later. No new probability: no term of the play rule reads the calendar; days move which life events (A-life) and night-shift weeks a chapter meets. Sensitivity: the arm paceOnly (the way back and pace without it).",
+   "values": {
+    "NEXT_DAY": 1,
+    "sensitivityArm": "paceOnly"
+   }
   }
  ],
  "decisions": [
@@ -335,6 +356,28 @@
    "values": {
     "version": 3,
     "from": 7,
+    "alpha": 0.05,
+    "coPrimaries": [
+     "mood",
+     "played"
+    ],
+    "guards": [
+     "end",
+     "care"
+    ],
+    "moodMargin": 0.05
+   }
+  },
+  {
+   "id": "D-rule-v3.1",
+   "by": "the lead, as head of product (the product owner delegated it: “the best, and in line with the business owner’s goal”)",
+   "since": "J438 (20 Dec 2026), open item O81",
+   "where": "src/admin/data/simulation/verdict.ts (RULE3_1, judge31); pre-registered in docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json",
+   "what": "Rule version 3, amended: the safety-pause guard reads safety pauses per chapter played (a rate, per arm and seed), the count shown beside it. A count penalises a retention gain (more chapters played, more pauses, though no chapter is riskier), which blocks the business owner’s goal of more people coming back; a rate still guards that each chapter is not riskier. Power-checked again (power/power3.mjs, rate). Still to be confirmed by the clinical lead (a note under O79, not a blocker). 1st to 6th keep their verdicts; 5th and 6th show a post-hoc rule v3.1 line, labelled.",
+   "values": {
+    "amendment": "3.1",
+    "careGuard": "rate",
+    "version": 3,
     "alpha": 0.05,
     "coPrimaries": [
      "mood",

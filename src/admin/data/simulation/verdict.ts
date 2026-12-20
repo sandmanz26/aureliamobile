@@ -77,7 +77,7 @@ export interface Check {
   /** v3: a co-primary (mood or retention). */ coPrimary?: boolean
   /** v3, co-primaries: held = not worse (the condition on the other co-primary; stricter than the claim). */ held?: boolean
 }
-export interface Judgement { checks: Check[]; improved: boolean; verdict: Verdict; n: number; /** The rule version that judged (2 when absent). */ version?: 2 | 3 }
+export interface Judgement { checks: Check[]; improved: boolean; verdict: Verdict; n: number; /** The rule version that judged (2 when absent). */ version?: 2 | 3; /** J438: '3.1' when the safety-pause guard read a rate. */ amendment?: '3.1' }
 
 const DIR: Record<CheckId, boolean> = { mood: true, end: true, played: true, care: false }
 export const CHECK_GET: Record<CheckId, (m: CompareMeasures) => number | null | undefined> = { mood: (m) => m.moodPerPerson, end: endScoreOf, played: (m) => m.played, care: (m) => m.care }
@@ -135,11 +135,34 @@ export const RULE3 = {
 }
 const LABEL3: Record<CheckId, string> = { mood: 'Mood per person', played: 'Retention: chapters played per person', end: 'End outcome not worse', care: 'Safety pauses not more' }
 
+/**
+ * J438: rule version 3, amended (open item O81, decided 20 Dec 2026). The safety-pause guard reads a RATE: safety pauses ÷
+ * chapters played, per arm and seed (the count stays on the page beside it). Decided by the lead, as head of product, to
+ * whom the product owner delegated it ("the best, and in line with the business owner's goal"): a count penalises a
+ * retention gain (more chapters played → more pauses even when no chapter is riskier), which blocks the business owner's
+ * goal of more people coming back; a rate still guards that each chapter is not riskier. To be confirmed by the clinical
+ * lead (a note under O79, not a blocker). Everything else in rule v3 is unchanged. Pre-registered in
+ * docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json before any use; power-checked in power/power3.mjs.
+ */
+export type CareGuard = 'count' | 'rate'
+export const RULE3_1 = {
+  ...RULE3,
+  version: 3 as const,
+  amendment: '3.1',
+  careGuard: 'rate' as CareGuard,
+  decided: '20 Dec 2026, open item O81: the lead as head of product (delegated by the product owner); clinical lead to confirm under O79',
+  written: 'Rule version 3.1 (rule v3 with the safety-pause guard as a rate per chapter played), pre-registered 20 Dec 2026 in docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json before any use (J438)',
+  text: 'Rule version 3 with one amendment: the safety-pause guard reads safety pauses per chapter played (pauses ÷ chapters played, per arm and seed; the count is shown beside it). Better = mood per person or retention (chapters played per person) clearly better (Holm across the two), the other held, and neither the end outcome nor the pause rate worse (Holm). Goal score and cost are shown, never judged.',
+  short: 'Rule v3.1: mood and retention co-primaries (Holm); guards end outcome and safety pauses per chapter played (rate); cost reported, never judged.',
+}
+/** The pause rate of one arm and seed (pauses ÷ chapters played; 0 when nothing was played). */
+export const careRate = (m: CompareMeasures) => (m.played ? m.care / m.played : 0)
+
 /** The rule an iteration is judged by: its own pre-registration's (1st to 6th: version 2; from 7th: version 3). */
 export const ruleVersionFor = (n: number): 2 | 3 => (n >= RULE3.from ? 3 : 2)
 
 /** Rule version 3 over paired seeds. */
-export function judge3(pairs: Pair[], p = RULE3.p): Judgement {
+export function judge3(pairs: Pair[], p = RULE3.p, careGuard: CareGuard = 'count'): Judgement {
   const tc = RULE3.coPrimaries.map((id) => tally(pairs, CHECK_GET[id], DIR[id]))
   const adjC = holm(tc.map((t) => t.p))
   const co: Check[] = RULE3.coPrimaries.map((id, i) => {
@@ -150,12 +173,12 @@ export function judge3(pairs: Pair[], p = RULE3.p): Judgement {
     const held = !dropped && !(id === 'mood' && t.median < -RULE3.moodMargin)
     return { id, label: LABEL3[id], ok: better, worse, guard: false, coPrimary: true, held, t, pAdj: adjC[i] }
   })
-  const tg = RULE3.guards.map((id) => tally(pairs, CHECK_GET[id], DIR[id]))
+  const tg = RULE3.guards.map((id) => tally(pairs, id === 'care' && careGuard === 'rate' ? careRate : CHECK_GET[id], DIR[id]))
   const adjG = holm(tg.map((t) => t.p))
   const guards: Check[] = RULE3.guards.map((id, i) => {
     const t = tg[i]
     const worse = t.worse > t.better && adjG[i] < p
-    return { id, label: LABEL3[id], ok: !worse, worse, guard: true, t, pAdj: adjG[i] }
+    return { id, label: id === 'care' && careGuard === 'rate' ? 'Safety pauses per chapter played not more' : LABEL3[id], ok: !worse, worse, guard: true, t, pAdj: adjG[i] }
   })
   const anyGuardWorse = guards.some((c) => c.worse)
   const improved = !anyGuardWorse && co.some((c, i) => c.ok && co[1 - i].held)
@@ -163,8 +186,10 @@ export function judge3(pairs: Pair[], p = RULE3.p): Judgement {
   const checks = [...co, ...guards]
   const moved = checks.some((c) => c.t.better + c.t.worse > 0)
   const verdict: Verdict = improved ? 'better' : anyBetter ? 'mixed' : co.some((c) => c.worse) || anyGuardWorse ? 'worse' : !moved ? 'same' : 'not-better'
-  return { checks, improved, verdict, n: pairs.length, version: 3 }
+  return { checks, improved, verdict, n: pairs.length, version: 3, ...(careGuard === 'rate' ? { amendment: '3.1' } : {}) }
 }
+/** J438: rule v3.1 (the rate guard). */
+export const judge31 = (pairs: Pair[], p = RULE3.p) => judge3(pairs, p, 'rate')
 
 /** The verdict of iteration `n` over paired seeds, by the rule it was pre-registered under. */
 export const judgeFor = (n: number, pairs: Pair[]): Judgement => (ruleVersionFor(n) === 3 ? judge3(pairs) : judge(pairs))
@@ -240,6 +265,8 @@ export interface IterationVerdict {
   other?: { reality: Reality; verdict: Verdict; improved: boolean }
   /** J434, Iterations 5th and 6th only: what rule version 3 would have said (post hoc, for information, not the verdict). */
   postHocV3?: Judgement
+  /** J438: the same with rule v3.1 (the rate guard), post hoc, labelled, never the verdict. */
+  postHocV31?: Judgement
 }
 
 /** J434: the iterations whose post-hoc rule-v3 line the board may show (pre-registered: 5th and 6th only). */
@@ -251,10 +278,13 @@ export const pairsOf = (run: IterationRun, reality: Reality): Pair[] => run.seed
 export function iterationVerdict(run: IterationRun): IterationVerdict {
   const reality: Reality = run.defaultReality ?? 'asIs'
   const pairs = pairsOf(run, reality)
-  const judgement = judgeFor(run.n, pairs)
+  const judge = (ps: Pair[]) => (run.rule ? judge3(ps, RULE3.p, run.rule.careGuard) : judgeFor(run.n, ps))
+  const judgement = judge(pairs)
   const otherR: Reality = reality === 'asIs' ? 'assumed' : 'asIs'
   const op = pairsOf(run, otherR).filter((x) => x && x.first && x.second)
-  const oj = op.length ? judgeFor(run.n, op) : null
-  const ph = POST_HOC_V3.includes(run.n) ? judge3(pairs) : null
-  return { reality, judgement, groups: groupMarks(pairs), ...(oj ? { other: { reality: otherR, verdict: oj.verdict, improved: oj.improved } } : {}), ...(ph ? { postHocV3: ph } : {}) }
+  const oj = op.length ? judge(op) : null
+  const ph = !run.rule && POST_HOC_V3.includes(run.n) ? judge3(pairs) : null
+  // J438: rule v3.1 (the rate guard) re-checked post hoc on 5th and 6th, labelled, never replacing a verdict.
+  const ph31 = !run.rule && POST_HOC_V3.includes(run.n) ? judge31(pairs) : null
+  return { reality, judgement, groups: groupMarks(pairs), ...(oj ? { other: { reality: otherR, verdict: oj.verdict, improved: oj.improved } } : {}), ...(ph ? { postHocV3: ph } : {}), ...(ph31 ? { postHocV31: ph31 } : {}) }
 }

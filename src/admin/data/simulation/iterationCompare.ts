@@ -74,6 +74,8 @@ export interface AgentScoreRow { action: string; n: number; points: number; plus
 export interface ImprovementTest { rule: string; written: string; checks: { id: string; label: string; ok: boolean; detail: string }[]; improved: boolean; reality: Reality }
 export interface IterationRun {
   n: number
+  /** J438: an attempt judged by a later rule than its n says (5th, attempt 2: rule v3.1, the rate guard). */
+  rule?: { version: 3; careGuard: 'count' | 'rate'; attempt?: number }
   /** Registry id of the iteration this one is compared with. */
   baseline: string
   change: string
