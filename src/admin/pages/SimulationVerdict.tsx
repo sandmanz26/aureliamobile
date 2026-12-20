@@ -105,6 +105,25 @@ function SecondaryLine({ run }: { run: IterationRun }) {
   )
 }
 
+/**
+ * J439: an attempt of the 7th on is judged twice, as pre-registered: on its discovery seeds (the verdict above) and on fresh
+ * confirmation seeds run after. Only Better on both counts as good; both are shown, whatever they say.
+ */
+type Confirmation = { seeds: string[]; verdict: Verdict; checks: { id: string; t: { better: number; worse: number; median: number; p: number }; pAdj?: number }[] }
+function ConfirmationLine({ run }: { run: IterationRun }) {
+  const x = run as IterationRun & { confirmation?: Confirmation; good?: { good: boolean }; attempt?: number }
+  if (!x.confirmation) return null
+  const c = (id: string) => x.confirmation!.checks.find((k) => k.id === id)!.t
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-confirmation={x.confirmation.verdict} data-sim-good={x.good?.good ? 'yes' : 'no'}>
+      <span className="inline-flex items-center rounded-full bg-adm-hover px-8 py-1 text-11 font-semibold uppercase tracking-[0.04em] text-adm-ink">Confirmation · {x.confirmation.seeds.length} fresh seeds</span>
+      <span>The same comparison, run after: <b className="font-semibold text-adm-ink">{VERDICT_TEXT[x.confirmation.verdict]}</b></span>
+      <span className="text-adm-muted">· mood {c('mood').better} / {c('mood').worse} (median {c('mood').median > 0 ? '+' : ''}{c('mood').median}), retention {c('played').better} / {c('played').worse} seeds better / worse</span>
+      <span className="font-semibold text-adm-ink">· {x.good?.good ? `Good: Better on both sets (attempt ${x.attempt ?? 1})` : `Not good: Better is needed on both sets (attempt ${x.attempt ?? 1})`}</span>
+    </p>
+  )
+}
+
 /** (A) The answer first: better, worse, mixed, same or not better than the previous iteration, by the board's rule. */
 export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   const run = d.iteration
@@ -195,6 +214,7 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
         )}
         {run.rule?.careGuard === 'rate' && <CareCountNote run={run} />}
         {run.rule?.attempt && <SecondaryLine run={run} />}
+        <ConfirmationLine run={run} />
       </div>
     </section>
   )

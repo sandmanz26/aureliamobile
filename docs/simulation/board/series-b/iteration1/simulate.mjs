@@ -283,6 +283,10 @@ function run(P, plan, playbook, data = null, lab = null) {
   const FACT_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'through', 'later', 'today', 'tonight', 'this', 'that', 'with', 'your', 'then', 'first', 'again', 'still', 'week', 'just', 'what', 'when', 'have', 'been', 'from', 'about', 'there', 'their', 'some', 'like', 'into', 'more', 'less', 'over', 'after', 'before', 'once', 'well', 'good', 'done', 'time', 'days', 'night', 'nights', 'evening', 'morning', 'hard'])
   /** J438: a told sentence with nothing in it to say back ("same", "meh"): a bridge only when there is nothing else. */
   const TRIVIAL = /^(the )?(same|ok|okay|meh|fine|eh|so-?so|idk|dunno)$/i
+  /** J439 (every seed of the 7th, N11): a told sentence that says nothing to reflect (“About the same”, “Not sure”, “So so”). */
+  /** J439: a question typed without a question mark (“can it be shorter”, “does it matter if i do it in bed”). */
+  const ASKS_RE = /^(is it|is that|should i|can i|can it|could it|do i|does it|will it|how do i|what if i)\b/i
+  const EMPTY_TOLD = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much)( really| tbh| i guess)?$/i
   const nx = { used: new Map(), q: new Map(), answeredQ: new Set(), sent: new Set(), facts: [], teaser: null, lastBand: null, talk: 0, toks: new Map(), tok: 0, cue: null, lastWords: null }
   const routine = routineOf(P)
   const evening = P.id !== 'lina' && (routine.play >= 17 * 60 || routine.play < 4 * 60)
@@ -365,6 +369,15 @@ function run(P, plan, playbook, data = null, lab = null) {
   const partsOfMsg = (t, core) => { if (!core || !t.startsWith(core.slice(0, Math.min(core.length, 6)))) return { head: t, add: null }; const rest = t.slice(core.length).replace(/^\.?\s+/, ''); return { head: core, add: rest || null } }
   const DEFLECT_RE = /^(idk|dunno|no idea|not sure|pass|skip|later|not now|next q|meh|no clue|ask me later|hmm i don.t know|can i skip|i am not sure|let me think|i could not tell|hard to (say|put)|unclear|no data|don.t know|can.t say|cant say)/i
   const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1)
+  /** J439 (every seed of the 7th, N52): a short answer that is a whole clause (“hotel bed is weird”) is said back as a
+   *  reaction with their words as a fragment (“Weird, the hotel bed.”), never as their clause with “, then.”. */
+  const fragOf = (said) => {
+    const m = /^(.+?)\s+(?:is|are|was|were)\s+(.+)$/i.exec(said)
+    if (!m || /^(it|this|that|i|you|he|she|we|they|there|everything|nothing|something)$/i.test(m[1].trim())) return null
+    const subj = m[1].trim()
+    const det = /^(the|a|an|my|your|his|her|our|their|this|that)\b/i.test(subj) ? subj : `the ${subj}`
+    return `${cap1(m[2].trim())}, ${CO.echoWords(det)}.`
+  }
   // J435: what the coach says back to a check-in: up, the same, still low (the same in the bottom two) or down; close to
   // the person's sleep, the short version that lets them go. `nx.late` is set per chapter by naturalize().
   const afterKey = (e) => { const dir = visDir(e); return dir > 0 ? 'up' : dir < 0 ? 'down' : visBand(e, 'after') <= 1 ? 'low' : 'same' }
@@ -397,7 +410,9 @@ function run(P, plan, playbook, data = null, lab = null) {
       // J436 (N36): a message with a question and something told: the answer first (T5), then their words said back.
       const { head, add } = partsOfMsg(t, r.core)
       const told = [head, add].filter((x) => x && !CO.answerBack(x))
-      const refl = told.map((x) => CO.reflectionOf(x)).find(Boolean)
+      // J439 (every seed of the 7th, N36): a long message that carries its question inside (a story bank line) is said
+      // back from the whole line's reflection when its parts have none.
+      const refl = told.map((x) => CO.reflectionOf(x)).find(Boolean) ?? (told.length ? CO.reflectAny(t) : null)
       return refl ? `${ab} ${refl.split(/(?<=[.!?])\s+/)[0]}` : ab
     }
     // J435: "how did it go?" after a told life event is answered by what kind of event it was and how it went.
@@ -421,7 +436,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     const refl = CO.reflectionOf(add) ?? CO.reflectionOf(head) ?? CO.reflectAny(t)
     if (refl) return refl
     const said = head.replace(/[.!?]+$/, '').replace(/^\W+/, '')
-    if (said.split(/\s+/).length <= 4 && /^[a-z’' ,]+$/i.test(said)) return say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) })
+    if (said.split(/\s+/).length <= 4 && /^[a-z’' ,]+$/i.test(said)) return fragOf(said) ?? say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) })
     return ''
   }
   /** J436 (N36): a word back for a short answer when the next thing is a new question or a card (never nothing). */
@@ -433,12 +448,12 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (e.reply.kind === 'tap') return t in CO.CHIP_SAY && CO.CHIP_SAY[t] ? CO.CHIP_SAY[t] : say1(CO.CHIP_ECHO.filter((x) => x.t), salt, { chip: t, chipLc: t.toLowerCase() })
     if (e.reply.style === 'deflect' || DEFLECT_RE.test(t)) return 'That’s fine.'
     const said = t.replace(/[.!?]+$/, '').replace(/^\W+/, '')
-    if (/^[a-z’' ,]+$/i.test(said) && said.split(/\s+/).length <= 5) return say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) })
+    if (/^[a-z’' ,]+$/i.test(said) && said.split(/\s+/).length <= 5) return fragOf(said) ?? say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) })
     // J438 (every seed, N4): a longer answer is said back, never met with a bare "Okay.".
     const refl = CO.reflectAny(t)
     if (refl) return refl
     const head4 = said.split(/[.!?,;]/)[0].trim().split(/\s+/).slice(0, 5).join(' ')
-    return /^[a-z’' ]+$/i.test(head4) && head4.split(/\s+/).length >= 2 ? `${cap1(CO.echoWords(head4))}, then.` : 'Okay.'
+    return /^[a-z’' ]+$/i.test(head4) && head4.split(/\s+/).length >= 2 ? fragOf(head4) ?? `${cap1(CO.echoWords(head4))}, then.` : 'Okay.'
   }
   let ch0 = 0
   /** When this chapter plays: an early chapter (two planned on one day) moves to before the usual chat (timeline.ts). */
@@ -602,7 +617,9 @@ function run(P, plan, playbook, data = null, lab = null) {
           // J435: the offer says what the chapter is about once. A framing line next to the preview made a five-sentence
           // paragraph ("Today is about the body side of settling. Let the mattress and pillow hold you. …"): it goes.
           for (const fr of [...frameLines, ...revisitLines]) if (first.text.includes(fr)) first.text = first.text.replace(fr, '').replace(/\s{2,}/g, ' ').trim()
-          first.text = `${pv} ${first.text}`
+          // J439 (every seed of the 7th, T5): after any word back or answer to their question (the tokens that open the
+          // bubble), never before it (“Can I skip this one?” → the answer first).
+          first.text = first.text.replace(/^((?:\u0002\d+\u0002\s?)*)/, (m) => `${m}${pv} `)
         }
         ;(first.merged ??= []).push(...ids)
       }
@@ -653,7 +670,7 @@ function run(P, plan, playbook, data = null, lab = null) {
     }
     // 2. one callback to a fact the person told (C2), the oldest first
     const day = pl.attempts[0]?.day ?? c.day
-    const f = calledBack ? null : nx.facts.filter((x) => !x.done && x.ch < ch).sort((a, b) => (a.kind === 'event' && b.kind !== 'event' && day > a.to ? -1 : b.kind === 'event' && a.kind !== 'event' && day > b.to ? 1 : 0) || a.ch - b.ch).find((x) => x.kind !== 'event' || day > x.to || ch - x.ch >= 3) ?? null
+    const f = calledBack ? null : nx.facts.filter((x) => !x.done && x.ch < ch).sort((a, b) => (a.kind === 'event' && b.kind !== 'event' && day > a.to ? -1 : b.kind === 'event' && a.kind !== 'event' && day > b.to ? 1 : 0) || a.ch - b.ch).find((x) => x.kind !== 'event' || day > x.to || ch - x.ch >= 2) ?? null // J439: an event still on, from two chapters on (three left a short journey with none)
     if (f) {
       const ce = log.find((x) => x.ui === 'confirm' && !x.quiet && x.text.trim().endsWith('?'))
       const said = f.said.replace(/[.!?]+$/, '')
@@ -729,6 +746,14 @@ function run(P, plan, playbook, data = null, lab = null) {
         }
       }
     }
+    // 4c. J439 (every seed of the 7th, T1): the goal-reached message and the question that follows it (keep a light version, or
+    // a new goal?) are one message, sent with the question (the next morning), so a reply read in the morning never makes
+    // three bubbles (the answer, the news, the question). The news keeps its words; nothing is decided differently.
+    {
+      const fl = log.find((x) => x.window === 'After' && x.ui === 'flip' && !x.quiet && !x.card && x.text)
+      const q = fl ? log.slice(log.indexOf(fl) + 1).find((x) => x.window === 'After' && !x.quiet) : null
+      if (fl && q && q.id === '100' && q.ui === 'chips' && !/[^.?!]$/.test(fl.text)) { q.text = `${fl.text} ${q.text}`; fl.quiet = true }
+    }
     // J436 (N43): 4b can leave the entry it took the answer from with no words: it is not a bubble either.
     for (let i = log.length - 1; i >= 0; i--) if (!log[i].text && !log[i].card && (!log[i].reply || log[i].reply.kind === 'n/a') && !log[i].userFirst) log.splice(i, 1)
     // 5. a hard day: the data card after a low check-in waits behind a hold line (C8)
@@ -765,7 +790,16 @@ function run(P, plan, playbook, data = null, lab = null) {
         // whole message.
         const short = told.replace(/\s*[:;]-?[()DPp]|\p{Extended_Pictographic}|\uFE0F/gu, '').split(/(?<=[.!?])\s+/).map((x) => x.replace(/[.!?]+$/, '').trim()).filter((x) => x && x.split(/\s+/).length <= 6).sort((a, b) => (TRIVIAL.test(a) - TRIVIAL.test(b)) || Math.abs(a.split(/\s+/).length - 3) - Math.abs(b.split(/\s+/).length - 3))[0]
         const okBridge = (x) => (x && !/\b(but|at least|i understand|i know how)\b/i.test(x) ? x : null)
-        const bridge = okBridge(CO.reflectionOf(add)) ?? okBridge(CO.reflectionOf(head)) ?? okBridge(CO.reflectAny(note)) ?? (topic ? `You asked about ${topic}.` : short ? `${cap1(CO.echoWords(short))}, then.` : null)
+        // J439 (every seed of the 7th, N11): a sentence with nothing to reflect is no bridge (“About the same, then.”): the
+        // first told sentence that says something (its first clause when it is long, “You had the television on, then.”),
+        // else what they asked about (a question without a question mark too: “can it be shorter”), else the referral alone.
+        const toldSs = told.replace(/\s*[:;]-?[()DPp]|\p{Extended_Pictographic}|\uFE0F/gu, '').split(/(?<=[.!?])\s+/).map((x) => x.replace(/[.!?]+$/, '').trim()).filter((x) => x && !EMPTY_TOLD.test(x) && !ASKS_RE.test(x))
+        const clause = toldSs.map((x) => x.split(/,\s*|\s+(?:but|and|so)\s+/i)[0].trim()).find((x) => x.split(/\s+/).length >= 2 && x.split(/\s+/).length <= 6) ?? null
+        const short2 = short && !EMPTY_TOLD.test(short) && !ASKS_RE.test(short) ? short : clause
+        const topic2 = topic ?? (short2 ? null : CO.questionTopic(note))
+        // Only when nothing else was told, their filler said back as before (“Meh, then.”).
+        const fallback = short && !ASKS_RE.test(short) ? short : null
+        const bridge = okBridge(CO.reflectionOf(add)) ?? okBridge(CO.reflectionOf(head)) ?? okBridge(CO.reflectAny(note)) ?? (topic2 ? `You asked about ${topic2}.` : short2 ? `${cap1(CO.echoWords(short2))}, then.` : fallback ? `${cap1(CO.echoWords(fallback))}, then.` : null)
         if (ans) log.splice(log.indexOf(ans), 1)
         const after = log.filter((x) => x.window === 'After' && !x.quiet && log.indexOf(x) > log.indexOf(lastRating))
         if (!bridge) { for (const x of after.slice(1)) if (!x.card) log.splice(log.indexOf(x), 1) }
@@ -851,7 +885,10 @@ function run(P, plan, playbook, data = null, lab = null) {
         // J438 (every seed, T1): an answer the person sends after bedtime is read and answered in the morning, where the
         // data card and the plan's change follow at once: the answer opens the card's message (two bubbles, not three).
         const cardNext = ans?.id === 'AI-answer' ? log.slice(log.indexOf(ans) + 1).find((x) => x.window === 'After' && !x.quiet && (x.card || x.text)) : null
-        if (ans?.id === 'AI-answer' && lat !== undefined && lat >= toBed - 5 && cardNext?.card && steerOut && steerOut.change !== 'none' && steerOut.change !== 'keep' && steerOut.change !== 'referral') {
+        // J439 (every seed of the 7th, N30): the plan change no longer follows in the morning (it is said with the next offer),
+        // so the answer always keeps its own bubble right after the check-in; merging it into a morning card left a
+        // check-in answered seven hours later when the timeline placed their reply before bed.
+        if (false && ans?.id === 'AI-answer' && lat !== undefined && lat >= toBed - 5 && cardNext?.card && steerOut && steerOut.change !== 'none' && steerOut.change !== 'keep' && steerOut.change !== 'referral') {
           const vent = (splitNote(lastRating.reply.t).note ?? '').split(/\s+/).length >= 6
           const low = visDir(lastRating) < 0 || (visDir(lastRating) <= 0 && visBand(lastRating, 'after') <= 1)
           // After a long message the card is not on the same bubble as the answer (C8): it waits.
@@ -1074,7 +1111,10 @@ function run(P, plan, playbook, data = null, lab = null) {
           const tail = ev.type === 'good' ? say1(CO.EVENT_GOOD, ch) : MODE.agent ? say1(CO.EVENT_PLAN, ch) : say1(CO.EVENT_GOOD, ch)
           return CK.joinText(r ?? `${base.replace(/[.!?]$/, '')}.`, tail)
         })() : null
-        evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: natAck ?? ack, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
+        // J439 (every seed of the 7th, N33): two events in the calendar make one line, not the same sentence twice.
+        const prevCal = !said && MODE.agent && MODE.compose && ev.type !== 'good' ? evLog.find((x) => x.calWhat) : null
+        if (prevCal) { prevCal.calWhat.push(ev.what.toLowerCase()); prevCal.text = `Your calendar looks full this week (${prevCal.calWhat.join('; ')}), so today’s is a shorter one.` }
+        evLog.push({ id: 'EV', slot: 1, window: 'Before', agent: MODE.agent ? 'Insight agent' : AGENTS.FC, ui: 'say', text: prevCal ? '' : natAck ?? ack, ...(!said && MODE.agent && MODE.compose && ev.type !== 'good' && !prevCal ? { calWhat: [ev.what.toLowerCase()] } : {}), akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: the coach answers what the person said.' }, sys: `life event ${ev.type} (${said ? 'told' : 'calendar'})${MODE.agent ? ` → Insight agent: ${before} → ${minutes} min` : ''}`, event: { type: ev.type, what: ev.what, label: ev.label, from: ev.from, to: ev.to, known: said ? 'told' : 'calendar' }, ...(said ? { said, userFirst: true } : {}) })
       }
     }
     // The clash penalty stays a persona trait (Siti attends to nothing in the kids' bedtime); the brain's reminder time decides whether the reminder lands in it.

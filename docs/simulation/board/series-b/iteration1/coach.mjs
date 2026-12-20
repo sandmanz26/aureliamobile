@@ -475,7 +475,7 @@ export const QUESTION_TOPIC = [
   [/in the garden/i, 'doing it in the garden'], [/on the bus/i, 'doing it on the bus'], [/in the library/i, 'doing it in the library'],
   [/headphones|earplugs/i, 'headphones'], [/music on/i, 'having music on'], [/lights on/i, 'leaving the lights on'], [/daylight/i, 'doing it in daylight'],
   [/fall ?asleep (halfway|during)/i, 'falling asleep partway'], [/skip the talking|mute the voice/i, 'fewer words'], [/speed it up/i, 'speeding it up'],
-  [/twice in a day/i, 'doing it twice in a day'], [/sit or lie/i, 'sitting or lying'], [/kettle boils/i, 'the length'], [/next room/i, 'the noise next door'],
+  [/twice in a day/i, 'doing it twice in a day'], [/be shorter|a shorter one|shorter one/i, 'a shorter one'], [/sit or lie/i, 'sitting or lying'], [/kettle boils/i, 'the length'], [/next room/i, 'the noise next door'],
 ]
 /** J438: a short answer said back in the coach's spelling ("so so" → "so-so"). */
 export const echoWords = (t) => toYou(t.replace(/\bso so\b/gi, (m) => `${m[0]}o-so`))

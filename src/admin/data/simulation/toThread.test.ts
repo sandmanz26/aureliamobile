@@ -40,9 +40,14 @@ describe('toItems: every action kind maps to the app’s own shapes', () => {
   }
 
   it('covers asks, typed, confirm, rating, insight/data, player, reminder, safety, end and build', () => {
-    for (const k of ['ai:typed', 'ai:chips', 'ai:confirm', 'ai:rating', 'ai:data', 'ai:insight', 'ai:change', 'ai:flip', 'user', 'silent', 'player', 'reminder', 'steer:referral', 'end', 'build']) {
+    // J439: the goal-reached news is said with the question after it (one message, chips 'Light version' / 'New goal'), so
+    // no flip message stands alone any more; its words are in that question's message.
+    for (const k of ['ai:typed', 'ai:chips', 'ai:confirm', 'ai:rating', 'ai:data', 'ai:insight', 'ai:change', 'user', 'silent', 'player', 'reminder', 'steer:referral', 'end', 'build']) {
       expect(kinds.has(k), k).toBe(true)
     }
+    const flips = d.personas.flatMap((p) => p.chapters.flatMap((c) => c.log.filter((e) => e.ui === 'flip')))
+    expect(flips.length).toBeGreaterThan(0)
+    for (const p of d.personas) for (const c of p.chapters) { const f = c.log.find((e) => e.ui === 'flip'); const q = c.log.find((e) => e.id === '100'); if (f && q) { expect(f.quiet).toBe(true); expect(q.text.startsWith(f.text)).toBe(true) } }
   })
 
   it('asks carry their options as the chat’s tap-to-send prompts until answered', () => {

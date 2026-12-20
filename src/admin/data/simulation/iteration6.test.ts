@@ -13,8 +13,8 @@ const pre = JSON.parse(readFileSync(resolve(__dirname, '../../../../docs/simulat
 describe('Iteration 6th: a known life event stays in view (J432)', () => {
   it('is registered against 5th, newest first, with its own Results section and not 5th’s way-back table', () => {
     const it6 = ITERATIONS.find((x) => x.id === 'series-b-iteration-6')!
-    // J438: the 5th's attempt 2 was added after it, so 6th is second newest.
-    expect(ITERATIONS.slice(0, 2).map((x) => x.id)).toEqual(['series-b-iteration-5b', 'series-b-iteration-6'])
+    // J438: the 5th's attempt 2 was added after it, and J439 the 7th's attempt 1, so 6th is third newest.
+    expect(ITERATIONS.slice(0, 3).map((x) => x.id)).toEqual(['series-b-iteration-7a1', 'series-b-iteration-5b', 'series-b-iteration-6'])
     expect(d6.iteration!.baseline).toBe('series-b-iteration-5')
     expect(hasModule(it6, 'lifeView')).toBe(true)
     expect(hasModule(it6, 'wayBack')).toBe(false)

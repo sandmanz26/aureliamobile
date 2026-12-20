@@ -352,6 +352,30 @@ export const NEXT_PLAN_7B: PlanItem[] = [
   },
 ]
 
+/** J439: what follows the 7th's attempt 1 (good on discovery and confirmation; carried to the 8th). */
+export const NEXT_PLAN_8: PlanItem[] = [
+  {
+    id: 'carry-lv3', kind: 'fix', title: 'Carried: learner L-v3 is the product from the 8th', short: 'Good on discovery and on fresh confirmation seeds, under A-resp; the same as our rules are.', when: 'From the 8th',
+    detail: 'The 8th is judged against the 7th’s attempt 1 (5th attempt 2 plus L-v3). Mood per person rose about +0.09 a check-in (76 / 24 and 69 / 31 seeds), retention held or rose, the pause rate did not rise. Pre-registered in docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.md.',
+  },
+  {
+    id: 'checkin-info', kind: 'change', title: 'The learner is limited by what a check-in tells it', short: 'The lead’s hidden response rose 0.064 → 0.121; the best of the plan’s own leads gives about 0.37.', when: '8th',
+    detail: 'Four check-ins in five are a face or a word, read as a band two points wide, so most recorded changes are 0. A check-in that also asks about the practice (did this one suit you?) or reads finer would tell the learner more; it needs an assumption, pre-registered with a zero-effect reading, or real check-ins.',
+  },
+  {
+    id: 'mood-reality', kind: 'gap', title: 'Decide which reality a mood step is judged in', short: 'As our rules are, no product change can move mood: only A-resp lets a practice matter.', when: 'Lead',
+    detail: 'The 7th was judged under A-resp, pre-registered, as J430 did for a selection change. Steps that act on retention are judged as our rules are. A standing choice (A-resp for every step from the 8th, or per step as pre-registered) is the lead’s; the pilot is what can tell which practice helps whom.',
+  },
+  {
+    id: 'pilot', kind: 'gap', title: 'Collect real check-ins per practice', short: 'Which practice helps whom is what the learner needs and the simulator cannot give.', when: 'Pilot',
+    detail: 'docs/pilot/REAL-CHECKIN-PILOT.md: a check-in after each chapter, with the practice it followed.',
+  },
+  {
+    id: 'referral-dip', kind: 'change', title: 'Still waiting: ask for a number before a safety pause', short: 'Needs the clinical lead.', when: 'Clinical lead',
+    detail: 'Unchanged (O79).',
+  },
+]
+
 export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
 /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
 export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
@@ -376,8 +400,12 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     target: 'Iteration 6th', expect: NEXT_EXPECT_6, plan: NEXT_PLAN_6, ran: 'Ran on 20 Dec 2026 as Iteration 6th, as pre-registered: Not better. Almost nothing moved (mood per person 1 / 2, end outcome 1 / 0, chapters played 2 / 1); the need to keep a known life event in view fell from 17.7 to 0.6. Its Results tab checks each guess.',
     planTip: 'The product owner chose 6th before 5th ran: a known life event stays in view, built on 5th and compared with it. Pre-registered in its own commit, with its own power check first, judged by rule version 2 on fresh seeds.',
   },
+  'series-b-iteration-7a1': {
+    target: 'After Iteration 7th', expect: [], plan: NEXT_PLAN_8, ran: null,
+    planTip: 'The 7th is good at its first attempt: a learner that keeps what works is Better than 5th attempt 2 on 100 discovery seeds and on 100 fresh confirmation seeds, under A-resp (as our rules are, the same by construction). It is carried to the 8th. What it teaches: mood moves only through which practice a person gets, and the coach learns that only from check-ins, which today say little.',
+  },
   'series-b-iteration-5b': {
-    target: 'After Iteration 5th, attempt 2', expect: [], plan: NEXT_PLAN_7B, ran: null,
+    target: 'After Iteration 5th, attempt 2', expect: [], plan: NEXT_PLAN_7B, ran: 'Followed by Iteration 7th (J439): attempt 1, a learner that keeps what works, good on discovery and confirmation.',
     planTip: 'Attempt 2 (the way back plus pace by routine and one chapter a day) is Better than the 5th’s control under rule v3.1, and not better than the 5th itself at 20 seeds. One chapter a day carried what it added. Next: decide whether a 7th tests one chapter a day alone, or wait for real check-ins.',
   },
   'series-b-iteration-6': {

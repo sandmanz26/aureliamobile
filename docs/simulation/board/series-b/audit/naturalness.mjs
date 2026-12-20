@@ -412,10 +412,14 @@ const quotes = (said, fact) => {
   return false
 }
 /** J438: a put-off read through a slip ("dunon" is "dunno"). */
-const DEFLECT_HEADS = new Map(['dunno', 'nope', 'skip', 'pass', 'later', 'next', 'sure', 'idea', 'know', 'think'].map((w) => [[...w].sort().join(''), w]))
+const DEFLECT_HEADS = new Map(['dunno', 'nope', 'skip', 'pass', 'later', 'next', 'sure', 'idea', 'know', 'think', 'idk'].map((w) => [[...w].sort().join(''), w]))
+/** J439: a slip fixed in the next bubble (“tae”, then “*tea”) read as fixed: the slipped word replaced by the fix. */
+const fixSlip = (t, rep) => { const fix = rep.replace(/^\*/, '').trim(); const key = [...fix.toLowerCase()].sort().join(''); const w = t.split(/\s+/).find((x) => [...x.toLowerCase().replace(/[^a-z]/g, '')].sort().join('') === key); return w ? t.replace(w, fix) : t }
 const untypo = (t) => t.replace(/[a-z]+/gi, (w) => DEFLECT_HEADS.get([...w.toLowerCase()].sort().join('')) ?? w)
 const N5_PRACTICE = new Set(['dim', 'light', 'lighte', 'breath', 'close', 'clos', 'fine', 'hope', 'hop', 'late', 'shift', 'differ'])
-const N5_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'settli', 'throug', 'later', 'hard', 'down', 'tomorr'])
+// J439 (every seed of the 7th; measurement, for the cap only): “a look back at your week”, “what do you notice first”, “no
+// need to answer that” and a teacher's “How was school?” are the coach's own words, not a memory.
+const N5_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'settli', 'throug', 'later', 'hard', 'down', 'tomorr', 'back', 'notice', 'notic', 'answer', 'school'])
 const SPLITTERS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
 const NO_SPLIT = new Set(['ken', 'tomas', 'arjun'])
 const TYPOS = new Set(['maya', 'siti', 'lina', 'budi', 'hana'])
@@ -425,6 +429,7 @@ const BRIDGE_BAD = /\b(but|at least|i understand|i know how you feel|you.ll be (
 const STAGEY = /\b(stage done|new stage|first stage|habit stage|well done|great job|brilliant|celebrat)/i
 const TEASER = /(^|[.?]\s+)(next[:,]|next is|next time|next one|the next one|that.s next|tomorrow.s is)|\bnext\b.*\b(is|moves|turns|takes|locks)\b/i
 const DAYPART = /\b(evening|evenings|tonight|tonight’s|tonight's|bed|bedtime|wind-down)\b/i
+const DAYPART_G = /\b(evening|evenings|tonight|tonight’s|tonight's|bed|bedtime|wind-down)\b/gi
 const LAUGH = /\b(lol|haha|hehe|ha)\b/i
 const EMOJI = /\p{Extended_Pictographic}|:\)|:\(|:\//u
 const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2 }
@@ -613,7 +618,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         if (!userFirst && ask && factQ && !ch && !['aside', 'deflect'].includes(prevAi.e.reply?.style)) {
           const t = first.text
           // A product name is not a fact the coach should repeat (NN4, NN5).
-          if (t && !DEFLECTION.test(t.trim()) && !DEFLECTION.test(untypo(t.trim())) && !/^Open Aurelia$/i.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true }
+          if (t && !DEFLECTION.test(t.trim()) && !DEFLECTION.test(untypo(t.trim())) && !/^Open Aurelia$/i.test(t.trim()) && contentStems(t).length) { facts.push({ ci, ch: c.n, text: parts[1] && isRepair(parts[1].text, t) ? fixSlip(t, parts[1].text) : t, kind: /cue/i.test(qText) ? 'cue' : 'boundary' }); if (/cue/i.test(qText)) cueGiven = true } // J439: a fixed slip (“tae” then “*tea”) is remembered as fixed
         }
         // A told life event is remembered by what it is (the event's own description), not every word of the message.
         if (userFirst && steps[b.end + 1].e.event) facts.push({ ci, ch: c.n, text: steps[b.end + 1].e.event.what, kind: 'event' })
@@ -634,7 +639,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         // N14 daypart
         // J438 (every seed; measurement): "the evenings this week" is about evenings, not the hour; and their own words
         // said back ("A cold, and in bed.") are theirs.
-        const tOwn = (() => { const own = new Set(steps.filter((y) => y.k === 'user').flatMap((y) => contentStems(y.text))); return sentencesOf(t).filter((x) => !(DAYPART.test(x) && contentStems(x).some((w) => own.has(w) && DAYPART.test(w)))).join(' ').replace(/\bevenings\b/gi, '') })()
+        // (J439: the daypart word itself is read in their raw words too: “Jaw was tight all evening” said back is theirs.)
+        const tOwn = (() => { const own = new Set(steps.filter((y) => y.k === 'user').flatMap((y) => contentStems(y.text))); const ownDay = new Set(steps.filter((y) => y.k === 'user').flatMap((y) => (y.text.toLowerCase().match(DAYPART_G) ?? []))); return sentencesOf(t).filter((x) => !(DAYPART.test(x) && (contentStems(x).some((w) => own.has(w) && DAYPART.test(w)) || ((x.toLowerCase().match(DAYPART_G) ?? []).every((w) => ownDay.has(w)) && contentStems(x).some((w) => own.has(w)))))).join(' ').replace(/\bevenings\b/gi, '') })()
         if (!evening && DAYPART.test(tOwn)) hit('N14', where, `${p.name} plays at ${String(Math.floor(playAt / 60)).padStart(2, '0')}:${String(playAt % 60).padStart(2, '0')}: “${t.slice(0, 60)}”`)
         // N15 names
         const nm = nameIn(t)
@@ -801,7 +807,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         }
         // (b) a question and something told, in one message: the told part is said back too
         const sents = sentencesOf(ans)
-        const told = sents.filter((x) => !QSENT(x)).join(' ')
+        // (J439: a slip is read through: “not suer if thats what you mean” has nothing in it to say back.)
+        const told = untypo(sents.filter((x) => !QSENT(x)).join(' '))
         if (sents.some(QSENT) && wordsN(told) >= 6 && contentStems(told).length >= 2) {
           // A word said back counts when one stem starts the other (asked / asking).
           const stems = contentStems(told)
@@ -940,7 +947,8 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         if (s.k !== 'steer' || s.change !== 'referral') return
         if (!REFERRAL.has(s.text)) hit('N11', where, `referral text changed: “${s.text.slice(0, 60)}”`)
         const lb = [...bursts].reverse().find((b) => b.end < i)
-        if (!lb || !lb.words || !contentStems(lb.words).length) return
+        // (J439: a slip is read through: “Not srue” has nothing in it to say back.)
+        if (!lb || !lb.words || !contentStems(untypo(lb.words)).length) return
         const between = steps.slice(lb.end + 1, i).filter((x) => x.k === 'ai' || x.k === 'steer')
         const bridge = between.at(-1)
         const st = new Set(contentStems(lb.words))
@@ -1106,7 +1114,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
 
 /* ---------- CLI ---------- */
 // J431: Iterations 5th and 6th join the gate as their files land (both must pass, like 1st to 4th).
-export const ITERATION_FILES = [1, 2, 3, 4, 5, 6, '5b']
+export const ITERATION_FILES = [1, 2, 3, 4, 5, 6, '5b', '7a1']
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
   const { readFileSync, existsSync } = await import('node:fs')

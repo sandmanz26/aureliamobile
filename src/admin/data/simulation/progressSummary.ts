@@ -28,11 +28,13 @@ const POWER31_UNDER = (POWER31_FILE as { underpowered: boolean }).underpowered
 
 /* ------------------------------------------------------------ the series, one row per iteration */
 
-export const iterationN = (id: string) => Number(id.match(/(\d+)b?$/)?.[1] ?? 1)
-/** J438: the attempt an id names ('series-b-iteration-5b' is the 5th's attempt 2), else 1. */
-export const attemptOf = (id: string) => (/\d+b$/.test(id) ? 2 : 1)
-/** The key a step's facts are cited by: '5' for the 5th, '5b' for its attempt 2. */
-export const stepKey = (id: string) => id.match(/(\d+b?)$/)?.[1] ?? '1'
+export const iterationN = (id: string) => Number(id.match(/(\d+)(?:b|a\d+)?$/)?.[1] ?? 1)
+/** J438: the attempt an id names ('series-b-iteration-5b' is the 5th's attempt 2; J439: '7a1' the 7th's attempt 1), else 1. */
+export const attemptOf = (id: string) => (/\d+b$/.test(id) ? 2 : Number(id.match(/\d+a(\d+)$/)?.[1] ?? 1))
+/** The key a step's facts are cited by: '5' for the 5th, '5b' for its attempt 2, '7a1' for the 7th's attempt 1. */
+export const stepKey = (id: string) => id.match(/(\d+(?:b|a\d+)?)$/)?.[1] ?? '1'
+/** J439: the 7th on runs attempts that carry their own power check (seriesB-power7a<k>.json, tested equal to this). */
+export const ATTEMPT_UNDERPOWERED: Record<string, boolean> = { 'series-b-iteration-7a1': true }
 
 export interface PostHocCheck { id: CheckId; better: number; worse: number; n: number; p: number }
 export interface PostHocLine { id: string; n: number; rule: 3; verdict: Verdict; checks: PostHocCheck[]; /** J438: '3.1' for the rate guard. */ amendment?: '3.1' }
@@ -85,17 +87,17 @@ export function seriesRows(its: IterationEntry[] = ITERATIONS): SeriesRow[] {
     return {
       id: it.id,
       n,
-      short: att > 1 ? `${ordinal(n)}, attempt ${att}` : ordinal(n),
+      short: att > 1 || /a\d+$/.test(it.id) ? `${ordinal(n)}, attempt ${att}` : ordinal(n),
       changed: changedLine(it),
       ran: it.ran.split(' · ')[0],
       baseline: !!it.changes.baseline,
       ...(s ? { against: ordinal(iterationN(s.baseline)), verdict: s.verdict, rule: s.rule ? 3 : ruleVersionFor(n), mood: s.points.mood, played: s.points.played } : {}),
       ...(s?.rule === 'v3.1' ? { amendment: '3.1' as const } : {}),
-      ...(att > 1 ? { attempt: att } : {}),
+      ...(att > 1 || /a\d+$/.test(it.id) ? { attempt: att } : {}),
       ...(ph ? { postHoc: ph } : {}),
       ...(ph31 ? { postHoc31: ph31 } : {}),
       // J438: an attempt 2 has its own power check (rule v3.1, seriesB-power31.json), not its first attempt's.
-      underpowered: att > 1 ? POWER31_UNDER : !!MECHANISM_POWER.find((m) => m.it === n)?.file.underpowered,
+      underpowered: it.id in ATTEMPT_UNDERPOWERED ? ATTEMPT_UNDERPOWERED[it.id] : att > 1 ? POWER31_UNDER : !!MECHANISM_POWER.find((m) => m.it === n)?.file.underpowered,
     }
   })
 }
@@ -166,7 +168,7 @@ export function findings(rows: SeriesRow[] = seriesRows()): Finding[] {
   out.push({
     id: 'mood', icon: 'mood',
     text: moodUp === 0 ? `No step has lifted mood per person yet: 0 of ${steps.length}.` : `${moodUp} of ${steps.length} steps lifted mood per person.`,
-    tip: 'Mood per person: each person’s mean felt change per check-in, averaged over people; the rule’s primary until 6th and a co-primary from 7th.',
+    tip: 'Mood per person: each person’s mean felt change per check-in, averaged over people; the rule’s primary until 6th and a co-primary from 7th. As our rules are nothing a product does moves it; the 7th, a learner that keeps what works, moved it under A-resp (each person reacts to each practice), the reality it was pre-registered in, and again on fresh confirmation seeds.',
     cites: [stepCite, { key: 'steps.moodUp', value: moodUp }],
   })
 
@@ -254,6 +256,7 @@ export const PREREGISTERED: { n: number; file: string }[] = [
   { n: 4, file: 'J430-iteration4-rerun.md' },
   { n: 5, file: 'J431-iteration5.md' },
   { n: 6, file: 'J432-iteration6.md' },
+  { n: 7, file: 'J439-iteration7-attempt1.md' },
 ]
 
 export type NextStatus = 'ran' | 'pre-registered' | 'not-planned'

@@ -34,6 +34,9 @@ const POWER3 = load('seriesB-power3.json')
 // of IT (numeric keys) so every check of 1st to 6th reads exactly what it read before.
 const IT5B = existsSync(resolve(SRC, 'seriesB-iteration5b.json')) ? load('seriesB-iteration5b.json') : null
 const POWER31 = IT5B ? load('seriesB-power31.json') : null
+// J439: Iteration 7th's attempts (discovery and confirmation, rule v3.1 in the pre-registered reality), each with its own
+// power check. Kept out of IT for the same reason.
+const IT7 = Object.fromEntries(['7a1', '7a2', '7a3'].filter((k) => existsSync(resolve(SRC, `seriesB-iteration${k}.json`))).map((k) => [k, { run: load(`seriesB-iteration${k}.json`), power: load(`seriesB-power${k}.json`) }]))
 
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const B = {
@@ -295,6 +298,27 @@ if (IT5B) {
   const small = [20, 30, 40, 50, 60, 80, 100].find(q)
   check('5 Verdict', `rule v3.1 power: adopted ${POWER31.adopted} seeds${POWER31.underpowered ? ', underpowered' : ''}, by the pre-registered rule, on the same planted changes as rule v3`, POWER31.adopted === (small ?? 200) && POWER31.underpowered === (!small && !q(200)) && POWER31.careGuard === 'rate' && eq(Object.keys(POWER31.arms), Object.keys(POWER3.arms)) && POWER31.seedsTotal === POWER3.seedsTotal, `qualified ${JSON.stringify(POWER31.qualified)}`)
 }
+for (const [k, { run: d7, power: pw }] of Object.entries(IT7)) {
+  // J439: the 7th's attempt, recomputed independently from its pre-registration.
+  const run = d7.iteration, pre = JSON.parse(readFileSync(resolve(here, `../prereg/${run.preregistered.split('/').pop().replace(/\.md$/, '.json')}`), 'utf8'))
+  const real = pre.reality.judged
+  const same = (mj, bj) => bj.verdict === mj.verdict && ['mood', 'played', 'end', 'care'].every((id) => { const a = mj.checks[id], b = bj.checks.find((c) => c.id === id); return a.better === b.t.better && a.worse === b.t.worse && eq(a.md, b.t.median) && eq(a.p, b.t.p) && eq(a.pAdj, b.pAdj) })
+  const md = myJudge3(run.seeds.rows.map((r) => r[real]), 'rate'), mcf = myJudge3(run.confirmation.rows.map((r) => r[real]), 'rate')
+  const bd = B.verdict.iterationVerdict(run)
+  check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: discovery judged by rule v3.1 in the pre-registered reality (${real}: ${md.verdict}), recomputed independently, as the board shows it`, run.defaultReality === real && eq(run.rule, { version: 3, careGuard: 'rate', attempt: run.attempt }) && same(md, bd.judgement) && same(md, run.discovery), `${bd.judgement.verdict} vs ${md.verdict}`)
+  check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: confirmation on fresh seeds recomputed independently (${mcf.verdict}); good = Better on both (${md.improved && mcf.improved})`, same(mcf, run.confirmation) && run.good.good === (md.improved && mcf.improved), `${run.confirmation.verdict} vs ${mcf.verdict}`)
+  const N = pw.adopted, ok = (n) => pw.table[n].t.better >= 0.8 && pw.table[n].null.better <= 0.05, small = pw.ns.find(ok)
+  check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: its power check adopted ${N}${pw.underpowered ? ' (underpowered)' : ''} by the pre-registered rule`, N === (small ?? pw.ns.at(-1)) && pw.underpowered === (small === undefined) && eq(pw.ns, pre.power.ns) && pw.resamples === pre.power.resamples, `table ${JSON.stringify(Object.fromEntries(pw.ns.map((n) => [n, [pw.table[n].t.better, pw.table[n].null.better]])))}`)
+  const D = run.seeds.seeds, Cf = run.confirmation.seeds
+  const used = new Set([...Object.values(IT).flatMap((x) => x.iteration?.seeds?.seeds ?? []), ...(IT5B?.iteration.seeds.seeds ?? []), ...pw.rows.map((r) => r.seed)])
+  check('1 Reproducibility', `Iteration 7th, attempt ${run.attempt}: ${N} discovery and ${N} confirmation seeds, as pre-registered, fresh and disjoint`, D.length === N && Cf.length === N && eq(D, Array.from({ length: N }, (_, i) => `${pre.seeds.discovery.split('-001')[0]}-${String(i + 1).padStart(3, '0')}`)) && eq(Cf, Array.from({ length: N }, (_, i) => `${pre.seeds.confirmation.split('-001')[0]}-${String(i + 1).padStart(3, '0')}`)) && ![...D, ...Cf].some((x) => used.has(x)) && !D.some((x) => Cf.includes(x)), `${D[0]} … ${D.at(-1)}; ${Cf[0]} … ${Cf.at(-1)}`)
+  if (pre.reality.asIs?.startsWith('reported beside it as the null check')) {
+    const keys = ['flip', 'care', 'drop', 'played', 'moodPerPerson', 'endScore']
+    const nul = [...run.seeds.rows, ...run.confirmation.rows].every((r) => keys.every((x) => eq(r.asIs.first[x], r.asIs.second[x])))
+    check('5 Verdict', `Iteration 7th, attempt ${run.attempt}: as our rules are, every outcome equal to the baseline on all ${2 * N} seeds (the null check)`, nul && run.discovery.other.verdict === 'same' && run.confirmation.other.verdict === 'same', `${run.discovery.other.verdict}, ${run.confirmation.other.verdict}`)
+  }
+  if (pre.treatment.learner) check('9 Pre-registration', `Iteration 7th, attempt ${run.attempt}: learner ${pre.treatment.learner.id} as pre-registered (optimism ${pre.treatment.learner.OPTIMISM})`, run.learner.id === pre.treatment.learner.id && run.learner.optimism === pre.treatment.learner.OPTIMISM, `${run.learner.id} ${run.learner.optimism}`)
+}
 // power check: the validity clause (each check must see r = 0.5 in ≥ 50% at 100 seeds) and the adoption criterion
 check('5 Verdict', 'power: file present and read by the board', !!B.power.POWER && JSON.stringify(B.power.POWER) === JSON.stringify(POWER), Object.keys(POWER).join(', '))
 {
@@ -445,6 +469,11 @@ if (IT[6]) {
     const pf = IT[n].iteration.preregistered.replace(/\.md$/, '.json').replace(/-iteration\d+\.json$/, '.json')
     const p0 = firstTime(pf), pw0 = firstTime(`src/admin/data/simulation/seriesB-power${n}.json`) ?? lastTime(`src/admin/data/simulation/seriesB-power${n}.json`), d0 = firstTime(`src/admin/data/simulation/seriesB-iteration${n}.json`) ?? lastTime(`src/admin/data/simulation/seriesB-iteration${n}.json`)
     check('9 Pre-registration', `Iteration ${n}: pre-registration (${pf.split('/').pop()}) committed before its power check and its data`, p0 !== null && p0 <= pw0 && p0 <= d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 <= pw0 && p0 <= d0 ? 'after it' : 'BEFORE it'}`)
+  }
+  for (const k of Object.keys(IT7)) {
+    const pf = IT7[k].run.iteration.preregistered.replace(/\.md$/, '.json')
+    const p0 = firstTime(pf), pw0 = firstTime(`src/admin/data/simulation/seriesB-power${k}.json`), d0 = firstTime(`src/admin/data/simulation/seriesB-iteration${k}.json`)
+    check('9 Pre-registration', `Iteration 7th (${k}): pre-registration (${pf.split('/').pop()}) committed before its power check and its data`, p0 !== null && pw0 !== null && d0 !== null && p0 < pw0 && p0 < d0, `prereg ${p0 ? 'committed' : 'missing'}; power and data ${p0 !== null && p0 < pw0 && p0 < d0 ? 'after it' : 'BEFORE it'}`)
   }
   if (IT5B) {
     const pf = IT5B.iteration.preregistered.replace(/\.md$/, '.json')

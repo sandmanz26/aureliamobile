@@ -41,7 +41,7 @@ export const META = {
   'fell asleep before midnight for once': { r: 'Asleep before midnight, for once.' },
   'did i mess up the review': { r: 'The review’s still going round, then.' },
   'not sure if thats what you mean': { r: 'That’s exactly the kind of thing I mean.' },
-  'took me a while to think of that': { r: 'Worth the wait. That’s a good one.' },
+  'took me a while to think of that': { r: 'Took a while, and worth it. That’s a good one.' },
   'ok so weirdly good day. finished the thing i was dreading by four, went for a walk without my phone, and when i got into bed i didnt do the usual scrolling till one. not saying im fixed but it felt different':
     { r: 'Finished the thing you were dreading, walked without your phone, and skipped the scrolling. That was you doing it.', kind: 'hypothesis', gist: 'the walk without your phone' },
   'honestly the first evening in ages where i wasnt thinking about work at midnight. cooked something, called my sister, went to bed like a normal person. no idea if it lasts but ill take it. even slept through till the alarm':

@@ -420,6 +420,32 @@ const variant1 = () => import('./seriesB-iteration1-variant.json?raw').then((m) 
 
 export const ITERATIONS: IterationEntry[] = [
   {
+    id: 'series-b-iteration-7a1',
+    label: 'Iteration 7th, attempt 1',
+    ran: '20 Dec 2026 · 100 + 100 fresh seeds · rule v3.1 under A-resp',
+    model: 'A learner that keeps what works: the coach keeps the practice doing best for the person (learner L-v3). Better than 5th attempt 2 on discovery and on fresh confirmation seeds (mood up, retention held), under A-resp; as our rules are, the same by construction.',
+    detail: 'The first step aimed at mood (0 of 6 before). As our rules are, nothing the product does can move mood: a check-in’s change is the person’s own lift plus noise, and only A-resp (each person reacts to each practice) lets the practice that leads a chapter matter. Under A-resp the board’s learner L-v2 picked close to chance (the lead’s hidden response 0.064 on average against about 0.37 for the best of the plan’s own leads): a Thompson draw that kept the last practice two chapters whatever it showed. Attempt 1’s one change, learner L-v3: the same evidence and estimate, but the coach keeps the practice with the best posterior mean (plus a small optimism bonus, 0.25 × sd) and drops the stay rule. Baseline: 5th attempt 2 (the current best product). Pre-registered and pushed before any run; its own power check on 200 fresh seeds adopted 100 (labelled underpowered: its A/A bar was not met; the attempt itself 99% at 100). Judged by rule v3.1 under A-resp (as J430 did for a selection change); as our rules are every outcome is identical on all 200 seeds (checked). Discovery (100 seeds): Better: mood per person better in 76, worse in 24 (median +0.089, Holm p < 0.001), retention held (55 / 38, median +2.5), end outcome 36 / 32, pause rate 52 lower / 37 higher. Confirmation (100 fresh seeds, run after): Better again: mood 69 / 31 (+0.084), retention 58 / 34 (p 0.016). So the 7th is good at its first attempt and is carried to the 8th. The lead’s hidden response rose 0.064 → 0.121; it is still far from the best possible (0.37): the learner is limited by what a face or word check-in tells it.',
+    modules: MODULE_IDS.filter((m) => !ONLY_3.includes(m) && m !== 'poolDiagnosis' && !LEARNING_TAB.includes(m) && !NEW_IN_6.includes(m)).concat('safety'),
+    metrics: ALL_METRICS,
+    values: VALUES_3,
+    load: () => import('./seriesB-iteration7a1.json?raw').then((m) => JSON.parse(m.default) as SimData),
+    changes: {
+      against: 'series-b-iteration-5b',
+      changed: [
+        { icon: 'change', text: 'Learner L-v3: keep what works', tip: 'The one change (src/admin/data/simulation/personLearner3.ts). L-v2’s own estimate (the same reward, model and priors: shared across people plus the person’s own), but the coach picks the practice with the best posterior mean plus 0.25 × sd and keeps it while it does best; no stay rule. Ties are broken by the same Thompson uniforms, so no new roll. In product terms: the coach keeps the practice that is doing best for this person and tries another when the evidence says so.' },
+        { icon: 'engine', text: 'Judged under A-resp (pre-registered)', tip: 'As our rules are no rule reads which practice leads a chapter, so the two arms end identically by construction: checked on all 200 seeds (every play, check-in value and end equal). Only A-resp (18 Dec 2026, U308, untouched) lets a practice matter, so the verdict reads it, as J430 did for the 4th re-run. A Better here says the coach’s choosing works if practices differ the way A-resp says; which practice helps whom needs real check-ins.' },
+        { icon: 'engine', text: 'Discovery and confirmation', tip: 'The product owner: repeat with different parameters until the result is good. Read by the lead: good = Better under rule v3.1 on fresh discovery seeds AND on fresh confirmation seeds of the same size; each attempt a new pre-registered hypothesis, three at most. A change with no effect passes both about 0.05 × 0.05 of the time per attempt.' },
+        { icon: 'engine', text: 'Its own power check (pw7a1, 200 seeds)', tip: 'Attempt 1 called Better in 34% of resamples at 20 seeds, 82% at 50, 99% at 100. The A/A null (5th attempt 2 against itself, another Thompson stream) was over its 5% bar at every N (6% at 20, 24% at 100): on those 200 seeds the A/A arm happened to play about 3 more chapters a run, and resampling carries that. By the pre-registered rule, N = 100, labelled underpowered.' },
+        { icon: 'engine', text: 'Engine re-frozen (J439, words only)', tip: 'Step 0, from the read of 5th attempt 2: a plan change is said with the next offer, never alone the next morning (N53); a word back before a statement after a chip answer (N36 widened); a chapter named by a time of day that fits the hour (N54); the 086 question no longer presumes a rough day; N18 (a no takes longer than a yes) met on every cohort after a rendering fix. Outcome-identical (strip-compare).' },
+      ],
+      added: [
+        { icon: 'value', text: 'Confirmation on fresh seeds', tip: 'The same comparison on it7a1c-001 … 100, run after discovery: Better (mood 69 / 31, median +0.084; retention 58 / 34, p 0.016; end outcome 44 / 36; pause rate 53 lower / 38 higher).' },
+        { icon: 'value', text: 'Why it moved', tip: 'Under A-resp, the lead practice’s hidden response averaged 0.064 → 0.121 (discovery) and 0.069 → 0.130 (confirmation); the best of the plan’s own leads was picked in 40% → 47% of choices; the lead changed between played chapters 40% → 33% of the time. The best possible with these leads is about 0.37: what a face or word check-in tells the learner is the limit.' },
+      ],
+      same: ['10 personas, voices, answer banks and ways of answering', 'Life events (A-life), how people answer (A-voice) and A-resp', '5th attempt 2’s product: the way back, pace by routine, one chapter a day', 'Data sources and signals', 'Plans and playbook; the plan’s own leads', 'Scoring and cost model (cost: chapter builds only, chat not priced)', 'UI and UX feedback: held as notes', 'Seeds: it7a1d-001 … 100 (discovery), it7a1c-001 … 100 (confirmation), fresh'],
+    },
+  },
+  {
     id: 'series-b-iteration-5b',
     label: 'Iteration 5th, attempt 2',
     ran: '20 Dec 2026 · 20 fresh seeds · rule v3.1',

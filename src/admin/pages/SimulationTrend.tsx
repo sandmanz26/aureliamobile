@@ -16,6 +16,9 @@ import { TREND, TREND_METRICS, TREND_TIP, fmtDelta, fmtValue, pointText, type Tr
  */
 
 const COLS = 1 + TREND.steps.length
+// J439: the 7th runs on 100 seeds, earlier steps on 20 (or 21): say each run's own count.
+const SEEDS = [...new Set(TREND.steps.map((s) => s.seeds))].sort((x, y) => x - y)
+const SEEDS_LABEL = SEEDS.length === 1 ? `${SEEDS[0]}` : `${SEEDS[0]} to ${SEEDS.at(-1)}`
 const W = 300
 const PRIMARY_H = 56
 const MARK_FILL: Record<Mark, string> = { up: 'fill-adm-good stroke-adm-good', down: 'fill-adm-critical stroke-adm-critical', flat: 'fill-adm-muted stroke-adm-muted', same: 'fill-adm-surface stroke-adm-muted' }
@@ -85,14 +88,15 @@ export function HeaderTrend({ selected, onSelect }: { selected: string; onSelect
         <h2 className="text-13 font-semibold text-adm-ink">Trend · each step vs the one before</h2>
         <InfoTip label="the trend">
           <span className="block font-semibold">Each dot = one iteration vs the one before</span>
-          <span className="mt-4 block">The mean change (new − previous) over that run’s {TREND.steps[0].seeds} seeds, paired by seed, in the reality its verdict reads. Above the line = better for the measure (fewer stopped, lower cost plot up).</span>
+          <span className="mt-4 block">The mean change (new − previous) over that run’s own seeds ({SEEDS_LABEL}), paired by seed, in the reality its verdict reads. Above the line = better for the measure (fewer stopped, lower cost plot up).</span>
           <span className="mt-4 block">Colour: <b className="text-adm-good-ink">green</b> more seeds better, <b className="text-adm-critical-ink">red</b> more seeds worse (sign test p &lt; {RULE.p}); grey no clear change; hollow nothing moved.</span>
           <span className="mt-4 block">Pill: the official verdict, each step by its own pre-registered rule. 2nd to 6th: rule v{RULE.version}, mood per person decides; end outcome and chapters played only guard, so a step can raise chapters played and still be Not better (5th).</span>
           <span className="mt-4 block" data-sim-trend-rule-change>From 7th the rule changes to rule v{RULE3.version} (the product owner: “Mood dan retensi”): mood and retention (chapters played per person) are co-primaries, so a retention gain can be Better when mood holds. The pills for 2nd to 6th do not change.</span>
           <span className="mt-4 block" data-sim-trend-attempt>5th·2 is the 5th’s attempt 2 (J438), pre-registered under rule v3.1: rule v3 with the safety-pause guard read per chapter played, not as a count. Like 5th it is judged against 3rd, on its own 20 fresh seeds.</span>
+          <span className="mt-4 block" data-sim-trend-7th>7th is the 7th’s attempt 1 (J439): a learner that keeps what works, judged against 5th·2 by rule v3.1 under A-resp (the only reality where the practice matters) on 100 fresh seeds, and confirmed on 100 more.</span>
           <span className="mt-4 block text-adm-muted">Not one line through levels: each run has its own seeds and 3rd added life events (4th is judged under A-resp), so levels differ by seed luck alone. 5th is compared with 3rd (4th not adopted). Simulated, not real users.</span>
         </InfoTip>
-        <span className="ml-auto inline-flex items-center gap-4 whitespace-nowrap rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink"><Sparkles size={10} aria-hidden="true" />Simulated · means of {TREND.steps[0].seeds} seeds</span>
+        <span className="ml-auto inline-flex items-center gap-4 whitespace-nowrap rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink"><Sparkles size={10} aria-hidden="true" />Simulated · means of {SEEDS_LABEL} seeds</span>
       </div>
 
       <div className="mt-8 grid min-w-0 gap-x-24 gap-y-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">

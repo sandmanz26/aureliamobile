@@ -24,6 +24,7 @@ const sim = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts
 const tt = await server.ssrLoadModule('/src/admin/data/simulation/toThread.ts')
 const tl = await server.ssrLoadModule('/src/admin/data/simulation/timeline.ts')
 const PL = await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts')
+const PL3 = await server.ssrLoadModule('/src/admin/data/simulation/personLearner3.ts')
 const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts')
 const { akp3ByLegacy } = await server.ssrLoadModule('/src/admin/data/akp3/akp3.ts')
 const { UNFIT } = await server.ssrLoadModule('/src/admin/data/flipPlans.ts')
@@ -48,12 +49,13 @@ export const ARMS = {
   6: () => C.arm(LV.combine(W.hooks({ wayback: true }), LV.hooks({ lifeView: true })), false).ps,
 }
 const extra = []
-try { const X = await import('../iteration5b/arms.mjs'); for (const x of X.SEED_GATE ?? []) extra.push(x({ E, A, C, W, LV, PL })) } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }
+for (const f of ['../iteration5b/arms.mjs', '../iteration7/arms.mjs']) { try { const X = await import(f); for (const x of X.SEED_GATE ?? []) extra.push(x({ E, A, C, W, LV, PL, PL3 })) } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e } }
 for (const x of extra) ARMS[x.n] = x.arm
 /** Every seed an iteration shows or summarises: "iter1" (the board) and its own seeds (the verdict and the needs). */
 export const seedsOf = (n) => {
   const d = JSON.parse(readFileSync(fileOf(n), 'utf8'))
-  const own = d.iteration?.seeds?.seeds ?? E.SEEDS
+  // J439: an iteration with a confirmation set (7th on) summarises those seeds too.
+  const own = [...(d.iteration?.seeds?.seeds ?? E.SEEDS), ...(d.iteration?.confirmation?.seeds ?? [])]
   return ['iter1', ...own.filter((s) => s !== 'iter1')]
 }
 

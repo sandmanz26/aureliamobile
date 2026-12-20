@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPEN_DECISIONS, PREREGISTERED, SUMMARY, changedLine, findings, glance, iterationN, stepKey, needsDigest, needsSource, nextDigest, seriesRows,
+  ATTEMPT_UNDERPOWERED, OPEN_DECISIONS, PREREGISTERED, SUMMARY, changedLine, findings, glance, iterationN, stepKey, needsDigest, needsSource, nextDigest, seriesRows,
   type PostHocLine, type SummaryFile,
 } from './progressSummary'
 import { ITERATIONS, type SimData } from './simulation'
@@ -50,6 +50,7 @@ function facts(): Record<string, number> {
   let moodUp = 0, better = 0
   for (const k of ns) f[`iteration.${k}`] = k
   f['attempt.2'] = 2
+  f['attempt.1'] = 1
   for (const k of steps) {
     const run = runs.get(k)!.iteration!
     const pairs = pairsOf(run, run.defaultReality ?? 'asIs')
@@ -111,8 +112,11 @@ describe('Simulation Board progress summary (J437)', () => {
     // J438: the 5th's attempt 2, judged by rule v3.1, is its own row.
     const a2 = rows.find((r) => r.id === 'series-b-iteration-5b')!
     expect([a2.short, a2.rule, a2.amendment, a2.verdict]).toEqual(['5th, attempt 2', 3, '3.1', 'better'])
-    // Underpowered: 6th's own power check (and not 5th's).
-    expect(rows.filter((r) => r.underpowered).map((r) => r.id)).toEqual(['series-b-iteration-6'])
+    // Underpowered: 6th's own power check (and not 5th's); J439: the 7th's attempt 1 by its own (its A/A bar), read from its file.
+    expect(rows.filter((r) => r.underpowered).map((r) => r.id)).toEqual(['series-b-iteration-6', 'series-b-iteration-7a1'])
+    expect(JSON.parse(readFileSync(resolve(dir, 'seriesB-power7a1.json'), 'utf8')).underpowered).toBe(ATTEMPT_UNDERPOWERED['series-b-iteration-7a1'])
+    const a7 = rows.find((r) => r.id === 'series-b-iteration-7a1')!
+    expect([a7.short, a7.rule, a7.amendment, a7.verdict, a7.attempt]).toEqual(['7th, attempt 1', 3, '3.1', 'better', 1])
   })
 
   it('each row says what it changed in one line, from the registry', () => {
@@ -146,8 +150,9 @@ describe('Simulation Board progress summary (J437)', () => {
     const t = Object.fromEntries(fs.map((x) => [x.id, x.text]))
     const d5 = (id: string) => fmtDelta(TREND_METRICS[2], TREND.steps.find((s) => s.id === id)!.points.played.delta)
     expect(t.retention).toBe(`5th raised chapters played: more in ${f['step.5.played.better']} of 20 seeds, ${d5('series-b-iteration-5')} chapters a run; 5th, attempt 2 raised chapters played: more in ${f['step.5b.played.better']} of 20 seeds, ${d5('series-b-iteration-5b')} chapters a run.`)
-    expect(t.mood).toBe('No step has lifted mood per person yet: 0 of 6.')
-    expect(t.verdict).toBe('Better under its own rule: 1 of 6 steps. Post hoc, rule v3 would call 5th Better, for information only.')
+    // J439: the 7th (under A-resp, as pre-registered) is the first step to lift mood.
+    expect(t.mood).toBe('1 of 7 steps lifted mood per person.')
+    expect(t.verdict).toBe('Better under its own rule: 2 of 7 steps. Post hoc, rule v3 would call 5th Better, for information only.')
     expect(t.guard).toMatch(/82% at 20 seeds and 92% at 60; counted, it passed in 73% and 8%/)
     expect(t.practices).toMatch(/26% of later picks against 13% by chance \(100 seeds\)/)
   })

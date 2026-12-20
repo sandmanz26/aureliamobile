@@ -273,12 +273,16 @@ describe('SimulationBoardPage', () => {
     // J431 / J432: the default was Iteration 6th, Not better than 5th (5th: Not better than 3rd).
     // J438: the default is now the 5th's attempt 2, judged by rule v3.1 against 3rd: Better (retention), with the
     // safety pauses counted beside the rate the guard reads.
+    // J439: the default is now the 7th's attempt 1, judged by rule v3.1 under A-resp against 5th attempt 2 on 100 seeds:
+    // Better, and Better again on 100 fresh confirmation seeds (good).
     expect(v.getAttribute('data-sim-iteration-verdict')).toBe('better')
-    expect(v.textContent).toMatch(/Better than Iteration 3rd/)
+    expect(v.textContent).toMatch(/Better than Iteration 5th, attempt 2/)
     expect(document.querySelector('[data-sim-care-count]')?.textContent).toMatch(/counted.*per 100 chapters played/)
-    expect(v.textContent).toMatch(/20 seeds/)
+    expect(v.textContent).toMatch(/100 seeds/)
+    expect(document.querySelector('[data-sim-confirmation]')?.getAttribute('data-sim-confirmation')).toBe('better')
+    expect(document.querySelector('[data-sim-good]')?.getAttribute('data-sim-good')).toBe('yes')
     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
-    for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/20 seeds/)
+    for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/100 seeds/)
     expect(document.querySelectorAll('[data-sim-more]').length).toBe(4)
     expect(document.querySelector('[data-sim-caveats]')?.textContent).toMatch(/How we know the verdict works: on planted changes/)
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
@@ -332,10 +336,11 @@ describe('SimulationBoardPage', () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     const trend = await screen.findByRole('region', { name: 'Trend across iterations' })
     const steps = [...trend.querySelectorAll('[data-sim-trend-step]')]
-    expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6', '5b'])
+    expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1'])
     expect(steps.map((b) => b.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
-    expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['5b'])
+    expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['7a1'])
     expect(steps[6].textContent).toMatch(/5th·2/)
+    expect(steps[7].textContent).toMatch(/7th/)
     expect(within(trend).getAllByText(/Simulated/).length).toBeGreaterThan(0)
     // every dot carries the chip's mark; each chart has a title and a description for screen readers
     for (const s of TREND.steps) for (const [id, p] of Object.entries(s.points)) expect(trend.querySelector(`[data-sim-trend-dot="${id}:${s.id.replace(/^.*-/, '')}"]`)?.getAttribute('data-mark')).toBe(p.mark)
@@ -357,7 +362,7 @@ describe('SimulationBoardPage', () => {
     const dlg = await screen.findByRole('dialog', { name: 'Progress summary' })
     expect(dlg.getAttribute('aria-modal')).toBe('true')
     const rows = [...dlg.querySelectorAll('[data-sim-summary-row]')]
-    expect(rows.map((r) => r.getAttribute('data-sim-summary-row'))).toEqual(['1', '2', '3', '4', '5', '6', '5b'])
+    expect(rows.map((r) => r.getAttribute('data-sim-summary-row'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1'])
     expect(rows.map((r) => r.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
     expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc')).toBe('better')
     expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-verdict]')?.textContent).toBe('Not better')
