@@ -88,6 +88,14 @@ pilot does **not** capture yet for the board's retention measure, listed as deci
 - **A comparison.** Rule version 3 compares paired arms; the pilot is one arm, so its retention is descriptive (a
   baseline for the board's personas), not a verdict.
 
+**Safety pauses are read per chapter played on the board (J438, 20 Dec 2026; open item O81 decided).** The product owner
+delegated the choice to the lead ("the best, and in line with the business owner's goal"); the lead chose a rate: rule
+version 3.1 guards **safety pauses ÷ chapters played** (per arm and seed), with the raw count shown beside it, because a
+count rises whenever more people keep playing and so read a retention gain as harm. The clinical lead confirms it under
+O79 (a note, not a blocker). For the pilot this changes nothing collected and no stop rule (§7): every care or crisis flag
+still stops the person's plan on its own. If the pilot reports pauses, it reports both, the count and pauses per chapter
+played, the latter only once a pause of the plan is logged (D6).
+
 ## 6. Thresholds: enough data to rank
 
 Until all of these are met, the page shows **"n = X check-ins, too few to rank"** and no ranking:
@@ -160,3 +168,6 @@ code disagree.
 - **20 Dec 2026 (J434), a note only, before any consent:** the board's verdict rule version 3 makes retention (chapters
   played per person) a co-primary from Iteration 7th. §5 says what the pilot can already count and what it cannot (D6).
   No threshold, metric or rule of this plan changed.
+- **20 Dec 2026 (J438), a note only, before any consent:** O81 decided: the board's safety-pause guard is a rate per
+  chapter played (rule version 3.1), the count beside it; the clinical lead to confirm under O79. §5 says what it means for
+  the pilot. No threshold, metric, stop rule or rule of this plan changed.

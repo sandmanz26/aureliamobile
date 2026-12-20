@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — Simulation Board: Iteration 5th, attempt 2, rule v3.1 and the gate on every seed (U331, J438)
+
+- U331 (J438): admin, `web_app` and `admin_cms` (staging). The product owner asked to re-check the 5th following the earlier chat-engine feedback (UI/UX held as notes). A new, pre-registered **Iteration 5th, attempt 2** on `/admin/simulation` (the default iteration, trend column “5th·2”, progress summary row): the 5th's way back plus pace by routine and one chapter a day, judged by **rule v3.1** (O81 decided: safety pauses per chapter played, the count beside it). Simulated, 20 seeds: Better than its control (retention 14 / 0 seeds), Not better than the 5th. The naturalness gate now holds on every seed of 1st to 6th (O83; `audit/seeds.mjs`), N52 new, N44 widened; outcomes of 1st to 6th identical. Post-hoc v3.1 lines on 5th and 6th, labelled. Audit 238/238, page probe 326/326.
+- Branches: `web_app`, `admin_cms`. Not `web_prod`, `mobile_app` or `storybook`.
+
 ### 2026-12-20 — Simulation Board: one header button for a progress summary (U330, J437)
 
 - U330 (J437): admin, `web_app` and `admin_cms` (staging). The product owner asked for one button in the header to see a progress summary. `/admin/simulation` has a **Progress summary** button in the header's action row (no added height) that opens a portalled sheet, also by URL (`?summary=1`): the series at a glance (each iteration's change, verdict and rule, mood and retention change as small bars, post-hoc rule v3 for 5th and 6th labelled for information, 6th underpowered), five findings built from the data with every number tested against the runs, the chat engine's top needs and the UI/UX notes held, open decisions O81, O79, O82, O78, and next (7th, not planned yet, rule v3). New `progressSummary.ts` (+ test, snapshot `seriesB-summary.json`), `SimulationSummary.tsx`; `Drawer` gains an optional `wide`. Page probe 286/286.
