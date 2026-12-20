@@ -1,0 +1,2142 @@
+From d14e6d2a26c6df69571ee24b294108b02aa37eaa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:30:34 +0000
+Subject: [PATCH] J443 / U337: the business owner's simulation metrics (the
+ Cost report's four) and a real-time AI cost ticker on every Simulation Board
+ iteration
+
+Results -> The business owner's metrics: cost to make one chapter, cost to help one person reach their StateFlip (with the middle person's chapters), profit per person helped at the report's $19.99, when we start making money, each from the iteration's own run and compared with the one before over paired seeds, the Cost report's figures beside them (badges Estimate / Simulated / Assumption) and a three-bar reconciliation (3 to 8-minute chapters; about 30 chapters played per person helped against the report's 56.3; chat priced in neither). The report's costFunction / breakEvenStage moved unchanged into costFunction.ts and are reused (no report number changed). Simulation -> the real-time log's cost box is now the ticker: all ten people's AI cost counting up chapter by chapter, the person's share, this chapter, per StateFlip so far, a gold line chart; previous / next chapter steps. Progress summary -> one row per iteration from the trend snapshot's new owner block. Page probe (428 / 428) and audit (272 / 272) extended; the header picker fits 375px.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ docs/simulation/board/README.md               |   7 +
+ .../board/series-b/audit/audit.json           | 166 ++++++-
+ .../simulation/board/series-b/audit/audit.mjs |  23 +
+ .../board/series-b/audit/page-probe.mjs       |  36 ++
+ src/admin/data/costFunction.ts                |  97 ++++
+ src/admin/data/reportSummaries.ts             |  96 +---
+ .../data/simulation/ownerMetrics.test.ts      | 138 ++++++
+ src/admin/data/simulation/ownerMetrics.ts     | 227 +++++++++
+ src/admin/data/simulation/progressSummary.ts  |  70 ++-
+ src/admin/data/simulation/seriesB-trend.json  | 448 ++++++++++++++++++
+ src/admin/data/simulation/trend.ts            |   5 +-
+ src/admin/data/simulation/validity.ts         |   4 +-
+ src/admin/pages/SimulationBoardPage.test.tsx  |  25 +-
+ src/admin/pages/SimulationBoardPage.tsx       |  11 +-
+ src/admin/pages/SimulationOwnerMetrics.tsx    | 317 +++++++++++++
+ src/admin/pages/SimulationScore.tsx           |  12 +-
+ src/admin/pages/SimulationSummary.tsx         |  11 +-
+ src/admin/pages/SimulationTabs.tsx            |  21 +-
+ 18 files changed, 1605 insertions(+), 109 deletions(-)
+ create mode 100644 src/admin/data/costFunction.ts
+ create mode 100644 src/admin/data/simulation/ownerMetrics.test.ts
+ create mode 100644 src/admin/data/simulation/ownerMetrics.ts
+ create mode 100644 src/admin/pages/SimulationOwnerMetrics.tsx
+
+diff --git a/docs/simulation/board/README.md b/docs/simulation/board/README.md
+index e7d1dfe..1a0463e 100644
+--- a/docs/simulation/board/README.md
++++ b/docs/simulation/board/README.md
+@@ -82,6 +82,13 @@ rewriting the board:
+ 4. **Older iterations need no change:** a value, metric, section or tab they do not declare shows "not measured in this
+    iteration" (values and sections), a "not measured" mark (metrics), or "not measured in Iteration 1st" (a whole tab).
+ 5. Tests: `iterationRegistry.test.ts` checks every declared id exists; the page test plugs in a probe iteration.
++6. **The business owner's metrics come for free (J443 / U337).** The Cost report's four (cost to make one chapter, cost
++   to help one person reach their StateFlip with the middle person's chapters, profit per person helped at the report's
++   price, when we start making money) and the cost ticker are computed from the run file by
++   `src/admin/data/simulation/ownerMetrics.ts` (`ownerBlock(run)`, `costTicker(d, p)`), reusing the Cost report's own
++   `costFunction` / `breakEvenStage` (`src/admin/data/costFunction.ts`). Results shows them for any Series B iteration;
++   the Progress summary reads them from the trend snapshot, so after adding the run to the trend
++   (`TREND_WRITE=1 npx vitest run trend`) the new row appears. Cost is reported, never judged.
+ 
+ ## Iteration 2nd (J416 / U310)
+ 
+diff --git a/docs/simulation/board/series-b/audit/audit.json b/docs/simulation/board/series-b/audit/audit.json
+index 4818c32..c50a4fd 100644
+--- a/docs/simulation/board/series-b/audit/audit.json
++++ b/docs/simulation/board/series-b/audit/audit.json
+@@ -1,7 +1,7 @@
+ {
+  "summary": {
+-  "checks": 245,
+-  "pass": 245,
++  "checks": 272,
++  "pass": 272,
+   "fail": 0
+  },
+  "checks": [
+@@ -1079,6 +1079,60 @@
+    "ok": true,
+    "detail": "L-v3 0.25"
+   },
++  {
++   "area": "5 Verdict",
++   "name": "Iteration 8th, attempt 1: discovery judged by rule v3.1 in the pre-registered reality (assumed: better), recomputed independently, as the board shows it",
++   "ok": true,
++   "detail": "better vs better"
++  },
++  {
++   "area": "5 Verdict",
++   "name": "Iteration 8th, attempt 1: confirmation on fresh seeds recomputed independently (better); good = Better on both (true)",
++   "ok": true,
++   "detail": "better vs better"
++  },
++  {
++   "area": "5 Verdict",
++   "name": "Iteration 8th, attempt 1: its power check adopted 30 by the pre-registered rule",
++   "ok": true,
++   "detail": "table {\"20\":[0.711,0.011],\"30\":[0.918,0.015],\"40\":[0.979,0.01],\"50\":[0.99,0.019],\"60\":[0.994,0.014],\"80\":[0.998,0.018],\"100\":[0.998,0.018]}"
++  },
++  {
++   "area": "1 Reproducibility",
++   "name": "Iteration 8th, attempt 1: 30 discovery and 30 confirmation seeds, as pre-registered, fresh and disjoint",
++   "ok": true,
++   "detail": "it8a1d-001 … it8a1d-030; it8a1c-001 … it8a1c-030"
++  },
++  {
++   "area": "5 Verdict",
++   "name": "Iteration 8th, attempt 1: as our rules are, every outcome equal to the baseline on all 60 seeds (the null check)",
++   "ok": true,
++   "detail": "same, same"
++  },
++  {
++   "area": "9 Pre-registration",
++   "name": "Iteration 8th, attempt 1: learner L-v3 as pre-registered (optimism 0.25)",
++   "ok": true,
++   "detail": "L-v3 0.25"
++  },
++  {
++   "area": "9 Pre-registration",
++   "name": "Iteration 8th, attempt 1: population prior from 3 earlier cohorts as pre-registered",
++   "ok": true,
++   "detail": "{\"id\":\"population prior\",\"cohorts\":3,\"earlierPeople\":30,\"seeds\":\"<seed>~w1 … ~w3\",\"file\":\"docs/simulation/board/series-b/iteration8/attempts.mjs\"}"
++  },
++  {
++   "area": "5 Verdict",
++   "name": "Iteration 8th, attempt 1: the sensitivity reading (A-cohort at zero, 30 discovery seeds) recomputed independently (not-better), reported and not judged",
++   "ok": true,
++   "detail": "not-better vs not-better"
++  },
++  {
++   "area": "5 Verdict",
++   "name": "Step 0 (J440): over 1000 fresh seeds the A/A difference centres on 0 (played 464 / 489, mood 496 / 500); the test's exact null at N 100 ≤ 5% (0.019); the bootstrap from one pool swings with that pool",
++   "ok": true,
++   "detail": "pools 0.002, 0.014, 0.014, 0.007, 0.108; 7th 0.231"
++  },
+   {
+    "area": "5 Verdict",
+    "name": "power: file present and read by the board",
+@@ -1325,6 +1379,12 @@
+    "ok": true,
+    "detail": "prereg committed; power and data after it"
+   },
++  {
++   "area": "9 Pre-registration",
++   "name": "Iteration 8th (8a1): pre-registration (J440-iteration8-attempt1.json) committed before its power check and its data",
++   "ok": true,
++   "detail": "prereg committed; power and data after it"
++  },
+   {
+    "area": "9 Pre-registration",
+    "name": "Iteration 5th, attempt 2: pre-registration (J438-5th-attempt-2.json) committed before its rate power check and its data",
+@@ -1474,6 +1534,108 @@
+    "name": "Iteration 6: ranked over every seed (20): priority = the mean over all seeds, each need says in how many it was seen",
+    "ok": true,
+    "detail": "chat-cost 33 (20/20), answer-back 27 (20/20), pattern-persists 26 (20/20), band-hides-drop 25 (19/20), untested-rules 20 (20/20), win-back 16 (20/20), tap-first 15 (20/20), untold-event 12 (19/20), unread-signals 6 (20/20), referral-size 2 (9/20), event-span 1 (3/20)"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "the board reads the Cost report’s own four tiles",
++   "ok": true,
++   "detail": "$0.47 | $26.46 → $2.51 | −$6.47 | {{learning-stage|Stage}} 2 of 3"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 2: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
++   "ok": true,
++   "detail": "$0.376 a chapter, $12.67 a StateFlip, profit $7.32"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 2: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$41.03 over 29 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 3: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
++   "ok": true,
++   "detail": "$0.364 a chapter, $11.55 a StateFlip, profit $8.44"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 3: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$38.85 over 27 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 4: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
++   "ok": true,
++   "detail": "$0.359 a chapter, $12.06 a StateFlip, profit $7.93"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 4: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$38.85 over 27 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 5: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
++   "ok": true,
++   "detail": "$0.371 a chapter, $11.97 a StateFlip, profit $8.02"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 5: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$44.81 over 27 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 6: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
++   "ok": true,
++   "detail": "$0.366 a chapter, $12.25 a StateFlip, profit $7.74"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 6: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$43.86 over 27 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 5b: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
++   "ok": true,
++   "detail": "$0.367 a chapter, $10.49 a StateFlip, profit $9.50"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 5b: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$48.82 over 27 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 7a1: cost a chapter, a StateFlip and profit per person helped, over its 100 seeds (independent)",
++   "ok": true,
++   "detail": "$0.370 a chapter, $11.20 a StateFlip, profit $8.79"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 7a1: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$48.82 over 27 chapters"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 8a1: cost a chapter, a StateFlip and profit per person helped, over its 30 seeds (independent)",
++   "ok": true,
++   "detail": "$0.370 a chapter, $11.04 a StateFlip, profit $8.95"
++  },
++  {
++   "area": "8 Business owner",
++   "name": "Iteration 8a1: the ticker rises to the run’s whole AI cost",
++   "ok": true,
++   "detail": "$48.82 over 27 chapters"
+   }
+  ]
+ }
+diff --git a/docs/simulation/board/series-b/audit/audit.mjs b/docs/simulation/board/series-b/audit/audit.mjs
+index 29ece4b..bc4d7ee 100644
+--- a/docs/simulation/board/series-b/audit/audit.mjs
++++ b/docs/simulation/board/series-b/audit/audit.mjs
+@@ -52,6 +52,9 @@ const B = {
+   power: await server.ssrLoadModule('/src/admin/data/simulation/power.ts'),
+   learning: await server.ssrLoadModule('/src/admin/data/simulation/learning.ts'),
+   person: await server.ssrLoadModule('/src/admin/data/simulation/personLearner.ts'),
++  // J441: the business owner's metrics and the Cost report they reuse.
++  owner: await server.ssrLoadModule('/src/admin/data/simulation/ownerMetrics.ts'),
++  report: await server.ssrLoadModule('/src/admin/data/reportSummaries.ts'),
+ }
+ await server.close()
+ 
+@@ -549,6 +552,26 @@ for (const nn of NS_ALL.filter((k) => k >= 4)) {
+   check('7 Feature needs', `Iteration ${nn}: ranked over every seed (${ac.seeds}): priority = the mean over all seeds, each need says in how many it was seen`, ac.seeds === IT[nn].iteration.seeds.rows.length && meanOk, r.needs.map((x) => `${x.id} ${x.priority} (${x.across?.seen}/${ac.seeds})`).join(', '))
+ }
+ 
++/* ------------------------------------------------------------ 8 the business owner's metrics (J441) */
++{
++  const rc = B.owner.reportCost()
++  const tiles = B.report.costSummary().tiles
++  check('8 Business owner', 'the board reads the Cost report’s own four tiles', B.owner.money(rc.chapter) === tiles[0].value && `${B.owner.money(rc.perFlip.today)} → ${B.owner.money(rc.perFlip.learned)}` === tiles[1].value && B.owner.money(rc.profit.today) === tiles[2].value && tiles[3].value.includes(`${rc.breakEven} of 3`), tiles.map((t) => t.value).join(' | '))
++  const runsAll = [...NS_ALL.map((n) => [String(n), IT[n]]), ...(IT5B ? [['5b', IT5B]] : []), ...Object.entries(IT7).map(([k, v]) => [k, v.run])]
++  for (const [k, d] of runsAll) {
++    if (!d.iteration) continue
++    const run = d.iteration, reality = run.defaultReality ?? 'asIs'
++    const arm = run.seeds.rows.map((x) => x[reality].second)
++    const usd = arm.reduce((t, m) => t + m.usd, 0), played = arm.reduce((t, m) => t + m.played, 0), flips = arm.reduce((t, m) => t + m.flip, 0)
++    const b = B.owner.ownerBlock(run).now
++    const ok = eq(b.perChapter, usd / played, 1e-4) && eq(b.perFlip, usd / flips, 1e-4) && eq(b.profit, rc.price - usd / flips, 1e-4) && eq(b.perFlipAt10, (rc.chapter * played) / flips, 1e-4)
++    check('8 Business owner', `Iteration ${k}: cost a chapter, a StateFlip and profit per person helped, over its ${arm.length} seeds (independent)`, ok, `$${(usd / played).toFixed(3)} a chapter, $${(usd / flips).toFixed(2)} a StateFlip, profit $${(rc.price - usd / flips).toFixed(2)}`)
++    const t = B.owner.costTicker(d, d.personas[0])
++    const total = d.personas.reduce((s, p) => s + B.score.personaCosts(p).reduce((a, c) => a + c.usd, 0), 0)
++    check('8 Business owner', `Iteration ${k}: the ticker rises to the run’s whole AI cost`, t.points.every((x, i) => !i || x.all >= t.points[i - 1].all) && eq(t.max, total, 1e-9), `$${total.toFixed(2)} over ${t.points.length} chapters`)
++  }
++}
++
+ const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }
+ const out = JSON.stringify({ summary, checks }, null, 1) + '\n'
+ const file = resolve(here, 'audit.json')
+diff --git a/docs/simulation/board/series-b/audit/page-probe.mjs b/docs/simulation/board/series-b/audit/page-probe.mjs
+index 18cd081..8605f30 100644
+--- a/docs/simulation/board/series-b/audit/page-probe.mjs
++++ b/docs/simulation/board/series-b/audit/page-probe.mjs
+@@ -12,6 +12,8 @@ const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
+ const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
+ const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
+ const Trend = await server.ssrLoadModule('/src/admin/data/simulation/trend.ts')
++const Owner = await server.ssrLoadModule('/src/admin/data/simulation/ownerMetrics.ts')
++const Prog = await server.ssrLoadModule('/src/admin/data/simulation/progressSummary.ts')
+ await server.close()
+ const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6, 'series-b-iteration-5b': '5b', 'series-b-iteration-7a1': '7a1' }
+ const { chromium } = await import(pwPath)
+@@ -127,6 +129,40 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
+   await page.goto(`${url}/admin/simulation?summary=1`)
+   cmp('summary opens from the URL', await page.waitForSelector('[role="dialog"][aria-modal="true"]', { timeout: 30000 }).then(() => true, () => false), true)
+ }
++// J441: the business owner's metrics on Results (every registered iteration, from its own run) and the cost ticker,
++// against ownerMetrics.ts on the raw run files; and the Progress summary's block. A new iteration is covered once registered.
++{
++  const keyOf = (id) => id.match(/(\d+(?:b|a\d+)?)$/)[1]
++  const stage = (s) => (s ? `Stage ${s} of 3` : 'Never')
++  for (const it of Reg.ITERATIONS) {
++    const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${keyOf(it.id)}.json`), 'utf8'))
++    const arm = d.iteration ? Owner.ownerBlock(d.iteration).now : Trend.TREND.steps.find((s) => s.baseline === it.id)?.owner.prev
++    if (!arm) continue
++    await page.goto(`${url}/admin/simulation?it=${it.id}&tab=results`)
++    await page.waitForSelector('[data-sim-owner-metrics]', { timeout: 60000 })
++    const v = async (k) => (await page.textContent(`[data-sim-owner-value="${k}"]`))?.trim()
++    cmp(`${it.id} owner cost a chapter`, await v('chapter'), Owner.money(arm.perChapter))
++    cmp(`${it.id} owner cost a StateFlip`, await v('flip'), Owner.money(arm.perFlip))
++    cmp(`${it.id} owner profit`, await v('profit'), Owner.money(arm.profit))
++    cmp(`${it.id} owner when`, await v('when'), stage(arm.stage))
++    cmp(`${it.id} owner middle person`, (await page.textContent('[data-sim-owner-middle] b'))?.trim(), arm.middle === null ? '–' : String(arm.middle))
++    cmp(`${it.id} owner report`, (await page.textContent('[data-sim-owner-report="flip"]'))?.includes(Owner.money(Owner.reportCost().perFlip.today)), true)
++  }
++  const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${keyOf(Reg.ITERATIONS[0].id)}.json`), 'utf8'))
++  const t = Owner.costTicker(d, d.personas[0])
++  await page.goto(`${url}/admin/simulation?tab=simulation`); await page.waitForSelector('[data-sim-ticker]', { timeout: 60000 })
++  await page.click('[aria-label="Pause log"]').catch(() => {})
++  for (let i = 0; i < 4; i++) await page.click('[data-sim-log-step="next"]')
++  await page.waitForTimeout(900)
++  const ch = Number(await page.getAttribute('[data-sim-ticker]', 'data-sim-ticker'))
++  cmp('ticker steps a chapter at a time', ch, 5)
++  cmp('ticker all ten so far', (await page.textContent('[data-sim-ticker-all]'))?.trim(), Owner.money(t.points[ch - 1].all))
++  cmp('ticker this chapter', (await page.textContent('[data-sim-ticker-chapter]'))?.trim(), `+${Owner.money(t.chapterCost.get(ch))}`)
++  await page.goto(`${url}/admin/simulation?summary=1`); await page.waitForSelector('[data-sim-summary-owner]', { timeout: 60000 })
++  const ids = await page.$$eval('[data-sim-summary-owner-row]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-owner-row')))
++  cmp('summary owner rows', ids.join(','), Prog.ownerRows().map((r) => r.id).join(','))
++  cmp('summary owner covers every iteration', ids.length, Reg.ITERATIONS.length)
++}
+ await b.close()
+ console.log(`${n - bad.length} of ${n} page numbers match the data`)
+ for (const x of bad) console.log('MISMATCH', x)
+diff --git a/src/admin/data/costFunction.ts b/src/admin/data/costFunction.ts
+new file mode 100644
+index 0000000..20de7c0
+--- /dev/null
++++ b/src/admin/data/costFunction.ts
+@@ -0,0 +1,97 @@
++import { ANCHORS, DEFAULT_GOAL, MEASURED_2025, PRESETS, STAGES as COST_STAGES, chapterCost, measuredAverage, presetInputs, revenue as revenueOf, supplier, total, type Media, type Stage } from './costModel'
++import { planFlip, sleepFlip } from './flipModel'
++
++/**
++ * The Cost report's cost function (U162, J216), on its own so that a page that is not a report (the Simulation Board,
++ * J441) can reuse the same numbers without loading every report's data. `reportSummaries.ts` re-exports it unchanged;
++ * the report reads it from there. Moved, not changed: `harmony.test.ts` and `reportSummaries.test.ts` still pin it.
++ */
++
++const pct = (x: number) => `${Math.round(x * 100)}%`
++
++/** What kind of number each Cost report summary tile is (the tiles' badges; the Simulation Board labels its own the same). */
++export const COST_TILE_BADGE = { chapter: 'estimate', flip: 'prediction', profit: 'scenario', when: 'scenario' } as const
++
++/** The middle option of AI suppliers, the preset the Cost report prices with. */
++export const BALANCED_PRESET = PRESETS.find((p) => p.id === 'balanced')!
++const BALANCED = BALANCED_PRESET
++
++export type CostSourceId = 'suppliers' | 'estimates' | 'model' | 'measured-2025' | 'spec'
++
++export interface CostTerm {
++  id: string
++  label: string
++  value: string
++  source: CostSourceId
++  /** Where in that source, in a few words. */
++  from: string
++  /** The business owner's plan for the same number, shown beside ours (U162). */
++  plan?: string
++  /** A result term (right column) rather than an input (middle). */
++  result?: boolean
++}
++
++export interface CostFunction {
++  terms: CostTerm[]
++  chapter: number
++  /** Chapters to good sleep for the middle person of the sleep group (the StateFlips model). */
++  chapters: number
++  /** Chapters played per person who starts, on average (the cost basis). */
++  chaptersPlayed: number
++  journey: number
++  flip: number
++  costPerFlip: number
++  revenue: number
++  profitPerFlip: number
++  measuredPerSessionEur: number
++  /** The business owner's plan for chapters, chance and cost per StateFlip at this stage. */
++  plan: { chapters: number; chance: number; costPerFlip: number }
++}
++
++export const usd = (x: number) => (!isFinite(x) ? '—' : `${x < 0 ? '−' : ''}$${Math.abs(x) < 0.1 && x !== 0 ? Math.abs(x).toFixed(3) : Math.abs(x).toFixed(2)}`)
++
++/**
++ * The cost of helping one person sleep well at a stage (U162, J216): the cost
++ * per chapter from the supplier catalogue (Balanced, 10 minutes), and the
++ * chapters, chance and cost per StateFlip from the one StateFlips model
++ * (flipModel.sleepFlip: the 90 people of the sleep group, each with their own
++ * start, pace and chance). The plan's flat 42 chapters and 54% are shown
++ * beside ours, never instead of them.
++ */
++export function costFunction(stage: Stage = 1): CostFunction {
++  const inputs = presetInputs(BALANCED, 10)
++  const media = chapterCost(inputs)
++  const noCache = chapterCost({ ...inputs, cacheHit: 0 })
++  const sf = sleepFlip(stage)
++  const plan = planFlip(stage)
++  const chapter = sf.costPerChapter
++  const journey = chapter * sf.chaptersPlayed
++  const revenue = revenueOf(DEFAULT_GOAL.anchor, sf.chapters / DEFAULT_GOAL.chaptersPerWeek, sf.chance)
++  const profitPerFlip = (revenue - journey) / sf.chance
++  const term = (m: Media): CostTerm => {
++    const s = supplier(BALANCED.models[m])
++    return { id: m, label: m === 'script' ? 'Script (written by AI)' : m === 'voice' ? 'Voice' : m === 'music' ? 'Music' : 'Picture', value: usd(media[m]), source: s.label === 'estimate' ? 'estimates' : 'suppliers', from: `${s.name}, ${s.date.split(' (')[0]}` }
++  }
++  const saving = total(noCache) - total(media)
++  const terms: CostTerm[] = [
++    ...(['script', 'voice', 'music', 'image'] as Media[]).map(term),
++    { id: 'cache', label: 'Minus reused music and pictures', value: `−${usd(saving)}`, source: 'estimates', from: `${pct(BALANCED.cacheHit)} of music and pictures made once, used again` },
++    { id: 'stage', label: 'Discount as the AI learns', value: `× ${COST_STAGES[stage].costFactor}`, source: 'spec', from: `Learning stage ${stage}, from the business owner’s plan` },
++    { id: 'chapters', label: 'Chapters until sleep is good, middle person', value: `${sf.chapters}`, source: 'model', from: `${sf.people} people with bad sleep, each from their own start to 85 of 100`, plan: `${plan.chapters}, everyone from 25` },
++    { id: 'played', label: 'Chapters played per person, on average', value: sf.chaptersPlayed.toFixed(1), source: 'model', from: 'People who stop early cost only what they played' },
++    { id: 'flip', label: 'Chance it works', value: pct(sf.chance), source: 'model', from: `Average of the ${sf.people} people’s own chances: how often they listen, how ready, how bad, whether audio suits them`, plan: pct(plan.chance) },
++    { id: 'price', label: 'Price', value: usd(revenue), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace(' (spec)', '')} × chance it works` },
++    { id: 'fees', label: 'Fees', value: '$0 (not modelled)', source: 'estimates', from: 'App store, payment and coach fees not counted yet' },
++    { id: 'r-chapter', label: 'Cost per chapter', value: usd(chapter), source: 'estimates', from: 'Script + voice + music + picture − reuse', result: true },
++    { id: 'r-journey', label: 'Cost of the chapters one person plays', value: usd(journey), source: 'estimates', from: 'Chapters played × cost per chapter', result: true },
++    { id: 'r-flip', label: 'Cost per person helped (per StateFlip)', value: usd(sf.costPerFlip), source: 'model', from: 'Chapters played × cost per chapter ÷ chance it works', plan: usd(plan.costPerFlip), result: true },
++    { id: 'r-profit', label: 'Profit per person helped', value: usd(profitPerFlip), source: 'spec', from: 'Price − cost − fees, per person helped', result: true },
++    { id: 'r-2025', label: 'Last year’s real bills, per session', value: `€${measuredAverage().toFixed(2)}`, source: 'measured-2025', from: `The ${MEASURED_2025.campaigns.length} biggest batches in the old system, video included`, result: true },
++  ]
++  return { terms, chapter, chapters: sf.chapters, chaptersPlayed: sf.chaptersPlayed, journey, flip: sf.chance, costPerFlip: sf.costPerFlip, revenue, profitPerFlip, measuredPerSessionEur: measuredAverage(), plan }
++}
++
++/** The first stage at which a flip makes money, or null. */
++export function breakEvenStage(): Stage | null {
++  return ([1, 2, 3] as Stage[]).find((s) => costFunction(s).profitPerFlip >= 0) ?? null
++}
+diff --git a/src/admin/data/reportSummaries.ts b/src/admin/data/reportSummaries.ts
+index cbd775c..ef0d569 100644
+--- a/src/admin/data/reportSummaries.ts
++++ b/src/admin/data/reportSummaries.ts
+@@ -8,10 +8,12 @@ import { v7Tallies } from './buyerRunV7'
+ import { v9Tallies } from './buyerRunV9'
+ import { report } from './buyerSim'
+ import { evaluateCriteria, weekTasks, winStatus, type Participant } from './study'
+-import { ANCHORS, ASSUME, DEFAULT_GOAL, MEASURED_2025, MEDIA, PRESETS, STAGES as COST_STAGES, chapterCost, measuredAverage, presetInputs, revenue as revenueOf, supplier, total, type Media, type Stage } from './costModel'
+-import { planFlip, sleepFlip } from './flipModel'
++import { ASSUME, DEFAULT_GOAL, MEASURED_2025, MEDIA, STAGES as COST_STAGES, supplier } from './costModel'
++import { BALANCED_PRESET as BALANCED, COST_TILE_BADGE, breakEvenStage, costFunction, usd, type CostSourceId } from './costFunction'
+ import type { SourceLabel } from './reportSources'
+ 
++export { breakEvenStage, costFunction, type CostFunction, type CostSourceId, type CostTerm } from './costFunction'
++
+ /**
+  * Admin → Reports, summary first (U126, J179). The answer, the KPI tiles,
+  * the next moves and the confidence strip of each report, derived from the
+@@ -356,83 +358,6 @@ export function combinationSummary(week: number): ReportSummary {
+ 
+ /* ------------------------------------------------------------------- Cost */
+ 
+-const BALANCED = PRESETS.find((p) => p.id === 'balanced')!
+-
+-export type CostSourceId = 'suppliers' | 'estimates' | 'model' | 'measured-2025' | 'spec'
+-
+-export interface CostTerm {
+-  id: string
+-  label: string
+-  value: string
+-  source: CostSourceId
+-  /** Where in that source, in a few words. */
+-  from: string
+-  /** The business owner's plan for the same number, shown beside ours (U162). */
+-  plan?: string
+-  /** A result term (right column) rather than an input (middle). */
+-  result?: boolean
+-}
+-
+-export interface CostFunction {
+-  terms: CostTerm[]
+-  chapter: number
+-  /** Chapters to good sleep for the middle person of the sleep group (the StateFlips model). */
+-  chapters: number
+-  /** Chapters played per person who starts, on average (the cost basis). */
+-  chaptersPlayed: number
+-  journey: number
+-  flip: number
+-  costPerFlip: number
+-  revenue: number
+-  profitPerFlip: number
+-  measuredPerSessionEur: number
+-  /** The business owner's plan for chapters, chance and cost per StateFlip at this stage. */
+-  plan: { chapters: number; chance: number; costPerFlip: number }
+-}
+-
+-const usd = (x: number) => (!isFinite(x) ? '—' : `${x < 0 ? '−' : ''}$${Math.abs(x) < 0.1 && x !== 0 ? Math.abs(x).toFixed(3) : Math.abs(x).toFixed(2)}`)
+-
+-/**
+- * The cost of helping one person sleep well at a stage (U162, J216): the cost
+- * per chapter from the supplier catalogue (Balanced, 10 minutes), and the
+- * chapters, chance and cost per StateFlip from the one StateFlips model
+- * (flipModel.sleepFlip: the 90 people of the sleep group, each with their own
+- * start, pace and chance). The plan's flat 42 chapters and 54% are shown
+- * beside ours, never instead of them.
+- */
+-export function costFunction(stage: Stage = 1): CostFunction {
+-  const inputs = presetInputs(BALANCED, 10)
+-  const media = chapterCost(inputs)
+-  const noCache = chapterCost({ ...inputs, cacheHit: 0 })
+-  const sf = sleepFlip(stage)
+-  const plan = planFlip(stage)
+-  const chapter = sf.costPerChapter
+-  const journey = chapter * sf.chaptersPlayed
+-  const revenue = revenueOf(DEFAULT_GOAL.anchor, sf.chapters / DEFAULT_GOAL.chaptersPerWeek, sf.chance)
+-  const profitPerFlip = (revenue - journey) / sf.chance
+-  const term = (m: Media): CostTerm => {
+-    const s = supplier(BALANCED.models[m])
+-    return { id: m, label: m === 'script' ? 'Script (written by AI)' : m === 'voice' ? 'Voice' : m === 'music' ? 'Music' : 'Picture', value: usd(media[m]), source: s.label === 'estimate' ? 'estimates' : 'suppliers', from: `${s.name}, ${s.date.split(' (')[0]}` }
+-  }
+-  const saving = total(noCache) - total(media)
+-  const terms: CostTerm[] = [
+-    ...(['script', 'voice', 'music', 'image'] as Media[]).map(term),
+-    { id: 'cache', label: 'Minus reused music and pictures', value: `−${usd(saving)}`, source: 'estimates', from: `${pct(BALANCED.cacheHit)} of music and pictures made once, used again` },
+-    { id: 'stage', label: 'Discount as the AI learns', value: `× ${COST_STAGES[stage].costFactor}`, source: 'spec', from: `Learning stage ${stage}, from the business owner’s plan` },
+-    { id: 'chapters', label: 'Chapters until sleep is good, middle person', value: `${sf.chapters}`, source: 'model', from: `${sf.people} people with bad sleep, each from their own start to 85 of 100`, plan: `${plan.chapters}, everyone from 25` },
+-    { id: 'played', label: 'Chapters played per person, on average', value: sf.chaptersPlayed.toFixed(1), source: 'model', from: 'People who stop early cost only what they played' },
+-    { id: 'flip', label: 'Chance it works', value: pct(sf.chance), source: 'model', from: `Average of the ${sf.people} people’s own chances: how often they listen, how ready, how bad, whether audio suits them`, plan: pct(plan.chance) },
+-    { id: 'price', label: 'Price', value: usd(revenue), source: 'spec', from: `${ANCHORS[DEFAULT_GOAL.anchor].label.replace(' (spec)', '')} × chance it works` },
+-    { id: 'fees', label: 'Fees', value: '$0 (not modelled)', source: 'estimates', from: 'App store, payment and coach fees not counted yet' },
+-    { id: 'r-chapter', label: 'Cost per chapter', value: usd(chapter), source: 'estimates', from: 'Script + voice + music + picture − reuse', result: true },
+-    { id: 'r-journey', label: 'Cost of the chapters one person plays', value: usd(journey), source: 'estimates', from: 'Chapters played × cost per chapter', result: true },
+-    { id: 'r-flip', label: 'Cost per person helped (per StateFlip)', value: usd(sf.costPerFlip), source: 'model', from: 'Chapters played × cost per chapter ÷ chance it works', plan: usd(plan.costPerFlip), result: true },
+-    { id: 'r-profit', label: 'Profit per person helped', value: usd(profitPerFlip), source: 'spec', from: 'Price − cost − fees, per person helped', result: true },
+-    { id: 'r-2025', label: 'Last year’s real bills, per session', value: `€${measuredAverage().toFixed(2)}`, source: 'measured-2025', from: `The ${MEASURED_2025.campaigns.length} biggest batches in the old system, video included`, result: true },
+-  ]
+-  return { terms, chapter, chapters: sf.chapters, chaptersPlayed: sf.chaptersPlayed, journey, flip: sf.chance, costPerFlip: sf.costPerFlip, revenue, profitPerFlip, measuredPerSessionEur: measuredAverage(), plan }
+-}
+-
+ export const COST_SOURCES: { id: CostSourceId; title: string; label: SourceLabel; lines: string[] }[] = [
+   {
+     id: 'suppliers',
+@@ -449,11 +374,6 @@ export const COST_SOURCES: { id: CostSourceId; title: string; label: SourceLabel
+   { id: 'spec', title: 'The business owner’s plan (assumptions)', label: 'scenario', lines: ['Learning stages 1–3: how fast sleep improves, how often it works, the cost discount', `$19.99 per person helped; sleep score ${DEFAULT_GOAL.baseline} → ${DEFAULT_GOAL.target} of 100`, `The plan’s assumption, shown beside ours: ${COST_STAGES[1].specChapters} chapters, ${pct(COST_STAGES[1].success)}, $${COST_STAGES[1].specCostPerFlip} per person helped`] },
+ ]
+ 
+-/** The first stage at which a flip makes money, or null. */
+-export function breakEvenStage(): Stage | null {
+-  return ([1, 2, 3] as Stage[]).find((s) => costFunction(s).profitPerFlip >= 0) ?? null
+-}
+-
+ export function costSummary(): ReportSummary {
+   const s1 = costFunction(1)
+   const s3 = costFunction(3)
+@@ -471,10 +391,10 @@ export function costSummary(): ReportSummary {
+     statusNote: status === 'on-track' ? 'Makes money from the start (business owner’s assumptions)' : 'Loses money today (business owner’s assumptions)',
+     sure: 'Only last year’s supplier bills are measured. Everything else is an estimate or an assumption.',
+     tiles: [
+-      { label: 'Cost to make one 10-minute {{chapter}}', value: usd(s1.chapter), badge: 'estimate', note: `With the {{preset|middle option}} of AI suppliers. Last year’s real bills: €${s1.measuredPerSessionEur.toFixed(2)} a session.` },
+-      { label: 'Cost to help one person sleep well', value: `${usd(s1.costPerFlip)} → ${usd(s3.costPerFlip)}`, badge: 'prediction', note: `Today → once the AI has learned. ${s1.chapters} → ${s3.chapters} {{chapter|chapters}} for the middle person (the plan’s assumption: ${s1.plan.chapters} → ${s3.plan.chapters}).` },
+-      { label: 'Profit per person helped, today', value: usd(s1.profitPerFlip), badge: 'scenario', delta: `Once the AI has learned: ${usd(s3.profitPerFlip)}`, deltaGood: s3.profitPerFlip >= s1.profitPerFlip, note: `If each {{person-helped|person helped}} pays ${price}.` },
+-      { label: 'When we start making money', value: be ? `{{learning-stage|Stage}} ${be} of 3` : 'Never', badge: 'scenario', note: be ? `{{learning-stage|Learning stage}} ${be}: after ${COST_STAGES[be].sessions.replace(/ sessions$/, '')} sessions` : 'Not at this price' },
++      { label: 'Cost to make one 10-minute {{chapter}}', value: usd(s1.chapter), badge: COST_TILE_BADGE.chapter, note: `With the {{preset|middle option}} of AI suppliers. Last year’s real bills: €${s1.measuredPerSessionEur.toFixed(2)} a session.` },
++      { label: 'Cost to help one person sleep well', value: `${usd(s1.costPerFlip)} → ${usd(s3.costPerFlip)}`, badge: COST_TILE_BADGE.flip, note: `Today → once the AI has learned. ${s1.chapters} → ${s3.chapters} {{chapter|chapters}} for the middle person (the plan’s assumption: ${s1.plan.chapters} → ${s3.plan.chapters}).` },
++      { label: 'Profit per person helped, today', value: usd(s1.profitPerFlip), badge: COST_TILE_BADGE.profit, delta: `Once the AI has learned: ${usd(s3.profitPerFlip)}`, deltaGood: s3.profitPerFlip >= s1.profitPerFlip, note: `If each {{person-helped|person helped}} pays ${price}.` },
++      { label: 'When we start making money', value: be ? `{{learning-stage|Stage}} ${be} of 3` : 'Never', badge: COST_TILE_BADGE.when, note: be ? `{{learning-stage|Learning stage}} ${be}: after ${COST_STAGES[be].sessions.replace(/ sessions$/, '')} sessions` : 'Not at this price' },
+     ],
+     actions: [
+       { text: 'Choose the voice supplier first. The voice is the biggest cost in every {{chapter}}.', to: '#cost-function', linkLabel: 'How the cost adds up' },
+diff --git a/src/admin/data/simulation/ownerMetrics.test.ts b/src/admin/data/simulation/ownerMetrics.test.ts
+new file mode 100644
+index 0000000..2c4457d
+--- /dev/null
++++ b/src/admin/data/simulation/ownerMetrics.test.ts
+@@ -0,0 +1,138 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { costSummary as reportSummary } from '../reportSummaries'
++import { STAGES } from '../costModel'
++import { BADGE_WORD, OWNER_BADGE, bridge, costTicker, money, ownerBlock, reportCost } from './ownerMetrics'
++import { ownerFinding, ownerOf, ownerRows, seriesRows, stepKey } from './progressSummary'
++import { costSummary, costUpTo, MODEL_PER_CHAPTER } from './sessionScore'
++import { ITERATIONS, type SimData } from './simulation'
++import { TREND } from './trend'
++
++/**
++ * The business owner's metrics (J441): every figure is recomputed here from the raw run files and the Cost report's own
++ * summary, never from the module under test, and the Progress summary's sentence may only say numbers it cites.
++ */
++
++const read = (k: string) => JSON.parse(readFileSync(resolve(__dirname, `seriesB-iteration${k}.json`), 'utf8')) as SimData
++const runs = new Map(ITERATIONS.map((x) => [x.id, read(stepKey(x.id))]))
++const nums = (s: string) => [...s.replace(/−/g, '-').matchAll(/-?\$?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[1].replace(/,/g, '')) * (m[0].startsWith('-') ? -1 : 1))
++const report = reportSummary()
++const tile = (label: string) => report.tiles.find((t) => t.label.startsWith(label))!
++
++/** One arm over a run's seeds, from the raw rows, by hand. */
++function raw(k: string, arm: 'first' | 'second') {
++  const run = runs.get(k)!.iteration!
++  const reality = run.defaultReality ?? 'asIs'
++  const rows = run.seeds.rows.map((r) => r[reality][arm])
++  const usd = rows.reduce((t, m) => t + m.usd, 0), played = rows.reduce((t, m) => t + m.played, 0), flips = rows.reduce((t, m) => t + m.flip, 0)
++  const ch = run[reality].people.map((p) => p[arm]).filter((x) => x.outcome === 'flip').map((x) => x.ch).sort((a, b) => a - b)
++  const mid = ch.length ? (ch.length % 2 ? ch[(ch.length - 1) / 2] : (ch[ch.length / 2 - 1] + ch[ch.length / 2]) / 2) : null
++  return { perChapter: usd / played, perFlip: flips ? usd / flips : null, flips, played, usd, middle: mid, reached: ch.length }
++}
++
++describe('the Cost report, as the board reads it (J441)', () => {
++  it('equals the four summary tiles of Admin → Reports → Cost', () => {
++    const rc = reportCost()
++    expect(money(rc.chapter)).toBe(tile('Cost to make one 10-minute').value)
++    expect(`${money(rc.perFlip.today)} → ${money(rc.perFlip.learned)}`).toBe(tile('Cost to help one person').value)
++    expect(nums(tile('Cost to help one person').note!).slice(0, 4)).toEqual([rc.chapters.today, rc.chapters.learned, rc.chapters.planToday, rc.chapters.planLearned])
++    expect(money(rc.profit.today)).toBe(tile('Profit per person helped').value)
++    expect(tile('Profit per person helped').delta).toContain(money(rc.profit.learned))
++    expect(tile('Profit per person helped').note).toContain(money(rc.price))
++    expect(tile('When we start making money').value).toContain(`${rc.breakEven} of 3`)
++    expect(tile('When we start making money').note).toContain(`${rc.breakEvenSessions} sessions`)
++    // The same badge kinds as the report's tiles, and the report's own words for them.
++    expect(report.tiles.map((t) => t.badge)).toEqual([OWNER_BADGE.chapter, OWNER_BADGE.flip, OWNER_BADGE.profit, OWNER_BADGE.when])
++    expect([OWNER_BADGE.chapter, OWNER_BADGE.flip, OWNER_BADGE.profit].map((b) => BADGE_WORD[b])).toEqual(['Estimate', 'Simulated', 'Assumption'])
++    // The board's 10-minute price is the report's chapter (harmony).
++    expect(rc.chapter).toBeCloseTo(MODEL_PER_CHAPTER, 10)
++  })
++})
++
++describe('the business owner’s metrics per iteration (J441)', () => {
++  it('every iteration with a run gets the four from its own seeds, equal to a by-hand recomputation', () => {
++    const rc = reportCost()
++    for (const it of ITERATIONS) {
++      const d = runs.get(it.id)!
++      if (!d.iteration) continue
++      const b = ownerBlock(d.iteration)
++      for (const [arm, got] of [['second', b.now], ['first', b.prev]] as const) {
++        const r = raw(it.id, arm)
++        expect(got.perChapter).toBeCloseTo(r.perChapter, 3)
++        expect(got.perFlip).toBeCloseTo(r.perFlip!, 3)
++        expect(got.perFlipAt10).toBeCloseTo((rc.chapter * r.played) / r.flips, 3)
++        expect(got.profit).toBeCloseTo(rc.price - r.perFlip!, 3)
++        expect(got.middle).toBe(r.middle)
++        expect(got.reached).toBe(r.reached)
++        // The report's stage rule on the run's cost: the first stage whose discount leaves a profit.
++        const s = ([1, 2, 3] as const).find((x) => rc.price - r.perFlip! * STAGES[x].costFactor >= 0) ?? null
++        expect(got.stage).toBe(s)
++      }
++      expect(b.seeds).toBe(d.iteration.seeds.rows.length)
++    }
++  })
++
++  it('the trend snapshot carries the same block, so the Progress summary needs no run', () => {
++    for (const s of TREND.steps) expect(s.owner).toEqual(ownerBlock(runs.get(s.id)!.iteration!))
++  })
++
++  it('the Progress summary has one row per registered iteration, the baseline from the first step against it', () => {
++    const rows = ownerRows(seriesRows())
++    expect(rows.map((r) => r.id)).toEqual([...ITERATIONS].reverse().map((x) => x.id).filter((id) => runs.get(id)!.iteration || TREND.steps.some((s) => s.baseline === id)))
++    const base = rows.find((r) => r.baseline)!
++    expect(base.id).toBe('series-b-iteration-1')
++    expect(base.arm).toEqual(ownerBlock(runs.get('series-b-iteration-2')!.iteration!).prev)
++    expect(ownerOf(runs.get('series-b-iteration-1')!, { id: 'series-b-iteration-1' }).arm).toEqual(base.arm)
++  })
++
++  it('the sentence says only numbers it cites, and the cites are the data', () => {
++    const rows = ownerRows(seriesRows())
++    const f = ownerFinding(rows)!
++    const arms = rows.map((r) => (r.baseline ? raw('series-b-iteration-2', 'first') : raw(r.id, 'second')))
++    const r2 = (x: number) => Number(x.toFixed(2))
++    const facts: Record<string, number> = {
++      'owner.rows': rows.length,
++      'owner.perChapter.min': r2(Math.min(...arms.map((a) => a.perChapter))),
++      'owner.perChapter.max': r2(Math.max(...arms.map((a) => a.perChapter))),
++      'owner.perFlip.min': r2(Math.min(...arms.map((a) => a.perFlip!))),
++      'owner.perFlip.max': r2(Math.max(...arms.map((a) => a.perFlip!))),
++      'owner.profitPositive': arms.filter((a) => nums(tile('Profit per person helped').note!)[0] - a.perFlip! >= 0).length,
++      'report.perFlip': nums(tile('Cost to help one person').value)[0],
++      'report.price': nums(tile('Profit per person helped').note!)[0],
++    }
++    for (const c of f.cites) expect(c.value, c.key).toBe(facts[c.key])
++    const cited = new Set(f.cites.map((c) => c.value))
++    for (const n of nums(f.text)) expect(cited.has(Math.abs(n)), `${n} in “${f.text}”`).toBe(true)
++  })
++})
++
++describe('reconciling with the Cost report (J441)', () => {
++  it('walks from the run to the report: the 10-minute price, then the report’s chapters per person helped', () => {
++    const d = runs.get(ITERATIONS[0].id)!
++    const a = ownerBlock(d.iteration!).now
++    const b = bridge(a)!
++    expect(b.steps.map((s) => s.id)).toEqual(['run', 'at10', 'report'])
++    expect(money(b.steps[2].value)).toBe(tile('Cost to help one person').value.split(' → ')[0])
++    // Each step changes one thing: the price of a chapter, then chapters played per person helped.
++    expect(b.steps[1].value / b.steps[0].value).toBeCloseTo(b.why.chapterPrice.report / b.why.chapterPrice.run, 2)
++    expect(b.steps[2].value / b.steps[1].value).toBeCloseTo(b.why.playedPerFlip.report / b.why.playedPerFlip.run, 2)
++    expect(b.why.playedPerFlip.report).toBeCloseTo(reportCost().played / reportCost().chance, 6)
++  })
++})
++
++describe('the real-time cost ticker (J441)', () => {
++  it('rises chapter by chapter to the run’s whole AI cost, for one person and for all ten', () => {
++    for (const it of ITERATIONS) {
++      const d = runs.get(it.id)!
++      const p = d.personas[0]
++      const t = costTicker(d, p)
++      for (let i = 1; i < t.points.length; i++) expect(t.points[i].all).toBeGreaterThanOrEqual(t.points[i - 1].all)
++      expect(t.max).toBeCloseTo(costSummary(d).total, 6)
++      for (const pt of t.points) if (pt.person !== null) expect(pt.person).toBeCloseTo(costUpTo(p, pt.ch), 6)
++      const last = t.points.at(-1)!
++      expect(last.flips).toBe(d.personas.filter((x) => x.end.outcome === 'flip').length)
++      expect(last.perFlip).toBeCloseTo(costSummary(d).perFlip!, 6)
++    }
++  })
++})
+diff --git a/src/admin/data/simulation/ownerMetrics.ts b/src/admin/data/simulation/ownerMetrics.ts
+new file mode 100644
+index 0000000..e0146f7
+--- /dev/null
++++ b/src/admin/data/simulation/ownerMetrics.ts
+@@ -0,0 +1,227 @@
++import { COST_TILE_BADGE, breakEvenStage, costFunction } from '../costFunction'
++import { STAGES, type Stage } from '../costModel'
++import type { SourceLabel } from '../reportSources'
++import type { CompareMeasures, IterationRun, Reality } from './iterationCompare'
++import { median } from './learning'
++import { personaCosts } from './sessionScore'
++import type { Persona, SimData } from './simulation'
++import { tally, type Tally } from './verdict'
++
++/**
++ * The business owner's simulation metrics (J441 / U336; A169): "Lastly a real time ticker.. of AI compute cost increasing
++ * over Chapters. This should be enough." Read by the lead as head of product: the four figures of Admin → Reports → Cost
++ * (cost to make one chapter, cost to help one person, profit per person helped, when we start making money) plus the cost
++ * ticker are the complete set every Simulation Board iteration reports, from its own run.
++ *
++ * Everything here reuses the Cost report's own functions (`costFunction`, `breakEvenStage`, the stage discounts and the
++ * tile badges); nothing is retyped. A run's cost is the board's (sessionScore.ts: the same supplier prices at each
++ * chapter's own minutes, chapter builds only, chat not priced), so it is a floor. Cost is reported, never judged.
++ *
++ * Pure. `ownerBlock(run)` reads only the iteration's own run (its seed rows in the verdict's reality and the people of
++ * the seed shown), so a 9th or 10th gets it for free; the Progress summary reads it through the trend snapshot.
++ */
++
++/* ------------------------------------------------------------ the Cost report, as it reads today */
++
++export interface ReportCost {
++  /** One 10-minute chapter, stage 1. */
++  chapter: number
++  /** Cost to help one person, today (stage 1) and once the AI has learned (stage 3). */
++  perFlip: { today: number; learned: number }
++  /** Chapters to the goal for the middle person, today and learned, and the plan's assumption. */
++  chapters: { today: number; learned: number; planToday: number; planLearned: number }
++  /** The plan's cost per person helped (stage 1). */
++  planPerFlip: number
++  profit: { today: number; learned: number }
++  /** What each person helped pays (the report's price assumption). */
++  price: number
++  /** First learning stage that makes money, and how many sessions it takes. */
++  breakEven: Stage | null
++  breakEvenSessions: string | null
++  /** What the report's cost per person helped rests on: chapters played per person who starts ÷ chance it works. */
++  playedPerFlip: number
++  played: number
++  chance: number
++}
++
++let cached: ReportCost | null = null
++/** The Cost report's figures (memoised: the StateFlips model behind them is the same on every call). */
++export function reportCost(): ReportCost {
++  if (cached) return cached
++  const s1 = costFunction(1)
++  const s3 = costFunction(3)
++  const be = breakEvenStage()
++  cached = {
++    chapter: s1.chapter,
++    perFlip: { today: s1.costPerFlip, learned: s3.costPerFlip },
++    chapters: { today: s1.chapters, learned: s3.chapters, planToday: s1.plan.chapters, planLearned: s3.plan.chapters },
++    planPerFlip: s1.plan.costPerFlip,
++    profit: { today: s1.profitPerFlip, learned: s3.profitPerFlip },
++    price: s1.revenue / s1.flip,
++    breakEven: be,
++    breakEvenSessions: be ? STAGES[be].sessions.replace(/ sessions$/, '') : null,
++    playedPerFlip: s1.chaptersPlayed / s1.flip,
++    played: s1.chaptersPlayed,
++    chance: s1.flip,
++  }
++  return cached
++}
++
++/** How the Cost report labels each of the four (the same badge kinds; the words are the report's tile words). */
++export const OWNER_BADGE: Record<keyof typeof COST_TILE_BADGE, SourceLabel> = COST_TILE_BADGE
++export const BADGE_WORD: Partial<Record<SourceLabel, string>> = { estimate: 'Estimate', prediction: 'Simulated', scenario: 'Assumption' }
++
++/* ------------------------------------------------------------ one arm of a run, over its seeds */
++
++export interface OwnerArm {
++  /** AI cost per chapter played (Σ cost ÷ Σ chapters played over the seeds). */
++  perChapter: number
++  /** AI cost per person who reached their StateFlip (Σ cost ÷ Σ StateFlips); null when nobody did. */
++  perFlip: number | null
++  /** The same chapters priced as the report prices them: each chapter played as one 10-minute chapter. */
++  perFlipAt10: number | null
++  /** Chapters played per person helped (Σ played ÷ Σ StateFlips): what the cost per StateFlip rests on. */
++  playedPerFlip: number | null
++  /** The report's price − cost per person helped (fees not modelled, as in the report). */
++  profit: number | null
++  /** The report's stage rule on the run's cost: the first learning stage whose cost discount makes the profit ≥ 0. */
++  stage: Stage | null
++  /** People of 10 who reached their StateFlip, a seed on average; chapters played a seed on average; cost a seed. */
++  flips: number
++  played: number
++  usd: number
++  /** Chapters to the StateFlip for the middle person of those who reached it, in the seed shown (null: nobody). */
++  middle: number | null
++  /** How many reached it in the seed shown. */
++  reached: number
++}
++
++export type OwnerMetricId = 'perChapter' | 'perFlip' | 'profit' | 'playedPerFlip'
++export interface OwnerBlock {
++  reality: Reality
++  seeds: number
++  now: OwnerArm
++  prev: OwnerArm
++  /** Paired over seeds, new − previous: seeds lower / higher / the same, median, sign test. Reported, never judged. */
++  paired: Record<OwnerMetricId, Tally>
++}
++
++const r4 = (x: number) => Math.round(x * 1e4) / 1e4
++const r4n = (x: number | null) => (x === null ? null : r4(x))
++
++/** The report's stage rule applied to a cost per person helped: the first stage whose cost discount leaves a profit. */
++export function stageFor(perFlip: number | null): Stage | null {
++  if (perFlip === null) return null
++  const price = reportCost().price
++  return ([1, 2, 3] as Stage[]).find((s) => price - perFlip * STAGES[s].costFactor >= 0) ?? null
++}
++
++export function ownerArm(ms: CompareMeasures[], shown: { outcome: string; ch: number }[]): OwnerArm {
++  const usd = ms.reduce((t, m) => t + m.usd, 0)
++  const played = ms.reduce((t, m) => t + m.played, 0)
++  const flips = ms.reduce((t, m) => t + m.flip, 0)
++  const perFlip = flips ? usd / flips : null
++  const flipCh = shown.filter((x) => x.outcome === 'flip').map((x) => x.ch)
++  const rc = reportCost()
++  return {
++    perChapter: r4(played ? usd / played : 0),
++    perFlip: r4n(perFlip),
++    perFlipAt10: r4n(flips ? (rc.chapter * played) / flips : null),
++    playedPerFlip: r4n(flips ? played / flips : null),
++    profit: r4n(perFlip === null ? null : rc.price - perFlip),
++    stage: stageFor(perFlip),
++    flips: r4(flips / ms.length),
++    played: r4(played / ms.length),
++    usd: r4(usd / ms.length),
++    middle: flipCh.length ? median(flipCh) : null,
++    reached: flipCh.length,
++  }
++}
++
++/** Per seed, for the paired tallies. */
++export const OWNER_GET: Record<OwnerMetricId, (m: CompareMeasures) => number | null> = {
++  perChapter: (m) => (m.played ? m.usd / m.played : null),
++  perFlip: (m) => (m.flip ? m.usd / m.flip : null),
++  profit: (m) => (m.flip ? reportCost().price - m.usd / m.flip : null),
++  playedPerFlip: (m) => (m.flip ? m.played / m.flip : null),
++}
++/** Which way is "up" for the tally's better/worse counts (cheaper, more profit, fewer chapters). Not a judgement. */
++const OWNER_UP: Record<OwnerMetricId, boolean> = { perChapter: false, perFlip: false, profit: true, playedPerFlip: false }
++
++/** The four plus their comparison with the iteration before, from an iteration's own run. */
++export function ownerBlock(run: IterationRun): OwnerBlock {
++  const reality: Reality = run.defaultReality ?? 'asIs'
++  const pairs = run.seeds.rows.map((r) => r[reality]).filter((x) => x && x.first && x.second)
++  const people = run[reality].people
++  const paired = {} as Record<OwnerMetricId, Tally>
++  for (const id of Object.keys(OWNER_GET) as OwnerMetricId[]) paired[id] = tally(pairs, OWNER_GET[id], OWNER_UP[id])
++  return {
++    reality,
++    seeds: pairs.length,
++    now: ownerArm(pairs.map((x) => x.second), people.map((p) => p.second)),
++    prev: ownerArm(pairs.map((x) => x.first), people.map((p) => p.first)),
++    paired,
++  }
++}
++
++/* ------------------------------------------------------------ reconciliation with the Cost report */
++
++export interface Bridge {
++  /** The run as the board prices it, then each chapter played at the report's 10-minute price, then the report. */
++  steps: { id: 'run' | 'at10' | 'report'; label: string; value: number }[]
++  /** What moves between the steps. */
++  why: { chapterPrice: { run: number; report: number }; playedPerFlip: { run: number; report: number } }
++}
++
++/**
++ * Why the run's cost per person helped differs from the report's $26.46 (J441). Both are cost per chapter × chapters
++ * played ÷ people helped; neither prices a chat turn; both count everyone who started, stopped or not. Two things differ:
++ * the price of a chapter (the run's chapters are 3 to 8 minutes, the report's 10) and how many chapters are played per
++ * person helped (the report's sleep group plays its mean chapters ÷ its mean chance; the run's ten reach their goal
++ * sooner and more often). The report's "middle person" chapters are a median shown beside it, not what it prices.
++ */
++export function bridge(a: OwnerArm): Bridge | null {
++  if (a.perFlip === null || a.perFlipAt10 === null || a.playedPerFlip === null) return null
++  const rc = reportCost()
++  return {
++    steps: [
++      { id: 'run', label: 'This run', value: a.perFlip },
++      { id: 'at10', label: 'Its chapters at the report’s 10-minute price', value: a.perFlipAt10 },
++      { id: 'report', label: 'The report’s chapters per person helped', value: rc.perFlip.today },
++    ],
++    why: { chapterPrice: { run: a.perChapter, report: rc.chapter }, playedPerFlip: { run: a.playedPerFlip, report: rc.playedPerFlip } },
++  }
++}
++
++/* ------------------------------------------------------------ the real-time ticker */
++
++export interface TickerPoint {
++  /** Chapter number. */
++  ch: number
++  /** This person's AI cost up to and including the chapter (null after their last chapter). */
++  person: number | null
++  /** All ten people's AI cost up to and including chapter `ch` of each. */
++  all: number
++  /** People who had reached their StateFlip by this chapter, and all ten's cost per StateFlip so far. */
++  flips: number
++  perFlip: number | null
++}
++export interface Ticker { points: TickerPoint[]; max: number; chapterCost: Map<number, number> }
++
++/** The cost ticker's data: cumulative AI cost by chapter, for one person and for all ten, with StateFlips so far. */
++export function costTicker(d: SimData, p: Persona): Ticker {
++  const all = d.personas.map((x) => ({ x, cs: personaCosts(x) }))
++  const last = Math.max(...d.personas.map((x) => x.chapters.at(-1)?.n ?? 0))
++  const mine = personaCosts(p)
++  const myLast = mine.at(-1)?.ch ?? 0
++  const points: TickerPoint[] = []
++  for (let ch = 1; ch <= last; ch++) {
++    const sum = all.reduce((t, { cs }) => t + cs.filter((c) => c.ch <= ch).reduce((s, c) => s + c.usd, 0), 0)
++    const flips = d.personas.filter((x) => x.end.outcome === 'flip' && x.end.ch <= ch).length
++    points.push({ ch, person: ch <= myLast ? mine.filter((c) => c.ch <= ch).reduce((s, c) => s + c.usd, 0) : null, all: sum, flips, perFlip: flips ? sum / flips : null })
++  }
++  return { points, max: points.at(-1)?.all ?? 0, chapterCost: new Map(mine.map((c) => [c.ch, c.usd])) }
++}
++
++/** Display: dollars with a real minus, as the report writes them. */
++export const money = (x: number | null) => (x === null || !Number.isFinite(x) ? '–' : `${x < 0 ? '−' : ''}$${Math.abs(x).toFixed(2)}`)
+diff --git a/src/admin/data/simulation/progressSummary.ts b/src/admin/data/simulation/progressSummary.ts
+index 3c14a46..27ca0f7 100644
+--- a/src/admin/data/simulation/progressSummary.ts
++++ b/src/admin/data/simulation/progressSummary.ts
+@@ -1,6 +1,6 @@
+ import { ITERATIONS, type IterationEntry, type SimData } from './simulation'
+ import { ordinal } from './iterationCompare'
+-import { POST_HOC_V3, ruleVersionFor, type CheckId, type Verdict } from './verdict'
++import { POST_HOC_V3, ruleVersionFor, type CheckId, type Tally, type Verdict } from './verdict'
+ import POWER31_FILE from './seriesB-power31.json'
+ import { TREND, TREND_METRICS, fmtDelta, type TrendMetric, type TrendPoint } from './trend'
+ import { MECHANISM_POWER } from './mechanismPower'
+@@ -9,6 +9,7 @@ import { nextFor, type PlanItem } from './nextIteration'
+ import { featureNeeds, levelOf, onTop, toBuild, type NeedStatus, type PriorityLevel } from './featureNeeds'
+ import { uiNeeds } from './uiNeeds'
+ import SUMMARY_FILE from './seriesB-summary.json'
++import { money, ownerBlock, reportCost, type OwnerArm, type OwnerBlock, type OwnerMetricId } from './ownerMetrics'
+ 
+ const POWER31_UNDER = (POWER31_FILE as { underpowered: boolean }).underpowered
+ 
+@@ -282,3 +283,70 @@ export function nextDigest(its: IterationEntry[] = ITERATIONS): NextDigest {
+ export const NEXT_STATUS_TEXT: Record<NextStatus, string> = { ran: 'Ran', 'pre-registered': 'Pre-registered', 'not-planned': 'Not planned yet' }
+ /** The post-hoc reading is only ever for these iterations (verdict.ts, pre-registered in J434). */
+ export const POST_HOC_ITERATIONS = POST_HOC_V3
++
++/* ------------------------------------------------------------ the business owner's metrics (J441) */
++
++/**
++ * One row per iteration with the Cost report's four, from its own run (the trend snapshot's `owner`, rebuilt from the runs
++ * by trend.test.ts). The baseline (1st) is the control arm of the first step against it, on that step's seeds. The small
++ * bars are each step's paired change (new − previous, J433: never a line through levels). Cost is reported, never judged.
++ */
++export interface OwnerRow {
++  id: string
++  short: string
++  /** "5th·2": for a narrow column. */
++  tag: string
++  baseline: boolean
++  seeds: number
++  arm: OwnerArm
++  /** The iteration it is compared with, and the paired change (absent for the baseline). */
++  against?: string
++  paired?: Record<OwnerMetricId, Tally>
++}
++
++export function ownerRows(rows: SeriesRow[] = seriesRows()): OwnerRow[] {
++  return rows.flatMap((r): OwnerRow[] => {
++    const s = TREND.steps.find((x) => x.id === r.id)
++    if (s) return [{ id: r.id, short: r.short, tag: stepShort(r.id), baseline: false, seeds: s.owner.seeds, arm: s.owner.now, against: stepShort(s.baseline), paired: s.owner.paired }]
++    const next = TREND.steps.find((x) => x.baseline === r.id)
++    return next ? [{ id: r.id, short: r.short, tag: stepShort(r.id), baseline: true, seeds: next.owner.seeds, arm: next.owner.prev }] : []
++  })
++}
++
++/** The largest paired median of a measure over the steps, so the small bars share one scale. */
++export const ownerMaxDelta = (rows: OwnerRow[], k: OwnerMetricId) => Math.max(...rows.map((r) => Math.abs(r.paired?.[k].median ?? 0)), 1e-9)
++
++const usd2 = (x: number) => Number(x.toFixed(2))
++/**
++ * The block's one sentence, built from the rows (cite keys, recomputed by ownerMetrics.test.ts from the runs):
++ *   owner.rows                     iterations with a row
++ *   owner.perChapter.min|max       cost per chapter played, lowest and highest row, $ as shown
++ *   owner.perFlip.min|max          cost per person who reached their StateFlip, $ as shown
++ *   owner.profitPositive           rows whose profit per person helped is ≥ 0
++ *   report.perFlip                 the Cost report's cost to help one person today, $ as shown
++ *   report.price                   the report's price per person helped, $ as shown
++ */
++export function ownerFinding(rows: OwnerRow[] = ownerRows()): Finding | null {
++  const flips = rows.map((r) => r.arm.perFlip).filter((x): x is number => x !== null)
++  if (!rows.length || !flips.length) return null
++  const ch = rows.map((r) => r.arm.perChapter)
++  const rc = reportCost()
++  const pos = rows.filter((r) => (r.arm.profit ?? -1) >= 0).length
++  const c = { chMin: usd2(Math.min(...ch)), chMax: usd2(Math.max(...ch)), fMin: usd2(Math.min(...flips)), fMax: usd2(Math.max(...flips)) }
++  return {
++    id: 'owner', icon: 'practices',
++    text: `Over ${rows.length} iterations a chapter cost ${money(c.chMin)} to ${money(c.chMax)} and helping one person ${money(c.fMin)} to ${money(c.fMax)}, against the Cost report’s ${money(rc.perFlip.today)}; at ${money(rc.price)} per person helped, ${pos} of ${rows.length} make money before a chat turn is priced.`,
++    tip: 'The same supplier prices as the Cost report, at each chapter’s own 3 to 8 minutes (the report prices 10). The ten reach their StateFlip in fewer chapters per person helped than the report’s sleep group. Chat turns are priced in neither. A floor, not a forecast.',
++    cites: [{ key: 'owner.rows', value: rows.length }, { key: 'owner.perChapter.min', value: c.chMin }, { key: 'owner.perChapter.max', value: c.chMax }, { key: 'owner.perFlip.min', value: c.fMin }, { key: 'owner.perFlip.max', value: c.fMax }, { key: 'report.perFlip', value: usd2(rc.perFlip.today) }, { key: 'report.price', value: usd2(rc.price) }, { key: 'owner.profitPositive', value: pos }, { key: 'owner.rows', value: rows.length }],
++  }
++}
++
++/** The arm and comparison an iteration shows: its own run, else (the baseline) the control of the first step against it. */
++export function ownerOf(d: SimData, it: Pick<IterationEntry, 'id'>): { block: OwnerBlock | null; arm: OwnerArm | null; seeds: number; against: string | null } {
++  if (d.iteration) {
++    const block = ownerBlock(d.iteration)
++    return { block, arm: block.now, seeds: block.seeds, against: stepShort(d.iteration.baseline) }
++  }
++  const next = TREND.steps.find((s) => s.baseline === it.id)
++  return { block: null, arm: next?.owner.prev ?? null, seeds: next?.owner.seeds ?? 0, against: null }
++}
+diff --git a/src/admin/data/simulation/seriesB-trend.json b/src/admin/data/simulation/seriesB-trend.json
+index eb97a25..1e50d58 100644
+--- a/src/admin/data/simulation/seriesB-trend.json
++++ b/src/admin/data/simulation/seriesB-trend.json
+@@ -75,6 +75,70 @@
+           "p": 1,
+           "mark": "same"
+         }
++      },
++      "owner": {
++        "reality": "asIs",
++        "seeds": 20,
++        "now": {
++          "perChapter": 0.3756,
++          "perFlip": 12.6719,
++          "perFlipAt10": 15.8504,
++          "playedPerFlip": 33.7333,
++          "profit": 7.3181,
++          "stage": 1,
++          "flips": 3.75,
++          "played": 126.5,
++          "usd": 47.5195,
++          "middle": 17,
++          "reached": 2
++        },
++        "prev": {
++          "perChapter": 0.3756,
++          "perFlip": 12.6719,
++          "perFlipAt10": 15.8504,
++          "playedPerFlip": 33.7333,
++          "profit": 7.3181,
++          "stage": 1,
++          "flips": 3.75,
++          "played": 126.5,
++          "usd": 47.5195,
++          "middle": 17,
++          "reached": 2
++        },
++        "paired": {
++          "perChapter": {
++            "better": 0,
++            "worse": 0,
++            "same": 20,
++            "n": 20,
++            "median": 0,
++            "p": 1
++          },
++          "perFlip": {
++            "better": 0,
++            "worse": 0,
++            "same": 19,
++            "n": 19,
++            "median": 0,
++            "p": 1
++          },
++          "profit": {
++            "better": 0,
++            "worse": 0,
++            "same": 19,
++            "n": 19,
++            "median": 0,
++            "p": 1
++          },
++          "playedPerFlip": {
++            "better": 0,
++            "worse": 0,
++            "same": 19,
++            "n": 19,
++            "median": 0,
++            "p": 1
++          }
++        }
+       }
+     },
+     {
+@@ -151,6 +215,70 @@
+           "p": 0.012,
+           "mark": "up"
+         }
++      },
++      "owner": {
++        "reality": "asIs",
++        "seeds": 20,
++        "now": {
++          "perChapter": 0.3637,
++          "perFlip": 11.5468,
++          "perFlipAt10": 14.9185,
++          "playedPerFlip": 31.75,
++          "profit": 8.4432,
++          "stage": 1,
++          "flips": 4,
++          "played": 127,
++          "usd": 46.187,
++          "middle": 17,
++          "reached": 2
++        },
++        "prev": {
++          "perChapter": 0.3736,
++          "perFlip": 13.495,
++          "perFlipAt10": 16.9725,
++          "playedPerFlip": 36.1212,
++          "profit": 6.495,
++          "stage": 1,
++          "flips": 3.3,
++          "played": 119.2,
++          "usd": 44.5335,
++          "middle": 17,
++          "reached": 2
++        },
++        "paired": {
++          "perChapter": {
++            "better": 16,
++            "worse": 4,
++            "same": 0,
++            "n": 20,
++            "median": -0.01,
++            "p": 0.012
++          },
++          "perFlip": {
++            "better": 15,
++            "worse": 4,
++            "same": 0,
++            "n": 19,
++            "median": -1.148,
++            "p": 0.019
++          },
++          "profit": {
++            "better": 15,
++            "worse": 4,
++            "same": 0,
++            "n": 19,
++            "median": 1.148,
++            "p": 0.019
++          },
++          "playedPerFlip": {
++            "better": 12,
++            "worse": 5,
++            "same": 2,
++            "n": 19,
++            "median": -3,
++            "p": 0.143
++          }
++        }
+       }
+     },
+     {
+@@ -227,6 +355,70 @@
+           "p": 0.238,
+           "mark": "flat"
+         }
++      },
++      "owner": {
++        "reality": "assumed",
++        "seeds": 20,
++        "now": {
++          "perChapter": 0.3585,
++          "perFlip": 12.0635,
++          "perFlipAt10": 15.8095,
++          "playedPerFlip": 33.6462,
++          "profit": 7.9265,
++          "stage": 1,
++          "flips": 3.25,
++          "played": 109.35,
++          "usd": 39.2065,
++          "middle": 20,
++          "reached": 3
++        },
++        "prev": {
++          "perChapter": 0.3599,
++          "perFlip": 11.6118,
++          "perFlipAt10": 15.1617,
++          "playedPerFlip": 32.2676,
++          "profit": 8.3782,
++          "stage": 1,
++          "flips": 3.55,
++          "played": 114.55,
++          "usd": 41.222,
++          "middle": 18.5,
++          "reached": 4
++        },
++        "paired": {
++          "perChapter": {
++            "better": 12,
++            "worse": 6,
++            "same": 2,
++            "n": 20,
++            "median": -0.002,
++            "p": 0.238
++          },
++          "perFlip": {
++            "better": 7,
++            "worse": 11,
++            "same": 0,
++            "n": 18,
++            "median": 0.183,
++            "p": 0.481
++          },
++          "profit": {
++            "better": 7,
++            "worse": 11,
++            "same": 0,
++            "n": 18,
++            "median": -0.182,
++            "p": 0.481
++          },
++          "playedPerFlip": {
++            "better": 7,
++            "worse": 11,
++            "same": 0,
++            "n": 18,
++            "median": 0.875,
++            "p": 0.481
++          }
++        }
+       }
+     },
+     {
+@@ -303,6 +495,70 @@
+           "p": 0,
+           "mark": "down"
+         }
++      },
++      "owner": {
++        "reality": "asIs",
++        "seeds": 20,
++        "now": {
++          "perChapter": 0.3712,
++          "perFlip": 11.9681,
++          "perFlipAt10": 15.1505,
++          "playedPerFlip": 32.2436,
++          "profit": 8.0219,
++          "stage": 1,
++          "flips": 3.9,
++          "played": 125.75,
++          "usd": 46.6755,
++          "middle": 17,
++          "reached": 2
++        },
++        "prev": {
++          "perChapter": 0.3613,
++          "perFlip": 12.3259,
++          "perFlipAt10": 16.0302,
++          "playedPerFlip": 34.1159,
++          "profit": 7.6641,
++          "stage": 1,
++          "flips": 3.45,
++          "played": 117.7,
++          "usd": 42.5245,
++          "middle": 17,
++          "reached": 2
++        },
++        "paired": {
++          "perChapter": {
++            "better": 0,
++            "worse": 20,
++            "same": 0,
++            "n": 20,
++            "median": 0.009,
++            "p": 0
++          },
++          "perFlip": {
++            "better": 7,
++            "worse": 13,
++            "same": 0,
++            "n": 20,
++            "median": 0.336,
++            "p": 0.263
++          },
++          "profit": {
++            "better": 7,
++            "worse": 13,
++            "same": 0,
++            "n": 20,
++            "median": -0.335,
++            "p": 0.263
++          },
++          "playedPerFlip": {
++            "better": 7,
++            "worse": 6,
++            "same": 7,
++            "n": 20,
++            "median": 0,
++            "p": 1
++          }
++        }
+       }
+     },
+     {
+@@ -379,6 +635,70 @@
+           "p": 0,
+           "mark": "up"
+         }
++      },
++      "owner": {
++        "reality": "asIs",
++        "seeds": 20,
++        "now": {
++          "perChapter": 0.3657,
++          "perFlip": 12.2492,
++          "perFlipAt10": 15.7375,
++          "playedPerFlip": 33.493,
++          "profit": 7.7408,
++          "stage": 1,
++          "flips": 3.55,
++          "played": 118.9,
++          "usd": 43.4845,
++          "middle": 17,
++          "reached": 2
++        },
++        "prev": {
++          "perChapter": 0.372,
++          "perFlip": 12.4182,
++          "perFlipAt10": 15.6846,
++          "playedPerFlip": 33.3803,
++          "profit": 7.5718,
++          "stage": 1,
++          "flips": 3.55,
++          "played": 118.5,
++          "usd": 44.0845,
++          "middle": 17,
++          "reached": 2
++        },
++        "paired": {
++          "perChapter": {
++            "better": 20,
++            "worse": 0,
++            "same": 0,
++            "n": 20,
++            "median": -0.007,
++            "p": 0
++          },
++          "perFlip": {
++            "better": 18,
++            "worse": 2,
++            "same": 0,
++            "n": 20,
++            "median": -0.195,
++            "p": 0
++          },
++          "profit": {
++            "better": 18,
++            "worse": 2,
++            "same": 0,
++            "n": 20,
++            "median": 0.195,
++            "p": 0
++          },
++          "playedPerFlip": {
++            "better": 1,
++            "worse": 2,
++            "same": 17,
++            "n": 20,
++            "median": 0,
++            "p": 1
++          }
++        }
+       }
+     },
+     {
+@@ -456,6 +776,70 @@
+           "mark": "down"
+         }
+       },
++      "owner": {
++        "reality": "asIs",
++        "seeds": 20,
++        "now": {
++          "perChapter": 0.3668,
++          "perFlip": 10.4932,
++          "perFlipAt10": 13.4427,
++          "playedPerFlip": 28.6092,
++          "profit": 9.4968,
++          "stage": 1,
++          "flips": 4.35,
++          "played": 124.45,
++          "usd": 45.6455,
++          "middle": 18,
++          "reached": 3
++        },
++        "prev": {
++          "perChapter": 0.3566,
++          "perFlip": 11.6867,
++          "perFlipAt10": 15.3985,
++          "playedPerFlip": 32.7714,
++          "profit": 8.3033,
++          "stage": 1,
++          "flips": 3.5,
++          "played": 114.7,
++          "usd": 40.9035,
++          "middle": 17,
++          "reached": 2
++        },
++        "paired": {
++          "perChapter": {
++            "better": 2,
++            "worse": 18,
++            "same": 0,
++            "n": 20,
++            "median": 0.009,
++            "p": 0
++          },
++          "perFlip": {
++            "better": 12,
++            "worse": 8,
++            "same": 0,
++            "n": 20,
++            "median": -1.5,
++            "p": 0.503
++          },
++          "profit": {
++            "better": 12,
++            "worse": 8,
++            "same": 0,
++            "n": 20,
++            "median": 1.5,
++            "p": 0.503
++          },
++          "playedPerFlip": {
++            "better": 12,
++            "worse": 2,
++            "same": 6,
++            "n": 20,
++            "median": -5.333,
++            "p": 0.013
++          }
++        }
++      },
+       "rule": "v3.1",
+       "attempt": 2
+     },
+@@ -534,6 +918,70 @@
+           "mark": "flat"
+         }
+       },
++      "owner": {
++        "reality": "assumed",
++        "seeds": 100,
++        "now": {
++          "perChapter": 0.3696,
++          "perFlip": 11.198,
++          "perFlipAt10": 14.2357,
++          "playedPerFlip": 30.2968,
++          "profit": 8.792,
++          "stage": 1,
++          "flips": 4.11,
++          "played": 124.52,
++          "usd": 46.0236,
++          "middle": 22,
++          "reached": 4
++        },
++        "prev": {
++          "perChapter": 0.3698,
++          "perFlip": 11.3999,
++          "perFlipAt10": 14.4848,
++          "playedPerFlip": 30.827,
++          "profit": 8.5901,
++          "stage": 1,
++          "flips": 3.93,
++          "played": 121.15,
++          "usd": 44.8018,
++          "middle": 18.5,
++          "reached": 4
++        },
++        "paired": {
++          "perChapter": {
++            "better": 39,
++            "worse": 48,
++            "same": 13,
++            "n": 100,
++            "median": 0,
++            "p": 0.391
++          },
++          "perFlip": {
++            "better": 41,
++            "worse": 56,
++            "same": 2,
++            "n": 99,
++            "median": 0.217,
++            "p": 0.155
++          },
++          "profit": {
++            "better": 41,
++            "worse": 56,
++            "same": 2,
++            "n": 99,
++            "median": -0.217,
++            "p": 0.155
++          },
++          "playedPerFlip": {
++            "better": 41,
++            "worse": 51,
++            "same": 7,
++            "n": 99,
++            "median": 0.433,
++            "p": 0.348
++          }
++        }
++      },
+       "rule": "v3.1",
+       "attempt": 1
+     }
+diff --git a/src/admin/data/simulation/trend.ts b/src/admin/data/simulation/trend.ts
+index 62af44c..33efc3d 100644
+--- a/src/admin/data/simulation/trend.ts
++++ b/src/admin/data/simulation/trend.ts
+@@ -1,5 +1,6 @@
+ import { GROUPS, COST_SCOPE, RULE, RULE3, judge3, judgeFor, markOf, pairsOf, tally, type Mark, type Verdict } from './verdict'
+ import type { IterationRun, Reality } from './iterationCompare'
++import { ownerBlock, type OwnerBlock } from './ownerMetrics'
+ import TREND_FILE from './seriesB-trend.json'
+ 
+ /**
+@@ -57,6 +58,8 @@ export interface TrendStep {
+   /** J438: the rule an attempt named ('v3.1' for 5th, attempt 2), and the attempt. */
+   rule?: 'v3' | 'v3.1'
+   attempt?: number
++  /** J441: the business owner's metrics (the Cost report's four, from this run's own seeds; ownerMetrics.ts). */
++  owner: OwnerBlock
+ }
+ export interface TrendFile { baseline: string; steps: TrendStep[] }
+ 
+@@ -83,7 +86,7 @@ export function trendStep(id: string, n: number, run: IterationRun): TrendStep {
+   // J434: each step is judged by its own pre-registered rule (2nd to 6th: v2; from 7th: v3). J438: an attempt that names
+   // its rule (5th, attempt 2: rule v3.1, the rate guard) is judged by it.
+   const verdict = run.rule ? judge3(pairs, RULE3.p, run.rule.careGuard).verdict : judgeFor(n, pairs).verdict
+-  return { id, n, baseline: run.baseline, reality, seeds: run.seeds.rows.length, verdict, points, ...(run.rule ? { rule: run.rule.careGuard === 'rate' ? 'v3.1' : 'v3', attempt: run.rule.attempt } : {}) }
++  return { id, n, baseline: run.baseline, reality, seeds: run.seeds.rows.length, verdict, points, owner: ownerBlock(run), ...(run.rule ? { rule: run.rule.careGuard === 'rate' ? 'v3.1' : 'v3', attempt: run.rule.attempt } : {}) }
+ }
+ 
+ /** The header's data (snapshot of `trendStep` over 2nd … 6th, oldest first; tested against the runs). */
+diff --git a/src/admin/data/simulation/validity.ts b/src/admin/data/simulation/validity.ts
+index 4f3d98d..f64c97f 100644
+--- a/src/admin/data/simulation/validity.ts
++++ b/src/admin/data/simulation/validity.ts
+@@ -8,9 +8,9 @@ export const VALIDITY = {
+   date: '20 Dec 2026',
+   checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test; since J434 rule version 3 (constants, the post-hoc lines for 5th and 6th, its power adoption, its pre-registration order); since J438 rule version 3.1 (the 5th’s attempt 2 judged by it, its fresh seeds, the post-hoc v3.1 lines for 5th and 6th, two hand-made rate cases, its power adoption, its pre-registration order read from each run’s own record); since J439 the 7th’s attempts (discovery and confirmation recomputed from the pre-registration, the power adoption, fresh disjoint seeds, the null check as our rules are, the learner as pre-registered, the pre-registration before the power check and the data)',
+   /** audit.json's summary. */
+-  automated: { checks: 245, pass: 245, fail: 0 },
++  automated: { checks: 272, pass: 272, fail: 0 },
+   /** The page against the data (series-b/audit/page-probe.mjs). */
+-  page: { numbers: 256, match: 256 },
++  page: { numbers: 428, match: 428 },
+   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
+   fixed: 9,
+   /** Found and left open, with the reason, in the audit file: O1 (git cannot prove A-card and A-life came first). */
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 54a34f1..52abf50 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -263,11 +263,34 @@ describe('SimulationBoardPage', () => {
+     expect(document.querySelector('[data-sim-next="After Iteration 4th"]')).toBeTruthy()
+   })
+ 
++  it('Results shows the business owner’s four beside the Cost report, and the log’s ticker rises as it steps (J441)', { timeout: 20000 }, async () => {
++    const { unmount } = render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
++    const ids = [...document.querySelectorAll('[data-sim-owner]')].map((x) => x.getAttribute('data-sim-owner'))
++    expect(ids).toEqual(['chapter', 'flip', 'profit', 'when'])
++    for (const id of ['chapter', 'flip', 'profit']) expect(document.querySelector(`[data-sim-owner-value="${id}"]`)!.textContent).toMatch(/^−?\$\d+\.\d\d$/)
++    expect(document.querySelector('[data-sim-owner-report="flip"]')!.textContent).toMatch(/Cost report: \$26\.46 today → \$2\.51 learned/)
++    expect([...document.querySelectorAll('[data-sim-owner-badge]')].map((x) => x.textContent)).toEqual(['Estimate', 'Simulated', 'Assumption', 'Assumption'])
++    expect(document.querySelectorAll('[data-sim-owner-step]').length).toBe(3)
++    unmount()
++    render(<MemoryRouter initialEntries={['/admin/simulation?tab=simulation']}><SimulationBoardPage /></MemoryRouter>)
++    await screen.findByRole('region', { name: 'Real-time log' }, { timeout: 5000 })
++    fireEvent.click(screen.getByRole('button', { name: 'Pause log' }))
++    const at = () => Number(document.querySelector('[data-sim-ticker]')!.getAttribute('data-sim-ticker'))
++    const before = at()
++    fireEvent.click(screen.getByRole('button', { name: 'Log: next chapter' }))
++    fireEvent.click(screen.getByRole('button', { name: 'Log: next chapter' }))
++    expect(at()).toBe(before + 2)
++    expect(document.querySelector('[data-sim-ticker-chapter]')!.textContent).toMatch(/^\+\$\d+\.\d\d$/)
++    expect(document.querySelector('[data-sim-ticker-chart]')).toBeTruthy()
++  })
++
+   it('Results: the verdict first, then People, AI, Cost and Caveats, each with more detail behind a disclosure (U313)', { timeout: 20000 }, async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+     await screen.findByRole('region', { name: 'Verdict' }, { timeout: 5000 })
+     const groups = [...document.querySelectorAll('[data-sim-group]')].map((x) => x.getAttribute('data-sim-group'))
+-    expect(groups).toEqual(['verdict', 'people', 'ai', 'needs', 'cost', 'caveats'])
++    // J441: the business owner's metrics sit right after the verdict.
++    expect(groups).toEqual(['verdict', 'owner', 'people', 'ai', 'needs', 'cost', 'caveats'])
+     const v = document.querySelector('[data-sim-iteration-verdict]')!
+     // J423: Not better → Worse; J430 (re-run with the fixed learner, rule version 2 on 20 fresh seeds): Not better.
+     // J431 / J432: the default was Iteration 6th, Not better than 5th (5th: Not better than 3rd).
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index f7dde19..2d8ce67 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -2,6 +2,7 @@ import {
+   Activity,
+   Bell,
+   CalendarDays,
++  CircleDollarSign,
+   CircleAlert,
+   Bot,
+   Coins,
+@@ -55,6 +56,7 @@ import { PageHeader } from '../components/ui'
+ import { useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
++import { OwnerMetrics } from './SimulationOwnerMetrics'
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+ import { IterationChangesBlock, IterationScope, IterationValues, Mod, NotMeasured } from './SimulationRegistry'
+ import { Caveats, RealityNote, VerdictHeader } from './SimulationVerdict'
+@@ -1186,6 +1188,11 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
+           {hasModule(it, 'featureNeeds') && <TopNeedLine d={d} />}
+           <Mod id="changes"><IterationChangesBlock d={d} /></Mod>
+         </SimSection>
++        {d.series === 'B' && (
++          <SimSection id="owner" icon={CircleDollarSign} title="The business owner’s metrics" sub="The Cost report’s four, from this run, beside the report. Cost is shown, never judged.">
++            <OwnerMetrics d={d} it={it} onWatch={() => setTab('simulation')} />
++          </SimSection>
++        )}
+         <SimSection id="people" icon={Users} title="People’s outcomes" sub="Who reached the goal, how they felt, who was paused for safety and who stopped."
+           moreLabel="goals, exchanges, safety"
+           more={<>
+@@ -1299,9 +1306,9 @@ export function SimulationBoardPage() {
+         eyebrow="Simulation"
+         description="10 made-up people use Aurelia, chapter by chapter. Tap anyone to see their chat."
+         actions={
+-          <div className="flex flex-wrap items-center gap-8">
++          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-8">
+             <label className="sr-only" htmlFor="sim-iteration">Iteration</label>
+-            <select id="sim-iteration" value={it.id} onChange={(e) => setItId(e.target.value)} className="h-30 min-w-0 max-w-full rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
++            <select id="sim-iteration" value={it.id} onChange={(e) => setItId(e.target.value)} className="h-30 w-full min-w-0 max-w-full sm:w-auto rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
+               {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
+             </select>
+             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">
+diff --git a/src/admin/pages/SimulationOwnerMetrics.tsx b/src/admin/pages/SimulationOwnerMetrics.tsx
+new file mode 100644
+index 0000000..c07e741
+--- /dev/null
++++ b/src/admin/pages/SimulationOwnerMetrics.tsx
+@@ -0,0 +1,317 @@
++import { ArrowRight, Banknote, CircleDollarSign, Coins, Flag, Footprints, HandCoins, Hourglass, Target, TrendingUp, type LucideIcon } from 'lucide-react'
++import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
++import { prefersReducedMotion } from '../data/simulation/autoplay'
++import { BADGE_WORD, OWNER_BADGE, bridge, costTicker, money, reportCost, type OwnerArm, type OwnerBlock, type OwnerMetricId, type Ticker } from '../data/simulation/ownerMetrics'
++import { ownerFinding, ownerMaxDelta, ownerOf, type OwnerRow } from '../data/simulation/progressSummary'
++import type { IterationEntry, Persona, SimData } from '../data/simulation/simulation'
++import { COST_SCOPE, type Tally } from '../data/simulation/verdict'
++import type { SourceLabel } from '../data/reportSources'
++import { InfoTip } from './SimulationInfoTip'
++import { SIM_H4, SIM_LABEL, SIM_TILE } from './simulationUi'
++
++/**
++ * Simulation Board (J441 / U336): the business owner's metrics. The Cost report's four (cost to make one chapter, cost to
++ * help one person, profit per person helped, when we start making money) from the iteration's own run, beside the
++ * report's figures, and the real-time ticker of AI cost rising over chapters. All numbers from ownerMetrics.ts, which
++ * reuses the report's functions. Cost is reported, never judged: no green or red on a cost.
++ */
++
++const GOLD = 'linear-gradient(90deg,#FFE682 0%,#F2B705 50%,#FF881B 100%)'
++const BADGE_CLS: Partial<Record<SourceLabel, string>> = {
++  estimate: 'bg-adm-warning/18 text-adm-ink',
++  prediction: 'bg-adm-s1/12 text-adm-info-ink',
++  scenario: 'bg-adm-critical/12 text-adm-critical-ink',
++}
++function Badge({ kind }: { kind: SourceLabel }) {
++  return <span className={`rounded-full px-8 py-1 text-11 font-semibold ${BADGE_CLS[kind] ?? 'bg-adm-hover text-adm-ink-2'}`} data-sim-owner-badge={kind}>{BADGE_WORD[kind] ?? kind}</span>
++}
++
++/** "lower in 19, higher in 11 of 30 seeds": the paired change, in neutral words. */
++function pairedText(t: Tally, id: OwnerMetricId): string {
++  const [good, bad] = id === 'profit' ? ['more', 'less'] : ['lower', 'higher']
++  return `${good} in ${t.better}, ${bad} in ${t.worse} of ${t.n} seeds`
++}
++
++const stageText = (s: OwnerArm['stage']) => (s ? `Stage ${s} of 3` : 'Never')
++
++interface TileSpec { id: string; icon: LucideIcon; label: string; badge: SourceLabel; value: string; metric?: OwnerMetricId; prev?: string; report: ReactNode; tip: ReactNode; extra?: ReactNode }
++
++function OwnerTile({ t, block, against }: { t: TileSpec; block: OwnerBlock | null; against: string | null }) {
++  const p = t.metric && block ? block.paired[t.metric] : null
++  return (
++    <div className={`${SIM_TILE} relative flex min-w-0 flex-col gap-8 overflow-hidden`} data-sim-owner={t.id}>
++      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: GOLD }} />
++      <p className={SIM_LABEL}><t.icon size={13} aria-hidden="true" /> {t.label}<InfoTip label={t.label}>{t.tip}</InfoTip></p>
++      <div className="flex flex-wrap items-center gap-8">
++        <p className="text-[26px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-owner-value={t.id}>{t.value}</p>
++        <Badge kind={t.badge} />
++      </div>
++      {t.extra}
++      {against && t.prev !== undefined && (
++        <p className="text-12 leading-[1.45] text-adm-ink-2" data-sim-owner-vs={t.id}>
++          vs {against}: <span className="tabular-nums">{t.prev} → {t.value}</span>{p && p.n > 0 && <> · <span className="text-adm-muted">{pairedText(p, t.metric!)}</span></>}
++        </p>
++      )}
++      <p className="mt-auto border-t border-adm-line pt-8 text-12 leading-[1.45] text-adm-muted" data-sim-owner-report={t.id}>{t.report}</p>
++    </div>
++  )
++}
++
++function tiles(a: OwnerArm, prev: OwnerArm | null): TileSpec[] {
++  const rc = reportCost()
++  return [
++    {
++      id: 'chapter', icon: CircleDollarSign, label: 'Cost to make one chapter', badge: OWNER_BADGE.chapter, value: money(a.perChapter), metric: 'perChapter', prev: prev ? money(prev.perChapter) : undefined,
++      report: <>Cost report: {money(rc.chapter)} a 10-minute chapter</>,
++      tip: <>AI cost per chapter played in this run: the Cost report’s supplier prices (middle option, stage 1) at each chapter’s own 3 to 8 minutes, a chapter priced when it is built, {COST_SCOPE}. The report prices one 10-minute chapter.</>,
++    },
++    {
++      id: 'flip', icon: Target, label: 'Cost to help one person reach their StateFlip', badge: OWNER_BADGE.flip, value: money(a.perFlip), metric: 'perFlip', prev: prev ? money(prev.perFlip) : undefined,
++      extra: <p className="flex flex-wrap items-center gap-6 text-12 text-adm-ink-2" data-sim-owner-middle><Footprints size={12} aria-hidden="true" className="text-adm-muted" /> <b className="tabular-nums text-adm-ink">{a.middle ?? '–'}</b> chapters for the middle person <span className="text-adm-muted">({a.reached} of 10 reached it, seed shown)</span></p>,
++      report: <>Cost report: {money(rc.perFlip.today)} today → {money(rc.perFlip.learned)} learned · {rc.chapters.today} → {rc.chapters.learned} chapters · the plan’s assumption {rc.chapters.planToday} → {rc.chapters.planLearned}</>,
++      tip: <>All the AI cost of the run ÷ people who reached their StateFlip, over every seed ({money(a.usd)} and {a.flips.toFixed(2)} of 10 a seed on average). Everyone who started counts, stopped or not, as in the report. Chapters for the middle person: the median chapter at which those who reached it did, in the seed shown.</>,
++    },
++    {
++      id: 'profit', icon: HandCoins, label: 'Profit per person helped, today', badge: OWNER_BADGE.profit, value: money(a.profit), metric: 'profit', prev: prev ? money(prev.profit) : undefined,
++      report: <>If each person helped pays {money(rc.price)} · Cost report: {money(rc.profit.today)} today, {money(rc.profit.learned)} learned</>,
++      tip: <>The Cost report’s price per person helped ({money(rc.price)}, an assumption from the business owner’s plan) − this run’s cost to help one person. Fees not modelled, as in the report. Chat turns are not priced, so this is a ceiling.</>,
++    },
++    {
++      id: 'when', icon: Hourglass, label: 'When we start making money', badge: OWNER_BADGE.when, value: stageText(a.stage), prev: prev ? stageText(prev.stage) : undefined,
++      report: <>Cost report: {rc.breakEven ? `Stage ${rc.breakEven} of 3 (after ${rc.breakEvenSessions} sessions)` : 'Never'}</>,
++      tip: <>The report’s rule: the first learning stage at which a person helped earns more than they cost. Applied to this run’s cost with each stage’s cost discount (stage 2 × 0.58, stage 3 × 0.26); the run’s own chapters and StateFlips stay as they are.</>,
++    },
++  ]
++}
++
++/** Why this run's cost per person helped is not the report's: three bars, each step one difference. */
++function Reconcile({ a }: { a: OwnerArm }) {
++  const b = bridge(a)
++  if (!b) return null
++  const max = Math.max(...b.steps.map((s) => s.value))
++  return (
++    <div className={`${SIM_TILE} min-w-0`} data-sim-owner-bridge>
++      <h4 className={SIM_H4}><Coins size={13} aria-hidden="true" /> Why {money(b.steps[0].value)} here and {money(b.steps[2].value)} in the Cost report
++        <InfoTip label="Why the two differ">Both are cost per chapter × chapters played ÷ people helped; neither prices a chat turn; both count everyone who started. Two things differ. The chapter: the run’s are 3 to 8 minutes ({money(b.why.chapterPrice.run)} each), the report’s 10 ({money(b.why.chapterPrice.report)}). Chapters played per person helped: {b.why.playedPerFlip.run.toFixed(1)} in the run, {b.why.playedPerFlip.report.toFixed(1)} in the report (its sleep group plays {reportCost().played.toFixed(1)} chapters on average and {Math.round(reportCost().chance * 100)}% reach good sleep, from a worse start). The report’s {reportCost().chapters.today} chapters for the middle person is a median shown beside it, not what it prices.</InfoTip>
++      </h4>
++      <ol className="mt-10 flex flex-col gap-6 text-12" aria-label="From this run to the Cost report">
++        {b.steps.map((s, i) => (
++          <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_64px] items-center gap-x-8 gap-y-2 sm:grid-cols-[200px_minmax(0,1fr)_64px]" data-sim-owner-step={s.id}>
++            <span className="text-adm-ink-2 max-sm:col-span-2">{i > 0 && <ArrowRight size={11} className="mr-4 inline text-adm-muted" aria-hidden="true" />}{s.label}</span>
++            <span className="h-8 rounded-full bg-adm-hover"><span className="block h-8 rounded-full" style={{ width: `${(s.value / max) * 100}%`, background: i === 2 ? 'var(--color-adm-ink-2)' : GOLD }} /></span>
++            <span className="text-right tabular-nums text-adm-ink">{money(s.value)}</span>
++          </li>
++        ))}
++      </ol>
++      <p className="mt-8 text-11 text-adm-muted">Shorter chapters, then fewer chapters per person helped. Chat turns are priced in neither.</p>
++    </div>
++  )
++}
++
++/** Results: the business owner's metrics for the selected iteration, compared with the one before. */
++export function OwnerMetrics({ d, it, onWatch }: { d: SimData; it: IterationEntry; onWatch?: () => void }) {
++  const { block, arm, seeds, against } = useMemo(() => ownerOf(d, it), [d, it])
++  const ticker = useMemo(() => costTicker(d, d.personas[0]), [d])
++  if (!arm) return null
++  const ts = tiles(arm, block?.prev ?? null)
++  return (
++    <div className="flex min-w-0 flex-col gap-16" data-sim-owner-metrics>
++      <p className="text-12 text-adm-muted">{seeds} seeds{block ? ` · ${block.reality === 'assumed' ? 'the verdict’s reality (A-resp)' : 'as our rules are'} · paired with ${against}` : ' · this product as the control of the first step against it'} · {COST_SCOPE}</p>
++      <div className="grid min-w-0 gap-12 sm:grid-cols-2 xl:grid-cols-4">
++        {ts.map((t) => <OwnerTile key={t.id} t={t} block={block} against={against} />)}
++      </div>
++      <div className="grid min-w-0 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
++        <Reconcile a={arm} />
++        <div className={`${SIM_TILE} min-w-0`} data-sim-owner-ticker-summary>
++          <h4 className={SIM_H4}><TrendingUp size={13} aria-hidden="true" /> AI cost over chapters · all ten, seed shown
++            <InfoTip label="AI cost over chapters">The real-time ticker’s line for the whole run: every chapter built for the ten people, added up chapter by chapter. Watch it rise on the Simulation tab, as the log plays.</InfoTip>
++          </h4>
++          <p className="mt-6 flex flex-wrap items-baseline gap-8"><span className="text-[22px] font-semibold tabular-nums text-adm-ink">{money(ticker.max)}</span><span className="text-12 text-adm-muted">over {ticker.points.length} chapters · {ticker.points.at(-1)?.flips ?? 0} StateFlips</span></p>
++          <div className="mt-6"><TickerChart t={ticker} upTo={ticker.points.length} person={null} /></div>
++          {onWatch && <button type="button" onClick={onWatch} className="mt-8 inline-flex items-center gap-6 text-12 font-semibold text-adm-brand-ink hover:underline focus-visible:outline-2 focus-visible:outline-adm-s1">Watch it tick <ArrowRight size={12} aria-hidden="true" /></button>}
++        </div>
++      </div>
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ the ticker */
++
++/** Cumulative AI cost by chapter: all ten (gold) and this person (ink), drawn up to `upTo` on fixed axes, so it rises. */
++export function TickerChart({ t, upTo, person, w = 360, h = 112 }: { t: Ticker; upTo: number; person: string | null; w?: number; h?: number }) {
++  const n = Math.max(t.points.length, 2)
++  const L = 4, R = 4, T = 8, B = 16
++  const x = (ch: number) => L + ((ch - 1) / (n - 1)) * (w - L - R)
++  const y = (v: number) => T + (1 - v / Math.max(t.max, 1e-9)) * (h - T - B)
++  const pts = t.points.slice(0, Math.max(0, upTo))
++  const all = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.ch).toFixed(1)},${y(p.all).toFixed(1)}`).join(' ')
++  const area = pts.length ? `${all} L${x(pts.at(-1)!.ch).toFixed(1)},${y(0)} L${x(1)},${y(0)} Z` : ''
++  const mine = person ? pts.filter((p) => p.person !== null) : []
++  const me = mine.map((p, i) => `${i ? 'L' : 'M'}${x(p.ch).toFixed(1)},${y(p.person!).toFixed(1)}`).join(' ')
++  const last = pts.at(-1)
++  const [hover, setHover] = useState<number | null>(null)
++  const hv = hover !== null ? t.points[hover] : null
++  return (
++    <div className="relative">
++      <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full" role="img" aria-label={`AI cost over chapters: all ten ${money(last?.all ?? 0)} by chapter ${last?.ch ?? 0}${person && mine.length ? `, ${person} ${money(mine.at(-1)!.person)}` : ''}`} data-sim-ticker-chart onMouseLeave={() => setHover(null)}>
++        <defs>
++          <linearGradient id="sim-ticker-stroke" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#F2B705" /><stop offset="1" stopColor="#FF881B" /></linearGradient>
++          <linearGradient id="sim-ticker-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#FFE682" stopOpacity="0.55" /><stop offset="1" stopColor="#FFE682" stopOpacity="0.05" /></linearGradient>
++        </defs>
++        <line x1={L} x2={w - R} y1={y(0)} y2={y(0)} className="stroke-adm-axis" strokeWidth={1} />
++        <line x1={L} x2={w - R} y1={y(t.max)} y2={y(t.max)} className="stroke-adm-grid" strokeDasharray="2 3" strokeWidth={1} />
++        {area && <path d={area} fill="url(#sim-ticker-fill)" />}
++        {all && <path d={all} fill="none" stroke="url(#sim-ticker-stroke)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
++        {me && <path d={me} fill="none" className="stroke-adm-ink" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
++        {last && <circle cx={x(last.ch)} cy={y(last.all)} r={4} fill="#FF881B" className="stroke-adm-surface" strokeWidth={2} />}
++        {hv && <line x1={x(hv.ch)} x2={x(hv.ch)} y1={T} y2={y(0)} className="stroke-adm-muted" strokeWidth={1} opacity={0.5} />}
++        {t.points.map((p, i) => (
++          <rect key={p.ch} x={x(p.ch) - (w - L - R) / (n - 1) / 2} y={0} width={(w - L - R) / (n - 1)} height={h} fill="transparent" onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} />
++        ))}
++        <text x={L} y={h - 3} className="fill-adm-muted text-[10px]">ch 1</text>
++        <text x={w - R} y={h - 3} textAnchor="end" className="fill-adm-muted text-[10px]">ch {t.points.length}</text>
++        <text x={L + 2} y={T + 10} className="fill-adm-muted text-[10px] tabular-nums">{money(t.max)}</text>
++      </svg>
++      {hv && (
++        <p role="status" className="pointer-events-none absolute right-0 top-0 rounded-8 border border-adm-line bg-adm-surface px-8 py-4 text-11 tabular-nums text-adm-ink shadow-sm">
++          ch {hv.ch} · all ten {money(hv.all)}{hv.person !== null && person ? ` · ${person} ${money(hv.person)}` : ''}{hv.perFlip !== null ? ` · ${money(hv.perFlip)} a StateFlip` : ''}
++        </p>
++      )}
++      <p className="mt-4 flex flex-wrap items-center gap-12 text-11 text-adm-ink-2">
++        <span className="inline-flex items-center gap-4"><span aria-hidden="true" className="h-[3px] w-12 rounded-full" style={{ background: GOLD }} /> All ten</span>
++        {person && <span className="inline-flex items-center gap-4"><span aria-hidden="true" className="h-[3px] w-12 rounded-full bg-adm-ink" /> {person}</span>}
++      </p>
++    </div>
++  )
++}
++
++/** A number that counts up to its new value (no motion when the reader asks for less). */
++function useTicking(v: number, ms = 450): number {
++  const [shown, setShown] = useState(v)
++  const from = useRef(v)
++  const still = prefersReducedMotion() || typeof requestAnimationFrame === 'undefined'
++  useEffect(() => {
++    if (still) { from.current = v; return }
++    const a = from.current, t0 = performance.now()
++    let raf = 0
++    const tick = (now: number) => {
++      const k = Math.min(1, (now - t0) / ms)
++      const val = a + (v - a) * (1 - (1 - k) ** 3)
++      setShown(val)
++      from.current = val
++      if (k < 1) raf = requestAnimationFrame(tick)
++    }
++    raf = requestAnimationFrame(tick)
++    return () => cancelAnimationFrame(raf)
++  }, [v, ms, still])
++  return still ? v : shown
++}
++
++/**
++ * Simulation tab, in the real-time log: the business owner's ticker. All ten people's AI cost up to the chapter the log
++ * is on, ticking up as it plays or steps, this person's share, the chapter's own cost and the cost per StateFlip so far.
++ */
++export function CostTicker({ d, p, ch }: { d: SimData; p: Persona; ch: number }) {
++  const t = useMemo(() => costTicker(d, p), [d, p])
++  const pt = t.points[Math.min(Math.max(ch, 1), t.points.length) - 1]
++  const all = useTicking(pt?.all ?? 0)
++  const mine = pt?.person ?? null
++  const chapter = t.chapterCost.get(ch) ?? null
++  return (
++    <div className="relative mt-12 overflow-hidden rounded-12 border border-adm-line bg-adm-surface px-14 py-12" data-sim-cost data-sim-ticker={ch}>
++      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: GOLD }} />
++      <h4 className={SIM_H4}><Banknote size={13} aria-hidden="true" /> AI cost, rising · all ten
++        <InfoTip label="AI cost ticker">The business owner’s ticker. The Cost report’s supplier prices (middle option, stage 1; {money(reportCost().chapter)} for a 10-minute chapter) at each chapter’s own minutes. A chapter counts when it is built (offered); a swap builds it again. Added up for all ten people to the chapter the log is on (each person’s own chapter n). Chat turns are not priced, so it is a floor. Estimate.</InfoTip>
++        <span className="ml-auto rounded-full bg-adm-warning/18 px-6 py-1 text-11 font-normal text-adm-ink">Estimate</span>
++      </h4>
++      <div className="mt-8 flex min-w-0 flex-wrap items-end justify-between gap-x-24 gap-y-12">
++        <div className="min-w-0">
++          <p className="text-[34px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-ticker-all>{money(all)}</p>
++          <p className="mt-4 text-12 text-adm-muted">by chapter <b className="tabular-nums text-adm-ink" data-sim-ticker-ch>{pt?.ch ?? ch}</b> of {t.points.length}</p>
++        </div>
++        <dl className="grid min-w-0 flex-1 basis-full grid-cols-3 gap-12 text-12 sm:max-w-[360px] sm:basis-auto">
++          <Stat icon={Coins} k={p.name} v={<span data-sim-cost-now>{money(mine ?? ([...t.points].reverse().find((x) => x.person !== null)?.person ?? 0))}</span>} />
++          <Stat icon={TrendingUp} k="This chapter" v={<span data-sim-ticker-chapter>{chapter === null ? '–' : `+${money(chapter)}`}</span>} />
++          <Stat icon={Flag} k="Per StateFlip" v={<span data-sim-ticker-perflip>{money(pt?.perFlip ?? null)}</span>} sub={`${pt?.flips ?? 0} reached`} />
++        </dl>
++      </div>
++      <div className="mt-10 min-w-0"><TickerChart t={t} upTo={pt?.ch ?? 0} person={p.name} h={96} /></div>
++    </div>
++  )
++}
++
++function Stat({ icon: Icon, k, v, sub }: { icon: LucideIcon; k: string; v: ReactNode; sub?: string }) {
++  return (
++    <div className="min-w-0">
++      <dt className="flex items-center gap-4 truncate text-11 text-adm-muted"><Icon size={11} aria-hidden="true" className="shrink-0" /> {k}</dt>
++      <dd className="mt-2 text-[15px] font-semibold tabular-nums text-adm-ink">{v}</dd>
++      {sub && <dd className="text-11 text-adm-muted">{sub}</dd>}
++    </div>
++  )
++}
++
++/* ------------------------------------------------------------ Progress summary block */
++
++const COLS: { id: OwnerMetricId | 'middle'; label: string; get: (a: OwnerArm) => string }[] = [
++  { id: 'perChapter', label: 'Cost / chapter', get: (a) => money(a.perChapter) },
++  { id: 'perFlip', label: 'Cost / StateFlip', get: (a) => money(a.perFlip) },
++  { id: 'middle', label: 'Chapters to it', get: (a) => (a.middle === null ? '–' : String(a.middle)) },
++  { id: 'profit', label: 'Profit / person helped', get: (a) => money(a.profit) },
++]
++
++/** One tiny bar: the step's paired median change around 0, neutral ink (cost is not judged). */
++function DeltaBar({ v, max }: { v: number; max: number }) {
++  const w = Math.min(1, Math.abs(v) / max) * 18
++  return (
++    <svg viewBox="0 0 40 8" className="ml-4 inline-block h-8 w-[40px] align-middle" aria-hidden="true">
++      <line x1={20} x2={20} y1={0} y2={8} className="stroke-adm-axis" strokeWidth={1} />
++      {w > 0 && <rect x={v < 0 ? 20 - w : 20} y={2} width={w} height={4} rx={2} className="fill-adm-ink-2" />}
++    </svg>
++  )
++}
++
++/** The Progress summary's block: one row per iteration with the four, and each step's paired change as a tiny bar. */
++export function OwnerSummary({ rows }: { rows: OwnerRow[] }) {
++  const f = ownerFinding(rows)
++  const rc = reportCost()
++  if (!rows.length) return null
++  return (
++    <div className="flex min-w-0 flex-col gap-10" data-sim-summary-owner>
++      {f && <p className="text-13 leading-[1.5] text-adm-ink-2" data-sim-summary-owner-finding>{f.text}<InfoTip label="The business owner’s metrics">{f.tip}</InfoTip></p>}
++      <div className="-mx-4 overflow-x-auto px-4">
++        <table className="w-full min-w-[480px] text-12">
++          <thead>
++            <tr className="text-left text-11 text-adm-muted">
++              <th scope="col" className="py-4 pr-8 font-semibold">Iteration</th>
++              {COLS.map((c) => <th key={c.id} scope="col" className="py-4 pr-8 text-right font-semibold">{c.label}</th>)}
++            </tr>
++          </thead>
++          <tbody>
++            {rows.map((r) => (
++              <tr key={r.id} className="border-t border-adm-line" data-sim-summary-owner-row={r.id}>
++                <th scope="row" className="py-6 pr-8 text-left font-semibold text-adm-ink">{r.tag}<span className="ml-4 font-normal text-adm-muted">{r.baseline ? 'baseline' : `vs ${r.against}`}</span></th>
++                {COLS.map((c) => {
++                  const t = c.id !== 'middle' ? r.paired?.[c.id] : undefined
++                  return (
++                    <td key={c.id} className="py-6 pr-8 text-right tabular-nums text-adm-ink" data-sim-summary-owner-cell={c.id} title={t ? pairedText(t, c.id as OwnerMetricId) : undefined}>
++                      {c.get(r.arm)}{c.id !== 'middle' && (t ? <DeltaBar v={t.median} max={ownerMaxDelta(rows, c.id as OwnerMetricId)} /> : <span aria-hidden="true" className="ml-4 inline-block w-[40px]" />)}
++                    </td>
++                  )
++                })}
++              </tr>
++            ))}
++            <tr className="border-t border-adm-line text-adm-muted" data-sim-summary-owner-report>
++              <th scope="row" className="py-6 pr-8 text-left font-normal">Cost report</th>
++              <td className="py-6 pr-8 text-right tabular-nums">{money(rc.chapter)}<span aria-hidden="true" className="ml-4 inline-block w-[40px]" /></td>
++              <td className="py-6 pr-8 text-right tabular-nums">{money(rc.perFlip.today)}<span aria-hidden="true" className="ml-4 inline-block w-[40px]" /></td>
++              <td className="py-6 pr-8 text-right tabular-nums">{rc.chapters.today}</td>
++              <td className="py-6 pr-8 text-right tabular-nums">{money(rc.profit.today)}<span aria-hidden="true" className="ml-4 inline-block w-[40px]" /></td>
++            </tr>
++          </tbody>
++        </table>
++      </div>
++      <p className="text-11 text-adm-muted">Bars: each step’s paired median change against the iteration before (seeds paired, never a line through levels). Chapters to it: middle person, seed shown. {COST_SCOPE}.</p>
++    </div>
++  )
++}
++
+diff --git a/src/admin/pages/SimulationScore.tsx b/src/admin/pages/SimulationScore.tsx
+index 97cf43a..1f8fb10 100644
+--- a/src/admin/pages/SimulationScore.tsx
++++ b/src/admin/pages/SimulationScore.tsx
+@@ -96,14 +96,15 @@ const WEIGHTS_TIP = (
+   </>
+ )
+ 
+-/** The headline goal score with its line (dots = AI insights and uplifts, linked to the log rows) and the AI cost so far. */
+-export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows: LogRow[]; shown: number; hi: number | null; onHi: (i: number | null) => void; cost: number; ch: number; name: string }) {
++/** The headline goal score with its line (dots = AI insights and uplifts, linked to the log rows). J441: the AI cost
++ *  so far moved out into the business owner's ticker (SimulationOwnerMetrics.tsx CostTicker), above this. */
++export function LiveScoreBar({ rows, shown, hi, onHi, name }: { rows: LogRow[]; shown: number; hi: number | null; onHi: (i: number | null) => void; name: string }) {
+   const line = useMemo(() => rows.map((m) => m.running), [rows])
+   const now = line[Math.min(shown, line.length) - 1] ?? 0
+   const last = [...rows.slice(0, shown)].reverse().find((r) => r.who === 'user')
+   const marks = rows.map((r, i) => (r.mark && i < shown ? { i, kind: r.mark, title: `${r.label}: ${r.why}` } : null)).filter((x): x is { i: number; kind: 'insight' | 'uplift'; title: string } => !!x)
+   return (
+-    <div className="mt-12 grid gap-12 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" data-sim-live>
++    <div className="mt-12 grid gap-12" data-sim-live>
+       <div className="rounded-8 border border-adm-line px-12 py-10">
+         <h4 className={SIM_H4}><TrendingUp size={13} aria-hidden="true" /> Goal score<InfoTip label="Goal score">{WEIGHTS_TIP} Dots on the line: gold = an insight the AI made, blue = an uplift (AKP swapped, reminder moved, chapter shortened, change sheet built). Hover a dot or click a log row to link the two.</InfoTip></h4>
+         <p className="mt-2 flex flex-wrap items-baseline gap-8">
+@@ -113,11 +114,6 @@ export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows:
+         </p>
+         <div className="mt-6"><GoalScoreChart line={line} upTo={shown} label={`${name} goal score`} marks={marks} hi={hi} onHi={onHi} /></div>
+       </div>
+-      <div className="rounded-8 border border-adm-line px-12 py-10" data-sim-cost>
+-        <h4 className={SIM_H4}><Coins size={13} aria-hidden="true" /> AI cost so far<InfoTip label="AI cost so far">The cost model’s price per chapter (Admin → Cost: Balanced preset, stage 1, priced at the chapter’s own minutes; ${MODEL_PER_CHAPTER.toFixed(2)} at 10 minutes). Estimate. A chapter is counted when it is built (offered), a swap tweak builds it again. Chat turns are not priced (no price in the model).</InfoTip></h4>
+-        <p className="mt-2 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-cost-now>{usd(cost)}</p>
+-        <p className="mt-4 text-12 text-adm-ink-2">to chapter {ch} · <span className="rounded-full bg-adm-warning/18 px-6 py-1 text-11">Estimate</span></p>
+-      </div>
+     </div>
+   )
+ }
+diff --git a/src/admin/pages/SimulationSummary.tsx b/src/admin/pages/SimulationSummary.tsx
+index 71a33f9..b7836c3 100644
+--- a/src/admin/pages/SimulationSummary.tsx
++++ b/src/admin/pages/SimulationSummary.tsx
+@@ -1,5 +1,5 @@
+ import {
+-  ArrowRight, CircleCheck, CircleDot, CirclePause, FlaskConical, Gavel, HeartPulse, Lightbulb, Link2, ListChecks, Route, Scale, Search, ShieldAlert, Sparkles, Triangle, Users, Wrench, type LucideIcon,
++  ArrowRight, CircleCheck, CircleDollarSign, CircleDot, CirclePause, FlaskConical, Gavel, HeartPulse, Lightbulb, Link2, ListChecks, Route, Scale, Search, ShieldAlert, Sparkles, Triangle, Users, Wrench, type LucideIcon,
+ } from 'lucide-react'
+ import { useEffect, useMemo, useState, type ReactNode } from 'react'
+ import { Drawer } from '../components/Drawer'
+@@ -8,11 +8,12 @@ import { SIM_H3, SIM_LABEL, VERDICT_PILL } from './simulationUi'
+ import { VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
+ import { fmtDelta, fmtValue } from '../data/simulation/trend'
+ import {
+-  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, seriesRows, stepKey, stepShort,
++  MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, ownerRows, seriesRows, stepKey, stepShort,
+   type FindingIcon, type NeedsDigest, type SeriesRow,
+ } from '../data/simulation/progressSummary'
+ import type { PriorityLevel, NeedStatus } from '../data/simulation/featureNeeds'
+ import type { PlanItem } from '../data/simulation/nextIteration'
++import { OwnerSummary } from './SimulationOwnerMetrics'
+ 
+ /**
+  * Simulation Board → Progress summary (J437 / U330). The product owner: "add one button in the header to see a progress
+@@ -84,6 +85,8 @@ function Section({ id, icon: I, title, tip, children, extra }: { id: string; ico
+ }
+ 
+ const ROWS = seriesRows()
++/** J441: the business owner's metrics, one row per iteration (the trend snapshot's `owner`). */
++const OWNER_ROWS = ownerRows(ROWS)
+ 
+ /* ------------------------------------------------------------ 1 · the series */
+ 
+@@ -277,6 +280,10 @@ export function ProgressSummarySheet({ open, onClose }: { open: boolean; onClose
+           <SeriesList />
+         </Section>
+ 
++        <Section id="owner" icon={CircleDollarSign} title="The business owner’s metrics" tip={<>The Cost report’s four, from each iteration’s own run and the same cost model: cost to make one chapter, cost to help one person reach their StateFlip, chapters to it for the middle person, profit per person helped at the report’s price. Shown, never judged. The cost ticker plays on the board’s Simulation tab.</>}>
++          <OwnerSummary rows={OWNER_ROWS} />
++        </Section>
++
+         <Section id="learned" icon={Lightbulb} title="What we learned">
+           <ul aria-label="Findings" className="flex flex-col gap-10">
+             {fs.map((f) => {
+diff --git a/src/admin/pages/SimulationTabs.tsx b/src/admin/pages/SimulationTabs.tsx
+index 42ae6c8..83f228f 100644
+--- a/src/admin/pages/SimulationTabs.tsx
++++ b/src/admin/pages/SimulationTabs.tsx
+@@ -16,6 +16,8 @@ import {
+   Music,
+   Pause,
+   Play,
++  SkipBack,
++  SkipForward,
+   Route,
+   ScrollText,
+   ShieldAlert,
+@@ -36,8 +38,9 @@ import { Link } from 'react-router-dom'
+ import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
+ import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
+ import type { Dim, Persona, SimData } from '../data/simulation/simulation'
+-import { DESK, FOLLOW_N, costUpTo, deskTotals, followSummary, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
++import { DESK, FOLLOW_N, deskTotals, followSummary, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
+ import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
++import { CostTicker } from './SimulationOwnerMetrics'
+ import { Mod } from './SimulationRegistry'
+ import { prefersReducedMotion } from '../data/simulation/autoplay'
+ import { InfoTip } from './SimulationInfoTip'
+@@ -281,6 +284,17 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+     if (hi === null) return
+     box.current?.querySelector<HTMLElement>(`[data-row="${hi}"]`)?.scrollIntoView?.({ block: 'nearest' })
+   }, [hi])
++  /** J441: step the log a chapter at a time (the cost ticker moves with it): the last row of the chapter before or after. */
++  const stepChapter = (dir: 1 | -1) => {
++    setPlaying(false)
++    const at = cur?.chapter ?? rows[0]?.chapter ?? 1
++    const chs = [...new Set(rows.map((x) => x.chapter))]
++    const to = chs[chs.indexOf(at) + dir]
++    if (to === undefined) return
++    let i = rows.length - 1
++    while (i > 0 && rows[i].chapter !== to) i--
++    setShown(i + 1)
++  }
+   const vis = rows.slice(0, shown)
+   const users = vis.filter((x) => x.who === 'user')
+   const hits = users.filter((x) => x.moment!.hit).length
+@@ -296,12 +310,15 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
+           <button type="button" onClick={() => (done ? (setShown(1), setPlaying(true)) : setPlaying((x) => !x))} aria-label={playing && !done ? 'Pause log' : 'Play log'} className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
+             {playing && !done ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+           </button>
++          <button type="button" onClick={() => stepChapter(-1)} disabled={!cur || cur.chapter <= rows[0]?.chapter} aria-label="Log: previous chapter" title="Previous chapter" className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1 disabled:opacity-40" data-sim-log-step="back"><SkipBack size={14} aria-hidden="true" /></button>
++          <button type="button" onClick={() => stepChapter(1)} disabled={done} aria-label="Log: next chapter" title="Next chapter" className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1 disabled:opacity-40" data-sim-log-step="next"><SkipForward size={14} aria-hidden="true" /></button>
+           <button type="button" onClick={() => { setShown(rows.length); setPlaying(false) }} className="h-28 rounded-8 border border-adm-line px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">All moments</button>
+         </div>
+       </div>
+       <AgentDesk rows={rows} shown={shown} active={playing && !done ? cur?.agent : undefined} />
+       <FollowChips rows={rows} shown={shown} name={p.name} />
+-      <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} cost={cur ? costUpTo(p, cur.chapter) : 0} ch={cur?.chapter ?? 1} name={p.name} />
++      <CostTicker d={d} p={p} ch={cur?.chapter ?? 1} />
++      <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} name={p.name} />
+       <ol ref={box} className="mt-8 max-h-[320px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
+         {vis.map((x, i) => {
+           const A = AGENT_ICONS[x.agent] ?? MessageCircle
+-- 
+2.43.0
+
