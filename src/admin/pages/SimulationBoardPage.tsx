@@ -65,6 +65,7 @@ import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { PilotNextStep } from './SimulationPilotStep'
 import { HeaderTrend } from './SimulationTrend'
+import { ProgressSummarySheet, SummaryButton } from './SimulationSummary'
 import { RELEASES } from '../../versions/releases'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
@@ -1281,6 +1282,9 @@ export function SimulationBoardPage() {
   const itId = resolveIterationId(itParam ?? DEFAULT_ITERATION.id)
   const setItId = (id: string) => setParams((q) => { const n = new URLSearchParams(q); n.set('it', id); return n }, { replace: true })
   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
+  // J437: the progress summary opens from the header button or from the URL (`?summary=1`), so it can be shared.
+  const summary = params.get('summary') === '1'
+  const setSummary = (on: boolean) => setParams((q) => { const n = new URLSearchParams(q); if (on) n.set('summary', '1'); else n.delete('summary'); return n }, { replace: true })
   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {
@@ -1303,10 +1307,12 @@ export function SimulationBoardPage() {
             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">
               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
             </span>
+            <SummaryButton open={summary} onOpen={() => setSummary(true)} />
           </div>
         }
       />
       <HeaderTrend selected={it.id} onSelect={setItId} />
+      <ProgressSummarySheet open={summary} onClose={() => setSummary(false)} />
       {error ? (
         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
       ) : data && data.id === it.id ? (

@@ -341,4 +341,35 @@ describe('SimulationBoardPage', () => {
     // 5th: chapters played clearly up, yet the rule says Not better: the header says why
     expect(trend.querySelector('[data-sim-trend-why]')?.textContent).toMatch(/more played.*mood decides → Not better/)
   })
+
+  it('progress summary: one header button opens a sheet with every iteration, findings, needs, open decisions and next; Escape closes it and focus returns (J437)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    await screen.findByRole('region', { name: 'Data-source summary' }, { timeout: 5000 })
+    const btn = screen.getByRole('button', { name: 'Progress summary' })
+    expect(btn.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    btn.focus()
+    fireEvent.click(btn)
+    const dlg = await screen.findByRole('dialog', { name: 'Progress summary' })
+    expect(dlg.getAttribute('aria-modal')).toBe('true')
+    const rows = [...dlg.querySelectorAll('[data-sim-summary-row]')]
+    expect(rows.map((r) => r.getAttribute('data-sim-summary-row'))).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(rows.map((r) => r.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
+    expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc')).toBe('better')
+    expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-verdict]')?.textContent).toBe('Not better')
+    expect(dlg.querySelectorAll('[data-sim-summary-finding]').length).toBeGreaterThanOrEqual(3)
+    expect([...dlg.querySelectorAll('[data-sim-summary-decision]')].map((x) => x.getAttribute('data-sim-summary-decision'))).toEqual(['O81', 'O79', 'O82', 'O78'])
+    expect(dlg.querySelector('[data-sim-summary-next]')?.getAttribute('data-sim-summary-next')).toBe('not-planned')
+    await within(dlg).findByRole('list', { name: 'Features to build' }, { timeout: 5000 })
+    expect(dlg.querySelectorAll('[data-sim-summary-need]').length).toBeGreaterThan(0)
+    expect(dlg.querySelector('[data-sim-summary-held]')?.textContent).toBe('Held as notes')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(btn)
+  })
+
+  it('progress summary opens from the URL (?summary=1)', async () => {
+    render(<MemoryRouter initialEntries={['/admin/simulation?summary=1']}><SimulationBoardPage /></MemoryRouter>)
+    expect(await screen.findByRole('dialog', { name: 'Progress summary' })).toBeTruthy()
+  })
 })
