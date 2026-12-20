@@ -275,14 +275,18 @@ describe('SimulationBoardPage', () => {
     // safety pauses counted beside the rate the guard reads.
     // J439: the default is now the 7th's attempt 1, judged by rule v3.1 under A-resp against 5th attempt 2 on 100 seeds:
     // Better, and Better again on 100 fresh confirmation seeds (good).
+    // J440: the default is now the 8th's attempt 1 (a population prior), judged by rule v3.1 under A-resp (O84) against
+    // the 7th's attempt 1 on 30 seeds: Better, Better again on 30 fresh confirmation seeds (good); A-cohort at zero, the
+    // sensitivity reading, Not better (reported, not judged).
     expect(v.getAttribute('data-sim-iteration-verdict')).toBe('better')
-    expect(v.textContent).toMatch(/Better than Iteration 5th, attempt 2/)
+    expect(v.textContent).toMatch(/Better than Iteration 7th, attempt 1/)
     expect(document.querySelector('[data-sim-care-count]')?.textContent).toMatch(/counted.*per 100 chapters played/)
-    expect(v.textContent).toMatch(/100 seeds/)
+    expect(v.textContent).toMatch(/30 seeds/)
     expect(document.querySelector('[data-sim-confirmation]')?.getAttribute('data-sim-confirmation')).toBe('better')
     expect(document.querySelector('[data-sim-good]')?.getAttribute('data-sim-good')).toBe('yes')
+    expect(document.querySelector('[data-sim-sensitivity]')?.getAttribute('data-sim-sensitivity')).toBe('not-better')
     expect([...document.querySelectorAll('[data-sim-iteration-verdict-group]')].map((x) => x.getAttribute('data-sim-iteration-verdict-group'))).toEqual(['people', 'ai', 'cost'])
-    for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/100 seeds/)
+    for (const c of document.querySelectorAll('[data-sim-chip-count]')) expect(c.textContent).toMatch(/\d+\/30 seeds/)
     expect(document.querySelectorAll('[data-sim-more]').length).toBe(4)
     expect(document.querySelector('[data-sim-caveats]')?.textContent).toMatch(/How we know the verdict works: on planted changes/)
     fireEvent.change(screen.getByLabelText('Iteration'), { target: { value: 'series-b-iteration-1' } })
@@ -336,11 +340,12 @@ describe('SimulationBoardPage', () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     const trend = await screen.findByRole('region', { name: 'Trend across iterations' })
     const steps = [...trend.querySelectorAll('[data-sim-trend-step]')]
-    expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1'])
+    expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1', '8a1'])
     expect(steps.map((b) => b.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
-    expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['7a1'])
+    expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['8a1'])
     expect(steps[6].textContent).toMatch(/5th·2/)
     expect(steps[7].textContent).toMatch(/7th/)
+    expect(steps[8].textContent).toMatch(/8th/)
     expect(within(trend).getAllByText(/Simulated/).length).toBeGreaterThan(0)
     // every dot carries the chip's mark; each chart has a title and a description for screen readers
     for (const s of TREND.steps) for (const [id, p] of Object.entries(s.points)) expect(trend.querySelector(`[data-sim-trend-dot="${id}:${s.id.replace(/^.*-/, '')}"]`)?.getAttribute('data-mark')).toBe(p.mark)
@@ -362,7 +367,9 @@ describe('SimulationBoardPage', () => {
     const dlg = await screen.findByRole('dialog', { name: 'Progress summary' })
     expect(dlg.getAttribute('aria-modal')).toBe('true')
     const rows = [...dlg.querySelectorAll('[data-sim-summary-row]')]
-    expect(rows.map((r) => r.getAttribute('data-sim-summary-row'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1'])
+    expect(rows.map((r) => r.getAttribute('data-sim-summary-row'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1', '8a1'])
+    // J440 (O84): steps judged under A-resp say so, with an ⓘ.
+    expect([...dlg.querySelectorAll('[data-sim-summary-aresp]')].map((x) => x.closest('[data-sim-summary-row]')?.getAttribute('data-sim-summary-row'))).toEqual(TREND.steps.filter((x) => x.reality === 'assumed').map((x) => x.id.replace(/^.*-/, '')))
     expect(rows.map((r) => r.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
     expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-posthoc]')?.getAttribute('data-sim-summary-posthoc')).toBe('better')
     expect(dlg.querySelector('[data-sim-summary-row="5"] [data-sim-summary-verdict]')?.textContent).toBe('Not better')
@@ -371,7 +378,7 @@ describe('SimulationBoardPage', () => {
     expect(dlg.querySelector('[data-sim-summary-row="5b"] [data-sim-summary-rule]')?.getAttribute('data-sim-summary-rule')).toBe('3.1')
     expect(dlg.querySelector('[data-sim-summary-row="5b"] [data-sim-summary-verdict]')?.textContent).toBe('Better')
     expect(dlg.querySelectorAll('[data-sim-summary-finding]').length).toBeGreaterThanOrEqual(3)
-    expect([...dlg.querySelectorAll('[data-sim-summary-decision]')].map((x) => x.getAttribute('data-sim-summary-decision'))).toEqual(['O79', 'O82', 'O84', 'O78'])
+    expect([...dlg.querySelectorAll('[data-sim-summary-decision]')].map((x) => x.getAttribute('data-sim-summary-decision'))).toEqual(['O79', 'O82', 'O78'])
     expect(dlg.querySelector('[data-sim-summary-next]')?.getAttribute('data-sim-summary-next')).toBe('not-planned')
     await within(dlg).findByRole('list', { name: 'Features to build' }, { timeout: 5000 })
     expect(dlg.querySelectorAll('[data-sim-summary-need]').length).toBeGreaterThan(0)

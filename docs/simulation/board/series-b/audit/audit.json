@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 245,
-  "pass": 245,
+  "checks": 255,
+  "pass": 255,
   "fail": 0
  },
  "checks": [
@@ -1081,6 +1081,60 @@
   },
   {
    "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: discovery judged by rule v3.1 in the pre-registered reality (assumed: better), recomputed independently, as the board shows it",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: confirmation on fresh seeds recomputed independently (better); good = Better on both (true)",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: its power check adopted 30 by the pre-registered rule",
+   "ok": true,
+   "detail": "table {\"20\":[0.711,0.011],\"30\":[0.918,0.015],\"40\":[0.979,0.01],\"50\":[0.99,0.019],\"60\":[0.994,0.014],\"80\":[0.998,0.018],\"100\":[0.998,0.018]}"
+  },
+  {
+   "area": "1 Reproducibility",
+   "name": "Iteration 8th, attempt 1: 30 discovery and 30 confirmation seeds, as pre-registered, fresh and disjoint",
+   "ok": true,
+   "detail": "it8a1d-001 … it8a1d-030; it8a1c-001 … it8a1c-030"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: as our rules are, every outcome equal to the baseline on all 60 seeds (the null check)",
+   "ok": true,
+   "detail": "same, same"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 8th, attempt 1: learner L-v3 as pre-registered (optimism 0.25)",
+   "ok": true,
+   "detail": "L-v3 0.25"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 8th, attempt 1: population prior from 3 earlier cohorts as pre-registered",
+   "ok": true,
+   "detail": "{\"id\":\"population prior\",\"cohorts\":3,\"earlierPeople\":30,\"seeds\":\"<seed>~w1 … ~w3\",\"file\":\"docs/simulation/board/series-b/iteration8/attempts.mjs\"}"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: the sensitivity reading (A-cohort at zero, 30 discovery seeds) recomputed independently (not-better), reported and not judged",
+   "ok": true,
+   "detail": "not-better vs not-better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Step 0 (J440): over 1000 fresh seeds the A/A difference centres on 0 (played 464 / 489, mood 496 / 500); the test's exact null at N 100 ≤ 5% (0.019); the bootstrap from one pool swings with that pool",
+   "ok": true,
+   "detail": "pools 0.002, 0.014, 0.014, 0.007, 0.108; 7th 0.231"
+  },
+  {
+   "area": "5 Verdict",
    "name": "power: file present and read by the board",
    "ok": true,
    "detail": "generated, preregistered, base, arms, target, seedsTotal, seeds, resamples, ns, pairedChecks, helped, goldIds, rule, ruleVersion, alpha, adoption, corrected, blocks20, qualified, adopted, underpowered, effect"
@@ -1322,6 +1376,12 @@
   {
    "area": "9 Pre-registration",
    "name": "Iteration 7th (7a1): pre-registration (J439-iteration7-attempt1.json) committed before its power check and its data",
+   "ok": true,
+   "detail": "prereg committed; power and data after it"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 8th (8a1): pre-registration (J440-iteration8-attempt1.json) committed before its power check and its data",
    "ok": true,
    "detail": "prereg committed; power and data after it"
   },

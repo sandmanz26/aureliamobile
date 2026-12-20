@@ -6,8 +6,9 @@ import { GROUPS, iterationVerdict, pairsOf, tally, markOf } from './verdict'
 import { ITERATIONS, type SimData } from './simulation'
 
 const read = (k: number | string) => JSON.parse(readFileSync(resolve(__dirname, `seriesB-iteration${k}.json`), 'utf8')) as SimData
-// J438: 5th, attempt 2 ('5b') (n 5, judged by rule v3.1). J439: the 7th's attempt 1 ('7a1') is the newest step.
-const runs = ([2, 3, 4, 5, 6, '5b', '7a1'] as const).map((k) => ({ k, id: `series-b-iteration-${k}`, run: read(k).iteration! }))
+// J438: 5th, attempt 2 ('5b') (n 5, judged by rule v3.1). J439: the 7th's attempt 1 ('7a1'). J440: the 8th's attempt 1
+// ('8a1') is the newest step.
+const runs = ([2, 3, 4, 5, 6, '5b', '7a1', '8a1'] as const).map((k) => ({ k, id: `series-b-iteration-${k}`, run: read(k).iteration! }))
 const built: TrendFile = { baseline: 'series-b-iteration-1', steps: runs.map((r) => trendStep(r.id, r.run.n, r.run)) }
 if (process.env.TREND_WRITE) writeFileSync(resolve(__dirname, 'seriesB-trend.json'), `${JSON.stringify(built, null, 2)}\n`)
 
@@ -22,8 +23,8 @@ describe('Simulation Board header trend (J433)', () => {
       const it = ITERATIONS.find((x) => x.id === s.id)!
       expect(it.changes.baseline).toBeFalsy()
       if (!it.changes.baseline) expect(s.baseline).toBe(it.changes.against)
-      // J439: the 7th runs on 100 discovery seeds (its own power check), earlier steps on 20.
-      expect(s.seeds).toBe(s.id === 'series-b-iteration-7a1' ? 100 : 20)
+      // J439: the 7th runs on 100 discovery seeds (its own power check), J440 the 8th on 30, earlier steps on 20.
+      expect(s.seeds).toBe(s.id === 'series-b-iteration-7a1' ? 100 : s.id === 'series-b-iteration-8a1' ? 30 : 20)
     }
     expect(TREND.steps.find((s) => s.id === 'series-b-iteration-5')!.baseline).toBe('series-b-iteration-3')
   })
@@ -35,9 +36,9 @@ describe('Simulation Board header trend (J433)', () => {
       expect(s.verdict).toBe(v.judgement.verdict)
       expect(s.reality).toBe(v.reality)
     }
-    expect(TREND.steps.map((s) => s.verdict)).toEqual(['same', 'not-better', 'not-better', 'not-better', 'not-better', 'better', 'better'])
+    expect(TREND.steps.map((s) => s.verdict)).toEqual(['same', 'not-better', 'not-better', 'not-better', 'not-better', 'better', 'better', 'better'])
     expect(TREND.steps.at(-1)!.rule).toBe('v3.1')
-    // J439: the 7th is judged under A-resp, as pre-registered.
+    // J439: the 7th is judged under A-resp, as pre-registered; J440: the 8th too (O84).
     expect(TREND.steps.at(-1)!.reality).toBe('assumed')
   })
 

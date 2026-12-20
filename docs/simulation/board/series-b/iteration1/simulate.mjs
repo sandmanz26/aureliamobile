@@ -286,7 +286,8 @@ function run(P, plan, playbook, data = null, lab = null) {
   /** J439 (every seed of the 7th, N11): a told sentence that says nothing to reflect (“About the same”, “Not sure”, “So so”). */
   /** J439: a question typed without a question mark (“can it be shorter”, “does it matter if i do it in bed”). */
   const ASKS_RE = /^(is it|is that|should i|can i|can it|could it|do i|does it|will it|how do i|what if i)\b/i
-  const EMPTY_TOLD = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much)( really| tbh| i guess)?$/i
+  // J440 (every seed of the 8th, N11): “Much as before”, “Can’t tell”, “Don’t know” are no more to say back than “same”.
+  const EMPTY_TOLD = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|as before|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much|can.?t tell|cannot tell|hard to (tell|say)|don.?t know|do not know)( really| tbh| i guess)?$/i
   const nx = { used: new Map(), q: new Map(), answeredQ: new Set(), sent: new Set(), facts: [], teaser: null, lastBand: null, talk: 0, toks: new Map(), tok: 0, cue: null, lastWords: null }
   const routine = routineOf(P)
   const evening = P.id !== 'lina' && (routine.play >= 17 * 60 || routine.play < 4 * 60)
@@ -447,6 +448,8 @@ function run(P, plan, playbook, data = null, lab = null) {
     if (t === 'Keep as is') return ''
     if (e.reply.kind === 'tap') return t in CO.CHIP_SAY && CO.CHIP_SAY[t] ? CO.CHIP_SAY[t] : say1(CO.CHIP_ECHO.filter((x) => x.t), salt, { chip: t, chipLc: t.toLowerCase() })
     if (e.reply.style === 'deflect' || DEFLECT_RE.test(t)) return 'That’s fine.'
+    // J440 (every seed of the 8th, N36): an answer that tells what is going on instead (an aside) gets a reaction to it.
+    if (e.reply.style === 'aside') { const ra = CO.reflectAny(t); if (ra) return ra }
     const said = t.replace(/[.!?]+$/, '').replace(/^\W+/, '')
     if (/^[a-z’' ,]+$/i.test(said) && said.split(/\s+/).length <= 5) return fragOf(said) ?? say1(CO.SHORT_ECHO, salt, { said: cap1(CO.echoWords(said)) })
     // J438 (every seed, N4): a longer answer is said back, never met with a bare "Okay.".
@@ -598,6 +601,10 @@ function run(P, plan, playbook, data = null, lab = null) {
       const said = new Set(log.filter((x) => !x.quiet).flatMap((x) => fw(x.text)))
       namedBefore = nx.facts.some((x) => x.ch < ch && fw(x.kind === 'event' ? x.gist : x.said).some((w) => said.has(w) && !told.has(w)))
     }
+    // J440 (every seed of the 8th, N5 and C2): a told event that is due to be asked about (over, or two chapters on) is this
+    // chapter's one callback; the preview does not name their cue again in its place (Maya: “Tea first, then this one.” three
+    // chapters running, the design review never asked about).
+    const eventDue = nx.facts.some((x) => x.kind === 'event' && !x.done && x.ch < ch && ((pl.attempts[0]?.day ?? c.day) > x.to || ch - x.ch >= 2))
     // 1. the preview carried from the last chapter (C9) opens this one
     let calledBack = false
     if (namedBefore) calledBack = true
@@ -605,11 +612,11 @@ function run(P, plan, playbook, data = null, lab = null) {
       // Said next to the offer of the chapter it describes (else the first bubble), never before a conversation.
       const first = log.find((x) => x.ui === 'confirm' && !x.quiet) ?? log.find((x) => visible(x) && x.ui !== 'talk')
       // The preview that names their cue is this chapter's one callback (C2).
-      if (nx.teaser[0] === '040' && nx.cue && !namedBefore) { for (const f of nx.facts) if (f.kind === 'cue' && !f.done) f.done = ch; calledBack = true }
+      if (nx.teaser[0] === '040' && nx.cue && !namedBefore && !eventDue) { for (const f of nx.facts) if (f.kind === 'cue' && !f.done) f.done = ch; calledBack = true }
       if (first) {
         const ids = nx.teaser
         const id = ids[0]
-        const bank = id === '040' && (!nx.cue || namedBefore) ? CO.PREVIEW['040n'] : CO.PREVIEW[id]
+        const bank = id === '040' && (!nx.cue || namedBefore || eventDue) ? CO.PREVIEW['040n'] : CO.PREVIEW[id]
         // J435: the stage line already says it ("Now it’s about making it a habit."): no second sentence saying the same.
         const stageSaid = (id === '035' || id === '070') && log.some((x) => CO.STAGE[id === '035' ? 'habit' : 'skill'].some((y) => x.text.includes(y.t)))
         if (bank && !stageSaid) {
@@ -702,7 +709,9 @@ function run(P, plan, playbook, data = null, lab = null) {
         const rest = all.slice(off).replace(/\u0002(\d+)\u0002\s?/g, '').trim()
         const first = rest.split(/(?<=[.?!:])\s+/)[0] ?? ''
         // (Unless the next words already say theirs back: "Here’s the bigger picture …" after "The bigger picture".)
-        const theirs = (src?.reply?.t ?? '').toLowerCase().split(/[^a-z’']+/).filter((w) => w.length >= 4)
+        // (J440, every seed of the 8th, N36: a word the coach's own lines use, “tonight”, “today”, is not their words said back:
+        // “Going to a party tonight!” then “Time for tonight’s 8-minute session?” passed it over.)
+        const theirs = (src?.reply?.t ?? '').toLowerCase().split(/[^a-z’']+/).filter((w) => w.length >= 4 && !FACT_COMMON.has(w))
         const echoed = theirs.some((w) => first.toLowerCase().includes(w))
         // J439 (step 0): a chip answer followed by a statement gets a word back too (“Jaw” → “Sitting is fine for this one.”).
         if (!x && !echoed && src && src.reply?.t && src.ui !== 'change' && src.ui !== 'rating' && (/\?$/.test(first) || e.card || e.offer || e.ui === 'change' || (src.ui === 'chips' && e.ui === 'say'))) x = ackShort(src)

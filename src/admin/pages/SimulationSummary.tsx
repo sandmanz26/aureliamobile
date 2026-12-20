@@ -104,6 +104,12 @@ function SeriesList() {
                     <span className={`rounded-full px-8 py-1 text-11 font-semibold ${VERDICT_PILL[r.verdict!]}`} data-sim-summary-verdict>{VERDICT_TEXT[r.verdict!]}</span>
                     <span className="text-11 text-adm-muted" data-sim-summary-rule={r.amendment ?? r.rule}>rule v{r.amendment ?? r.rule}</span>
                     {r.attempt && <span className="text-11 text-adm-muted" data-sim-summary-attempt={r.attempt}>attempt {r.attempt}</span>}
+                    {r.aResp && (
+                      <span className="inline-flex items-center gap-2 text-11 text-adm-muted" data-sim-summary-aresp>
+                        under A-resp
+                        <InfoTip label={`${r.short}: judged under A-resp`}>Judged under A-resp, an assumption: each person responds differently to each practice. As our rules are, no product change can move mood, so that reading is shown as the null check (the same). Decided 20 Dec 2026 (O84) for every step from the 8th. The real pilot must verify it: it logs which practice each check-in follows.</InfoTip>
+                      </span>
+                    )}
                   </>
                 )}
                 {r.underpowered && (

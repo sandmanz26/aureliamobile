@@ -124,6 +124,24 @@ function ConfirmationLine({ run }: { run: IterationRun }) {
   )
 }
 
+/**
+ * J440: an attempt with a registered assumption shows that assumption at zero (its sensitivity reading, discovery seeds),
+ * reported beside the verdict and never judged.
+ */
+type Sensitivity = { assumption: string; at: string; verdict: Verdict; judged: false; rows: unknown[]; checks: { id: string; t: { better: number; worse: number; median: number; p: number } }[] }
+function SensitivityLine({ run }: { run: IterationRun }) {
+  const x = run as IterationRun & { sensitivity?: Sensitivity }
+  if (!x.sensitivity) return null
+  const c = (id: string) => x.sensitivity!.checks.find((k) => k.id === id)!.t
+  return (
+    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-12 text-adm-ink-2" data-sim-sensitivity={x.sensitivity.verdict}>
+      <span className="inline-flex items-center rounded-full bg-adm-hover px-8 py-1 text-11 font-semibold uppercase tracking-[0.04em] text-adm-ink">Sensitivity · not judged</span>
+      <span>{x.sensitivity.assumption} at {x.sensitivity.at}; the same {x.sensitivity.rows.length} seeds: <b className="font-semibold text-adm-ink">{VERDICT_TEXT[x.sensitivity.verdict]}</b></span>
+      <span className="text-adm-muted">· mood {c('mood').better} / {c('mood').worse} (median {c('mood').median > 0 ? '+' : ''}{c('mood').median}), retention {c('played').better} / {c('played').worse} seeds better / worse</span>
+    </p>
+  )
+}
+
 /** (A) The answer first: better, worse, mixed, same or not better than the previous iteration, by the board's rule. */
 export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
   const run = d.iteration
@@ -215,6 +233,7 @@ export function VerdictHeader({ d, it }: { d: SimData; it: IterationEntry }) {
         {run.rule?.careGuard === 'rate' && <CareCountNote run={run} />}
         {run.rule?.attempt && <SecondaryLine run={run} />}
         <ConfirmationLine run={run} />
+        <SensitivityLine run={run} />
       </div>
     </section>
   )

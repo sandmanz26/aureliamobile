@@ -33,3 +33,21 @@ stretch of evening.” then the referral, unchanged. “About last night.” was
 (`coachBubbles` −1 or −2 on some of its multi-seed rows: the filler bridges gone). Every generator regenerated and its
 `--check` identical; `engine.mjs` re-frozen (`ENGINE.json`); the gate on every seed of 1st to 6th, 5th·2 and the 7th at 0
 (`seeds.mjs --write`); phrasebook 0 unreviewed.
+
+## The third words pass: the gate on every seed of the 8th (61 seeds)
+
+New seeds expose new instances. Linted before any fix: 10 failing on the 8th's seeds (N11 4, N5 5, N36 1). Fixed at the
+root, words only, then everything regenerated (outcome-identical, strip-compare):
+
+- `iteration1/simulate.mjs`: `EMPTY_TOLD` also reads “much as before”, “as before”, “can’t tell”, “hard to tell / say”,
+  “don’t know” as filler (the bridge says back what they told, or the referral alone); a word the coach's own lines use
+  (`FACT_COMMON`: “tonight”, “today” …) is not an echo of their words; an aside (an answer that tells what is going on
+  instead) gets a reaction to the news (`ackShort`); a told event due to be asked about outranks the cue preview (`040n`),
+  so one callback a chapter goes to it (C2: never the same fact chapter after chapter).
+- `iteration1/reflect.mjs`: a reaction for each of the 41 aside lines (`ASIDE`, `voices3.mjs`) without one; no kind or gist,
+  so no new memory fact. One first wording (“Tax season”) was a catalogue name (N15) and was reworded.
+- `audit/naturalness.mjs`, measurement notes beside the checks: N11 `FILLER_ONLY` is the engine's `EMPTY_TOLD`, with laughter
+  slips (“haah”) and filler slips (“saem”) read through; N5 matches a person's slip against every word the coach said (“not
+  toady” → “not today”); `try` and `short` are the coach's stock words for the cap.
+
+After: 0 on every seed of 1st to 6th, 5th·2, the 7th (201) and the 8th (61).

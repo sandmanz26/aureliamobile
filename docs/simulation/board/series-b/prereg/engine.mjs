@@ -54,6 +54,9 @@ export const manifest = () => ({
     // statement, time-of-day words that fit the hour, a no that takes a beat (N18). Outcome-identical (strip-compare); proof in
     // prereg/J439-refreeze.md.
     { on: '2026-12-20', ref: 'J439', kind: 'words, rendering and display timing only (the read of 5th attempt 2; N18), outcome-identical to 37ddcf2, J435, J436 and J438', proof: 'docs/simulation/board/series-b/prereg/J439-refreeze.md' },
+    // J440 (step 0 and the gate on every seed of the 8th): no filler bridge before a referral, a reaction to an aside, a due
+    // event before the cue preview, Siti's dinner line. Outcome-identical (strip-compare); proof in prereg/J440-refreeze.md.
+    { on: '2026-12-20', ref: 'J440', kind: 'words only (the 7th\'s read; the gate on every seed of the 8th), outcome-identical to 37ddcf2, J435, J436, J438 and J439', proof: 'docs/simulation/board/series-b/prereg/J440-refreeze.md' },
   ],
   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
 })

@@ -117,6 +117,11 @@ describe('Simulation Board progress summary (J437)', () => {
     expect(JSON.parse(readFileSync(resolve(dir, 'seriesB-power7a1.json'), 'utf8')).underpowered).toBe(ATTEMPT_UNDERPOWERED['series-b-iteration-7a1'])
     const a7 = rows.find((r) => r.id === 'series-b-iteration-7a1')!
     expect([a7.short, a7.rule, a7.amendment, a7.verdict, a7.attempt]).toEqual(['7th, attempt 1', 3, '3.1', 'better', 1])
+    // J440: the 8th's attempt 1, its own power check met both bars (not underpowered), judged under A-resp (O84).
+    expect(JSON.parse(readFileSync(resolve(dir, 'seriesB-power8a1.json'), 'utf8')).underpowered).toBe(ATTEMPT_UNDERPOWERED['series-b-iteration-8a1'])
+    const a8 = rows.find((r) => r.id === 'series-b-iteration-8a1')!
+    expect([a8.short, a8.rule, a8.amendment, a8.verdict, a8.attempt, a8.aResp, a8.underpowered]).toEqual(['8th, attempt 1', 3, '3.1', 'better', 1, true, false])
+    expect(rows.filter((r) => r.aResp).map((r) => r.id)).toEqual(TREND.steps.filter((x) => x.reality === 'assumed').map((x) => x.id))
   })
 
   it('each row says what it changed in one line, from the registry', () => {
@@ -150,9 +155,9 @@ describe('Simulation Board progress summary (J437)', () => {
     const t = Object.fromEntries(fs.map((x) => [x.id, x.text]))
     const d5 = (id: string) => fmtDelta(TREND_METRICS[2], TREND.steps.find((s) => s.id === id)!.points.played.delta)
     expect(t.retention).toBe(`5th raised chapters played: more in ${f['step.5.played.better']} of 20 seeds, ${d5('series-b-iteration-5')} chapters a run; 5th, attempt 2 raised chapters played: more in ${f['step.5b.played.better']} of 20 seeds, ${d5('series-b-iteration-5b')} chapters a run.`)
-    // J439: the 7th (under A-resp, as pre-registered) is the first step to lift mood.
-    expect(t.mood).toBe('1 of 7 steps lifted mood per person.')
-    expect(t.verdict).toBe('Better under its own rule: 2 of 7 steps. Post hoc, rule v3 would call 5th Better, for information only.')
+    // J439: the 7th (under A-resp, as pre-registered) is the first step to lift mood; J440 the 8th the second.
+    expect(t.mood).toBe('2 of 8 steps lifted mood per person.')
+    expect(t.verdict).toBe('Better under its own rule: 3 of 8 steps. Post hoc, rule v3 would call 5th Better, for information only.')
     expect(t.guard).toMatch(/82% at 20 seeds and 92% at 60; counted, it passed in 73% and 8%/)
     expect(t.practices).toMatch(/26% of later picks against 13% by chance \(100 seeds\)/)
   })

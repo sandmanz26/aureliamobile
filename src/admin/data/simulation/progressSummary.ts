@@ -33,8 +33,8 @@ export const iterationN = (id: string) => Number(id.match(/(\d+)(?:b|a\d+)?$/)?.
 export const attemptOf = (id: string) => (/\d+b$/.test(id) ? 2 : Number(id.match(/\d+a(\d+)$/)?.[1] ?? 1))
 /** The key a step's facts are cited by: '5' for the 5th, '5b' for its attempt 2, '7a1' for the 7th's attempt 1. */
 export const stepKey = (id: string) => id.match(/(\d+(?:b|a\d+)?)$/)?.[1] ?? '1'
-/** J439: the 7th on runs attempts that carry their own power check (seriesB-power7a<k>.json, tested equal to this). */
-export const ATTEMPT_UNDERPOWERED: Record<string, boolean> = { 'series-b-iteration-7a1': true }
+/** J439: the 7th on runs attempts that carry their own power check (seriesB-power7a<k>.json, J440 8a<k>; tested equal to this). */
+export const ATTEMPT_UNDERPOWERED: Record<string, boolean> = { 'series-b-iteration-7a1': true, 'series-b-iteration-8a1': false }
 
 export interface PostHocCheck { id: CheckId; better: number; worse: number; n: number; p: number }
 export interface PostHocLine { id: string; n: number; rule: 3; verdict: Verdict; checks: PostHocCheck[]; /** J438: '3.1' for the rate guard. */ amendment?: '3.1' }
@@ -68,6 +68,8 @@ export interface SeriesRow {
   amendment?: '3.1'
   /** Its own mechanism's power check said underpowered. */
   underpowered: boolean
+  /** J440 (O84): its verdict reads A-resp (each person responds differently to each practice), an assumption. */
+  aResp?: boolean
 }
 
 /** The registry's model line up to its first full stop: "One change: a way back after missed days." */
@@ -93,6 +95,7 @@ export function seriesRows(its: IterationEntry[] = ITERATIONS): SeriesRow[] {
       baseline: !!it.changes.baseline,
       ...(s ? { against: ordinal(iterationN(s.baseline)), verdict: s.verdict, rule: s.rule ? 3 : ruleVersionFor(n), mood: s.points.mood, played: s.points.played } : {}),
       ...(s?.rule === 'v3.1' ? { amendment: '3.1' as const } : {}),
+      ...(s?.reality === 'assumed' ? { aResp: true } : {}),
       ...(att > 1 || /a\d+$/.test(it.id) ? { attempt: att } : {}),
       ...(ph ? { postHoc: ph } : {}),
       ...(ph31 ? { postHoc31: ph31 } : {}),
@@ -168,7 +171,7 @@ export function findings(rows: SeriesRow[] = seriesRows()): Finding[] {
   out.push({
     id: 'mood', icon: 'mood',
     text: moodUp === 0 ? `No step has lifted mood per person yet: 0 of ${steps.length}.` : `${moodUp} of ${steps.length} steps lifted mood per person.`,
-    tip: 'Mood per person: each person’s mean felt change per check-in, averaged over people; the rule’s primary until 6th and a co-primary from 7th. As our rules are nothing a product does moves it; the 7th, a learner that keeps what works, moved it under A-resp (each person reacts to each practice), the reality it was pre-registered in, and again on fresh confirmation seeds.',
+    tip: 'Mood per person: each person’s mean felt change per check-in, averaged over people; the rule’s primary until 6th and a co-primary from 7th. As our rules are nothing a product does moves it; under A-resp (each person reacts to each practice; the primary reading from the 8th, O84) the 7th (a learner that keeps what works) and the 8th (a population prior: start from what worked for earlier people with the same needs) moved it, each again on fresh confirmation seeds.',
     cites: [stepCite, { key: 'steps.moodUp', value: moodUp }],
   })
 
@@ -246,7 +249,7 @@ export const OPEN_DECISIONS: OpenDecision[] = [
   // O81 (safety pauses: a count or a rate) was decided 20 Dec 2026 (J438): a rate per chapter played, rule v3.1.
   { id: 'O79', title: 'Clinical review before real check-ins', why: 'The safety words, Get help now, the stop rules and the face and word check-in question are reviewed before the pilot goes live.', owner: 'Clinical lead' },
   { id: 'O82', title: 'Retention in the pilot', why: 'Choose the window (for example chapters played in the first 21 days) and whether a chapter offered and missed, and a safety pause, are logged, so real data reads like the board.', owner: 'Product owner' },
-  { id: 'O84', title: 'Which reality a mood step is judged in', why: 'As our rules are no product change moves mood; only A-resp lets a practice matter. The 7th was judged there, as pre-registered; decide whether every step from the 8th is too.', owner: 'The lead (head of product)' },
+  // O84 (which reality a mood step is judged in) was decided 20 Dec 2026 (J440): A-resp first, our rules as the null check.
   { id: 'O78', title: 'Pilot recruiting and go-live', why: 'Who is invited, the batch size and the start date. Real check-ins answer what the simulator cannot.', owner: 'Product owner + business owner' },
 ]
 
@@ -258,6 +261,7 @@ export const PREREGISTERED: { n: number; file: string }[] = [
   { n: 5, file: 'J431-iteration5.md' },
   { n: 6, file: 'J432-iteration6.md' },
   { n: 7, file: 'J439-iteration7-attempt1.md' },
+  { n: 8, file: 'J440-iteration8-attempt1.md' },
 ]
 
 export type NextStatus = 'ran' | 'pre-registered' | 'not-planned'

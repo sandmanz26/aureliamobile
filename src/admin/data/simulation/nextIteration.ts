@@ -376,6 +376,29 @@ export const NEXT_PLAN_8: PlanItem[] = [
   },
 ]
 
+export const NEXT_PLAN_9: PlanItem[] = [
+  {
+    id: 'carry-prior', kind: 'fix', title: 'Carried: the population prior is the product from the 9th', short: 'Good on discovery and on fresh confirmation seeds, under A-resp; the same as our rules are.', when: 'From the 9th',
+    detail: 'The 9th is judged against the 8th’s attempt 1 (the 7th’s product plus a population prior from 30 earlier people with the same needs). Mood per person rose about +0.13 a check-in (27 / 3 and 26 / 4 seeds), retention held or rose, the pause rate did not rise. Pre-registered in docs/simulation/board/series-b/prereg/J440-iteration8-attempt1.md.',
+  },
+  {
+    id: 'pool-carries', kind: 'gap', title: 'Pooling pays only if what works for others carries', short: 'With A-cohort at zero the same change was Not better (mood 16 / 14).', when: 'Pilot',
+    detail: 'The gain rests on A-resp’s shared part (half of a person’s response to a practice is the same for everyone) and on earlier users being like later ones. The pilot can measure both: log the practice with every check-in and compare people with the same need.',
+  },
+  {
+    id: 'checkin-not-detail', kind: 'change', title: 'A richer check-in is not what the learner lacks', short: 'On development seeds a full-resolution or every-chapter reading barely moved mood.', when: '9th',
+    detail: 'Each person makes about four choices per stage among about three practices: too few to tell the practices apart from their own check-ins, however finely read. What helped was evidence from other people. A 9th could test fewer practices per stage, or carrying a person’s evidence from one stage to the next.',
+  },
+  {
+    id: 'pilot', kind: 'gap', title: 'Collect real check-ins per practice, across people', short: 'Which practices work for people in general is what the prior needs.', when: 'Pilot',
+    detail: 'docs/pilot/REAL-CHECKIN-PILOT.md: a check-in after each chapter, with the practice it followed and the person’s need.',
+  },
+  {
+    id: 'referral-dip', kind: 'change', title: 'Still waiting: the referral the morning after a low evening check-in', short: 'Wording fixed (J440); its timing needs the clinical lead.', when: 'Clinical lead',
+    detail: 'O79. The bridge now says which message it is about (“About last night.”); the referral text and its moment are unchanged.',
+  },
+]
+
 export interface NextSpec { target: string; expect: Expect[]; plan: PlanItem[]; ran: string | null; planTip: string }
 /** The Next iteration tab per iteration: what it proposes next. Iteration 1st's proposal has run (Iteration 2nd). */
 export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
@@ -400,8 +423,12 @@ export const NEXT_BY_ITERATION: Record<string, NextSpec> = {
     target: 'Iteration 6th', expect: NEXT_EXPECT_6, plan: NEXT_PLAN_6, ran: 'Ran on 20 Dec 2026 as Iteration 6th, as pre-registered: Not better. Almost nothing moved (mood per person 1 / 2, end outcome 1 / 0, chapters played 2 / 1); the need to keep a known life event in view fell from 17.7 to 0.6. Its Results tab checks each guess.',
     planTip: 'The product owner chose 6th before 5th ran: a known life event stays in view, built on 5th and compared with it. Pre-registered in its own commit, with its own power check first, judged by rule version 2 on fresh seeds.',
   },
+  'series-b-iteration-8a1': {
+    target: 'After Iteration 8th', expect: [], plan: NEXT_PLAN_9, ran: null,
+    planTip: 'The 8th is good at its first attempt: a population prior (start each person from what 30 earlier people with the same needs taught the coach) is Better than the 7th’s attempt 1 on 30 discovery seeds and on 30 fresh confirmation seeds, under A-resp (as our rules are, the same by construction). It is carried to the 9th. What it teaches: the learner was short of evidence from other people, not of check-in detail; and it pays only if what works for others carries (at zero, Not better).',
+  },
   'series-b-iteration-7a1': {
-    target: 'After Iteration 7th', expect: [], plan: NEXT_PLAN_8, ran: null,
+    target: 'After Iteration 7th', expect: [], plan: NEXT_PLAN_8, ran: 'Followed by Iteration 8th (J440): attempt 1, a population prior from earlier people with the same needs, good on discovery and confirmation.',
     planTip: 'The 7th is good at its first attempt: a learner that keeps what works is Better than 5th attempt 2 on 100 discovery seeds and on 100 fresh confirmation seeds, under A-resp (as our rules are, the same by construction). It is carried to the 8th. What it teaches: mood moves only through which practice a person gets, and the coach learns that only from check-ins, which today say little.',
   },
   'series-b-iteration-5b': {

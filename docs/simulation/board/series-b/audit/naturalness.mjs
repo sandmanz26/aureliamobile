@@ -402,6 +402,9 @@ const PROFILE = { maya: { lower: true, stop: false }, tomas: { lower: false, sto
 // are a coach's words too, not a fact's.
 /** J438: a word's letters, sorted: the same key for a word and its transposed slip ("ktetle", "kettle"). */
 const typoKeys = (t) => [...new Set((t ?? '').split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z]/g, '')).filter((w) => w.length >= 4 && !STOP.has(w)).map((w) => [...w].sort().join('')))]
+/** J440 (N5, measurement): the coach says the fixed word back (“not toady” → “not today”), which can be a common word; the
+ *  person's slip is matched against every word the coach said, common or not. */
+const typoKeysAny = (t) => [...new Set((t ?? '').split(/\s+/).map((w) => w.toLowerCase().replace(/[^a-z]/g, '')).filter((w) => w.length >= 4).map((w) => [...w].sort().join('')))]
 /** J438: the coach quotes the start of their words ("not toady" → "Your phrase, “not today”"), slips read through. */
 const lettersOf = (t) => (t ?? '').toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z]/g, '')).filter(Boolean)
 const quotes = (said, fact) => {
@@ -416,12 +419,14 @@ const DEFLECT_HEADS = new Map(['dunno', 'nope', 'skip', 'pass', 'later', 'next',
 /** J439: a slip fixed in the next bubble (“tae”, then “*tea”) read as fixed: the slipped word replaced by the fix. */
 const fixSlip = (t, rep) => { const fix = rep.replace(/^\*/, '').trim(); const key = [...fix.toLowerCase()].sort().join(''); const w = t.split(/\s+/).find((x) => [...x.toLowerCase().replace(/[^a-z]/g, '')].sort().join('') === key); return w ? t.replace(w, fix) : t }
 /** J440 (N11): a sentence that is filler only, nothing in it to say back. */
-const FILLER_ONLY = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much)( really| tbh| i guess)?$/i // the engine's EMPTY_TOLD
+const FILLER_ONLY = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|as before|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much|can.?t tell|cannot tell|hard to (tell|say)|don.?t know|do not know)( really| tbh| i guess)?$/i // the engine's EMPTY_TOLD
 /** J440 (N11): a slip in a filler word is read through (“saem i guess”), as N11 reads slips elsewhere. */
 const FILLER_WORDS = ['same', 'meh', 'idk', 'dunno', 'fine', 'okay', 'nah', 'sure', 'not', 'really', 'guess', 'much', 'about', 'pretty', 'change', 'nothing', 'today', 'idea', 'tbh']
 const fillerWord = (w) => FILLER_WORDS.find((f) => [...f].sort().join('') === [...w.toLowerCase()].sort().join('')) ?? w
 const untypo = (t) => t.replace(/[a-z]+/gi, (w) => DEFLECT_HEADS.get([...w.toLowerCase()].sort().join('')) ?? w)
-const N5_PRACTICE = new Set(['dim', 'light', 'lighte', 'breath', 'close', 'clos', 'fine', 'hope', 'hop', 'late', 'shift', 'differ'])
+// J440 (every seed of the 8th; measurement, for the cap only): “Try to get some rest.” and “Short answer’s fine.” are the
+// coach's own stock words, not a memory of “ill try it” or “at short notice”.
+const N5_PRACTICE = new Set(['dim', 'light', 'lighte', 'breath', 'close', 'clos', 'fine', 'hope', 'hop', 'late', 'shift', 'differ', 'try', 'short'])
 // J439 (every seed of the 7th; measurement, for the cap only): “a look back at your week”, “what do you notice first”, “no
 // need to answer that” and a teacher's “How was school?” are the coach's own words, not a memory.
 const N5_COMMON = new Set(['work', 'home', 'family', 'phone', 'kids', 'sleep', 'away', 'quiet', 'settle', 'settli', 'throug', 'later', 'hard', 'down', 'tomorr', 'back', 'notice', 'notic', 'answer', 'school'])
@@ -954,10 +959,10 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
         const lb = [...bursts].reverse().find((b) => b.end < i)
         // (J439: a slip is read through: “Not srue” has nothing in it to say back.)
         // (J440, measurement note written before the fix: a message of filler only, “idk”, “meh”, “same”, is no words to
-        // say back either, with the laughter or emoji the phone adds to it (“meh lol”); NN1 says the referral alone then. The
+        // say back either, with the laughter or emoji the phone adds to it (“meh lol”, “so-so haah 🙂”); NN1 says the referral alone then. The
         // 7th's read found “Idk, then.” flat.)
         if (!lb || !lb.words || !contentStems(untypo(lb.words)).length) return
-        if (lb.words.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim().replace(/\s*\b(lol|haha+|ha|hehe|lmao)\b/gi, '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim().replace(/[.!?]+$/, '').replace(/[a-z]+/gi, fillerWord)).filter(Boolean).every((x) => FILLER_ONLY.test(x))) return
+        if (lb.words.split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim().replace(/\s*\b(lol|lmao|he(he)+|a?h+a+(h+a*)*)\b/gi, '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim().replace(/[.!?]+$/, '').replace(/[a-z]+/gi, fillerWord)).filter(Boolean).every((x) => FILLER_ONLY.test(x))) return
         const between = steps.slice(lb.end + 1, i).filter((x) => x.k === 'ai' || x.k === 'steer')
         const bridge = between.at(-1)
         const st = new Set(contentStems(lb.words))
@@ -985,7 +990,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
       let found = false
       for (const c of win) {
         const steps = h.withBuilds(c, h.thread(p, c))
-        if (steps.some((s) => (s.k === 'ai' || s.k === 'steer') && (contentStems(s.k === 'ai' ? s.e.text : s.text).some((x) => st.has(x)) || typoKeys(s.k === 'ai' ? s.e.text : s.text).some((x) => sk.has(x)) || quotes(s.k === 'ai' ? s.e.text : s.text, f.text)))) { found = true; break }
+        if (steps.some((s) => (s.k === 'ai' || s.k === 'steer') && (contentStems(s.k === 'ai' ? s.e.text : s.text).some((x) => st.has(x)) || typoKeysAny(s.k === 'ai' ? s.e.text : s.text).some((x) => sk.has(x)) || quotes(s.k === 'ai' ? s.e.text : s.text, f.text)))) { found = true; break }
       }
       if (!found) hit('N5', p.id, `${f.kind} “${f.text.slice(0, 40)}” (ch ${f.ch}) never called back in the next ${win.length} chapters`)
     }
@@ -1123,7 +1128,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
 
 /* ---------- CLI ---------- */
 // J431: Iterations 5th and 6th join the gate as their files land (both must pass, like 1st to 4th).
-export const ITERATION_FILES = [1, 2, 3, 4, 5, 6, '5b', '7a1']
+export const ITERATION_FILES = [1, 2, 3, 4, 5, 6, '5b', '7a1', '8a1']
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
   const { readFileSync, existsSync } = await import('node:fs')

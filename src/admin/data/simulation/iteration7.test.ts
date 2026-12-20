@@ -15,8 +15,8 @@ const power = read('seriesB-power7a1.json')
 const pre = JSON.parse(readFileSync(resolve(__dirname, '../../../../docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.json'), 'utf8'))
 
 describe('Iteration 7th, attempt 1 (J439)', () => {
-  it('is the newest entry, judged against 5th attempt 2 by rule v3.1 in the pre-registered reality (A-resp)', () => {
-    expect(ITERATIONS[0].id).toBe('series-b-iteration-7a1')
+  it('is an entry (J440: the 8th’s attempt 1 is newest), judged against 5th attempt 2 by rule v3.1 in the pre-registered reality (A-resp)', () => {
+    expect(ITERATIONS.slice(0, 2).map((x) => x.id)).toEqual(['series-b-iteration-8a1', 'series-b-iteration-7a1'])
     expect(run.n).toBe(7)
     expect(run.baseline).toBe('series-b-iteration-5b')
     expect(run.rule).toEqual({ version: 3, careGuard: 'rate', attempt: 1 })

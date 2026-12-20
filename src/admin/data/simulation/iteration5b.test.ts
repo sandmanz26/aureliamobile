@@ -18,8 +18,8 @@ const pre = JSON.parse(readFileSync(resolve(__dirname, '../../../../docs/simulat
 
 describe('Iteration 5th, attempt 2 (J438)', () => {
   it('is the newest entry, judged against 3rd like the 5th, under rule v3.1 as pre-registered', () => {
-    // J439: the 7th's attempt 1 was added after it, so attempt 2 is second newest.
-    expect(ITERATIONS.slice(0, 2).map((x) => x.id)).toEqual(['series-b-iteration-7a1', 'series-b-iteration-5b'])
+    // J439: the 7th's attempt 1 was added after it, and J440 the 8th's, so attempt 2 is third newest.
+    expect(ITERATIONS.slice(0, 3).map((x) => x.id)).toEqual(['series-b-iteration-8a1', 'series-b-iteration-7a1', 'series-b-iteration-5b'])
     expect(run.n).toBe(5)
     expect(run.baseline).toBe('series-b-iteration-3')
     expect(run.rule).toEqual({ version: 3, careGuard: 'rate', attempt: 2 })
