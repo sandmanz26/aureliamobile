@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J446 | 2026-12-20 | [The mapping audit for the next iterations, and a naturalness recap of iterations 1st to 8th](J446-mapping-and-naturalness-recap.md) | The product owner | U339 |
 | J445 | 2026-12-20 | [A simple PDF report of Simulation iterations 1st to 8th for the business owner (v1 and v2, from the one export)](J445-pdf-report-iterations-1-to-8.md) | The product owner | none |
 | J444 | 2026-12-20 | [The simulation library: an iteration is a config, one command runs it; Coverage, Why and Headroom; one export](J444-simulation-library.md) | The product owner | U338 |
 | J443 | 2026-12-20 | [Simulation Board: the business owner’s simulation metrics (the Cost report’s four) and a real-time AI cost ticker](J443-business-owner-simulation-metrics-cost-ticker.md) | The business owner, relayed by the product owner | U337 |

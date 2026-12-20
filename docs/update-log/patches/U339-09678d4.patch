@@ -1,0 +1,544 @@
+From 09678d4bc5f43ba8e0a1b65dc3d2ff0be50f72ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 19:49:56 +0000
+Subject: [PATCH] J446: mapping audit against the admin catalogue
+ (mapping.mjs), the AKP graph on the admin catalogue as an option, missed-day
+ cause (read side); naturalness recap: a short answer is not said back twice
+ (N55), runs regenerated outcome-identical, engine re-frozen
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ .claude/skills/natural-conversation/SKILL.md  |   6 +-
+ .../J446-mapping-and-naturalness-recap.md     | 166 ++++++++++++++++++
+ docs/simulation/board/LIBRARY.md              |   9 +
+ .../board/series-b/audit/mapping.mjs          |  88 ++++++++++
+ .../board/series-b/audit/naturalness.mjs      |  19 +-
+ .../board/series-b/audit/phrasebook.md        |   8 +-
+ .../board/series-b/iteration1/simulate.mjs    |   4 +-
+ .../board/series-b/lib/world/akp-graph.mjs    |  23 ++-
+ .../board/series-b/prereg/J446-refreeze.md    |  22 +++
+ .../board/series-b/prereg/engine.mjs          |   3 +
+ 10 files changed, 334 insertions(+), 14 deletions(-)
+ create mode 100644 docs/requests/J446-mapping-and-naturalness-recap.md
+ create mode 100644 docs/simulation/board/series-b/audit/mapping.mjs
+ create mode 100644 docs/simulation/board/series-b/prereg/J446-refreeze.md
+
+diff --git a/.claude/skills/natural-conversation/SKILL.md b/.claude/skills/natural-conversation/SKILL.md
+index c9ab471..fd2fabe 100644
+--- a/.claude/skills/natural-conversation/SKILL.md
++++ b/.claude/skills/natural-conversation/SKILL.md
+@@ -299,7 +299,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
+ no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
+ `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
+ 
+-### 5.2 N1-N54 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439)
++### 5.2 N1-N55 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446)
+ 
+ All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
+ Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
+@@ -363,8 +363,9 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
+ | N52 | Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting | zero | 8–9 | 0 | Enforced (J438) |
+ | N53 | A plan change alone in the morning: the coach's change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own; it is said with the next offer, and only when it happened | zero | 2–7 | 0 | Enforced (J439) |
+ | N54 | Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina's “this morning’s 7-minute rest” at 21:42) | zero | 1 | 0 | Enforced (J439) |
++| N55 | Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”) | zero | 3 (Maya, Tomás ch 3; Ken ch 3 on other files) | 0 | Enforced (J446) |
+ 
+-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N54.
++**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N55.
+ 
+ **Every seed (J438, the lead's decision on O83 as head of product):** every seed an iteration shows or summarises passes
+ the gate, not only the board's seed. `audit/seeds.mjs` rebuilds each iteration's shown arm seed by seed (equal to the
+@@ -627,3 +628,4 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
+ - 2026-12-20 · J439 / U332 · Step 0 before Iteration 7th, from the read of 5th attempt 2: N53 (a plan change alone in the morning: it is now said with the next offer, and only when it happened) and N54 (a chapter called “this morning’s” after noon or “this afternoon’s” in the evening: Lina's chapter is “today’s”, and the phone fits the word to the hour) added; N36 widened to a statement after a chip answer (“Jaw” → “The jaw, then. Sitting is fine for this one.”); the 086 question no longer presumes a rough day; N18 met on every cohort (a check-in note that opens with a no takes a no's beat; it was timed as a tap). Words, rendering and display timing only, outcome-identical (strip-compare; `prereg/J439-refreeze.md`).
+ - 2026-12-20 · J439 / U332 · The gate on every seed of the 7th (201 seeds): 28 failing before, 0 after. A bridge before a referral says back something they said, or what they asked about (a question typed without a question mark too), never a filler when there is more (“About the same, then.” → “You had the television on, then.”); a short clause said back as a reaction with their words as a fragment (“Weird, the hotel bed.”, N52); the check-in's answer always in its own bubble right after it (N30); the goal-reached news said with its question (T1); two calendar events in one line (N33); an answer to their question is not preceded by a preview (T5); a told event still on is called back from two chapters after (N5). Measurement notes, each beside its check: a slip is read through for N11 and N36 (“Not srue”), a fixed slip is remembered as fixed and `idk` is among the slips read through (N5), the coach's own words `back`, `notice`, `answer`, `school` do not mark a callback for the cap (N5), a daypart word in their raw words is theirs (N14). Outcome-identical (strip-compare).
+ - 2026-12-20 · J440 / U333 · Step 0 of the 8th, from the 7th's read: a message of filler only (“idk”, “meh”, “much as before”, “can’t tell”, with the laughter or slip the phone adds) is no words to say back: the referral alone (NN1; was “Idk, then.”); a bridge before a referral that the phone shows on a later day than the person's message says which message it is about (“About last night.”); Siti's “Dinner done by him. Something.” rewritten. The gate on every seed of the 8th (61 seeds): an answer that tells what is going on instead (an aside) gets a reaction to the news (“A party tonight, nice.”), never their words quoted as an answer; a told event due to be asked about outranks the cue preview (C2: not the same fact chapter after chapter); a word the coach's own lines use (“tonight”) is not an echo of theirs. Measurement notes beside N11 and N5. Outcome-identical (strip-compare; `prereg/J440-refreeze.md`).
++- 2026-12-20 · J446 / U339 · The naturalness recap of iterations 1 to 8 (the product owner: “is it really natural, does it fit the conditions we have, like a human”). N55 added (a short answer said back twice in one bubble, “Tea, then. Tea it is.”; fails before on 1st to 8th, 0 after): the echo test in the composer now counts a short answer said back whole, whatever its length. Words only, outcome-identical (strip-compare, every file identical; engine re-frozen). Classes found and not yet fixed are listed in `docs/requests/J446-mapping-and-naturalness-recap.md` (a check-in note shaped as yes/no under a how-do-you-feel question; a sleep-onset question asked to every need; a habit-cue ask right after a told disruption; a weekday named on the wrong day).
+diff --git a/docs/requests/J446-mapping-and-naturalness-recap.md b/docs/requests/J446-mapping-and-naturalness-recap.md
+new file mode 100644
+index 0000000..de02041
+--- /dev/null
++++ b/docs/requests/J446-mapping-and-naturalness-recap.md
+@@ -0,0 +1,166 @@
++# J446 · The mapping audit for the next iterations, and a naturalness recap of iterations 1st to 8th
++
++| | |
++| --- | --- |
++| **Date** | 2026-12-20 |
++| **Requested by** | The product owner |
++| **Kind** | Code (audit, one words fix, a gate check) and analysis |
++| **Journal** | J446 in `docs/WORK-JOURNAL.md` |
++| **Update** | U339 in `docs/UPDATE-LOG.md` |
++
++## Original request
++
++The product owner (translated): "After that is fixed, double-check the mapping we will use for the next iterations; make
++sure it is truly mature. Then recap the communication that happened during the simulation and re-check whether it is
++really natural, and whether it fits the conditions we have, like a human."
++
++Standing rules that applied: iterations change only the coach's brain (no new features or UI); one data source
++(`seriesB-report.json`) for the board, the summary and the PDF; the natural-conversation skill for every line judged.
++
++## Interpretation and assumptions
++
++- **Mapping** = every link a run walks: need → StateFlip → practice (the plan's lead, the kit, the learner's candidate
++  pool) → chapter, plus persona → need, sources and life events, and coach module → whether it can act in the world.
++  Checked against the **admin catalogue** (`src/admin/data/akps.ts`, 4,058 AKPs, 1,680 wellness strategies), the one the
++  coverage denominators use.
++- **Mature** = no link that is broken, wrong-need, unnamed, duplicated or silent goes into the 9th unknowingly. Fix only
++  what is outcome-identical for the runs already shown; rank the rest.
++- **Natural like a human** = beyond the gate: would this person, at this hour, in this state, write this; does the coach
++  answer only from what is known (connected sources, told events, earlier check-ins).
++
++## What was done
++
++1. **Mapping audit, as a script** (`docs/simulation/board/series-b/audit/mapping.mjs` → `mapping.json`, `--check`):
++   reads every committed run and the admin catalogue through vite; read-only.
++2. **The AKP graph can be built on the admin catalogue** (`lib/world/akp-graph.mjs`, `akpGraph(file, { admin })`): 4,058
++   AKPs, 1,680 wellness strategies, 125 StateFlips (checked in `mapping.json` `graph.onAdmin`). The default stays the
++   3,106 export **because no run reads the graph** (only the scale bench and its test), every export id is in the admin
++   catalogue (0 missing) and the admin list needs vite to load. Outcome-identical by construction; a 9th that picks from
++   the graph passes `{ admin }`.
++3. **Missed-day cause tag, read side** (in `mapping.json` per run, `miss: { life, product }`): a missed attempt is "life"
++   when the life events on that day are what pushed the roll over (it would have played without their penalty), else
++   "product". Nothing in a run changes. 8th: 2 life, 50 product; 1st: 0 / 39. So nearly every missed day is one a
++   better coach could still win back: retention's ceiling is not capped by life in this world.
++4. **Naturalness recap**: the phone of every persona of the 8th (board seed) printed with `audit/read-phone.mjs`
++   (1,170 turns printed) and spot reads of the 1st and 4th (Maya, Ken, Lina, Siti, ch 1–3, 6, 10; 333 turns); about 420
++   turns read line by line (below). 5th·2 and the 7th were read through the same lines on the board's seed (their threads
++   share the 8th's opening chapters word for word on seed iter1).
++5. **One class fixed at the root** (words only): a short answer said back twice in one bubble. N55 added to the gate.
++   Engine re-frozen (`prereg/J446-refreeze.md`).
++
++## Part 1 · Mapping: defects found (counts on the committed runs)
++
++| # | Link | Finding | Count | Status |
++| --- | --- | --- | --- | --- |
++| M1 | practice in a run → admin catalogue | every practice id any run names exists in the catalogue and in the 3,106 export | 0 missing | fine |
++| M2 | plan lead → wellness strategy | every lead is a wellness strategy | 0 | fine |
++| M3 | practice → plain name (`PLAIN_NAME`) | every lead has a reviewed plain name; 106 of 152 named practices are never used by any run | 0 missing | fine |
++| M4 | kit slot modality (Script / Voice / Music / Image) → the AKP's modality | every kit item fits its slot | 0 | fine |
++| M5 | duplicates in a chapter | none | 0 | fine |
++| M6 | **lead or candidate → the persona's StateFlip (wrong need)** | the catalogue's `flips` do not list the person's StateFlip: 15 pairs (1st–3rd), 293 (4th, the wide pool), 17 (5th on). Low mood is the worst: of Ken's leads only WS-SK2 lists SF-EMO-01; Grace's and Hana's leads (WS-C1-09, WS-C3-03, WS-F26, WS-H3) none | 17 pairs, 3 personas (low mood), plus Tomás/Sofia (WS-SK2, WS-SK3, WS-M2 → SF-EMO-11) and Siti/Budi (WS-H1, WS-M2, WS-H5 → SF-EMO-02) | **remaining** (changes which practice leads: moves outcomes) |
++| M7 | **practices a need can draw from** (serving its StateFlip and named) | sleep 10 of 14, stress 5 of 9, anxiety 5 of 9, **low mood 1 of 12**, foggy head 4 of 12 | low mood 1 | **remaining** |
++| M8 | candidate pool → a real choice | 13 chapters a run (5th on) offer only 2 candidates (two per person at the start) | 13 | remaining (minor) |
++| M9 | **coach module → can it act** | `learner-v1` on in 1st–3rd with 0 choices (no pools then); `pace-by-routine` (5th·2, 7th, 8th) moved 6 reminders but lifted 0 retry days (`acted` 0) | 2 modules | **remaining** (`pace` needs a persona whose busy window meets a retry day) |
++| M10 | persona → need, sources, routine | plausible: Lina (night shifts) Health Connect only; Ken (67, widower) and Grace no sources; Siti (two kids) calendar only. One mismatch kept as an open decision: Lina's "Late workouts, slower nights" card (skill §9) | 1 | remaining (open decision) |
++| M11 | the 5th need, foggy head | no persona has it; coverage 4 of 5 needs | 0 personas | **ready list below** |
++| M12 | the AKP graph on the export | moved onto the admin catalogue as an option; default unchanged (no run reads it) | 1 | **fixed** (outcome-identical) |
++| M13 | missed-day cause | no tag | — | **fixed** read side (`miss`) |
++
++**Foggy head, ready list (not built):** (1) one persona with `fog|moderate|…` (a shape from `badStatePlan.ts` for SF-MEN-04;
++a plausible life: a new parent back at work, or a long-hours analyst), voice, routine, sources and life events in the
++world registry; (2) plain names for at least 8 more of the 12 practices serving SF-MEN-04 (4 named today), reviewed in the
++phrasebook; (3) its plan (chapters, stages) through `planForBadState`; (4) chip banks whose questions fit a foggy head (not
++"the clock, or tomorrow's worries"); (5) pre-registration and the gate on its seeds.
++
++### Ranked "before the 9th"
++
++1. **M6 / M7: low mood picks practices the catalogue does not map to low mood**, and only 1 named practice serves it.
++   Either the plan's practices for SF-EMO-01 are right and the catalogue's `flips` (word-matched, `flipsByWords`) miss
++   them, or the plan is wrong. Decide which with the catalogue owner, then name enough practices. Moves outcomes: a
++   pre-registered change, not a fix.
++2. **M9: pace by routine never lifts a day.** Either drop it from `EIGHTH_1` as inert, or give the world a person whose
++   busy window meets a retry day; say which in the 9th's pre-registration.
++3. **N-a (below): a sleep-onset question asked to every need.** Words only; can be fixed outcome-identically if the
++   question's chips stay the same roll.
++4. **M11: foggy head** (the ready list above).
++5. **N-b, N-c, N-d (below)**: words only.
++6. **M8, M10** minor.
++
++## Part 2 · Naturalness recap, per persona
++
++Read on the 8th's board seed (all chapters printed; the opening chapters read line by line), with the 1st and 4th as spot
++checks. "Fixed" = fixed in this request.
++
++| Persona (need, life) | Natural | Still odd (verbatim, iteration, chapter) | Fixed |
++| --- | --- | --- | --- |
++| Maya (sleep, designer, work trip) | "slept before one lol" → "Earlier than usual, nice."; the launch thread in ch 5 ("Laptop shut by ten i guess. and actaully eating dinner" / "*actually") | "in a hotel the next few nights" → "Now it's about making it a habit. Which cue would you use?" (8th ch 3: a habit cue the night a trip starts, N-c) | "Tea" → "Tea, then. Tea it is." (8th ch 3) → "Tea it is." |
++| Tomás (stress, sales, afternoons) | "Straight into the next one, no break." | "Is it more the clock, or tomorrow's worries?" at an afternoon reset (8th ch 2, N-a) | "Tea" → "Tea, then. Tea it is." (8th ch 3) |
++| Siti (anxiety, two kids) | "kids finally down, kitchen a mess" → "Kids down, kitchen a mess. Is the mess waiting for you?" | "Is it more the clock, or tomorrow's worries?" (8th ch 2, N-a) | — |
++| Ken (low mood, widower, 67) | the post office and the postman (ch 1); "The roses she always pruned." | "Yes, a bit." as his note to "how are you feeling?" (1st, 4th, 8th ch 1, N-b); "Sunday evenings are hard." typed on Day 8, a Monday (8th ch 4, N-d) | "Okay, tea. Tea it is." (8th ch 3) → "Tea it is. …" |
++| Lina (sleep, night shifts) | "can i do it on the bus home" → "Yes, on the bus is fine."; post-shift wording, "Get some sleep." in the morning | "Is it more the clock, or tomorrow's worries?" at 08:00 after nights (8th ch 2, N-a); "Late workouts, slower nights" card (open decision) | — |
++| Arjun (sleep, engineer, ring) | "The colder room. Worth keeping an eye on." | "Slept through till the alarm again." on day 3 when day 1 was "Woke at three" ("again" with no earlier instance, N-d) | — |
++| Sofia (stress, teacher, few words) | short register kept ("Long day?" / "yes. loud") | "Loud. Which cue would you use?" (8th ch 3: abrupt; reads as a reaction to "loud") | — |
++| Budi (anxiety, founder) | "chaos lol. two calls moved" → "Two calls moved. Chaos." | (one chapter; drops) | — |
++| Grace (low mood, severe) | "Can't tell." → "Still hard." | "Is it more the clock, or tomorrow's worries?" to low mood (8th ch 5, N-a) | — |
++| Hana (low mood, student abroad) | "my best friend back home but she's asleep haha 🥲" → "Your best friend, asleep on the other side of the world." | "It's about giving yourself a quiet place to land." (8th ch 1: close to therapy-speak); N-a in ch 2 | — |
++
++**The coach never invented a fact in the read**: every callback came from something told (the work trip, the tea cue, the
++launch) or a connected source (Maya's task list, Lina's Health Connect); Ken and Grace (no sources) got no data card.
++
++### Odd classes still open (words only, for step 0 of the 9th)
++
++| Id | Class | Where | Fix direction |
++| --- | --- | --- | --- |
++| N-a | A sleep-onset question ("the clock, or tomorrow's worries?") asked to every need and daypart | Tomás, Siti, Lina, Grace, Hana, Sofia | the question bank keyed by need and routine; same chips, same roll |
++| N-b | A check-in note shaped as yes/no ("Yes, a bit.", "No.", "Not really.") under a how-do-you-feel question | Ken (every iteration), Arjun, Sofia, Hana banks | reword the `note` banks (same index, same sentiment) |
++| N-c | A habit-cue ask right after a told disruption (travel, nights starting) | Maya ch 3, Lina ch 3 | widen N46 to disruptions; the stage line waits a chapter |
++| N-d | Persona time words that do not fit the day ("Sunday evenings are hard" on a Monday; "again" with nothing before) | Ken ch 4, Arjun ch 2 | bank lines that name a weekday or "again" gated on the day and on memory (N27) |
++
++## Files and pages touched
++
++`docs/simulation/board/series-b/audit/{mapping.mjs,mapping.json}` (new), `audit/naturalness.mjs` (N55),
++`audit/{seeds.json,phrasebook*.json,phrasebook.md}`, `iteration1/simulate.mjs` (the echo test),
++`lib/world/akp-graph.mjs` (`{ admin }`), `prereg/{engine.mjs,ENGINE.json,J446-refreeze.md}`, every run file
++(`iteration*/sim*.json`, `src/admin/data/simulation/seriesB-iteration*.json`, text only),
++`.claude/skills/natural-conversation/SKILL.md` (N55 row, changelog). Admin → Simulation Board (the phone's words).
++
++## Staging location
++
++Admin → Simulation Board, any iteration, Maya or Tomás chapter 3: "Tea it is. The same cue most days is enough." No
++consumer change; nothing on `web_prod`.
++
++## Goal, baseline and "done when"
++
++Done when: every mapping link is checked with a count, safe fixes are outcome-identical and the rest ranked; every persona
++read; every odd class either fixed at the root with a gate check that fails before and passes after, or listed.
++
++## Results and numbers
++
++All simulated. Mapping: 13 defect classes checked, 2 fixed (M12, M13), 6 fine, 5 remaining (ranked). Naturalness: 1 class
++fixed (N55: 3 instances a file before on the board's seed, 0 after on 406 seeds), 4 classes listed (N-a to N-d).
++
++## Verification
++
++- `strip-compare.mjs` against the files before: **23 of 23 identical** (every run, variant, power, learner, trend,
++  summary, report): no outcome moved.
++- Every run regenerated through `lib/build.mjs` (1 … 6, 5b, 7a1, 8a1); the 7th and 8th still good on discovery and confirmation.
++- `naturalness.mjs --check` 0; N55 fails on the files before (Maya, Tomás ch 3 on every iteration) and passes after;
++  `lib/gate.mjs --write`: 0 on all 406 seeds; phrasebook 0 unreviewed; `snapshot.mjs --check` identical;
++  `engine.mjs --check` re-frozen J446; `mapping.mjs --check` identical.
++- Screenshots of the board's phone (Maya ch 3, the 8th), before and after:
++  `/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/mapcheck/before-maya-ch3-phone.png`,
++  `…/mapcheck/after-maya-ch3-phone.png` (the phone is the board's 0.7-scale frame, taken at 1440; the board shows no
++  phone at 375).
++- `npm run typecheck`, `npm run lint`, `npx vitest run --maxWorkers=2`, `npm run build`.
++
++## Commits
++
++See `docs/UPDATE-LOG.md` U339.
++
++## Open questions and follow-ups
++
++The ranked list above; N-a to N-d for step 0 of the 9th; Lina's late-workouts card (skill §9, open decision).
++
++## Related research, reports and patches
++
++`docs/simulation/board/LIBRARY.md`, `prereg/J446-refreeze.md`, `docs/update-log/patches/U339-*.patch`, J444, J445.
+diff --git a/docs/simulation/board/LIBRARY.md b/docs/simulation/board/LIBRARY.md
+index 92ed33d..633fd17 100644
+--- a/docs/simulation/board/LIBRARY.md
++++ b/docs/simulation/board/LIBRARY.md
+@@ -148,3 +148,12 @@ mood under A-resp, and Headroom shows how far the run is from the oracle ceiling
+ Still to do (listed in J444): per-need and per-segment results with stated multiplicity control; distinct new profiles
+ from the persona library (needs reviewed voice banks); the 791 plain names for the full catalogue; a cause tag on missed
+ days so retention gets a ceiling.
++
++## The mapping audit (J446)
++
++`node docs/simulation/board/series-b/audit/mapping.mjs [--check]` checks every link a run walks against the admin catalogue
++(need → StateFlip → lead, kit and candidate pool → chapter; plain names; slot modality; duplicates; small pools; coach
++modules that never act) and tags each missed day by cause (`life` when the day's life events pushed the roll over, else
++`product`). Read-only; writes `audit/mapping.json`. `akpGraph(file, { admin })` builds the graph on the admin catalogue
++(4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
++`docs/requests/J446-mapping-and-naturalness-recap.md`.
+diff --git a/docs/simulation/board/series-b/audit/mapping.mjs b/docs/simulation/board/series-b/audit/mapping.mjs
+new file mode 100644
+index 0000000..63f083a
+--- /dev/null
++++ b/docs/simulation/board/series-b/audit/mapping.mjs
+@@ -0,0 +1,88 @@
++// The mapping audit (J446, the product owner: "double-check the mapping for the next iterations; make sure it is truly
++// mature"). Reads every committed run file and the admin's AKP catalogue (src/admin/data/akps.ts, the catalogue the
++// coverage denominators use) and checks each link: need → StateFlip → practice (lead, kit, candidate pool) → chapter.
++// Read-only: it writes mapping.json beside it and never touches a run. `node …/audit/mapping.mjs [--check]`.
++import { readFileSync, writeFileSync, existsSync } from 'node:fs'
++import { resolve, dirname } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { PLAIN_NAME } from '../iteration1/coach.mjs'
++import { COACH } from '../lib/coach/index.mjs'
++import { akpGraph } from '../lib/world/akp-graph.mjs'
++
++const HERE = dirname(fileURLToPath(import.meta.url))
++const ROOT = resolve(HERE, '../../../../..')
++const SIM = resolve(ROOT, 'src/admin/data/simulation')
++const RUNS = { 1: 'iteration1', 2: 'iteration2', 3: 'iteration3', 4: 'iteration4', 5: 'iteration5', '5b': 'iteration5b', 6: 'iteration6', '7a1': 'iteration7a1', '8a1': 'iteration8a1' }
++const NEED_FLIP = { sleep: 'SF-PHY-01', stress: 'SF-EMO-11', anxiety: 'SF-EMO-02', 'low-mood': 'SF-EMO-01', fog: 'SF-MEN-04' }
++
++export function audit(admin, export3106) {
++  const byId = new Map(admin.map((a) => [a.id, a]))
++  const wellness = admin.filter((a) => a.fn === 'wellness' && a.kind === 'strategy')
++  const old = new Map(export3106.akps.map((a) => [a.id, a]))
++  const rep = JSON.parse(readFileSync(resolve(SIM, 'seriesB-report.json'), 'utf8'))
++  const runs = []
++  const ever = new Set()
++  for (const run of rep.runs) {
++    const d = JSON.parse(readFileSync(resolve(SIM, `seriesB-${RUNS[run.key]}.json`), 'utf8'))
++    const f = { missing: new Set(), notWellness: new Set(), wrongNeed: new Set(), noPlain: new Set(), modality: new Set(), dupInChapter: 0, smallPool: 0, chapters: 0 }
++    for (const p of d.personas) {
++      const flip = p.plan?.flip
++      for (const c of p.chapters) {
++        f.chapters++
++        const ids = c.akps.map((a) => a.id)
++        if (new Set(ids).size !== ids.length) f.dupInChapter++
++        const pool = c.choice?.pool ?? (c.choice?.cands ?? []).map((x) => x.id)
++        if (pool.length && pool.length < 3) f.smallPool++
++        for (const a of c.akps) {
++          ever.add(a.id)
++          const k = byId.get(a.id)
++          if (!k) { f.missing.add(a.id); continue }
++          if (k.modality !== '—' && a.dim && k.modality !== a.dim) f.modality.add(`${a.id} slot ${a.dim} vs ${k.modality}`)
++          if (a.src === 'lead') {
++            if (!(k.fn === 'wellness' && k.kind === 'strategy')) f.notWellness.add(a.id)
++            if (flip && !k.flips.includes(flip)) f.wrongNeed.add(`${a.id}→${flip}`)
++            if (!PLAIN_NAME[a.id]) f.noPlain.add(a.id)
++          }
++        }
++        for (const id of pool) { const k = byId.get(id); if (!k) f.missing.add(id); else if (flip && !k.flips.includes(flip)) f.wrongNeed.add(`${id}→${flip}`) }
++      }
++    }
++    // Missed-day cause (read side, outcome-identical: nothing in a run changes). A missed attempt is "life" when the life
++    // events on that day are what pushed the roll over (the roll would have played without their play penalty), else
++    // "product" (missed even on an ordinary day, the share a better coach could still win back: retention's ceiling).
++    const miss = { life: 0, product: 0 }
++    for (const p of d.personas) {
++      const ev = d.iteration?.life?.[p.id] ?? []
++      for (const c of p.chapters) for (const x of c.play.attempts) {
++        if (x.ok) continue
++        const pen = ev.filter((e) => x.day >= e.from && x.day <= e.to).reduce((t, e) => t + (e.play ?? 0), 0)
++        miss[pen < 0 && x.roll < x.p - pen ? 'life' : 'product']++
++      }
++    }
++    const coach = Object.values(COACH).filter((m) => run.product.includes(m.id)).map((m) => ({ id: m.id, fired: m.fired(d.personas), ...(m.acted ? { acted: m.acted(d.personas) } : {}) }))
++    runs.push({ key: run.key, chapters: f.chapters, missing: [...f.missing].sort(), notWellness: [...f.notWellness].sort(), wrongNeed: [...f.wrongNeed].sort(), noPlain: [...f.noPlain].sort(), modality: [...f.modality].sort(), dupInChapter: f.dupInChapter, smallPool: f.smallPool, miss, silentCoach: coach.filter((m) => m.fired === 0 || m.acted === 0) })
++  }
++  // Practices reachable per need: wellness strategies serving each need's StateFlip that also have a reviewed plain name.
++  const perNeed = Object.fromEntries(Object.entries(NEED_FLIP).map(([n, sf]) => { const s = wellness.filter((a) => a.flips.includes(sf)); return [n, { flip: sf, serving: s.length, named: s.filter((a) => PLAIN_NAME[a.id]).length }] }))
++  const unusedPlain = Object.keys(PLAIN_NAME).filter((id) => !ever.has(id)).length
++  const plainNotInCatalogue = Object.keys(PLAIN_NAME).filter((id) => !byId.has(id))
++  const oldWell = export3106.akps.filter((a) => a.function === 'wellness' && a.kind === 'strategy')
++  const graph = { exportTotal: export3106.akps.length, exportWellness: oldWell.length, adminTotal: admin.length, adminWellness: wellness.length, exportIdsMissingInAdmin: export3106.akps.filter((a) => !byId.has(a.id)).length, everInRunsMissingInExport: [...ever].filter((id) => !old.has(id)).length }
++  const g = akpGraph(undefined, { admin })
++  graph.onAdmin = { total: g.total, wellness: g.wellnessTotal, stateflips: g.stateflipsTotal, sleepPool: g.byFlip.get('SF-PHY-01')?.length ?? 0 }
++  return { runs, perNeed, plainNames: Object.keys(PLAIN_NAME).length, unusedPlain, plainNotInCatalogue, graph }
++}
++
++const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
++if (isMain) {
++  const { createServer } = await import('vite')
++  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
++  const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts')
++  const admin = akps()
++  await server.close()
++  const out = `${JSON.stringify(audit(admin, JSON.parse(readFileSync(resolve(ROOT, 'docs/akp/akps.json'), 'utf8'))), null, 1)}\n`
++  const file = resolve(HERE, 'mapping.json')
++  if (process.argv.includes('--check')) { const same = existsSync(file) && readFileSync(file, 'utf8') === out; console.log(same ? 'check: identical' : 'check: DIFFERS'); process.exit(same ? 0 : 1) }
++  writeFileSync(file, out)
++  console.log(out.slice(0, 6000))
++}
+diff --git a/docs/simulation/board/series-b/audit/naturalness.mjs b/docs/simulation/board/series-b/audit/naturalness.mjs
+index 811c443..4db8bad 100644
+--- a/docs/simulation/board/series-b/audit/naturalness.mjs
++++ b/docs/simulation/board/series-b/audit/naturalness.mjs
+@@ -294,6 +294,7 @@ export const NCHECKS = {
+   // J438: the product owner's screenshot spot once more (6th, Maya ch 2): "Before one is earlier than usual. Nice." reads
+   // stilted; a person writes "Earlier than usual, nice." The reaction comes first, or their words stay a fragment.
+   N53: 'A plan change alone in the morning: the coach’s change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own, with nothing it answers or carries (J439) (0)',
++  N55: 'Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”; J446) (0)',
+   N54: 'Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina’s “this morning’s 7-minute rest” at 21:42; J439) (0)',
+   N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
+ }
+@@ -310,7 +311,7 @@ export const NCHECKS = {
+  */
+ export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
+ /** Checks that fail on any finding; the others fail outside their band. */
+-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54']
++export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55']
+ /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
+ /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
+ const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
+@@ -894,6 +895,22 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
+         const t = it.message.text, at = st.at
+         if ((/\bthis morning(’s|'s)/i.test(t) && at >= 12 * 60) || (/\bthis afternoon(’s|'s)/i.test(t) && (at >= 18 * 60 || at < 6 * 60))) hit('N54', where, `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')} “${t.slice(0, 60)}”`)
+       }
++      // N55 (J446, the read of iterations 1 to 8: Maya ch 3 “Tea” → “Tea, then. Tea it is.”, Ken ch 3 “Okay, tea. Tea it
++      // is.”) a short answer said back twice in the coach's next bubble: two of its sentences carry the person's words.
++      {
++        let last = null
++        for (const it of items) {
++          if (it.type !== 'message') continue
++          if (it.message.from === 'user') { last = it.message.text; continue }
++          const said = (last ?? '').toLowerCase().replace(/[^a-z’' ]+/g, ' ').trim()
++          last = null
++          if (!said || said.split(/\s+/).length > 3 || said.length < 3) continue
++          // Echo-shaped sentences only (“Tea.”, “Tea, then.”, “Okay, tea.”, “Tea it is.”): a reflection that reuses a word
++          // (“Busy, then flat, and wired now. Is the wired part …”) is not an echo.
++          const re = new RegExp(`^(okay|ok|right|so),? ${said.replace(/[’']/g, '[’\']')}[.,]|^${said.replace(/[’']/g, '[’\']')}(, (then|okay|good)| it is)?[.,]`, 'i')
++          if (sentencesOf(it.message.text).filter((x) => re.test(x)).length >= 2) hit('N55', where, `“${said}” → “${it.message.text.slice(0, 60)}”`)
++        }
++      }
+       // N45 the same thing asked twice in a chapter
+       {
+         const seen = new Map()
+diff --git a/docs/simulation/board/series-b/audit/phrasebook.md b/docs/simulation/board/series-b/audit/phrasebook.md
+index 3e4014a..bf86e6f 100644
+--- a/docs/simulation/board/series-b/audit/phrasebook.md
++++ b/docs/simulation/board/series-b/audit/phrasebook.md
+@@ -297,7 +297,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
+ | card | Nothing has clearly helped yet: {practice}, ±N on average over N check-ins (simulated). | 10 | 1 | a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins |
+ | card | Your body looks less rested than usual {when}, going by your readings. | 9 | 1 | a card title or line in plain words |
+ | card | Nothing has clearly helped yet: {practice}, ±N on average over N check-in (simulated). | 3 | 1 | a card line about the person’s own check-ins, honest about how much it can say (J436, N41): “What has helped most so far” only on a gain over 2+ check-ins |
+-| coach | {Said}, then. | 181 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
++| coach | {Said}, then. | 163 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | Sleep well. | 139 | 8 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
+ | coach | {Said}, okay. | 136 | 8 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | How do you feel now? | 112 | 7 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
+@@ -326,6 +326,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
+ | coach | {Said} it is. | 45 | 5 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | How are you feeling, before you sleep? | 45 | 3 | CHECKIN_LATE: near sleep the check-in is short and lets them go (J435) |
+ | coach | How do you feel now, compared with when you started? | 45 | 3 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
++| coach | The same cue most days is enough. | 45 | 5 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
+ | coach | Just the {said}, then. | 44 | 5 | CHIP_SAY: an action or state said back in words (J435) |
+ | coach | Still not great. | 43 | 3 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
+ | coach | The last two haven’t moved much, so we’ll switch the approach, same length. | 43 | 6 | a playbook or brain line in plain words, read in full (C6, C12) |
+@@ -348,10 +349,8 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
+ | coach | Easier, then. | 36 | 4 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
+ | coach | For later, nothing to act on: | 36 | 5 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | If you want: | 36 | 4 | FIRST_Q: the first question, optional, in their terms |
+-| coach | Okay, {said}. | 36 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | One more {when}, if you’re up for it. | 36 | 5 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | Sorry it’s still hard. | 36 | 2 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
+-| coach | The same cue most days is enough. | 36 | 4 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
+ | coach | Where do you feel the tension? | 36 | 4 | CHIP_Q: a question each chip answers (C5) |
+ | coach | You {said}, then. | 36 | 4 | CHIP_SAY: an action or state said back in words (J435) |
+ | coach | {when}’s N-minute {noun}, whenever you like. | 35 | 7 | a playbook or brain line in plain words, read in full (C6, C12) |
+@@ -397,6 +396,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
+ | coach | How is it now, compared with before? | 27 | 3 | CHECKIN: the check-in asks one plain thing, how they feel (C4); the before/now format is the caption over the chips |
+ | coach | No need to say much. | 27 | 3 | CHECKIN_LATE: near sleep the check-in is short and lets them go (J435) |
+ | coach | Okay to start {when}’s N-minute {noun}? | 27 | 3 | a playbook or brain line in plain words, read in full (C6, C12) |
++| coach | Okay, {said}. | 27 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | One rough day doesn’t undo the trend. | 27 | 3 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
+ | coach | Start now? | 27 | 2 | CONSENT_Q: one plain offer of the chapter (T3), its length said once |
+ | coach | Still hard. | 27 | 3 | AFTER_CHECKIN: how they feel is answered warmly and briefly, by what they tapped: easier, the same, still low or lower (C1, C8, J435) |
+@@ -473,6 +473,7 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
+ | coach | Shall we begin? | 18 | 2 | CONSENT_Q: one plain offer of the chapter (T3), its length said once |
+ | coach | Shall we do {when}’s N-minute {noun}? | 18 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | Shall we start {when}’s N-minute {noun}? | 18 | 2 | a playbook or brain line in plain words, read in full (C6, C12) |
++| coach | Small and repeatable beats perfect. | 18 | 2 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
+ | coach | Take one, or leave things as they are: | 18 | 2 | CHANGE: the change sheet, offered plainly with the option to keep it |
+ | coach | Thanks for doing it anyway. | 18 | 2 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
+ | coach | That helped a bit. | 18 | 2 | AFTER_LATE: near sleep: their answer said back in a few words, then rest (J435) |
+@@ -769,7 +770,6 @@ The learning-variant files (`seriesB-iteration{1,3,4}-variant.json`) carry no co
+ | coach | Scary, and someone nodded. | 9 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | Shall we start {when}’s lighter N-minute one? | 9 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
+ | coach | Short, and it counts. | 9 | 1 | a playbook or brain line in plain words, read in full (C6, C12) |
+-| coach | Small and repeatable beats perfect. | 9 | 1 | FRAME: what the chapter is like, said as a description, not an order (C6, J435) |
+ | coach | Small, and it matters. | 9 | 1 | reflect.mjs: their own words said back, with a short human reaction where it carries feeling (C1) |
+ | coach | Some people keep a short phrase for closing the day, something like “{said}”. | 9 | 1 | TYPED_Q: a question asked plainly |
+ | coach | Something from your data, for later: | 9 | 3 | a playbook or brain line in plain words, read in full (C6, C12) |
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index 7996336..a70ecf9 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -712,7 +712,9 @@ function run(P, plan, playbook, data = null, lab = null) {
+         // (J440, every seed of the 8th, N36: a word the coach's own lines use, “tonight”, “today”, is not their words said back:
+         // “Going to a party tonight!” then “Time for tonight’s 8-minute session?” passed it over.)
+         const theirs = (src?.reply?.t ?? '').toLowerCase().split(/[^a-z’']+/).filter((w) => w.length >= 4 && !FACT_COMMON.has(w))
+-        const echoed = theirs.some((w) => first.toLowerCase().includes(w))
++        // (J446, N55: a short answer of any length said back whole is an echo too: “Tea” before “Tea it is.” was said twice.)
++        const whole = (src?.reply?.base ?? src?.reply?.t ?? '').toLowerCase().replace(/[.!?]+$/, '').trim()
++        const echoed = theirs.some((w) => first.toLowerCase().includes(w)) || (whole.length >= 3 && whole.split(/\s+/).length <= 3 && new RegExp(`(^|[^a-z])${whole.replace(/[^a-z ]/g, '.')}([^a-z]|$)`).test(first.toLowerCase()))
+         // J439 (step 0): a chip answer followed by a statement gets a word back too (“Jaw” → “Sitting is fine for this one.”).
+         if (!x && !echoed && src && src.reply?.t && src.ui !== 'change' && src.ui !== 'rating' && (/\?$/.test(first) || e.card || e.offer || e.ui === 'change' || (src.ui === 'chips' && e.ui === 'say'))) x = ackShort(src)
+         if (src) saidBack.set(src, x)
+diff --git a/docs/simulation/board/series-b/lib/world/akp-graph.mjs b/docs/simulation/board/series-b/lib/world/akp-graph.mjs
+index 78dfc22..393776a 100644
+--- a/docs/simulation/board/series-b/lib/world/akp-graph.mjs
++++ b/docs/simulation/board/series-b/lib/world/akp-graph.mjs
+@@ -8,9 +8,19 @@ import { ROOT } from '../engine.mjs'
+ 
+ const split = (s) => String(s ?? '').split(/[\s,;|]+/).filter((x) => /^SF-/.test(x))
+ let cached = null
+-export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json')) {
+-  if (cached && cached.file === file) return cached
+-  const cat = JSON.parse(readFileSync(file, 'utf8'))
++/**
++ * J446: the graph can be built on the admin's catalogue (src/admin/data/akps.ts `akps()`, 4,058 AKPs, 1,680 wellness
++ * strategies, the coverage denominators) by passing its records as `{ admin }`. The default stays the 3,106 export
++ * because no run reads this graph (only the scale bench and its test), every export id is in the admin catalogue
++ * (audit/mapping.json `graph`), and the admin list needs vite to load; a run that picks from the graph passes `admin`.
++ */
++const fromAdmin = (list) => ({
++  akps: list.map((a) => ({ id: a.id, name: a.name, family: a.family, u_dimension: a.modality === '—' ? 'Script' : a.modality, layer: a.layer, function: a.fn, kind: a.kind, stateflips: a.flips.join(' ') })),
++  stateflips: list.filter((a) => a.layer === 'StateFlip').map((a) => ({ id: a.flips[0], name: a.name })),
++})
++export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = null } = {}) {
++  if (!admin && cached && cached.file === file) return cached
++  const cat = admin ? fromAdmin(admin) : JSON.parse(readFileSync(file, 'utf8'))
+   const byId = new Map(), wellness = [], byFlip = new Map(), byArea = new Map(), byLayer = new Map(), byFamily = new Map()
+   const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v) }
+   for (const a of cat.akps) {
+@@ -23,8 +33,8 @@ export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json')) {
+     push(byFamily, node.family, node)
+   }
+   const flips = new Map(cat.stateflips.map((s) => [s.id, s]))
+-  cached = {
+-    file, byId, wellness, byFlip, byArea, byLayer, byFamily, flips,
++  const g = {
++    file: admin ? 'admin' : file, byId, wellness, byFlip, byArea, byLayer, byFamily, flips,
+     total: cat.akps.length, wellnessTotal: wellness.length, stateflipsTotal: cat.stateflips.length,
+     /** Practices serving a StateFlip, then its area, then any wellness strategy, up to k (stable order, no scan). */
+     poolFor(flip, k) {
+@@ -34,5 +44,6 @@ export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json')) {
+       return out
+     },
+   }
+-  return cached
++  if (!admin) cached = g
++  return g
+ }
+diff --git a/docs/simulation/board/series-b/prereg/J446-refreeze.md b/docs/simulation/board/series-b/prereg/J446-refreeze.md
+new file mode 100644
+index 0000000..47b1ce0
+--- /dev/null
++++ b/docs/simulation/board/series-b/prereg/J446-refreeze.md
+@@ -0,0 +1,22 @@
++# J446 · The naturalness recap of iterations 1st to 8th: one words fix, re-frozen (2026-12-20)
++
++**Why.** The product owner asked for the communication of the simulation to be re-read like a human (“is it really natural,
++does it fit the conditions we have”). The read (`docs/requests/J446-mapping-and-naturalness-recap.md`) found one class the
++gate let through and that is safe to fix as words only: a short answer said back twice in one bubble (“Tea” → “Tea, then.
++Tea it is.”, Maya and Tomás ch 3 on the board's seed; Ken ch 3 reads “Okay, tea. Tea it is.” on other seeds).
++
++**Root cause.** `iteration1/simulate.mjs`, step 3 (what the coach says back): a short answer followed by a statement gets a
++word back (J439, N36) unless the next sentence already carries the person's words; that test only counted words of four
++letters or more, so “Tea” was not seen in “Tea it is.” and got its own “Tea, then.” in front.
++
++**Fix.** The echo test also counts a short answer (three words or fewer) said back whole. Words only: no roll key, rate or
++threshold changed.
++
++**Gate.** N55 added to `audit/naturalness.mjs` (`lintNatural`, zero tolerance): two echo-shaped sentences (“Tea.”, “Tea,
++then.”, “Okay, tea.”, “Tea it is.”) of the person's short answer in the coach's next bubble. Before: fails on every committed
++iteration file (3 a file on the board's seed: Maya, Tomás). After: 0 on every file and on every seed (406 seeds,
++`lib/gate.mjs --write`).
++
++**Proof.** `strip-compare.mjs` against the files before: 23 of 23 identical (every run, variant, power, learner, trend,
++summary and report file). Every run regenerated through `lib/build.mjs <key>` (1 … 6, 5b, 7a1, 8a1; the 7th and 8th still
++“good on discovery and confirmation”); `snapshot.mjs --check` identical; `ENGINE.json` re-frozen with this note.
+diff --git a/docs/simulation/board/series-b/prereg/engine.mjs b/docs/simulation/board/series-b/prereg/engine.mjs
+index b8933da..5e12175 100644
+--- a/docs/simulation/board/series-b/prereg/engine.mjs
++++ b/docs/simulation/board/series-b/prereg/engine.mjs
+@@ -57,6 +57,9 @@ export const manifest = () => ({
+     // J440 (step 0 and the gate on every seed of the 8th): no filler bridge before a referral, a reaction to an aside, a due
+     // event before the cue preview, Siti's dinner line. Outcome-identical (strip-compare); proof in prereg/J440-refreeze.md.
+     { on: '2026-12-20', ref: 'J440', kind: 'words only (the 7th\'s read; the gate on every seed of the 8th), outcome-identical to 37ddcf2, J435, J436, J438 and J439', proof: 'docs/simulation/board/series-b/prereg/J440-refreeze.md' },
++    // J446 (the naturalness recap of 1st to 8th): a short answer is not said back twice (N55). Outcome-identical
++    // (strip-compare); proof in prereg/J446-refreeze.md.
++    { on: '2026-12-20', ref: 'J446', kind: 'words only (the naturalness recap of 1st to 8th: a short answer is not said back twice, N55), outcome-identical to 37ddcf2 and every re-freeze since', proof: 'docs/simulation/board/series-b/prereg/J446-refreeze.md' },
+   ],
+   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
+ })
+-- 
+2.43.0
+

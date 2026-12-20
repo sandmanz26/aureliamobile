@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-20 — The mapping audit and a naturalness recap of iterations 1 to 8 (U339, J446)
+
+- U339 (J446): admin and docs, `web_app` and `admin_cms` (staging). `series-b/audit/mapping.mjs` (new, read-only: every run link checked against the admin catalogue, missed-day cause), `akpGraph(file, { admin })`, gate check N55 and the composer fix behind it (a short answer is not said back twice); every run regenerated, text only, every number identical (strip-compare); engine re-frozen. No consumer change; nothing on `web_prod`.
+
 ### 2026-12-20 — Simulation library: an iteration is a config, one command, Coverage, Why and Headroom, one export (U338, J444); the business owner's PDF of iterations 1 to 8 (J445)
 
 - U338 (J444): admin and docs, `web_app` and `admin_cms` (staging). `docs/simulation/board/series-b/lib/` (registries world, coach, metrics, rules, reports; configs for every run; templates; worker-thread runner; gate, oracle, export, benchmarks) and `series-b/run.mjs` (one command for an iteration). Every run regenerates byte-identical through the library. Results gains "Why, coverage and headroom"; the Progress summary a coverage line and Why per row; both read `seriesB-report.json`. The naturalness gate and the page probe are faster with the same results. No consumer change; nothing on `web_prod`.
