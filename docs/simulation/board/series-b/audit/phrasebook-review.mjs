@@ -95,6 +95,7 @@ const GONE_J436 = [
   [/^this one is (about the morning after|for the morning after)/i, 'rewrite', 'J436: “the morning after” said the evening before has no referent (after what?); now “This one is about looking back on a rough night, calmly.” (PREVIEW 045)'],
   [/^your habit stage so far/i, 'rewrite', 'J436: “habit stage” is the plan’s internal stage name; now “How the last few have gone, from your own check-ins:”'],
   [/change sheet/i, 'rewrite', 'J436: “the change sheet” is product jargon a person never sees named; now ““Fewer words” is one of the changes you can pick.”'],
+  [/^dinner done by him/i, 'rewrite', 'J440 (the 7th’s read): “Dinner done by him. Something.” is stilted, their words turned into a clipped note; now “Good, one less thing with dinner sorted.” (natural.mjs TALK)'],
 ]
 const whyGone436 = (e) => {
   if (e.side === 'coach' && UPDATE_ECHO.includes(e.ex)) return { verdict: 'rewrite', why: 'J436: news the person wrote first answered with only their own words said back (N49: “slept before one lol” → “Before one. Nice.”); now a short reaction that adds something (“Before one is earlier than usual. Nice.”, natural.mjs UPDATE)' }

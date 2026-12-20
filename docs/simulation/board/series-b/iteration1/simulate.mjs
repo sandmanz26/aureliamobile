@@ -798,8 +798,9 @@ function run(P, plan, playbook, data = null, lab = null) {
         const clause = toldSs.map((x) => x.split(/,\s*|\s+(?:but|and|so)\s+/i)[0].trim()).find((x) => x.split(/\s+/).length >= 2 && x.split(/\s+/).length <= 6) ?? null
         const short2 = short && !EMPTY_TOLD.test(short) && !ASKS_RE.test(short) ? short : clause
         const topic2 = topic ?? (short2 ? null : CO.questionTopic(note))
-        // Only when nothing else was told, their filler said back as before (“Meh, then.”).
-        const fallback = short && !ASKS_RE.test(short) ? short : null
+        // J440 (the 7th's read): a filler is not words to say back (“Idk, then.” read flat): with nothing else told, the
+        // referral alone (NN1: with no words from the person, the referral alone). Was: their filler said back.
+        const fallback = short && !ASKS_RE.test(short) && !EMPTY_TOLD.test(short) ? short : null
         const bridge = okBridge(CO.reflectionOf(add)) ?? okBridge(CO.reflectionOf(head)) ?? okBridge(CO.reflectAny(note)) ?? (topic2 ? `You asked about ${topic2}.` : short2 ? `${cap1(CO.echoWords(short2))}, then.` : fallback ? `${cap1(CO.echoWords(fallback))}, then.` : null)
         if (ans) log.splice(log.indexOf(ans), 1)
         const after = log.filter((x) => x.window === 'After' && !x.quiet && log.indexOf(x) > log.indexOf(lastRating))

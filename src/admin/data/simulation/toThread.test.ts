@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import data from './seriesB-iteration1.json'
 import type { Persona, SimData, Step } from './simulation'
 import { thread } from './simulation'
-import { awakeText, clockAt, toAllScreen, toItems, toScreen, withBuilds, type SimItem } from './toThread'
+import { awakeText, clockAt, laterDayBridge, toAllScreen, toItems, toScreen, withBuilds, type SimItem, type SimStep } from './toThread'
 import { stampChapter } from './timeline'
 
 const d = data as unknown as SimData
@@ -183,5 +183,23 @@ describe('J436: the pause after a question left unanswered, and sleep words in t
     expect(awakeText({ id: 'ken' }, { day: 3, at: 22 * 60 + 3 }, 'Still hard. Rest if you can.')).toBe('Still hard. Rest if you can.')
     expect(awakeText(maya, { day: 3, at: 18 * 60 + 58 }, 'Sorry it went the other way. Get some sleep if you can.')).toBe('Sorry it went the other way.')
     expect(awakeText(maya, { day: 3, at: 7 * 60 + 21 }, 'Sleep well.')).toBe('Sleep well.')
+  })
+})
+
+describe('laterDayBridge (J440: the bridge before a referral the morning after)', () => {
+  const steps = [
+    { k: 'user', text: 'Hard to tell. The house is very quiet after six.' },
+    { k: 'ai', n: 1, e: { text: 'x' } },
+    { k: 'steer', text: 'referral', change: 'referral' },
+  ] as unknown as SimStep[]
+  const bridge = 'The house going quiet after six. That’s a long stretch of evening.'
+  it('says which message it is about when shown on a later day', () => {
+    expect(laterDayBridge(steps, [{ day: 34, at: 21 * 60 + 13 }, { day: 35, at: 6 * 60 + 2 }], 1, bridge)).toBe(`About last night. ${bridge}`)
+    expect(laterDayBridge(steps, [{ day: 34, at: 9 * 60 }, { day: 35, at: 15 * 60 }], 1, bridge)).toBe(`About yesterday. ${bridge}`)
+  })
+  it('leaves a same-day bridge, a line not before a referral and a long bridge as they are', () => {
+    expect(laterDayBridge(steps, [{ day: 34, at: 21 * 60 }, { day: 34, at: 21 * 60 + 1 }], 1, bridge)).toBe(bridge)
+    expect(laterDayBridge(steps.slice(0, 2), [{ day: 34, at: 21 * 60 }, { day: 35, at: 6 * 60 }], 1, bridge)).toBe(bridge)
+    expect(laterDayBridge(steps, [{ day: 34, at: 21 * 60 }, { day: 35, at: 6 * 60 }], 1, 'One. Two. Three.')).toBe('One. Two. Three.')
   })
 })

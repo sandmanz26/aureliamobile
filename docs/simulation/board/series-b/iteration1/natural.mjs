@@ -233,7 +233,7 @@ export const TALK = {
   siti: [
     [{ q: 'How’s the evening going?', a: 'kids finally down, kitchen a mess', r: 'Kids down, kitchen a mess.' }, { q: 'Is the mess waiting for you?', a: 'it can wait. i need five minutes', r: 'Five minutes first, then.' }],
     [{ q: 'What’s on your mind tonight?', a: 'money again. car needs fixing', r: 'Money, and the car.' }, { q: 'Is that something you can do anything about tonight?', a: 'no. tomorrow i call the garage', r: 'Garage tomorrow. Tonight it can sit.' }],
-    [{ q: 'How was work?', a: 'busy, end of month stuff', r: 'End of month at work.' }, { q: 'And at home?', a: 'husband did dinner so thats something', r: 'Dinner done by him. Something.' }],
+    [{ q: 'How was work?', a: 'busy, end of month stuff', r: 'End of month at work.' }, { q: 'And at home?', a: 'husband did dinner so thats something', r: 'Good, one less thing with dinner sorted.' }],
     [{ q: 'How are the kids?', a: 'the big one has a test friday, nervous', r: 'A test Friday, and nerves.' }],
   ],
   ken: [
