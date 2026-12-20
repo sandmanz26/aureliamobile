@@ -11,6 +11,7 @@ const Vals = await server.ssrLoadModule('/src/admin/data/simulation/iterationVal
 const Ver = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
 const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeeds.ts')
 const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
+const Trend = await server.ssrLoadModule('/src/admin/data/simulation/trend.ts')
 await server.close()
 const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6 }
 const { chromium } = await import(pwPath)
@@ -34,6 +35,15 @@ for (const [id, k] of Object.entries(files)) {
       const t = await page.textContent(`[data-sim-iteration-verdict-group="${g.id}"] [data-sim-chip-count]`)
       const h = g.headline
       cmp(`${id} chip ${g.id}`, t?.trim(), `· ${h.short} ${g.mark === 'down' ? h.t.worse : h.t.better}/${h.t.n} seeds`)
+    }
+  }
+  // J433: the header trend's verdict pill, dot marks and the selected step's changes, from this run's own file.
+  if (d.iteration && !it.changes.baseline) {
+    const s = Trend.trendStep(id, k, d.iteration)
+    cmp(`${id} trend verdict`, await page.getAttribute(`[data-sim-trend-step="${k}"]`, 'data-verdict'), Ver.iterationVerdict(d.iteration).judgement.verdict)
+    for (const m of Trend.TREND_METRICS) {
+      cmp(`${id} trend mark ${m.id}`, await page.getAttribute(`[data-sim-trend-dot="${m.id}:${k}"]`, 'data-mark'), s.points[m.id].mark)
+      cmp(`${id} trend delta ${m.id}`, (await page.textContent(`[data-sim-trend-delta="${m.id}"]`))?.trim(), Trend.fmtDelta(m, s.points[m.id].delta))
     }
   }
   if (it.modules.includes('featureNeeds')) {

@@ -1,3 +1,5 @@
+import type { Verdict } from '../data/simulation/verdict'
+
 /**
  * Simulation Board (U317, J424): one type scale and one spacing rhythm for every tab. The product owner: "fix the
  * heading levels so it is easier to read", "Results is too cramped", "the interface is less than optimal".
@@ -34,3 +36,13 @@ export const SIM_TAB = 'mt-24 flex min-w-0 flex-col gap-48'
 export const SIM_GRID = 'grid min-w-0 gap-16'
 /** A disclosure's summary row ("More detail", "See all", "Attempt 1 numbers"): the same look everywhere. */
 export const SIM_SUMMARY = 'inline-flex min-h-32 cursor-pointer list-none items-center gap-6 rounded-8 border border-adm-line bg-adm-surface px-12 py-6 text-13 font-semibold text-adm-ink-2 hover:bg-adm-hover hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1 [&::-webkit-details-marker]:hidden'
+
+/** U317: the verdict's status pill: one word, its own semantic colour (green, red, amber, grey), never the gold accent.
+ *  Shared by the verdict and the header trend (J433). */
+export const VERDICT_PILL: Record<Verdict, string> = {
+  better: 'bg-adm-good-ink text-adm-surface',
+  worse: 'bg-adm-critical-ink text-adm-surface',
+  mixed: 'bg-adm-warning/25 text-adm-ink',
+  same: 'bg-adm-hover text-adm-ink-2 ring-1 ring-inset ring-adm-line',
+  'not-better': 'bg-adm-hover text-adm-ink-2 ring-1 ring-inset ring-adm-line',
+}

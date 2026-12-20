@@ -1,7 +1,7 @@
 import { Anchor, ArrowRight, Bot, CircleAlert, CircleCheck, CircleX, Coins, Equal, FlaskConical, Minus, Scale, ShieldCheck, Triangle, Users, Wrench, type LucideIcon } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { Disclosure } from './SimulationSection'
-import { SIM_CARD, SIM_H3, SIM_LABEL } from './simulationUi'
+import { SIM_CARD, SIM_H3, SIM_LABEL, VERDICT_PILL as PILL } from './simulationUi'
 import { realityLabel } from '../data/simulation/iterationCompare'
 import { ARM_LABEL, ARM_ORDER, ARM_WANT, LEARNER, POWER, learnerRow, powerAt, powerLine, powerPct, type ArmKey, type PowerRates } from '../data/simulation/power'
 import { RULE, VERDICT_SUB, VERDICT_TEXT, iterationVerdict, type GroupMark, type Mark, type Verdict } from '../data/simulation/verdict'
@@ -60,15 +60,6 @@ function GroupChip({ g }: { g: GroupMark }) {
       </InfoTip>
     </li>
   )
-}
-
-/** U317: the status pill at the head of the verdict: one word, its own semantic colour (green, red, amber, grey), never the gold accent. */
-const PILL: Record<Verdict, string> = {
-  better: 'bg-adm-good-ink text-adm-surface',
-  worse: 'bg-adm-critical-ink text-adm-surface',
-  mixed: 'bg-adm-warning/25 text-adm-ink',
-  same: 'bg-adm-hover text-adm-ink-2 ring-1 ring-inset ring-adm-line',
-  'not-better': 'bg-adm-hover text-adm-ink-2 ring-1 ring-inset ring-adm-line',
 }
 
 /** (A) The answer first: better, worse, mixed, same or not better than the previous iteration, by the board's rule. */

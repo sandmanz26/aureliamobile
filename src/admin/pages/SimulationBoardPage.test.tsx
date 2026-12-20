@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { SimulationBoardPage } from './SimulationBoardPage'
 import { ITERATIONS } from '../data/simulation/simulation'
 import { VALUES } from '../data/simulation/iterationValues'
+import { TREND } from '../data/simulation/trend'
 
 describe('SimulationBoardPage', () => {
   it('opens on the newest iteration with the data-source summary and sources per persona; older ones stay selectable', async () => {
@@ -322,5 +323,22 @@ describe('SimulationBoardPage', () => {
     await screen.findByText(/Our guesses for Iteration 2nd/, {}, { timeout: 5000 })
     expect(document.querySelector('[data-sim-next-summary]')?.textContent).toBe('Next: show every new insight on a card.')
     expect([...document.querySelectorAll('[data-sim-not-measured]')].map((x) => x.textContent?.trim())).toEqual(['Feature needs · not measured in Iteration 1st', 'UI to work on · not measured in Iteration 1st'])
+  })
+
+  it('header trend: one column per iteration, the verdict row from the rule, a column opens its iteration (J433)', { timeout: 20000 }, async () => {
+    render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+    const trend = await screen.findByRole('region', { name: 'Trend across iterations' })
+    const steps = [...trend.querySelectorAll('[data-sim-trend-step]')]
+    expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(steps.map((b) => b.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
+    expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['6'])
+    expect(within(trend).getAllByText(/Simulated/).length).toBeGreaterThan(0)
+    // every dot carries the chip's mark; each chart has a title and a description for screen readers
+    for (const s of TREND.steps) for (const [id, p] of Object.entries(s.points)) expect(trend.querySelector(`[data-sim-trend-dot="${id}:${s.n}"]`)?.getAttribute('data-mark')).toBe(p.mark)
+    expect(trend.querySelectorAll('svg title').length).toBe(6)
+    fireEvent.click(steps[4])
+    expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-5')
+    // 5th: chapters played clearly up, yet the rule says Not better: the header says why
+    expect(trend.querySelector('[data-sim-trend-why]')?.textContent).toMatch(/more played.*mood decides → Not better/)
   })
 })

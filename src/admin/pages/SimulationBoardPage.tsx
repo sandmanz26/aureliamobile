@@ -64,6 +64,7 @@ import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simula
 import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { PilotNextStep } from './SimulationPilotStep'
+import { HeaderTrend } from './SimulationTrend'
 import { RELEASES } from '../../versions/releases'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
 import { personaIdeas, scoredMoments } from '../data/simulation/sessionScore'
@@ -1305,6 +1306,7 @@ export function SimulationBoardPage() {
           </div>
         }
       />
+      <HeaderTrend selected={it.id} onSelect={setItId} />
       {error ? (
         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
       ) : data && data.id === it.id ? (
