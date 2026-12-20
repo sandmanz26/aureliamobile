@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 238,
-  "pass": 238,
+  "checks": 245,
+  "pass": 245,
   "fail": 0
  },
  "checks": [
@@ -1045,6 +1045,42 @@
   },
   {
    "area": "5 Verdict",
+   "name": "Iteration 7th, attempt 1: discovery judged by rule v3.1 in the pre-registered reality (assumed: better), recomputed independently, as the board shows it",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 7th, attempt 1: confirmation on fresh seeds recomputed independently (better); good = Better on both (true)",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 7th, attempt 1: its power check adopted 100 (underpowered) by the pre-registered rule",
+   "ok": true,
+   "detail": "table {\"20\":[0.338,0.057],\"30\":[0.581,0.08],\"40\":[0.718,0.097],\"50\":[0.815,0.111],\"60\":[0.892,0.135],\"80\":[0.972,0.197],\"100\":[0.993,0.236]}"
+  },
+  {
+   "area": "1 Reproducibility",
+   "name": "Iteration 7th, attempt 1: 100 discovery and 100 confirmation seeds, as pre-registered, fresh and disjoint",
+   "ok": true,
+   "detail": "it7a1d-001 … it7a1d-100; it7a1c-001 … it7a1c-100"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 7th, attempt 1: as our rules are, every outcome equal to the baseline on all 200 seeds (the null check)",
+   "ok": true,
+   "detail": "same, same"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 7th, attempt 1: learner L-v3 as pre-registered (optimism 0.25)",
+   "ok": true,
+   "detail": "L-v3 0.25"
+  },
+  {
+   "area": "5 Verdict",
    "name": "power: file present and read by the board",
    "ok": true,
    "detail": "generated, preregistered, base, arms, target, seedsTotal, seeds, resamples, ns, pairedChecks, helped, goldIds, rule, ruleVersion, alpha, adoption, corrected, blocks20, qualified, adopted, underpowered, effect"
@@ -1280,6 +1316,12 @@
   {
    "area": "9 Pre-registration",
    "name": "Iteration 6: pre-registration (J432.json) committed before its power check and its data",
+   "ok": true,
+   "detail": "prereg committed; power and data after it"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 7th (7a1): pre-registration (J439-iteration7-attempt1.json) committed before its power check and its data",
    "ok": true,
    "detail": "prereg committed; power and data after it"
   },

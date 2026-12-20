@@ -371,7 +371,7 @@ describe('SimulationBoardPage', () => {
     expect(dlg.querySelector('[data-sim-summary-row="5b"] [data-sim-summary-rule]')?.getAttribute('data-sim-summary-rule')).toBe('3.1')
     expect(dlg.querySelector('[data-sim-summary-row="5b"] [data-sim-summary-verdict]')?.textContent).toBe('Better')
     expect(dlg.querySelectorAll('[data-sim-summary-finding]').length).toBeGreaterThanOrEqual(3)
-    expect([...dlg.querySelectorAll('[data-sim-summary-decision]')].map((x) => x.getAttribute('data-sim-summary-decision'))).toEqual(['O79', 'O82', 'O78'])
+    expect([...dlg.querySelectorAll('[data-sim-summary-decision]')].map((x) => x.getAttribute('data-sim-summary-decision'))).toEqual(['O79', 'O82', 'O84', 'O78'])
     expect(dlg.querySelector('[data-sim-summary-next]')?.getAttribute('data-sim-summary-next')).toBe('not-planned')
     await within(dlg).findByRole('list', { name: 'Features to build' }, { timeout: 5000 })
     expect(dlg.querySelectorAll('[data-sim-summary-need]').length).toBeGreaterThan(0)

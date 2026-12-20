@@ -13,7 +13,7 @@ const Needs = await server.ssrLoadModule('/src/admin/data/simulation/featureNeed
 const Reg = await server.ssrLoadModule('/src/admin/data/simulation/simulation.ts')
 const Trend = await server.ssrLoadModule('/src/admin/data/simulation/trend.ts')
 await server.close()
-const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6, 'series-b-iteration-5b': '5b' }
+const files = { 'series-b-iteration-1': 1, 'series-b-iteration-2': 2, 'series-b-iteration-3': 3, 'series-b-iteration-4': 4, 'series-b-iteration-5': 5, 'series-b-iteration-6': 6, 'series-b-iteration-5b': '5b', 'series-b-iteration-7a1': '7a1' }
 const { chromium } = await import(pwPath)
 const b = await chromium.launch({ executablePath: exe })
 const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
@@ -50,6 +50,9 @@ for (const [id, k] of Object.entries(files)) {
       const c1 = ps.reduce((a, x) => a + x.first.care, 0), c2 = ps.reduce((a, x) => a + x.second.care, 0)
       cmp(`${id} pauses counted beside the rate`, await page.getAttribute('[data-sim-care-count]', 'data-sim-care-count').catch(() => null), `${c1}-${c2}`)
     }
+    // J439: an attempt of the 7th shows its confirmation on fresh seeds and whether it is good (Better on both).
+    cmp(`${id} confirmation`, await page.getAttribute('[data-sim-confirmation]', 'data-sim-confirmation').catch(() => null), d.iteration.confirmation ? d.iteration.confirmation.verdict : null)
+    cmp(`${id} good`, await page.getAttribute('[data-sim-good]', 'data-sim-good').catch(() => null), d.iteration.confirmation ? (d.iteration.good.good ? 'yes' : 'no') : null)
   }
   // J433: the header trend's verdict pill, dot marks and the selected step's changes, from this run's own file.
   if (d.iteration && !it.changes.baseline) {
@@ -112,7 +115,7 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
     cmp(`summary ${k} mood change`, mt?.includes(Trend.fmtDelta(mood, s.points.mood.delta)), true)
     cmp(`summary ${k} retention change`, pt?.includes(Trend.fmtDelta(played, s.points.played.delta)), true)
   }
-  const latest = Reg.ITERATIONS[0], dl = runs[latest.id.match(/(\d+b?)$/)[1]]
+  const latest = Reg.ITERATIONS[0], dl = runs[latest.id.match(/(\d+(?:b|a\d+)?)$/)[1]]
   const top = Needs.toBuild(Needs.featureNeeds(dl).needs)
   const want = top.slice(0, Math.min(5, Needs.onTop(top.map((x) => Needs.levelOf(x.priority))))).map((x) => x.id).join(',')
   cmp('summary needs', (await page.$$eval('[data-sim-summary-need]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-need')))).join(','), want)

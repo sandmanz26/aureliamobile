@@ -617,9 +617,10 @@ function run(P, plan, playbook, data = null, lab = null) {
           // J435: the offer says what the chapter is about once. A framing line next to the preview made a five-sentence
           // paragraph ("Today is about the body side of settling. Let the mattress and pillow hold you. …"): it goes.
           for (const fr of [...frameLines, ...revisitLines]) if (first.text.includes(fr)) first.text = first.text.replace(fr, '').replace(/\s{2,}/g, ' ').trim()
-          // J439 (every seed of the 7th, T5): after any word back or answer to their question (the tokens that open the
-          // bubble), never before it (“Can I skip this one?” → the answer first).
-          first.text = first.text.replace(/^((?:\u0002\d+\u0002\s?)*)/, (m) => `${m}${pv} `)
+          // J439 (every seed of the 7th, T5): a bubble that answers a question they asked (“Can I skip this one?”) leads with
+          // the answer, so the preview is not said there (it is optional; the answer is not).
+          const asked = [...first.text.matchAll(/\u0002(\d+)\u0002/g)].some((m) => { const src = nx.toks.get(Number(m[1])); return !!src?.reply?.t && src.reply.kind === 'typed' && !!CO.answerBack(src.reply.base ?? src.reply.t) })
+          if (!asked) first.text = `${pv} ${first.text}`
         }
         ;(first.merged ??= []).push(...ids)
       }

@@ -344,6 +344,16 @@
     "NEXT_DAY": 1,
     "sensitivityArm": "paceOnly"
    }
+  },
+  {
+   "id": "L-v3",
+   "since": "J439 (20 Dec 2026), 7th attempt 1 (pre-registered with prereg/J439-iteration7-attempt1.json and pushed before any run)",
+   "where": "src/admin/data/simulation/personLearner3.ts",
+   "what": "Not an assumption about people: the product change of the 7th’s attempt 1, the learner the coach chooses practices with. L-v2’s estimate (the same reward, model and priors), but it picks the highest posterior mean + OPTIMISM × sd, with no stay rule; ties by the caller’s Thompson uniforms (no new roll). No new modelled effect, so no sensitivity arm: it acts only through A-resp (unchanged), and as our rules are the arms end identically (checked on every seed).",
+   "values": {
+    "OPTIMISM": 0.25,
+    "stay": "none"
+   }
   }
  ],
  "decisions": [
@@ -388,6 +398,18 @@
      "care"
     ],
     "moodMargin": 0.05
+   }
+  },
+  {
+   "id": "D-7-good",
+   "by": "the lead, as head of product, told to the product owner (“repeat with different parameters until the result is good”)",
+   "since": "J439 (20 Dec 2026)",
+   "where": "docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.{md,json}; iteration7/simulate.mjs",
+   "what": "How the 7th to 10th are run: good = Better under rule v3.1 against the current best product on fresh discovery seeds AND on fresh confirmation seeds of the same size; each attempt a new pre-registered hypothesis, three at most per iteration; never the same comparison on other seeds, a changed analysis or assumed effect, or dropped seeds. A change acting only through which practice leads is judged under A-resp (as J430), our rules reported as the null check.",
+   "values": {
+    "attemptsMax": 3,
+    "confirmation": "same size, fresh",
+    "rule": "3.1"
    }
   }
  ]

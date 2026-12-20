@@ -246,6 +246,7 @@ export const OPEN_DECISIONS: OpenDecision[] = [
   // O81 (safety pauses: a count or a rate) was decided 20 Dec 2026 (J438): a rate per chapter played, rule v3.1.
   { id: 'O79', title: 'Clinical review before real check-ins', why: 'The safety words, Get help now, the stop rules and the face and word check-in question are reviewed before the pilot goes live.', owner: 'Clinical lead' },
   { id: 'O82', title: 'Retention in the pilot', why: 'Choose the window (for example chapters played in the first 21 days) and whether a chapter offered and missed, and a safety pause, are logged, so real data reads like the board.', owner: 'Product owner' },
+  { id: 'O84', title: 'Which reality a mood step is judged in', why: 'As our rules are no product change moves mood; only A-resp lets a practice matter. The 7th was judged there, as pre-registered; decide whether every step from the 8th is too.', owner: 'The lead (head of product)' },
   { id: 'O78', title: 'Pilot recruiting and go-live', why: 'Who is invited, the batch size and the start date. Real check-ins answer what the simulator cannot.', owner: 'Product owner + business owner' },
 ]
 

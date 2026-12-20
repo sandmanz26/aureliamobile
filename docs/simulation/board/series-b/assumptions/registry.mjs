@@ -22,6 +22,7 @@ const server = await createServer({ root, configFile: resolve(root, 'vite.config
 const LL = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
 const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
 const V = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
+const PL3 = await server.ssrLoadModule('/src/admin/data/simulation/personLearner3.ts')
 await server.close()
 // A-card lives in the engine file; read its two constants as text so this script does not run the engine.
 const engine = readFileSync(resolve(here, '../iteration1/simulate.mjs'), 'utf8')
@@ -66,6 +67,11 @@ export function registry() {
         what: 'One chapter a day: a chapter the plan puts on the day the last one was played (or earlier) is offered NEXT_DAY later. No new probability: no term of the play rule reads the calendar; days move which life events (A-life) and night-shift weeks a chapter meets. Sensitivity: the arm paceOnly (the way back and pace without it).',
         values: { NEXT_DAY: A2.NEXT_DAY, sensitivityArm: 'paceOnly' },
       },
+      {
+        id: 'L-v3', since: 'J439 (20 Dec 2026), 7th attempt 1 (pre-registered with prereg/J439-iteration7-attempt1.json and pushed before any run)', where: 'src/admin/data/simulation/personLearner3.ts',
+        what: 'Not an assumption about people: the product change of the 7th’s attempt 1, the learner the coach chooses practices with. L-v2’s estimate (the same reward, model and priors), but it picks the highest posterior mean + OPTIMISM × sd, with no stay rule; ties by the caller’s Thompson uniforms (no new roll). No new modelled effect, so no sensitivity arm: it acts only through A-resp (unchanged), and as our rules are the arms end identically (checked on every seed).',
+        values: { OPTIMISM: PL3.OPTIMISM, stay: 'none' },
+      },
     ],
     // J434: decisions that set how an iteration is judged, read from the code the same way (not assumptions about people).
     decisions: [
@@ -78,6 +84,11 @@ export function registry() {
         id: 'D-rule-v3.1', by: 'the lead, as head of product (the product owner delegated it: “the best, and in line with the business owner’s goal”)', since: 'J438 (20 Dec 2026), open item O81', where: 'src/admin/data/simulation/verdict.ts (RULE3_1, judge31); pre-registered in docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json',
         what: 'Rule version 3, amended: the safety-pause guard reads safety pauses per chapter played (a rate, per arm and seed), the count shown beside it. A count penalises a retention gain (more chapters played, more pauses, though no chapter is riskier), which blocks the business owner’s goal of more people coming back; a rate still guards that each chapter is not riskier. Power-checked again (power/power3.mjs, rate). Still to be confirmed by the clinical lead (a note under O79, not a blocker). 1st to 6th keep their verdicts; 5th and 6th show a post-hoc rule v3.1 line, labelled.',
         values: { amendment: V.RULE3_1.amendment, careGuard: V.RULE3_1.careGuard, version: V.RULE3_1.version, alpha: V.RULE3_1.p, coPrimaries: V.RULE3_1.coPrimaries, guards: V.RULE3_1.guards, moodMargin: V.RULE3_1.moodMargin },
+      },
+      {
+        id: 'D-7-good', by: 'the lead, as head of product, told to the product owner (“repeat with different parameters until the result is good”)', since: 'J439 (20 Dec 2026)', where: 'docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.{md,json}; iteration7/simulate.mjs',
+        what: 'How the 7th to 10th are run: good = Better under rule v3.1 against the current best product on fresh discovery seeds AND on fresh confirmation seeds of the same size; each attempt a new pre-registered hypothesis, three at most per iteration; never the same comparison on other seeds, a changed analysis or assumed effect, or dropped seeds. A change acting only through which practice leads is judged under A-resp (as J430), our rules reported as the null check.',
+        values: { attemptsMax: 3, confirmation: 'same size, fresh', rule: '3.1' },
       },
     ],
   }
