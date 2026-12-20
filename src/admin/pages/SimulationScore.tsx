@@ -96,14 +96,15 @@ const WEIGHTS_TIP = (
   </>
 )
 
-/** The headline goal score with its line (dots = AI insights and uplifts, linked to the log rows) and the AI cost so far. */
-export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows: LogRow[]; shown: number; hi: number | null; onHi: (i: number | null) => void; cost: number; ch: number; name: string }) {
+/** The headline goal score with its line (dots = AI insights and uplifts, linked to the log rows). J441: the AI cost
+ *  so far moved out into the business owner's ticker (SimulationOwnerMetrics.tsx CostTicker), above this. */
+export function LiveScoreBar({ rows, shown, hi, onHi, name }: { rows: LogRow[]; shown: number; hi: number | null; onHi: (i: number | null) => void; name: string }) {
   const line = useMemo(() => rows.map((m) => m.running), [rows])
   const now = line[Math.min(shown, line.length) - 1] ?? 0
   const last = [...rows.slice(0, shown)].reverse().find((r) => r.who === 'user')
   const marks = rows.map((r, i) => (r.mark && i < shown ? { i, kind: r.mark, title: `${r.label}: ${r.why}` } : null)).filter((x): x is { i: number; kind: 'insight' | 'uplift'; title: string } => !!x)
   return (
-    <div className="mt-12 grid gap-12 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" data-sim-live>
+    <div className="mt-12 grid gap-12" data-sim-live>
       <div className="rounded-8 border border-adm-line px-12 py-10">
         <h4 className={SIM_H4}><TrendingUp size={13} aria-hidden="true" /> Goal score<InfoTip label="Goal score">{WEIGHTS_TIP} Dots on the line: gold = an insight the AI made, blue = an uplift (AKP swapped, reminder moved, chapter shortened, change sheet built). Hover a dot or click a log row to link the two.</InfoTip></h4>
         <p className="mt-2 flex flex-wrap items-baseline gap-8">
@@ -112,11 +113,6 @@ export function LiveScoreBar({ rows, shown, hi, onHi, cost, ch, name }: { rows: 
           {last && <span className={`text-12 tabular-nums ${tone(last.points)}`}>{last.points > 0 ? <ArrowUpRight size={12} className="inline" aria-hidden="true" /> : last.points < 0 ? <ArrowDownRight size={12} className="inline" aria-hidden="true" /> : null} {signed(last.points)} · {last.why}</span>}
         </p>
         <div className="mt-6"><GoalScoreChart line={line} upTo={shown} label={`${name} goal score`} marks={marks} hi={hi} onHi={onHi} /></div>
-      </div>
-      <div className="rounded-8 border border-adm-line px-12 py-10" data-sim-cost>
-        <h4 className={SIM_H4}><Coins size={13} aria-hidden="true" /> AI cost so far<InfoTip label="AI cost so far">The cost model’s price per chapter (Admin → Cost: Balanced preset, stage 1, priced at the chapter’s own minutes; ${MODEL_PER_CHAPTER.toFixed(2)} at 10 minutes). Estimate. A chapter is counted when it is built (offered), a swap tweak builds it again. Chat turns are not priced (no price in the model).</InfoTip></h4>
-        <p className="mt-2 text-[28px] font-semibold leading-none tabular-nums text-adm-ink" data-sim-cost-now>{usd(cost)}</p>
-        <p className="mt-4 text-12 text-adm-ink-2">to chapter {ch} · <span className="rounded-full bg-adm-warning/18 px-6 py-1 text-11">Estimate</span></p>
       </div>
     </div>
   )

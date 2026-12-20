@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 245,
-  "pass": 245,
+  "checks": 272,
+  "pass": 272,
   "fail": 0
  },
  "checks": [
@@ -1081,6 +1081,60 @@
   },
   {
    "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: discovery judged by rule v3.1 in the pre-registered reality (assumed: better), recomputed independently, as the board shows it",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: confirmation on fresh seeds recomputed independently (better); good = Better on both (true)",
+   "ok": true,
+   "detail": "better vs better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: its power check adopted 30 by the pre-registered rule",
+   "ok": true,
+   "detail": "table {\"20\":[0.711,0.011],\"30\":[0.918,0.015],\"40\":[0.979,0.01],\"50\":[0.99,0.019],\"60\":[0.994,0.014],\"80\":[0.998,0.018],\"100\":[0.998,0.018]}"
+  },
+  {
+   "area": "1 Reproducibility",
+   "name": "Iteration 8th, attempt 1: 30 discovery and 30 confirmation seeds, as pre-registered, fresh and disjoint",
+   "ok": true,
+   "detail": "it8a1d-001 … it8a1d-030; it8a1c-001 … it8a1c-030"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: as our rules are, every outcome equal to the baseline on all 60 seeds (the null check)",
+   "ok": true,
+   "detail": "same, same"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 8th, attempt 1: learner L-v3 as pre-registered (optimism 0.25)",
+   "ok": true,
+   "detail": "L-v3 0.25"
+  },
+  {
+   "area": "9 Pre-registration",
+   "name": "Iteration 8th, attempt 1: population prior from 3 earlier cohorts as pre-registered",
+   "ok": true,
+   "detail": "{\"id\":\"population prior\",\"cohorts\":3,\"earlierPeople\":30,\"seeds\":\"<seed>~w1 … ~w3\",\"file\":\"docs/simulation/board/series-b/iteration8/attempts.mjs\"}"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Iteration 8th, attempt 1: the sensitivity reading (A-cohort at zero, 30 discovery seeds) recomputed independently (not-better), reported and not judged",
+   "ok": true,
+   "detail": "not-better vs not-better"
+  },
+  {
+   "area": "5 Verdict",
+   "name": "Step 0 (J440): over 1000 fresh seeds the A/A difference centres on 0 (played 464 / 489, mood 496 / 500); the test's exact null at N 100 ≤ 5% (0.019); the bootstrap from one pool swings with that pool",
+   "ok": true,
+   "detail": "pools 0.002, 0.014, 0.014, 0.007, 0.108; 7th 0.231"
+  },
+  {
+   "area": "5 Verdict",
    "name": "power: file present and read by the board",
    "ok": true,
    "detail": "generated, preregistered, base, arms, target, seedsTotal, seeds, resamples, ns, pairedChecks, helped, goldIds, rule, ruleVersion, alpha, adoption, corrected, blocks20, qualified, adopted, underpowered, effect"
@@ -1327,6 +1381,12 @@
   },
   {
    "area": "9 Pre-registration",
+   "name": "Iteration 8th (8a1): pre-registration (J440-iteration8-attempt1.json) committed before its power check and its data",
+   "ok": true,
+   "detail": "prereg committed; power and data after it"
+  },
+  {
+   "area": "9 Pre-registration",
    "name": "Iteration 5th, attempt 2: pre-registration (J438-5th-attempt-2.json) committed before its rate power check and its data",
    "ok": true,
    "detail": "prereg committed; power and data after it"
@@ -1474,6 +1534,108 @@
    "name": "Iteration 6: ranked over every seed (20): priority = the mean over all seeds, each need says in how many it was seen",
    "ok": true,
    "detail": "chat-cost 33 (20/20), answer-back 27 (20/20), pattern-persists 26 (20/20), band-hides-drop 25 (19/20), untested-rules 20 (20/20), win-back 16 (20/20), tap-first 15 (20/20), untold-event 12 (19/20), unread-signals 6 (20/20), referral-size 2 (9/20), event-span 1 (3/20)"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "the board reads the Cost report’s own four tiles",
+   "ok": true,
+   "detail": "$0.47 | $26.46 → $2.51 | −$6.47 | {{learning-stage|Stage}} 2 of 3"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 2: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
+   "ok": true,
+   "detail": "$0.376 a chapter, $12.67 a StateFlip, profit $7.32"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 2: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$41.03 over 29 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 3: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
+   "ok": true,
+   "detail": "$0.364 a chapter, $11.55 a StateFlip, profit $8.44"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 3: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$38.85 over 27 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 4: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
+   "ok": true,
+   "detail": "$0.359 a chapter, $12.06 a StateFlip, profit $7.93"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 4: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$38.85 over 27 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 5: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
+   "ok": true,
+   "detail": "$0.371 a chapter, $11.97 a StateFlip, profit $8.02"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 5: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$44.81 over 27 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 6: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
+   "ok": true,
+   "detail": "$0.366 a chapter, $12.25 a StateFlip, profit $7.74"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 6: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$43.86 over 27 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 5b: cost a chapter, a StateFlip and profit per person helped, over its 20 seeds (independent)",
+   "ok": true,
+   "detail": "$0.367 a chapter, $10.49 a StateFlip, profit $9.50"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 5b: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$48.82 over 27 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 7a1: cost a chapter, a StateFlip and profit per person helped, over its 100 seeds (independent)",
+   "ok": true,
+   "detail": "$0.370 a chapter, $11.20 a StateFlip, profit $8.79"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 7a1: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$48.82 over 27 chapters"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 8a1: cost a chapter, a StateFlip and profit per person helped, over its 30 seeds (independent)",
+   "ok": true,
+   "detail": "$0.370 a chapter, $11.04 a StateFlip, profit $8.95"
+  },
+  {
+   "area": "8 Business owner",
+   "name": "Iteration 8a1: the ticker rises to the run’s whole AI cost",
+   "ok": true,
+   "detail": "$48.82 over 27 chapters"
   }
  ]
 }

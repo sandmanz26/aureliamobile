@@ -16,6 +16,8 @@ import {
   Music,
   Pause,
   Play,
+  SkipBack,
+  SkipForward,
   Route,
   ScrollText,
   ShieldAlert,
@@ -36,8 +38,9 @@ import { Link } from 'react-router-dom'
 import { KIND_LABEL, MOOD_PRIOR, PRIORS, PRIOR_WEIGHT, MOOD_PRIOR_WEIGHT, type EngagementKind, type Prediction } from '../../brain/analysis'
 import { ROSTER, WHY_SHORT, agentFlow, metricsVsTargets, runLoop, type LoopResult } from '../data/simulation/predictionLoop'
 import type { Dim, Persona, SimData } from '../data/simulation/simulation'
-import { DESK, FOLLOW_N, costUpTo, deskTotals, followSummary, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
+import { DESK, FOLLOW_N, deskTotals, followSummary, logRows, personaCosts, scoredMoments, signed, usd, type LogRow } from '../data/simulation/sessionScore'
 import { LiveScoreBar, MetricRegistry, PersonaVoices } from './SimulationScore'
+import { CostTicker } from './SimulationOwnerMetrics'
 import { Mod } from './SimulationRegistry'
 import { prefersReducedMotion } from '../data/simulation/autoplay'
 import { InfoTip } from './SimulationInfoTip'
@@ -281,6 +284,17 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
     if (hi === null) return
     box.current?.querySelector<HTMLElement>(`[data-row="${hi}"]`)?.scrollIntoView?.({ block: 'nearest' })
   }, [hi])
+  /** J441: step the log a chapter at a time (the cost ticker moves with it): the last row of the chapter before or after. */
+  const stepChapter = (dir: 1 | -1) => {
+    setPlaying(false)
+    const at = cur?.chapter ?? rows[0]?.chapter ?? 1
+    const chs = [...new Set(rows.map((x) => x.chapter))]
+    const to = chs[chs.indexOf(at) + dir]
+    if (to === undefined) return
+    let i = rows.length - 1
+    while (i > 0 && rows[i].chapter !== to) i--
+    setShown(i + 1)
+  }
   const vis = rows.slice(0, shown)
   const users = vis.filter((x) => x.who === 'user')
   const hits = users.filter((x) => x.moment!.hit).length
@@ -296,12 +310,15 @@ export function RealtimeLog({ d, p, onChapter }: { d: SimData; p: Persona; onCha
           <button type="button" onClick={() => (done ? (setShown(1), setPlaying(true)) : setPlaying((x) => !x))} aria-label={playing && !done ? 'Pause log' : 'Play log'} className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
             {playing && !done ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
           </button>
+          <button type="button" onClick={() => stepChapter(-1)} disabled={!cur || cur.chapter <= rows[0]?.chapter} aria-label="Log: previous chapter" title="Previous chapter" className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1 disabled:opacity-40" data-sim-log-step="back"><SkipBack size={14} aria-hidden="true" /></button>
+          <button type="button" onClick={() => stepChapter(1)} disabled={done} aria-label="Log: next chapter" title="Next chapter" className="inline-flex size-28 items-center justify-center rounded-8 border border-adm-line hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1 disabled:opacity-40" data-sim-log-step="next"><SkipForward size={14} aria-hidden="true" /></button>
           <button type="button" onClick={() => { setShown(rows.length); setPlaying(false) }} className="h-28 rounded-8 border border-adm-line px-8 text-11 font-medium hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">All moments</button>
         </div>
       </div>
       <AgentDesk rows={rows} shown={shown} active={playing && !done ? cur?.agent : undefined} />
       <FollowChips rows={rows} shown={shown} name={p.name} />
-      <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} cost={cur ? costUpTo(p, cur.chapter) : 0} ch={cur?.chapter ?? 1} name={p.name} />
+      <CostTicker d={d} p={p} ch={cur?.chapter ?? 1} />
+      <LiveScoreBar rows={rows} shown={shown} hi={hi} onHi={setHi} name={p.name} />
       <ol ref={box} className="mt-8 max-h-[320px] space-y-2 overflow-y-auto pr-4" aria-live="polite">
         {vis.map((x, i) => {
           const A = AGENT_ICONS[x.agent] ?? MessageCircle
