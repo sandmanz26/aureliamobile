@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — Graph quality audit, review queue and scale plan (U347, J454)
+
+- U347 (J454): simulation library and admin only, `web_app` and `admin_cms`. `series-b/lib/world/graph-quality.mjs` audits the whole admin catalogue (quality report, ranked review queue, curation overlay on the graph layer only) and `graph-scale.mjs` benchmarks 50k / 120k nodes against a proposed sharded v2 layout; the board's Data used tab shows a Graph quality line. `graph.json`, the admin catalogue and every run file unchanged. Not on `web_prod`.
+
 ### 2026-12-21 — The before-9th list and one normalised knowledge graph (U345, J452)
 
 - U345 (J452): simulation library and admin only, `web_app` and `admin_cms`. Words-only fixes in the conversation engine (N56–N59 added to the gate; every run regenerated, outcome-identical); ready 9th candidates and a pre-registration draft (not run); the foggy-head ready pieces; `series-b/graph/` (admin catalogue snapshot, graph, health, bench, reviewed edges); the board's Data used tab shows a Graph health line. Not on `web_prod`.

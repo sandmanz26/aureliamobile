@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J454 | 2026-12-21 | [Graph quality: the whole catalogue audited, a review queue, a curation overlay and a scale plan](J454-graph-quality-audit.md) | The product owner | U347 |
 | J453 | 2026-12-21 | [Simulation Board phone matches the v15 app](J453-simulation-phone-matches-app.md) | The product owner | U346 |
 | J452 | 2026-12-21 | [The before-9th list fixed, and the knowledge graph tidied for speed](J452-before-9th-list-and-tidy-graph.md) | The product owner | U345 |
 | J451 | 2026-12-21 | [App exploration replay on its own page (`/admin/app-exploration`), Simulation Board back to chat only](J451-app-exploration-own-page.md) | The product owner | U344 |
