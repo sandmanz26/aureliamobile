@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J450 | 2026-12-21 | [Simulation Board: the phone can show the real v15 app (Chat · App), replaying the dry run; prepared](J450-simulation-board-app-replay.md) | The product owner | U343 |
 | J449 | 2026-12-21 | [Simulation: personas that explore the app, prepared (design, app map, a dry run, readiness), nothing wired](J449-app-exploration-prepared.md) | The business owner, relayed by the product owner | U342 |
 | J448 | 2026-12-21 | [Persona psychology: MBTI, Big Five and an AI-interaction profile for the ten personas](J448-persona-psychology.md) | The product owner | U341 |
 | J447 | 2026-12-21 | [Simulation Board: a header trend readable at 20 to 50 steps, a formula manifest per run, every record a file in the repo](J447-trend-for-many-steps-and-formula-manifests.md) | The product owner | U340 |

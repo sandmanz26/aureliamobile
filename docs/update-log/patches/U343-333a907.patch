@@ -1,0 +1,2636 @@
+diff --git a/__sim/app.html b/__sim/app.html
+new file mode 100644
+index 0000000..f6f9517
+--- /dev/null
++++ b/__sim/app.html
+@@ -0,0 +1,27 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <meta name="robots" content="noindex, nofollow" />
++    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
++    <link rel="preload" href="/fonts/mulish-variable.woff2" as="font" type="font/woff2" crossorigin />
++    <title>Aurelia app · simulation replay</title>
++    <style>
++      /* The staging bar (design picker) is not part of the product: hidden, and its 28px offset undone. */
++      :root[data-staging-bar] { --staging-bar: 0px !important; }
++      :root[data-staging-bar] body { padding-top: 0 !important; }
++      #root > .fixed.inset-x-0.top-0.h-28 { display: none !important; }
++      html, body { color-scheme: light; }
++      /* The tap: a dot and a ripple where the persona's finger landed. */
++      .sim-tap { position: fixed; z-index: 2147483647; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 9999px;
++        background: rgba(255, 136, 27, 0.55); border: 2px solid #FF881B; pointer-events: none; animation: sim-tap 900ms ease-out forwards; }
++      @keyframes sim-tap { 0% { transform: scale(0.4); opacity: 1 } 40% { transform: scale(1); opacity: 1 } 100% { transform: scale(1.9); opacity: 0 } }
++      @media (prefers-reduced-motion: reduce) { .sim-tap { animation: none; opacity: 0.8 } }
++    </style>
++  </head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/src/sim/app/main.tsx"></script>
++  </body>
++</html>
+diff --git a/docs/reports/app-explore/replay/1440-data-sources.png b/docs/reports/app-explore/replay/1440-data-sources.png
+new file mode 100644
+index 0000000..8ac33ed
+Binary files /dev/null and b/docs/reports/app-explore/replay/1440-data-sources.png differ
+diff --git a/docs/reports/app-explore/replay/1440-onboarding.png b/docs/reports/app-explore/replay/1440-onboarding.png
+new file mode 100644
+index 0000000..8d6bbcb
+Binary files /dev/null and b/docs/reports/app-explore/replay/1440-onboarding.png differ
+diff --git a/docs/reports/app-explore/replay/1440-player.png b/docs/reports/app-explore/replay/1440-player.png
+new file mode 100644
+index 0000000..15a5389
+Binary files /dev/null and b/docs/reports/app-explore/replay/1440-player.png differ
+diff --git a/docs/reports/app-explore/replay/1440-progress.png b/docs/reports/app-explore/replay/1440-progress.png
+new file mode 100644
+index 0000000..63f40d3
+Binary files /dev/null and b/docs/reports/app-explore/replay/1440-progress.png differ
+diff --git a/docs/reports/app-explore/replay/375-app-mode.png b/docs/reports/app-explore/replay/375-app-mode.png
+new file mode 100644
+index 0000000..bc2da3f
+Binary files /dev/null and b/docs/reports/app-explore/replay/375-app-mode.png differ
+diff --git a/docs/reports/app-explore/replay/v15-home-402-flag-absent.png b/docs/reports/app-explore/replay/v15-home-402-flag-absent.png
+new file mode 100644
+index 0000000..e3ef2df
+Binary files /dev/null and b/docs/reports/app-explore/replay/v15-home-402-flag-absent.png differ
+diff --git a/docs/reports/app-explore/replay/v15-login-402-flag-absent.png b/docs/reports/app-explore/replay/v15-login-402-flag-absent.png
+new file mode 100644
+index 0000000..e36f014
+Binary files /dev/null and b/docs/reports/app-explore/replay/v15-login-402-flag-absent.png differ
+diff --git a/docs/simulation/app-explore/REPLAY.md b/docs/simulation/app-explore/REPLAY.md
+new file mode 100644
+index 0000000..8b0e1ff
+--- /dev/null
++++ b/docs/simulation/app-explore/REPLAY.md
+@@ -0,0 +1,101 @@
++# App replay on the Simulation Board (J450 / U343)
++
++The product owner, clarifying the business owner's ask (A173): trying the app must be **in** the simulation,
++and the simulation must show **exactly the UI a person sees while exploring the app**, not only the chat.
++
++This is preparation. Nothing in an existing iteration changed: the board's phone still opens on **Chat**. A
++toggle **Chat · App** above the phone switches to the App replay, labelled *Preparation · dry run, not an
++iteration*, which today plays the J449 dry run (one fictional persona, one evening, 18 taps).
++
++## How it works
++
++```
++event log (click-insights schema, src/api/clicks.ts)
++        |  buildSteps()            src/sim/app/replay.ts  (pure, tested)
++        v
++steps: open / screen / tap / wait  (+ why, from decisions[])
++        |  postMessage, same origin   src/sim/app/protocol.ts
++        v
++/__sim/app.html  ->  src/sim/app/main.tsx: the real <App/> (design v15) in a MemoryRouter, 402 x 874
++        |  ReplayDriver: navigate to the step's route, find the element by the accessible name
++        |  the explorer read, draw the tap dot, click it
++        v
++the real screens: Create, Sign in, Onboarding, Chat, /start, Player, Progress, Me, Data sources
++```
++
++- **The board owns the clock** (`SimulationAppReplay.tsx`): Play / Pause / Step / Restart, speed 0.5x to 4x, and
++  the log beside the phone (screen, tap with the persona's reason, wait), highlighted in sync. A step waits the
++  persona's real gap, bounded to 0.7 to 3 s at 1x (`MIN_STEP_MS`, `MAX_STEP_MS`); a gap of a minute or more is a
++  **wait** line of its own (the dry run's ten minutes in the player).
++- **Deterministic**: the same log always gives the same steps. Going back reloads the frame and replays fast up to
++  the step, so a step is always reached from the same clean start.
++- **Taps are found by name, not by pixel**: the element with the same accessible name the explorer read
++  (`browser.mjs` readScreen), nearest the recorded point. If the name is gone (a UI change since the log), it
++  falls back to the point and the log line says *Tap found by position, not name*, or *missed*. That makes the
++  replay a check of the log against today's app too.
++- **Sandbox**: before any app module runs, the frame swaps `localStorage` and `sessionStorage` for in-memory
++  stores (the board shares the origin, so the replay must never touch the viewer's `aurelia.*` keys), answers
++  every `/api/*` call "offline" (no flags, clicks, annotations or config leave the frame), and plays media muted.
++  If the storage cannot be swapped the replay does not start. The staging bar is hidden by the page's own CSS.
++- **Not on production**: the page renders only when `RELEASES.simulationBoard` and `RELEASES.uiV15` are on (both off
++  on production), it is outside the service worker's precache (`__sim/**`), and the board itself is staging-only.
++- **The consumer app is untouched**: no file under `src/pages`, `src/components`, `src/v10`, `src/v13` to
++  `src/v15`, `src/main.tsx` or `src/App.tsx` changed. The replay uses its own entry, the way `/__sim/chat.html`
++  does. No guarded hook in a v15 component was needed.
++- **Chat inside the app**: when the replay reaches `/chat`, the phone shows the app's real chat screen as the app
++  renders it. The scripted chat thread of an iteration stays on the **Chat** side of the toggle; merging the two is
++  the plug-in point below.
++
++## Files
++
++| File | What |
++| --- | --- |
++| `__sim/app.html`, `src/sim/app/main.tsx` | the frame page (third build input in `vite.config.ts`) |
++| `src/sim/app/sandbox.ts`, `sandboxInstall.ts` | in-memory storage, offline `/api`, muted media |
++| `src/sim/app/ReplayDriver.tsx` | runs steps in the real app, draws the tap |
++| `src/sim/app/replay.ts` (+ test) | log to steps, timing, names |
++| `src/sim/app/protocol.ts` | board and frame messages |
++| `src/sim/app/samples/dry-run.json` | the J449 dry run's log, as the board plays it |
++| `src/admin/pages/SimulationAppReplay.tsx` | the board's App phone, controls and log (lazy chunk) |
++| `docs/simulation/app-explore/replay/dry-run.steps.json` | sample replay data: the steps the phone plays |
++| `docs/simulation/app-explore/replay/merged-timeline.sample.json` | sample of the hybrid timeline (below) |
++| `docs/simulation/app-explore/replay/export.mjs` | writes both samples with the board's own code |
++| `docs/simulation/app-explore/replay/probe.mjs` | the page probe and screenshots |
++
++## Plug-in point: an app-exploration iteration (READINESS items 1 to 4)
++
++1. **Model runner (item 1)** writes, per persona and per day, the same click-insights events the dry run writes
++   (`view`, `click` with `label`, `x`, `y`, `fx`, `to`), plus `decisions[]` with the reason. One file per persona:
++   `docs/simulation/app-explore/<run>/<persona>.events.json`, events tagged with `day` and, while in the player or
++   a check-in, `ch`. That is all `buildSteps()` needs; the board picks the file by the persona and the day.
++2. **Persona policies (item 2)** change which taps are chosen, not the format: the `why` field carries the policy's
++   reason (trait, need, trust), and the board shows it under the tap.
++3. **Multi-day (item 3)**: the app's own state carries across days (journey, check-ins, milestones). Each day's
++   log starts with a `state` object, the sandbox's storage at the start of that day (the model runner keeps it).
++   The frame will take it with one more message (`load` with `state`), written into the in-memory storage before
++   the app mounts, so day 5 opens as day 5 and not as a first visit. The reload-and-replay for a step back stays
++   within one day.
++4. **Join with the chat (item 4)**: one timeline per persona, ordered by time, each entry tagged with its
++   `surface`:
++
++   ```json
++   { "at": "2026-12-21T20:31:46Z", "persona": "p-07", "day": 1, "ch": 1, "surface": "app",  "kind": "tap", "page": "/welcome", "label": "Build my first session", "why": "goal" }
++   { "at": "2026-12-21T20:31:47Z", "persona": "p-07", "day": 1, "ch": 1, "surface": "chat", "kind": "thread", "ref": { "iteration": "…", "persona": "…", "ch": 1, "from": 0, "to": 4 } }
++   ```
++
++   Rules: entries sort by `at`, and at the same instant the app entry comes first (the tap that opens the chat
++   precedes the coach's line). An app entry on `/chat`, a check-in sheet, a coach moment or the ask dock hands the
++   turn to the chat simulation; the chat entries are **references** to the iteration's existing thread (iteration,
++   persona, chapter, message range), never new text, so every word still comes from the voice banks through the
++   words step and the naturalness gate (the natural-conversation standard). The board then shows the chat phone
++   for those entries and the App phone for the rest, on one clock and one log. `merged-timeline.sample.json` is
++   the dry run in this shape, with placeholder references, because the dry run has no chat model.
++
++## What remains before a real app-exploration iteration
++
++- READINESS items 1 to 4 (the model runner, persona policies, multi-day state, the join with the chat) and 5 to 10.
++- The frame's `state` message for day 2 onwards (item 3 above); today every replay is a first visit.
++- The board picking a log per persona and day (today one sample); and showing the merged timeline (chat entries on
++  the Chat phone, app entries on the App phone) instead of a manual toggle.
++- A UI change since a log is recorded shows up as taps found by position or missed; the run pipeline should stop on
++  any (READINESS item 10).
+diff --git a/docs/simulation/app-explore/replay/dry-run.steps.json b/docs/simulation/app-explore/replay/dry-run.steps.json
+new file mode 100644
+index 0000000..c4f5522
+--- /dev/null
++++ b/docs/simulation/app-explore/replay/dry-run.steps.json
+@@ -0,0 +1,411 @@
++{
++ "about": "U343: the App phone’s steps, built by src/sim/app/replay.ts buildSteps() from src/sim/app/samples/dry-run.json (the J449 dry run). Preparation, not an iteration.",
++ "persona": "p-dry-01",
++ "uiVersion": 15,
++ "steps": [
++  {
++   "i": 0,
++   "kind": "open",
++   "at": 0,
++   "page": "/home",
++   "line": "Opens the app on Create"
++  },
++  {
++   "i": 1,
++   "kind": "tap",
++   "at": 38380,
++   "page": "/home",
++   "label": "Sign in",
++   "role": "button",
++   "x": 343,
++   "y": 96,
++   "fx": "navigated",
++   "to": "/login",
++   "why": "goal",
++   "goal": "sign-in",
++   "line": "Taps “Sign in”"
++  },
++  {
++   "i": 2,
++   "kind": "screen",
++   "at": 38380,
++   "page": "/login",
++   "line": "Sign in opens"
++  },
++  {
++   "i": 3,
++   "kind": "tap",
++   "at": 43910,
++   "page": "/login",
++   "label": "Continue with Google",
++   "role": "button",
++   "x": 201,
++   "y": 708,
++   "fx": "navigated",
++   "to": "/welcome",
++   "why": "goal, big target",
++   "goal": "google",
++   "line": "Taps “Continue with Google”"
++  },
++  {
++   "i": 4,
++   "kind": "screen",
++   "at": 43910,
++   "page": "/welcome",
++   "line": "Onboarding opens"
++  },
++  {
++   "i": 5,
++   "kind": "tap",
++   "at": 54795,
++   "page": "/welcome",
++   "label": "Let’s begin",
++   "role": "button",
++   "x": 201,
++   "y": 824,
++   "fx": "changed",
++   "why": "goal, big target",
++   "goal": "onboarding",
++   "line": "Taps “Let’s begin”"
++  },
++  {
++   "i": 6,
++   "kind": "screen",
++   "at": 54795,
++   "page": "/welcome",
++   "line": "Onboarding changes"
++  },
++  {
++   "i": 7,
++   "kind": "tap",
++   "at": 65569,
++   "page": "/welcome",
++   "label": "Sleep better Fall asleep faster, wake less",
++   "role": "radio",
++   "x": 108,
++   "y": 271,
++   "fx": "changed",
++   "why": "my answer, need:sleep, need:asleep, big target, answers the question",
++   "goal": "onboarding",
++   "line": "Taps “Sleep better Fall asleep faster, wake less”"
++  },
++  {
++   "i": 8,
++   "kind": "screen",
++   "at": 65569,
++   "page": "/welcome",
++   "line": "Onboarding changes"
++  },
++  {
++   "i": 9,
++   "kind": "tap",
++   "at": 75180,
++   "page": "/welcome",
++   "label": "Continue",
++   "role": "button",
++   "x": 201,
++   "y": 824,
++   "fx": "changed",
++   "why": "goal, big target",
++   "goal": "onboarding",
++   "line": "Taps “Continue”"
++  },
++  {
++   "i": 10,
++   "kind": "screen",
++   "at": 75180,
++   "page": "/welcome",
++   "line": "Onboarding changes"
++  },
++  {
++   "i": 11,
++   "kind": "tap",
++   "at": 80881,
++   "page": "/welcome",
++   "label": "Hard to sleep",
++   "role": "button",
++   "x": 90,
++   "y": 226,
++   "fx": "changed",
++   "why": "my answer, need:sleep",
++   "goal": "onboarding",
++   "line": "Taps “Hard to sleep”"
++  },
++  {
++   "i": 12,
++   "kind": "screen",
++   "at": 80881,
++   "page": "/welcome",
++   "line": "Onboarding changes"
++  },
++  {
++   "i": 13,
++   "kind": "tap",
++   "at": 86393,
++   "page": "/welcome",
++   "label": "Continue",
++   "role": "button",
++   "x": 201,
++   "y": 824,
++   "fx": "changed",
++   "why": "goal, big target",
++   "goal": "onboarding",
++   "line": "Taps “Continue”"
++  },
++  {
++   "i": 14,
++   "kind": "screen",
++   "at": 86393,
++   "page": "/welcome",
++   "line": "Onboarding changes"
++  },
++  {
++   "i": 15,
++   "kind": "tap",
++   "at": 92367,
++   "page": "/welcome",
++   "label": "Continue",
++   "role": "button",
++   "x": 201,
++   "y": 823,
++   "fx": "changed",
++   "why": "goal, big target",
++   "goal": "onboarding",
++   "line": "Taps “Continue”"
++  },
++  {
++   "i": 16,
++   "kind": "screen",
++   "at": 92367,
++   "page": "/welcome",
++   "line": "Onboarding changes"
++  },
++  {
++   "i": 17,
++   "kind": "tap",
++   "at": 106866,
++   "page": "/welcome",
++   "label": "Build my first session",
++   "role": "button",
++   "x": 201,
++   "y": 798,
++   "fx": "navigated",
++   "to": "/chat",
++   "why": "goal, big target",
++   "goal": "onboarding",
++   "line": "Taps “Build my first session”"
++  },
++  {
++   "i": 18,
++   "kind": "screen",
++   "at": 106866,
++   "page": "/chat",
++   "line": "Chat opens"
++  },
++  {
++   "i": 19,
++   "kind": "tap",
++   "at": 118827,
++   "page": "/chat",
++   "label": "Start",
++   "role": "button",
++   "x": 103,
++   "y": 256,
++   "fx": "navigated",
++   "to": "/start",
++   "why": "goal",
++   "goal": "first-chapter",
++   "line": "Taps “Start”"
++  },
++  {
++   "i": 20,
++   "kind": "screen",
++   "at": 118827,
++   "page": "/start",
++   "line": "Start your first StateFlip opens"
++  },
++  {
++   "i": 21,
++   "kind": "tap",
++   "at": 124424,
++   "page": "/start",
++   "label": "Sleep better Good sleep",
++   "role": "button",
++   "x": 201,
++   "y": 310,
++   "fx": "changed",
++   "why": "my answer, need:sleep, big target",
++   "goal": "first-chapter",
++   "line": "Taps “Sleep better Good sleep”"
++  },
++  {
++   "i": 22,
++   "kind": "screen",
++   "at": 124424,
++   "page": "/start",
++   "line": "Start your first StateFlip changes"
++  },
++  {
++   "i": 23,
++   "kind": "tap",
++   "at": 130137,
++   "page": "/start",
++   "label": "10 min",
++   "role": "button",
++   "x": 201,
++   "y": 323,
++   "fx": "changed",
++   "why": "my answer, already chosen",
++   "goal": "first-chapter",
++   "line": "Taps “10 min”"
++  },
++  {
++   "i": 24,
++   "kind": "screen",
++   "at": 130137,
++   "page": "/start",
++   "line": "Start your first StateFlip changes"
++  },
++  {
++   "i": 25,
++   "kind": "tap",
++   "at": 141912,
++   "page": "/start",
++   "label": "Begin chapter 1",
++   "role": "button",
++   "x": 201,
++   "y": 775,
++   "fx": "navigated",
++   "to": "/play/night-rain-sleep",
++   "why": "goal, big target",
++   "goal": "first-chapter",
++   "line": "Taps “Begin chapter 1”"
++  },
++  {
++   "i": 26,
++   "kind": "screen",
++   "at": 141912,
++   "page": "/play/night-rain-sleep",
++   "line": "Player opens"
++  },
++  {
++   "i": 27,
++   "kind": "tap",
++   "at": 148345,
++   "page": "/play/night-rain-sleep",
++   "label": "Minimise",
++   "role": "button",
++   "x": 94,
++   "y": 62,
++   "fx": "navigated",
++   "to": "/chat",
++   "why": "goal",
++   "goal": "player",
++   "line": "Taps “Minimise”"
++  },
++  {
++   "i": 28,
++   "kind": "screen",
++   "at": 148345,
++   "page": "/chat",
++   "line": "Chat opens"
++  },
++  {
++   "i": 29,
++   "kind": "wait",
++   "at": 148345,
++   "page": "/chat",
++   "gap": 612689,
++   "line": "Away from the screen for 10 min"
++  },
++  {
++   "i": 30,
++   "kind": "tap",
++   "at": 761034,
++   "page": "/chat",
++   "label": "Back",
++   "role": "button",
++   "x": 42,
++   "y": 92,
++   "fx": "navigated",
++   "to": "/home",
++   "why": "way out",
++   "goal": "progress",
++   "line": "Taps “Back”"
++  },
++  {
++   "i": 31,
++   "kind": "screen",
++   "at": 761034,
++   "page": "/home",
++   "line": "Create opens"
++  },
++  {
++   "i": 32,
++   "kind": "tap",
++   "at": 793793,
++   "page": "/home",
++   "label": "Progress",
++   "role": "button",
++   "x": 251,
++   "y": 842,
++   "fx": "navigated",
++   "to": "/wellness",
++   "why": "goal",
++   "goal": "progress",
++   "line": "Taps “Progress”"
++  },
++  {
++   "i": 33,
++   "kind": "screen",
++   "at": 793793,
++   "page": "/wellness",
++   "line": "Progress opens"
++  },
++  {
++   "i": 34,
++   "kind": "tap",
++   "at": 803633,
++   "page": "/wellness",
++   "label": "Me",
++   "role": "button",
++   "x": 352,
++   "y": 842,
++   "fx": "navigated",
++   "to": "/profile",
++   "why": "goal",
++   "goal": "me",
++   "line": "Taps “Me”"
++  },
++  {
++   "i": 35,
++   "kind": "screen",
++   "at": 803633,
++   "page": "/profile",
++   "line": "Me opens"
++  },
++  {
++   "i": 36,
++   "kind": "tap",
++   "at": 810153,
++   "page": "/profile",
++   "label": "Data sources None connected yet",
++   "role": "link",
++   "x": 201,
++   "y": 643,
++   "fx": "navigated",
++   "to": "/wellness",
++   "why": "goal, big target",
++   "goal": "data-sources",
++   "line": "Taps “Data sources None connected yet”"
++  },
++  {
++   "i": 37,
++   "kind": "screen",
++   "at": 810153,
++   "page": "/wellness",
++   "view": "Data sources",
++   "line": "Data sources opens"
++  }
++ ]
++}
+diff --git a/docs/simulation/app-explore/replay/export.mjs b/docs/simulation/app-explore/replay/export.mjs
+new file mode 100644
+index 0000000..40fe291
+--- /dev/null
++++ b/docs/simulation/app-explore/replay/export.mjs
+@@ -0,0 +1,25 @@
++// J450 / U343: writes the sample replay data from the dry run's event log, with the same code the board runs.
++//   node docs/simulation/app-explore/replay/export.mjs
++// Out: dry-run.steps.json (what the App phone plays) and merged-timeline.sample.json (the hybrid format:
++// app and chat events of one persona on one clock; chat lines are references, never text, see REPLAY.md).
++import { writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../../../..')
++const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const R = await server.ssrLoadModule('/src/sim/app/replay.ts')
++const log = (await server.ssrLoadModule('/src/sim/app/samples/dry-run.json')).default
++await server.close()
++const steps = R.buildSteps(log)
++const t0 = Date.parse(log.events[0].t)
++writeFileSync(resolve(here, 'dry-run.steps.json'), JSON.stringify({ about: 'U343: the App phone’s steps, built by src/sim/app/replay.ts buildSteps() from src/sim/app/samples/dry-run.json (the J449 dry run). Preparation, not an iteration.', persona: log.persona.id, uiVersion: log.uiVersion, steps }, null, 1) + '\n')
++const at = (ms) => new Date(t0 + ms).toISOString()
++const app = steps.map((s) => ({ at: at(s.at), persona: log.persona.id, day: 1, ch: s.page.startsWith('/play/') ? 1 : null, surface: 'app', kind: s.kind, page: s.page, ...(s.label ? { label: s.label } : {}), ...(s.why ? { why: s.why } : {}), ...(s.gap ? { gap: s.gap } : {}) }))
++// Where the persona is on /chat, the chat surface takes over: the board shows the chat phone's thread for
++// that chapter (by reference: iteration, persona, chapter, message index), then hands back to the app.
++const chatAt = steps.filter((s) => s.page === '/chat' && s.kind !== 'tap').map((s) => s.at)
++const chat = chatAt.map((ms, k) => ({ at: at(ms + 1), persona: log.persona.id, day: 1, ch: 1, surface: 'chat', kind: 'thread', ref: { iteration: '<the iteration id>', persona: '<the board persona id>', ch: 1, from: k === 0 ? 0 : null, to: null }, note: k === 0 ? 'the coach’s first message on /chat (illustrative reference; the dry run has no chat model)' : 'back on /chat after the player' }))
++const merged = [...app, ...chat].sort((a, b) => a.at.localeCompare(b.at) || (a.surface === 'app' ? -1 : 1))
++writeFileSync(resolve(here, 'merged-timeline.sample.json'), JSON.stringify({ about: 'U343 sample of the hybrid timeline: one persona, one day, app and chat on one clock, ordered by `at` then app before chat. Shape documented in REPLAY.md. Illustrative: the dry run has no chat model, so the chat entries are references with placeholders.', entries: merged }, null, 1) + '\n')
++console.log(`${steps.length} steps, ${merged.length} merged entries`)
+diff --git a/docs/simulation/app-explore/replay/merged-timeline.sample.json b/docs/simulation/app-explore/replay/merged-timeline.sample.json
+new file mode 100644
+index 0000000..10de25b
+--- /dev/null
++++ b/docs/simulation/app-explore/replay/merged-timeline.sample.json
+@@ -0,0 +1,432 @@
++{
++ "about": "U343 sample of the hybrid timeline: one persona, one day, app and chat on one clock, ordered by `at` then app before chat. Shape documented in REPLAY.md. Illustrative: the dry run has no chat model, so the chat entries are references with placeholders.",
++ "entries": [
++  {
++   "at": "2026-12-21T20:30:00.000Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "open",
++   "page": "/home"
++  },
++  {
++   "at": "2026-12-21T20:30:38.380Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/login"
++  },
++  {
++   "at": "2026-12-21T20:30:38.380Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/home",
++   "label": "Sign in",
++   "why": "goal"
++  },
++  {
++   "at": "2026-12-21T20:30:43.910Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:30:43.910Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/login",
++   "label": "Continue with Google",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:30:54.795Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:30:54.795Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Let’s begin",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:31:05.569Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:31:05.569Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Sleep better Fall asleep faster, wake less",
++   "why": "my answer, need:sleep, need:asleep, big target, answers the question"
++  },
++  {
++   "at": "2026-12-21T20:31:15.180Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:31:15.180Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Continue",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:31:20.881Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:31:20.881Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Hard to sleep",
++   "why": "my answer, need:sleep"
++  },
++  {
++   "at": "2026-12-21T20:31:26.393Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:31:26.393Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Continue",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:31:32.367Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/welcome"
++  },
++  {
++   "at": "2026-12-21T20:31:32.367Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Continue",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:31:46.866Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/chat"
++  },
++  {
++   "at": "2026-12-21T20:31:46.866Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/welcome",
++   "label": "Build my first session",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:31:46.867Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": 1,
++   "surface": "chat",
++   "kind": "thread",
++   "ref": {
++    "iteration": "<the iteration id>",
++    "persona": "<the board persona id>",
++    "ch": 1,
++    "from": 0,
++    "to": null
++   },
++   "note": "the coach’s first message on /chat (illustrative reference; the dry run has no chat model)"
++  },
++  {
++   "at": "2026-12-21T20:31:58.827Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/start"
++  },
++  {
++   "at": "2026-12-21T20:31:58.827Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/chat",
++   "label": "Start",
++   "why": "goal"
++  },
++  {
++   "at": "2026-12-21T20:32:04.424Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/start"
++  },
++  {
++   "at": "2026-12-21T20:32:04.424Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/start",
++   "label": "Sleep better Good sleep",
++   "why": "my answer, need:sleep, big target"
++  },
++  {
++   "at": "2026-12-21T20:32:10.137Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/start"
++  },
++  {
++   "at": "2026-12-21T20:32:10.137Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/start",
++   "label": "10 min",
++   "why": "my answer, already chosen"
++  },
++  {
++   "at": "2026-12-21T20:32:21.912Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": 1,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/play/night-rain-sleep"
++  },
++  {
++   "at": "2026-12-21T20:32:21.912Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/start",
++   "label": "Begin chapter 1",
++   "why": "goal, big target"
++  },
++  {
++   "at": "2026-12-21T20:32:28.345Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "wait",
++   "page": "/chat",
++   "gap": 612689
++  },
++  {
++   "at": "2026-12-21T20:32:28.345Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/chat"
++  },
++  {
++   "at": "2026-12-21T20:32:28.345Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": 1,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/play/night-rain-sleep",
++   "label": "Minimise",
++   "why": "goal"
++  },
++  {
++   "at": "2026-12-21T20:32:28.346Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": 1,
++   "surface": "chat",
++   "kind": "thread",
++   "ref": {
++    "iteration": "<the iteration id>",
++    "persona": "<the board persona id>",
++    "ch": 1,
++    "from": null,
++    "to": null
++   },
++   "note": "back on /chat after the player"
++  },
++  {
++   "at": "2026-12-21T20:32:28.346Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": 1,
++   "surface": "chat",
++   "kind": "thread",
++   "ref": {
++    "iteration": "<the iteration id>",
++    "persona": "<the board persona id>",
++    "ch": 1,
++    "from": null,
++    "to": null
++   },
++   "note": "back on /chat after the player"
++  },
++  {
++   "at": "2026-12-21T20:42:41.034Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/home"
++  },
++  {
++   "at": "2026-12-21T20:42:41.034Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/chat",
++   "label": "Back",
++   "why": "way out"
++  },
++  {
++   "at": "2026-12-21T20:43:13.793Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/wellness"
++  },
++  {
++   "at": "2026-12-21T20:43:13.793Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/home",
++   "label": "Progress",
++   "why": "goal"
++  },
++  {
++   "at": "2026-12-21T20:43:23.633Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/profile"
++  },
++  {
++   "at": "2026-12-21T20:43:23.633Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/wellness",
++   "label": "Me",
++   "why": "goal"
++  },
++  {
++   "at": "2026-12-21T20:43:30.153Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "screen",
++   "page": "/wellness"
++  },
++  {
++   "at": "2026-12-21T20:43:30.153Z",
++   "persona": "p-dry-01",
++   "day": 1,
++   "ch": null,
++   "surface": "app",
++   "kind": "tap",
++   "page": "/profile",
++   "label": "Data sources None connected yet",
++   "why": "goal, big target"
++  }
++ ]
++}
+diff --git a/docs/simulation/app-explore/replay/probe.mjs b/docs/simulation/app-explore/replay/probe.mjs
+new file mode 100644
+index 0000000..c7594aa
+--- /dev/null
++++ b/docs/simulation/app-explore/replay/probe.mjs
+@@ -0,0 +1,81 @@
++// J450 / U343 page probe: the Simulation Board's "Chat · App" toggle and the App replay.
++// Needs a running dev server: node probe.mjs <url> [outDir...]. Read-only on the app; writes screenshots.
++// Checks: Chat stays the default; App shows the real v15 app; each replay step reaches its route; the
++// viewer's own localStorage is untouched by the replay; screenshots at 1440 (four moments) and 375.
++import { mkdirSync } from 'node:fs'
++const [url = 'http://localhost:5173', ...outs] = process.argv.slice(2)
++const { chromium } = await import(process.env.PW ?? '/opt/node22/lib/node_modules/playwright/index.mjs')
++const b = await chromium.launch({ executablePath: process.env.PW_EXE ?? '/opt/pw-browsers/chromium' })
++const bad = []
++const ok = (what, cond) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${what}`); if (!cond) bad.push(what) }
++for (const o of outs) mkdirSync(o, { recursive: true })
++const shot = async (page, name) => { await page.$eval('[data-app-replay]', (x) => x.scrollIntoView()).catch(() => {}); await page.waitForTimeout(300); for (const o of outs) await page.screenshot({ path: `${o}/${name}.png` }) }
++
++async function open(width) {
++  const page = await b.newPage({ viewport: { width, height: 1000 } })
++  page.setDefaultTimeout(30000)
++  await page.addInitScript(() => { if (!sessionStorage.getItem('probe')) { sessionStorage.setItem('probe', '1'); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ siteLock: false, clickInsights: false, annotations: false })); localStorage.setItem('probe.mine', 'kept') } })
++  await page.goto(`${url}/admin/simulation?tab=simulation`)
++  await page.waitForSelector('[data-surface-toggle]')
++  return page
++}
++const frameOf = async (page) => (await page.$('[data-sim-app-frame]')).contentFrame()
++const goStep = async (page, i) => {
++  await page.click(`[data-app-replay] ol li:nth-child(${i + 1}) button`)
++  await page.waitForFunction((n) => document.querySelector('[data-app-step]')?.getAttribute('data-app-step') === String(n) && !/Working/.test(document.querySelector('[data-app-step]').textContent), i, { timeout: 60000 })
++  await page.waitForTimeout(900)
++}
++
++const page = await open(1440)
++ok('Chat is the default surface', (await page.getAttribute('[data-surface-toggle] [aria-checked="true"]', 'role')) === 'radio' && (await page.textContent('[data-surface-toggle] [aria-checked="true"]')).trim() === 'Chat')
++ok('Chat phone still rendered by default', !!(await page.$('[data-sim-frame]')) && !(await page.$('[data-sim-app-frame]')))
++await page.click('[data-surface-toggle] button:has-text("App")')
++await page.waitForSelector('[data-sim-app-frame]')
++ok('label says preparation, not an iteration', (await page.textContent('[data-app-replay]')).includes('Preparation · dry run, not an iteration'))
++await page.waitForFunction(() => /Ready|Create/.test(document.querySelector('[data-app-screen]')?.textContent ?? ''), null, { timeout: 60000 })
++const rows = await page.$$eval('[data-app-replay] ol li', (xs) => xs.map((x) => x.textContent))
++ok(`log lists ${rows.length} app events`, rows.length > 30)
++// Step forward through the whole replay with the Step button; check the route the frame reports.
++const steps = await page.evaluate(async () => (await import('/src/sim/app/replay.ts')).buildSteps((await import('/src/sim/app/samples/dry-run.json')).default))
++const moments = { '/welcome': 'onboarding', '/play/night-rain-sleep': 'player', '/wellness': 'progress' }
++let i = -1
++for (const s of steps) {
++  await page.click('[data-app-replay] button:has-text("Step")')
++  i++
++  await page.waitForFunction((n) => document.querySelector('[data-app-step]')?.getAttribute('data-app-step') === String(n) && !/Working/.test(document.querySelector('[data-app-step]').textContent), i, { timeout: 60000 })
++  if (s.kind === 'open' || s.kind === 'screen') {
++    const route = await page.getAttribute('[data-app-screen]', 'data-app-screen')
++    ok(`step ${i} ${s.line}: route ${route}`, route === s.page)
++  }
++  if (s.kind === 'tap') ok(`step ${i} tap “${s.label}” found by name`, !(await page.$eval(`[data-app-replay] ol li:nth-child(${i + 1})`, (x) => /Tap found by/.test(x.textContent))))
++  const m = moments[s.page]
++  if (m && s.kind === 'screen' && !(await import('node:fs')).existsSync(`${outs[0]}/1440-${m}.png`)) { await page.waitForTimeout(1200); await shot(page, `1440-${m}`) }
++  if (m === 'onboarding' && s.kind === 'screen' && i > 6 && i < 9) { await page.waitForTimeout(1000); await shot(page, '1440-onboarding') }
++}
++await page.waitForTimeout(1500)
++await shot(page, '1440-data-sources')
++const f = await frameOf(page)
++ok('frame shows the real app (tab bar present at the end)', !!(await f.$('nav')))
++ok('frame has no staging bar visible', await f.evaluate(() => { const el = document.querySelector('#root > .fixed.inset-x-0.top-0.h-28'); return !el || getComputedStyle(el).display === 'none' }))
++ok('viewer storage untouched: no onboarding written by the replay', await page.evaluate(() => localStorage.getItem('aurelia.onboarding') === null && localStorage.getItem('probe.mine') === 'kept'))
++// Going back reloads the frame and replays fast to the step.
++await goStep(page, 8)
++ok('jump back to an onboarding step lands on /welcome', (await page.getAttribute('[data-app-screen]', 'data-app-screen')) === '/welcome')
++// Toggle back: the chat phone returns.
++await page.click('[data-surface-toggle] button:has-text("Chat")')
++ok('toggling back shows the chat phone again', !!(await page.waitForSelector('[data-sim-frame]')))
++await page.close()
++
++const small = await open(375)
++await small.click('[data-surface-toggle] button:has-text("App")')
++await small.waitForSelector('[data-sim-app-frame]')
++await small.waitForFunction(() => /Ready|Create/.test(document.querySelector('[data-app-screen]')?.textContent ?? ''), null, { timeout: 60000 })
++await small.click('[data-app-replay] ol li:nth-child(13) button')
++await small.waitForFunction(() => document.querySelector('[data-app-step]')?.getAttribute('data-app-step') === '12' && !/Working/.test(document.querySelector('[data-app-step]').textContent), null, { timeout: 60000 })
++await small.waitForTimeout(1200)
++await small.$eval('[data-app-replay]', (x) => x.scrollIntoView())
++await shot(small, '375-app-mode')
++ok('375: no horizontal page scroll', await small.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
++await b.close()
++console.log(bad.length ? `\n${bad.length} failed` : '\nall passed')
++process.exit(bad.length ? 1 : 0)
+diff --git a/src/admin/pages/SimulationAppReplay.tsx b/src/admin/pages/SimulationAppReplay.tsx
+new file mode 100644
+index 0000000..aa9c0bf
+--- /dev/null
++++ b/src/admin/pages/SimulationAppReplay.tsx
+@@ -0,0 +1,164 @@
++import { ChevronRight, CirclePause, Clock, Hand, MonitorSmartphone, Pause, Play, RotateCcw, SkipForward } from 'lucide-react'
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
++import { APP_DONE, APP_FRAME_URL, APP_GO, APP_LOAD, APP_READY, isFromAppFrame } from '../../sim/app/protocol'
++import { REPLAY_SPEEDS, buildSteps, clockAt, screenName, stepDelay, type ReplayLog } from '../../sim/app/replay'
++import dryRun from '../../sim/app/samples/dry-run.json'
++
++/**
++ * The Simulation Board's App phone (U343, J450): the real v15 app in /__sim/app.html, driven step
++ * by step from an event log in the click-insights schema, with the log beside it in sync.
++ * Preparation only: it replays the J449 dry run until a real app-exploration iteration exists
++ * (docs/simulation/app-explore/REPLAY.md says how those logs plug in).
++ */
++const FRAME_W = 402
++const FRAME_H = 874
++const SCALE = 0.7
++const COL = Math.round(FRAME_W * SCALE) + 14
++
++const LOG = dryRun as ReplayLog
++
++export function AppReplay({ log = LOG }: { log?: ReplayLog }) {
++  const steps = useMemo(() => buildSteps(log), [log])
++  const frame = useRef<HTMLIFrameElement>(null)
++  const [gen, setGen] = useState(0)
++  const [ready, setReady] = useState(false)
++  const [shown, setShown] = useState(-1)
++  const [reached, setReached] = useState(-1)
++  const [busy, setBusy] = useState(false)
++  const [playing, setPlaying] = useState(false)
++  const [speed, setSpeed] = useState<number>(1)
++  const [route, setRoute] = useState('')
++  const [found, setFound] = useState<Record<number, string>>({})
++  const target = useRef(-1)
++
++  const post = useCallback((m: unknown) => frame.current?.contentWindow?.postMessage(m, window.location.origin), [])
++
++  useEffect(() => {
++    const onMessage = (e: MessageEvent) => {
++      if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow || !isFromAppFrame(e.data)) return
++      if (e.data.type === APP_READY) {
++        post({ type: APP_LOAD, steps })
++        setReady(true)
++        if (target.current >= 0) { setBusy(true); post({ type: APP_GO, to: target.current, fast: true }) }
++      } else if (e.data.type === APP_DONE) {
++        const { at, route: r, found: f } = e.data
++        setReached(at)
++        setRoute(r)
++        if (f) setFound((m) => ({ ...m, [at]: f }))
++        setBusy(false)
++      }
++    }
++    window.addEventListener('message', onMessage)
++    return () => window.removeEventListener('message', onMessage)
++  }, [post, steps])
++
++  /** Show step `n`: forward runs the steps in the frame; back reloads the frame and replays fast. */
++  const go = useCallback((n: number) => {
++    const to = Math.max(-1, Math.min(steps.length - 1, n))
++    target.current = to
++    setShown(to)
++    if (to < reached || to < 0) {
++      setReady(false)
++      setReached(-1)
++      setRoute('')
++      setBusy(to >= 0)
++      setGen((g) => g + 1)
++      return
++    }
++    if (to > reached && ready) { setBusy(true); post({ type: APP_GO, to, fast: false }) }
++  }, [post, reached, ready, steps.length])
++
++  // The clock: the next step once the frame has finished this one.
++  useEffect(() => {
++    if (!playing || busy || !ready || reached !== shown) return
++    const id = setTimeout(() => (shown >= steps.length - 1 ? setPlaying(false) : go(shown + 1)), shown < 0 ? 300 : stepDelay(steps, shown, speed))
++    return () => clearTimeout(id)
++  }, [playing, busy, ready, reached, shown, steps, speed, go])
++
++  const cur = shown >= 0 ? steps[shown] : undefined
++  const listRef = useRef<HTMLOListElement>(null)
++  useEffect(() => {
++    listRef.current?.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest' })
++  }, [shown])
++
++  return (
++    <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${COL}px` }} data-app-replay="">
++      <div className="min-w-0">
++        <p className="mb-6 rounded-8 border border-dashed border-[#B86E00]/50 bg-[#FFF6E5] px-8 py-4 text-12 font-semibold text-[#8A5200]">
++          Preparation · dry run, not an iteration
++        </p>
++        <div className="mb-6 flex items-center justify-between gap-8 px-4">
++          <span className="inline-flex items-center gap-4 rounded-full bg-adm-ink px-8 py-2 text-12 font-semibold tabular-nums text-adm-surface" aria-label={`Clock: ${clockAt(log, cur)}`}>
++            <Clock size={12} aria-hidden="true" /> {cur ? clockAt(log, cur) : clockAt(log, steps[0])}
++          </span>
++          <span aria-live="polite" className="min-w-0 truncate text-12 font-semibold text-[#B86E00]" data-app-screen={route}>
++            {route ? (cur?.view ?? screenName(route)) : ready ? 'Ready' : 'Loading the app…'}
++          </span>
++        </div>
++        <div className="mx-auto w-full rounded-[30px] border-[7px] border-[#1B1611] bg-[#1B1611] shadow-xl" style={{ colorScheme: 'light', maxWidth: COL }}>
++          <div className="relative overflow-hidden rounded-[23px] bg-[#FFFDF8]" style={{ height: FRAME_H * SCALE }}>
++            <iframe
++              key={gen}
++              ref={frame}
++              title={`${log.persona?.name ?? 'Persona'}: the Aurelia app, replayed`}
++              src={APP_FRAME_URL}
++              data-sim-app-frame=""
++              tabIndex={-1}
++              className="pointer-events-none block origin-top-left border-0"
++              style={{ width: FRAME_W, height: FRAME_H, transform: `scale(${SCALE})` }}
++            />
++          </div>
++        </div>
++      </div>
++      <div className="min-w-0">
++        <div className="mb-8 flex flex-wrap items-center gap-6 rounded-8 border border-adm-line px-8 py-6">
++          <Btn label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying((p) => !p)} disabled={!ready && shown < 0} icon={playing ? Pause : Play} />
++          <Btn label="Step" onClick={() => { setPlaying(false); go(shown + 1) }} disabled={busy || shown >= steps.length - 1} icon={SkipForward} />
++          <Btn label="Restart" onClick={() => { setPlaying(false); go(-1) }} icon={RotateCcw} />
++          <div role="radiogroup" aria-label="Replay speed" className="inline-flex rounded-8 border border-adm-line p-2">
++            {REPLAY_SPEEDS.map((v) => (
++              <button key={v} type="button" role="radio" aria-checked={speed === v} onClick={() => setSpeed(v)} className={`h-22 rounded-4 px-6 text-12 font-medium tabular-nums ${speed === v ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
++                {v}×
++              </button>
++            ))}
++          </div>
++          <span className="ml-auto text-12 tabular-nums text-adm-muted" aria-live="polite" data-app-step={shown}>
++            {busy ? 'Working…' : `${shown + 1}/${steps.length}`}
++          </span>
++        </div>
++        <p className="mb-6 text-12 text-adm-muted">
++          {log.persona?.name ?? 'The persona'} · {log.persona?.need ?? ''} · design v{log.uiVersion ?? 15} · {steps.filter((s) => s.kind === 'tap').length} taps. The phone is the real app, not a drawing; taps land on the element with the same name the explorer read. Click a line to jump there.
++        </p>
++        <ol ref={listRef} className="max-h-[560px] overflow-y-auto rounded-8 border border-adm-line" aria-label="App events, in order">
++          {steps.map((s) => {
++            const on = s.i === shown
++            const Icon = s.kind === 'tap' ? Hand : s.kind === 'wait' ? CirclePause : s.kind === 'open' ? MonitorSmartphone : ChevronRight
++            return (
++              <li key={s.i} aria-current={on ? 'step' : undefined} className={`border-b border-adm-line last:border-0 ${s.i > shown ? 'opacity-45' : ''} ${on ? 'bg-[#FFF6E5]' : ''}`}>
++                <button type="button" onClick={() => { setPlaying(false); go(s.i) }} className="flex w-full items-start gap-8 px-8 py-6 text-left hover:bg-adm-hover">
++                  <span className="w-40 shrink-0 text-12 tabular-nums text-adm-muted">{clockAt(log, s)}</span>
++                  <Icon size={13} aria-hidden="true" className="mt-2 shrink-0 text-[#B86E00]" />
++                  <span className="min-w-0 flex-1 text-12 text-adm-ink">
++                    <span className="mr-4 text-[11px] font-semibold uppercase tracking-[0.04em] text-adm-muted">{s.kind === 'open' ? 'screen' : s.kind}</span>
++                    {s.line}
++                    {s.kind === 'tap' && <span className="text-adm-muted"> · {screenName(s.page)}{s.to ? ` → ${screenName(s.to)}` : ''}</span>}
++                    {s.why && <span className="block text-adm-muted">Why: {s.why}</span>}
++                    {found[s.i] && found[s.i] !== 'name' && <span className="block text-adm-critical">Tap found by {found[s.i] === 'point' ? 'position, not name' : 'nothing: missed'}</span>}
++                  </span>
++                </button>
++              </li>
++            )
++          })}
++        </ol>
++      </div>
++    </div>
++  )
++}
++
++function Btn({ label, onClick, disabled, icon: Icon }: { label: string; onClick: () => void; disabled?: boolean; icon: typeof Play }) {
++  return (
++    <button type="button" onClick={onClick} disabled={disabled} className="inline-flex h-28 items-center gap-4 rounded-8 border border-adm-line px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover disabled:opacity-40">
++      <Icon size={13} aria-hidden="true" /> {label}
++    </button>
++  )
++}
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 09b06b6..04c67a3 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -52,12 +52,14 @@ import {
+   Wind,
+   type LucideIcon,
+ } from 'lucide-react'
+-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
++import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { PageHeader } from '../components/ui'
+ import { useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+ import { OwnerMetrics } from './SimulationOwnerMetrics'
++// U343: the App phone (real v15 app replay) loads only when toggled.
++const AppReplay = lazy(() => import('./SimulationAppReplay').then((m) => ({ default: m.AppReplay })))
+ import { CoverageCard, HeadroomCard, WhyCard } from './SimulationLibrary'
+ import { reportOf } from '../data/simulation/libraryReport'
+ import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
+@@ -844,7 +846,26 @@ function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter
+       <button type="button" onClick={() => act({ t: 'go', idx: s.idx + 1 })} className="rounded-full bg-white/15 px-10 py-4 text-[12px] font-semibold hover:bg-white/25">Go now</button>
+     </div>
+   ) : null
++  const [surface, setSurface] = useState<'chat' | 'app'>('chat')
++  const toggle = (
++    <div role="radiogroup" aria-label="Phone shows" className="mb-8 inline-flex rounded-8 border border-adm-line p-2" data-surface-toggle="">
++      {(['chat', 'app'] as const).map((v) => (
++        <button key={v} type="button" role="radio" aria-checked={surface === v} onClick={() => setSurface(v)} className={`h-22 rounded-4 px-8 text-12 font-medium ${surface === v ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
++          {v === 'chat' ? 'Chat' : 'App'}
++        </button>
++      ))}
++    </div>
++  )
++  // U343: "App" swaps the phone for the real v15 app replaying an event log (preparation, the J449 dry run).
++  if (surface === 'app') return (
++    <div>
++      {toggle}
++      <Suspense fallback={<p className="text-12 text-adm-muted">Loading the app replay…</p>}><AppReplay /></Suspense>
++    </div>
++  )
+   return (
++    <div>
++    {toggle}
+     <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${PHONE_COL}px` }}>
+       <div className="min-w-0">
+         <div className="mb-6 flex items-center justify-between gap-8 px-4">
+@@ -857,6 +878,7 @@ function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter
+       </div>
+       <BehindScenes items={aiSteps} builds={builds} upTo={s.shown >= steps.length ? Infinity : activeN} active={activeN} chapter={c} onJump={jumpTo} />
+     </div>
++    </div>
+   )
+ }
+ 
+diff --git a/src/sim/app/ReplayDriver.tsx b/src/sim/app/ReplayDriver.tsx
+new file mode 100644
+index 0000000..862b85c
+--- /dev/null
++++ b/src/sim/app/ReplayDriver.tsx
+@@ -0,0 +1,106 @@
++import { useEffect, useRef, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { useLocation, useNavigate } from 'react-router-dom'
++import { APP_DONE, APP_GO, APP_LOAD, APP_READY, isToAppFrame } from './protocol'
++import { accessibleName, type ReplayStep } from './replay'
++
++const TAPPABLE = 'a[href], button, [role="button"], [role="link"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="slider"], input, textarea, select, summary'
++const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
++
++/** The element the persona tapped: the visible one with the same accessible name, nearest the recorded point. */
++function findTarget(label: string, x?: number, y?: number): HTMLElement | null {
++  let best: HTMLElement | null = null
++  let bestD = Infinity
++  for (const el of document.querySelectorAll<HTMLElement>(TAPPABLE)) {
++    if (el.closest('.fixed.inset-x-0.top-0.h-28, [aria-hidden="true"], [inert], [data-sim-replay-ui]')) continue
++    const r = el.getBoundingClientRect()
++    if (r.width === 0 || r.height === 0) continue
++    if (accessibleName(el) !== label) continue
++    const d = x == null || y == null ? 0 : Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 + window.scrollY - y)
++    if (d < bestD) { bestD = d; best = el }
++  }
++  return best
++}
++
++type Dot = { x: number; y: number; n: number }
++
++/**
++ * Drives the real app through the board's steps (U343). Rendered beside <App /> inside the frame's
++ * router; draws nothing but the tap dot. Steps run one after another from a queue, so a burst of
++ * `go` messages (a fast replay after a reload) lands in order.
++ */
++export function ReplayDriver({ sandboxed }: { sandboxed: boolean }) {
++  const navigate = useNavigate()
++  const { pathname } = useLocation()
++  const route = useRef(pathname)
++  useEffect(() => { route.current = pathname }, [pathname])
++  const nav = useRef(navigate)
++  useEffect(() => { nav.current = navigate }, [navigate])
++  const [dot, setDot] = useState<Dot | null>(null)
++
++  useEffect(() => {
++    if (!sandboxed) return
++    let steps: ReplayStep[] = []
++    let at = -1
++    let chain = Promise.resolve()
++    const waitRoute = async (page: string, ms: number) => {
++      for (let t = 0; t < ms && route.current !== page; t += 50) await sleep(50)
++    }
++    const run = async (s: ReplayStep, fast: boolean): Promise<'name' | 'point' | 'missed' | null> => {
++      if (s.kind === 'open' || s.kind === 'screen') {
++        await waitRoute(s.page, 1500)
++        if (route.current !== s.page) nav.current(s.page)
++        await sleep(fast ? 120 : 250)
++        return null
++      }
++      if (s.kind !== 'tap' || !s.label) return null
++      let el: HTMLElement | null = null
++      for (let t = 0; t < 3000 && !el; t += 100) { el = findTarget(s.label, s.x, s.y); if (!el) await sleep(100) }
++      let found: 'name' | 'point' | 'missed' = 'name'
++      if (!el && s.x != null && s.y != null) {
++        window.scrollTo(0, Math.max(0, s.y - window.innerHeight / 2))
++        el = document.elementFromPoint(s.x, s.y - window.scrollY) as HTMLElement | null
++        found = el ? 'point' : 'missed'
++      }
++      if (!el) return 'missed'
++      const r0 = el.getBoundingClientRect()
++      if (r0.top < 0 || r0.bottom > window.innerHeight) el.scrollIntoView({ block: 'center' })
++      const r = el.getBoundingClientRect()
++      setDot((d) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2, n: (d?.n ?? 0) + 1 }))
++      if (!fast) await sleep(450)
++      el.click()
++      await sleep(fast ? 150 : 200)
++      return found
++    }
++    const onMessage = (e: MessageEvent) => {
++      if (e.origin !== window.location.origin || !isToAppFrame(e.data)) return
++      const msg = e.data
++      if (msg.type === APP_LOAD) { steps = msg.steps; at = -1; return }
++      if (msg.type !== APP_GO) return
++      chain = chain.then(async () => {
++        let found: 'name' | 'point' | 'missed' | null = null
++        while (at < msg.to && at < steps.length - 1) {
++          at++
++          found = await run(steps[at], msg.fast || at < msg.to)
++        }
++        window.parent.postMessage({ type: APP_DONE, at, route: route.current, found }, window.location.origin)
++      })
++    }
++    window.addEventListener('message', onMessage)
++    window.parent.postMessage({ type: APP_READY, sandboxed }, window.location.origin)
++    return () => window.removeEventListener('message', onMessage)
++  }, [sandboxed])
++
++  if (!dot) return null
++  return createPortal(
++    <span
++      key={dot.n}
++      data-sim-replay-ui=""
++      data-sim-tap=""
++      aria-hidden="true"
++      className="sim-tap"
++      style={{ left: dot.x, top: dot.y }}
++    />,
++    document.body,
++  )
++}
+diff --git a/src/sim/app/main.tsx b/src/sim/app/main.tsx
+new file mode 100644
+index 0000000..d79b97f
+--- /dev/null
++++ b/src/sim/app/main.tsx
+@@ -0,0 +1,36 @@
++// The sandbox first: it must replace storage and fetch before any app module reads them.
++import { SANDBOXED } from './sandboxInstall'
++import { QueryClientProvider } from '@tanstack/react-query'
++import { createRoot } from 'react-dom/client'
++import { MemoryRouter } from 'react-router-dom'
++import App from '../../App'
++import '../../index.css'
++import { queryClient } from '../../lib/queryClient'
++import { RELEASES } from '../../versions/releases'
++import { applyVersion, forceVersion } from '../../versions/versions'
++import { ReplayDriver } from './ReplayDriver'
++
++/**
++ * The App phone of the admin Simulation Board (U343, J450): the real consumer app, design v15,
++ * in a true 402px viewport, driven step by step by the board from an event log. Its own page so it
++ * never touches the consumer entry (src/main.tsx); not on production (RELEASES.simulationBoard);
++ * outside the service worker's precache (`__sim/**`). Storage is an in-memory sandbox.
++ */
++forceVersion(15)
++applyVersion(15)
++
++const root = document.getElementById('root')
++if (root && RELEASES.simulationBoard && RELEASES.uiV15) {
++  if (!SANDBOXED) {
++    root.textContent = 'Replay stopped: this browser would not give the replay its own storage, so it did not start.'
++  } else {
++    createRoot(root).render(
++      <QueryClientProvider client={queryClient}>
++        <MemoryRouter initialEntries={['/home']}>
++          <App />
++          <ReplayDriver sandboxed={SANDBOXED} />
++        </MemoryRouter>
++      </QueryClientProvider>,
++    )
++  }
++}
+diff --git a/src/sim/app/protocol.ts b/src/sim/app/protocol.ts
+new file mode 100644
+index 0000000..a811e2e
+--- /dev/null
++++ b/src/sim/app/protocol.ts
+@@ -0,0 +1,30 @@
++/**
++ * Messages between the Simulation Board and its App phone (/__sim/app.html, U343).
++ * Same origin only: both sides check `event.origin` against their own, as the chat phone does.
++ *
++ * The board owns the clock. It sends the steps once (`load`), then asks for one step at a time
++ * (`go`). Going back is a reload of the frame plus a fast replay up to the step, so every step is
++ * reached from the same clean start and the result does not depend on how you got there.
++ */
++import type { ReplayStep } from './replay'
++
++export const APP_FRAME_URL = '/__sim/app.html'
++export const APP_READY = 'aurelia-sim-app:ready'
++export const APP_LOAD = 'aurelia-sim-app:load'
++export const APP_GO = 'aurelia-sim-app:go'
++export const APP_DONE = 'aurelia-sim-app:done'
++
++/** Board → frame. `go` runs every step after the frame's current one up to `to`; `fast` skips the tap animation. */
++export type ToAppFrame =
++  | { type: typeof APP_LOAD; steps: ReplayStep[] }
++  | { type: typeof APP_GO; to: number; fast: boolean }
++
++/** Frame → board. `done`: the step it reached, the route on screen, and how each tap was found. */
++export type FromAppFrame =
++  | { type: typeof APP_READY; sandboxed: boolean }
++  | { type: typeof APP_DONE; at: number; route: string; found: 'name' | 'point' | 'missed' | null }
++
++export const isToAppFrame = (d: unknown): d is ToAppFrame =>
++  !!d && typeof d === 'object' && ((d as ToAppFrame).type === APP_LOAD || (d as ToAppFrame).type === APP_GO)
++export const isFromAppFrame = (d: unknown): d is FromAppFrame =>
++  !!d && typeof d === 'object' && ((d as FromAppFrame).type === APP_READY || (d as FromAppFrame).type === APP_DONE)
+diff --git a/src/sim/app/replay.test.ts b/src/sim/app/replay.test.ts
+new file mode 100644
+index 0000000..f64bf94
+--- /dev/null
++++ b/src/sim/app/replay.test.ts
+@@ -0,0 +1,59 @@
++import { describe, expect, it } from 'vitest'
++import { MAX_STEP_MS, MIN_STEP_MS, buildSteps, clockAt, screenName, splitTapped, stepDelay, type ReplayLog } from './replay'
++import dryRun from './samples/dry-run.json'
++import { installSandbox } from './sandbox'
++
++const log = dryRun as ReplayLog
++
++describe('app replay (U343)', () => {
++  const steps = buildSteps(log)
++  it('turns every view into a screen and every click into a tap, in order', () => {
++    expect(steps[0]).toMatchObject({ kind: 'open', page: '/home' })
++    expect(steps.filter((s) => s.kind === 'tap')).toHaveLength(log.events.filter((e) => e.type === 'click').length)
++    expect(steps.filter((s) => s.kind === 'open' || s.kind === 'screen')).toHaveLength(log.events.filter((e) => e.type === 'view').length)
++    steps.forEach((s, i) => expect(s.i).toBe(i))
++  })
++  it('attaches the persona’s reason to each tap', () => {
++    const taps = steps.filter((s) => s.kind === 'tap')
++    expect(taps.every((t) => t.why)).toBe(true)
++    expect(taps[0]).toMatchObject({ label: 'Sign in', role: 'button', goal: 'sign-in', to: '/login' })
++  })
++  it('reaches each screen the business owner asked to see', () => {
++    const pages = new Set(steps.map((s) => s.page))
++    for (const p of ['/welcome', '/play/night-rain-sleep', '/wellness', '/profile', '/chat']) expect(pages.has(p)).toBe(true)
++    expect(steps.at(-1)).toMatchObject({ kind: 'screen', page: '/wellness', view: 'Data sources', line: 'Data sources opens' })
++  })
++  it('shows the ten minutes in the player as one wait, and bounds every step on the board clock', () => {
++    const waits = steps.filter((s) => s.kind === 'wait')
++    expect(waits).toHaveLength(1)
++    expect(waits[0].gap).toBeGreaterThan(9 * 60_000)
++    for (let i = 0; i < steps.length - 1; i++) {
++      const d = stepDelay(steps, i, 1)
++      expect(d).toBeGreaterThanOrEqual(MIN_STEP_MS)
++      expect(d).toBeLessThanOrEqual(MAX_STEP_MS)
++    }
++    expect(stepDelay(steps, 3, 2)).toBe(Math.round(stepDelay(steps, 3, 1) / 2))
++  })
++  it('is deterministic and names screens and clocks plainly', () => {
++    expect(buildSteps(log)).toEqual(steps)
++    expect(screenName('/play/x')).toBe('Player')
++    expect(splitTapped('link:Data sources None connected yet')).toEqual({ role: 'link', label: 'Data sources None connected yet' })
++    expect(clockAt(log, steps[0])).toBe('20:30')
++  })
++  it('sandboxes storage: the replay never writes the viewer’s real keys', () => {
++    const real = window.localStorage
++    real.setItem('aurelia.onboarding', 'mine')
++    const before = Object.getOwnPropertyDescriptor(window, 'localStorage')
++    try {
++      expect(installSandbox()).toBe(true)
++      expect(window.localStorage.getItem('aurelia.onboarding')).toBeNull()
++      window.localStorage.setItem('aurelia.onboarding', 'replay')
++      expect(real.getItem('aurelia.onboarding')).toBe('mine')
++      expect(JSON.parse(window.localStorage.getItem('aurelia.demo.flags')!)).toMatchObject({ siteLock: false, clickInsights: false })
++    } finally {
++      if (before) Object.defineProperty(window, 'localStorage', before)
++      else delete (window as { localStorage?: Storage }).localStorage
++      real.removeItem('aurelia.onboarding')
++    }
++  })
++})
+diff --git a/src/sim/app/replay.ts b/src/sim/app/replay.ts
+new file mode 100644
+index 0000000..5cd95bb
+--- /dev/null
++++ b/src/sim/app/replay.ts
+@@ -0,0 +1,164 @@
++/**
++ * App replay (U343, J450): the pure half of the Simulation Board's "App" phone.
++ *
++ * A replay is an ordered list of steps built from an event log in the click-insights schema
++ * (src/api/clicks.ts): every `view` is a screen, every `click` a tap, and a long gap between two
++ * events is a wait. The board plays the steps on its own clock; the frame (/__sim/app.html) drives
++ * the real v15 app through them. Nothing here touches the DOM, so it is tested on its own.
++ */
++
++/** One event in the click-insights schema; only the fields the replay reads. */
++export type ReplayEvent = {
++  type: 'view' | 'click' | 'event'
++  t: string
++  page: string
++  x?: number
++  y?: number
++  label?: string
++  tag?: string
++  kind?: string
++  href?: string
++  fx?: 'navigated' | 'changed' | 'nothing'
++  to?: string
++  ev?: string
++}
++
++/** Why the persona tapped what it tapped (the dry run's `decisions[]`). */
++export type ReplayDecision = { step?: string; screen?: string; tapped?: string; why?: string; outcome?: string }
++
++export type ReplayStep = {
++  /** Position in the replay, 0-based. */
++  i: number
++  kind: 'open' | 'screen' | 'tap' | 'wait' | 'event'
++  /** Milliseconds since the first event (the persona's virtual clock). */
++  at: number
++  /** The route the step happens on. */
++  page: string
++  /** A named view inside the route ("Data sources" on /wellness). */
++  view?: string
++  /** Tap: the element's accessible name, as the explorer read it. */
++  label?: string
++  /** Tap: the element's role ("button", "radio", "link"). */
++  role?: string
++  /** Tap: where it was, in document pixels of the 402px viewport (fallback when the name is not found). */
++  x?: number
++  y?: number
++  /** Tap: what it did next, and where it went. */
++  fx?: string
++  to?: string
++  /** Tap: the persona's reason, from decisions[]. */
++  why?: string
++  /** The journey step this belongs to ("onboarding", "player", …). */
++  goal?: string
++  /** Wait: how long the persona was away from the screen, in ms. */
++  gap?: number
++  /** One line for the log beside the phone. */
++  line: string
++}
++
++/** The sample's own shape: persona, viewport, events and decisions. */
++export type ReplayLog = {
++  about?: string
++  persona?: { id?: string; name?: string; need?: string }
++  clock?: string
++  uiVersion?: number
++  viewport?: { width: number; height: number }
++  events: ReplayEvent[]
++  decisions?: ReplayDecision[]
++}
++
++/** A gap longer than this between two events is shown as a wait of its own. */
++export const WAIT_FROM_MS = 60_000
++/** On the board's 1× clock no single step waits longer than this (a 10-minute chapter is not watched in full). */
++export const MAX_STEP_MS = 3_000
++/** …and none is shorter than this, so a tap is always seen before the screen changes. */
++export const MIN_STEP_MS = 700
++export const REPLAY_SPEEDS = [0.5, 1, 2, 4] as const
++
++/** Screen names for the log, by route. */
++export function screenName(page: string): string {
++  if (page.startsWith('/play/')) return 'Player'
++  const names: Record<string, string> = {
++    '/home': 'Create', '/login': 'Sign in', '/welcome': 'Onboarding', '/chat': 'Chat', '/start': 'Start your first StateFlip',
++    '/wellness': 'Progress', '/profile': 'Me', '/explore': 'Discover', '/settings': 'Settings', '/sessions': 'Library', '/help-now': 'Get help now',
++  }
++  return names[page] ?? page
++}
++
++/** Views that live inside another route and are reached by a link of the same name. */
++export const SUB_VIEWS = ['Data sources'] as const
++
++const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
++
++/** Splits the explorer's "button:Sign in" into role and name. */
++export function splitTapped(tapped: string): { role: string; label: string } {
++  const i = tapped.indexOf(':')
++  return i < 0 ? { role: '', label: norm(tapped) } : { role: tapped.slice(0, i), label: norm(tapped.slice(i + 1)) }
++}
++
++/** Builds the replay's steps from a log. Deterministic: the same log always gives the same steps. */
++export function buildSteps(log: ReplayLog): ReplayStep[] {
++  const evs = log.events.filter((e) => e.type === 'view' || e.type === 'click' || e.type === 'event')
++  if (!evs.length) return []
++  const t0 = Date.parse(evs[0].t)
++  const taps = (log.decisions ?? []).filter((d) => d.tapped)
++  let tapIdx = 0
++  const out: ReplayStep[] = []
++  let prevAt = 0
++  let prevPage: string | null = null
++  for (const e of evs) {
++    const at = Math.max(0, Date.parse(e.t) - t0)
++    if (out.length && at - prevAt >= WAIT_FROM_MS) {
++      const gap = at - prevAt
++      out.push({ i: out.length, kind: 'wait', at: prevAt, page: prevPage ?? e.page, gap, line: `Away from the screen for ${Math.round(gap / 60_000)} min` })
++    }
++    if (e.type === 'view') {
++      const first = out.length === 0
++      const same = prevPage === e.page
++      // A view inside a route (Me → Data sources opens on /wellness) is named after the link that opened it.
++      const last = out[out.length - 1]
++      const sub = last?.kind === 'tap' && last.to === e.page ? SUB_VIEWS.find((v) => last.label?.startsWith(v)) : undefined
++      const name = sub ?? screenName(e.page)
++      out.push({ i: out.length, kind: first ? 'open' : 'screen', at, page: e.page, view: sub, line: first ? `Opens the app on ${name}` : same && !sub ? `${name} changes` : `${name} opens` })
++      prevPage = e.page
++    } else if (e.type === 'click') {
++      const d = taps[tapIdx]
++      const fromDecision = d?.tapped ? splitTapped(d.tapped) : null
++      const label = norm(e.label ?? fromDecision?.label ?? '')
++      const matches = fromDecision && fromDecision.label === label
++      if (matches) tapIdx++
++      out.push({
++        i: out.length, kind: 'tap', at, page: e.page, label, role: fromDecision?.role || e.tag || e.kind, x: e.x, y: e.y, fx: e.fx,
++        to: e.to ?? (e.fx === 'navigated' ? e.href : undefined), why: matches ? d.why : undefined, goal: matches ? d.step : undefined,
++        line: `Taps “${label}”`,
++      })
++      prevPage = e.page
++    } else {
++      out.push({ i: out.length, kind: 'event', at, page: e.page, line: e.ev ?? e.label ?? 'Journey event' })
++    }
++    prevAt = at
++  }
++  return out
++}
++
++/** How long the board waits after step `i` before showing the next one, at `speed`. */
++export function stepDelay(steps: ReplayStep[], i: number, speed: number): number {
++  const a = steps[i]
++  const b = steps[i + 1]
++  if (!a || !b) return 0
++  const raw = a.kind === 'wait' ? MAX_STEP_MS : b.at - a.at
++  return Math.round(Math.min(MAX_STEP_MS, Math.max(MIN_STEP_MS, raw)) / speed)
++}
++
++/** The persona's clock at a step, as "20:31" (UTC, the log's own zone). */
++export function clockAt(log: ReplayLog, step: ReplayStep | undefined): string {
++  const t0 = Date.parse(log.events[0]?.t ?? log.clock ?? '')
++  if (!step || Number.isNaN(t0)) return '--:--'
++  const d = new Date(t0 + step.at + (step.kind === 'wait' ? step.gap ?? 0 : 0))
++  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
++}
++
++/** The accessible name the explorer gives an element (docs/simulation/app-explore/browser.mjs, readScreen). */
++export function accessibleName(el: { getAttribute(n: string): string | null; innerText?: string; textContent: string | null }): string {
++  return norm(el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.innerText || el.textContent || el.getAttribute('title') || '').slice(0, 80)
++}
+diff --git a/src/sim/app/samples/dry-run.json b/src/sim/app/samples/dry-run.json
+new file mode 100644
+index 0000000..29e7c87
+--- /dev/null
++++ b/src/sim/app/samples/dry-run.json
+@@ -0,0 +1,761 @@
++{
++ "about": "J449 dry run: one persona, one evening, the real v15 app headless. events[] follow the click-insights schema (src/api/clicks.ts); decisions[] say why each tap was chosen. Virtual clock: reading and thinking time are modelled, not waited.",
++ "persona": {
++  "id": "p-dry-01",
++  "name": "Lena (fictional)",
++  "age": 34,
++  "need": "sleep",
++  "needWords": [
++   "sleep",
++   "night",
++   "wind",
++   "asleep",
++   "evening"
++  ],
++  "traits": {
++   "openness": 0.4,
++   "conscientiousness": 0.7,
++   "patience": 0.35,
++   "need": 1
++  },
++  "aiProfile": {
++   "trust": "cautious",
++   "typesFirst": false
++  },
++  "answers": [
++   "Sleep better",
++   "Hard to sleep",
++   "10 min",
++   {
++    "if": {},
++    "say": "Not now"
++   }
++  ],
++  "wearable": null,
++  "wpm": 230
++ },
++ "seed": 3514948644,
++ "clock": "2026-12-21T20:30:00Z",
++ "uiVersion": 15,
++ "viewport": {
++  "width": 402,
++  "height": 874
++ },
++ "metrics": {
++  "timeToFirstPlaySec": 142,
++  "screens": 8,
++  "views": 19,
++  "taps": 18,
++  "deadTaps": 0,
++  "stepsReached": 8,
++  "stepsGivenUp": [],
++  "featuresSeen": [
++   "/chat",
++   "/home",
++   "/login",
++   "/play/:slug",
++   "/profile",
++   "/start",
++   "/welcome",
++   "/wellness"
++  ],
++  "sessionMin": 14
++ },
++ "shots": [
++  "01-open.png",
++  "02-google.png",
++  "03-onboarding-question.png",
++  "04-first-chapter.png",
++  "05-progress.png",
++  "06-data-sources.png"
++ ],
++ "decisions": [
++  {
++   "step": "sign-in",
++   "screen": "/home",
++   "tapped": "button:Sign in",
++   "why": "goal",
++   "score": 100.18,
++   "result": "navigated"
++  },
++  {
++   "step": "sign-in",
++   "outcome": "reached",
++   "taps": 1
++  },
++  {
++   "step": "google",
++   "screen": "/login",
++   "tapped": "button:Continue with Google",
++   "why": "goal, big target",
++   "score": 102.46,
++   "result": "navigated"
++  },
++  {
++   "step": "google",
++   "outcome": "reached",
++   "taps": 1
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "button:Let’s begin",
++   "why": "goal, big target",
++   "score": 103.21,
++   "result": "changed"
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "radio:Sleep better Fall asleep faster, wake less",
++   "why": "my answer, need:sleep, need:asleep, big target, answers the question",
++   "score": 57.79,
++   "result": "changed"
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "button:Continue",
++   "why": "goal, big target",
++   "score": 102.02,
++   "result": "changed"
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "button:Hard to sleep",
++   "why": "my answer, need:sleep",
++   "score": 43.3,
++   "result": "changed"
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "button:Continue",
++   "why": "goal, big target",
++   "score": 102.74,
++   "result": "changed"
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "button:Continue",
++   "why": "goal, big target",
++   "score": 102.64,
++   "result": "changed"
++  },
++  {
++   "step": "onboarding",
++   "screen": "/welcome",
++   "tapped": "button:Build my first session",
++   "why": "goal, big target",
++   "score": 102.06,
++   "result": "navigated"
++  },
++  {
++   "step": "onboarding",
++   "outcome": "reached",
++   "taps": 7
++  },
++  {
++   "step": "first-chapter",
++   "screen": "/chat",
++   "tapped": "button:Start",
++   "why": "goal",
++   "score": 101.1,
++   "result": "navigated"
++  },
++  {
++   "step": "first-chapter",
++   "screen": "/start",
++   "tapped": "button:Sleep better Good sleep",
++   "why": "my answer, need:sleep, big target",
++   "score": 44.55,
++   "result": "changed"
++  },
++  {
++   "step": "first-chapter",
++   "screen": "/start",
++   "tapped": "button:10 min",
++   "why": "my answer, already chosen",
++   "score": 21.96,
++   "result": "changed"
++  },
++  {
++   "step": "first-chapter",
++   "screen": "/start",
++   "tapped": "button:Begin chapter 1",
++   "why": "goal, big target",
++   "score": 102.03,
++   "result": "navigated"
++  },
++  {
++   "step": "first-chapter",
++   "outcome": "reached",
++   "taps": 4
++  },
++  {
++   "step": "player",
++   "screen": "/play/:slug",
++   "tapped": "button:Minimise",
++   "why": "goal",
++   "score": 101.17,
++   "result": "navigated"
++  },
++  {
++   "step": "player",
++   "outcome": "reached",
++   "taps": 1
++  },
++  {
++   "step": "progress",
++   "screen": "/chat",
++   "tapped": "button:Back",
++   "why": "way out",
++   "score": 10.04,
++   "result": "navigated"
++  },
++  {
++   "step": "progress",
++   "screen": "/home",
++   "tapped": "button:Progress",
++   "why": "goal",
++   "score": 101.1,
++   "result": "navigated"
++  },
++  {
++   "step": "progress",
++   "outcome": "reached",
++   "taps": 2
++  },
++  {
++   "step": "me",
++   "screen": "/wellness",
++   "tapped": "button:Me",
++   "why": "goal",
++   "score": 101.76,
++   "result": "navigated"
++  },
++  {
++   "step": "me",
++   "outcome": "reached",
++   "taps": 1
++  },
++  {
++   "step": "data-sources",
++   "screen": "/profile",
++   "tapped": "link:Data sources None connected yet",
++   "why": "goal, big target",
++   "score": 102.08,
++   "result": "navigated"
++  },
++  {
++   "step": "data-sources",
++   "outcome": "reached",
++   "taps": 1
++  }
++ ],
++ "events": [
++  {
++   "type": "view",
++   "t": "2026-12-21T20:30:00.000Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/home",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 3278
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:30:38.380Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/home",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 343,
++   "y": 96,
++   "label": "Sign in",
++   "tag": "button",
++   "kind": "button",
++   "ms": 2029,
++   "fx": "navigated",
++   "to": "/login"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:30:38.380Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/login",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874,
++   "from": "/home"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:30:43.910Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/login",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 708,
++   "label": "Continue with Google",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1507,
++   "fx": "navigated",
++   "to": "/welcome"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:30:43.910Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874,
++   "from": "/login"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:30:54.795Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 824,
++   "label": "Let’s begin",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1634,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:30:54.795Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:05.569Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 108,
++   "y": 271,
++   "label": "Sleep better Fall asleep faster, wake less",
++   "tag": "radio",
++   "kind": "button",
++   "ms": 1967,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:05.569Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:15.180Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 824,
++   "label": "Continue",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1932,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:15.180Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:20.881Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 90,
++   "y": 226,
++   "label": "Hard to sleep",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1495,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:20.881Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:26.393Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 824,
++   "label": "Continue",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1481,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:26.393Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:32.367Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 823,
++   "label": "Continue",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1969,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:32.367Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 907
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:46.866Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/welcome",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 798,
++   "label": "Build my first session",
++   "tag": "button",
++   "kind": "button",
++   "ms": 946,
++   "fx": "navigated",
++   "to": "/chat"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:46.866Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/chat",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 904,
++   "from": "/welcome"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:31:58.827Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/chat",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 103,
++   "y": 256,
++   "label": "Start",
++   "tag": "button",
++   "kind": "button",
++   "ms": 2100,
++   "fx": "navigated",
++   "to": "/start"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:31:58.827Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/start",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874,
++   "from": "/chat"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:32:04.424Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/start",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 310,
++   "label": "Sleep better Good sleep",
++   "tag": "button",
++   "kind": "button",
++   "ms": 639,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:32:04.424Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/start",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:32:10.137Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/start",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 323,
++   "label": "10 min",
++   "tag": "button",
++   "state": "on",
++   "kind": "button",
++   "ms": 903,
++   "fx": "changed"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:32:10.137Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/start",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:32:21.912Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/start",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 775,
++   "label": "Begin chapter 1",
++   "tag": "button",
++   "kind": "button",
++   "ms": 2193,
++   "fx": "navigated",
++   "to": "/play/night-rain-sleep"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:32:21.912Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/play/night-rain-sleep",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 874,
++   "from": "/start"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:32:28.345Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/play/night-rain-sleep",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 94,
++   "y": 62,
++   "label": "Minimise",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1998,
++   "fx": "navigated",
++   "to": "/chat"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:32:28.345Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/chat",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 904,
++   "from": "/play/night-rain-sleep"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:42:41.034Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/chat",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 42,
++   "y": 92,
++   "label": "Back",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1729,
++   "fx": "navigated",
++   "to": "/home"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:42:41.034Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/home",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 1737,
++   "from": "/chat"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:43:13.793Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/home",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 251,
++   "y": 842,
++   "label": "Progress",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1369,
++   "fx": "navigated",
++   "to": "/wellness"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:43:13.793Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/wellness",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 1394,
++   "from": "/home"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:43:23.633Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/wellness",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 352,
++   "y": 842,
++   "label": "Me",
++   "tag": "button",
++   "kind": "button",
++   "ms": 1100,
++   "fx": "navigated",
++   "to": "/profile"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:43:23.633Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/profile",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 1256,
++   "from": "/wellness"
++  },
++  {
++   "type": "click",
++   "t": "2026-12-21T20:43:30.153Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/profile",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "x": 201,
++   "y": 643,
++   "label": "Data sources None connected yet",
++   "tag": "link",
++   "kind": "link",
++   "section": "me.menu",
++   "href": "/wellness",
++   "ms": 1435,
++   "fx": "navigated",
++   "to": "/wellness"
++  },
++  {
++   "type": "view",
++   "t": "2026-12-21T20:43:30.153Z",
++   "sid": "ae-p-dry-01-1m4pjqc",
++   "page": "/wellness",
++   "ui": 15,
++   "vw": 402,
++   "vh": 874,
++   "docH": 1394,
++   "from": "/profile"
++  }
++ ]
++}
+diff --git a/src/sim/app/sandbox.ts b/src/sim/app/sandbox.ts
+new file mode 100644
+index 0000000..6c48b38
+--- /dev/null
++++ b/src/sim/app/sandbox.ts
+@@ -0,0 +1,49 @@
++/**
++ * The App replay's sandbox (U343). Installed before the app's first module reads anything:
++ *
++ *  - localStorage and sessionStorage are replaced, for this frame only, by in-memory stores, so
++ *    the replay never reads or writes the viewer's real `aurelia.*` keys (the board shares the
++ *    origin). A reload starts empty: every replay begins as a first visit.
++ *  - /api/* answers "offline", so no flag set, click, annotation or config leaves the frame.
++ *  - media plays muted.
++ *
++ * If the storage cannot be replaced the replay does not start (see `sandboxed`).
++ */
++class MemoryStorage implements Storage {
++  private m = new Map<string, string>()
++  get length() { return this.m.size }
++  clear() { this.m.clear() }
++  getItem(k: string) { return this.m.has(k) ? this.m.get(k)! : null }
++  key(i: number) { return [...this.m.keys()][i] ?? null }
++  removeItem(k: string) { this.m.delete(k) }
++  setItem(k: string, v: string) { this.m.set(k, String(v)) }
++}
++
++/** Flags the replay starts with: no lock, no review tools, nothing recorded. */
++const FLAG_SEED = { siteLock: false, annotations: false, clickInsights: false }
++
++export function installSandbox(): boolean {
++  try {
++    const local = new MemoryStorage()
++    const session = new MemoryStorage()
++    Object.defineProperty(window, 'localStorage', { configurable: true, get: () => local })
++    Object.defineProperty(window, 'sessionStorage', { configurable: true, get: () => session })
++    if (window.localStorage !== local || window.sessionStorage !== session) return false
++    local.setItem('aurelia.demo.flags', JSON.stringify(FLAG_SEED))
++  } catch {
++    return false
++  }
++  const realFetch = window.fetch.bind(window)
++  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
++    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
++    if (new URL(url, location.href).pathname.startsWith('/api/')) return Promise.reject(new TypeError('Simulation replay: offline by design'))
++    return realFetch(input, init)
++  }
++  if (typeof navigator.sendBeacon === 'function') navigator.sendBeacon = () => true
++  const play = HTMLMediaElement.prototype.play
++  HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
++    this.muted = true
++    return play.call(this).catch(() => undefined)
++  }
++  return true
++}
+diff --git a/src/sim/app/sandboxInstall.ts b/src/sim/app/sandboxInstall.ts
+new file mode 100644
+index 0000000..d4b613a
+--- /dev/null
++++ b/src/sim/app/sandboxInstall.ts
+@@ -0,0 +1,4 @@
++import { installSandbox } from './sandbox'
++
++/** Imported first by the frame's entry, so the sandbox is in place before any app module runs. */
++export const SANDBOXED = installSandbox()
+diff --git a/vite.config.ts b/vite.config.ts
+index 2d2677e..7f94c74 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -169,7 +169,7 @@ export default defineConfig({
+     chunkSizeWarningLimit: 600,
+     rolldownOptions: {
+       // The admin Simulation Board's phone frame (U294) is a second page; the playground has no admin.
+-      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html' } }),
++      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html', simApp: '__sim/app.html' } }),
+       output: {
+         // Framework code changes far less often than the app, so it gets its
+         // own long-cached chunk: a deploy that only touches screens does not

@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — Simulation Board: the phone can show the real v15 app, Chat · App (U343, J450)
+
+- U343 (J450): admin and a staging-only frame page, `web_app` and `admin_cms`. The board's phone gets a Chat · App toggle (Chat stays the default). App is `/__sim/app.html`: the real app in design v15, sandboxed storage, `/api` offline, driven from a click-insights event log (the J449 dry run for now, labelled preparation) with taps shown and the app-event log in sync; play / pause / step / speed. Plug-in point for the hybrid in `docs/simulation/app-explore/REPLAY.md`; sample replay data saved. No consumer UI change.
+
 ### 2026-12-21 — Simulation: app exploration prepared, nothing wired (U342, J449)
 
 - U342 (J449): docs and tooling only, `web_app` and `admin_cms`. New folder `docs/simulation/app-explore/`: the design (hybrid recommended), `app-map.json` generated from the real v15 app by `map.mjs` (27 routes, 50 screen records, 654 elements, 351 edges; `--check`), a deterministic dry run on the real app headless (`dry-run.mjs`; log in the click-insights schema and six screenshots in `docs/reports/app-explore/dry-run/`), the readiness list; fast test `src/admin/data/appExplore/appExplore.test.ts`. No change to the consumer app, the admin, the board, the series-B library or any run.
