@@ -1,1 +1,1 @@
-export default { id: 'stopped', title: 'Stopped: people who missed too many days in a row', since: '1st', request: 'J406', field: 'drop', up: false, role: 'diagnostic', digits: 2 }
+export default { id: 'stopped', title: 'Stopped: people who missed too many days in a row', since: '1st', request: 'J406', field: 'drop', up: false, role: 'diagnostic', digits: 2, formula: 'People who missed too many days in a row and stopped. Fewer is better.', expr: 'stopped = Σ_p [missed_in_a_row(p) ≥ limit]' }

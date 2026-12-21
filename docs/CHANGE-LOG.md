@@ -22,6 +22,11 @@ every time — that is the whole point of it existing.
 
 - U341 (J448): admin and docs, `web_app` and `admin_cms` (staging). The ten Simulation Board personas get an MBTI type (label), Big Five scores (operative) and an AI-interaction profile (`series-b/lib/world/persona-psychology.{json,mjs}`), the trait-to-communication formula as assumption A-psych (registered alone), research with sources (`docs/simulation/research/persona-psychology.md`), the person card and a coverage line on `/admin/simulation`. Off in every run: 1st–8th `--check` identical, the bridge (module on, mapping zero) identical to the 8th; a ready 9th config, not run. Branches: `web_app`, `admin_cms`.
 
+### 2026-12-21 — Simulation Board: a header trend for 20 to 50 steps, a formula manifest per run (U340, J447)
+
+- U340 (J447): admin and docs, `web_app` and `admin_cms` (staging). The header trend is the kept product path (running sum of paired changes for mood and retention) plus an iterations × measures grid that scrolls in its own box (`SimulationTrend.tsx`, `trend.ts keptPath`/`keptSums`, `trendFixture.ts`, `?trend=fixtureN` off production); 174 / 196 px at 1440 / 375 (was 183 / 234). Formula manifests `docs/simulation/board/series-b/manifests/<key>.json` for every run (`lib/manifest.mjs`, pipeline step `manifest`, metrics carry `formula` and `expr`, summary in `seriesB-report.json`), shown in a Formula & variables drawer (`SimulationFormula.tsx`); tests `manifest.test.ts`, `trendKept.test.ts`, audit 279/279, page probe 594/594. The `shots` step writes `docs/reports/simulation-iterations/shots/` (webp). Plan item `person-first`, Open item O85. No run changed.
+- Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-20 — The mapping audit and a naturalness recap of iterations 1 to 8 (U339, J446)
 
 - U339 (J446): admin and docs, `web_app` and `admin_cms` (staging). `series-b/audit/mapping.mjs` (new, read-only: every run link checked against the admin catalogue, missed-day cause), `akpGraph(file, { admin })`, gate check N55 and the composer fix behind it (a short answer is not said back twice); every run regenerated, text only, every number identical (strip-compare); engine re-frozen. No consumer change; nothing on `web_prod`.

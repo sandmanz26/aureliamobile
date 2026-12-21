@@ -47,7 +47,10 @@ export interface ReportRun {
   product: string[]; changed: string[]; world: string[]; different: string
   step: TrendStep | null
   coverage: Coverage; why: Why; headroom: Headroom
+  /** J447: the run's formula manifest, summarised (the full file: docs/simulation/board/series-b/manifests/<key>.json). */
+  manifest: ManifestSummary | null
 }
+export interface ManifestSummary { file: string; rule: string; p: number | null; seeds: number; confirmation: number | null; reality: string; coach: number; world: number; engine: string; runSha256: string }
 export interface ReportFile { note: string; headroomNote: string; context?: { prototype: number; talkedOf: number; fromWorkbooks: number; reviewed: number; source: string }; costReport?: { planPerFlip: number; price: number; perFlipToday: number }; catalogue: { wellness: number; all: number; stateflips: number; sources: number }; coachModules: number; runs: ReportRun[] }
 
 export const REPORT = REPORT_FILE as unknown as ReportFile

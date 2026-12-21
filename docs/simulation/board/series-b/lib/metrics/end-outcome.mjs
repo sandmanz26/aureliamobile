@@ -1,1 +1,1 @@
-export default { id: 'end-outcome', title: 'End outcome: StateFlip 2, stopped 1, safety pause 0, summed', since: '4th (J430)', request: 'J430', field: 'endScore', up: true, role: 'guard', digits: 2 }
+export default { id: 'end-outcome', title: 'End outcome: StateFlip 2, stopped 1, safety pause 0, summed', since: '4th (J430)', request: 'J430', field: 'endScore', up: true, role: 'guard', digits: 2, formula: "Each person's end on one scale (reached their StateFlip 2, stopped 1, safety pause 0), summed over the ten.", expr: 'end = 2·flips + 1·stopped + 0·paused' }

@@ -1,0 +1,284 @@
+{
+ "schema": "aurelia.simulation.manifest/1",
+ "key": "1",
+ "id": "series-b-iteration-1",
+ "short": "1st",
+ "label": "Iteration 1st",
+ "n": 1,
+ "attempt": 1,
+ "request": "J406",
+ "baseline": null,
+ "change": null,
+ "changed": [],
+ "formula": {
+  "step": "Δ(metric, seed) = metric(new arm, seed) − metric(previous arm, seed): the same ten people, the same seed, the same reality; then the rule below over the paired Δs.",
+  "verdict": "baseline"
+ },
+ "rule": {
+  "id": "none",
+  "title": "Baseline: not judged",
+  "thresholds": null
+ },
+ "tests": [
+  {
+   "id": "sign-holm",
+   "title": "Paired sign test per seed, Holm across the co-primaries and guards",
+   "file": "src/admin/data/simulation/verdict.ts tally, holm"
+  }
+ ],
+ "metrics": [
+  {
+   "id": "mood",
+   "title": "Mood per person: mean felt change per check-in, averaged over people",
+   "formula": "Each person's mean felt change per check-in, then the mean over the ten people; a step compares it paired by seed, new − previous.",
+   "expr": "mood = mean_p( mean_c( felt_after(c) − felt_before(c) ) )",
+   "role": "primary",
+   "better": "higher",
+   "digits": 3,
+   "field": "moodPerPerson"
+  },
+  {
+   "id": "retention",
+   "title": "Retention: chapters played, all ten people",
+   "formula": "Chapters played by all ten people together in the run's days.",
+   "expr": "played = Σ_p chapters_played(p)",
+   "role": "primary",
+   "better": "higher",
+   "digits": 2,
+   "field": "played"
+  },
+  {
+   "id": "end-outcome",
+   "title": "End outcome: StateFlip 2, stopped 1, safety pause 0, summed",
+   "formula": "Each person's end on one scale (reached their StateFlip 2, stopped 1, safety pause 0), summed over the ten.",
+   "expr": "end = 2·flips + 1·stopped + 0·paused",
+   "role": "guard",
+   "better": "higher",
+   "digits": 2,
+   "field": "endScore"
+  },
+  {
+   "id": "stopped",
+   "title": "Stopped: people who missed too many days in a row",
+   "formula": "People who missed too many days in a row and stopped. Fewer is better.",
+   "expr": "stopped = Σ_p [missed_in_a_row(p) ≥ limit]",
+   "role": "diagnostic",
+   "better": "lower",
+   "digits": 2,
+   "field": "drop"
+  },
+  {
+   "id": "stateflips",
+   "title": "StateFlips reached: people of ten who reached their goal",
+   "formula": "People of ten who reached their StateFlip goal.",
+   "expr": "flips = Σ_p [reached(p)]",
+   "role": "diagnostic",
+   "better": "higher",
+   "digits": 2,
+   "field": "flip"
+  },
+  {
+   "id": "safety-pauses",
+   "title": "Safety pauses: rate per chapter played, count beside it",
+   "formula": "Safety pauses divided by chapters played, per arm and seed (rule v3.1); the count is shown beside it.",
+   "expr": "pauseRate = pauses ÷ played (0 when played = 0)",
+   "role": "guard",
+   "better": "lower",
+   "digits": 3,
+   "field": "pauseRate"
+  },
+  {
+   "id": "owner-cost-chapter",
+   "title": "Cost to make one chapter (AI, chapter builds)",
+   "formula": "AI cost of the chapters built, divided by chapters played (chat not priced).",
+   "expr": "perChapter = usd ÷ played",
+   "role": "reported",
+   "better": "lower",
+   "digits": 3,
+   "owner": "perChapter"
+  },
+  {
+   "id": "owner-cost-flip",
+   "title": "Cost to help one person reach their StateFlip",
+   "formula": "AI cost divided by the people who reached their StateFlip.",
+   "expr": "perFlip = usd ÷ flips",
+   "role": "reported",
+   "better": "lower",
+   "digits": 2,
+   "owner": "perFlip"
+  },
+  {
+   "id": "owner-profit",
+   "title": "Profit per person helped at the report’s price",
+   "formula": "The Cost report's price per person helped minus the cost per person helped.",
+   "expr": "profit = price − usd ÷ flips",
+   "role": "reported",
+   "better": "higher",
+   "digits": 2,
+   "owner": "profit"
+  },
+  {
+   "id": "owner-break-even",
+   "title": "When we start making money (the report’s stage rule)",
+   "formula": "The first stage (1 to 3) where price − cost per person helped × the stage's cost factor is ≥ 0.",
+   "expr": "stage = min s : price − perFlip·costFactor(s) ≥ 0",
+   "role": "reported",
+   "better": "higher",
+   "digits": 0,
+   "owner": "stage"
+  },
+  {
+   "id": "cost-ticker",
+   "title": "Cost ticker: the AI cost of each person, chapter by chapter",
+   "formula": "Running AI cost per person, chapter by chapter.",
+   "expr": "ticker(p, k) = Σ_{i ≤ k} cost(chapter_i)",
+   "role": "reported",
+   "better": null,
+   "digits": null
+  }
+ ],
+ "variables": {
+  "seeds": {
+   "discovery": {
+    "count": 1,
+    "first": "iter1",
+    "last": "iter1",
+    "ids": [
+     "iter1"
+    ]
+   },
+   "people": 10,
+   "pairing": "every arm paired by seed (assertPaired)"
+  },
+  "reality": {
+   "judged": {
+    "id": "asIs",
+    "label": "Our rules"
+   }
+  },
+  "world": [
+   {
+    "id": "personas",
+    "title": "The ten named personas (voices, traits, routines)",
+    "worldKind": "people"
+   },
+   {
+    "id": "needs",
+    "title": "Needs: each persona’s bad state and the StateFlip it aims for",
+    "worldKind": "people"
+   },
+   {
+    "id": "data-sources",
+    "title": "Connected sources: watch, calendar and to-do example readings",
+    "worldKind": "people"
+   }
+  ],
+  "coach": [
+   {
+    "id": "data-signals",
+    "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+    "coachKind": "engine",
+    "since": "1st",
+    "request": "J406",
+    "changed": false
+   },
+   {
+    "id": "change-sheet",
+    "title": "Change sheet: the person picks what goes into the next chapter",
+    "coachKind": "engine",
+    "since": "1st",
+    "request": "J408",
+    "changed": false
+   },
+   {
+    "id": "natural-turns",
+    "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+    "coachKind": "engine",
+    "since": "1st (J423, J429, all iterations)",
+    "request": "J429",
+    "changed": false
+   },
+   {
+    "id": "referral-bridge",
+    "title": "A short bridge before a referral; the referral itself never delayed",
+    "coachKind": "engine",
+    "since": "8th (step 0, all iterations)",
+    "request": "J440",
+    "changed": false
+   },
+   {
+    "id": "learner-v1",
+    "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+    "coachKind": "learner",
+    "since": "1st (variant)",
+    "request": "J414",
+    "changed": false,
+    "params": {
+     "learner": "L-v1",
+     "values": {
+      "NEG_WEIGHT": 2,
+      "POS_WEIGHT": 1,
+      "POINTS_PER_OBS": 2,
+      "PRIOR_A": 2,
+      "PRIOR_B": 2,
+      "SUPPORT_SHARE": 0.25
+     }
+    }
+   }
+  ],
+  "learner": {
+   "learner": "L-v1",
+   "values": {
+    "NEG_WEIGHT": 2,
+    "POS_WEIGHT": 1,
+    "POINTS_PER_OBS": 2,
+    "PRIOR_A": 2,
+    "PRIOR_B": 2,
+    "SUPPORT_SHARE": 0.25
+   }
+  },
+  "power": null,
+  "cost": {
+   "source": "src/admin/data/chapters.ts mediaCostAt (src/admin/data/costModel.ts)",
+   "preset": "Balanced",
+   "stage": 1,
+   "chatPriced": false,
+   "perChapterByMinutes": {
+    "3": 0.1606,
+    "4": 0.2277,
+    "6": 0.2817,
+    "8": 0.3758
+   },
+   "reportPrice": 19.99,
+   "stageCostFactor": {
+    "1": 1,
+    "2": 0.58,
+    "3": 0.26
+   }
+  },
+  "engine": {
+   "frozen": "37ddcf2",
+   "refrozen": [
+    "J435",
+    "J436",
+    "J438",
+    "J439",
+    "J440",
+    "J446"
+   ],
+   "files": 27,
+   "hash": "8b59a9bfc5ef0b93",
+   "file": "docs/simulation/board/series-b/prereg/ENGINE.json",
+   "note": "The engine every compared run uses; refrozen only outcome-identically (ENGINE.json). The hash is the current files’, the same one the gate records."
+  }
+ },
+ "provenance": {
+  "config": "docs/simulation/board/series-b/lib/configs/1st.mjs",
+  "template": "legacy",
+  "generator": "docs/simulation/board/series-b/iteration1/simulate.mjs",
+  "generated": "Series B · Iteration 1 (baseline), seed \"iter1\", deterministic",
+  "prereg": null,
+  "run": "src/admin/data/simulation/seriesB-iteration1.json",
+  "runSha256": "984e49f9524cc7cb44058a82ad2f11804c7bba4e8324560384a2ba3b251427d7"
+ }
+}

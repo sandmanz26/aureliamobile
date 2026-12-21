@@ -74,6 +74,19 @@ for (const [id, k] of Object.entries(files)) {
       cmp(`${id} trend delta ${m.id}`, (await page.textContent(`[data-sim-trend-delta="${m.id}"]`))?.trim(), Trend.fmtDelta(m, s.points[m.id].delta))
     }
   }
+  // J447: the kept product path (trend.ts keptPath) and the Formula & variables drawer reading this run's manifest
+  // (manifests/<key>.json, rebuilt by the library and checked against the file).
+  cmp(`${id} trend kept path`, await page.getAttribute('[data-sim-trend-path]', 'data-sim-trend-path'), Trend.keptPath().map((x) => x.replace(/^.*-/, '')).join(','))
+  {
+    const man = JSON.parse(readFileSync(resolve(root, `docs/simulation/board/series-b/manifests/${k}.json`), 'utf8'))
+    await page.click('[data-sim-formula-open]')
+    await page.waitForSelector(`[data-sim-formula="${k}"]`, { timeout: 15000 })
+    cmp(`${id} formula rule`, await page.getAttribute('[data-sim-formula-rule]', 'data-sim-formula-rule').catch(() => null), man.rule.thresholds ? man.rule.id : null)
+    cmp(`${id} formula metrics`, String((await page.$$('[data-sim-formula-metric]')).length), String(man.metrics.length))
+    cmp(`${id} formula coach`, (await page.$$eval('[data-sim-formula-coach]', (xs) => xs.map((x) => x.getAttribute('data-sim-formula-coach')))).join(','), man.variables.coach.map((c) => c.id).join(','))
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('[data-sim-formula]', { state: 'detached', timeout: 5000 })
+  }
   // J444: Why, Coverage and Headroom on Results show the one export (seriesB-report.json), checked against the export
   // rebuilt here from the run files by the library itself (lib/snapshot.mjs), not against the page's own module.
   {
@@ -152,7 +165,8 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
   cmp('summary needs', (await page.$$eval('[data-sim-summary-need]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-need')))).join(','), want)
   cmp('summary UI notes held', (await page.textContent('[data-sim-summary-held]'))?.trim(), 'Held as notes')
   cmp('summary next', await page.getAttribute('[data-sim-summary-next]', 'data-sim-summary-next'), 'not-planned')
-  await page.keyboard.press('Escape'); await page.waitForTimeout(200)
+  // J447: wait for the sheet to leave (a fixed 200 ms raced a loaded dev server) rather than a fixed pause.
+  await page.keyboard.press('Escape'); await page.waitForSelector('[role="dialog"]', { state: 'detached', timeout: 5000 }).catch(() => {})
   cmp('summary Escape closes', await page.$('[role="dialog"]').then((x) => !!x), false)
   cmp('summary focus returns', await page.evaluate(() => document.activeElement?.hasAttribute('data-sim-summary-button') ?? false), true)
   await page.goto(`${url}/admin/simulation?summary=1`)

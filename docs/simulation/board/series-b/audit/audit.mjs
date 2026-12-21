@@ -587,6 +587,13 @@ for (const nn of NS_ALL.filter((k) => k >= 4)) {
   check('9 Library', 'Coverage: the denominators are the admin catalogue (4,058 AKPs, its wellness strategies) and the 125 StateFlips', R.catalogue.all === 4058 && R.catalogue.wellness > 943 && R.catalogue.stateflips === cat.stateflips.length, `${R.catalogue.wellness} / ${R.catalogue.all} / ${R.catalogue.stateflips}`)
   const asIs = R.runs.filter((r) => r.why.readings.canMove?.reality === 'asIs')
   check('9 Library', 'Headroom: under our rules the mood ceiling is the run itself', asIs.every((r) => { const m = r.headroom.metrics.find((x) => x.id === 'mood'); return m.ceiling === m.now && m.remainingPct === 0 }), asIs.map((r) => r.short).join(', '))
+  // J447: every run has its formula manifest, exactly what the library builds, and its seeds and run hash are the run's own.
+  const MF = await import('../lib/manifest.mjs')
+  const mts = await MF.loadTs(), eng = MF.engineOf()
+  const mOk = ORDER.every((k) => { const f = resolve(root, `docs/simulation/board/series-b/manifests/${k}.json`); return existsSync(f) && readFileSync(f, 'utf8') === MF.manifestJson(MF.manifestOf(k, { ts: mts, engine: eng })) })
+  check('9 Library', 'every run has a formula manifest (manifests/<key>.json) and it is exactly what the config, the run file and the registries give', mOk, ORDER.join(', '))
+  const seedOk = ORDER.every((k) => { const m = JSON.parse(readFileSync(resolve(root, `docs/simulation/board/series-b/manifests/${k}.json`), 'utf8')); const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${k}.json`), 'utf8')); return !d.iteration || JSON.stringify(m.variables.seeds.discovery.ids) === JSON.stringify(d.iteration.seeds.rows.map((r) => r.seed)) })
+  check('9 Library', 'a manifest’s discovery seeds are its run’s own seed ids (independent)', seedOk, ORDER.map((k) => `${k}`).join(', '))
 }
 
 const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }

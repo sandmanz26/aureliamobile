@@ -390,6 +390,10 @@ export const NEXT_PLAN_9: PlanItem[] = [
     detail: 'Each person makes about four choices per stage among about three practices: too few to tell the practices apart from their own check-ins, however finely read. What helped was evidence from other people. A 9th could test fewer practices per stage, or carrying a person’s evidence from one stage to the next.',
   },
   {
+    id: 'person-first', kind: 'change', title: 'Some days the person writes first', short: 'Not every chapter opens with the coach’s greeting.', when: '9th',
+    detail: 'The product owner (21 Dec 2026, J447), held for the next iteration, not built now: every chapter so far opens with the coach. Some exchanges should start with the person (a question, something that happened, asking to move tonight’s chapter), under the natural-conversation skill and its gate. Words and turn order only, no new UI.',
+  },
+  {
     id: 'pilot', kind: 'gap', title: 'Collect real check-ins per practice, across people', short: 'Which practices work for people in general is what the prior needs.', when: 'Pilot',
     detail: 'docs/pilot/REAL-CHECKIN-PILOT.md: a check-in after each chapter, with the practice it followed and the person’s need.',
   },

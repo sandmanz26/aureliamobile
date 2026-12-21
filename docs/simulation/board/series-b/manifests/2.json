@@ -1,0 +1,386 @@
+{
+ "schema": "aurelia.simulation.manifest/1",
+ "key": "2",
+ "id": "series-b-iteration-2",
+ "short": "2nd",
+ "label": "Iteration 2nd",
+ "n": 2,
+ "attempt": 1,
+ "request": "J416",
+ "baseline": {
+  "key": "1",
+  "id": "series-b-iteration-1",
+  "short": "1st"
+ },
+ "change": "When the brain has a new insight, the chapter’s After window shows it on an insight card, in every chapter it fires, instead of only in the playbook’s few insight-card chapters.",
+ "changed": [
+  "insight-card"
+ ],
+ "formula": {
+  "step": "Δ(metric, seed) = metric(new arm, seed) − metric(previous arm, seed): the same ten people, the same seed, the same reality; then the rule below over the paired Δs.",
+  "verdict": "same"
+ },
+ "rule": {
+  "id": "v2",
+  "title": "Rule v2: mood per person decides; end outcome and played guard (Holm)",
+  "judge": "src/admin/data/simulation/verdict.ts judge",
+  "preregistered": "docs/simulation/board/series-b/prereg/J430.json",
+  "text": "Better = paired by seed, new − previous: mood per person (each person’s mean felt change per check-in, averaged over people) better in more seeds than worse, median above 0, sign test p < 0.05; and no guard worse. Guards: the end outcome (StateFlip 2, stopped 1, safety pause 0) and chapters played, each worse only with more seeds worse and a Holm-adjusted p < 0.05. Worse = mood clearly worse, or a guard worse. Goal score and the rest are shown, never judged.",
+  "formula": "Better ⇔ mood clearly better ∧ no guard worse. Worse ⇔ mood clearly worse ∨ a guard worse.",
+  "thresholds": {
+   "p": 0.05,
+   "primary": "mood",
+   "guards": [
+    "end",
+    "played"
+   ],
+   "holm": "across the guards",
+   "clearlyBetter": "better > worse ∧ median Δ > 0 ∧ sign-test p < p",
+   "guardWorse": "worse > better ∧ Holm-adjusted p < p"
+  }
+ },
+ "tests": [
+  {
+   "id": "sign-holm",
+   "title": "Paired sign test per seed, Holm across the co-primaries and guards",
+   "file": "src/admin/data/simulation/verdict.ts tally, holm"
+  }
+ ],
+ "metrics": [
+  {
+   "id": "mood",
+   "title": "Mood per person: mean felt change per check-in, averaged over people",
+   "formula": "Each person's mean felt change per check-in, then the mean over the ten people; a step compares it paired by seed, new − previous.",
+   "expr": "mood = mean_p( mean_c( felt_after(c) − felt_before(c) ) )",
+   "role": "primary",
+   "better": "higher",
+   "digits": 3,
+   "field": "moodPerPerson",
+   "value": {
+    "prev": 0.6548,
+    "now": 0.6548,
+    "delta": 0,
+    "mark": "same"
+   }
+  },
+  {
+   "id": "retention",
+   "title": "Retention: chapters played, all ten people",
+   "formula": "Chapters played by all ten people together in the run's days.",
+   "expr": "played = Σ_p chapters_played(p)",
+   "role": "primary",
+   "better": "higher",
+   "digits": 2,
+   "field": "played",
+   "value": {
+    "prev": 126.5,
+    "now": 126.5,
+    "delta": 0,
+    "mark": "same"
+   }
+  },
+  {
+   "id": "end-outcome",
+   "title": "End outcome: StateFlip 2, stopped 1, safety pause 0, summed",
+   "formula": "Each person's end on one scale (reached their StateFlip 2, stopped 1, safety pause 0), summed over the ten.",
+   "expr": "end = 2·flips + 1·stopped + 0·paused",
+   "role": "guard",
+   "better": "higher",
+   "digits": 2,
+   "field": "endScore",
+   "value": {
+    "prev": 10.1,
+    "now": 10.1,
+    "delta": 0,
+    "mark": "same"
+   }
+  },
+  {
+   "id": "stopped",
+   "title": "Stopped: people who missed too many days in a row",
+   "formula": "People who missed too many days in a row and stopped. Fewer is better.",
+   "expr": "stopped = Σ_p [missed_in_a_row(p) ≥ limit]",
+   "role": "diagnostic",
+   "better": "lower",
+   "digits": 2,
+   "field": "drop",
+   "value": {
+    "prev": 2.6,
+    "now": 2.6,
+    "delta": 0,
+    "mark": "same"
+   }
+  },
+  {
+   "id": "stateflips",
+   "title": "StateFlips reached: people of ten who reached their goal",
+   "formula": "People of ten who reached their StateFlip goal.",
+   "expr": "flips = Σ_p [reached(p)]",
+   "role": "diagnostic",
+   "better": "higher",
+   "digits": 2,
+   "field": "flip",
+   "value": {
+    "prev": 3.75,
+    "now": 3.75,
+    "delta": 0,
+    "mark": "same"
+   }
+  },
+  {
+   "id": "safety-pauses",
+   "title": "Safety pauses: rate per chapter played, count beside it",
+   "formula": "Safety pauses divided by chapters played, per arm and seed (rule v3.1); the count is shown beside it.",
+   "expr": "pauseRate = pauses ÷ played (0 when played = 0)",
+   "role": "guard",
+   "better": "lower",
+   "digits": 3,
+   "field": "pauseRate"
+  },
+  {
+   "id": "owner-cost-chapter",
+   "title": "Cost to make one chapter (AI, chapter builds)",
+   "formula": "AI cost of the chapters built, divided by chapters played (chat not priced).",
+   "expr": "perChapter = usd ÷ played",
+   "role": "reported",
+   "better": "lower",
+   "digits": 3,
+   "owner": "perChapter",
+   "value": {
+    "prev": 0.3746,
+    "now": 0.3746,
+    "delta": 0,
+    "mark": "same"
+   }
+  },
+  {
+   "id": "owner-cost-flip",
+   "title": "Cost to help one person reach their StateFlip",
+   "formula": "AI cost divided by the people who reached their StateFlip.",
+   "expr": "perFlip = usd ÷ flips",
+   "role": "reported",
+   "better": "lower",
+   "digits": 2,
+   "owner": "perFlip"
+  },
+  {
+   "id": "owner-profit",
+   "title": "Profit per person helped at the report’s price",
+   "formula": "The Cost report's price per person helped minus the cost per person helped.",
+   "expr": "profit = price − usd ÷ flips",
+   "role": "reported",
+   "better": "higher",
+   "digits": 2,
+   "owner": "profit"
+  },
+  {
+   "id": "owner-break-even",
+   "title": "When we start making money (the report’s stage rule)",
+   "formula": "The first stage (1 to 3) where price − cost per person helped × the stage's cost factor is ≥ 0.",
+   "expr": "stage = min s : price − perFlip·costFactor(s) ≥ 0",
+   "role": "reported",
+   "better": "higher",
+   "digits": 0,
+   "owner": "stage"
+  },
+  {
+   "id": "cost-ticker",
+   "title": "Cost ticker: the AI cost of each person, chapter by chapter",
+   "formula": "Running AI cost per person, chapter by chapter.",
+   "expr": "ticker(p, k) = Σ_{i ≤ k} cost(chapter_i)",
+   "role": "reported",
+   "better": null,
+   "digits": null
+  }
+ ],
+ "variables": {
+  "seeds": {
+   "discovery": {
+    "count": 20,
+    "first": "iter1",
+    "last": "seed-20",
+    "ids": [
+     "iter1",
+     "seed-02",
+     "seed-03",
+     "seed-04",
+     "seed-05",
+     "seed-06",
+     "seed-07",
+     "seed-08",
+     "seed-09",
+     "seed-10",
+     "seed-11",
+     "seed-12",
+     "seed-13",
+     "seed-14",
+     "seed-15",
+     "seed-16",
+     "seed-17",
+     "seed-18",
+     "seed-19",
+     "seed-20"
+    ]
+   },
+   "people": 10,
+   "pairing": "every arm paired by seed (assertPaired)"
+  },
+  "reality": {
+   "judged": {
+    "id": "asIs",
+    "label": "Our rules"
+   },
+   "other": {
+    "id": "A-card",
+    "label": "+ assumption A-card",
+    "values": {
+     "CARD_NEW": 0.04,
+     "CARD_REPEAT": -0.02
+    }
+   }
+  },
+  "world": [
+   {
+    "id": "personas",
+    "title": "The ten named personas (voices, traits, routines)",
+    "worldKind": "people"
+   },
+   {
+    "id": "needs",
+    "title": "Needs: each persona’s bad state and the StateFlip it aims for",
+    "worldKind": "people"
+   },
+   {
+    "id": "data-sources",
+    "title": "Connected sources: watch, calendar and to-do example readings",
+    "worldKind": "people"
+   }
+  ],
+  "coach": [
+   {
+    "id": "data-signals",
+    "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+    "coachKind": "engine",
+    "since": "1st",
+    "request": "J406",
+    "changed": false
+   },
+   {
+    "id": "change-sheet",
+    "title": "Change sheet: the person picks what goes into the next chapter",
+    "coachKind": "engine",
+    "since": "1st",
+    "request": "J408",
+    "changed": false
+   },
+   {
+    "id": "natural-turns",
+    "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+    "coachKind": "engine",
+    "since": "1st (J423, J429, all iterations)",
+    "request": "J429",
+    "changed": false
+   },
+   {
+    "id": "referral-bridge",
+    "title": "A short bridge before a referral; the referral itself never delayed",
+    "coachKind": "engine",
+    "since": "8th (step 0, all iterations)",
+    "request": "J440",
+    "changed": false
+   },
+   {
+    "id": "insight-card",
+    "title": "Insight on a card after the chapter it fires in",
+    "coachKind": "mode",
+    "since": "2nd",
+    "request": "J416",
+    "changed": true,
+    "params": {
+     "assumption": "A-card"
+    }
+   },
+   {
+    "id": "learner-v1",
+    "title": "Learner L-v1: Beta weight per practice, Thompson draw",
+    "coachKind": "learner",
+    "since": "1st (variant)",
+    "request": "J414",
+    "changed": false,
+    "params": {
+     "learner": "L-v1",
+     "values": {
+      "NEG_WEIGHT": 2,
+      "POS_WEIGHT": 1,
+      "POINTS_PER_OBS": 2,
+      "PRIOR_A": 2,
+      "PRIOR_B": 2,
+      "SUPPORT_SHARE": 0.25
+     }
+    }
+   }
+  ],
+  "learner": {
+   "learner": "L-v1",
+   "values": {
+    "NEG_WEIGHT": 2,
+    "POS_WEIGHT": 1,
+    "POINTS_PER_OBS": 2,
+    "PRIOR_A": 2,
+    "PRIOR_B": 2,
+    "SUPPORT_SHARE": 0.25
+   }
+  },
+  "power": {
+   "file": "src/admin/data/simulation/seriesB-power.json",
+   "seeds": "pw2-001 … pw2-400",
+   "seedsTotal": 400,
+   "resamples": 2000,
+   "adopted": 20,
+   "bars": null,
+   "null": "resampled"
+  },
+  "cost": {
+   "source": "src/admin/data/chapters.ts mediaCostAt (src/admin/data/costModel.ts)",
+   "preset": "Balanced",
+   "stage": 1,
+   "chatPriced": false,
+   "perChapterByMinutes": {
+    "3": 0.1606,
+    "4": 0.2277,
+    "6": 0.2817,
+    "8": 0.3758
+   },
+   "reportPrice": 19.99,
+   "stageCostFactor": {
+    "1": 1,
+    "2": 0.58,
+    "3": 0.26
+   }
+  },
+  "engine": {
+   "frozen": "37ddcf2",
+   "refrozen": [
+    "J435",
+    "J436",
+    "J438",
+    "J439",
+    "J440",
+    "J446"
+   ],
+   "files": 27,
+   "hash": "8b59a9bfc5ef0b93",
+   "file": "docs/simulation/board/series-b/prereg/ENGINE.json",
+   "note": "The engine every compared run uses; refrozen only outcome-identically (ENGINE.json). The hash is the current files’, the same one the gate records."
+  }
+ },
+ "provenance": {
+  "config": "docs/simulation/board/series-b/lib/configs/2nd.mjs",
+  "template": "legacy",
+  "generator": "docs/simulation/board/series-b/iteration2/simulate.mjs",
+  "generated": "Series B · Iteration 2 (one change: every new insight on a card), seed \"iter1\", deterministic",
+  "prereg": null,
+  "run": "src/admin/data/simulation/seriesB-iteration2.json",
+  "runSha256": "b1296fc69391891e9366bd87a806403ccbcdcfaacc0854c43411b6c9e3a150bb"
+ }
+}

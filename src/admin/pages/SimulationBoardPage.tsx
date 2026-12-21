@@ -71,6 +71,8 @@ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare
 import { PilotNextStep } from './SimulationPilotStep'
 import { PersonaPsych, PsychCoverageLine } from './SimulationPsych'
 import { HeaderTrend } from './SimulationTrend'
+import { trendFixture as makeTrendFixture } from '../data/simulation/trendFixture'
+import { BUILD } from '../../lib/build'
 import { ProgressSummarySheet, SummaryButton } from './SimulationSummary'
 import { RELEASES } from '../../versions/releases'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
@@ -1300,6 +1302,9 @@ export function SimulationBoardPage() {
   // U313: the iteration can be linked (`?it=`); an old id (Iteration 4th (rerun)) resolves to the iteration it is now part of.
   const itParam = params.get('it')
   const itId = resolveIterationId(itParam ?? DEFAULT_ITERATION.id)
+  // J447: `?trend=fixture30` shows the header trend on a synthetic N-step fixture (review only; never on production).
+  const fixtureN = BUILD.environment !== 'production' ? Number(params.get('trend')?.match(/^fixture(\d+)$/)?.[1] ?? 0) : 0
+  const trendFixture = useMemo(() => (fixtureN ? makeTrendFixture(fixtureN) : null), [fixtureN])
   const setItId = (id: string) => setParams((q) => { const n = new URLSearchParams(q); n.set('it', id); return n }, { replace: true })
   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
   // J437: the progress summary opens from the header button or from the URL (`?summary=1`), so it can be shared.
@@ -1331,7 +1336,7 @@ export function SimulationBoardPage() {
           </div>
         }
       />
-      <HeaderTrend selected={it.id} onSelect={setItId} />
+      <HeaderTrend selected={trendFixture ? (trendFixture.steps.some((x) => x.id === itParam) ? itParam! : trendFixture.steps.at(-1)!.id) : it.id} onSelect={setItId} trend={trendFixture ?? undefined} />
       <ProgressSummarySheet open={summary} onClose={() => setSummary(false)} />
       {error ? (
         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>

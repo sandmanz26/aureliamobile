@@ -1,0 +1,1338 @@
+From 7b9cb8a7b0c2e4670c2d4d51a131671580088836 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 01:06:23 +0000
+Subject: [PATCH] J447: Simulation Board header trend for 20 to 50 steps (kept
+ product path + iterations x measures grid, scrolls in its own box,
+ ?trend=fixtureN on staging); a formula manifest per run
+ (series-b/manifests/<key>.json from lib/manifest.mjs, every formula,
+ threshold and variable; tested against the runs; summarised in the export;
+ Formula & variables drawer); pipeline writes manifests and shots into the
+ repo; 9th plan item: the person writes first
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/simulation/board/LIBRARY.md b/docs/simulation/board/LIBRARY.md
+index 633fd17..b16ff23 100644
+--- a/docs/simulation/board/LIBRARY.md
++++ b/docs/simulation/board/LIBRARY.md
+@@ -16,7 +16,11 @@ is what the board's Coverage, Why and Headroom, the progress summary and the PDF
+ 2. **Dashboard and Simulation Board metrics stay separate** (not aligned, by decision).
+ 3. **One data source, no bias**: the board, the progress summary and the PDF read the same export; no number is computed
+    twice in two places (`library.test.ts` rebuilds the export from the run files and checks every number the PDF prints).
+-4. Every earlier rule still holds: pre-registration committed and pushed before a run, the exact null for a power check
++4. **No backend yet, so every generated record is a file in the repo** (the product owner, 21 Dec 2026, J447): runs,
++   reports, manifests, audits and the key screenshots are committed, never left only in a scratchpad. The pipeline's
++   `manifest` step writes `series-b/manifests/<key>.json`; its `shots` step writes
++   `docs/reports/simulation-iterations/shots/` (webp when ImageMagick is there).
++5. Every earlier rule still holds: pre-registration committed and pushed before a run, the exact null for a power check
+    (`D-null-exact`), confirmation on fresh seeds, the naturalness gate on every seed, the phrasebook, A-resp primary
+    from the 8th with our rules as the null check (O84).
+ 
+@@ -69,7 +73,7 @@ node docs/simulation/board/series-b/lib/build.mjs 8a1 --check --workers 4   # on
+ Steps: **prereg** (refuses a config whose pre-registration is not committed and on `origin/web_app`) → **words**
+ (phrasebook PRE-check: every line the attempt's phone would show on its planned seeds must already be reviewed in
+ `phrasebook.json`; new lines are written to `lib/drafts/<key>/words-to-review.json` for the natural-conversation read
+-BEFORE the run, so no second words pass is needed) → **power** → **run** → **trend** → **oracle** → **report** → **gate**
++BEFORE the run, so no second words pass is needed) → **power** → **run** → **manifest** (the run's formula manifest, J447) → **trend** → **oracle** → **report** → **gate**
+ (every seed, workers) → **audit** → **probe** → **shots** (1440 and 375) → **records** (draft registry entry, J and U rows
+ and request-file skeleton in `lib/drafts/<key>/`, git-ignored, for the agent to finish). Seeds run on worker threads
+ (`SIM_WORKERS` or `--workers`; the output is the same for any count).
+@@ -157,3 +161,45 @@ modules that never act) and tags each missed day by cause (`life` when the day's
+ `product`). Read-only; writes `audit/mapping.json`. `akpGraph(file, { admin })` builds the graph on the admin catalogue
+ (4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
+ `docs/requests/J446-mapping-and-naturalness-recap.md`.
++
++## Formula manifests (J447)
++
++The product owner (21 Dec 2026, translated): *"Make sure everything uses a formula: each iteration has a formula and the
++variables it carries; those must be stored in JSON so we can see them quickly at any time."*
++
++Every run has **`series-b/manifests/<key>.json`** (`1`, `2`, `3`, `4`, `5`, `5b`, `6`, `7a1`, `8a1`), written by
++`node docs/simulation/board/series-b/lib/manifest.mjs [key …] --write | --check` and by the pipeline's `manifest` step.
++It is built from the config, the committed run file, the registries, `assumptions/ASSUMPTIONS.json`, `prereg/ENGINE.json`,
++`verdict.ts`'s rule constants and the cost model (`src/admin/data/simulation/manifestTs.ts`); nothing is retyped and no run
++changes. Schema `aurelia.simulation.manifest/1`:
++
++| Field | What it holds |
++| --- | --- |
++| `key`, `id`, `short`, `label`, `n`, `attempt`, `request`, `change`, `changed` | which run, and what it changed |
++| `baseline` | the run it is compared with (`key`, `id`, `short`), `null` for the 1st |
++| `formula.step`, `formula.verdict` | Δ(metric, seed) = new − previous on the same seed and reality; the verdict it got |
++| `rule` | `id` (v2, v3.1, none), the rule as a formula, every threshold (`p`, co-primaries, guards, `moodMargin`, `careGuard`, how Holm is applied, what "clearly better", "held" and "guard worse" mean), the judge and the pre-registration |
++| `tests` | the statistical tests used (sign test with Holm, the exact null, confirmation on fresh seeds) |
++| `metrics[]` | each metric's plain-words `formula` and its `expr` (from the metrics registry), role, which way is better, and this run's before → after where the trend carries it |
++| `variables.seeds` | discovery and confirmation seed ids (all of them), people, pairing |
++| `variables.reality` | the judged reality and its other reading, with the assumption's numeric values (A-resp, A-card) |
++| `variables.world[]` | every world module, with its registered assumption's `values` (A-life, A-voice, A-pace, A-day, A-cohort) |
++| `variables.coach[]` | every coach module on, its kind, whether this run changed it, and its parameters (hook options, learner, prior cohorts, learner values) |
++| `variables.learner`, `power`, `sensitivity` | the learner record, the power check (seeds, resamples, adopted N, bars, null) and the sensitivity arm |
++| `variables.cost` | the cost model's prices: a chapter at 3, 4, 6 and 8 minutes, the report's price per person helped, stage cost factors; chat not priced |
++| `variables.engine` | the frozen engine (`37ddcf2`), its refreezes, and the hash of its files (the same hash the gate records) |
++| `provenance` | config file, template, generator, the run's `generated` line, pre-registration, run file and its sha256 |
++
++The one export carries a summary per run (`runs[].manifest`: file, rule, p, seeds, reality, module counts, engine hash,
++run sha256). The board shows the full file in **Formula & variables** (the header trend's Formula button, for the selected
++iteration; `src/admin/pages/SimulationFormula.tsx`, loaded lazily). Tests: `src/admin/data/simulation/manifest.test.ts`
++(every run has a manifest, it is exactly what the library builds, its seeds, baseline, rule, reality, learner, verdict
++and run hash are the run's own; the export's summaries) and two `audit.mjs` checks in group 9.
++
++## The header trend for any number of steps (J447)
++
++The product owner: "when there are e.g. 20 iterations it will be very confusing." The header now shows (1) the **kept
++product path** (`trend.ts keptPath`: back from the latest Better step along each baseline, Same steps folded in; today
++1st → 3rd → 5th·2 → 7th → 8th) with the running sum of the kept steps' paired changes for mood and retention, and (2) a
++compact **iterations × measures grid** that scrolls inside its own box and opens on the latest steps, one verdict glyph per
++column, dropped steps faded or hidden. Review it at any N with `?trend=fixture30` (or `fixture50`; never on production).
+diff --git a/docs/simulation/board/series-b/audit/audit.mjs b/docs/simulation/board/series-b/audit/audit.mjs
+index 16668d0..8a74a6b 100644
+--- a/docs/simulation/board/series-b/audit/audit.mjs
++++ b/docs/simulation/board/series-b/audit/audit.mjs
+@@ -587,6 +587,13 @@ for (const nn of NS_ALL.filter((k) => k >= 4)) {
+   check('9 Library', 'Coverage: the denominators are the admin catalogue (4,058 AKPs, its wellness strategies) and the 125 StateFlips', R.catalogue.all === 4058 && R.catalogue.wellness > 943 && R.catalogue.stateflips === cat.stateflips.length, `${R.catalogue.wellness} / ${R.catalogue.all} / ${R.catalogue.stateflips}`)
+   const asIs = R.runs.filter((r) => r.why.readings.canMove?.reality === 'asIs')
+   check('9 Library', 'Headroom: under our rules the mood ceiling is the run itself', asIs.every((r) => { const m = r.headroom.metrics.find((x) => x.id === 'mood'); return m.ceiling === m.now && m.remainingPct === 0 }), asIs.map((r) => r.short).join(', '))
++  // J447: every run has its formula manifest, exactly what the library builds, and its seeds and run hash are the run's own.
++  const MF = await import('../lib/manifest.mjs')
++  const mts = await MF.loadTs(), eng = MF.engineOf()
++  const mOk = ORDER.every((k) => { const f = resolve(root, `docs/simulation/board/series-b/manifests/${k}.json`); return existsSync(f) && readFileSync(f, 'utf8') === MF.manifestJson(MF.manifestOf(k, { ts: mts, engine: eng })) })
++  check('9 Library', 'every run has a formula manifest (manifests/<key>.json) and it is exactly what the config, the run file and the registries give', mOk, ORDER.join(', '))
++  const seedOk = ORDER.every((k) => { const m = JSON.parse(readFileSync(resolve(root, `docs/simulation/board/series-b/manifests/${k}.json`), 'utf8')); const d = JSON.parse(readFileSync(resolve(root, `src/admin/data/simulation/seriesB-iteration${k}.json`), 'utf8')); return !d.iteration || JSON.stringify(m.variables.seeds.discovery.ids) === JSON.stringify(d.iteration.seeds.rows.map((r) => r.seed)) })
++  check('9 Library', 'a manifest’s discovery seeds are its run’s own seed ids (independent)', seedOk, ORDER.map((k) => `${k}`).join(', '))
+ }
+ 
+ const summary = { checks: checks.length, pass: checks.filter((c) => c.ok).length, fail: checks.filter((c) => !c.ok).length }
+diff --git a/docs/simulation/board/series-b/audit/page-probe.mjs b/docs/simulation/board/series-b/audit/page-probe.mjs
+index 8384054..1b35ba1 100644
+--- a/docs/simulation/board/series-b/audit/page-probe.mjs
++++ b/docs/simulation/board/series-b/audit/page-probe.mjs
+@@ -74,6 +74,19 @@ for (const [id, k] of Object.entries(files)) {
+       cmp(`${id} trend delta ${m.id}`, (await page.textContent(`[data-sim-trend-delta="${m.id}"]`))?.trim(), Trend.fmtDelta(m, s.points[m.id].delta))
+     }
+   }
++  // J447: the kept product path (trend.ts keptPath) and the Formula & variables drawer reading this run's manifest
++  // (manifests/<key>.json, rebuilt by the library and checked against the file).
++  cmp(`${id} trend kept path`, await page.getAttribute('[data-sim-trend-path]', 'data-sim-trend-path'), Trend.keptPath().map((x) => x.replace(/^.*-/, '')).join(','))
++  {
++    const man = JSON.parse(readFileSync(resolve(root, `docs/simulation/board/series-b/manifests/${k}.json`), 'utf8'))
++    await page.click('[data-sim-formula-open]')
++    await page.waitForSelector(`[data-sim-formula="${k}"]`, { timeout: 15000 })
++    cmp(`${id} formula rule`, await page.getAttribute('[data-sim-formula-rule]', 'data-sim-formula-rule').catch(() => null), man.rule.thresholds ? man.rule.id : null)
++    cmp(`${id} formula metrics`, String((await page.$$('[data-sim-formula-metric]')).length), String(man.metrics.length))
++    cmp(`${id} formula coach`, (await page.$$eval('[data-sim-formula-coach]', (xs) => xs.map((x) => x.getAttribute('data-sim-formula-coach')))).join(','), man.variables.coach.map((c) => c.id).join(','))
++    await page.keyboard.press('Escape')
++    await page.waitForSelector('[data-sim-formula]', { state: 'detached', timeout: 5000 })
++  }
+   // J444: Why, Coverage and Headroom on Results show the one export (seriesB-report.json), checked against the export
+   // rebuilt here from the run files by the library itself (lib/snapshot.mjs), not against the page's own module.
+   {
+@@ -152,7 +165,8 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
+   cmp('summary needs', (await page.$$eval('[data-sim-summary-need]', (xs) => xs.map((x) => x.getAttribute('data-sim-summary-need')))).join(','), want)
+   cmp('summary UI notes held', (await page.textContent('[data-sim-summary-held]'))?.trim(), 'Held as notes')
+   cmp('summary next', await page.getAttribute('[data-sim-summary-next]', 'data-sim-summary-next'), 'not-planned')
+-  await page.keyboard.press('Escape'); await page.waitForTimeout(200)
++  // J447: wait for the sheet to leave (a fixed 200 ms raced a loaded dev server) rather than a fixed pause.
++  await page.keyboard.press('Escape'); await page.waitForSelector('[role="dialog"]', { state: 'detached', timeout: 5000 }).catch(() => {})
+   cmp('summary Escape closes', await page.$('[role="dialog"]').then((x) => !!x), false)
+   cmp('summary focus returns', await page.evaluate(() => document.activeElement?.hasAttribute('data-sim-summary-button') ?? false), true)
+   await page.goto(`${url}/admin/simulation?summary=1`)
+diff --git a/docs/simulation/board/series-b/lib/manifest.mjs b/docs/simulation/board/series-b/lib/manifest.mjs
+new file mode 100644
+index 0000000..7000a82
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/manifest.mjs
+@@ -0,0 +1,171 @@
++// The formula manifest of a run (J447). The product owner (21 Dec 2026, translated): "make sure everything uses a formula:
++// each iteration has a formula and variables it carries; those must be stored in JSON so we can see them quickly at any
++// time." One JSON per run, written into the repo (no backend yet: every generated record is a file in git):
++//   docs/simulation/board/series-b/manifests/<key>.json
++// It says, for one run: every metric's formula (plain words + expression), the verdict rule with its thresholds, every
++// variable and parameter with its value (seeds and their ids, the world and its assumptions' numeric values, the coach
++// modules on and their parameters, the learner's settings, the cost model's prices, the engine hash, the generator) and
++// the baseline. Built from the config, the committed run file and the registries; nothing is retyped and no run changes.
++// src/admin/data/simulation/manifest.test.ts rebuilds every manifest and checks its values against the run file.
++//   node docs/simulation/board/series-b/lib/manifest.mjs --write | --check
++import { createHash } from 'node:crypto'
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { CONFIGS } from './configs/index.mjs'
++import { COACH } from './coach/index.mjs'
++import { WORLD } from './world/index.mjs'
++import { METRICS } from './metrics/index.mjs'
++import { RULES } from './rules/index.mjs'
++import { pick } from './registry.mjs'
++
++const here = dirname(fileURLToPath(import.meta.url))
++const ROOT = resolve(here, '../../../../..')
++const SERIES = resolve(here, '..')
++const SIM = resolve(ROOT, 'src/admin/data/simulation')
++export const MANIFESTS = resolve(SERIES, 'manifests')
++export const SCHEMA = 'aurelia.simulation.manifest/1'
++const ORDER = ['1', '2', '3', '4', '5', '5b', '6', '7a1', '8a1']
++const SHORT = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', '5b': '5th·2', 6: '6th', '7a1': '7th', '8a1': '8th' }
++const rel = (p) => p.replace(`${ROOT}/`, '')
++const sha = (buf) => createHash('sha256').update(buf).digest('hex')
++
++/** The engine hash exactly as the gate computes it (lib/gate.mjs): the frozen files' own hashes, sorted. */
++export function engineOf(readText = (f) => readFileSync(resolve(ROOT, f))) {
++  const E = JSON.parse(readFileSync(resolve(SERIES, 'prereg/ENGINE.json'), 'utf8'))
++  const hash = sha(Object.keys(E.files).sort().map((f) => `${f}:${sha(readText(f))}`).join('\n')).slice(0, 16)
++  return { frozen: E.frozen, refrozen: (E.refrozen ?? []).map((r) => r.ref), files: Object.keys(E.files).length, hash, file: 'docs/simulation/board/series-b/prereg/ENGINE.json' }
++}
++
++/** The verdict rule a run is judged by, with every threshold, from verdict.ts's own constants (passed in). */
++function ruleOf(id, ts) {
++  if (id === 'none') return { id: 'none', title: 'Baseline: not judged', thresholds: null }
++  const r = pick(RULES, id)
++  const R = id === 'v2' ? ts.RULE : id === 'v3' ? ts.RULE3 : ts.RULE3_1
++  const base = { id, title: r.title, judge: `${r.file} ${r.judge}`, preregistered: r.prereg, text: R.text }
++  if (id === 'v2') {
++    return { ...base, formula: 'Better ⇔ mood clearly better ∧ no guard worse. Worse ⇔ mood clearly worse ∨ a guard worse.', thresholds: { p: R.p, primary: R.primary, guards: R.secondaries, holm: 'across the guards', clearlyBetter: 'better > worse ∧ median Δ > 0 ∧ sign-test p < p', guardWorse: 'worse > better ∧ Holm-adjusted p < p' } }
++  }
++  return {
++    ...base,
++    formula: 'Better ⇔ (mood clearly better ∧ retention held) ∨ (retention clearly better ∧ mood held), and no guard worse. Mixed ⇔ one clearly better but the other not held or a guard worse.',
++    thresholds: {
++      p: R.p, coPrimaries: R.coPrimaries, guards: R.guards, moodMargin: R.moodMargin, careGuard: R.careGuard ?? 'count', from: R.from,
++      holm: 'across the two co-primaries; separately across the two guards',
++      clearlyBetter: 'better > worse ∧ median Δ > 0 ∧ Holm-adjusted p < p',
++      held: 'not (worse > better ∧ unadjusted p < p); mood also median Δ ≥ −moodMargin',
++      guardWorse: 'worse > better ∧ Holm-adjusted p < p',
++    },
++  }
++}
++
++const TREND_METRIC = { mood: 'mood', retention: 'played', 'end-outcome': 'end', stopped: 'drop', stateflips: 'flip', 'owner-cost-chapter': 'perChapter' }
++
++/** One run's manifest. `ts` carries verdict.ts's RULE/RULE3/RULE3_1 and the cost model (the test passes them itself). */
++export function manifestOf(key, { ts, read = (p) => JSON.parse(readFileSync(p, 'utf8')), readBuf = (p) => readFileSync(p), engine = engineOf() } = {}) {
++  const cfg = CONFIGS[key]
++  if (!cfg) throw new Error(`no config ${key}`)
++  const runFile = resolve(SIM, `seriesB-iteration${key}.json`)
++  const d = read(runFile)
++  const it = d.iteration ?? null
++  const A = Object.fromEntries(read(resolve(SERIES, 'assumptions/ASSUMPTIONS.json')).assumptions.map((a) => [a.id, a]))
++  const trend = read(resolve(SIM, 'seriesB-trend.json'))
++  const step = trend.steps.find((s) => s.id === cfg.id) ?? null
++  const power = cfg.power ? read(resolve(SIM, cfg.power)) : null
++  const confirm = it?.confirmation?.seeds ?? null
++  const discovery = it ? it.seeds.rows.map((r) => r.seed) : [/seed "([^"]+)"/.exec(d.generated)?.[1] ?? 'iter1']
++  const seedSet = (ids) => ({ count: ids.length, first: ids[0], last: ids.at(-1), ids })
++  const coach = cfg.product.map((id) => {
++    const m = pick(COACH, id)
++    const params = { ...(m.options ? { options: m.options } : {}), ...(m.hook ? { hook: m.hook } : {}), ...(m.learner ? { learner: m.learner } : {}), ...(m.assumption ? { assumption: m.assumption } : {}) }
++    if (m.learner && A[m.learner]) params.values = A[m.learner].values
++    if (m.record) params.record = m.record
++    return { id, title: m.title, coachKind: m.coachKind, since: m.since, request: m.request ?? null, changed: (cfg.changed ?? []).includes(id), ...(Object.keys(params).length ? { params } : {}) }
++  })
++  const world = cfg.world.map((id) => {
++    const w = pick(WORLD, id)
++    const a = w.assumption ? A[w.assumption] : null
++    return { id, title: w.title, worldKind: w.worldKind, ...(a ? { assumption: { id: a.id, since: a.since, where: a.where, what: a.what, values: a.values } } : {}) }
++  })
++  // The realities the run reads: the judged one and its other reading, with their assumptions' values.
++  const realityAssumption = (r) => (r === 'A-resp' ? A['A-resp'] : r === 'A-card' ? A['A-card'] : null)
++  const reality = Object.fromEntries(Object.entries(cfg.reality).map(([k, r]) => {
++    const a = realityAssumption(r)
++    return [k, { id: r, label: r === 'asIs' ? 'Our rules' : `+ assumption ${r}`, ...(a ? { values: a.values } : {}) }]
++  }))
++  const metrics = Object.values(METRICS).map((m) => ({ id: m.id, title: m.title, formula: m.formula, expr: m.expr, role: m.role, better: m.up === undefined ? null : m.up ? 'higher' : 'lower', digits: m.digits ?? null, ...(m.field ? { field: m.field } : {}), ...(m.owner ? { owner: m.owner } : {}), ...(step && TREND_METRIC[m.id] ? { value: { prev: step.points[TREND_METRIC[m.id]].prev, now: step.points[TREND_METRIC[m.id]].now, delta: step.points[TREND_METRIC[m.id]].delta, mark: step.points[TREND_METRIC[m.id]].mark } } : {}) }))
++  const tests = ['sign-holm', ...(cfg.powerNull || cfg.prereg?.includes('iteration8') ? ['exact-null'] : []), ...(confirm ? ['confirmation'] : [])].map((id) => { const r = pick(RULES, id); return { id, title: r.title, file: r.file } })
++  const cost = ts.cost
++  return {
++    schema: SCHEMA,
++    key, id: cfg.id, short: SHORT[key], label: cfg.label, n: cfg.n, attempt: cfg.attempt ?? 1, request: cfg.request,
++    baseline: cfg.baseline ? { key: cfg.baseline, id: CONFIGS[cfg.baseline].id, short: SHORT[cfg.baseline] } : null,
++    change: cfg.change ?? it?.change ?? null,
++    changed: cfg.changed ?? [],
++    formula: {
++      step: 'Δ(metric, seed) = metric(new arm, seed) − metric(previous arm, seed): the same ten people, the same seed, the same reality; then the rule below over the paired Δs.',
++      verdict: step?.verdict ?? (cfg.baseline ? null : 'baseline'),
++    },
++    rule: ruleOf(cfg.rule, ts),
++    tests,
++    metrics,
++    variables: {
++      seeds: { discovery: seedSet(discovery), ...(confirm ? { confirmation: seedSet(confirm) } : {}), people: Array.isArray(d.personas) ? d.personas.length : null, pairing: 'every arm paired by seed (assertPaired)' },
++      reality,
++      world,
++      coach,
++      learner: it?.learner ?? coach.find((c) => c.coachKind === 'learner')?.params ?? null,
++      ...(cfg.sensitivity ? { sensitivity: cfg.sensitivity } : {}),
++      power: power ? { file: rel(resolve(SIM, cfg.power)), seeds: power.seeds ?? null, seedsTotal: power.seedsTotal ?? null, resamples: power.resamples ?? null, adopted: power.adopted ?? it?.power?.adopted ?? null, bars: power.bars ?? null, null: cfg.powerNull ?? (tests.some((t) => t.id === 'exact-null') ? 'exact' : 'resampled') } : null,
++      cost: { source: cost.source, preset: cost.preset, stage: cost.stage, chatPriced: false, perChapterByMinutes: cost.perChapterByMinutes, reportPrice: cost.reportPrice, stageCostFactor: cost.stageCostFactor },
++      engine: { ...engine, note: 'The engine every compared run uses; refrozen only outcome-identically (ENGINE.json). The hash is the current files’, the same one the gate records.' },
++    },
++    provenance: {
++      config: `docs/simulation/board/series-b/lib/configs/${key === '1' ? '1st' : key === '2' ? '2nd' : key === '3' ? '3rd' : /^\d$/.test(key) ? `${key}th` : key}.mjs`,
++      template: cfg.template,
++      generator: cfg.template === 'legacy' ? `docs/simulation/board/series-b/${cfg.script}` : `docs/simulation/board/series-b/lib/templates/${cfg.template}.mjs`,
++      generated: d.generated,
++      prereg: cfg.prereg ? `docs/simulation/board/series-b/prereg/${cfg.prereg}.json` : null,
++      run: rel(runFile),
++      runSha256: sha(readBuf(runFile)),
++    },
++  }
++}
++
++/** The short form the one export (seriesB-report.json) carries per run. */
++export const manifestSummary = (m) => ({
++  file: `docs/simulation/board/series-b/manifests/${m.key}.json`,
++  rule: m.rule.id, p: m.rule.thresholds?.p ?? null,
++  seeds: m.variables.seeds.discovery.count, confirmation: m.variables.seeds.confirmation?.count ?? null,
++  reality: m.variables.reality.judged.id, coach: m.variables.coach.length, world: m.variables.world.length,
++  engine: m.variables.engine.hash, runSha256: m.provenance.runSha256,
++})
++
++/** verdict.ts's constants and the cost model, read through vite (the test imports them directly). */
++export async function loadTs() {
++  const { createServer } = await import('vite')
++  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
++  const v = await server.ssrLoadModule('/src/admin/data/simulation/verdict.ts')
++  const c = await server.ssrLoadModule('/src/admin/data/simulation/manifestTs.ts')
++  await server.close()
++  return { RULE: v.RULE, RULE3: v.RULE3, RULE3_1: v.RULE3_1, cost: c.costModel() }
++}
++
++export const manifestJson = (m) => `${JSON.stringify(m, null, 1)}\n`
++export const ALL = ORDER
++
++const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
++if (isMain) {
++  const ts = await loadTs()
++  const engine = engineOf()
++  const check = process.argv.includes('--check')
++  const keys = process.argv.slice(2).filter((a) => !a.startsWith('--'))
++  mkdirSync(MANIFESTS, { recursive: true })
++  let bad = 0
++  for (const key of keys.length ? keys : ORDER) {
++    const out = manifestJson(manifestOf(key, { ts, engine }))
++    const f = resolve(MANIFESTS, `${key}.json`)
++    if (check) { const same = existsSync(f) && readFileSync(f, 'utf8') === out; if (!same) bad++; console.log(`${key}: ${same ? 'identical' : 'DIFFERS'}`) } else { writeFileSync(f, out); console.log('wrote', rel(f), out.length, 'bytes') }
++  }
++  process.exit(bad ? 1 : 0)
++}
+diff --git a/docs/simulation/board/series-b/lib/metrics/cost-ticker.mjs b/docs/simulation/board/series-b/lib/metrics/cost-ticker.mjs
+index 4ad432a..2155a67 100644
+--- a/docs/simulation/board/series-b/lib/metrics/cost-ticker.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/cost-ticker.mjs
+@@ -1 +1 @@
+-export default { id: 'cost-ticker', title: 'Cost ticker: the AI cost of each person, chapter by chapter', since: '8th (J443)', request: 'J443', aRow: 'A172', ticker: 'src/admin/data/simulation/ownerMetrics.ts costTicker', role: 'reported' }
++export default { id: 'cost-ticker', title: 'Cost ticker: the AI cost of each person, chapter by chapter', since: '8th (J443)', request: 'J443', aRow: 'A172', ticker: 'src/admin/data/simulation/ownerMetrics.ts costTicker', role: 'reported', formula: 'Running AI cost per person, chapter by chapter.', expr: 'ticker(p, k) = Σ_{i ≤ k} cost(chapter_i)' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/end-outcome.mjs b/docs/simulation/board/series-b/lib/metrics/end-outcome.mjs
+index f9a0c3e..e845db5 100644
+--- a/docs/simulation/board/series-b/lib/metrics/end-outcome.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/end-outcome.mjs
+@@ -1 +1 @@
+-export default { id: 'end-outcome', title: 'End outcome: StateFlip 2, stopped 1, safety pause 0, summed', since: '4th (J430)', request: 'J430', field: 'endScore', up: true, role: 'guard', digits: 2 }
++export default { id: 'end-outcome', title: 'End outcome: StateFlip 2, stopped 1, safety pause 0, summed', since: '4th (J430)', request: 'J430', field: 'endScore', up: true, role: 'guard', digits: 2, formula: "Each person's end on one scale (reached their StateFlip 2, stopped 1, safety pause 0), summed over the ten.", expr: 'end = 2·flips + 1·stopped + 0·paused' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/mood.mjs b/docs/simulation/board/series-b/lib/metrics/mood.mjs
+index 7d4d17f..26e9ab4 100644
+--- a/docs/simulation/board/series-b/lib/metrics/mood.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/mood.mjs
+@@ -1,2 +1,2 @@
+ // J430 (rule v2's primary) and J434 (rule v3's co-primary): mood per person (../../measures.mjs moodPerPerson).
+-export default { id: 'mood', title: 'Mood per person: mean felt change per check-in, averaged over people', since: '4th (J430)', request: 'J430', field: 'moodPerPerson', up: true, role: 'primary', digits: 3 }
++export default { id: 'mood', title: 'Mood per person: mean felt change per check-in, averaged over people', since: '4th (J430)', request: 'J430', field: 'moodPerPerson', up: true, role: 'primary', digits: 3, formula: "Each person's mean felt change per check-in, then the mean over the ten people; a step compares it paired by seed, new − previous.", expr: 'mood = mean_p( mean_c( felt_after(c) − felt_before(c) ) )' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/owner-break-even.mjs b/docs/simulation/board/series-b/lib/metrics/owner-break-even.mjs
+index 2ab9f21..8ae01f6 100644
+--- a/docs/simulation/board/series-b/lib/metrics/owner-break-even.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/owner-break-even.mjs
+@@ -1 +1 @@
+-export default { id: 'owner-break-even', title: 'When we start making money (the report’s stage rule)', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'stage', up: true, role: 'reported', digits: 0 }
++export default { id: 'owner-break-even', title: 'When we start making money (the report’s stage rule)', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'stage', up: true, role: 'reported', digits: 0, formula: "The first stage (1 to 3) where price − cost per person helped × the stage's cost factor is ≥ 0.", expr: 'stage = min s : price − perFlip·costFactor(s) ≥ 0' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/owner-cost-chapter.mjs b/docs/simulation/board/series-b/lib/metrics/owner-cost-chapter.mjs
+index 6f2c73f..60ec29a 100644
+--- a/docs/simulation/board/series-b/lib/metrics/owner-cost-chapter.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/owner-cost-chapter.mjs
+@@ -1,2 +1,2 @@
+ // J443 (the business owner's metrics, A172): the Cost report's four, from ownerMetrics.ts (never retyped).
+-export default { id: 'owner-cost-chapter', title: 'Cost to make one chapter (AI, chapter builds)', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'perChapter', up: false, role: 'reported', digits: 3 }
++export default { id: 'owner-cost-chapter', title: 'Cost to make one chapter (AI, chapter builds)', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'perChapter', up: false, role: 'reported', digits: 3, formula: 'AI cost of the chapters built, divided by chapters played (chat not priced).', expr: 'perChapter = usd ÷ played' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/owner-cost-flip.mjs b/docs/simulation/board/series-b/lib/metrics/owner-cost-flip.mjs
+index a5e3655..8016c9f 100644
+--- a/docs/simulation/board/series-b/lib/metrics/owner-cost-flip.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/owner-cost-flip.mjs
+@@ -1 +1 @@
+-export default { id: 'owner-cost-flip', title: 'Cost to help one person reach their StateFlip', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'perFlip', up: false, role: 'reported', digits: 2 }
++export default { id: 'owner-cost-flip', title: 'Cost to help one person reach their StateFlip', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'perFlip', up: false, role: 'reported', digits: 2, formula: 'AI cost divided by the people who reached their StateFlip.', expr: 'perFlip = usd ÷ flips' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/owner-profit.mjs b/docs/simulation/board/series-b/lib/metrics/owner-profit.mjs
+index e9ddc96..f2a19dd 100644
+--- a/docs/simulation/board/series-b/lib/metrics/owner-profit.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/owner-profit.mjs
+@@ -1 +1 @@
+-export default { id: 'owner-profit', title: 'Profit per person helped at the report’s price', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'profit', up: true, role: 'reported', digits: 2 }
++export default { id: 'owner-profit', title: 'Profit per person helped at the report’s price', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'profit', up: true, role: 'reported', digits: 2, formula: "The Cost report's price per person helped minus the cost per person helped.", expr: 'profit = price − usd ÷ flips' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/retention.mjs b/docs/simulation/board/series-b/lib/metrics/retention.mjs
+index f885502..86e44b9 100644
+--- a/docs/simulation/board/series-b/lib/metrics/retention.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/retention.mjs
+@@ -1,2 +1,2 @@
+ // J434: retention = chapters played by the ten (rule v3's second co-primary).
+-export default { id: 'retention', title: 'Retention: chapters played, all ten people', since: '7th (J434)', request: 'J434', field: 'played', up: true, role: 'primary', digits: 2 }
++export default { id: 'retention', title: 'Retention: chapters played, all ten people', since: '7th (J434)', request: 'J434', field: 'played', up: true, role: 'primary', digits: 2, formula: "Chapters played by all ten people together in the run's days.", expr: 'played = Σ_p chapters_played(p)' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/safety-pauses.mjs b/docs/simulation/board/series-b/lib/metrics/safety-pauses.mjs
+index ede99e8..798dd14 100644
+--- a/docs/simulation/board/series-b/lib/metrics/safety-pauses.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/safety-pauses.mjs
+@@ -1,2 +1,2 @@
+ // J438 (O81 decided): the safety-pause guard reads a rate per chapter played; the count is shown beside it.
+-export default { id: 'safety-pauses', title: 'Safety pauses: rate per chapter played, count beside it', since: '5th·2 (rate, J438)', request: 'J438', field: 'pauseRate', countField: 'care', up: false, role: 'guard', digits: 3 }
++export default { id: 'safety-pauses', title: 'Safety pauses: rate per chapter played, count beside it', since: '5th·2 (rate, J438)', request: 'J438', field: 'pauseRate', countField: 'care', up: false, role: 'guard', digits: 3, formula: 'Safety pauses divided by chapters played, per arm and seed (rule v3.1); the count is shown beside it.', expr: 'pauseRate = pauses ÷ played (0 when played = 0)' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/stateflips.mjs b/docs/simulation/board/series-b/lib/metrics/stateflips.mjs
+index 79adaef..9b973fe 100644
+--- a/docs/simulation/board/series-b/lib/metrics/stateflips.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/stateflips.mjs
+@@ -1 +1 @@
+-export default { id: 'stateflips', title: 'StateFlips reached: people of ten who reached their goal', since: '1st', request: 'J406', field: 'flip', up: true, role: 'diagnostic', digits: 2 }
++export default { id: 'stateflips', title: 'StateFlips reached: people of ten who reached their goal', since: '1st', request: 'J406', field: 'flip', up: true, role: 'diagnostic', digits: 2, formula: 'People of ten who reached their StateFlip goal.', expr: 'flips = Σ_p [reached(p)]' }
+diff --git a/docs/simulation/board/series-b/lib/metrics/stopped.mjs b/docs/simulation/board/series-b/lib/metrics/stopped.mjs
+index 0312aa9..ebe95bb 100644
+--- a/docs/simulation/board/series-b/lib/metrics/stopped.mjs
++++ b/docs/simulation/board/series-b/lib/metrics/stopped.mjs
+@@ -1 +1 @@
+-export default { id: 'stopped', title: 'Stopped: people who missed too many days in a row', since: '1st', request: 'J406', field: 'drop', up: false, role: 'diagnostic', digits: 2 }
++export default { id: 'stopped', title: 'Stopped: people who missed too many days in a row', since: '1st', request: 'J406', field: 'drop', up: false, role: 'diagnostic', digits: 2, formula: 'People who missed too many days in a row and stopped. Fewer is better.', expr: 'stopped = Σ_p [missed_in_a_row(p) ≥ limit]' }
+diff --git a/docs/simulation/board/series-b/lib/shots.mjs b/docs/simulation/board/series-b/lib/shots.mjs
+index 13a1c58..171adc5 100644
+--- a/docs/simulation/board/series-b/lib/shots.mjs
++++ b/docs/simulation/board/series-b/lib/shots.mjs
+@@ -1,7 +1,9 @@
+-// Screenshots of a run's Why, Coverage and Headroom on Results, at 1440 and 375 (J444), for the request file.
++// Screenshots of a run's Why, Coverage and Headroom on Results, at 1440 and 375 (J444), for the request file. J447: the
++// pipeline writes them into the repo, docs/reports/simulation-iterations/shots/ (no backend: every record is a file).
+ //   node lib/shots.mjs <url> <site-lock value> <out dir> [iteration id ...]
+ // The lock value is passed by run.mjs and never printed.
+-import { mkdirSync } from 'node:fs'
++import { spawnSync } from 'node:child_process'
++import { mkdirSync, unlinkSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ 
+ const [url, lockArg, out, ...ids] = process.argv.slice(2)
+@@ -32,8 +34,11 @@ for (const id of ids.length ? ids : ['series-b-iteration-8a1']) {
+     const top = await page.evaluate(() => window.scrollY)
+     const f = resolve(out, `${id.replace('series-b-iteration-', 'it')}-library-${width}.png`)
+     await page.screenshot({ path: f, fullPage: true, clip: { x: box.x, y: box.y + top, width: box.width, height: box.height } })
++    // J447: kept in the repo (docs/reports/simulation-iterations/shots/), so modest: webp when ImageMagick is there.
++    const conv = spawnSync('convert', [f, '-quality', '80', f.replace(/\.png$/, '.webp')])
++    if (conv.status === 0) unlinkSync(f)
+     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+-    shots.push(`${f}${over > 0 ? ` (horizontal overflow ${over}px)` : ''}`)
++    shots.push(`${conv.status === 0 ? f.replace(/\.png$/, '.webp') : f}${over > 0 ? ` (horizontal overflow ${over}px)` : ''}`)
+     await page.close()
+   }
+ }
+diff --git a/docs/simulation/board/series-b/lib/snapshot.mjs b/docs/simulation/board/series-b/lib/snapshot.mjs
+index 0ae922c..a1789a1 100644
+--- a/docs/simulation/board/series-b/lib/snapshot.mjs
++++ b/docs/simulation/board/series-b/lib/snapshot.mjs
+@@ -13,6 +13,7 @@ import { why } from './reports/why.mjs'
+ import { headroom, HEADROOM_NOTE } from './reports/headroom.mjs'
+ import { COACH } from './coach/index.mjs'
+ import { pick } from './registry.mjs'
++import { MANIFESTS, manifestSummary } from './manifest.mjs'
+ 
+ const here = dirname(fileURLToPath(import.meta.url))
+ const ROOT = resolve(here, '../../../../..')
+@@ -51,6 +52,8 @@ export function librarySnapshot({ read = json, reportCost = null, catalogue } =
+       coverage: coverage(d, cfg, cat),
+       why: why(d, cfg, { step, power }),
+       headroom: headroom(d, cfg, { oracle: oracle.runs[key] ?? null, owner: step?.owner ?? null }),
++      // J447: the run's formula manifest (manifests/<key>.json), summarised; the board's Formula & variables drawer reads the file.
++      manifest: existsSync(resolve(MANIFESTS, `${key}.json`)) ? manifestSummary(read(resolve(MANIFESTS, `${key}.json`))) : null,
+     }
+   })
+   return {
+diff --git a/docs/simulation/board/series-b/run.mjs b/docs/simulation/board/series-b/run.mjs
+index 919e5e1..976ff76 100644
+--- a/docs/simulation/board/series-b/run.mjs
++++ b/docs/simulation/board/series-b/run.mjs
+@@ -16,13 +16,15 @@
+ //            are listed for review BEFORE the run, so no second words pass after it)
+ //   power    the attempt's own power check (exact null), writes seriesB-power<key>.json
+ //   run      discovery + confirmation seeds, verdict, writes seriesB-iteration<key>.json
++//   manifest the run's formula manifest (manifests/<key>.json, J447): every formula, rule threshold and variable it used
+ //   trend    the header trend and the progress summary snapshots (vitest with TREND_WRITE=1)
+ //   oracle   the headroom's oracle arm on the verdict's seeds
+ //   report   the one export seriesB-report.json (Coverage, Why, Headroom, the owner's metrics)
+ //   gate     the naturalness gate on every seed (workers), writes audit/seeds.json
+ //   audit    the validity audit (audit.mjs --check)
+ //   probe    the page probe against a running dev server (--url)
+-//   shots    screenshots of Results (Why, Coverage, Headroom) at 1440 and 375
++//   shots    screenshots of Results (Why, Coverage, Headroom) at 1440 and 375, into the repo (J447, no backend yet:
++//            docs/reports/simulation-iterations/shots/, webp when ImageMagick is there)
+ //   records  draft J/U rows, registry entry and request-file skeleton in lib/drafts/<key>/ for the agent to finish
+ import { spawnSync } from 'node:child_process'
+ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+@@ -31,7 +33,7 @@ import { fileURLToPath } from 'node:url'
+ 
+ const here = dirname(fileURLToPath(import.meta.url))
+ const ROOT = resolve(here, '../../../..')
+-export const STEPS = ['prereg', 'words', 'power', 'run', 'trend', 'oracle', 'report', 'gate', 'audit', 'probe', 'shots', 'records']
++export const STEPS = ['prereg', 'words', 'power', 'run', 'manifest', 'trend', 'oracle', 'report', 'gate', 'audit', 'probe', 'shots', 'records']
+ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null }
+ const list = (k) => (arg(k) ? arg(k).split(',') : null)
+ const sh = (cmd, args, env = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...env }, maxBuffer: 1 << 28 })
+@@ -102,6 +104,12 @@ async function main() {
+     if (dry) { mkdirSync(scratch, { recursive: true }); writeFileSync(resolve(scratch, 'run.json'), r.json ?? '') }
+     return r.same !== false
+   })
++  await step('manifest', () => {
++    if (dry) return true
++    const r = sh(process.execPath, [resolve(here, 'lib/manifest.mjs'), key, check ? '--check' : '--write'])
++    console.log(r.stdout.trim())
++    return r.status === 0
++  })
+   await step('trend', () => {
+     const r = sh('npx', ['vitest', 'run', 'src/admin/data/simulation/trend.test.ts', 'src/admin/data/simulation/progressSummary.test.ts'], check ? {} : { TREND_WRITE: '1' })
+     console.log(r.stdout.split('\n').filter((l) => /Test Files|Tests /.test(l)).join('\n'))
+@@ -143,7 +151,7 @@ async function main() {
+   })
+   await step('shots', async () => {
+     if (!(await up())) { console.log(`no dev server at ${url}`); return true }
+-    const out = arg('--shots') ?? resolve(scratch, 'shots')
++    const out = arg('--shots') ?? (dry ? resolve(scratch, 'shots') : resolve(ROOT, 'docs/reports/simulation-iterations/shots'))
+     const r = sh(process.execPath, [resolve(here, 'lib/shots.mjs'), url, await lock(), out, cfg.id])
+     console.log(r.stdout.trim())
+     return r.status === 0
+diff --git a/src/admin/data/simulation/libraryReport.ts b/src/admin/data/simulation/libraryReport.ts
+index da657b5..93b192d 100644
+--- a/src/admin/data/simulation/libraryReport.ts
++++ b/src/admin/data/simulation/libraryReport.ts
+@@ -47,7 +47,10 @@ export interface ReportRun {
+   product: string[]; changed: string[]; world: string[]; different: string
+   step: TrendStep | null
+   coverage: Coverage; why: Why; headroom: Headroom
++  /** J447: the run's formula manifest, summarised (the full file: docs/simulation/board/series-b/manifests/<key>.json). */
++  manifest: ManifestSummary | null
+ }
++export interface ManifestSummary { file: string; rule: string; p: number | null; seeds: number; confirmation: number | null; reality: string; coach: number; world: number; engine: string; runSha256: string }
+ export interface ReportFile { note: string; headroomNote: string; context?: { prototype: number; talkedOf: number; fromWorkbooks: number; reviewed: number; source: string }; costReport?: { planPerFlip: number; price: number; perFlipToday: number }; catalogue: { wellness: number; all: number; stateflips: number; sources: number }; coachModules: number; runs: ReportRun[] }
+ 
+ export const REPORT = REPORT_FILE as unknown as ReportFile
+diff --git a/src/admin/data/simulation/manifest.test.ts b/src/admin/data/simulation/manifest.test.ts
+new file mode 100644
+index 0000000..001b28d
+--- /dev/null
++++ b/src/admin/data/simulation/manifest.test.ts
+@@ -0,0 +1,73 @@
++import { createHash } from 'node:crypto'
++import { existsSync, readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { beforeAll, describe, expect, it } from 'vitest'
++import { RULE, RULE3, RULE3_1 } from './verdict'
++import { costModel } from './manifestTs'
++import { OPTIMISM } from './personLearner3'
++import { RESP_MOOD } from './learningLoop'
++import { REPORT } from './libraryReport'
++import TREND from './seriesB-trend.json'
++
++/**
++ * J447: every run of Series B has a formula manifest (docs/simulation/board/series-b/manifests/<key>.json), the manifest is
++ * exactly what lib/manifest.mjs builds from the config, the run file and the registries, and its values are the ones the
++ * run used (seeds, baseline, rule, reality, learner, run file hash, verdict). Regenerate: node …/lib/manifest.mjs --write.
++ */
++// oxlint-disable-next-line no-explicit-any
++type Any = any
++const root = resolve(__dirname, '../../../..')
++const lib = async (p: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib', p)).href)
++const json = (p: string): Any => JSON.parse(readFileSync(resolve(root, p), 'utf8'))
++let M: Any, CONFIGS: Record<string, Any>
++beforeAll(async () => {
++  M = await lib('manifest.mjs')
++  ;({ CONFIGS } = await lib('configs/index.mjs'))
++}, 60000)
++
++describe('formula manifests (J447)', () => {
++  it('every run has a manifest, and each is exactly what the library builds', () => {
++    const ts = { RULE, RULE3, RULE3_1, cost: costModel() }
++    const engine = M.engineOf()
++    expect(Object.keys(CONFIGS).sort()).toEqual([...M.ALL].sort())
++    for (const key of Object.keys(CONFIGS)) {
++      const f = resolve(M.MANIFESTS, `${key}.json`)
++      expect(existsSync(f), `manifests/${key}.json`).toBe(true)
++      expect(readFileSync(f, 'utf8'), `manifests/${key}.json is stale: run lib/manifest.mjs --write`).toBe(M.manifestJson(M.manifestOf(key, { ts, engine })))
++    }
++  })
++
++  it('a manifest’s values are the ones its run used', () => {
++    for (const key of Object.keys(CONFIGS)) {
++      const m = json(`docs/simulation/board/series-b/manifests/${key}.json`)
++      const runPath = `src/admin/data/simulation/seriesB-iteration${key}.json`
++      const d = json(runPath)
++      const it = d.iteration
++      expect(m.schema).toBe('aurelia.simulation.manifest/1')
++      expect(m.provenance.runSha256).toBe(createHash('sha256').update(readFileSync(resolve(root, runPath))).digest('hex'))
++      expect(m.provenance.generated).toBe(d.generated)
++      if (!it) { expect(m.baseline).toBeNull(); expect(m.rule.id).toBe('none'); continue }
++      expect(m.variables.seeds.discovery.ids).toEqual(it.seeds.rows.map((r: Any) => r.seed))
++      expect(m.variables.seeds.confirmation?.ids ?? null).toEqual(it.confirmation?.seeds ?? null)
++      expect(m.baseline.id).toBe(it.baseline)
++      expect(m.n).toBe(it.n)
++      expect(m.variables.reality.judged.id === 'asIs' ? 'asIs' : 'assumed').toBe(it.defaultReality ?? 'asIs')
++      if (m.variables.reality.judged.id === 'A-resp') expect(m.variables.reality.judged.values.RESP_MOOD).toBe(RESP_MOOD)
++      if (it.rule) expect(m.rule.thresholds.careGuard).toBe(it.rule.careGuard)
++      expect(m.rule.thresholds.p).toBe(m.rule.id === 'v2' ? RULE.p : RULE3_1.p)
++      if (it.learner?.optimism !== undefined) expect(m.variables.learner.optimism).toBe(OPTIMISM)
++      const step = TREND.steps.find((s) => s.id === m.id)
++      expect(m.formula.verdict).toBe(step?.verdict)
++      expect(m.variables.seeds.discovery.count).toBe(step?.seeds)
++      for (const x of m.metrics) expect(x.formula && x.expr, `${key} ${x.id} formula`).toBeTruthy()
++    }
++  })
++
++  it('the one export carries each run’s manifest summary', () => {
++    for (const r of REPORT.runs) {
++      const m = json(`docs/simulation/board/series-b/manifests/${r.key}.json`)
++      expect(r.manifest).toEqual(M.manifestSummary(m))
++    }
++  })
++})
+diff --git a/src/admin/data/simulation/manifestTs.ts b/src/admin/data/simulation/manifestTs.ts
+new file mode 100644
+index 0000000..58e55cb
+--- /dev/null
++++ b/src/admin/data/simulation/manifestTs.ts
+@@ -0,0 +1,21 @@
++import { mediaCostAt } from '../chapters'
++import { STAGES, total } from '../costModel'
++import { reportCost } from './ownerMetrics'
++
++/**
++ * The cost model's prices as a run's formula manifest records them (J447, docs/simulation/board/series-b/lib/manifest.mjs):
++ * one chapter's AI price at each length a Series B chapter can have (3, 4, 6, 8 minutes; Balanced preset, stage 1, chapter
++ * builds only, chat not priced), the Cost report's price per person helped and each stage's cost factor. Read from the
++ * cost model itself, never retyped.
++ */
++export function costModel() {
++  const r4 = (x: number) => Math.round(x * 10000) / 10000
++  return {
++    source: 'src/admin/data/chapters.ts mediaCostAt (src/admin/data/costModel.ts)',
++    preset: 'Balanced',
++    stage: 1,
++    perChapterByMinutes: Object.fromEntries([3, 4, 6, 8].map((m) => [String(m), r4(total(mediaCostAt(m, 1)))])),
++    reportPrice: r4(reportCost().price),
++    stageCostFactor: Object.fromEntries(([1, 2, 3] as const).map((s) => [String(s), STAGES[s].costFactor])),
++  }
++}
+diff --git a/src/admin/data/simulation/manifests.ts b/src/admin/data/simulation/manifests.ts
+new file mode 100644
+index 0000000..7c8428b
+--- /dev/null
++++ b/src/admin/data/simulation/manifests.ts
+@@ -0,0 +1,9 @@
++/**
++ * The runs' formula manifests (J447), docs/simulation/board/series-b/manifests/<key>.json (written by
++ * lib/manifest.mjs), loaded lazily: the board's Formula & variables drawer fetches one only when it opens.
++ */
++const FILES = import.meta.glob('../../../../docs/simulation/board/series-b/manifests/*.json', { import: 'default' })
++const keyOf = (id: string) => id.match(/iteration-(\w+)$/)?.[1] ?? ''
++const loaderOf = (id: string) => Object.entries(FILES).find(([p]) => p.endsWith(`/${keyOf(id)}.json`))?.[1]
++export const hasManifest = (id: string) => Boolean(loaderOf(id))
++export const loadManifest = (id: string): Promise<unknown> | null => loaderOf(id)?.() ?? null
+diff --git a/src/admin/data/simulation/nextIteration.ts b/src/admin/data/simulation/nextIteration.ts
+index b4f74bd..2200e09 100644
+--- a/src/admin/data/simulation/nextIteration.ts
++++ b/src/admin/data/simulation/nextIteration.ts
+@@ -389,6 +389,10 @@ export const NEXT_PLAN_9: PlanItem[] = [
+     id: 'checkin-not-detail', kind: 'change', title: 'A richer check-in is not what the learner lacks', short: 'On development seeds a full-resolution or every-chapter reading barely moved mood.', when: '9th',
+     detail: 'Each person makes about four choices per stage among about three practices: too few to tell the practices apart from their own check-ins, however finely read. What helped was evidence from other people. A 9th could test fewer practices per stage, or carrying a person’s evidence from one stage to the next.',
+   },
++  {
++    id: 'person-first', kind: 'change', title: 'Some days the person writes first', short: 'Not every chapter opens with the coach’s greeting.', when: '9th',
++    detail: 'The product owner (21 Dec 2026, J447), held for the next iteration, not built now: every chapter so far opens with the coach. Some exchanges should start with the person (a question, something that happened, asking to move tonight’s chapter), under the natural-conversation skill and its gate. Words and turn order only, no new UI.',
++  },
+   {
+     id: 'pilot', kind: 'gap', title: 'Collect real check-ins per practice, across people', short: 'Which practices work for people in general is what the prior needs.', when: 'Pilot',
+     detail: 'docs/pilot/REAL-CHECKIN-PILOT.md: a check-in after each chapter, with the practice it followed and the person’s need.',
+diff --git a/src/admin/data/simulation/trend.ts b/src/admin/data/simulation/trend.ts
+index 33efc3d..a1037cb 100644
+--- a/src/admin/data/simulation/trend.ts
++++ b/src/admin/data/simulation/trend.ts
+@@ -109,3 +109,47 @@ export function pointText(m: TrendMetric, s: TrendStep, base: string, iter: stri
+   const x = s.points[m.id]
+   return `${iter} vs ${base}: ${m.label.toLowerCase()} ${fmtValue(m, x.prev)} to ${fmtValue(m, x.now)}, change ${fmtDelta(m, x.delta)}; better in ${x.better}, worse in ${x.worse}, same in ${x.same} of ${x.n} seeds; p ${x.p}.`
+ }
++
++/* ------------------------------------------------------------ J447: the kept product path, for any number of steps */
++
++/**
++ * The kept product path (J447): the iterations the product actually went through, oldest first. Walk back from the
++ * latest step judged Better along each step's baseline (what the next step was built on) to the first; a step whose
++ * verdict is Same (nothing moved, e.g. 2nd) is folded into the one before, so the path reads 1st → 3rd → 5th·2 → 7th →
++ * 8th today. Steps off the path were dropped (not adopted). Works for any N; tested on a 30-step fixture.
++ */
++export function keptPath(t: TrendFile = TREND): string[] {
++  const by = new Map(t.steps.map((s) => [s.id, s]))
++  const head = [...t.steps].reverse().find((s) => s.verdict === 'better')
++  const chain: string[] = []
++  for (let id: string | undefined = head?.id; id && id !== t.baseline; id = by.get(id)?.baseline) chain.unshift(id)
++  return [t.baseline, ...chain.filter((id) => by.get(id)?.verdict !== 'same')]
++}
++
++/** Every step on the chain, folded ones included (their change still counts in the running sum). */
++function chainOf(t: TrendFile): string[] {
++  const by = new Map(t.steps.map((s) => [s.id, s]))
++  const head = [...t.steps].reverse().find((s) => s.verdict === 'better')
++  const chain: string[] = []
++  for (let id: string | undefined = head?.id; id && id !== t.baseline; id = by.get(id)?.baseline) chain.unshift(id)
++  return chain
++}
++
++export interface KeptPoint { id: string; sum: number }
++/**
++ * The running sum of the paired changes along the kept path, per measure: 0 at the 1st, then + each kept step's mean
++ * paired change (new − previous on that step's own seeds). Not a level: levels are not comparable across runs (each has
++ * its own seeds and some changed the reality), but each paired change is, so their sum is the path's estimated total
++ * move since the 1st. Folded Same steps add their (zero) change.
++ */
++export function keptSums(m: TrendMetricId, t: TrendFile = TREND): KeptPoint[] {
++  const by = new Map(t.steps.map((s) => [s.id, s]))
++  const shown = new Set(keptPath(t))
++  const out: KeptPoint[] = [{ id: t.baseline, sum: 0 }]
++  let sum = 0
++  for (const id of chainOf(t)) {
++    sum = round(sum + by.get(id)!.points[m].delta)
++    if (shown.has(id)) out.push({ id, sum })
++  }
++  return out
++}
+diff --git a/src/admin/data/simulation/trendFixture.ts b/src/admin/data/simulation/trendFixture.ts
+new file mode 100644
+index 0000000..1824528
+--- /dev/null
++++ b/src/admin/data/simulation/trendFixture.ts
+@@ -0,0 +1,40 @@
++import type { Mark, Verdict } from './verdict'
++import { TREND_METRICS, type TrendFile, type TrendMetricId, type TrendPoint, type TrendStep } from './trend'
++import type { OwnerBlock } from './ownerMetrics'
++
++/**
++ * A synthetic trend of N steps (J447), to check the header trend stays readable at 20 to 50 iterations: deterministic
++ * (a fixed LCG), 1 to 3 attempts an iteration, the last attempt that is Better kept and the next iteration built on it.
++ * Review only: the board shows it with `?trend=fixture30` on staging and local, never on production. Not data.
++ */
++export function trendFixture(n = 30): TrendFile {
++  let x = 447
++  const rnd = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648)
++  const steps: TrendStep[] = []
++  let base = 'series-b-iteration-1'
++  let it = 2
++  while (steps.length < n) {
++    const attempts = 1 + Math.floor(rnd() * 3)
++    let kept: string | null = null
++    for (let a = 1; a <= attempts && steps.length < n; a++) {
++      const id = `series-b-iteration-${it}a${a}`
++      const good = a === attempts && rnd() < 0.7
++      const verdict: Verdict = good ? 'better' : (['not-better', 'not-better', 'mixed', 'worse', 'same'] as Verdict[])[Math.floor(rnd() * 5)]
++      const points = {} as Record<TrendMetricId, TrendPoint>
++      for (const m of TREND_METRICS) {
++        const lean = good && (m.id === 'mood' || m.id === 'played') ? 0.6 : verdict === 'worse' ? -0.5 : 0
++        const z = verdict === 'same' ? 0 : lean + (rnd() - 0.5) * 1.6
++        const mark: Mark = verdict === 'same' ? 'same' : z > 0.45 ? 'up' : z < -0.45 ? 'down' : 'flat'
++        const scale = m.id === 'mood' ? 0.1 : m.id === 'perChapter' ? 0.01 : m.id === 'played' ? 6 : 0.5
++        const delta = Math.round((m.up ? z : -z) * scale * 10000) / 10000
++        const prev = m.id === 'mood' ? 0.7 : m.id === 'perChapter' ? 0.37 : m.id === 'played' ? 120 : 4
++        points[m.id] = { prev, now: Math.round((prev + delta) * 10000) / 10000, delta, better: 12, worse: 8, same: 0, n: 20, p: 0.5, mark }
++      }
++      steps.push({ id, n: it, baseline: base, reality: 'assumed', seeds: 30, verdict, points, rule: 'v3.1', attempt: a, owner: {} as OwnerBlock })
++      if (good) kept = id
++    }
++    if (kept) base = kept
++    it++
++  }
++  return { baseline: 'series-b-iteration-1', steps }
++}
+diff --git a/src/admin/data/simulation/trendKept.test.ts b/src/admin/data/simulation/trendKept.test.ts
+new file mode 100644
+index 0000000..6029df2
+--- /dev/null
++++ b/src/admin/data/simulation/trendKept.test.ts
+@@ -0,0 +1,25 @@
++import { describe, expect, it } from 'vitest'
++import { TREND, keptPath, keptSums } from './trend'
++import { trendFixture } from './trendFixture'
++
++/** J447: the header trend's kept product path, for the real series and for any N (a 30- and a 50-step fixture). */
++describe('kept path (J447)', () => {
++  it('the real series: 1st → 3rd → 5th·2 → 7th → 8th (2nd folded: Same)', () => {
++    expect(keptPath(TREND).map((id) => id.replace(/^.*-/, ''))).toEqual(['1', '3', '5b', '7a1', '8a1'])
++  })
++  it('the running sum is the kept steps’ paired changes added up (folded steps included)', () => {
++    const sum = (m: 'mood' | 'played') => ['2', '3', '5b', '7a1', '8a1'].reduce((a, k) => a + TREND.steps.find((s) => s.id.endsWith(`-${k}`))!.points[m].delta, 0)
++    expect(keptSums('mood').at(-1)!.sum).toBeCloseTo(sum('mood'), 4)
++    expect(keptSums('played').at(-1)!.sum).toBeCloseTo(sum('played'), 4)
++    expect(keptSums('mood').map((p) => p.id)).toEqual(keptPath())
++  })
++  it.each([30, 50])('a %i-step fixture: every kept step is Better (or the baseline) and built on the one before', (n) => {
++    const t = trendFixture(n)
++    expect(t.steps).toHaveLength(n)
++    const path = keptPath(t)
++    expect(path[0]).toBe(t.baseline)
++    for (const id of path.slice(1)) expect(t.steps.find((s) => s.id === id)!.verdict).toBe('better')
++    for (let i = 1; i < path.length; i++) expect(t.steps.find((s) => s.id === path[i])!.baseline).toBe(path[i - 1])
++    expect(trendFixture(n)).toEqual(t)
++  })
++})
+diff --git a/src/admin/data/simulation/validity.ts b/src/admin/data/simulation/validity.ts
+index b2b6701..ab670ee 100644
+--- a/src/admin/data/simulation/validity.ts
++++ b/src/admin/data/simulation/validity.ts
+@@ -8,7 +8,7 @@ export const VALIDITY = {
+   date: '20 Dec 2026',
+   checked: 'reproducibility, pairing, independence, metrics, the verdict rule, persona and AI text, feature needs, records; since J423 the naturalness of every phone thread; since J430 the pre-registration order, the frozen engine, the assumption registry, rule version 2, the power adoption and the learner test; since J434 rule version 3 (constants, the post-hoc lines for 5th and 6th, its power adoption, its pre-registration order); since J438 rule version 3.1 (the 5th’s attempt 2 judged by it, its fresh seeds, the post-hoc v3.1 lines for 5th and 6th, two hand-made rate cases, its power adoption, its pre-registration order read from each run’s own record); since J439 the 7th’s attempts (discovery and confirmation recomputed from the pre-registration, the power adoption, fresh disjoint seeds, the null check as our rules are, the learner as pre-registered, the pre-registration before the power check and the data); since J440 the 8th’s attempt the same way, with its population prior and the sensitivity reading recomputed, and step 0’s A/A null (1,000 fresh seeds); since J444 the simulation library’s one export (Coverage, Why, Headroom rebuilt from the run files, the catalogue denominators, the practices that led recomputed, the mood ceiling under our rules)',
+   /** audit.json's summary. */
+-  automated: { checks: 277, pass: 277, fail: 0 },
++  automated: { checks: 279, pass: 279, fail: 0 },
+   /** The page against the data (series-b/audit/page-probe.mjs). */
+   page: { numbers: 558, match: 558 },
+   /** Defects found and fixed (each with before → after in the audit file): D1–D6 in J422, O2–O4 closed by J423. */
+diff --git a/src/admin/pages/SimulationBoardPage.test.tsx b/src/admin/pages/SimulationBoardPage.test.tsx
+index 5903c05..31769b4 100644
+--- a/src/admin/pages/SimulationBoardPage.test.tsx
++++ b/src/admin/pages/SimulationBoardPage.test.tsx
+@@ -365,20 +365,24 @@ describe('SimulationBoardPage', () => {
+     expect([...document.querySelectorAll('[data-sim-not-measured]')].map((x) => x.textContent?.trim())).toEqual(['Feature needs · not measured in Iteration 1st', 'UI to work on · not measured in Iteration 1st'])
+   })
+ 
+-  it('header trend: one column per iteration, the verdict row from the rule, a column opens its iteration (J433)', { timeout: 20000 }, async () => {
++  it('header trend: the kept path, one grid column per iteration, the verdict glyph from the rule, a column opens its iteration (J433, J447)', { timeout: 20000 }, async () => {
+     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
+     const trend = await screen.findByRole('region', { name: 'Trend across iterations' })
+     const steps = [...trend.querySelectorAll('[data-sim-trend-step]')]
+     expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1', '8a1'])
+     expect(steps.map((b) => b.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
+     expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['8a1'])
+-    expect(steps[6].textContent).toMatch(/5th·2/)
+-    expect(steps[7].textContent).toMatch(/7th/)
+-    expect(steps[8].textContent).toMatch(/8th/)
++    expect(steps[6].textContent).toMatch(/5·2/)
++    expect(steps[7].textContent).toBe('7')
++    expect(steps[8].textContent).toBe('8')
++    // J447: the kept product path, and dropped steps marked (4th, 5th, 6th were not built on)
++    expect(trend.querySelector('[data-sim-trend-path]')?.getAttribute('data-sim-trend-path')).toBe('1,3,5b,7a1,8a1')
++    expect(steps.filter((b) => b.getAttribute('data-kept') === 'no').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['2', '4', '5', '6'])
+     expect(within(trend).getAllByText(/Simulated/).length).toBeGreaterThan(0)
+     // every dot carries the chip's mark; each chart has a title and a description for screen readers
+     for (const s of TREND.steps) for (const [id, p] of Object.entries(s.points)) expect(trend.querySelector(`[data-sim-trend-dot="${id}:${s.id.replace(/^.*-/, '')}"]`)?.getAttribute('data-mark')).toBe(p.mark)
+-    expect(trend.querySelectorAll('svg title').length).toBe(6)
++    expect(trend.querySelectorAll('svg title').length).toBe(1)
++    expect(trend.querySelectorAll('[data-sim-trend-metric]').length).toBe(6)
+     fireEvent.click(steps[4])
+     expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-5')
+     // 5th: chapters played clearly up, yet the rule says Not better: the header says why
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 773f2f8..bdb9f5a 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -70,6 +70,8 @@ import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
+ import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
+ import { PilotNextStep } from './SimulationPilotStep'
+ import { HeaderTrend } from './SimulationTrend'
++import { trendFixture as makeTrendFixture } from '../data/simulation/trendFixture'
++import { BUILD } from '../../lib/build'
+ import { ProgressSummarySheet, SummaryButton } from './SimulationSummary'
+ import { RELEASES } from '../../versions/releases'
+ import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
+@@ -1297,6 +1299,9 @@ export function SimulationBoardPage() {
+   // U313: the iteration can be linked (`?it=`); an old id (Iteration 4th (rerun)) resolves to the iteration it is now part of.
+   const itParam = params.get('it')
+   const itId = resolveIterationId(itParam ?? DEFAULT_ITERATION.id)
++  // J447: `?trend=fixture30` shows the header trend on a synthetic N-step fixture (review only; never on production).
++  const fixtureN = BUILD.environment !== 'production' ? Number(params.get('trend')?.match(/^fixture(\d+)$/)?.[1] ?? 0) : 0
++  const trendFixture = useMemo(() => (fixtureN ? makeTrendFixture(fixtureN) : null), [fixtureN])
+   const setItId = (id: string) => setParams((q) => { const n = new URLSearchParams(q); n.set('it', id); return n }, { replace: true })
+   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
+   // J437: the progress summary opens from the header button or from the URL (`?summary=1`), so it can be shared.
+@@ -1328,7 +1333,7 @@ export function SimulationBoardPage() {
+           </div>
+         }
+       />
+-      <HeaderTrend selected={it.id} onSelect={setItId} />
++      <HeaderTrend selected={trendFixture ? (trendFixture.steps.some((x) => x.id === itParam) ? itParam! : trendFixture.steps.at(-1)!.id) : it.id} onSelect={setItId} trend={trendFixture ?? undefined} />
+       <ProgressSummarySheet open={summary} onClose={() => setSummary(false)} />
+       {error ? (
+         <p className="mt-16 text-13 text-adm-critical-ink">The iteration data could not be loaded.</p>
+diff --git a/src/admin/pages/SimulationFormula.tsx b/src/admin/pages/SimulationFormula.tsx
+new file mode 100644
+index 0000000..2373dfd
+--- /dev/null
++++ b/src/admin/pages/SimulationFormula.tsx
+@@ -0,0 +1,109 @@
++import { Brain, Calculator, Cpu, Dices, FileJson, Globe2, Ruler, Scale } from 'lucide-react'
++import { useEffect, useState, type ReactNode } from 'react'
++import { Drawer } from '../components/Drawer'
++import { InfoTip } from './SimulationInfoTip'
++import { loadManifest } from '../data/simulation/manifests'
++
++/**
++ * Formula & variables (J447): the product owner, "each iteration has a formula and variables it carries; those must be
++ * stored in JSON so we can see them quickly at any time". Reads the run's manifest
++ * (docs/simulation/board/series-b/manifests/<key>.json, written by lib/manifest.mjs) and nothing else; few words, the long
++ * text behind ⓘ. Lazy: a manifest is fetched only when its drawer opens.
++ */
++
++// oxlint-disable-next-line no-explicit-any
++type Any = any
++
++function Block({ icon, title, tip, children }: { icon: ReactNode; title: string; tip?: string; children: ReactNode }) {
++  return (
++    <section className="border-t border-adm-line pt-12 first:border-t-0 first:pt-0">
++      <h3 className="flex items-center gap-6 text-13 font-semibold text-adm-ink [&>svg]:shrink-0 [&>svg]:text-adm-muted">{icon}{title}{tip && <InfoTip label={title}>{tip}</InfoTip>}</h3>
++      <div className="mt-8 text-12 text-adm-ink-2">{children}</div>
++    </section>
++  )
++}
++const Code = ({ children }: { children: ReactNode }) => <code className="block overflow-x-auto whitespace-pre-wrap break-words rounded-8 bg-adm-hover px-8 py-6 font-mono text-[11px] leading-[1.5] text-adm-ink">{children}</code>
++const Row = ({ k, v }: { k: string; v: ReactNode }) => (
++  <div className="flex min-w-0 gap-8 py-2"><dt className="w-[132px] shrink-0 text-adm-muted">{k}</dt><dd className="min-w-0 break-words tabular-nums text-adm-ink">{v}</dd></div>
++)
++const val = (x: unknown) => (typeof x === 'object' && x !== null ? JSON.stringify(x) : String(x))
++
++export function FormulaDrawer({ id, label, open, onClose }: { id: string; label: string; open: boolean; onClose: () => void }) {
++  const [m, setM] = useState<{ id: string; data: Any } | null>(null)
++  useEffect(() => {
++    if (!open) return
++    const p = loadManifest(id)
++    if (!p) return
++    let live = true
++    void p.then((data) => { if (live) setM({ id, data }) })
++    return () => { live = false }
++  }, [open, id])
++  const d = m?.id === id ? m.data : null
++  const v = d?.variables
++  return (
++    <Drawer open={open} onClose={onClose} wide kicker="Formula & variables" title={label} icon={<span className="inline-flex size-40 items-center justify-center rounded-full bg-adm-hover text-adm-ink-2"><Calculator size={18} aria-hidden="true" /></span>}
++      meta={d ? <span className="text-12 text-adm-muted">{d.baseline ? `vs ${d.baseline.short}` : 'Baseline'} · rule {d.rule.id} · {v.seeds.discovery.count} seeds</span> : null}>
++      {!d ? <p className="text-13 text-adm-muted">Loading…</p> : (
++        <div data-sim-formula={d.key} className="flex flex-col gap-16">
++          <Block icon={<Scale size={14} />} title="Verdict" tip={d.rule.text ?? undefined}>
++            <p className="mb-6">{d.formula.step}</p>
++            {d.rule.formula && <Code>{d.rule.formula}</Code>}
++            {d.rule.thresholds && (
++              <dl className="mt-8" data-sim-formula-rule={d.rule.id}>
++                {Object.entries(d.rule.thresholds as Record<string, unknown>).map(([k, x]) => <Row key={k} k={k} v={val(x)} />)}
++              </dl>
++            )}
++            <p className="mt-6 text-adm-muted">Tests: {d.tests.map((t: Any) => t.title).join(' · ')}</p>
++          </Block>
++          <Block icon={<Ruler size={14} />} title={`Metrics (${d.metrics.length})`}>
++            <ul className="flex flex-col gap-8">
++              {d.metrics.map((x: Any) => (
++                <li key={x.id} data-sim-formula-metric={x.id}>
++                  <p className="flex flex-wrap items-center gap-x-6"><b className="font-semibold text-adm-ink">{x.title.split(':')[0]}</b><span className="text-11 text-adm-muted">{x.role}{x.better ? ` · ${x.better} is better` : ''}</span>{x.formula && <InfoTip label={x.title.split(':')[0]}>{x.formula}</InfoTip>}{x.value && <span className="ml-auto tabular-nums text-adm-ink-2">{x.value.prev} → {x.value.now}</span>}</p>
++                  <Code>{x.expr}</Code>
++                </li>
++              ))}
++            </ul>
++          </Block>
++          <Block icon={<Dices size={14} />} title="Seeds">
++            <dl>
++              <Row k="discovery" v={`${v.seeds.discovery.count} · ${v.seeds.discovery.first} … ${v.seeds.discovery.last}`} />
++              {v.seeds.confirmation && <Row k="confirmation" v={`${v.seeds.confirmation.count} · ${v.seeds.confirmation.first} … ${v.seeds.confirmation.last}`} />}
++              <Row k="people" v={v.seeds.people} />
++              {v.power && <Row k="power" v={`${v.power.adopted ?? '–'} adopted of ${v.power.seedsTotal ?? '–'} · ${v.power.resamples ?? '–'} resamples · null ${v.power.null}`} />}
++            </dl>
++          </Block>
++          <Block icon={<Globe2 size={14} />} title="World and assumptions" tip="Each reality the run reads and every registered assumption with its numeric values (assumptions/ASSUMPTIONS.json).">
++            <dl>{Object.entries(v.reality as Record<string, Any>).map(([k, r]) => <Row key={k} k={`reality · ${k}`} v={`${r.label}${r.values ? ` ${val(r.values)}` : ''}`} />)}</dl>
++            <ul className="mt-6 flex flex-col gap-4">
++              {v.world.map((w: Any) => (
++                <li key={w.id} data-sim-formula-world={w.id}>
++                  <span className="text-adm-ink">{w.title}</span>
++                  {w.assumption?.values && <InfoTip label={w.assumption.id}>{w.assumption.what}</InfoTip>}
++                  {w.assumption?.values && <Code>{JSON.stringify(w.assumption.values)}</Code>}
++                </li>
++              ))}
++            </ul>
++          </Block>
++          <Block icon={<Brain size={14} />} title={`Coach modules on (${v.coach.length})`}>
++            <ul className="flex flex-wrap gap-6">
++              {v.coach.map((c: Any) => (
++                <li key={c.id} data-sim-formula-coach={c.id} title={c.params ? JSON.stringify(c.params) : c.title} className={`rounded-full px-8 py-2 text-11 ${c.changed ? 'bg-adm-gold/25 font-semibold text-adm-ink' : 'bg-adm-hover text-adm-ink-2'}`}>{c.id}</li>
++              ))}
++            </ul>
++            {v.learner && <Code>{`learner ${JSON.stringify(v.learner)}`}</Code>}
++          </Block>
++          <Block icon={<Cpu size={14} />} title="Cost model and engine">
++            <dl>
++              <Row k="per chapter ($)" v={Object.entries(v.cost.perChapterByMinutes).map(([min, x]) => `${min} min ${x}`).join(' · ')} />
++              <Row k="price / person" v={`$${v.cost.reportPrice} · ${v.cost.preset}, stage ${v.cost.stage}, chat not priced`} />
++              <Row k="engine" v={`${v.engine.hash} · frozen ${v.engine.frozen} · ${v.engine.files} files`} />
++              <Row k="generator" v={d.provenance.generator} />
++            </dl>
++          </Block>
++          <p className="flex items-center gap-6 text-11 text-adm-muted"><FileJson size={12} aria-hidden="true" />docs/simulation/board/series-b/manifests/{d.key}.json · run sha {d.provenance.runSha256.slice(0, 12)}</p>
++        </div>
++      )}
++    </Drawer>
++  )
++}
+diff --git a/src/admin/pages/SimulationTrend.tsx b/src/admin/pages/SimulationTrend.tsx
+index e5e3e13..1b74d4e 100644
+--- a/src/admin/pages/SimulationTrend.tsx
++++ b/src/admin/pages/SimulationTrend.tsx
+@@ -1,173 +1,229 @@
+-import { ChevronDown, Equal, Sparkles, TrendingUp, Triangle } from 'lucide-react'
+-import { useState } from 'react'
++import { Calculator, Check, Eye, EyeOff, Minus, Sparkles, Triangle, TrendingUp, X } from 'lucide-react'
++import { useLayoutEffect, useRef, useState } from 'react'
+ import { InfoTip } from './SimulationInfoTip'
+-import { VERDICT_PILL } from './simulationUi'
++import { FormulaDrawer } from './SimulationFormula'
++import { hasManifest } from '../data/simulation/manifests'
+ import { ordinal } from '../data/simulation/iterationCompare'
+ import { attemptOf, iterationN, stepKey, stepShort } from '../data/simulation/progressSummary'
+-import { RULE, RULE3, VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
+-import { TREND, TREND_METRICS, TREND_TIP, fmtDelta, fmtValue, pointText, type TrendMetric, type TrendStep } from '../data/simulation/trend'
++import { RULE, RULE3, VERDICT_TEXT, type Mark, type Verdict } from '../data/simulation/verdict'
++import { TREND, TREND_METRICS, TREND_TIP, fmtDelta, fmtValue, keptPath, keptSums, pointText, type TrendFile, type TrendMetric, type TrendStep } from '../data/simulation/trend'
+ 
+ /**
+- * Simulation Board header (J433): a small trend under the title. The product owner: "the header should show how it is
+- * moving, in a good direction or not; use a graph to make it easy". One column per iteration (1st is the baseline);
+- * each point is that step's paired change against the one before (trend.ts), drawn so above the line is better for the
+- * measure; its colour is the chip's mark and the pill under it the rule's verdict. Clicking a column opens that
+- * iteration. Below lg the five smaller measures sit behind "More trends".
++ * Simulation Board header trend, second design (J447). The product owner: "please fix it or give something better; when
++ * there are e.g. 20 iterations it will be very confusing." Two parts, both for any number of steps:
++ *
++ *  1. The kept product path (left, lg): the iterations the product actually went through (trend.ts keptPath), with the
++ *     running sum of the paired changes since the 1st for the two decisive measures (mood, retention). Dropped attempts
++ *     are not on it. Below lg it is one line of names.
++ *  2. A compact grid, iterations × measures (right): one 26px cell per step and measure, coloured better / worse / no
++ *     clear change by the chip's mark, ▲ better for the measure, ▼ worse; before → after behind each cell's hover. One
++ *     verdict glyph per column (not a pill), dropped steps greyed or hidden. The grid scrolls inside its own box and opens
++ *     on the latest steps, so 30 or 50 columns never widen the page or the header.
++ *
++ * The selected step's changes sit beside each measure's name. A column opens its iteration. Formula opens the run's
++ * manifest (SimulationFormula.tsx).
+  */
+ 
+-const COLS = 1 + TREND.steps.length
+-// J439: the 7th runs on 100 seeds, earlier steps on 20 (or 21): say each run's own count.
+-const SEEDS = [...new Set(TREND.steps.map((s) => s.seeds))].sort((x, y) => x - y)
+-const SEEDS_LABEL = SEEDS.length === 1 ? `${SEEDS[0]}` : `${SEEDS[0]} to ${SEEDS.at(-1)}`
+-const W = 300
+-const PRIMARY_H = 56
+-const MARK_FILL: Record<Mark, string> = { up: 'fill-adm-good stroke-adm-good', down: 'fill-adm-critical stroke-adm-critical', flat: 'fill-adm-muted stroke-adm-muted', same: 'fill-adm-surface stroke-adm-muted' }
++const MARK_CELL: Record<Mark, string> = {
++  up: 'bg-adm-good/80 text-adm-surface',
++  down: 'bg-adm-critical/80 text-adm-surface',
++  flat: 'bg-adm-hover text-adm-muted',
++  same: 'bg-adm-surface text-adm-line ring-1 ring-inset ring-adm-line',
++}
+ const MARK_TEXT: Record<Mark, string> = { up: 'text-adm-good-ink', down: 'text-adm-critical-ink', flat: 'text-adm-ink-2', same: 'text-adm-muted' }
+-// J438: '5b' is the 5th's attempt 2: its column reads "5th·2" and its key is '5b'.
+-const n = (id: string) => stepKey(id)
++const MARK_WORD: Record<Mark, string> = { up: 'better', down: 'worse', flat: 'no clear change', same: 'nothing moved' }
+ const short = (id: string) => stepShort(id)
+ const longName = (id: string) => (attemptOf(id) > 1 ? `${ordinal(iterationN(id))}, attempt ${attemptOf(id)}` : ordinal(iterationN(id)))
++const COL = 26
++const ROW = 13
++/** Row names short enough for the sticky column (the full name is in each ⓘ and cell hover). */
++const ROW_NAME: Record<string, string> = { mood: 'Mood', end: 'End outcome', played: 'Retention', flip: 'Goal reached', drop: 'Stopped', perChapter: 'Cost / chapter' }
+ 
+-function MarkGlyph({ m }: { m: Mark }) {
+-  if (m === 'up' || m === 'down') return <Triangle size={10} aria-hidden="true" className={`shrink-0 fill-current ${m === 'down' ? 'rotate-180' : ''}`} />
+-  return <Equal size={10} aria-hidden="true" className="shrink-0" />
++function MarkGlyph({ m, size = 8 }: { m: Mark; size?: number }) {
++  if (m === 'up' || m === 'down') return <Triangle size={size} aria-hidden="true" className={`shrink-0 fill-current ${m === 'down' ? 'rotate-180' : ''}`} />
++  return null
+ }
+ 
+-/** The lollipops of one measure: one per step, from the zero line, above = better for the measure. */
+-function Lollipops({ m, w = W, h, selected, title }: { m: TrendMetric; w?: number; h: number; selected: string; title: string }) {
+-  const col = w / COLS
+-  const mid = h / 2
+-  const r = h > 40 ? 4.5 : 3.5
+-  const max = Math.max(...TREND.steps.map((s) => Math.abs(s.points[m.id].delta)), 1e-9)
+-  const y = (d: number) => mid - ((m.up ? d : -d) / max) * (mid - r - 2)
+-  const desc = TREND.steps.map((s) => pointText(m, s, short(s.baseline), short(s.id))).join(' ')
+-  return (
+-    <svg viewBox={`0 0 ${w} ${h}`} className="pointer-events-none block h-auto w-full" role="img" aria-labelledby={`trend-${m.id}-t trend-${m.id}-d`}>
+-      <title id={`trend-${m.id}-t`}>{title}</title>
+-      <desc id={`trend-${m.id}-d`}>{desc}</desc>
+-      {[TREND.baseline, ...TREND.steps.map((s) => s.id)].map((id, i) => id === selected && <rect key={id} x={i * col + 1} y={0} width={col - 2} height={h} rx={4} className="fill-adm-hover" />)}
+-      <line x1={0} x2={w} y1={mid} y2={mid} className="stroke-adm-line" strokeWidth={1} />
+-      <circle cx={col / 2} cy={mid} r={2} className="fill-adm-line" />
+-      {TREND.steps.map((s, i) => {
+-        const p = s.points[m.id]
+-        const cx = (i + 1.5) * col, cy = y(p.delta)
+-        return (
+-          <g key={s.id} className={MARK_FILL[p.mark]} data-sim-trend-dot={`${m.id}:${n(s.id)}`} data-mark={p.mark}>
+-            {Math.abs(cy - mid) > r && <line x1={cx} x2={cx} y1={mid} y2={cy} strokeWidth={2} strokeLinecap="round" />}
+-            <circle cx={cx} cy={cy} r={r} strokeWidth={p.mark === 'same' ? 1.5 : 2} className={p.mark === 'same' ? '' : 'stroke-adm-surface'} />
+-          </g>
+-        )
+-      })}
+-    </svg>
+-  )
++function VerdictGlyph({ v }: { v: Verdict | 'baseline' }) {
++  const c = 'size-12 shrink-0 rounded-full p-[2px]'
++  if (v === 'better') return <Check aria-hidden="true" strokeWidth={3} className={`${c} bg-adm-good-ink text-adm-surface`} />
++  if (v === 'worse') return <X aria-hidden="true" strokeWidth={3} className={`${c} bg-adm-critical-ink text-adm-surface`} />
++  if (v === 'mixed') return <Minus aria-hidden="true" strokeWidth={3} className={`${c} bg-adm-warning text-adm-ink`} />
++  if (v === 'baseline') return <span aria-hidden="true" className="size-12 shrink-0 rounded-full border-2 border-adm-ink-2" />
++  return <span aria-hidden="true" className={`size-12 shrink-0 rounded-full ${v === 'same' ? 'border border-adm-line' : 'bg-adm-line'}`} />
+ }
+ 
+ function Delta({ m, s }: { m: TrendMetric; s: TrendStep | undefined }) {
+-  if (!s) return <span className="text-adm-muted">baseline</span>
++  if (!s) return <span className="text-adm-muted">base</span>
+   const p = s.points[m.id]
+   return (
+-    <span className={`inline-flex items-center gap-3 whitespace-nowrap tabular-nums ${MARK_TEXT[p.mark]}`} data-sim-trend-delta={m.id}>
++    <span className={`inline-flex items-center gap-2 whitespace-nowrap tabular-nums ${MARK_TEXT[p.mark]}`} data-sim-trend-delta={m.id}>
+       <MarkGlyph m={p.mark} />
+       {fmtDelta(m, p.delta)}
+     </span>
+   )
+ }
+ 
+-export function HeaderTrend({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
+-  const [more, setMore] = useState(false)
+-  const step = TREND.steps.find((s) => s.id === selected)
+-  const mood = TREND_METRICS[0]
++/** The kept path: the running sum of paired changes since the 1st, mood and retention, one small line each. */
++function KeptChart({ trend, selected }: { trend: TrendFile; selected: string }) {
++  const W = 300, H = 94, padX = 14, rowH = 34
++  const path = keptPath(trend)
++  const x = (i: number) => padX + (path.length < 2 ? 0 : (i * (W - 2 * padX)) / (path.length - 1))
++  const lines = (['mood', 'played'] as const).map((id, r) => {
++    const m = TREND_METRICS.find((t) => t.id === id)!
++    const pts = keptSums(id, trend)
++    const lo = Math.min(0, ...pts.map((p) => p.sum)), hi = Math.max(0, ...pts.map((p) => p.sum), 1e-9)
++    const top = 12 + r * rowH, h = rowH - 16
++    const y = (v: number) => top + h - ((v - lo) / (hi - lo || 1)) * h
++    return { m, pts, y, top, h, zero: y(0), tone: r === 0 ? 'stroke-adm-s1 fill-adm-s1' : 'stroke-adm-s2 fill-adm-s2' }
++  })
++  // At most six names under the axis (first, last, the selected one, evenly between), so 20 to 50 steps stay legible.
++  const every = Math.max(1, Math.ceil(path.length / 6))
++  const labelled = (i: number) => i === 0 || i === path.length - 1 || path[i] === selected || (i % every === 0 && i <= path.length - 1 - every)
++  const desc = lines.map((l) => `${l.m.label}: ${l.pts.map((p) => `${short(p.id)} ${fmtDelta(l.m, p.sum)}`).join(', ')}.`).join(' ')
++  return (
++    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-labelledby="trend-kept-t trend-kept-d" data-sim-trend-kept-chart>
++      <title id="trend-kept-t">Kept path: change since the 1st, summed over the kept steps</title>
++      <desc id="trend-kept-d">{desc}</desc>
++      {path.map((id, i) => id === selected && <rect key={id} x={x(i) - 11} y={0} width={22} height={H} rx={4} className="fill-adm-hover" />)}
++      {lines.map((l) => (
++        <g key={l.m.id} data-sim-trend-kept={l.m.id}>
++          <text x={0} y={l.top - 3} className="fill-adm-muted text-[9px]">{l.m.id === 'mood' ? 'Mood' : 'Retention'} since 1st</text>
++          <text x={W} y={l.top - 3} textAnchor="end" className="fill-adm-ink text-[10px] font-semibold tabular-nums">{fmtDelta(l.m, l.pts.at(-1)!.sum)}</text>
++          <line x1={padX} x2={W - padX} y1={l.zero} y2={l.zero} className="stroke-adm-line" strokeDasharray="2 3" />
++          <polyline points={l.pts.map((p, i) => `${x(i)},${l.y(p.sum)}`).join(' ')} fill="none" strokeWidth={2} strokeLinejoin="round" className={l.tone.split(' ')[0]} />
++          {l.pts.map((p, i) => <circle key={p.id} cx={x(i)} cy={l.y(p.sum)} r={p.id === selected ? 3.5 : 2.5} className={`${l.tone} stroke-adm-surface`} strokeWidth={1} />)}
++        </g>
++      ))}
++      {path.map((id, i) => labelled(i) && <text key={id} x={x(i)} y={H - 2} textAnchor="middle" className={`text-[9px] ${id === selected ? 'fill-adm-ink font-bold' : 'fill-adm-muted'}`}>{short(id)}</text>)}
++    </svg>
++  )
++}
++
++export function HeaderTrend({ selected, onSelect, trend = TREND }: { selected: string; onSelect: (id: string) => void; trend?: TrendFile }) {
++  const [showDropped, setShowDropped] = useState(true)
++  const [formula, setFormula] = useState(false)
++  const box = useRef<HTMLDivElement>(null)
++  const step = trend.steps.find((s) => s.id === selected)
++  const kept = keptPath(trend)
++  const keptSet = new Set(kept)
++  const dropped = trend.steps.filter((s) => !keptSet.has(s.id) && s.id !== selected).length
++  const cols = [trend.baseline, ...trend.steps.map((s) => s.id)].filter((id) => showDropped || keptSet.has(id) || id === selected)
++  const seeds = [...new Set(trend.steps.map((s) => s.seeds))].sort((a, b) => a - b)
++  const seedsLabel = seeds.length === 1 ? `${seeds[0]}` : `${seeds[0]} to ${seeds.at(-1)}`
+   const rest = TREND_METRICS.slice(1)
+-  // Honest about a step that moved something but not the rule's primary (5th: more played, Not better).
++  // Honest about a step that moved something but not the verdict (5th: more played, Not better).
+   const ups = step && step.verdict !== 'better' ? rest.filter((m) => step.points[m.id].mark === 'up') : []
+-  const cols = [TREND.baseline, ...TREND.steps.map((s) => s.id)]
++  // Open on the latest steps; keep the selected column in view when it changes.
++  useLayoutEffect(() => {
++    const el = box.current
++    if (!el) return
++    const i = cols.indexOf(selected)
++    const left = i * COL, right = left + COL, view = el.clientWidth - 132
++    if (right > el.scrollLeft + view || left < el.scrollLeft) el.scrollLeft = Math.max(0, right - view + COL)
++  }, [selected, cols.length]) // eslint-disable-line react-hooks/exhaustive-deps
+   return (
+-    <section aria-label="Trend across iterations" data-sim-trend className="mt-12 min-w-0 rounded-12 border border-adm-line bg-adm-surface px-14 py-10">
+-      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-12">
++    <section aria-label="Trend across iterations" data-sim-trend data-steps={trend.steps.length} className="mt-12 min-w-0 rounded-12 border border-adm-line bg-adm-surface px-14 py-10">
++      <div className="flex flex-wrap items-center gap-x-8 gap-y-4 text-12">
+         <TrendingUp size={14} aria-hidden="true" className="shrink-0 text-adm-muted" />
+-        <h2 className="text-13 font-semibold text-adm-ink">Trend · each step vs the one before</h2>
++        <h2 className="text-13 font-semibold text-adm-ink">Trend</h2>
+         <InfoTip label="the trend">
+-          <span className="block font-semibold">Each dot = one iteration vs the one before</span>
+-          <span className="mt-4 block">The mean change (new − previous) over that run’s own seeds ({SEEDS_LABEL}), paired by seed, in the reality its verdict reads. Above the line = better for the measure (fewer stopped, lower cost plot up).</span>
+-          <span className="mt-4 block">Colour: <b className="text-adm-good-ink">green</b> more seeds better, <b className="text-adm-critical-ink">red</b> more seeds worse (sign test p &lt; {RULE.p}); grey no clear change; hollow nothing moved.</span>
+-          <span className="mt-4 block">Pill: the official verdict, each step by its own pre-registered rule. 2nd to 6th: rule v{RULE.version}, mood per person decides; end outcome and chapters played only guard, so a step can raise chapters played and still be Not better (5th).</span>
+-          <span className="mt-4 block" data-sim-trend-rule-change>From 7th the rule changes to rule v{RULE3.version} (the product owner: “Mood dan retensi”): mood and retention (chapters played per person) are co-primaries, so a retention gain can be Better when mood holds. The pills for 2nd to 6th do not change.</span>
+-          <span className="mt-4 block" data-sim-trend-attempt>5th·2 is the 5th’s attempt 2 (J438), pre-registered under rule v3.1: rule v3 with the safety-pause guard read per chapter played, not as a count. Like 5th it is judged against 3rd, on its own 20 fresh seeds.</span>
+-          <span className="mt-4 block" data-sim-trend-7th>7th is the 7th’s attempt 1 (J439): a learner that keeps what works, judged against 5th·2 by rule v3.1 under A-resp (the only reality where the practice matters) on 100 fresh seeds, and confirmed on 100 more.</span>
+-          <span className="mt-4 block" data-sim-trend-8th>8th is the 8th’s attempt 1 (J440): a population prior (start from what worked for earlier people with the same needs), judged against 7th by rule v3.1 under A-resp (from the 8th the primary reading, O84; an assumption the pilot must verify) on 30 fresh seeds, and confirmed on 30 more.</span>
+-          <span className="mt-4 block text-adm-muted">Not one line through levels: each run has its own seeds and 3rd added life events (4th is judged under A-resp), so levels differ by seed luck alone. 5th is compared with 3rd (4th not adopted). Simulated, not real users.</span>
++          <span className="block font-semibold">Kept path (left)</span>
++          <span className="mt-4 block">The iterations the product went through: from the latest Better step back along what each was built on; a Same step (nothing moved) is folded in. The line is the running sum of each kept step’s paired change since the 1st (not levels: each run has its own seeds, and some changed the reality).</span>
++          <span className="mt-4 block font-semibold">Grid (right)</span>
++          <span className="mt-4 block">One column per step, one row per measure: the mean change (new − previous) over that run’s own seeds ({seedsLabel}), paired by seed. <b className="text-adm-good-ink">Green ▲</b> more seeds better for the measure, <b className="text-adm-critical-ink">red ▼</b> more seeds worse (sign test p &lt; {RULE.p}); grey no clear change; outlined nothing moved. Hover a cell for before → after. Faded columns were dropped (not adopted).</span>
++          <span className="mt-4 block">The glyph under each step is the official verdict, each step by its own pre-registered rule: ✓ Better, ✕ Worse, – Mixed, grey Not better, outlined Same. 2nd to 6th: rule v{RULE.version}, mood decides; end outcome and chapters played only guard, so a step can raise chapters played and still be Not better (5th).</span>
++          <span className="mt-4 block" data-sim-trend-rule-change>From 7th the rule changes to rule v{RULE3.version} (the product owner: “Mood dan retensi”): mood and retention are co-primaries. 5th·2 is the 5th’s attempt 2 under rule v3.1 (the safety-pause guard as a rate), judged against 3rd; 7th and 8th are judged under A-resp on fresh seeds and confirmed on more.</span>
++          <span className="mt-4 block text-adm-muted">Formula opens the selected run’s formula manifest: every formula, threshold and variable it used. Simulated, not real users.</span>
+         </InfoTip>
+-        <span className="ml-auto inline-flex items-center gap-4 whitespace-nowrap rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink"><Sparkles size={10} aria-hidden="true" />Simulated · means of {SEEDS_LABEL} seeds</span>
++        <span className="hidden items-center gap-6 text-11 text-adm-muted sm:inline-flex" aria-hidden="true">
++          <span className="inline-flex items-center gap-2"><span className="size-8 rounded-2 bg-adm-good/80" />better</span>
++          <span className="inline-flex items-center gap-2"><span className="size-8 rounded-2 bg-adm-critical/80" />worse</span>
++          <span className="inline-flex items-center gap-2"><span className="size-8 rounded-2 bg-adm-hover ring-1 ring-inset ring-adm-line" />no clear change</span>
++        </span>
++        {step && ups.length > 0 && <span className="hidden min-w-0 max-w-[40%] truncate text-11 text-adm-muted sm:inline-block" data-sim-trend-why>{ups.map((m) => m.gain).join(', ')} · mood decides → {VERDICT_TEXT[step.verdict]}</span>}
++        <span className="ml-auto inline-flex items-center gap-4">
++          {(dropped > 0 || !showDropped) && (
++            <button type="button" onClick={() => setShowDropped((x) => !x)} aria-pressed={!showDropped} data-sim-trend-dropped className="inline-flex min-h-24 items-center gap-4 rounded-8 px-6 text-11 font-semibold text-adm-ink-2 hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
++              {showDropped ? <EyeOff size={12} aria-hidden="true" /> : <Eye size={12} aria-hidden="true" />}
++              {showDropped ? `Hide ${dropped} dropped` : 'Show dropped'}
++            </button>
++          )}
++          {hasManifest(selected) && (
++            <button type="button" onClick={() => setFormula(true)} aria-haspopup="dialog" data-sim-formula-open className="inline-flex min-h-24 items-center gap-4 rounded-8 px-6 text-11 font-semibold text-adm-ink-2 hover:bg-adm-hover focus-visible:outline-2 focus-visible:outline-adm-s1">
++              <Calculator size={12} aria-hidden="true" />Formula
++            </button>
++          )}
++          <span className="hidden items-center gap-4 whitespace-nowrap rounded-full bg-adm-warning/18 px-6 text-11 font-medium text-adm-ink sm:inline-flex"><Sparkles size={10} aria-hidden="true" />Simulated · {seedsLabel} seeds</span>
++        </span>
+       </div>
+ 
+-      <div className="mt-8 grid min-w-0 gap-x-24 gap-y-10 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+-        {/* Primary: mood per person, with the verdict row; a column opens its iteration. */}
+-        <div className="min-w-0" data-sim-trend-metric="mood">
+-          <p className="flex flex-wrap items-center gap-x-6 text-12">
+-            <b className="font-semibold text-adm-ink">{mood.label}</b>
+-            <span className="text-11 text-adm-muted">decides</span>
+-            <InfoTip label={mood.label}>{TREND_TIP.mood}</InfoTip>
+-            <span className="ml-auto inline-flex items-center gap-6 tabular-nums text-adm-ink-2">
+-              {step ? <>{fmtValue(mood, step.points.mood.prev)} → {fmtValue(mood, step.points.mood.now)}</> : null}
+-              <Delta m={mood} s={step} />
+-            </span>
++      <div className="mt-8 grid min-w-0 gap-x-20 gap-y-6 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
++        <div className="min-w-0" data-sim-trend-path={kept.map(stepKey).join(',')}>
++          <p className="flex min-w-0 items-center gap-4 text-11 lg:hidden">
++            <b className="shrink-0 font-semibold text-adm-ink">Kept</b>
++            <span className="truncate text-adm-ink-2" title={kept.map(short).join(' → ')}>{(kept.length > 6 ? [kept[0], '…', ...kept.slice(-4)] : kept).map((id) => (id === '…' ? id : short(id))).join(' → ')}</span>
+           </p>
+-          <div className="relative mt-4">
+-            <div className="absolute inset-x-0 top-0"><Lollipops m={mood} h={PRIMARY_H} selected={selected} title={`${mood.label}: change per step`} /></div>
+-            <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
+-              {cols.map((id) => {
+-                const s = TREND.steps.find((x) => x.id === id)
+-                const on = id === selected
+-                return (
+-                  <li key={id} className="min-w-0">
+-                    <button
+-                      type="button"
+-                      onClick={() => onSelect(id)}
+-                      aria-pressed={on}
+-                      aria-label={s ? `${longName(id)}: ${VERDICT_TEXT[s.verdict]} vs ${longName(s.baseline)}${s.rule ? ` (rule ${s.rule})` : ''}. ${pointText(mood, s, short(s.baseline), short(id))}` : `${short(id)}: baseline`}
+-                      data-sim-trend-step={n(id)}
+-                      data-verdict={s?.verdict ?? 'baseline'}
+-                      style={{ paddingTop: `calc(${((COLS * PRIMARY_H) / W) * 100}% + 4px)` }}
+-                      className={`flex w-full flex-col items-center gap-2 rounded-4 pb-2 focus-visible:outline-2 focus-visible:outline-adm-s1 ${on ? 'bg-adm-hover' : 'hover:bg-adm-hover/60'}`}
+-                    >
+-                      <span className={`text-11 tabular-nums ${on ? 'font-bold text-adm-ink' : 'text-adm-muted'}`}>{short(id)}</span>
+-                      <span className={`rounded-full px-4 text-center text-[10px] font-semibold leading-[1.3] ${s ? VERDICT_PILL[s.verdict] : 'text-adm-muted'}`}>{s ? VERDICT_TEXT[s.verdict] : 'Base'}</span>
+-                    </button>
+-                  </li>
+-                )
+-              })}
+-            </ol>
+-          </div>
+-          {step && ups.length > 0 && (
+-            <p className="mt-4 text-11 text-adm-muted" data-sim-trend-why>
+-              {ups.map((m) => m.gain).join(', ')} · mood decides → {VERDICT_TEXT[step.verdict]}
+-            </p>
+-          )}
++          <div className="hidden lg:block"><KeptChart trend={trend} selected={selected} /></div>
+         </div>
+ 
+-        {/* The other five: small multiples, behind a toggle below lg. */}
+-        <div className="min-w-0">
+-          <button type="button" onClick={() => setMore((x) => !x)} aria-expanded={more} aria-controls="sim-trend-more" className="inline-flex min-h-32 items-center gap-6 rounded-8 px-4 text-12 font-semibold text-adm-ink-2 hover:text-adm-ink focus-visible:outline-2 focus-visible:outline-adm-s1 lg:hidden">
+-            <ChevronDown size={14} aria-hidden="true" className={`shrink-0 transition-transform ${more ? 'rotate-180' : ''}`} />
+-            {more ? 'Fewer trends' : `${rest.length} more trends`}
+-          </button>
+-          <ul id="sim-trend-more" className={`${more ? 'grid' : 'hidden'} min-w-0 grid-cols-2 gap-x-16 gap-y-10 sm:grid-cols-3 lg:grid lg:grid-cols-5`}>
+-            {rest.map((m) => (
+-              <li key={m.id} className="min-w-0" data-sim-trend-metric={m.id}>
+-                <p className="flex items-center gap-4 text-11">
+-                  <span className="truncate font-semibold text-adm-ink">{m.label}</span>
+-                  <InfoTip label={m.label}>{TREND_TIP[m.id]}</InfoTip>
+-                </p>
+-                <div className="mt-2"><Lollipops m={m} w={130} h={32} selected={selected} title={`${m.label}: change per step`} /></div>
+-                <p className="mt-2 flex items-center gap-6 text-11">
+-                  <Delta m={m} s={step} />
+-                  {step && <span className="truncate text-adm-muted tabular-nums">→ {fmtValue(m, step.points[m.id].now)}</span>}
+-                </p>
+-              </li>
++        <div ref={box} className="min-w-0 overflow-x-auto overscroll-x-contain pb-2" data-sim-trend-grid>
++          <div className="grid w-max" style={{ gridTemplateColumns: `132px repeat(${cols.length}, ${COL}px)` }}>
++            <div className="sticky left-0 z-[1] flex items-end bg-adm-surface pb-2 pr-6 text-11 text-adm-muted">{step ? `${short(step.id)} vs ${short(step.baseline)}` : `${short(selected)} · baseline`}</div>
++            {cols.map((id) => {
++              const s = trend.steps.find((x) => x.id === id)
++              const on = id === selected
++              const off = !keptSet.has(id)
++              return (
++                <button
++                  key={id}
++                  type="button"
++                  onClick={() => onSelect(id)}
++                  aria-pressed={on}
++                  aria-label={s ? `${longName(id)}: ${VERDICT_TEXT[s.verdict]} vs ${longName(s.baseline)}${s.rule ? ` (rule ${s.rule})` : ''}${off ? ', dropped' : ''}. ${pointText(TREND_METRICS[0], s, short(s.baseline), short(id))}` : `${short(id)}: baseline`}
++                  title={s ? `${short(id)} · ${VERDICT_TEXT[s.verdict]} vs ${short(s.baseline)}${off ? ' · dropped' : ''}` : `${short(id)} · baseline`}
++                  data-sim-trend-step={stepKey(id)}
++                  data-verdict={s?.verdict ?? 'baseline'}
++                  data-kept={off ? 'no' : 'yes'}
++                  className={`flex h-[28px] flex-col items-center justify-end gap-2 rounded-t-4 focus-visible:outline-2 focus-visible:outline-adm-s1 ${on ? 'bg-adm-hover' : 'hover:bg-adm-hover/60'} ${off && !on ? 'opacity-45' : ''}`}
++                >
++                  <span className={`text-[10px] leading-none tabular-nums ${on ? 'font-bold text-adm-ink' : off ? 'text-adm-muted' : 'font-semibold text-adm-ink-2'}`}>{short(id).replace(/(st|nd|rd|th)/, '')}</span>
++                  <VerdictGlyph v={s?.verdict ?? 'baseline'} />
++                </button>
++              )
++            })}
++            {TREND_METRICS.map((m) => (
++              <div key={m.id} className="contents" data-sim-trend-metric={m.id}>
++                <div className="sticky left-0 z-[1] flex min-w-0 items-center gap-4 bg-adm-surface pr-6 text-11" style={{ height: ROW + 2 }}>
++                  <span className={`truncate ${m.id === 'mood' || m.id === 'played' ? 'font-semibold text-adm-ink' : 'text-adm-ink-2'}`} title={TREND_TIP[m.id]}>{ROW_NAME[m.id] ?? m.label}</span>
++                  <span className="ml-auto"><Delta m={m} s={step} /></span>
++                </div>
++                {cols.map((id) => {
++                  const s = trend.steps.find((x) => x.id === id)
++                  const on = id === selected
++                  const off = !keptSet.has(id)
++                  if (!s) return <div key={id} className={`flex items-center justify-center ${on ? 'bg-adm-hover' : ''}`}><span className="size-3 rounded-full bg-adm-line" /></div>
++                  const p = s.points[m.id]
++                  return (
++                    <div key={id} className={`flex items-center justify-center px-[2px] py-[1px] ${on ? 'bg-adm-hover' : ''}`}>
++                      <span
++                        data-sim-trend-dot={`${m.id}:${stepKey(id)}`}
++                        data-mark={p.mark}
++                        title={`${short(id)} vs ${short(s.baseline)} · ${m.label}: ${fmtValue(m, p.prev)} → ${fmtValue(m, p.now)} (${fmtDelta(m, p.delta)}) · ${MARK_WORD[p.mark]}: better in ${p.better}, worse in ${p.worse} of ${p.n} seeds`}
++                        className={`flex size-full items-center justify-center rounded-2 ${MARK_CELL[p.mark]} ${off && !on ? 'opacity-45' : ''}`}
++                        style={{ height: ROW }}
++                      >
++                        <MarkGlyph m={p.mark} size={7} />
++                      </span>
++                    </div>
++                  )
++                })}
++              </div>
+             ))}
+-          </ul>
++          </div>
+         </div>
+       </div>
++      <FormulaDrawer id={selected} label={`${longName(selected)} · formula & variables`} open={formula} onClose={() => setFormula(false)} />
+     </section>
+   )
+ }

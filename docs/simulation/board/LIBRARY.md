@@ -16,7 +16,11 @@ is what the board's Coverage, Why and Headroom, the progress summary and the PDF
 2. **Dashboard and Simulation Board metrics stay separate** (not aligned, by decision).
 3. **One data source, no bias**: the board, the progress summary and the PDF read the same export; no number is computed
    twice in two places (`library.test.ts` rebuilds the export from the run files and checks every number the PDF prints).
-4. Every earlier rule still holds: pre-registration committed and pushed before a run, the exact null for a power check
+4. **No backend yet, so every generated record is a file in the repo** (the product owner, 21 Dec 2026, J447): runs,
+   reports, manifests, audits and the key screenshots are committed, never left only in a scratchpad. The pipeline's
+   `manifest` step writes `series-b/manifests/<key>.json`; its `shots` step writes
+   `docs/reports/simulation-iterations/shots/` (webp when ImageMagick is there).
+5. Every earlier rule still holds: pre-registration committed and pushed before a run, the exact null for a power check
    (`D-null-exact`), confirmation on fresh seeds, the naturalness gate on every seed, the phrasebook, A-resp primary
    from the 8th with our rules as the null check (O84).
 
@@ -69,7 +73,7 @@ node docs/simulation/board/series-b/lib/build.mjs 8a1 --check --workers 4   # on
 Steps: **prereg** (refuses a config whose pre-registration is not committed and on `origin/web_app`) → **words**
 (phrasebook PRE-check: every line the attempt's phone would show on its planned seeds must already be reviewed in
 `phrasebook.json`; new lines are written to `lib/drafts/<key>/words-to-review.json` for the natural-conversation read
-BEFORE the run, so no second words pass is needed) → **power** → **run** → **trend** → **oracle** → **report** → **gate**
+BEFORE the run, so no second words pass is needed) → **power** → **run** → **manifest** (the run's formula manifest, J447) → **trend** → **oracle** → **report** → **gate**
 (every seed, workers) → **audit** → **probe** → **shots** (1440 and 375) → **records** (draft registry entry, J and U rows
 and request-file skeleton in `lib/drafts/<key>/`, git-ignored, for the agent to finish). Seeds run on worker threads
 (`SIM_WORKERS` or `--workers`; the output is the same for any count).
@@ -157,6 +161,48 @@ modules that never act) and tags each missed day by cause (`life` when the day's
 `product`). Read-only; writes `audit/mapping.json`. `akpGraph(file, { admin })` builds the graph on the admin catalogue
 (4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
 `docs/requests/J446-mapping-and-naturalness-recap.md`.
+
+## Formula manifests (J447)
+
+The product owner (21 Dec 2026, translated): *"Make sure everything uses a formula: each iteration has a formula and the
+variables it carries; those must be stored in JSON so we can see them quickly at any time."*
+
+Every run has **`series-b/manifests/<key>.json`** (`1`, `2`, `3`, `4`, `5`, `5b`, `6`, `7a1`, `8a1`), written by
+`node docs/simulation/board/series-b/lib/manifest.mjs [key …] --write | --check` and by the pipeline's `manifest` step.
+It is built from the config, the committed run file, the registries, `assumptions/ASSUMPTIONS.json`, `prereg/ENGINE.json`,
+`verdict.ts`'s rule constants and the cost model (`src/admin/data/simulation/manifestTs.ts`); nothing is retyped and no run
+changes. Schema `aurelia.simulation.manifest/1`:
+
+| Field | What it holds |
+| --- | --- |
+| `key`, `id`, `short`, `label`, `n`, `attempt`, `request`, `change`, `changed` | which run, and what it changed |
+| `baseline` | the run it is compared with (`key`, `id`, `short`), `null` for the 1st |
+| `formula.step`, `formula.verdict` | Δ(metric, seed) = new − previous on the same seed and reality; the verdict it got |
+| `rule` | `id` (v2, v3.1, none), the rule as a formula, every threshold (`p`, co-primaries, guards, `moodMargin`, `careGuard`, how Holm is applied, what "clearly better", "held" and "guard worse" mean), the judge and the pre-registration |
+| `tests` | the statistical tests used (sign test with Holm, the exact null, confirmation on fresh seeds) |
+| `metrics[]` | each metric's plain-words `formula` and its `expr` (from the metrics registry), role, which way is better, and this run's before → after where the trend carries it |
+| `variables.seeds` | discovery and confirmation seed ids (all of them), people, pairing |
+| `variables.reality` | the judged reality and its other reading, with the assumption's numeric values (A-resp, A-card) |
+| `variables.world[]` | every world module, with its registered assumption's `values` (A-life, A-voice, A-pace, A-day, A-cohort) |
+| `variables.coach[]` | every coach module on, its kind, whether this run changed it, and its parameters (hook options, learner, prior cohorts, learner values) |
+| `variables.learner`, `power`, `sensitivity` | the learner record, the power check (seeds, resamples, adopted N, bars, null) and the sensitivity arm |
+| `variables.cost` | the cost model's prices: a chapter at 3, 4, 6 and 8 minutes, the report's price per person helped, stage cost factors; chat not priced |
+| `variables.engine` | the frozen engine (`37ddcf2`), its refreezes, and the hash of its files (the same hash the gate records) |
+| `provenance` | config file, template, generator, the run's `generated` line, pre-registration, run file and its sha256 |
+
+The one export carries a summary per run (`runs[].manifest`: file, rule, p, seeds, reality, module counts, engine hash,
+run sha256). The board shows the full file in **Formula & variables** (the header trend's Formula button, for the selected
+iteration; `src/admin/pages/SimulationFormula.tsx`, loaded lazily). Tests: `src/admin/data/simulation/manifest.test.ts`
+(every run has a manifest, it is exactly what the library builds, its seeds, baseline, rule, reality, learner, verdict
+and run hash are the run's own; the export's summaries) and two `audit.mjs` checks in group 9.
+
+## The header trend for any number of steps (J447)
+
+The product owner: "when there are e.g. 20 iterations it will be very confusing." The header now shows (1) the **kept
+product path** (`trend.ts keptPath`: back from the latest Better step along each baseline, Same steps folded in; today
+1st → 3rd → 5th·2 → 7th → 8th) with the running sum of the kept steps' paired changes for mood and retention, and (2) a
+compact **iterations × measures grid** that scrolls inside its own box and opens on the latest steps, one verdict glyph per
+column, dropped steps faded or hidden. Review it at any N with `?trend=fixture30` (or `fixture50`; never on production).
 
 ## Persona psychology (J448, A-psych)
 

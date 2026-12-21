@@ -1,2 +1,2 @@
 // J430 (rule v2's primary) and J434 (rule v3's co-primary): mood per person (../../measures.mjs moodPerPerson).
-export default { id: 'mood', title: 'Mood per person: mean felt change per check-in, averaged over people', since: '4th (J430)', request: 'J430', field: 'moodPerPerson', up: true, role: 'primary', digits: 3 }
+export default { id: 'mood', title: 'Mood per person: mean felt change per check-in, averaged over people', since: '4th (J430)', request: 'J430', field: 'moodPerPerson', up: true, role: 'primary', digits: 3, formula: "Each person's mean felt change per check-in, then the mean over the ten people; a step compares it paired by seed, new − previous.", expr: 'mood = mean_p( mean_c( felt_after(c) − felt_before(c) ) )' }
