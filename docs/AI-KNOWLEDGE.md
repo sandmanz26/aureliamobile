@@ -1,6 +1,6 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J456** · updated 21 Dec 2026
+**Covers up to J457** · updated 21 Dec 2026
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
@@ -8,6 +8,8 @@ the state now). History lives in HANDOFF §17, `WORK-JOURNAL.md`,
 `UPDATE-LOG.md`; engineering conventions in `CLAUDE.md`.
 
 **Cold start: read `docs/HANDOFF-AI-2026-12-15.md` first** (J367, U271; it supersedes `HANDOFF-AI-2026-12-10.md` and `-09.md`): one self-contained snapshot of the orientation (branches: `web_app` = `admin_cms` = `9d30f79` or later; `web_prod` `1a2d424`, 156 commits behind, moves only on "naikan ke prod"), every standing rule with its intent, workflow and traps (parallel agents renumbering, the 150 KB preview limit, no precache for media, v13 branching, the review pen), the full admin and consumer inventory (design versions v1 to v13), the current numbers (verified in code on 15 Dec), the A-row ledger A1 to A105, open items O59 to O68, the pending decisions, prioritised next steps and the local WIP branches. This file stays the short, current rulebook beside it.
+
+- **The app layer (J457 / U350):** a config with `app` (`series-b/lib/configs/app-dry.mjs`) runs the app model beside the chat (`series-b/lib/app/`: world, policy, runner, gate, run, panel; metrics in `lib/metrics/app/`, kept out of `METRICS` so old manifests do not move). The chat export is read only; the app never plays a chapter the chat did not; the app writes no words (typed turns are the thread's). Policy = J448 traits + J456 `natural-use/<id>.json`. Gate = A1–A7 + J456 U1–U8 (U5 open: 7 findings on the dry run). Board: `?app=app-dry` switches the phone app ↔ chat; without it the board is as before. `run.mjs` steps `mapcheck` (reads twice: `map.mjs` can catch a slow page), `app`, `panel`. Do not run the 9th until asked; its config `9-app-ready.mjs` has only a draft pre-registration (refused by design). 4 workers OOM on 16 GB: use 2.
 
 ## 0 · Standing rules (deduplicated, current)
 - **Texting norms and natural app use (J456 / U349, 21 Dec):** `series-b/audit/texting-norms.mjs --check` measures every persona and the coach on the 1st and 8th against cited bands (words a message 1–8 median, emoji 0–15% under 55 and 0–3% at 55+, questions ≤ 20%, latency median 1–20 min, coach opener ≤ 15%); research and table in `docs/simulation/research/texting-norms.md`, read logs in `texting-read-J456/`. Gate N60 (short “…, then.” at most 4 a person; the composer caps at 3, `thenFree` in `iteration1/simulate.mjs` step 9c after step 12, never the referral bridge, never a stock “Okay,” opener, phrasebook-rewritten bare forms kept) and N61 (Ken, Tomás, Arjun, Grace never start lowercase: phones autocapitalise; `styleLine`). App side: `docs/simulation/app-explore/NATURAL-USE.md` + `natural-use/<persona>.json` (A-use, from J448) + `use-gate.mjs` U1–U8; any typed text in an app run goes through the voice banks and the chat gate. Trap: the first attempts failed N4 (“Okay, easier.”) and N31 (“A few nights in a hotel.”) only on other seeds; always run `lib/gate.mjs --write` before trusting a words change.

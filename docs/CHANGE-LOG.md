@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — The app layer for the 9th and the board's phone app ↔ chat (U350, J457)
+
+- U350 (J457): simulation library, admin Simulation Board and App exploration page, `web_app` and `admin_cms`; not `web_prod`. The app model (`docs/simulation/board/series-b/lib/app/`, `lib/metrics/app/`), the merged app + chat timeline (`src/sim/app/merged.ts`), the board's phone switching between the real app and the chat for an app-exploration run (`/admin/simulation?app=app-dry`; chat-only runs unchanged), a calibration panel, `run.mjs` steps `mapcheck` / `app` / `panel`, a dry run in `docs/reports/app-explore/app-dry/`, and the 9th ready but not run. No consumer screen changed; `mobile_app` not affected (admin and simulation only).
+
 ### 2026-12-21 — Texting norms for the chat, natural use for the app simulation (U349, J456)
 
 - U349 (J456): simulation library, gate and app-explorer preparation only, `web_app` and `admin_cms`; not `web_prod`. Two naturalness classes fixed at the root, words only (the “…, then.” tic capped, N60; careful typists never start lowercase, N61); every run regenerated, every number identical; texting norms per persona (`docs/simulation/research/texting-norms.md`); `docs/simulation/app-explore/NATURAL-USE.md`, per-persona `natural-use/*.json` and the app-log gate `use-gate.mjs`. No consumer screen changed.
