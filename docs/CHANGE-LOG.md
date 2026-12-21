@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — App exploration replay on its own page; Simulation Board back to chat only (U344, J451)
+
+- U344 (J451): admin only, `web_app` and `admin_cms`. The Chat · App toggle is removed from the Simulation Board (file restored to pre-J450). New staging-only `/admin/app-exploration` hosts the replay, the preparation label, doc links, the app map summary and the readiness checklist. Not on `web_prod`.
+
 ### 2026-12-21 — Simulation Board: the phone can show the real v15 app, Chat · App (U343, J450)
 
 - U343 (J450): admin and a staging-only frame page, `web_app` and `admin_cms`. The board's phone gets a Chat · App toggle (Chat stays the default). App is `/__sim/app.html`: the real app in design v15, sandboxed storage, `/api` offline, driven from a click-insights event log (the J449 dry run for now, labelled preparation) with taps shown and the app-event log in sync; play / pause / step / speed. Plug-in point for the hybrid in `docs/simulation/app-explore/REPLAY.md`; sample replay data saved. No consumer UI change.
