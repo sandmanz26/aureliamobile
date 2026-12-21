@@ -1,0 +1,482 @@
+# U348 (bae5274): the full commit adds 2,350 files (~126 MB). This patch holds only the hand-written part:
+# docs/archive/INVENTORY.md, inventory.json is omitted (generated, 1 MB) and every copied scratchpad file is listed there.
+# Binaries (WebP, PDF, gz, mp4, jpg) and the copied files are excluded. Revert: git revert --no-commit bae5274.
+From bae5274f0d32b007604539554a2f6cedd1f97458 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 06:22:12 +0000
+Subject: [PATCH] U348: archive the December working files into docs/archive
+ with an inventory, and the Graph quality probe (J455)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/archive/INVENTORY.md b/docs/archive/INVENTORY.md
+new file mode 100644
+index 0000000..80590be
+--- /dev/null
++++ b/docs/archive/INVENTORY.md
+@@ -0,0 +1,195 @@
++# Archive of the December 2026 working files (J455 / U348)
++
++**Why this exists.** The product owner (21 Dec 2026): "make sure all your resources are saved so nothing is missed."
++Until this request, screenshots, PDFs, blind packs, report renders, probe logs and the scripts that made them lived in the
++agent's session scratchpad (about 1.7 GB, ~24,500 files), which is cleared with the session. This folder is the durable copy.
++
++**Standing rule from here on:** deliverables are written into the repo directly (`docs/reports/...`, `docs/archive/<J###-slug>/`,
++or the request's own folder). The scratchpad is for throwaway files only.
++
++## What is here
++
++- `inventory.json`: every scratchpad file that is not a build output, one row each: path, size, modified time, sha256,
++  status, the request it is attributed to, and where it now lives (`archived_as`) or how to get it back. Build outputs and
++  checkouts are listed as `regenerable_groups` (folder, file count, bytes, command).
++- `<J###-slug>/` or `pre-J348-YYYY-MM-DD/`: the saved files, under their original relative scratchpad path.
++- `J455-archive-scratchpad/scripts/`: the scripts that made this inventory (`inv.py` hash + classify, `post.py` build-folder
++  and git-history check, `reattr.py` request attribution, `copy.py` conversion, `fix.py` the hand-checked leftovers, `inv_out.py` the tables).
++- `J455-archive-scratchpad/probe/`: the Simulation Board "Graph quality" probe that J454 skipped (see below).
++
++## How files were stored
++
++- PNG screenshots are WebP (quality 80, same pixel dimensions; ~15x smaller). A WebP keeps the PNG's name with `.webp`.
++- JSON larger than 1 MB is gzip'd (`.json.gz`; `gunzip -k` restores the exact bytes; the sha256 in the inventory is of the original).
++- Text files with no usual extension (`.out`, `.new`, `.bak`, `.sed`, `.err`, `p1`, `p3`) got `.txt` appended. The hero source video is kept as `.mp4`.
++- PDFs, HTML, CSS, scripts, CSV, logs and patches are byte-identical copies.
++
++## Status meanings
++
++| Status | Meaning |
++| --- | --- |
++| `save` | Copied into this archive (`archived_as`). |
++| `in-repo` | The same bytes are already tracked (`repo_path`), or a WebP of the same name is (screens committed earlier as WebP). |
++| `in-git-history` | Not in the current tree, but the exact blob is in git history: `git cat-file -p <git_blob>` restores it (older run outputs, `before/`/`after/` snapshots). |
++| `duplicate` | Same bytes as another scratchpad file (`of`); only the first copy is archived. |
++| `regenerable` | Build output, checkout or package: listed with the command that recreates it, not committed. |
++| `skipped` | Not committed, with the reason (secret, profiler dump, process marker). |
++
++## Attribution to requests
++
++A folder whose name carries a request number (`j421`, `j452before`, `before-j440`) goes to that request. Otherwise a folder (or a
++loose file) goes to the first request whose request file was committed after the folder's newest file was modified: the work was
++done for the request recorded next. Files older than J348 (when per-request files began) go to `pre-J348-<date>`. This is a
++heuristic from timestamps; when a file looks misplaced, the request files in `docs/requests/` and `inventory.json`'s `mtime` decide.
++
++## Totals
++
++| Status | Files | Size in scratchpad (MB) |
++| --- | --: | --: |
++| save | 2,338 | 517.8 |
++| in-repo | 548 | 63.3 |
++| in-git-history | 84 | 51.5 |
++| duplicate | 259 | 67.7 |
++| regenerable | 21,253 | 949.6 |
++| skipped | 8 | 3.8 |
++
++Saved files take **125.7 MB** in the repo (from 518 MB in the scratchpad). Nothing went over the 150 MB budget, so there is no overflow list.
++
++## Simulation Board probe (the one J454 skipped)
++
++`J455-archive-scratchpad/probe/graph-quality-probe.mjs` (reads the site-lock value from the source at run time; nothing secret
++in the file) opened `/admin/simulation` → Data used on the dev server at 1440px and 402px. The line read, at both widths:
++"Graph quality · 278 to review · 226 tags by words · 486 templated definitions · 331 orphan practices · 33 duplicates ·
++first audit", with page `scrollWidth` 1440 and 402 (no horizontal overflow). Screens: `graph-quality-1440.webp`,
++`graph-quality-402.webp`; log: `graph-quality-probe.log`. Run: `npx vite --port 5191 --strictPort` then
++`node docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.mjs "$PWD" <out-dir>`.
++
++## Regenerable (not committed)
++
++| Folder | Files | MB | How to regenerate |
++| --- | --: | --: | --- |
++| `__pycache__` | 2 | 0.0 | python bytecode, regenerated on import |
++| `akpupdate/dist-prod` | 453 | 25.8 | npm run build (vite output) at the commit of the request |
++| `chapters/dist` | 381 | 19.0 | npm run build (vite output) at the commit of the request |
++| `cnn` | 1 | 0.0 | unzip docs/briefs/2026-12-03-pathatlas-cnn.xlsx |
++| `cnn/_rels` | 1 | 0.0 | unzip docs/briefs/2026-12-03-pathatlas-cnn.xlsx |
++| `cnn/xl` | 39 | 0.4 | unzip docs/briefs/2026-12-03-pathatlas-cnn.xlsx |
++| `dist` | 688 | 39.1 | npm run build |
++| `fix2/prod` | 198 | 9.6 | npm run build (vite output) at the commit of the request |
++| `idx` | 1210 | 100.5 | checkout of web_app (git worktree add) |
++| `j421/dist` | 734 | 44.1 | npm run build (vite output) at the commit of the request |
++| `j422-clean` | 9322 | 408.2 | git worktree of web_app at the J422 commit (git archive <commit>) |
++| `j422-dist` | 734 | 44.1 | npm run build at the J422 commit |
++| `media/dist-prod` | 345 | 21.0 | npm run build (vite output) at the commit of the request |
++| `naming/sweep` | 2 | 0.0 | npm run build (vite output) at the commit of the request |
++| `naming/sweep/assets` | 553 | 16.5 | npm run build (vite output) at the commit of the request |
++| `pg` | 2393 | 149.4 | checkout of web_app (git worktree add) |
++| `pglook/app` | 182 | 21.4 | npm run build (vite output) copied into the playground |
++| `pgsite/app` | 182 | 21.4 | npm run build (vite output) copied into the playground |
++| `pw/node_modules` | 338 | 7.6 | npm install / tool cache |
++| `si` | 3495 | 21.6 | npm pack simple-icons@16.39.0 |
++## Skipped (not committed)
++
++| File | Reason |
++| --- | --- |
++| `.pw` | holds the site-lock password; never committed (a secret) |
++| `vite.pid` | process marker (pid / done flag), no content |
++| `j420/gen.done` | process marker (pid / done flag), no content |
++| `j420/vitest.done` | process marker (pid / done flag), no content |
++| `prof/CPU.20261220.175011.29912.0.001.cpuprofile` | V8 CPU profiles from a one-off performance check (throwaway, machine-specific); rerun with node --cpu-prof |
++| `prof/CPU.20261220.175012.29912.1.002.cpuprofile` | V8 CPU profiles from a one-off performance check (throwaway, machine-specific); rerun with node --cpu-prof |
++| `prof2/CPU.20261220.175141.30029.0.001.cpuprofile` | V8 CPU profiles from a one-off performance check (throwaway, machine-specific); rerun with node --cpu-prof |
++| `prof2/CPU.20261220.175141.30029.1.002.cpuprofile` | V8 CPU profiles from a one-off performance check (throwaway, machine-specific); rerun with node --cpu-prof |
++## By scratchpad folder
++
++| Folder | Files | Size MB | Saved (MB in repo) | Already in repo | In git history | Regenerable | Duplicate | Skipped | Request(s) |
++| --- | --: | --: | --: | --: | --: | --: | --: | --: | --- |
++| `(loose files)` | 1053 | 164.1 | 1017 (41.3) | 6 | 9 | 0 | 19 | 2 | 69 requests by date, see inventory.json |
++| `__pycache__` | 2 | 0.0 | 0 (0.0) | 0 | 0 | 2 | 0 | 0 | J389-business-owner-chat-agent-team-plane-simulation |
++| `after` | 23 | 9.2 | 0 (0.0) | 13 | 10 | 0 | 0 | 0 | J446-mapping-and-naturalness-recap |
++| `after2` | 2 | 0.5 | 0 (0.0) | 2 | 0 | 0 | 0 | 0 | J450-simulation-board-app-replay |
++| `akp2` | 7 | 3.1 | 7 (0.9) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-03 |
++| `akpprop` | 6 | 3.5 | 6 (1.0) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-02 |
++| `akpprop2` | 5 | 2.2 | 5 (0.6) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-02 |
++| `akpupdate` | 478 | 33.0 | 24 (1.6) | 0 | 0 | 453 | 1 | 0 | pre-J348-2026-12-03 |
++| `ask` | 12 | 0.1 | 12 (0.1) | 0 | 0 | 0 | 0 | 0 | J388-design-v15-guided-journeys |
++| `assets` | 14 | 1.2 | 0 (0.0) | 14 | 0 | 0 | 0 | 0 | J384-ui-playground-real-app |
++| `before` | 26 | 9.6 | 0 (0.0) | 15 | 10 | 0 | 1 | 0 | J450-simulation-board-app-replay |
++| `before-j440` | 20 | 8.0 | 0 (0.0) | 11 | 6 | 0 | 3 | 0 | J440-iteration8 |
++| `before-j440b` | 22 | 9.0 | 0 (0.0) | 12 | 2 | 0 | 8 | 0 | J440-iteration8 |
++| `before-label` | 18 | 6.6 | 0 (0.0) | 10 | 7 | 0 | 1 | 0 | J438-5th-attempt-2 |
++| `before0` | 18 | 6.6 | 0 (0.0) | 10 | 0 | 0 | 8 | 0 | J439-iteration7-to-10 |
++| `before1` | 20 | 8.0 | 0 (0.0) | 11 | 1 | 0 | 8 | 0 | J439-iteration7-to-10 |
++| `before2` | 2 | 0.5 | 0 (0.0) | 2 | 0 | 0 | 0 | 0 | J450-simulation-board-app-replay |
++| `chapters` | 399 | 20.8 | 18 (0.6) | 0 | 0 | 381 | 0 | 0 | pre-J348-2026-12-01 |
++| `cnn` | 41 | 0.4 | 0 (0.0) | 0 | 0 | 41 | 0 | 0 | pre-J348-2026-12-03 |
++| `cost-ticker` | 10 | 0.8 | 10 (0.2) | 0 | 0 | 0 | 0 | 0 | J442-iterations-1-to-8-against-the-metrics |
++| `dev7` | 2 | 0.0 | 2 (0.0) | 0 | 0 | 0 | 0 | 0 | J439-iteration7-to-10 |
++| `dev8` | 1 | 0.0 | 1 (0.0) | 0 | 0 | 0 | 0 | 0 | J441-v15-scrubber-me-sources-progress-v14-look |
++| `dist` | 688 | 39.1 | 0 (0.0) | 0 | 0 | 688 | 0 | 0 | J386-v14-journey-prototype-scenario-graph |
++| `dl` | 4 | 0.6 | 3 (0.6) | 1 | 0 | 0 | 0 | 0 | J384-ui-playground-real-app |
++| `fix2` | 358 | 23.0 | 13 (0.6) | 147 | 0 | 198 | 0 | 0 | pre-J348-2026-12-03 |
++| `h` | 15 | 0.1 | 15 (0.1) | 0 | 0 | 0 | 0 | 0 | J365-status-check-other-agent-work |
++| `header-trend` | 15 | 1.2 | 15 (0.4) | 0 | 0 | 0 | 0 | 0 | J433-simulator-header-trend |
++| `hero` | 2 | 13.4 | 2 (13.4) | 0 | 0 | 0 | 0 | 0 | J362-v13-home-your-numbers |
++| `hold` | 9 | 0.1 | 2 (0.0) | 5 | 2 | 0 | 0 | 0 | J441-v15-scrubber-me-sources-progress-v14-look |
++| `idx` | 1210 | 100.5 | 0 (0.0) | 0 | 0 | 1210 | 0 | 0 | pre-J348-2026-12-03 |
++| `img` | 11 | 0.9 | 0 (0.0) | 11 | 0 | 0 | 0 | 0 | J384-ui-playground-real-app |
++| `it4fix` | 52 | 7.6 | 48 (1.6) | 0 | 4 | 0 | 0 | 0 | J430-iteration4-perfected |
++| `it56` | 13 | 3.7 | 13 (1.0) | 0 | 0 | 0 | 0 | 0 | J431-iteration5-way-back |
++| `it5b` | 14 | 3.1 | 14 (0.8) | 0 | 0 | 0 | 0 | 0 | J439-iteration7-to-10 |
++| `it7` | 14 | 3.4 | 14 (0.8) | 0 | 0 | 0 | 0 | 0 | J439-iteration7-to-10 |
++| `it8` | 14 | 3.3 | 14 (0.8) | 0 | 0 | 0 | 0 | 0 | J444-simulation-library |
++| `j420` | 25 | 1.7 | 22 (0.5) | 0 | 0 | 0 | 1 | 2 | J420-simulator-verdict-power-responsive |
++| `j421` | 745 | 44.2 | 11 (0.1) | 0 | 0 | 734 | 0 | 0 | J421-simulator-feature-needs |
++| `j422-clean` | 9322 | 408.2 | 0 (0.0) | 0 | 0 | 9322 | 0 | 0 | J422-simulator-validity-audit |
++| `j422-dist` | 734 | 44.1 | 0 (0.0) | 0 | 0 | 734 | 0 | 0 | J422-simulator-validity-audit |
++| `j424` | 8 | 1.0 | 8 (0.9) | 0 | 0 | 0 | 0 | 0 | J424-real-checkin-pilot |
++| `j452after` | 23 | 9.2 | 0 (0.0) | 22 | 1 | 0 | 0 | 0 | J452-before-9th-list-and-tidy-graph |
++| `j452before` | 23 | 9.2 | 0 (0.0) | 13 | 0 | 0 | 10 | 0 | J452-before-9th-list-and-tidy-graph |
++| `landing2` | 43 | 27.1 | 43 (1.2) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-01 |
++| `landing3` | 57 | 34.3 | 57 (1.5) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-01 |
++| `landing4` | 66 | 53.9 | 66 (2.1) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-02 |
++| `library` | 8 | 1.4 | 8 (0.5) | 0 | 0 | 0 | 0 | 0 | J446-mapping-and-naturalness-recap |
++| `mapcheck` | 28 | 0.3 | 23 (0.2) | 0 | 0 | 0 | 5 | 0 | J446-mapping-and-naturalness-recap |
++| `media` | 351 | 27.9 | 5 (2.1) | 0 | 0 | 345 | 1 | 0 | pre-J348-2026-12-03 |
++| `naming` | 795 | 34.2 | 22 (0.6) | 142 | 0 | 555 | 76 | 0 | pre-J348-2026-12-03 |
++| `nat` | 6 | 0.4 | 6 (0.4) | 0 | 0 | 0 | 0 | 0 | J424-real-checkin-pilot |
++| `natural` | 168 | 45.6 | 92 (14.3) | 3 | 11 | 0 | 62 | 0 | J430-iteration4-perfected |
++| `natural2` | 104 | 23.7 | 50 (6.2) | 15 | 7 | 0 | 32 | 0 | J435-simulator-phrasebook-natural-gate |
++| `natural3` | 132 | 23.0 | 115 (8.9) | 8 | 7 | 0 | 2 | 0 | J436-simulator-no-strange-chat-4th-to-6th |
++| `out7` | 2 | 0.6 | 1 (0.5) | 0 | 1 | 0 | 0 | 0 | J396-simulation-board-v7-visual-first |
++| `pdf` | 3 | 0.1 | 1 (0.0) | 2 | 0 | 0 | 0 | 0 | J393-simulation-board-v4-rigorous |
++| `pdfpages` | 9 | 1.0 | 9 (0.3) | 0 | 0 | 0 | 0 | 0 | J444-simulation-library |
++| `persona-psych` | 12 | 0.5 | 8 (0.1) | 4 | 0 | 0 | 0 | 0 | J449-app-exploration-prepared |
++| `pg` | 2393 | 149.4 | 0 (0.0) | 0 | 0 | 2393 | 0 | 0 | J389-business-owner-chat-agent-team-plane-simulation |
++| `pglook` | 184 | 21.5 | 2 (0.0) | 0 | 0 | 182 | 0 | 0 | J384-ui-playground-real-app |
++| `pgsite` | 191 | 21.6 | 6 (0.1) | 1 | 0 | 182 | 2 | 0 | J384-ui-playground-real-app |
++| `planner` | 39 | 7.3 | 39 (1.9) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-03 |
++| `png` | 24 | 4.1 | 24 (1.1) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-05 |
++| `probe` | 2 | 0.0 | 2 (0.0) | 0 | 0 | 0 | 0 | 0 | J349-approved-features-build-part1 |
++| `prof` | 3 | 1.9 | 1 (0.0) | 0 | 0 | 0 | 0 | 2 | J444-simulation-library |
++| `prof2` | 2 | 1.9 | 0 (0.0) | 0 | 0 | 0 | 0 | 2 | J444-simulation-library |
++| `pw` | 356 | 7.6 | 18 (0.0) | 0 | 0 | 338 | 0 | 0 | J425-simulator-natural-conversation |
++| `py` | 7 | 0.1 | 7 (0.1) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-09 |
++| `raw` | 28 | 9.9 | 1 (0.1) | 26 | 0 | 0 | 1 | 0 | pre-J348-2026-12-10 |
++| `replay` | 7 | 2.2 | 0 (0.0) | 4 | 3 | 0 | 0 | 0 | J450-simulation-board-app-replay |
++| `replay2` | 7 | 1.5 | 2 (0.1) | 5 | 0 | 0 | 0 | 0 | J451-app-exploration-own-page |
++| `report18` | 13 | 2.3 | 11 (0.8) | 2 | 0 | 0 | 0 | 0 | J446-mapping-and-naturalness-recap |
++| `roast` | 10 | 0.0 | 10 (0.0) | 0 | 0 | 0 | 0 | 0 | J426-v15-ask-fab-social-impact-create-top |
++| `rule-v3` | 18 | 1.6 | 18 (0.8) | 0 | 0 | 0 | 0 | 0 | J434-verdict-rule-v3-mood-retention |
++| `sb1` | 2 | 0.0 | 2 (0.0) | 0 | 0 | 0 | 0 | 0 | J406-series-b-iteration-1 |
++| `shots` | 221 | 66.4 | 208 (8.0) | 0 | 0 | 0 | 13 | 0 | J406-series-b-iteration-1 |
++| `si` | 3495 | 21.6 | 0 (0.0) | 0 | 0 | 3495 | 0 | 0 | pre-J348-2026-12-04 |
++| `sim-ui` | 31 | 1.7 | 10 (0.0) | 19 | 0 | 0 | 2 | 0 | J453-simulation-phone-matches-app |
++| `simboard` | 33 | 5.2 | 23 (1.2) | 6 | 2 | 0 | 2 | 0 | J397-simulation-board-v8-phone-ui |
++| `summary` | 10 | 1.4 | 10 (0.4) | 0 | 0 | 0 | 0 | 0 | J437-simulator-progress-summary |
++| `trend2` | 12 | 0.6 | 12 (0.2) | 0 | 0 | 0 | 0 | 0 | J447-trend-for-many-steps-and-formula-manifests |
++| `u301` | 6 | 0.0 | 6 (0.0) | 0 | 0 | 0 | 0 | 0 | J407-simulation-board-simpler |
++| `v13calm` | 2 | 0.0 | 1 (0.0) | 0 | 1 | 0 | 0 | 0 | J363-v13-progress-overview-calm |
++| `v15-asks` | 66 | 32.4 | 60 (2.8) | 6 | 0 | 0 | 0 | 0 | J442-iterations-1-to-8-against-the-metrics |
++| `v6` | 40 | 5.7 | 39 (0.9) | 0 | 0 | 0 | 1 | 0 | pre-J348-2026-12-03 |
++| `v8aur` | 10 | 7.1 | 10 (0.2) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-09 |
++| `v8deck` | 6 | 0.0 | 6 (0.0) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-08 |
++| `v9c` | 6 | 0.0 | 6 (0.0) | 0 | 0 | 0 | 0 | 0 | pre-J348-2026-12-10 |
++| `xl` | 2 | 0.1 | 2 (0.1) | 0 | 0 | 0 | 0 | 0 | J386-business-owner-brief-coach-loop-universal-chat |
+\ No newline at end of file
+diff --git a/docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.log b/docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.log
+new file mode 100644
+index 0000000..a9fe070
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.log
+@@ -0,0 +1,4 @@
++1440 Graph quality · 278 to review · 226 tags by words · 486 templated definitions · 331 orphan practices · 33 duplicates · first audit
++scrollWidth 1440
++402 Graph quality · 278 to review · 226 tags by words · 486 templated definitions · 331 orphan practices · 33 duplicates · first audit
++scrollWidth 402
+diff --git a/docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.mjs b/docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.mjs
+new file mode 100644
+index 0000000..dcc08e9
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/probe/graph-quality-probe.mjs
+@@ -0,0 +1,20 @@
++const { createServer } = await import(process.argv[2] + '/node_modules/vite/dist/node/index.js')
++const root = process.argv[2]
++const server = await createServer({ root, configFile: `${root}/vite.config.ts`, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
++const lock = (await server.ssrLoadModule('/src/demo/siteLock.ts')).SITE_PASSWORD
++await server.close()
++const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
++const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
++for (const w of [1440, 402]) {
++  const p = await b.newPage({ viewport: { width: w, height: 900 } })
++  await p.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) }, lock)
++  await p.goto('http://localhost:5191/admin/simulation', { waitUntil: 'networkidle' })
++  await p.getByRole('tab', { name: /Data used/ }).first().click().catch(async () => { await p.getByText('Data used').first().click() })
++  const el = p.locator('[data-sim-graph-quality]').first()
++  await el.waitFor({ timeout: 20000 })
++  console.log(w, (await el.innerText()).replace(/\s+/g, ' '))
++  const sw = await p.evaluate(() => document.documentElement.scrollWidth)
++  console.log('scrollWidth', sw)
++  await el.screenshot({ path: `${process.argv[3]}/graph-quality-${w}.png` })
++}
++await b.close()
+diff --git a/docs/archive/J455-archive-scratchpad/scripts/copy.py b/docs/archive/J455-archive-scratchpad/scripts/copy.py
+new file mode 100644
+index 0000000..6af9cc8
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/scripts/copy.py
+@@ -0,0 +1,22 @@
++import json,os,shutil,subprocess,gzip
++from concurrent.futures import ThreadPoolExecutor
++S='/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad'
++R='/home/user/aureliamobile/.claude/worktrees/agent-a0e20ef8ef39bb33e'
++it=json.load(open('inv2.json'))
++def do(i):
++    src=S+'/'+i['path']; rel='docs/archive/'+i['request']+'/'+i['path']
++    b,e=os.path.splitext(rel); e=e.lower()
++    if e=='.png': rel=b+'.webp'
++    elif e=='.json' and i['size']>1<<20: rel=rel+'.gz'
++    dst=R+'/'+rel; os.makedirs(os.path.dirname(dst),exist_ok=True)
++    if e=='.png':
++        r=subprocess.run(['convert',src,'-quality','80','-define','webp:method=4',dst],capture_output=True)
++        if r.returncode: shutil.copy2(src,dst[:-5]+'.png'); rel=rel[:-5]+'.png'
++    elif rel.endswith('.gz'):
++        with open(src,'rb') as f, gzip.open(dst,'wb',9) as g: shutil.copyfileobj(f,g)
++    else: shutil.copy2(src,dst)
++    i['archived_as']=rel; i['archived_size']=os.path.getsize(R+'/'+rel)
++todo=[i for i in it if i['status']=='save']
++with ThreadPoolExecutor(8) as ex: list(ex.map(do,todo))
++json.dump(it,open('inv3.json','w'),indent=0)
++print(len(todo),sum(i['archived_size'] for i in todo)//2**20,'MB')
+diff --git a/docs/archive/J455-archive-scratchpad/scripts/fix.py b/docs/archive/J455-archive-scratchpad/scripts/fix.py
+new file mode 100644
+index 0000000..78c5723
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/scripts/fix.py
+@@ -0,0 +1,16 @@
++import json,shutil,os
++S='/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad'
++R='/home/user/aureliamobile/.claude/worktrees/agent-a0e20ef8ef39bb33e'
++it=json.load(open('inv3.json'))
++for i in it:
++    if i['status']!='skipped': continue
++    p=i['path']
++    if p=='.pw': i['reason']='holds the site-lock password; never committed (a secret)'
++    elif p.startswith('cnn/'): i['reason']='unzipped internals of docs/briefs/2026-12-03-pathatlas-cnn.xlsx (in the repo); regenerate with unzip'; i['status']='regenerable'; i['how']='unzip docs/briefs/2026-12-03-pathatlas-cnn.xlsx'
++    elif p.endswith('.cpuprofile'): i['reason']='V8 CPU profiles from a one-off performance check (throwaway, machine-specific); rerun with node --cpu-prof'
++    elif p in('vite.pid',) or p.endswith('.done'): i['reason']='process marker (pid / done flag), no content'
++    else:
++        rel='docs/archive/'+i['request']+'/'+p+('.txt' if not p.endswith('.mp4') else '')
++        os.makedirs(os.path.dirname(R+'/'+rel),exist_ok=True); shutil.copy2(S+'/'+p,R+'/'+rel)
++        i['status']='save'; i.pop('reason'); i['archived_as']=rel; i['archived_size']=os.path.getsize(R+'/'+rel)
++json.dump(it,open('inv3.json','w'),indent=0)
+diff --git a/docs/archive/J455-archive-scratchpad/scripts/inv.py b/docs/archive/J455-archive-scratchpad/scripts/inv.py
+new file mode 100644
+index 0000000..ad21189
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/scripts/inv.py
+@@ -0,0 +1,65 @@
++import os,hashlib,json,subprocess,sys,bisect,time
++S='/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad'
++R='/home/user/aureliamobile/.claude/worktrees/agent-a0e20ef8ef39bb33e'
++def h(p):
++    d=hashlib.sha256()
++    with open(p,'rb') as f:
++        for c in iter(lambda:f.read(1<<20),b''): d.update(c)
++    return d.hexdigest()
++repo={}; stems={}
++for f in subprocess.check_output(['git','ls-files','-z'],cwd=R).decode().split('\0'):
++    p=os.path.join(R,f)
++    if f and os.path.isfile(p) and not os.path.islink(p):
++        try: repo.setdefault(h(p),f)
++        except: pass
++        stems.setdefault(os.path.splitext(os.path.basename(f))[0],f)
++J=[l.split(' ',1) for l in open(os.path.dirname(S)+'/jtimes.txt').read().split('\n') if l]
++JT=[int(a) for a,b in J]; JN=[b for a,b in J]
++def jfor(t):
++    i=bisect.bisect_left(JT,t)
++    return JN[i] if i<len(JN) else 'J455-archive-scratchpad'
++WHOLE_REGEN={'j422-clean':'git worktree of web_app at the J422 commit (git archive <commit>)','pg':'checkout of web_app (git worktree add)','idx':'checkout of web_app (git worktree add)','j422-dist':'npm run build at the J422 commit','dist':'npm run build','si':'npm pack simple-icons@16.39.0','__pycache__':'python bytecode, regenerated on import'}
++SAVE_EXT={'.png','.jpg','.jpeg','.webp','.pdf','.html','.css','.mjs','.py','.sh','.json','.csv','.md','.txt','.log','.ts','.tsx','.svg','.gif','.cjs','.js','.tsv','.patch','.diff'}
++def regen(rel):
++    parts=rel.split('/')
++    if parts[0] in WHOLE_REGEN: return WHOLE_REGEN[parts[0]]
++    for s in parts[:-1]:
++        if s.startswith('dist') : return 'npm run build (vite output) at the commit of the request'
++        if s in ('node_modules','.vite','.cache','test-results','playwright-report'): return 'npm install / tool cache'
++        if s=='__pycache__': return 'python bytecode'
++    if len(parts)>2 and parts[1]=='app' and parts[0] in('pgsite','pglook'): return 'npm run build (vite output) copied into the playground'
++    if rel.endswith(('.tgz','trace.zip')): return 'npm pack / Playwright trace, rerun the script'
++    return None
++items=[];seen={}
++tops={}
++for root,ds,fs in os.walk(S):
++    ds.sort()
++    for n in sorted(fs):
++        p=os.path.join(root,n); rel=os.path.relpath(p,S)
++        if os.path.islink(p): continue
++        sz=os.path.getsize(p); mt=int(os.path.getmtime(p))
++        top=rel.split('/')[0]
++        it={'path':rel,'size':sz,'mtime':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(mt)),'_mt':mt}
++        r=regen(rel)
++        if r: it.update(status='regenerable',how=r)
++        else:
++            hh=h(p); it['sha256']=hh
++            ext=os.path.splitext(n)[1].lower()
++            if hh in repo: it.update(status='in-repo',repo_path=repo[hh])
++            elif hh in seen: it.update(status='duplicate',of=seen[hh])
++            elif ext not in SAVE_EXT: it.update(status='skipped',reason='not a document/image/script type ('+ext+')')
++            else:
++                seen[hh]=rel; it['status']='save'
++                st=os.path.splitext(n)[0]
++                if ext in('.png','.jpg','.jpeg') and st in stems and stems[st].endswith('.webp'): it['note']='a WebP of the same name is in the repo: '+stems[st]
++        items.append(it); tops.setdefault(top,[]).append(it)
++for top,its in tops.items():
++    if len(its)==1 and its[0]['path']==top: j=jfor(its[0]['_mt'])
++    else: j=jfor(max(i['_mt'] for i in its))
++    for i in its: i['request']=j
++for i in items: del i['_mt']
++json.dump(items,open(sys.argv[1],'w'),indent=0)
++from collections import Counter
++c=Counter();s=Counter()
++for i in items: c[i['status']]+=1; s[i['status']]+=i['size']
++print(c,{k:v//1048576 for k,v in s.items()})
+diff --git a/docs/archive/J455-archive-scratchpad/scripts/inv_out.py b/docs/archive/J455-archive-scratchpad/scripts/inv_out.py
+new file mode 100644
+index 0000000..f6f2431
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/scripts/inv_out.py
+@@ -0,0 +1,44 @@
++import json,os,collections
++R='/home/user/aureliamobile/.claude/worktrees/agent-a0e20ef8ef39bb33e/docs/archive'
++it=json.load(open('inv3.json'))
++files=[];regen=collections.OrderedDict()
++for i in it:
++    if i['status']=='regenerable':
++        p=i['path'].split('/'); key='/'.join(p[:2]) if len(p)>2 else p[0]
++        # group at the build root level
++        for d in ('dist','dist-prod','prod','app','node_modules','assets'):
++            if d in p[:-1]: key='/'.join(p[:p.index(d)+1]); break
++        g=regen.setdefault(key,{'folder':key,'files':0,'bytes':0,'how':i['how'],'request':i['request']}); g['files']+=1; g['bytes']+=i['size']
++    else:
++        files.append({k:i[k] for k in ('path','size','mtime','status','request','sha256','repo_path','of','git_blob','how','reason','archived_as','archived_size') if k in i})
++tot=collections.Counter();cnt=collections.Counter()
++for i in it: tot[i['status']]+=i['size']; cnt[i['status']]+=1
++summ={'scratchpad':'session scratchpad of the 2026-12 work (path not stable; it is cleared with the session)','inventoried':'2026-12-21 (J455 / U348)','totals':{k:{'files':cnt[k],'bytes':tot[k]} for k in cnt},'archived_bytes':sum(f.get('archived_size',0) for f in files)}
++json.dump({'summary':summ,'files':files,'regenerable_groups':list(regen.values())},open(R+'/inventory.json','w'),indent=1)
++# per top folder table
++tops=collections.OrderedDict()
++for i in it:
++    t=i['path'].split('/')[0] if '/' in i['path'] else '(loose files)'
++    g=tops.setdefault(t,collections.Counter()); g['n']+=1; g['b']+=i['size']; g[i['status']]+=1
++    g.setdefault('req',set()) if False else None
++    tops.setdefault(t+'#req',set()).add(i['request'])
++    if i.get('archived_size'): g['ab']+=i['archived_size']
++def mb(b): return f"{b/2**20:.1f}"
++L=[]
++L.append('| Folder | Files | Size MB | Saved (MB in repo) | Already in repo | In git history | Regenerable | Duplicate | Skipped | Request(s) |')
++L.append('| --- | --: | --: | --: | --: | --: | --: | --: | --: | --- |')
++for t,g in tops.items():
++    if t.endswith('#req'): continue
++    rq=sorted(tops[t+'#req']); rq=', '.join(rq) if len(rq)<=3 else f"{len(rq)} requests by date, see inventory.json"
++    L.append(f"| `{t}` | {g['n']} | {mb(g['b'])} | {g['save']} ({mb(g['ab'])}) | {g['in-repo']} | {g['in-git-history']} | {g['regenerable']} | {g['duplicate']} | {g['skipped']} | {rq} |")
++open('table.md','w').write('\n'.join(L))
++R2=['| Folder | Files | MB | How to regenerate |','| --- | --: | --: | --- |']
++agg=collections.OrderedDict()
++for g in regen.values():
++    k=g['folder'].split('/')[0] if g['folder'].split('/')[0] in('j422-clean','pg','idx','si','j422-dist','dist') else g['folder']
++    a=agg.setdefault(k,{'files':0,'bytes':0,'how':g['how']}); a['files']+=g['files']; a['bytes']+=g['bytes']
++for k,a in agg.items(): R2.append(f"| `{k}` | {a['files']} | {mb(a['bytes'])} | {a['how']} |")
++open('regen.md','w').write('\n'.join(R2))
++sk=['| File | Reason |','| --- | --- |']+[f"| `{f['path']}` | {f['reason']} |" for f in files if f['status']=='skipped']
++open('skip.md','w').write('\n'.join(sk))
++print(summ); print(len(R2))
+diff --git a/docs/archive/J455-archive-scratchpad/scripts/post.py b/docs/archive/J455-archive-scratchpad/scripts/post.py
+new file mode 100644
+index 0000000..9f9ada8
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/scripts/post.py
+@@ -0,0 +1,24 @@
++import json,os,subprocess,sys
++S='/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad'
++R='/home/user/aureliamobile/.claude/worktrees/agent-a0e20ef8ef39bb33e'
++it=json.load(open('inv.json'))
++# build dirs: contain index.html and assets/
++builds=set()
++for root,ds,fs in os.walk(S):
++    if 'assets' in ds and 'index.html' in fs: builds.add(os.path.relpath(root,S))
++print('builds',sorted(builds))
++cand=[i for i in it if i['status']=='save']
++for i in cand:
++    if any(i['path']==b or i['path'].startswith(b+'/') for b in builds if b!='.'):
++        i['status']='regenerable'; i['how']='npm run build (vite output) at the commit of the request'; i.pop('sha256',None)
++cand=[i for i in it if i['status']=='save']
++p=subprocess.run(['git','hash-object','--stdin-paths'],input='\n'.join(S+'/'+i['path'] for i in cand),capture_output=True,text=True,cwd=R).stdout.split()
++q=subprocess.run(['git','cat-file','--batch-check'],input='\n'.join(p),capture_output=True,text=True,cwd=R).stdout.splitlines()
++for i,b,l in zip(cand,p,q):
++    if 'missing' not in l: i['status']='in-git-history'; i['git_blob']=b; i['how']='git cat-file -p '+b
++    elif 'note' in i: i['status']='in-repo'; i['repo_path']=i['note'].split(': ')[1]
++json.dump(it,open('inv2.json','w'),indent=0)
++from collections import Counter
++c=Counter();s=Counter()
++for i in it: c[i['status']]+=1; s[i['status']]+=i['size']
++print(c,{k:v//2**20 for k,v in s.items()})
+diff --git a/docs/archive/J455-archive-scratchpad/scripts/reattr.py b/docs/archive/J455-archive-scratchpad/scripts/reattr.py
+new file mode 100644
+index 0000000..7fa4970
+--- /dev/null
++++ b/docs/archive/J455-archive-scratchpad/scripts/reattr.py
+@@ -0,0 +1,25 @@
++import json,re,bisect,time,os,glob
++R='/home/user/aureliamobile/.claude/worktrees/agent-a0e20ef8ef39bb33e'
++names={int(re.match(r'J(\d+)',os.path.basename(f)).group(1)):os.path.basename(f)[:-3] for f in glob.glob(R+'/docs/requests/J*.md')}
++J=[]
++for l in open('../jtimes.txt'):
++    t,n=l.split(); k=int(n[1:4])
++    if k>=348: J.append((int(t),n))
++J.sort(); JT=[a for a,b in J]
++it=json.load(open('inv2.json'))
++import calendar
++tops={}
++for i in it:
++    tops.setdefault(i['path'].split('/')[0],[]).append(i)
++for top,its in tops.items():
++    m=re.search(r'j(\d{3})',top.lower())
++    if m and int(m.group(1)) in names: r=names[int(m.group(1))]
++    else:
++        t=max(calendar.timegm(time.strptime(x['mtime'],'%Y-%m-%dT%H:%M:%SZ')) for x in its)
++        if t<J[0][0]: r='pre-J348-'+time.strftime('%Y-%m-%d',time.gmtime(t))
++        else:
++            k=bisect.bisect_left(JT,t); r=J[k][1] if k<len(J) else 'J455-archive-scratchpad'
++    for x in its: x['request']=r
++json.dump(it,open('inv2.json','w'),indent=0)
++from collections import Counter
++print(Counter(i['request'] for i in it if i['status']=='save').most_common(60))
