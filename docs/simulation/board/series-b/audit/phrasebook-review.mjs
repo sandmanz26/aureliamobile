@@ -80,6 +80,7 @@ const GONE = [
   [/^n minutes\. whenever\.?$|^still here\.?$|^later is fine\.?$|^quiet one, whenever\.?$|^here \{when\}, whenever\.?$/i, 'rewrite', 'a reminder clipped to a fragment (“Still here.”); now a short full line (REMIND)'],
 ]
 const GONE_PERSON = [
+  [/^(yes,? a bit|yes a little|yes a bit|yeah a bit|yes,? better|yes|yeah|yeah ok|no|nope|nope :\(|nah|not really|no,? not today|not today)\.?$|^a little low\. sunday evenings are hard|^we used to have a roast|^slept through till the alarm again/i, 'rewrite', 'J452 (N57, N59): a check-in note shaped as yes or no under “how are you feeling?”, Ken’s “Sunday evenings” typed on a Monday and Arjun’s “again” with no earlier night; now notes that say how they feel, at the same index with the same sentiment'],
   [/^\{before\} → \{now\}$/, 'rewrite', 'notation (“low → low”), not something a person types; the check-in is now shown as what they tapped: Before Low · Now Low (pills, toThread.ts `answer`)'],
   [/ \+ |^(softer bed|steadier pulse|fewer words, slower voice|warmer, lower voice|clearer voice|longer exhale|slower music)/i, 'rewrite', 'a change-sheet pick typed as a “+” list or “label: value” in the person’s bubble; now the tapped picks as pills'],
 ]
@@ -95,6 +96,7 @@ const GONE_J436 = [
   [/^this one is (about the morning after|for the morning after)/i, 'rewrite', 'J436: “the morning after” said the evening before has no referent (after what?); now “This one is about looking back on a rough night, calmly.” (PREVIEW 045)'],
   [/^your habit stage so far/i, 'rewrite', 'J436: “habit stage” is the plan’s internal stage name; now “How the last few have gone, from your own check-ins:”'],
   [/change sheet/i, 'rewrite', 'J436: “the change sheet” is product jargon a person never sees named; now ““Fewer words” is one of the changes you can pick.”'],
+  [/quiet place to land|^which cue would you use\?$|^what cue would tell you it.s time to stop|^once you.re back to normal, what cue|^heavier with the clock dragging|^sunday evenings being hard|^sundays carry that|^what makes sundays harder|^a roast and the crossword together|^through to the alarm again/i, 'rewrite', 'J452 (the before-9th list): therapy-speak (“a quiet place to land”), an abrupt cue ask after a one-word answer (“Loud. Which cue would you use?”), a weekday that was not today (“Sunday evenings” on a Monday), “again” with no earlier night, and three first drafts rewritten in the read (“time to stop”, “back to normal”, “Heavier with the clock dragging”); now need- and day-fitted lines'],
   [/^dinner done by him/i, 'rewrite', 'J440 (the 7th’s read): “Dinner done by him. Something.” is stilted, their words turned into a clipped note; now “Good, one less thing with dinner sorted.” (natural.mjs TALK)'],
 ]
 const whyGone436 = (e) => {

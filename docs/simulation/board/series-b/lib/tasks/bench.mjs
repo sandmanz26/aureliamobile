@@ -1,7 +1,7 @@
 // Scale benchmarks (J444), one unit of work per call on a worker: a cohort of the ten profiles through one arm, or one
 // arm whose coach chooses among k practices from the AKP graph. Never a verdict; timings and memory only.
 import { resolveProduct, hooksOf, learnerOf } from '../products.mjs'
-import { akpGraph } from '../world/akp-graph.mjs'
+import { akpGraph, EXPORT } from '../world/akp-graph.mjs'
 import { OFF } from '../../chain.mjs'
 import { checkinsPerPractice } from '../reports/why.mjs'
 import { PLAIN_NAME } from '../../iteration1/coach.mjs'
@@ -31,7 +31,7 @@ export const named = () => new Set(Object.keys(PLAIN_NAME))
 export function poolArm(L, { seed, k }, { product }) {
   const { E, A, C } = L
   const p = resolveProduct(...product)
-  const g = akpGraph()
+  const g = akpGraph(EXPORT)
   const ok = named()
   const cands = (P, plan) => g.poolFor(plan.flip, g.wellnessTotal).filter((a) => ok.has(a.id)).slice(0, k).map((a) => ({ id: a.id, name: a.name, family: a.family, dim: a.dim }))
   const t0 = performance.now()
@@ -47,7 +47,7 @@ export function poolArm(L, { seed, k }, { product }) {
  *  the number of practices. A chapter of 40 choices for 10 people, L-v2's estimate and Thompson draws from seeded uniforms. */
 export function chooseOnly(L, { k, seed }) {
   const { E, PL } = L
-  const g = akpGraph()
+  const g = akpGraph(EXPORT)
   const list = g.wellness.slice(0, k).map((a) => ({ id: a.id, name: a.name }))
   E.setSeed(seed)
   const Lr = new PL.PersonLearner()

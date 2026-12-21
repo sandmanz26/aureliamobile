@@ -212,15 +212,15 @@ describe('the PDF report reads only the export (J445)', () => {
 })
 
 describe('scale: the AKP graph, people as a parameter and the runner (J444)', () => {
-  it('the AKP graph indexes the catalogue once: 943 wellness strategies, StateFlip → practices, pools without a scan', () => {
+  it('the AKP graph indexes the admin catalogue once (J452: 1,680 wellness strategies of 4,058, no vite), pools without a scan', () => {
     const g = akpGraph()
-    expect(g.wellnessTotal).toBe(943)
-    expect(g.total).toBe(3106)
+    expect(g.wellnessTotal).toBe(1680)
+    expect(g.total).toBe(4058)
     expect(g.stateflipsTotal).toBe(125)
     const p = g.poolFor('SF-PHY-01', 152)
     expect(p).toHaveLength(152)
     expect(new Set(p.map((x: { id: string }) => x.id)).size).toBe(152)
-    expect(g.poolFor('SF-PHY-01', 943)).toHaveLength(943)
+    expect(g.poolFor('SF-PHY-01', 1680)).toHaveLength(1680)
     expect(p.slice(0, g.byFlip.get('SF-PHY-01')?.length ?? 0).every((x: { flips: string[] }) => x.flips.includes('SF-PHY-01'))).toBe(true)
   })
   it('people come as records from the ten profiles: 10, 100 and 1,000 are a parameter', () => {

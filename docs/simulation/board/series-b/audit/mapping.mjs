@@ -59,7 +59,11 @@ export function audit(admin, export3106) {
         miss[pen < 0 && x.roll < x.p - pen ? 'life' : 'product']++
       }
     }
-    const coach = Object.values(COACH).filter((m) => run.product.includes(m.id)).map((m) => ({ id: m.id, fired: m.fired(d.personas), ...(m.acted ? { acted: m.acted(d.personas) } : {}) }))
+    // J452: a module that ran in the variant arm (L-v1) is read there; with no variant file it did not run at all.
+    const vf = resolve(SIM, `seriesB-${RUNS[run.key]}-variant.json`)
+    const variantPs = existsSync(vf) ? JSON.parse(readFileSync(vf, 'utf8')).variant?.personas ?? null : null
+    const psOf = (m) => (m.firedOn === 'variant' ? variantPs : d.personas)
+    const coach = Object.values(COACH).filter((m) => run.product.includes(m.id)).map((m) => { const ps = psOf(m); return { id: m.id, ...(ps ? { fired: m.fired(ps), ...(m.acted ? { acted: m.acted(ps) } : {}) } : { fired: 0, ranIn: 'no arm (listed in the product, no variant file)' }), ...(m.firedOn ? { readIn: m.firedOn } : {}) } })
     runs.push({ key: run.key, chapters: f.chapters, missing: [...f.missing].sort(), notWellness: [...f.notWellness].sort(), wrongNeed: [...f.wrongNeed].sort(), noPlain: [...f.noPlain].sort(), modality: [...f.modality].sort(), dupInChapter: f.dupInChapter, smallPool: f.smallPool, miss, silentCoach: coach.filter((m) => m.fired === 0 || m.acted === 0) })
   }
   // Practices reachable per need: wellness strategies serving each need's StateFlip that also have a reviewed plain name.
@@ -75,11 +79,9 @@ export function audit(admin, export3106) {
 
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
-  const { createServer } = await import('vite')
-  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
-  const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts')
-  const admin = akps()
-  await server.close()
+  // J452: the admin catalogue from its drift-checked snapshot (lib/world/catalogue-snapshot.mjs), no vite.
+  const { loadCatalogue } = await import('../lib/world/catalogue-snapshot.mjs')
+  const admin = loadCatalogue().akps
   const out = `${JSON.stringify(audit(admin, JSON.parse(readFileSync(resolve(ROOT, 'docs/akp/akps.json'), 'utf8'))), null, 1)}\n`
   const file = resolve(HERE, 'mapping.json')
   if (process.argv.includes('--check')) { const same = existsSync(file) && readFileSync(file, 'utf8') === out; console.log(same ? 'check: identical' : 'check: DIFFERS'); process.exit(same ? 0 : 1) }

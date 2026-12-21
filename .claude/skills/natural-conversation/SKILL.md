@@ -299,7 +299,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
 no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
 `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
 
-### 5.2 N1-N55 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446)
+### 5.2 N1-N59 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446; N56-N59 J452)
 
 All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
 Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
@@ -364,8 +364,12 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N53 | A plan change alone in the morning: the coach's change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own; it is said with the next offer, and only when it happened | zero | 2–7 | 0 | Enforced (J439) |
 | N54 | Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina's “this morning’s 7-minute rest” at 21:42) | zero | 1 | 0 | Enforced (J439) |
 | N55 | Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”) | zero | 3 (Maya, Tomás ch 3; Ken ch 3 on other files) | 0 | Enforced (J446) |
+| N56 | Sleep-onset question to a need that is not sleep: “Is it more the clock or tomorrow’s worries that keep you up?” to stress, anxiety or low mood | zero | 2 (Grace ch 5, Hana ch 2 on the 4th's file; every file 1st–8th) | 0 | Enforced (J452) |
+| N57 | A check-in note shaped as yes or no (“Yes, a bit.”, “No, not today.”, “Not really.”) under a how-do-you-feel question | zero | 5+ a file | 0 | Enforced (J452) |
+| N58 | Habit cue asked right after a told disruption (a trip, illness, bad news) without “for when things settle” | zero | 2 (Maya, Lina ch 3) | 0 | Enforced (J452) |
+| N59 | A weekday that is not today, in an answer about this evening, today or tonight (“Sunday evenings are hard.” on a Monday) | zero | 1 (Ken ch 4) | 0 | Enforced (J452) |
 
-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N55.
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N59.
 
 **Every seed (J438, the lead's decision on O83 as head of product):** every seed an iteration shows or summarises passes
 the gate, not only the board's seed. `audit/seeds.mjs` rebuilds each iteration's shown arm seed by seed (equal to the
@@ -629,3 +633,9 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
 - 2026-12-20 · J439 / U332 · The gate on every seed of the 7th (201 seeds): 28 failing before, 0 after. A bridge before a referral says back something they said, or what they asked about (a question typed without a question mark too), never a filler when there is more (“About the same, then.” → “You had the television on, then.”); a short clause said back as a reaction with their words as a fragment (“Weird, the hotel bed.”, N52); the check-in's answer always in its own bubble right after it (N30); the goal-reached news said with its question (T1); two calendar events in one line (N33); an answer to their question is not preceded by a preview (T5); a told event still on is called back from two chapters after (N5). Measurement notes, each beside its check: a slip is read through for N11 and N36 (“Not srue”), a fixed slip is remembered as fixed and `idk` is among the slips read through (N5), the coach's own words `back`, `notice`, `answer`, `school` do not mark a callback for the cap (N5), a daypart word in their raw words is theirs (N14). Outcome-identical (strip-compare).
 - 2026-12-20 · J440 / U333 · Step 0 of the 8th, from the 7th's read: a message of filler only (“idk”, “meh”, “much as before”, “can’t tell”, with the laughter or slip the phone adds) is no words to say back: the referral alone (NN1; was “Idk, then.”); a bridge before a referral that the phone shows on a later day than the person's message says which message it is about (“About last night.”); Siti's “Dinner done by him. Something.” rewritten. The gate on every seed of the 8th (61 seeds): an answer that tells what is going on instead (an aside) gets a reaction to the news (“A party tonight, nice.”), never their words quoted as an answer; a told event due to be asked about outranks the cue preview (C2: not the same fact chapter after chapter); a word the coach's own lines use (“tonight”) is not an echo of theirs. Measurement notes beside N11 and N5. Outcome-identical (strip-compare; `prereg/J440-refreeze.md`).
 - 2026-12-20 · J446 / U339 · The naturalness recap of iterations 1 to 8 (the product owner: “is it really natural, does it fit the conditions we have, like a human”). N55 added (a short answer said back twice in one bubble, “Tea, then. Tea it is.”; fails before on 1st to 8th, 0 after): the echo test in the composer now counts a short answer said back whole, whatever its length. Words only, outcome-identical (strip-compare, every file identical; engine re-frozen). Classes found and not yet fixed are listed in `docs/requests/J446-mapping-and-naturalness-recap.md` (a check-in note shaped as yes/no under a how-do-you-feel question; a sleep-onset question asked to every need; a habit-cue ask right after a told disruption; a weekday named on the wrong day).
+- 2026-12-21 · J452 / U345 · The before-9th list, words only: N56–N59 added (each fails on the files before, 0 after on every
+  seed): the clock-or-tomorrow question asked in each need's terms (`021s`, `021a`, `021m`; sleep keeps its own), check-in
+  notes that answer how they feel instead of yes/no (same index, same sentiment), the habit cue after a told trip, illness or
+  bad news asked “for when things settle” (`036e`), Ken's evenings instead of “Sunday evenings” on a Monday, Arjun's “again”
+  with no earlier night, “a quiet place to land” rewritten, the abrupt “Which cue would you use?” rewritten, Lina's late-workout
+  card in her day's terms (the open decision in §9, as words). Outcome-identical (strip-compare; `prereg/J452-refreeze.md`).

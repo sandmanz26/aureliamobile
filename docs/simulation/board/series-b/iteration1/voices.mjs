@@ -19,7 +19,7 @@ export const VOICES = {
       neu: ['work stuff', 'idk, late again', 'same deadlines', 'just the usual', 'tired but fine', 'meh'],
       neg: ['awake till one again', 'brain wouldnt stop', 'bad night', 'not really', 'slept badly again', 'ugh deadline'],
     },
-    note: { pos: ['bit lighter', 'ok', 'yeah a bit', 'kinda', 'better i think'], neu: ['same i guess', 'meh', 'idk', 'no change really', 'eh'], neg: ['not really', 'nah', 'worse tbh', 'nope', 'didnt do much'] },
+    note: { pos: ['bit lighter', 'ok', 'little easier', 'kinda', 'better i think'], neu: ['same i guess', 'meh', 'idk', 'no change really', 'eh'], neg: ['still wired', 'worse if anything', 'worse tbh', 'still buzzy', 'didnt do much'] },
   },
   tomas: {
     line: 'Brief, plain, no small talk',
@@ -30,7 +30,7 @@ export const VOICES = {
       neu: ['The inbox.', 'The late calls.', 'Busy.', 'Same as usual.', 'Quarter end.', 'Nothing new.'],
       neg: ['Bad day. Targets.', 'Up at five again.', 'Long day.', 'Not great.', 'Lost a deal.', 'Tired.'],
     },
-    note: { pos: ['Better.', 'Fine.', 'Bit looser.', 'Good.', 'Somewhat.'], neu: ['Same.', 'No change.', 'Can’t say.', 'Not sure.', 'Average.'], neg: ['Not today.', 'No.', 'Worse.', 'Didn’t work.', 'Too busy.'] },
+    note: { pos: ['Better.', 'Fine.', 'Bit looser.', 'Good.', 'Somewhat.'], neu: ['Same.', 'No change.', 'Can’t say.', 'Not sure.', 'Average.'], neg: ['Still tight.', 'Tense.', 'Worse.', 'Didn’t work.', 'Too busy.'] },
   },
   siti: {
     line: 'Quick, between chores, no time',
@@ -41,7 +41,7 @@ export const VOICES = {
       neu: ['bills, school run', 'everything at once', 'the usual', 'tired, kids', 'work and kids', 'long day'],
       neg: ['cant switch off', 'too tired to think', 'not good tonight', 'worried about money again', 'kids sick', 'head full'],
     },
-    note: { pos: ['bit better', 'ok', 'quieter', 'yes a bit', 'easier'], neu: ['hard to say', 'same', 'not sure', 'kids woke up', 'so so'], neg: ['still worried', 'no', 'worse', 'couldnt focus', 'too tired'] },
+    note: { pos: ['bit better', 'ok', 'quieter', 'calmer', 'easier'], neu: ['hard to say', 'same', 'not sure', 'kids woke up', 'so so'], neg: ['still worried', 'on edge', 'worse', 'couldnt focus', 'too tired'] },
   },
   ken: {
     line: 'Full sentences, slow, a little formal',
@@ -52,7 +52,7 @@ export const VOICES = {
       neu: ['The evenings are quiet. Too quiet.', 'Same as most days, really.', 'Not much to say today.', 'Pottered about the house.', 'Read the paper, that was it.', 'An ordinary day, I suppose.'],
       neg: ['Missed her a lot today.', 'Did not get out of the house.', 'A long day on my own.', 'Not one of the better days.', 'Could not settle to anything.', 'Stayed in, it rained.'],
     },
-    note: { pos: ['A little brighter, I think.', 'Somewhat better.', 'Yes, a bit.', 'Better than this morning.', 'A little.'], neu: ['Hard to tell.', 'About the same.', 'I am not sure.', 'Much as before.', 'Neither here nor there.'], neg: ['A heavy day.', 'Not really.', 'No, not today.', 'Worse, I am afraid.', 'It did not lift.'] },
+    note: { pos: ['A little brighter, I think.', 'Somewhat better.', 'A touch lighter.', 'Better than this morning.', 'A little.'], neu: ['Hard to tell.', 'About the same.', 'I am not sure.', 'Much as before.', 'Neither here nor there.'], neg: ['A heavy day.', 'Still heavy.', 'Heavy today.', 'Worse, I am afraid.', 'It did not lift.'] },
   },
   lina: {
     line: 'Minimal, after shifts, lowercase',
@@ -63,7 +63,7 @@ export const VOICES = {
       neu: ['nights this week', 'shift', 'post night', 'early shift', 'tired', 'meh'],
       neg: ['wired after nights', 'no', 'couldnt sleep', 'bad shift', 'awake all day', 'nope'],
     },
-    note: { pos: ['ok', 'better', 'bit', 'yeah', 'fine'], neu: ['meh', 'same', 'dunno', 'eh', 'so so'], neg: ['nope', 'no', 'worse', 'too wired', 'nah'] },
+    note: { pos: ['ok', 'better', 'bit', 'easier', 'fine'], neu: ['meh', 'same', 'dunno', 'eh', 'so so'], neg: ['rough', 'still rough', 'worse', 'too wired', 'wiped'] },
   },
   arjun: {
     line: 'Precise, talks about times',
@@ -74,7 +74,7 @@ export const VOICES = {
       neu: ['Woke at three, back asleep by half past.', 'Mixed night.', 'Normal, I think.', 'Late dinner, ok sleep.', 'Up once around four.', 'Not sure yet.'],
       neg: ['Three am, wide awake, checked my phone.', 'Rough night.', 'Awake from three till half four.', 'Felt wrecked this morning.', 'Late deploy, slept late.', 'Woke at three again.'],
     },
-    note: { pos: ['Better.', 'Noticeably better.', 'A bit clearer.', 'Yes, better.', 'Less wired.'], neu: ['Flat.', 'No real change.', 'Unclear.', 'Same-ish.', 'Neutral.'], neg: ['Worse than yesterday.', 'Not great.', 'Worse.', 'Still wired.', 'Didn’t shift.'] },
+    note: { pos: ['Better.', 'Noticeably better.', 'A bit clearer.', 'Calmer.', 'Less wired.'], neu: ['Flat.', 'No real change.', 'Unclear.', 'Same-ish.', 'Neutral.'], neg: ['Worse than yesterday.', 'Not great.', 'Worse.', 'Still wired.', 'Didn’t shift.'] },
   },
   sofia: {
     line: 'One or two words, wants quiet',
@@ -85,7 +85,7 @@ export const VOICES = {
       neu: ['marking', 'year nine', 'meetings', 'reports', 'busy', 'same'],
       neg: ['loud day', 'tired', 'too much talking', 'no', 'long day', 'headache'],
     },
-    note: { pos: ['better', 'fine', 'quieter', 'ok', 'yes'], neu: ['same', 'eh', 'dunno', 'so so', 'hm'], neg: ['no', 'not really', 'worse', 'nope', 'still loud'] },
+    note: { pos: ['better', 'fine', 'quieter', 'ok', 'calmer'], neu: ['same', 'eh', 'dunno', 'so so', 'hm'], neg: ['tense', 'still tense', 'worse', 'bad', 'still loud'] },
   },
   budi: {
     line: 'Fast, typos, a bit sceptical',
@@ -96,7 +96,7 @@ export const VOICES = {
       neu: ['investor call tmrw', 'asdf. fundraising', 'deck stuff', 'busy rn', 'meetings all day', 'eh'],
       neg: ['this is slow', 'still buzzing', 'cant focus', 'bad call today', 'no', 'whatever'],
     },
-    note: { pos: ['better', 'ok', 'bit', 'yeah ok', 'kinda'], neu: ['eh', 'same', 'idk', 'meh', 'no diff'], neg: ['nah', 'no', 'worse', 'still buzzing lol', 'nope'] },
+    note: { pos: ['better', 'ok', 'bit', 'decent', 'kinda'], neu: ['eh', 'same', 'idk', 'meh', 'no diff'], neg: ['jittery', 'still jittery', 'worse', 'still buzzing lol', 'rough'] },
   },
   grace: {
     line: 'Very few words, low energy',
@@ -107,7 +107,7 @@ export const VOICES = {
       neu: ['Tired.', 'Same.', 'Not much.', 'Quiet day.', 'Just tired.', 'Don’t know.'],
       neg: ['Everything feels heavy.', 'Couldn’t get up today.', 'Bad day.', 'Stayed in bed.', 'No.', 'Very tired.'],
     },
-    note: { pos: ['A bit lighter.', 'Bit better.', 'A little.', 'Yes.', 'Slightly.'], neu: ['The same.', 'Same.', 'Don’t know.', 'Can’t tell.', 'Not much.'], neg: ['Heavy.', 'No.', 'Worse.', 'Not really.', 'Too tired.'] },
+    note: { pos: ['A bit lighter.', 'Bit better.', 'A little.', 'Lighter.', 'Slightly.'], neu: ['The same.', 'Same.', 'Don’t know.', 'Can’t tell.', 'Not much.'], neg: ['Heavy.', 'Low.', 'Worse.', 'Still low.', 'Too tired.'] },
   },
   hana: {
     line: 'Warm, chatty at night, some emoji',
@@ -118,7 +118,7 @@ export const VOICES = {
       neu: ['Studying alone again', 'Quiet evening', 'Library till late', 'Just class and home', 'Cooked, watched something', 'Nothing special'],
       neg: ['Pretty lonely tonight', 'Didn’t talk to anyone today', 'Miss home', 'Long evening alone', 'Bit down', 'Couldn’t sleep, kept thinking'],
     },
-    note: { pos: ['A bit warmer', 'Better :)', 'Yes a little', 'Nicer', 'Bit lighter'], neu: ['Okay', 'Same-ish', 'Not sure', 'Hmm same', 'So-so'], neg: ['Still lonely', 'Not really', 'Worse tonight', 'Nope :(', 'Still sad'] },
+    note: { pos: ['A bit warmer', 'Better :)', 'A little better', 'Nicer', 'Bit lighter'], neu: ['Okay', 'Same-ish', 'Not sure', 'Hmm same', 'So-so'], neg: ['Still lonely', 'Still meh', 'Worse tonight', 'Bad :(', 'Still sad'] },
   },
 }
 

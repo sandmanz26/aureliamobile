@@ -140,7 +140,7 @@ export function answerBack(t) {
  */
 export const CT = {
   '001': 'Hi {name}. Think of the last time {badEvent}: what was it like? No scores, just your words.',
-  '002': '[[{When} isn’t about forcing sleep. It’s about giving yourself a quiet place to land.||{When} isn’t about fixing anything. It’s about giving yourself a quiet place to land.]]',
+  '002': '[[{When} isn’t about forcing sleep. It’s a few minutes that ask nothing of you.||{When} isn’t about fixing anything. It’s a few minutes that ask nothing of you.]]',
   '005': 'Any shift counts, and so does none: it often comes slowly. The next one is {nmin} minutes.',
   '007': '{When}, a slow out-breath is a brake for your body, not a test. Nothing to get right.',
   '010': 'Your breath has a brake now. Next time we use it on the thought loops.',

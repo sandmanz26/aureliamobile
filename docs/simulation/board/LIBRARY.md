@@ -127,7 +127,9 @@ mood under A-resp, and Headroom shows how far the run is from the oracle ceiling
 ## Scale (more personas, more practices, more natural)
 
 - **AKP graph** (`world/akp-graph.mjs`): the catalogue loaded once into Maps and adjacency lists (StateFlip → practices,
-  area → practices, layer, family); a pool of k practices for a need is a few Map gets, never a scan per chapter.
+  area → practices, layer, family); a pool of k practices for a need is a few Map gets, never a scan per chapter. Since
+  J452 its default is the **admin catalogue** (4,058 / 1,680 / 125) read from `graph/admin-catalogue.json`, no vite;
+  `akpGraph(EXPORT)` still builds the old 3,106 export for the J444 benchmark. The normalised graph is below.
 - **People as records** (`world/people.mjs`): N = 10, 100, 1,000 is a parameter (cohorts of the ten profiles, each under
   its own seed and learner ids, as the 8th's earlier cohorts). New *profiles* need their own reviewed voice banks first.
 - **Hot path profiled**: the gate's slowest line was `lintNatural`'s N21 nearest-centroid check, O(messages × people ×
@@ -161,6 +163,57 @@ modules that never act) and tags each missed day by cause (`life` when the day's
 `product`). Read-only; writes `audit/mapping.json`. `akpGraph(file, { admin })` builds the graph on the admin catalogue
 (4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
 `docs/requests/J446-mapping-and-naturalness-recap.md`.
+
+## The knowledge graph (J452)
+
+The product owner (21 Dec 2026, translated): *"Make sure the graph information we have is very tidy, because the goal is
+to speed up the simulation."* Every structure a run reads is now one generated, checked file.
+
+| File | Written by | What |
+| --- | --- | --- |
+| `series-b/graph/admin-catalogue.json` | `lib/world/catalogue-snapshot.mjs --write` | the admin catalogue (`src/admin/data/akps.ts akps()`: 4,058 AKPs, 1,680 wellness strategies), only the fields the simulation reads; `--check` reloads the admin through vite and fails on drift (also `graph.test.ts`) |
+| `series-b/graph/reviewed-edges.json` | by hand, reviewed | need → practice edges the catalogue's word-matched StateFlip tags miss (the plans' own leads, plus the 9th's low-mood and fog candidates, `ready: true`), and rejected word matches ("Low-key lighting" for low mood) |
+| `series-b/graph/graph.json` | `lib/world/graph.mjs --write` | the normalised graph: typed nodes, typed edges, version, integrity, hot-path indexes |
+| `series-b/graph/health.json` | the same | the few numbers the board's Data used tab shows ("Graph health") |
+| `series-b/graph/bench.json` | `lib/world/graph-bench.mjs --write` | build time and per-choice lookup, before → after |
+
+**Schema** (`aurelia.simulation.graph/1`). `nodes`: `{ id, type, …props }`, sorted by type then id. Types: `need`
+(`need:sleep` …), `stateflip` (`SF-…`), `practice` (`WS-…`, with `plain` when it has a reviewed plain name), `plan`
+(`plan:<need>|<severity>|<trigger>`), `stage` (`plan:…#mood|habit|skill`), `persona` (`persona:maya`), `source`
+(`source:todoist`), `coach` (`coach:<module id>`), `trigger` (what a module fires on), `assumption` (`assumption:A-pace`).
+`edges`: `[from, type, to, props?]`, sorted. Types: `aims-for` (need → StateFlip), `served-by` (StateFlip → practice,
+the catalogue's tags), `reviewed-practice` (need → practice), `for-need` (plan → need), `has-stage`, `leads-with`
+(stage → practice), `has-need` (persona → need, with severity and trigger), `follows` (persona → plan), `connects`
+(persona → source), `fires-on` (coach → trigger), `assumes` (coach → assumption). `version` = sha-256 (16 hex) of nodes
+and edges; `catalogue` = the snapshot's own hash and counts. Every formula manifest records it (`variables.graph`,
+`usedByRun: false` for 1st to 8th, which read their own generators; a run built on the graph says true).
+
+**Integrity** (all must pass; `graph.mjs --check` and `graph.test.ts` fail otherwise): no duplicate node, no duplicate
+edge, no dangling edge, no orphan (a practice the catalogue tags with no StateFlip is a catalogue row, counted as
+`untaggedPractices`, not an orphan), typed only, every plan lead has a plain name, every plan lead name resolves to a
+practice, every plan practice reachable from its need (need → StateFlip → practice, or a reviewed edge; the count through
+reviewed edges only is printed, it is the mapping defect the 9th's `lowMoodPool` fixes).
+
+**Indexes** (precomputed in the file, Maps after one parse in `loadGraph()`): `practicesByFlip`, `practicesByNeed`
+(catalogue, catalogue named, reviewed, reviewed named), `stageLeads`, `planOfPersona`, `plain`. `poolForNeed(need, k)` is
+the hot path: reviewed named first, then catalogue named.
+
+**Numbers** (J452): 1,902 nodes, 1,756 edges, 8 of 8 checks. The first build found three defects the old scattered
+structures hid: an assumption node whose id was overwritten by its props; 22 plan leads whose names differ in case from
+their catalogue keys ("Respiratory awareness" / "Respiratory Awareness"), so the sleep stages had no lead edges; and 45 of
+81 plan leads unreachable from their need through the catalogue (low mood, stress, anxiety: the catalogue's word-matched
+tags). Speed (4 cores): the admin catalogue through vite 2,458 ms → the snapshot 6 ms, the graph 2.4 ms; a choice's named
+pool 3.5 µs → 0.3 µs; `audit/mapping.mjs` no longer starts vite (about 3 s → 0.3 s, same output).
+
+```bash
+node docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs --check   # admin catalogue unchanged?
+node docs/simulation/board/series-b/lib/world/graph.mjs --check                # graph current and 8/8?
+node docs/simulation/board/series-b/lib/world/graph-bench.mjs                  # before → after timings
+node docs/simulation/board/series-b/lib/world/ready/fog-check.mjs              # the fifth need's ready pieces
+```
+
+**Before the 9th (J452)**: `lib/configs/9-ready.mjs` (`CANDIDATES`: `lowMoodPool`, `stagePools`, `paceDrop` or
+`paceWorld`, `fogPerson`) and `prereg/J452-9th-ready-draft.md`; not run, each may move outcomes.
 
 ## Formula manifests (J447)
 

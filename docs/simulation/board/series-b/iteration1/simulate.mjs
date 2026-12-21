@@ -219,6 +219,9 @@ function brainDecide(P, data, dayN, minutes, history) {
   const selfReport = lastH && lastH.after >= 7 ? { feeling: 'ok' } : undefined
   const readings = data.readings.filter((x) => x.day <= today)
   const dec = decideFromSignals({ now: `${today}T${hhmm(r.chat)}:00`, readings, consent: data.consent, badState: data.badState, selfReport, nextChapterMinutes: minutes, usualReminder: r.reminder })
+  // J452 (words only): a night-shift worker's day runs through the night, so the late-workout card speaks of her day and of
+  // falling asleep, not of "nights" (Lina, the open decision in the natural-conversation skill §9). Same rule, same number.
+  if ((P.traits ?? []).includes('Shift worker')) for (const i of dec.insights) if (i.rule === 'late-workout') i.text = i.text.replace(/^Late workouts on (\d+) nights this week, and slower nights after them/, 'Workouts late in your day on $1 days this week, and slower to fall asleep after them')
   const t0 = Date.parse(`${today}T00:00:00Z`)
   const usable = readings.filter((x) => data.consent[x.source] === 'connected' && t0 - Date.parse(`${x.day}T00:00:00Z`) < 7 * 86400000)
   const vals = (ids) => usable.filter((x) => ids.includes(x.signal)).map((x) => ({ signal: x.signal, source: x.source, day: x.day, value: x.value, ...(x.clock === undefined ? {} : { clock: hhmm(x.clock) }) }))
@@ -1309,7 +1312,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       // J429: the natural words for a playbook line (questions, frames, the change sheet), daypart and register fitted.
       const nv = NX ? { ...R, noun: R.noun, night: P.flip === 'sleep' ? 'night' : 'day', short: P.flip === 'sleep' ? 'short night' : 'rough day' } : null
       const natTxt = (id) => {
-        const key = id === '021' && !evening ? '021d' : id === '041' && !evening ? '041d' : id === '051' && P.flip !== 'sleep' ? '051o' : id === '012' && !evening ? '012d' : id === '017' && !evening && P.flip === 'sleep' ? '017d' : id
+        const key = id === '021' && P.flip !== 'sleep' ? ({ stress: '021s', anxiety: '021a', 'low-mood': '021m' }[P.flip] ?? (!evening ? '021d' : id)) : id === '036' && evLog.some((x) => x.said && x.event && x.event.type !== 'good') ? '036e' : id === '021' && !evening ? '021d' : id === '041' && !evening ? '041d' : id === '051' && P.flip !== 'sleep' ? '051o' : id === '012' && !evening ? '012d' : id === '017' && !evening && P.flip === 'sleep' ? '017d' : id
         const bank = id === '001' ? [FIRST_Q_OF()] : CO.CHIP_Q[key] ?? CO.TYPED_Q[key] ?? CO.FRAME[key] ?? CO.CHANGE[key]
         if (!bank) return null
         const b = id === '037' ? bank.filter((x) => !x.needs || (x.needs === 'cue' && (nx.cue || (answers['036'] && answers['036'] !== 'Open Aurelia')))) : bank
@@ -1684,7 +1687,7 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (MODE.agent) { for (const i of fresh) agentActs.push({ action: 'card', rule: i.rule, why: st.shown.has(i.rule) ? 'changed since it was last shown' : 'new' }); for (const r of held) agentActs.push({ action: 'hold', rule: r, why: 'shown before and unchanged' }) }
       if (fresh.length) {
         const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: NX ? say1(CO.INSIGHT_INTRO, ch + 3) : MODE.compose ? CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] : 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
-        e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(fresh[0].rule) } : {}) }
+        e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleFor(fresh[0]) } : {}) }
         markShown(e.card)
         // J423: with the composer the card comes after the check-in (the next morning), not before it.
         const at = MODE.compose ? log.findIndex((x) => x.window === 'After' && x.ui !== 'rating' && x.id !== 'AI-answer') : log.findIndex((x) => x.window === 'After')
@@ -1776,7 +1779,7 @@ function run(P, plan, playbook, data = null, lab = null) {
 
 function card(st, plan, ui, bd = null) {
   // Series B: an insight card carries the brain's insight text when the signals gave one; a data card adds the signal summary.
-  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(bd.insights[0].rule) } : {}) }
+  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleFor(bd.insights[0]) } : {}) }
   const base = cardBase(st, plan, ui)
   if (MODE.variety && base.kind === 'insight' && rankRows(base.rows).length >= 2) return { ...base, rows: rankRows(base.rows), kind: 'ranking', title: 'What helps you most' }
   if (ui === 'data' && bd?.summary.length) return { ...base, lines: [...base.lines.filter((l) => !/wearable readings are not simulated/.test(l)), ...bd.summary.map((l) => `${l} (simulated)`)], sources: bd.used }
@@ -1804,6 +1807,8 @@ export const INSIGHT_TITLE = {
 /** Ranking bars only for practices with 2+ of the person's own check-ins (one check-in is not a ranking). */
 const rankRows = (rows) => (rows ?? []).filter((r) => r.n >= 2)
 const titleOf = (rule) => INSIGHT_TITLE[rule] ?? 'From your data'
+/** J452: the late-workout card told in a night worker's day (its line was reworded in brainDecide) gets a title without "nights". */
+const titleFor = (i) => (i.rule === 'late-workout' && /^Workouts late in your day/.test(i.text) ? 'Late workouts, slower to fall asleep' : titleOf(i.rule))
 /** The first number in an insight's text (what "changed" is measured on), or null. */
 export const insightNum = (t) => { const m = /(\d+)/.exec(t); return m ? Number(m[1]) : null }
 /** New (never shown) or changed (its number moved by CHANGED_BY or more, or its text changed when it has no number). */

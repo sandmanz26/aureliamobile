@@ -296,6 +296,10 @@ export const NCHECKS = {
   N53: 'A plan change alone in the morning: the coach’s change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own, with nothing it answers or carries (J439) (0)',
   N55: 'Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”; J446) (0)',
   N54: 'Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina’s “this morning’s 7-minute rest” at 21:42; J439) (0)',
+  N56: 'Sleep-onset question to someone whose need is not sleep: “Is it more the clock or tomorrow’s worries that keep you up?” asked to stress, anxiety or low mood (J452, N-a) (0)',
+  N57: 'A check-in note shaped as yes or no (“Yes, a bit.”, “No, not today.”, “Not really.”) under a how-do-you-feel question, which asks no yes/no question (J452, N-b) (0)',
+  N58: 'Habit cue asked right after a told disruption: “Which cue would you use?” in the chapter where the person said they are away, ill or had bad news, without “for when things settle” (J452, N-c) (0)',
+  N59: 'A weekday that is not today: a person answers a question about this evening, today or tonight naming another weekday (“Sunday evenings are hard.” typed on a Monday; J452, N-d) (0)',
   N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
 }
 /**
@@ -311,7 +315,7 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55', 'N56', 'N57', 'N58', 'N59']
 /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
 /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
 const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
@@ -559,6 +563,9 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           // J438 (every seed; measurement): someone who types without full stops has no first sentence, so its opening
           // words (at most eight) are what the note says about the chip.
           const note = note0 ? (sentencesOf(note0)[0] ?? note0).split(/\s+/).slice(0, 8).join(' ') : note0
+          // N57 (J452, N-b): the check-in asks how they feel, not a yes/no question. Measurement (every seed): a bare “no”
+          // only when it stands alone or before punctuation, so “no diff” (and its slip “no dfif”) is a neutral note.
+          if (note0 && /^(yes|yeah|yep|nope|nah|not really)\b|^no(\s*[.,!:(]|\s*$)/i.test(note0.trim())) hit('N57', where, `“${note0.slice(0, 40)}”`)
           if (note) {
             // The direction the person sees: a number's own change, or the face or word band's.
             const dir = ch.dir
@@ -910,6 +917,28 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           const re = new RegExp(`^(okay|ok|right|so),? ${said.replace(/[’']/g, '[’\']')}[.,]|^${said.replace(/[’']/g, '[’\']')}(, (then|okay|good)| it is)?[.,]`, 'i')
           if (sentencesOf(it.message.text).filter((x) => re.test(x)).length >= 2) hit('N55', where, `“${said}” → “${it.message.text.slice(0, 60)}”`)
         }
+      }
+      // N56–N59 (J452, the before-9th list N-a to N-d, written to fail on the files before and pass after).
+      {
+        const WD = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+        let toldDisruption = false
+        steps.forEach((s, i) => {
+          if (s.k === 'ai' && s.e.id === 'EV' && s.e.said && s.e.event && s.e.event.type !== 'good') toldDisruption = true
+          if (s.k === 'ai') {
+            const t = s.e.text ?? ''
+            if (p.flip !== 'sleep' && /\bclock\b.*\btomorrow.*\b(keep you (up|switched on))\b|^is it more the clock, or tomorrow’s worries\?$|watching the clock, or worries about tomorrow/i.test(t)) hit('N56', where, `${p.flip}: “${t.slice(0, 70)}”`)
+            if (s.e.id === '036' && toldDisruption && !/\b(settle|back to normal|back home)\b/i.test(t)) hit('N58', where, `“${t.slice(0, 70)}”`)
+          }
+          if (s.k === 'user' && stamps[i]) {
+            const t = s.text ?? ''
+            const prev = (() => { for (let j = i - 1; j >= 0; j--) if (steps[j].k === 'ai') return steps[j].e.text ?? ''; return '' })()
+            // Measurement (every seed): a weekday after “till”, “until”, “by” … is a date, not today (“away till thursday”).
+            const named = WD.find((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(t))
+            const today = WD[(((stamps[i].day - 1) % 7) + 7) % 7]
+            // A starred repair (“*thursday”) fixes a word already sent; it says nothing new about the day.
+            if (named && named !== today && !/^\*/.test(t.trim()) && /\b(this evening|tonight|today|this morning)\b/i.test(prev) && !/\b(on|last|next|this|used to|till|until|by|from|since|before|after)\s+\w*day/i.test(t)) hit('N59', where, `day ${stamps[i].day} (${today}): “${t.slice(0, 60)}”`)
+          }
+        })
       }
       // N45 the same thing asked twice in a chapter
       {

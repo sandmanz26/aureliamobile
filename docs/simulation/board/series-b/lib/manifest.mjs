@@ -37,6 +37,13 @@ export function engineOf(readText = (f) => readFileSync(resolve(ROOT, f))) {
   return { frozen: E.frozen, refrozen: (E.refrozen ?? []).map((r) => r.ref), files: Object.keys(E.files).length, hash, file: 'docs/simulation/board/series-b/prereg/ENGINE.json' }
 }
 
+/** The knowledge graph version (J452): graph/graph.json's version, its catalogue snapshot and integrity. Runs 1st to 8th
+ *  read plans from their own generators, not from this file (`usedByRun: false`); a run built on it says true. */
+export function graphOf(read = (p) => JSON.parse(readFileSync(p, 'utf8')), usedByRun = false) {
+  const g = read(resolve(SERIES, 'graph/graph.json'))
+  return { version: g.version, schema: g.schema, file: 'docs/simulation/board/series-b/graph/graph.json', catalogue: g.catalogue, nodes: g.counts.nodes, edges: g.counts.edges, checks: `${g.integrity.passed}/${g.integrity.of}`, usedByRun }
+}
+
 /** The verdict rule a run is judged by, with every threshold, from verdict.ts's own constants (passed in). */
 function ruleOf(id, ts) {
   if (id === 'none') return { id: 'none', title: 'Baseline: not judged', thresholds: null }
@@ -118,6 +125,7 @@ export function manifestOf(key, { ts, read = (p) => JSON.parse(readFileSync(p, '
       ...(cfg.sensitivity ? { sensitivity: cfg.sensitivity } : {}),
       power: power ? { file: rel(resolve(SIM, cfg.power)), seeds: power.seeds ?? null, seedsTotal: power.seedsTotal ?? null, resamples: power.resamples ?? null, adopted: power.adopted ?? it?.power?.adopted ?? null, bars: power.bars ?? null, null: cfg.powerNull ?? (tests.some((t) => t.id === 'exact-null') ? 'exact' : 'resampled') } : null,
       cost: { source: cost.source, preset: cost.preset, stage: cost.stage, chatPriced: false, perChapterByMinutes: cost.perChapterByMinutes, reportPrice: cost.reportPrice, stageCostFactor: cost.stageCostFactor },
+      graph: graphOf(read),
       engine: { ...engine, note: 'The engine every compared run uses; refrozen only outcome-identically (ENGINE.json). The hash is the current files’, the same one the gate records.' },
     },
     provenance: {

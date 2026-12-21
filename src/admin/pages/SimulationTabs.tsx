@@ -46,6 +46,7 @@ import { prefersReducedMotion } from '../data/simulation/autoplay'
 import { InfoTip } from './SimulationInfoTip'
 import { SimSection } from './SimulationSection'
 import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
+import GRAPH_HEALTH from '../../../docs/simulation/board/series-b/graph/health.json'
 
 /**
  * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
@@ -486,6 +487,11 @@ export function DataUsed({ d, life }: { d: SimData; life?: ReactNode }) {
         <Tile icon={Blocks} label="AKPs" value={`${akps.size}`} sub="used in chapters" />
         <Tile icon={Dices} label="Seed" value="iter1" sub="same run every time" tip="Every reply, play and check-in is a seeded roll on the persona’s own traits. Rerunning gives the same file byte for byte (generator --check)." />
       </div>
+      <p className="mt-8 flex items-center gap-6 text-11 text-adm-muted" data-sim-graph-health>
+        <Route size={12} aria-hidden="true" />
+        Graph health · {GRAPH_HEALTH.nodes.toLocaleString('en-US')} nodes · {GRAPH_HEALTH.edges.toLocaleString('en-US')} edges · {GRAPH_HEALTH.passed}/{GRAPH_HEALTH.of} checks passed · v{GRAPH_HEALTH.version.slice(0, 8)}
+        <InfoTip label="Graph health">The knowledge graph the simulation reads (series-b/graph/graph.json): needs, StateFlips, the admin catalogue’s {GRAPH_HEALTH.wellness.toLocaleString('en-US')} practices, plans, stages, people, sources and coach modules. Checks: no duplicate, no dangling edge, no orphan, typed only, every lead has a plain name, every plan practice reachable from its need ({GRAPH_HEALTH.viaReviewed} of {GRAPH_HEALTH.checkedLeads} only through a reviewed edge).</InfoTip>
+      </p>
       </SimSection>
 
       <SimSection id="people-used" icon={Users} title="The people" sub="Who the 10 made-up people are, how they type, and what happens in their lives.">

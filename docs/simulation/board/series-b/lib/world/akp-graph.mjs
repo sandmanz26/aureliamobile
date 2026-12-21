@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { ROOT } from '../engine.mjs'
+import { loadCatalogue, SNAPSHOT } from './catalogue-snapshot.mjs'
 
 const split = (s) => String(s ?? '').split(/[\s,;|]+/).filter((x) => /^SF-/.test(x))
 let cached = null
@@ -18,8 +19,13 @@ const fromAdmin = (list) => ({
   akps: list.map((a) => ({ id: a.id, name: a.name, family: a.family, u_dimension: a.modality === '—' ? 'Script' : a.modality, layer: a.layer, function: a.fn, kind: a.kind, stateflips: a.flips.join(' ') })),
   stateflips: list.filter((a) => a.layer === 'StateFlip').map((a) => ({ id: a.flips[0], name: a.name })),
 })
-export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = null } = {}) {
+/** J452: the default is now the admin catalogue (4,058 / 1,680 / 125) from graph/admin-catalogue.json, read without vite
+ *  (catalogue-snapshot.mjs, drift-checked). `akpGraph(EXPORT)` still builds the old 3,106 export for the J444 benchmark. */
+export const EXPORT = resolve(ROOT, 'docs/akp/akps.json')
+export function akpGraph(file = SNAPSHOT, { admin = null } = {}) {
   if (!admin && cached && cached.file === file) return cached
+  const cacheable = !admin
+  if (!admin && file === SNAPSHOT) admin = loadCatalogue(file).akps
   const cat = admin ? fromAdmin(admin) : JSON.parse(readFileSync(file, 'utf8'))
   const byId = new Map(), wellness = [], byFlip = new Map(), byArea = new Map(), byLayer = new Map(), byFamily = new Map()
   const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v) }
@@ -34,7 +40,7 @@ export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = n
   }
   const flips = new Map(cat.stateflips.map((s) => [s.id, s]))
   const g = {
-    file: admin ? 'admin' : file, byId, wellness, byFlip, byArea, byLayer, byFamily, flips,
+    file, byId, wellness, byFlip, byArea, byLayer, byFamily, flips,
     total: cat.akps.length, wellnessTotal: wellness.length, stateflipsTotal: cat.stateflips.length,
     /** Practices serving a StateFlip, then its area, then any wellness strategy, up to k (stable order, no scan). */
     poolFor(flip, k) {
@@ -44,6 +50,6 @@ export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = n
       return out
     },
   }
-  if (!admin) cached = g
+  if (cacheable) cached = g
   return g
 }

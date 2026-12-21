@@ -1,0 +1,26 @@
+{
+ "note": "J452 graph benchmark; wall times on this machine, one process, warm file cache.",
+ "cores": 4,
+ "lookups": 100000,
+ "build": {
+  "before": {
+   "exportGraphMs": 19.3,
+   "adminViaViteMs": 1772,
+   "adminGraphMs": 3.1
+  },
+  "after": {
+   "snapshotMs": 5.3,
+   "graphMs": 2.5
+  }
+ },
+ "perChoiceUs": {
+  "before": 3.4,
+  "after": 0.3
+ },
+ "graph": {
+  "version": "a2514c0e9c6ec062",
+  "nodes": 1902,
+  "edges": 1756,
+  "checks": "8/8"
+ }
+}
