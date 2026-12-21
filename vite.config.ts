@@ -169,7 +169,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
       // The admin Simulation Board's phone frame (U294) is a second page; the playground has no admin.
-      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html' } }),
+      ...(PLAYGROUND ? {} : { input: { main: 'index.html', sim: '__sim/chat.html', simApp: '__sim/app.html' } }),
       output: {
         // Framework code changes far less often than the app, so it gets its
         // own long-cached chunk: a deploy that only touches screens does not

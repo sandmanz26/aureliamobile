@@ -1,0 +1,761 @@
+{
+ "about": "J449 dry run: one persona, one evening, the real v15 app headless. events[] follow the click-insights schema (src/api/clicks.ts); decisions[] say why each tap was chosen. Virtual clock: reading and thinking time are modelled, not waited.",
+ "persona": {
+  "id": "p-dry-01",
+  "name": "Lena (fictional)",
+  "age": 34,
+  "need": "sleep",
+  "needWords": [
+   "sleep",
+   "night",
+   "wind",
+   "asleep",
+   "evening"
+  ],
+  "traits": {
+   "openness": 0.4,
+   "conscientiousness": 0.7,
+   "patience": 0.35,
+   "need": 1
+  },
+  "aiProfile": {
+   "trust": "cautious",
+   "typesFirst": false
+  },
+  "answers": [
+   "Sleep better",
+   "Hard to sleep",
+   "10 min",
+   {
+    "if": {},
+    "say": "Not now"
+   }
+  ],
+  "wearable": null,
+  "wpm": 230
+ },
+ "seed": 3514948644,
+ "clock": "2026-12-21T20:30:00Z",
+ "uiVersion": 15,
+ "viewport": {
+  "width": 402,
+  "height": 874
+ },
+ "metrics": {
+  "timeToFirstPlaySec": 142,
+  "screens": 8,
+  "views": 19,
+  "taps": 18,
+  "deadTaps": 0,
+  "stepsReached": 8,
+  "stepsGivenUp": [],
+  "featuresSeen": [
+   "/chat",
+   "/home",
+   "/login",
+   "/play/:slug",
+   "/profile",
+   "/start",
+   "/welcome",
+   "/wellness"
+  ],
+  "sessionMin": 14
+ },
+ "shots": [
+  "01-open.png",
+  "02-google.png",
+  "03-onboarding-question.png",
+  "04-first-chapter.png",
+  "05-progress.png",
+  "06-data-sources.png"
+ ],
+ "decisions": [
+  {
+   "step": "sign-in",
+   "screen": "/home",
+   "tapped": "button:Sign in",
+   "why": "goal",
+   "score": 100.18,
+   "result": "navigated"
+  },
+  {
+   "step": "sign-in",
+   "outcome": "reached",
+   "taps": 1
+  },
+  {
+   "step": "google",
+   "screen": "/login",
+   "tapped": "button:Continue with Google",
+   "why": "goal, big target",
+   "score": 102.46,
+   "result": "navigated"
+  },
+  {
+   "step": "google",
+   "outcome": "reached",
+   "taps": 1
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "button:Let’s begin",
+   "why": "goal, big target",
+   "score": 103.21,
+   "result": "changed"
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "radio:Sleep better Fall asleep faster, wake less",
+   "why": "my answer, need:sleep, need:asleep, big target, answers the question",
+   "score": 57.79,
+   "result": "changed"
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "button:Continue",
+   "why": "goal, big target",
+   "score": 102.02,
+   "result": "changed"
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "button:Hard to sleep",
+   "why": "my answer, need:sleep",
+   "score": 43.3,
+   "result": "changed"
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "button:Continue",
+   "why": "goal, big target",
+   "score": 102.74,
+   "result": "changed"
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "button:Continue",
+   "why": "goal, big target",
+   "score": 102.64,
+   "result": "changed"
+  },
+  {
+   "step": "onboarding",
+   "screen": "/welcome",
+   "tapped": "button:Build my first session",
+   "why": "goal, big target",
+   "score": 102.06,
+   "result": "navigated"
+  },
+  {
+   "step": "onboarding",
+   "outcome": "reached",
+   "taps": 7
+  },
+  {
+   "step": "first-chapter",
+   "screen": "/chat",
+   "tapped": "button:Start",
+   "why": "goal",
+   "score": 101.1,
+   "result": "navigated"
+  },
+  {
+   "step": "first-chapter",
+   "screen": "/start",
+   "tapped": "button:Sleep better Good sleep",
+   "why": "my answer, need:sleep, big target",
+   "score": 44.55,
+   "result": "changed"
+  },
+  {
+   "step": "first-chapter",
+   "screen": "/start",
+   "tapped": "button:10 min",
+   "why": "my answer, already chosen",
+   "score": 21.96,
+   "result": "changed"
+  },
+  {
+   "step": "first-chapter",
+   "screen": "/start",
+   "tapped": "button:Begin chapter 1",
+   "why": "goal, big target",
+   "score": 102.03,
+   "result": "navigated"
+  },
+  {
+   "step": "first-chapter",
+   "outcome": "reached",
+   "taps": 4
+  },
+  {
+   "step": "player",
+   "screen": "/play/:slug",
+   "tapped": "button:Minimise",
+   "why": "goal",
+   "score": 101.17,
+   "result": "navigated"
+  },
+  {
+   "step": "player",
+   "outcome": "reached",
+   "taps": 1
+  },
+  {
+   "step": "progress",
+   "screen": "/chat",
+   "tapped": "button:Back",
+   "why": "way out",
+   "score": 10.04,
+   "result": "navigated"
+  },
+  {
+   "step": "progress",
+   "screen": "/home",
+   "tapped": "button:Progress",
+   "why": "goal",
+   "score": 101.1,
+   "result": "navigated"
+  },
+  {
+   "step": "progress",
+   "outcome": "reached",
+   "taps": 2
+  },
+  {
+   "step": "me",
+   "screen": "/wellness",
+   "tapped": "button:Me",
+   "why": "goal",
+   "score": 101.76,
+   "result": "navigated"
+  },
+  {
+   "step": "me",
+   "outcome": "reached",
+   "taps": 1
+  },
+  {
+   "step": "data-sources",
+   "screen": "/profile",
+   "tapped": "link:Data sources None connected yet",
+   "why": "goal, big target",
+   "score": 102.08,
+   "result": "navigated"
+  },
+  {
+   "step": "data-sources",
+   "outcome": "reached",
+   "taps": 1
+  }
+ ],
+ "events": [
+  {
+   "type": "view",
+   "t": "2026-12-21T20:30:00.000Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/home",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 3278
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:30:38.380Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/home",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 343,
+   "y": 96,
+   "label": "Sign in",
+   "tag": "button",
+   "kind": "button",
+   "ms": 2029,
+   "fx": "navigated",
+   "to": "/login"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:30:38.380Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/login",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874,
+   "from": "/home"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:30:43.910Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/login",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 708,
+   "label": "Continue with Google",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1507,
+   "fx": "navigated",
+   "to": "/welcome"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:30:43.910Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874,
+   "from": "/login"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:30:54.795Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 824,
+   "label": "Let’s begin",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1634,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:30:54.795Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:05.569Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 108,
+   "y": 271,
+   "label": "Sleep better Fall asleep faster, wake less",
+   "tag": "radio",
+   "kind": "button",
+   "ms": 1967,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:05.569Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:15.180Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 824,
+   "label": "Continue",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1932,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:15.180Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:20.881Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 90,
+   "y": 226,
+   "label": "Hard to sleep",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1495,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:20.881Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:26.393Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 824,
+   "label": "Continue",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1481,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:26.393Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:32.367Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 823,
+   "label": "Continue",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1969,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:32.367Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 907
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:46.866Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/welcome",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 798,
+   "label": "Build my first session",
+   "tag": "button",
+   "kind": "button",
+   "ms": 946,
+   "fx": "navigated",
+   "to": "/chat"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:46.866Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/chat",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 904,
+   "from": "/welcome"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:31:58.827Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/chat",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 103,
+   "y": 256,
+   "label": "Start",
+   "tag": "button",
+   "kind": "button",
+   "ms": 2100,
+   "fx": "navigated",
+   "to": "/start"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:31:58.827Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/start",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874,
+   "from": "/chat"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:32:04.424Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/start",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 310,
+   "label": "Sleep better Good sleep",
+   "tag": "button",
+   "kind": "button",
+   "ms": 639,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:32:04.424Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/start",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:32:10.137Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/start",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 323,
+   "label": "10 min",
+   "tag": "button",
+   "state": "on",
+   "kind": "button",
+   "ms": 903,
+   "fx": "changed"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:32:10.137Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/start",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:32:21.912Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/start",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 775,
+   "label": "Begin chapter 1",
+   "tag": "button",
+   "kind": "button",
+   "ms": 2193,
+   "fx": "navigated",
+   "to": "/play/night-rain-sleep"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:32:21.912Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/play/night-rain-sleep",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 874,
+   "from": "/start"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:32:28.345Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/play/night-rain-sleep",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 94,
+   "y": 62,
+   "label": "Minimise",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1998,
+   "fx": "navigated",
+   "to": "/chat"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:32:28.345Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/chat",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 904,
+   "from": "/play/night-rain-sleep"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:42:41.034Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/chat",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 42,
+   "y": 92,
+   "label": "Back",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1729,
+   "fx": "navigated",
+   "to": "/home"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:42:41.034Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/home",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 1737,
+   "from": "/chat"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:43:13.793Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/home",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 251,
+   "y": 842,
+   "label": "Progress",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1369,
+   "fx": "navigated",
+   "to": "/wellness"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:43:13.793Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/wellness",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 1394,
+   "from": "/home"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:43:23.633Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/wellness",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 352,
+   "y": 842,
+   "label": "Me",
+   "tag": "button",
+   "kind": "button",
+   "ms": 1100,
+   "fx": "navigated",
+   "to": "/profile"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:43:23.633Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/profile",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 1256,
+   "from": "/wellness"
+  },
+  {
+   "type": "click",
+   "t": "2026-12-21T20:43:30.153Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/profile",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "x": 201,
+   "y": 643,
+   "label": "Data sources None connected yet",
+   "tag": "link",
+   "kind": "link",
+   "section": "me.menu",
+   "href": "/wellness",
+   "ms": 1435,
+   "fx": "navigated",
+   "to": "/wellness"
+  },
+  {
+   "type": "view",
+   "t": "2026-12-21T20:43:30.153Z",
+   "sid": "ae-p-dry-01-1m4pjqc",
+   "page": "/wellness",
+   "ui": 15,
+   "vw": 402,
+   "vh": 874,
+   "docH": 1394,
+   "from": "/profile"
+  }
+ ]
+}

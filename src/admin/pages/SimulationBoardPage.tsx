@@ -52,12 +52,14 @@ import {
   Wind,
   type LucideIcon,
 } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { OwnerMetrics } from './SimulationOwnerMetrics'
+// U343: the App phone (real v15 app replay) loads only when toggled.
+const AppReplay = lazy(() => import('./SimulationAppReplay').then((m) => ({ default: m.AppReplay })))
 import { CoverageCard, HeadroomCard, WhyCard } from './SimulationLibrary'
 import { reportOf } from '../data/simulation/libraryReport'
 import { LearningTab, LoopMathTab, VelocityDensity } from './SimulationLearning'
@@ -844,7 +846,26 @@ function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter
       <button type="button" onClick={() => act({ t: 'go', idx: s.idx + 1 })} className="rounded-full bg-white/15 px-10 py-4 text-[12px] font-semibold hover:bg-white/25">Go now</button>
     </div>
   ) : null
+  const [surface, setSurface] = useState<'chat' | 'app'>('chat')
+  const toggle = (
+    <div role="radiogroup" aria-label="Phone shows" className="mb-8 inline-flex rounded-8 border border-adm-line p-2" data-surface-toggle="">
+      {(['chat', 'app'] as const).map((v) => (
+        <button key={v} type="button" role="radio" aria-checked={surface === v} onClick={() => setSurface(v)} className={`h-22 rounded-4 px-8 text-12 font-medium ${surface === v ? 'bg-adm-ink text-adm-surface' : 'text-adm-ink-2 hover:bg-adm-hover'}`}>
+          {v === 'chat' ? 'Chat' : 'App'}
+        </button>
+      ))}
+    </div>
+  )
+  // U343: "App" swaps the phone for the real v15 app replaying an event log (preparation, the J449 dry run).
+  if (surface === 'app') return (
+    <div>
+      {toggle}
+      <Suspense fallback={<p className="text-12 text-adm-muted">Loading the app replay…</p>}><AppReplay /></Suspense>
+    </div>
+  )
   return (
+    <div>
+    {toggle}
     <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${PHONE_COL}px` }}>
       <div className="min-w-0">
         <div className="mb-6 flex items-center justify-between gap-8 px-4">
@@ -856,6 +877,7 @@ function ChapterSim({ p, c, s, act, steps, next, max }: { p: Persona; c: Chapter
         <SimPhone screen={screen} height={760} overlay={overlay} label={`${p.name}, chapter ${c.n}: the Aurelia chat`} />
       </div>
       <BehindScenes items={aiSteps} builds={builds} upTo={s.shown >= steps.length ? Infinity : activeN} active={activeN} chapter={c} onJump={jumpTo} />
+    </div>
     </div>
   )
 }

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/mulish-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Aurelia app · simulation replay</title>
+    <style>
+      /* The staging bar (design picker) is not part of the product: hidden, and its 28px offset undone. */
+      :root[data-staging-bar] { --staging-bar: 0px !important; }
+      :root[data-staging-bar] body { padding-top: 0 !important; }
+      #root > .fixed.inset-x-0.top-0.h-28 { display: none !important; }
+      html, body { color-scheme: light; }
+      /* The tap: a dot and a ripple where the persona's finger landed. */
+      .sim-tap { position: fixed; z-index: 2147483647; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 9999px;
+        background: rgba(255, 136, 27, 0.55); border: 2px solid #FF881B; pointer-events: none; animation: sim-tap 900ms ease-out forwards; }
+      @keyframes sim-tap { 0% { transform: scale(0.4); opacity: 1 } 40% { transform: scale(1); opacity: 1 } 100% { transform: scale(1.9); opacity: 0 } }
+      @media (prefers-reduced-motion: reduce) { .sim-tap { animation: none; opacity: 0.8 } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/sim/app/main.tsx"></script>
+  </body>
+</html>
