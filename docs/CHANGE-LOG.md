@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — Simulation: app exploration prepared, nothing wired (U342, J449)
+
+- U342 (J449): docs and tooling only, `web_app` and `admin_cms`. New folder `docs/simulation/app-explore/`: the design (hybrid recommended), `app-map.json` generated from the real v15 app by `map.mjs` (27 routes, 50 screen records, 654 elements, 351 edges; `--check`), a deterministic dry run on the real app headless (`dry-run.mjs`; log in the click-insights schema and six screenshots in `docs/reports/app-explore/dry-run/`), the readiness list; fast test `src/admin/data/appExplore/appExplore.test.ts`. No change to the consumer app, the admin, the board, the series-B library or any run.
+- Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-21 — Simulation Board: a header trend for 20 to 50 steps, a formula manifest per run (U340, J447)
 
 - U340 (J447): admin and docs, `web_app` and `admin_cms` (staging). The header trend is the kept product path (running sum of paired changes for mood and retention) plus an iterations × measures grid that scrolls in its own box (`SimulationTrend.tsx`, `trend.ts keptPath`/`keptSums`, `trendFixture.ts`, `?trend=fixtureN` off production); 174 / 196 px at 1440 / 375 (was 183 / 234). Formula manifests `docs/simulation/board/series-b/manifests/<key>.json` for every run (`lib/manifest.mjs`, pipeline step `manifest`, metrics carry `formula` and `expr`, summary in `seriesB-report.json`), shown in a Formula & variables drawer (`SimulationFormula.tsx`); tests `manifest.test.ts`, `trendKept.test.ts`, audit 279/279, page probe 594/594. The `shots` step writes `docs/reports/simulation-iterations/shots/` (webp). Plan item `person-first`, Open item O85. No run changed.
