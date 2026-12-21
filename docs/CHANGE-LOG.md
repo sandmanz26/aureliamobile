@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — Simulation Board phone matches the v15 app (U346, J453)
+
+- U346 (J453): admin only (the board's phone frame), `web_app` and `admin_cms`. Phone on design v15 with ChatPage's v15 shell and footer; data cards on CoachCardV15's own surface (`CoachSurface`, a pure extraction with no consumer change on screen). Not on `web_prod`.
+
 ### 2026-12-21 — App exploration replay on its own page; Simulation Board back to chat only (U344, J451)
 
 - U344 (J451): admin only, `web_app` and `admin_cms`. The Chat · App toggle is removed from the Simulation Board (file restored to pre-J450). New staging-only `/admin/app-exploration` hosts the replay, the preparation label, doc links, the app map summary and the readiness checklist. Not on `web_prod`.

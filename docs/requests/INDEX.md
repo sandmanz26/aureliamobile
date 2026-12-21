@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J453 | 2026-12-21 | [Simulation Board phone matches the v15 app](J453-simulation-phone-matches-app.md) | The product owner | U346 |
 | J451 | 2026-12-21 | [App exploration replay on its own page (`/admin/app-exploration`), Simulation Board back to chat only](J451-app-exploration-own-page.md) | The product owner | U344 |
 | J450 | 2026-12-21 | [Simulation Board: the phone can show the real v15 app (Chat · App), replaying the dry run; prepared](J450-simulation-board-app-replay.md) | The product owner | U343 |
 | J449 | 2026-12-21 | [Simulation: personas that explore the app, prepared (design, app map, a dry run, readiness), nothing wired](J449-app-exploration-prepared.md) | The business owner, relayed by the product owner | U342 |

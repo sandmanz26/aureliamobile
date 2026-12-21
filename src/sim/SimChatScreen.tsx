@@ -12,7 +12,7 @@ import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
 import { SessionReasoningCard } from '../components/chat/SessionReasoningCard'
 import { CARD_SHADOW } from '../lib/shadows'
 import { ThinkingV13 } from '../v13/ThinkingV13'
-import { CoachOrb } from '../v15/CoachCardV15'
+import { CoachEyebrow, CoachOrb, CoachSurface } from '../v15/CoachCardV15'
 import { sourceById } from '../admin/data/sourceRegistry'
 import type { SheetItem } from '../admin/data/simulation/simulation'
 import { AddSheet } from '../components/chat/AddSheet'
@@ -40,6 +40,7 @@ const noop = () => {}
  * with ChatPage's own shell classes. Read-only: every handler is a no-op.
  * Only the day pill, the time line, the missed-day gap, the notices and the insight card are small
  * additions, in the same tokens, because the app has no equivalent yet.
+ * J453 / U346: design v15 (was 14), ChatPage's v15 shell and footer padding, and the data cards on CoachCardV15's own surface.
  */
 export function SimChatScreen({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapter?: (ch: number) => void }) {
   const messages = useMemo(() => screen.items.flatMap((x) => (x.type === 'message' ? [x.message] : [])), [screen.items])
@@ -81,7 +82,8 @@ function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapt
     : screen.items
 
   return (
-    <div className="relative flex h-dvh flex-col bg-background-default">
+    // ChatPage's own shell (v15): the height under the staging bar, the same background.
+    <div className="relative flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
       <ChatHeader points="1,323" canPlay={false} onMenu={noop} onBack={noop} onSummary={noop} onPublish={noop} publishLabel={null} />
       {screen.banner && (
         <div data-sim-banner="" className="sim-drop absolute inset-x-8 top-8 z-20 flex items-start gap-10 rounded-16 border border-border-subtle bg-surface-default/95 px-12 py-10 shadow-lg backdrop-blur">
@@ -105,7 +107,8 @@ function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapt
           {screen.typing && <ThinkingV13 />}
         </div>
       </div>
-      <div className="flex flex-col gap-8 pb-20 pt-8">
+      {/* J453: ChatPage's footer as design v15 draws it (safe-area padding; v15 is not on the v9 branch, so the long caveat). */}
+      <div className="flex flex-col gap-8 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
         <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">Aurelia AI can make mistakes. Check important info.</p>
         <div className="px-20">
           <div className="mx-auto max-w-[402px]">
@@ -181,11 +184,11 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
       if (x.card.brain?.length || x.card.sources?.length) {
         const ins = x.card.kind === 'insight'
         return (
-          <section data-sim-datacard={x.card.kind} className="u-message mt-8 overflow-hidden rounded-24 border border-[#F1DDB4] p-16" style={{ background: 'linear-gradient(160deg, #FFFBF3 0%, #FFF3DC 100%)' }}>
+          <CoachSurface data-sim-datacard={x.card.kind} className="u-message mt-8">
             <div className="flex items-start gap-12">
               <CoachOrb size={24} />
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{ins ? 'Insight from your data' : 'Your check-ins and data'}</p>
+                <CoachEyebrow>{ins ? 'Insight from your data' : 'Your check-ins and data'}</CoachEyebrow>
                 {x.card.rows?.map((r) => (
                   <span key={r.id} className="flex justify-between border-t border-[#F1DDB4] py-4 text-[13px] text-text-primary">
                     <span className="truncate">{r.plain ?? r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
@@ -196,7 +199,7 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
                 <p className="mt-8 text-[11px] leading-[14px] text-[#A0611A]">Summaries only · from {[...new Set([...(x.card.brain?.flatMap((b) => b.sources) ?? []), ...(x.card.sources ?? [])])].map((id) => sourceById(id)?.name ?? id).join(', ')}</p>
               </div>
             </div>
-          </section>
+          </CoachSurface>
         )
       }
       return (

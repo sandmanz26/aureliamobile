@@ -1,0 +1,205 @@
+From 77cae11155467f8eb5daa3fbfef910ffef65bfeb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 04:19:08 +0000
+Subject: [PATCH] U346: Simulation Board phone on design v15, ChatPage's shell
+ and footer, data cards on CoachCardV15's own surface
+
+Render layer only; no run file, outcome or conversation text changed. CoachSurface and CoachEyebrow
+are a pure extraction from CoachCardV15 (renders as before). Side-by-side shots of the app and the
+board phone at 402, 375 and 1440.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ src/sim/SimChatScreen.test.tsx | 17 ++++++++++++++---
+ src/sim/SimChatScreen.tsx      | 15 +++++++++------
+ src/sim/main.tsx               |  6 +++---
+ src/v15/CoachCardV15.tsx       | 29 ++++++++++++++++++++---------
+ 4 files changed, 46 insertions(+), 21 deletions(-)
+
+diff --git a/src/sim/SimChatScreen.test.tsx b/src/sim/SimChatScreen.test.tsx
+index 27f68c7..8e4102f 100644
+--- a/src/sim/SimChatScreen.test.tsx
++++ b/src/sim/SimChatScreen.test.tsx
+@@ -38,15 +38,15 @@ describe('scripted chat session', () => {
+ describe('forceVersion', () => {
+   afterEach(() => forceVersion(null))
+   it('pins the design version without storage, and clears', () => {
+-    forceVersion(14)
+-    expect(readVersion()).toBe(14)
++    forceVersion(15)
++    expect(readVersion()).toBe(15)
+     forceVersion(null)
+     expect(readVersion()).not.toBe(Number.NaN)
+   })
+ })
+ 
+ describe('SimChatScreen renders the real chat components', () => {
+-  beforeEach(() => forceVersion(14))
++  beforeEach(() => forceVersion(15))
+   afterEach(() => forceVersion(null))
+ 
+   it('header, Aurelia text, prompts, build card, thinking and composer', () => {
+@@ -75,4 +75,15 @@ describe('SimChatScreen renders the real chat components', () => {
+     expect(container.querySelector('[data-sim-chapter]')?.textContent).not.toContain(c.steered.lead ?? c.brain.lead)
+     expect(screen.getByRole('button', { name: 'Ready' })).toBeTruthy()
+   })
++
++  // J453: the phone is design v15's chat: ChatPage's footer caveat as v15 shows it and the coach card surface.
++  it('uses the v15 footer and CoachCardV15’s surface for data cards', () => {
++    const sc = toScreen(maya, c, steps, steps.length, false)
++    const card = { type: 'card' as const, key: 'k', card: { kind: 'data', lines: ['Two good nights.'], sources: ['oura'] } }
++    const { container } = render(<MemoryRouter><SimChatScreen screen={{ ...sc, items: [...sc.items, card as never] }} /></MemoryRouter>)
++    expect(screen.getByText('Aurelia AI can make mistakes. Check important info.')).toBeTruthy()
++    const dc = container.querySelector('[data-sim-datacard]')
++    expect(dc?.className).toContain('rounded-24')
++    expect(dc?.className).toContain('border-[#F1DDB4]')
++  })
+ })
+diff --git a/src/sim/SimChatScreen.tsx b/src/sim/SimChatScreen.tsx
+index ddb1901..da08cb3 100644
+--- a/src/sim/SimChatScreen.tsx
++++ b/src/sim/SimChatScreen.tsx
+@@ -12,7 +12,7 @@ import { SessionProgressCardV2 } from '../components/chat/SessionProgressCardV2'
+ import { SessionReasoningCard } from '../components/chat/SessionReasoningCard'
+ import { CARD_SHADOW } from '../lib/shadows'
+ import { ThinkingV13 } from '../v13/ThinkingV13'
+-import { CoachOrb } from '../v15/CoachCardV15'
++import { CoachEyebrow, CoachOrb, CoachSurface } from '../v15/CoachCardV15'
+ import { sourceById } from '../admin/data/sourceRegistry'
+ import type { SheetItem } from '../admin/data/simulation/simulation'
+ import { AddSheet } from '../components/chat/AddSheet'
+@@ -40,6 +40,7 @@ const noop = () => {}
+  * with ChatPage's own shell classes. Read-only: every handler is a no-op.
+  * Only the day pill, the time line, the missed-day gap, the notices and the insight card are small
+  * additions, in the same tokens, because the app has no equivalent yet.
++ * J453 / U346: design v15 (was 14), ChatPage's v15 shell and footer padding, and the data cards on CoachCardV15's own surface.
+  */
+ export function SimChatScreen({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapter?: (ch: number) => void }) {
+   const messages = useMemo(() => screen.items.flatMap((x) => (x.type === 'message' ? [x.message] : [])), [screen.items])
+@@ -81,7 +82,8 @@ function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapt
+     : screen.items
+ 
+   return (
+-    <div className="relative flex h-dvh flex-col bg-background-default">
++    // ChatPage's own shell (v15): the height under the staging bar, the same background.
++    <div className="relative flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+       <ChatHeader points="1,323" canPlay={false} onMenu={noop} onBack={noop} onSummary={noop} onPublish={noop} publishLabel={null} />
+       {screen.banner && (
+         <div data-sim-banner="" className="sim-drop absolute inset-x-8 top-8 z-20 flex items-start gap-10 rounded-16 border border-border-subtle bg-surface-default/95 px-12 py-10 shadow-lg backdrop-blur">
+@@ -105,7 +107,8 @@ function SimChatBody({ screen, onOpenChapter }: { screen: SimScreen; onOpenChapt
+           {screen.typing && <ThinkingV13 />}
+         </div>
+       </div>
+-      <div className="flex flex-col gap-8 pb-20 pt-8">
++      {/* J453: ChatPage's footer as design v15 draws it (safe-area padding; v15 is not on the v9 branch, so the long caveat). */}
++      <div className="flex flex-col gap-8 pb-[max(20px,env(safe-area-inset-bottom))] pt-8">
+         <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">Aurelia AI can make mistakes. Check important info.</p>
+         <div className="px-20">
+           <div className="mx-auto max-w-[402px]">
+@@ -181,11 +184,11 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
+       if (x.card.brain?.length || x.card.sources?.length) {
+         const ins = x.card.kind === 'insight'
+         return (
+-          <section data-sim-datacard={x.card.kind} className="u-message mt-8 overflow-hidden rounded-24 border border-[#F1DDB4] p-16" style={{ background: 'linear-gradient(160deg, #FFFBF3 0%, #FFF3DC 100%)' }}>
++          <CoachSurface data-sim-datacard={x.card.kind} className="u-message mt-8">
+             <div className="flex items-start gap-12">
+               <CoachOrb size={24} />
+               <div className="min-w-0 flex-1">
+-                <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{ins ? 'Insight from your data' : 'Your check-ins and data'}</p>
++                <CoachEyebrow>{ins ? 'Insight from your data' : 'Your check-ins and data'}</CoachEyebrow>
+                 {x.card.rows?.map((r) => (
+                   <span key={r.id} className="flex justify-between border-t border-[#F1DDB4] py-4 text-[13px] text-text-primary">
+                     <span className="truncate">{r.plain ?? r.name}</span><b className="tabular-nums">+{r.avg} · {r.n}×</b>
+@@ -196,7 +199,7 @@ function Item({ x, prev, message, onOpenChapter }: { x: SimItem; prev?: SimItem;
+                 <p className="mt-8 text-[11px] leading-[14px] text-[#A0611A]">Summaries only · from {[...new Set([...(x.card.brain?.flatMap((b) => b.sources) ?? []), ...(x.card.sources ?? [])])].map((id) => sourceById(id)?.name ?? id).join(', ')}</p>
+               </div>
+             </div>
+-          </section>
++          </CoachSurface>
+         )
+       }
+       return (
+diff --git a/src/sim/main.tsx b/src/sim/main.tsx
+index 66818a5..fd61aa6 100644
+--- a/src/sim/main.tsx
++++ b/src/sim/main.tsx
+@@ -9,11 +9,11 @@ import { SimFrame } from './SimFrame'
+ /**
+  * The phone frame of the admin Simulation Board (U294): a page of its own so the real chat lays
+  * out in a true 402px viewport (the consumer layout switches on viewport `lg:` media queries, which
+- * a 402px box inside a 1440px admin page would not trip). Always design v14, light, read-only.
++ * a 402px box inside a 1440px admin page would not trip). Always design v15 (J453; was v14), light, read-only.
+  * Not on production (RELEASES.simulationBoard) and outside the service worker's precache.
+  */
+-forceVersion(14)
+-applyVersion(14)
++forceVersion(15)
++applyVersion(15)
+ 
+ const root = document.getElementById('root')
+ if (root && RELEASES.simulationBoard) {
+diff --git a/src/v15/CoachCardV15.tsx b/src/v15/CoachCardV15.tsx
+index f99a865..3c5de2d 100644
+--- a/src/v15/CoachCardV15.tsx
++++ b/src/v15/CoachCardV15.tsx
+@@ -1,5 +1,5 @@
+ import { ArrowRight, MessageCircle, Play } from 'lucide-react'
+-import { useEffect } from 'react'
++import { useEffect, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+ import type { CoachMoment } from './coach'
+ import { logEvent } from './store'
+ 
+@@ -8,6 +8,22 @@ export function CoachOrb({ size = 28 }: { size?: number }) {
+   return <span aria-hidden="true" className="shrink-0 rounded-full" style={{ width: size, height: size, background: 'radial-gradient(circle at 38% 36%, #FFE682 0%, #F2B705 48%, #FF881B 100%)', boxShadow: '0 0 0 4px rgba(255,230,130,0.35)' }} />
+ }
+ 
++/**
++ * The coach card's surface and eyebrow, shared so the Simulation Board's phone draws its data cards with the
++ * app's own parts (J453 / U346). Pure extraction: CoachCardV15 renders exactly as before.
++ */
++export function CoachSurface({ className = '', children, ...rest }: ComponentPropsWithoutRef<'section'> & { [k: `data-${string}`]: string | undefined }) {
++  return (
++    <section {...rest} className={`relative overflow-hidden rounded-24 border border-[#F1DDB4] p-16 text-left ${className}`.trim()} style={{ background: 'linear-gradient(160deg, #FFFBF3 0%, #FFF3DC 100%)' }}>
++      {children}
++    </section>
++  )
++}
++
++export function CoachEyebrow({ children }: { children: ReactNode }) {
++  return <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{children}</p>
++}
++
+ const ICON = { play: Play, chat: MessageCircle, start: ArrowRight, path: ArrowRight } as const
+ 
+ /**
+@@ -22,16 +38,11 @@ export function CoachCardV15({ coach, where, onAction }: { coach: CoachMoment; w
+   const Icon = ICON[coach.action.to]
+   const quiet = coach.action.to === 'path'
+   return (
+-    <section
+-      data-v15-coach={coach.kind}
+-      aria-label={coach.title}
+-      className="relative overflow-hidden rounded-24 border border-[#F1DDB4] p-16 text-left"
+-      style={{ background: 'linear-gradient(160deg, #FFFBF3 0%, #FFF3DC 100%)' }}
+-    >
++    <CoachSurface data-v15-coach={coach.kind} aria-label={coach.title}>
+       <div className="flex items-start gap-12">
+         <CoachOrb />
+         <div className="min-w-0 flex-1">
+-          <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{coach.eyebrow}</p>
++          <CoachEyebrow>{coach.eyebrow}</CoachEyebrow>
+           <h2 className="mt-4 text-[20px] font-medium leading-[26px] tracking-[-0.01em] text-text-primary">{coach.title}</h2>
+           <p className="mt-6 text-[15px] leading-[22px] text-[#6B5A49]">{coach.line}</p>
+         </div>
+@@ -52,6 +63,6 @@ export function CoachCardV15({ coach, where, onAction }: { coach: CoachMoment; w
+         {coach.action.to !== 'play' && <Icon size={16} aria-hidden="true" />}
+       </button>
+       )}
+-    </section>
++    </CoachSurface>
+   )
+ }
+-- 
+2.43.0
+
