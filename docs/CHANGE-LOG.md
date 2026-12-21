@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — The before-9th list and one normalised knowledge graph (U345, J452)
+
+- U345 (J452): simulation library and admin only, `web_app` and `admin_cms`. Words-only fixes in the conversation engine (N56–N59 added to the gate; every run regenerated, outcome-identical); ready 9th candidates and a pre-registration draft (not run); the foggy-head ready pieces; `series-b/graph/` (admin catalogue snapshot, graph, health, bench, reviewed edges); the board's Data used tab shows a Graph health line. Not on `web_prod`.
+
 ### 2026-12-21 — Simulation Board phone matches the v15 app (U346, J453)
 
 - U346 (J453): admin only (the board's phone frame), `web_app` and `admin_cms`. Phone on design v15 with ChatPage's v15 shell and footer; data cards on CoachCardV15's own surface (`CoachSurface`, a pure extraction with no consumer change on screen). Not on `web_prod`.

@@ -1,0 +1,1417 @@
+From f70686303df032ce28f66e72271a20a15059a00a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 05:12:14 +0000
+Subject: [PATCH] =?UTF-8?q?U345:=20the=20before-9th=20list=20(words=20fixe?=
+ =?UTF-8?q?s=20N56=E2=80=93N59,=20ready=209th=20candidates,=20foggy=20head?=
+ =?UTF-8?q?=20pieces)=20and=20one=20normalised=20knowledge=20graph?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+---
+ .claude/skills/natural-conversation/SKILL.md  |  14 +-
+ .../J452-before-9th-list-and-tidy-graph.md    | 117 +++++++++++
+ docs/simulation/board/LIBRARY.md              |  55 ++++-
+ .../board/series-b/audit/mapping.mjs          |  14 +-
+ .../board/series-b/audit/naturalness.mjs      |  31 ++-
+ .../series-b/audit/phrasebook-review.mjs      |   2 +
+ .../board/series-b/iteration1/coach.mjs       |  12 +-
+ .../board/series-b/iteration1/compose.mjs     |   2 +-
+ .../board/series-b/iteration1/natural.mjs     |   4 +-
+ .../board/series-b/iteration1/simulate.mjs    |  11 +-
+ .../board/series-b/iteration1/voices.mjs      |  20 +-
+ .../board/series-b/lib/coach/learner-v1.mjs   |   3 +
+ .../board/series-b/lib/configs/9-ready.mjs    |  57 ++++++
+ .../board/series-b/lib/configs/index.mjs      |   3 +-
+ .../board/series-b/lib/manifest.mjs           |   8 +
+ .../board/series-b/lib/tasks/bench.mjs        |   6 +-
+ .../board/series-b/lib/world/akp-graph.mjs    |  12 +-
+ .../series-b/lib/world/catalogue-snapshot.mjs |  47 +++++
+ .../board/series-b/lib/world/graph-bench.mjs  |  35 ++++
+ .../board/series-b/lib/world/graph.mjs        | 189 ++++++++++++++++++
+ .../series-b/lib/world/ready/fog-check.mjs    |  44 ++++
+ .../board/series-b/lib/world/ready/fog.mjs    |  60 ++++++
+ .../series-b/prereg/J452-9th-ready-draft.md   |  61 ++++++
+ .../board/series-b/prereg/J452-refreeze.md    |  25 +++
+ .../board/series-b/prereg/engine.mjs          |   2 +
+ src/admin/data/simulation/graph.test.ts       |  41 ++++
+ src/admin/data/simulation/library.test.ts     |   8 +-
+ src/admin/pages/SimulationTabs.tsx            |   6 +
+ 28 files changed, 850 insertions(+), 39 deletions(-)
+ create mode 100644 docs/requests/J452-before-9th-list-and-tidy-graph.md
+ create mode 100644 docs/simulation/board/series-b/lib/configs/9-ready.mjs
+ create mode 100644 docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs
+ create mode 100644 docs/simulation/board/series-b/lib/world/graph-bench.mjs
+ create mode 100644 docs/simulation/board/series-b/lib/world/graph.mjs
+ create mode 100644 docs/simulation/board/series-b/lib/world/ready/fog-check.mjs
+ create mode 100644 docs/simulation/board/series-b/lib/world/ready/fog.mjs
+ create mode 100644 docs/simulation/board/series-b/prereg/J452-9th-ready-draft.md
+ create mode 100644 docs/simulation/board/series-b/prereg/J452-refreeze.md
+ create mode 100644 src/admin/data/simulation/graph.test.ts
+
+diff --git a/.claude/skills/natural-conversation/SKILL.md b/.claude/skills/natural-conversation/SKILL.md
+index fd2fabe..cd406a5 100644
+--- a/.claude/skills/natural-conversation/SKILL.md
++++ b/.claude/skills/natural-conversation/SKILL.md
+@@ -299,7 +299,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
+ no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
+ `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
+ 
+-### 5.2 N1-N55 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446)
++### 5.2 N1-N59 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446; N56-N59 J452)
+ 
+ All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
+ Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
+@@ -364,8 +364,12 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
+ | N53 | A plan change alone in the morning: the coach's change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own; it is said with the next offer, and only when it happened | zero | 2–7 | 0 | Enforced (J439) |
+ | N54 | Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina's “this morning’s 7-minute rest” at 21:42) | zero | 1 | 0 | Enforced (J439) |
+ | N55 | Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”) | zero | 3 (Maya, Tomás ch 3; Ken ch 3 on other files) | 0 | Enforced (J446) |
++| N56 | Sleep-onset question to a need that is not sleep: “Is it more the clock or tomorrow’s worries that keep you up?” to stress, anxiety or low mood | zero | 2 (Grace ch 5, Hana ch 2 on the 4th's file; every file 1st–8th) | 0 | Enforced (J452) |
++| N57 | A check-in note shaped as yes or no (“Yes, a bit.”, “No, not today.”, “Not really.”) under a how-do-you-feel question | zero | 5+ a file | 0 | Enforced (J452) |
++| N58 | Habit cue asked right after a told disruption (a trip, illness, bad news) without “for when things settle” | zero | 2 (Maya, Lina ch 3) | 0 | Enforced (J452) |
++| N59 | A weekday that is not today, in an answer about this evening, today or tonight (“Sunday evenings are hard.” on a Monday) | zero | 1 (Ken ch 4) | 0 | Enforced (J452) |
+ 
+-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N55.
++**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N59.
+ 
+ **Every seed (J438, the lead's decision on O83 as head of product):** every seed an iteration shows or summarises passes
+ the gate, not only the board's seed. `audit/seeds.mjs` rebuilds each iteration's shown arm seed by seed (equal to the
+@@ -629,3 +633,9 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
+ - 2026-12-20 · J439 / U332 · The gate on every seed of the 7th (201 seeds): 28 failing before, 0 after. A bridge before a referral says back something they said, or what they asked about (a question typed without a question mark too), never a filler when there is more (“About the same, then.” → “You had the television on, then.”); a short clause said back as a reaction with their words as a fragment (“Weird, the hotel bed.”, N52); the check-in's answer always in its own bubble right after it (N30); the goal-reached news said with its question (T1); two calendar events in one line (N33); an answer to their question is not preceded by a preview (T5); a told event still on is called back from two chapters after (N5). Measurement notes, each beside its check: a slip is read through for N11 and N36 (“Not srue”), a fixed slip is remembered as fixed and `idk` is among the slips read through (N5), the coach's own words `back`, `notice`, `answer`, `school` do not mark a callback for the cap (N5), a daypart word in their raw words is theirs (N14). Outcome-identical (strip-compare).
+ - 2026-12-20 · J440 / U333 · Step 0 of the 8th, from the 7th's read: a message of filler only (“idk”, “meh”, “much as before”, “can’t tell”, with the laughter or slip the phone adds) is no words to say back: the referral alone (NN1; was “Idk, then.”); a bridge before a referral that the phone shows on a later day than the person's message says which message it is about (“About last night.”); Siti's “Dinner done by him. Something.” rewritten. The gate on every seed of the 8th (61 seeds): an answer that tells what is going on instead (an aside) gets a reaction to the news (“A party tonight, nice.”), never their words quoted as an answer; a told event due to be asked about outranks the cue preview (C2: not the same fact chapter after chapter); a word the coach's own lines use (“tonight”) is not an echo of theirs. Measurement notes beside N11 and N5. Outcome-identical (strip-compare; `prereg/J440-refreeze.md`).
+ - 2026-12-20 · J446 / U339 · The naturalness recap of iterations 1 to 8 (the product owner: “is it really natural, does it fit the conditions we have, like a human”). N55 added (a short answer said back twice in one bubble, “Tea, then. Tea it is.”; fails before on 1st to 8th, 0 after): the echo test in the composer now counts a short answer said back whole, whatever its length. Words only, outcome-identical (strip-compare, every file identical; engine re-frozen). Classes found and not yet fixed are listed in `docs/requests/J446-mapping-and-naturalness-recap.md` (a check-in note shaped as yes/no under a how-do-you-feel question; a sleep-onset question asked to every need; a habit-cue ask right after a told disruption; a weekday named on the wrong day).
++- 2026-12-21 · J452 / U345 · The before-9th list, words only: N56–N59 added (each fails on the files before, 0 after on every
++  seed): the clock-or-tomorrow question asked in each need's terms (`021s`, `021a`, `021m`; sleep keeps its own), check-in
++  notes that answer how they feel instead of yes/no (same index, same sentiment), the habit cue after a told trip, illness or
++  bad news asked “for when things settle” (`036e`), Ken's evenings instead of “Sunday evenings” on a Monday, Arjun's “again”
++  with no earlier night, “a quiet place to land” rewritten, the abrupt “Which cue would you use?” rewritten, Lina's late-workout
++  card in her day's terms (the open decision in §9, as words). Outcome-identical (strip-compare; `prereg/J452-refreeze.md`).
+diff --git a/docs/requests/J452-before-9th-list-and-tidy-graph.md b/docs/requests/J452-before-9th-list-and-tidy-graph.md
+new file mode 100644
+index 0000000..048a265
+--- /dev/null
++++ b/docs/requests/J452-before-9th-list-and-tidy-graph.md
+@@ -0,0 +1,117 @@
++# J452 · The before-9th list fixed, and the knowledge graph tidied for speed
++
++| | |
++| --- | --- |
++| **Date** | 2026-12-21 |
++| **Requested by** | The product owner |
++| **Kind** | Code (simulation library, admin board) |
++| **Journal** | J452 in `docs/WORK-JOURNAL.md` |
++| **Update** | U345 in `docs/UPDATE-LOG.md` |
++
++## Original request
++
++The product owner (translated): "Fix the list first before running the 9th, so nothing is missed." And: "Make sure the
++graph information we have is very tidy, because the goal is to speed up the simulation." The 9th is not run.
++
++## Interpretation and assumptions
++
++- **The list** is J446's ranked "before the 9th" list and its naturalness classes N-a to N-d. Words-only items are fixed
++  now, outcome-identically, with a gate check each that fails before and passes after. Items that would move outcomes
++  (the low-mood mapping, pace by routine, small pools, the fifth need) are made **ready** for the 9th as a config and a
++  pre-registration draft, not run; past runs stay as they are.
++- **The graph** is every structure the simulation reads: the AKP catalogue, need → StateFlip → practice → plan → stage,
++  persona → need / severity / trigger / sources, plain names, coach modules → triggers. Tidy = one normalised, generated,
++  checked file with a version and precomputed indexes, read without vite; the board shows its health.
++- Standing rules: coach brain only, no consumer UI change; one data source; every record a file; formula manifests.
++
++## What was done
++
++**Part B · the knowledge graph** (first, so the ready pieces could use it)
++1. `lib/world/catalogue-snapshot.mjs` writes `graph/admin-catalogue.json` from the admin's `akps()` (4,058 AKPs, 1,680
++   wellness strategies), with `--check` (and `graph.test.ts`) failing on drift. `loadCatalogue()` reads it without vite.
++2. `lib/world/graph.mjs` builds `graph/graph.json` (`aurelia.simulation.graph/1`): 10 node types, 11 edge types, a
++   version hash, integrity (8 checks) and hot-path indexes; `loadGraph()` turns the indexes into Maps; `health.json` for
++   the board. Reviewed need → practice edges in `graph/reviewed-edges.json` (with the rejected word matches).
++3. The first build found three defects the scattered structures hid: an assumption node whose id was overwritten; 22 plan
++   leads whose names differ in case from their catalogue keys, so the sleep stages had no lead edges; 45 of 81 plan leads
++   not reachable from their need through the catalogue's word-matched StateFlip tags (low mood, stress, anxiety). The first
++   two fixed in the builder; the third is answered by reviewed edges and is the 9th's `lowMoodPool`.
++4. `akpGraph()` defaults to the admin catalogue (snapshot); `audit/mapping.mjs` reads the snapshot instead of starting vite
++   (same output). Every formula manifest records `variables.graph` (version, catalogue hash, counts, checks,
++   `usedByRun: false`). The board's Data used tab shows "Graph health · 1,902 nodes · 1,756 edges · 8/8 checks passed".
++5. `lib/world/graph-bench.mjs` → `graph/bench.json`; schema documented in `docs/simulation/board/LIBRARY.md`.
++
++**Part A · the before-9th list**
++1. Words only (fixed, outcome-identical, engine re-frozen `prereg/J452-refreeze.md`): N-a the clock-or-tomorrow question
++   in each need's words (`021s`, `021a`, `021m`), N-b check-in notes that answer how they feel (same index, same
++   sentiment, 9 personas), N-c the habit cue after a told trip, illness or bad news "once things settle" (`036e`), N-d
++   Ken's evenings (not "Sunday evenings" on a Monday) and Arjun's night without a false "again"; "a quiet place to land"
++   rewritten; Sofia's abrupt "Which cue would you use?" rewritten; Lina's late-workout card in her day's terms. Gate checks
++   N56–N59 added (skill §5.2). The phrasebook: 26 new lines read; 3 rewritten before accepting ("time to stop",
++   "back to normal", "Heavier with the clock dragging"); the rest accepted.
++2. Pace by routine and L-v1 diagnosed (below); L-v1 fixed read-side (`learner-v1.mjs` `firedOn: 'variant'`, the audit);
++   pace by routine made ready as `paceDrop` or `paceWorld`.
++3. Low mood: the correct mapping built in `graph/reviewed-edges.json` (14 named practices, was 1), ready as `lowMoodPool`.
++4. Foggy head: `lib/world/ready/fog.mjs` (Noor: biography, voice bank, Big Five / MBTI / AI profile on J448's scales,
++   sources, plan of 10 named practices, chips, coach lines) and `fog-check.mjs` (0 findings); not in any run.
++5. Stages with 2 candidates: listed (13 chapters a run) with ≥ 3 proposed per stage, ready as `stagePools`.
++6. J446's M8/M10 (minor): unchanged, still listed.
++All ready candidates: `lib/configs/9-ready.mjs` and `prereg/J452-9th-ready-draft.md`.
++
++## Files and pages touched
++
++`docs/simulation/board/series-b/`: `graph/` (new: admin-catalogue, reviewed-edges, graph, health, bench), `lib/world/`
++(`catalogue-snapshot.mjs`, `graph.mjs`, `graph-bench.mjs`, `ready/fog.mjs`, `ready/fog-check.mjs` new; `akp-graph.mjs`),
++`lib/configs/9-ready.mjs` (new), `lib/configs/index.mjs`, `lib/coach/learner-v1.mjs`, `lib/manifest.mjs`, `lib/tasks/bench.mjs`,
++`manifests/*.json`, `audit/mapping.mjs`, `audit/naturalness.mjs`, `audit/phrasebook*`, `audit/seeds.json`,
++`iteration1/{coach,compose,natural,simulate,voices}.mjs`, `prereg/{engine.mjs,ENGINE.json,J452-refreeze.md,J452-9th-ready-draft.md}`;
++`src/admin/data/simulation/seriesB-iteration*.json` (words only), `graph.test.ts` (new), `library.test.ts`;
++`src/admin/pages/SimulationTabs.tsx` (Data used: Graph health line); `.claude/skills/natural-conversation/SKILL.md`;
++`docs/simulation/board/LIBRARY.md`. Admin page: `/admin/simulation` → Data used.
++
++## Staging location
++
++Admin only, staging (`web_app`, `admin_cms`): Simulation Board → Data used → under "The run at a glance". Not on production.
++
++## Goal, baseline and "done when"
++
++Done when every item of the list is fixed (words), ready (config + draft) or listed as remaining; runs 1st–8th proven
++outcome-identical; gate 0 on every seed; one graph file with integrity checks and a before/after benchmark.
++
++## Results and numbers
++
++All simulated.
++- **Graph:** before, five structures in five places (the 3,106 export graph, the admin list through vite, plans in each
++  run file, PLAIN_NAME, the registries); after, one file: 1,902 nodes, 1,756 edges, 8/8 checks; 45 of 81 plan leads reach
++  their need only through a reviewed edge. Build: admin through vite 2,458 ms → snapshot 6 ms + graph 2.4 ms; a choice's
++  named pool 3.5 µs → 0.3 µs (100,000 lookups, 4 cores); `mapping.mjs` no longer starts vite.
++- **Low mood:** named practices serving it 1 → 14. **Fog:** 10 named (7 existing plain names, 3 new ones to enter
++  through the phrasebook).
++- **Pace by routine:** 6 reminders moved a run, 0 retry days lifted: Siti's clash term never fires because the
++  data-signals brain already moves her reminder to 21:45. **L-v1:** 72 and 92 choices in the 1st and 3rd variant arms
++  (read 0 on the shown arm); 2nd: listed, no variant ran.
++- **Small pools:** 13 chapters a run (from the 5th) chose between two.
++- **Naturalness:** N56–N59 fail on the files before (N56: Grace ch 5, Hana ch 2; N57: yes/no notes on every file; N58:
++  Maya, Lina ch 3; N59: Ken ch 4) and are 0 after on 1st–8th and every seed.
++
++## Verification
++
++`strip-compare.mjs` against the files before: 23 of 23 identical. Every run regenerated (`lib/build.mjs` 1 … 8a1; the 7th
++and 8th still good on discovery and confirmation). `naturalness.mjs --check` 0; `lib/gate.mjs --write` 0 on every seed;
++phrasebook 0 unreviewed; `engine.mjs --check`; `mapping.mjs --check`; `graph.mjs --check` 8/8; `catalogue-snapshot.mjs
++--check`; `fog-check.mjs` 0; `manifest.mjs --check`; `npm run check`; `npm run build`; audit; page probe.
++
++## Commits
++
++See `docs/UPDATE-LOG.md` U345.
++
++## Open questions and follow-ups
++
++The 9th's pre-registration picks from `9-ready.mjs` (recommended: `lowMoodPool` with `stagePools`, and `paceDrop`); the
++low-mood edges to confirm with the catalogue owner (the admin catalogue's word-matched tags are unchanged); the three fog
++plain names through the phrasebook when Noor joins a run; M8/M10 still minor and open.
++
++## Related research, reports and patches
++
++`docs/simulation/board/LIBRARY.md` (the knowledge graph), `series-b/prereg/J452-refreeze.md`,
++`series-b/prereg/J452-9th-ready-draft.md`, J446, J448, `docs/update-log/patches/U345-*.patch`.
+diff --git a/docs/simulation/board/LIBRARY.md b/docs/simulation/board/LIBRARY.md
+index ad25f06..f50eb79 100644
+--- a/docs/simulation/board/LIBRARY.md
++++ b/docs/simulation/board/LIBRARY.md
+@@ -127,7 +127,9 @@ mood under A-resp, and Headroom shows how far the run is from the oracle ceiling
+ ## Scale (more personas, more practices, more natural)
+ 
+ - **AKP graph** (`world/akp-graph.mjs`): the catalogue loaded once into Maps and adjacency lists (StateFlip → practices,
+-  area → practices, layer, family); a pool of k practices for a need is a few Map gets, never a scan per chapter.
++  area → practices, layer, family); a pool of k practices for a need is a few Map gets, never a scan per chapter. Since
++  J452 its default is the **admin catalogue** (4,058 / 1,680 / 125) read from `graph/admin-catalogue.json`, no vite;
++  `akpGraph(EXPORT)` still builds the old 3,106 export for the J444 benchmark. The normalised graph is below.
+ - **People as records** (`world/people.mjs`): N = 10, 100, 1,000 is a parameter (cohorts of the ten profiles, each under
+   its own seed and learner ids, as the 8th's earlier cohorts). New *profiles* need their own reviewed voice banks first.
+ - **Hot path profiled**: the gate's slowest line was `lintNatural`'s N21 nearest-centroid check, O(messages × people ×
+@@ -162,6 +164,57 @@ modules that never act) and tags each missed day by cause (`life` when the day's
+ (4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
+ `docs/requests/J446-mapping-and-naturalness-recap.md`.
+ 
++## The knowledge graph (J452)
++
++The product owner (21 Dec 2026, translated): *"Make sure the graph information we have is very tidy, because the goal is
++to speed up the simulation."* Every structure a run reads is now one generated, checked file.
++
++| File | Written by | What |
++| --- | --- | --- |
++| `series-b/graph/admin-catalogue.json` | `lib/world/catalogue-snapshot.mjs --write` | the admin catalogue (`src/admin/data/akps.ts akps()`: 4,058 AKPs, 1,680 wellness strategies), only the fields the simulation reads; `--check` reloads the admin through vite and fails on drift (also `graph.test.ts`) |
++| `series-b/graph/reviewed-edges.json` | by hand, reviewed | need → practice edges the catalogue's word-matched StateFlip tags miss (the plans' own leads, plus the 9th's low-mood and fog candidates, `ready: true`), and rejected word matches ("Low-key lighting" for low mood) |
++| `series-b/graph/graph.json` | `lib/world/graph.mjs --write` | the normalised graph: typed nodes, typed edges, version, integrity, hot-path indexes |
++| `series-b/graph/health.json` | the same | the few numbers the board's Data used tab shows ("Graph health") |
++| `series-b/graph/bench.json` | `lib/world/graph-bench.mjs --write` | build time and per-choice lookup, before → after |
++
++**Schema** (`aurelia.simulation.graph/1`). `nodes`: `{ id, type, …props }`, sorted by type then id. Types: `need`
++(`need:sleep` …), `stateflip` (`SF-…`), `practice` (`WS-…`, with `plain` when it has a reviewed plain name), `plan`
++(`plan:<need>|<severity>|<trigger>`), `stage` (`plan:…#mood|habit|skill`), `persona` (`persona:maya`), `source`
++(`source:todoist`), `coach` (`coach:<module id>`), `trigger` (what a module fires on), `assumption` (`assumption:A-pace`).
++`edges`: `[from, type, to, props?]`, sorted. Types: `aims-for` (need → StateFlip), `served-by` (StateFlip → practice,
++the catalogue's tags), `reviewed-practice` (need → practice), `for-need` (plan → need), `has-stage`, `leads-with`
++(stage → practice), `has-need` (persona → need, with severity and trigger), `follows` (persona → plan), `connects`
++(persona → source), `fires-on` (coach → trigger), `assumes` (coach → assumption). `version` = sha-256 (16 hex) of nodes
++and edges; `catalogue` = the snapshot's own hash and counts. Every formula manifest records it (`variables.graph`,
++`usedByRun: false` for 1st to 8th, which read their own generators; a run built on the graph says true).
++
++**Integrity** (all must pass; `graph.mjs --check` and `graph.test.ts` fail otherwise): no duplicate node, no duplicate
++edge, no dangling edge, no orphan (a practice the catalogue tags with no StateFlip is a catalogue row, counted as
++`untaggedPractices`, not an orphan), typed only, every plan lead has a plain name, every plan lead name resolves to a
++practice, every plan practice reachable from its need (need → StateFlip → practice, or a reviewed edge; the count through
++reviewed edges only is printed, it is the mapping defect the 9th's `lowMoodPool` fixes).
++
++**Indexes** (precomputed in the file, Maps after one parse in `loadGraph()`): `practicesByFlip`, `practicesByNeed`
++(catalogue, catalogue named, reviewed, reviewed named), `stageLeads`, `planOfPersona`, `plain`. `poolForNeed(need, k)` is
++the hot path: reviewed named first, then catalogue named.
++
++**Numbers** (J452): 1,902 nodes, 1,756 edges, 8 of 8 checks. The first build found three defects the old scattered
++structures hid: an assumption node whose id was overwritten by its props; 22 plan leads whose names differ in case from
++their catalogue keys ("Respiratory awareness" / "Respiratory Awareness"), so the sleep stages had no lead edges; and 45 of
++81 plan leads unreachable from their need through the catalogue (low mood, stress, anxiety: the catalogue's word-matched
++tags). Speed (4 cores): the admin catalogue through vite 2,458 ms → the snapshot 6 ms, the graph 2.4 ms; a choice's named
++pool 3.5 µs → 0.3 µs; `audit/mapping.mjs` no longer starts vite (about 3 s → 0.3 s, same output).
++
++```bash
++node docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs --check   # admin catalogue unchanged?
++node docs/simulation/board/series-b/lib/world/graph.mjs --check                # graph current and 8/8?
++node docs/simulation/board/series-b/lib/world/graph-bench.mjs                  # before → after timings
++node docs/simulation/board/series-b/lib/world/ready/fog-check.mjs              # the fifth need's ready pieces
++```
++
++**Before the 9th (J452)**: `lib/configs/9-ready.mjs` (`CANDIDATES`: `lowMoodPool`, `stagePools`, `paceDrop` or
++`paceWorld`, `fogPerson`) and `prereg/J452-9th-ready-draft.md`; not run, each may move outcomes.
++
+ ## Formula manifests (J447)
+ 
+ The product owner (21 Dec 2026, translated): *"Make sure everything uses a formula: each iteration has a formula and the
+diff --git a/docs/simulation/board/series-b/audit/mapping.mjs b/docs/simulation/board/series-b/audit/mapping.mjs
+index 63f083a..c97cb7c 100644
+--- a/docs/simulation/board/series-b/audit/mapping.mjs
++++ b/docs/simulation/board/series-b/audit/mapping.mjs
+@@ -59,7 +59,11 @@ export function audit(admin, export3106) {
+         miss[pen < 0 && x.roll < x.p - pen ? 'life' : 'product']++
+       }
+     }
+-    const coach = Object.values(COACH).filter((m) => run.product.includes(m.id)).map((m) => ({ id: m.id, fired: m.fired(d.personas), ...(m.acted ? { acted: m.acted(d.personas) } : {}) }))
++    // J452: a module that ran in the variant arm (L-v1) is read there; with no variant file it did not run at all.
++    const vf = resolve(SIM, `seriesB-${RUNS[run.key]}-variant.json`)
++    const variantPs = existsSync(vf) ? JSON.parse(readFileSync(vf, 'utf8')).variant?.personas ?? null : null
++    const psOf = (m) => (m.firedOn === 'variant' ? variantPs : d.personas)
++    const coach = Object.values(COACH).filter((m) => run.product.includes(m.id)).map((m) => { const ps = psOf(m); return { id: m.id, ...(ps ? { fired: m.fired(ps), ...(m.acted ? { acted: m.acted(ps) } : {}) } : { fired: 0, ranIn: 'no arm (listed in the product, no variant file)' }), ...(m.firedOn ? { readIn: m.firedOn } : {}) } })
+     runs.push({ key: run.key, chapters: f.chapters, missing: [...f.missing].sort(), notWellness: [...f.notWellness].sort(), wrongNeed: [...f.wrongNeed].sort(), noPlain: [...f.noPlain].sort(), modality: [...f.modality].sort(), dupInChapter: f.dupInChapter, smallPool: f.smallPool, miss, silentCoach: coach.filter((m) => m.fired === 0 || m.acted === 0) })
+   }
+   // Practices reachable per need: wellness strategies serving each need's StateFlip that also have a reviewed plain name.
+@@ -75,11 +79,9 @@ export function audit(admin, export3106) {
+ 
+ const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
+ if (isMain) {
+-  const { createServer } = await import('vite')
+-  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+-  const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts')
+-  const admin = akps()
+-  await server.close()
++  // J452: the admin catalogue from its drift-checked snapshot (lib/world/catalogue-snapshot.mjs), no vite.
++  const { loadCatalogue } = await import('../lib/world/catalogue-snapshot.mjs')
++  const admin = loadCatalogue().akps
+   const out = `${JSON.stringify(audit(admin, JSON.parse(readFileSync(resolve(ROOT, 'docs/akp/akps.json'), 'utf8'))), null, 1)}\n`
+   const file = resolve(HERE, 'mapping.json')
+   if (process.argv.includes('--check')) { const same = existsSync(file) && readFileSync(file, 'utf8') === out; console.log(same ? 'check: identical' : 'check: DIFFERS'); process.exit(same ? 0 : 1) }
+diff --git a/docs/simulation/board/series-b/audit/naturalness.mjs b/docs/simulation/board/series-b/audit/naturalness.mjs
+index 4db8bad..ddbb3f4 100644
+--- a/docs/simulation/board/series-b/audit/naturalness.mjs
++++ b/docs/simulation/board/series-b/audit/naturalness.mjs
+@@ -296,6 +296,10 @@ export const NCHECKS = {
+   N53: 'A plan change alone in the morning: the coach’s change of approach or length (“we’ll switch the approach, same length”) sent the next morning as a message of its own, with nothing it answers or carries (J439) (0)',
+   N55: 'Said back twice: a short answer repeated in two sentences of the coach’s next bubble (“Tea” → “Tea, then. Tea it is.”; J446) (0)',
+   N54: 'Time of day that does not fit the hour: a chapter called “this morning’s” in a bubble shown after noon, or “this afternoon’s” in the evening or at night (Lina’s “this morning’s 7-minute rest” at 21:42; J439) (0)',
++  N56: 'Sleep-onset question to someone whose need is not sleep: “Is it more the clock or tomorrow’s worries that keep you up?” asked to stress, anxiety or low mood (J452, N-a) (0)',
++  N57: 'A check-in note shaped as yes or no (“Yes, a bit.”, “No, not today.”, “Not really.”) under a how-do-you-feel question, which asks no yes/no question (J452, N-b) (0)',
++  N58: 'Habit cue asked right after a told disruption: “Which cue would you use?” in the chapter where the person said they are away, ill or had bad news, without “for when things settle” (J452, N-c) (0)',
++  N59: 'A weekday that is not today: a person answers a question about this evening, today or tonight naming another weekday (“Sunday evenings are hard.” typed on a Monday; J452, N-d) (0)',
+   N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
+ }
+ /**
+@@ -311,7 +315,7 @@ export const NCHECKS = {
+  */
+ export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
+ /** Checks that fail on any finding; the others fail outside their band. */
+-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55']
++export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55', 'N56', 'N57', 'N58', 'N59']
+ /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
+ /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
+ const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
+@@ -559,6 +563,9 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
+           // J438 (every seed; measurement): someone who types without full stops has no first sentence, so its opening
+           // words (at most eight) are what the note says about the chip.
+           const note = note0 ? (sentencesOf(note0)[0] ?? note0).split(/\s+/).slice(0, 8).join(' ') : note0
++          // N57 (J452, N-b): the check-in asks how they feel, not a yes/no question. Measurement (every seed): a bare “no”
++          // only when it stands alone or before punctuation, so “no diff” (and its slip “no dfif”) is a neutral note.
++          if (note0 && /^(yes|yeah|yep|nope|nah|not really)\b|^no(\s*[.,!:(]|\s*$)/i.test(note0.trim())) hit('N57', where, `“${note0.slice(0, 40)}”`)
+           if (note) {
+             // The direction the person sees: a number's own change, or the face or word band's.
+             const dir = ch.dir
+@@ -911,6 +918,28 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
+           if (sentencesOf(it.message.text).filter((x) => re.test(x)).length >= 2) hit('N55', where, `“${said}” → “${it.message.text.slice(0, 60)}”`)
+         }
+       }
++      // N56–N59 (J452, the before-9th list N-a to N-d, written to fail on the files before and pass after).
++      {
++        const WD = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
++        let toldDisruption = false
++        steps.forEach((s, i) => {
++          if (s.k === 'ai' && s.e.id === 'EV' && s.e.said && s.e.event && s.e.event.type !== 'good') toldDisruption = true
++          if (s.k === 'ai') {
++            const t = s.e.text ?? ''
++            if (p.flip !== 'sleep' && /\bclock\b.*\btomorrow.*\b(keep you (up|switched on))\b|^is it more the clock, or tomorrow’s worries\?$|watching the clock, or worries about tomorrow/i.test(t)) hit('N56', where, `${p.flip}: “${t.slice(0, 70)}”`)
++            if (s.e.id === '036' && toldDisruption && !/\b(settle|back to normal|back home)\b/i.test(t)) hit('N58', where, `“${t.slice(0, 70)}”`)
++          }
++          if (s.k === 'user' && stamps[i]) {
++            const t = s.text ?? ''
++            const prev = (() => { for (let j = i - 1; j >= 0; j--) if (steps[j].k === 'ai') return steps[j].e.text ?? ''; return '' })()
++            // Measurement (every seed): a weekday after “till”, “until”, “by” … is a date, not today (“away till thursday”).
++            const named = WD.find((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(t))
++            const today = WD[(((stamps[i].day - 1) % 7) + 7) % 7]
++            // A starred repair (“*thursday”) fixes a word already sent; it says nothing new about the day.
++            if (named && named !== today && !/^\*/.test(t.trim()) && /\b(this evening|tonight|today|this morning)\b/i.test(prev) && !/\b(on|last|next|this|used to|till|until|by|from|since|before|after)\s+\w*day/i.test(t)) hit('N59', where, `day ${stamps[i].day} (${today}): “${t.slice(0, 60)}”`)
++          }
++        })
++      }
+       // N45 the same thing asked twice in a chapter
+       {
+         const seen = new Map()
+diff --git a/docs/simulation/board/series-b/audit/phrasebook-review.mjs b/docs/simulation/board/series-b/audit/phrasebook-review.mjs
+index 58e2835..e5f4007 100644
+--- a/docs/simulation/board/series-b/audit/phrasebook-review.mjs
++++ b/docs/simulation/board/series-b/audit/phrasebook-review.mjs
+@@ -80,6 +80,7 @@ const GONE = [
+   [/^n minutes\. whenever\.?$|^still here\.?$|^later is fine\.?$|^quiet one, whenever\.?$|^here \{when\}, whenever\.?$/i, 'rewrite', 'a reminder clipped to a fragment (“Still here.”); now a short full line (REMIND)'],
+ ]
+ const GONE_PERSON = [
++  [/^(yes,? a bit|yes a little|yes a bit|yeah a bit|yes,? better|yes|yeah|yeah ok|no|nope|nope :\(|nah|not really|no,? not today|not today)\.?$|^a little low\. sunday evenings are hard|^we used to have a roast|^slept through till the alarm again/i, 'rewrite', 'J452 (N57, N59): a check-in note shaped as yes or no under “how are you feeling?”, Ken’s “Sunday evenings” typed on a Monday and Arjun’s “again” with no earlier night; now notes that say how they feel, at the same index with the same sentiment'],
+   [/^\{before\} → \{now\}$/, 'rewrite', 'notation (“low → low”), not something a person types; the check-in is now shown as what they tapped: Before Low · Now Low (pills, toThread.ts `answer`)'],
+   [/ \+ |^(softer bed|steadier pulse|fewer words, slower voice|warmer, lower voice|clearer voice|longer exhale|slower music)/i, 'rewrite', 'a change-sheet pick typed as a “+” list or “label: value” in the person’s bubble; now the tapped picks as pills'],
+ ]
+@@ -95,6 +96,7 @@ const GONE_J436 = [
+   [/^this one is (about the morning after|for the morning after)/i, 'rewrite', 'J436: “the morning after” said the evening before has no referent (after what?); now “This one is about looking back on a rough night, calmly.” (PREVIEW 045)'],
+   [/^your habit stage so far/i, 'rewrite', 'J436: “habit stage” is the plan’s internal stage name; now “How the last few have gone, from your own check-ins:”'],
+   [/change sheet/i, 'rewrite', 'J436: “the change sheet” is product jargon a person never sees named; now ““Fewer words” is one of the changes you can pick.”'],
++  [/quiet place to land|^which cue would you use\?$|^what cue would tell you it.s time to stop|^once you.re back to normal, what cue|^heavier with the clock dragging|^sunday evenings being hard|^sundays carry that|^what makes sundays harder|^a roast and the crossword together|^through to the alarm again/i, 'rewrite', 'J452 (the before-9th list): therapy-speak (“a quiet place to land”), an abrupt cue ask after a one-word answer (“Loud. Which cue would you use?”), a weekday that was not today (“Sunday evenings” on a Monday), “again” with no earlier night, and three first drafts rewritten in the read (“time to stop”, “back to normal”, “Heavier with the clock dragging”); now need- and day-fitted lines'],
+   [/^dinner done by him/i, 'rewrite', 'J440 (the 7th’s read): “Dinner done by him. Something.” is stilted, their words turned into a clipped note; now “Good, one less thing with dinner sorted.” (natural.mjs TALK)'],
+ ]
+ const whyGone436 = (e) => {
+diff --git a/docs/simulation/board/series-b/iteration1/coach.mjs b/docs/simulation/board/series-b/iteration1/coach.mjs
+index ff4b322..5a4e536 100644
+--- a/docs/simulation/board/series-b/iteration1/coach.mjs
++++ b/docs/simulation/board/series-b/iteration1/coach.mjs
+@@ -114,8 +114,16 @@ export const CHIP_Q = {
+   '016': [{ t: 'Where do you notice the tension most?', tone: 'any' }, { t: 'Where in your body does the tension sit?', tone: 'short' }, { t: 'Where in your body do you notice the heaviness most?', tone: 'warm' }, { t: 'Where do you hold the tension most, would you say?', tone: 'any' }, { t: 'Where do you feel the tension?', tone: 'short' }],
+   '021': [{ t: 'Is it more the clock or tomorrow’s worries that keep you up?', tone: 'any' }, { t: 'Is it more the clock, or tomorrow’s worries?', tone: 'short' }, { t: 'What keeps you on more: watching the clock, or worries about tomorrow?', tone: 'warm' }],
+   '021d': [{ t: 'Is it more the clock or tomorrow’s worries that keep you switched on?', tone: 'any' }, { t: 'Is it more the clock, or tomorrow’s worries?', tone: 'short' }],
++  // J452 (N-a, N56): the same chips (Clock · Tomorrow · Both · Neither) asked in each need's terms, never as a sleep-onset
++  // question to someone whose need is not sleep; the daypart words fit any hour.
++  '021s': [{ t: 'When the day winds you up, is it more the clock or tomorrow’s worries?', tone: 'any' }, { t: 'What winds you up more, the clock or tomorrow’s worries?', tone: 'short' }, { t: 'When you can’t switch off, is it more the clock ticking or worries about tomorrow?', tone: 'warm' }],
++  '021a': [{ t: 'When your mind won’t settle, is it more the clock or tomorrow’s worries?', tone: 'any' }, { t: 'Is the worry more about the clock, or about tomorrow?', tone: 'short' }, { t: 'When the worry builds, is it more the clock or what tomorrow holds?', tone: 'warm' }],
++  '021m': [{ t: 'On the heavy days, is it more the clock dragging or tomorrow on your mind?', tone: 'any' }, { t: 'Is it heavier when the clock drags, or with tomorrow on your mind?', tone: 'short' }, { t: 'When it feels heavy, is it more the hours dragging on the clock, or thoughts of tomorrow?', tone: 'warm' }],
+   '026': [{ t: 'What mostly keeps you wired before you sleep?', tone: 'any' }, { t: 'What wires you most before sleep?', tone: 'short' }],
+-  '036': [{ t: 'What could be your cue to wind down?', tone: 'any' }, { t: 'Which cue would you use?', tone: 'short' }, { t: 'What small thing could be your cue to wind down?', tone: 'warm' }],
++  // J452: the short one read abrupt after a one-word answer (Sofia: “Loud. Which cue would you use?”); it says what the cue is for.
++  '036': [{ t: 'What could be your cue to wind down?', tone: 'any' }, { t: 'What cue would tell you it’s time to switch off?', tone: 'short' }, { t: 'What small thing could be your cue to wind down?', tone: 'warm' }],
++  // J452 (N-c, N58): after the person told of a trip, an illness or bad news, the habit cue is for when things settle.
++  '036e': [{ t: 'For when things settle again, what could be your cue to wind down?', tone: 'any' }, { t: 'Once things settle, what cue would you use?', tone: 'short' }, { t: 'No rush with this one: for when things settle, what small thing could be your cue to wind down?', tone: 'warm' }],
+   '041': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What gets in the way of your {noun} most, if anything?', tone: 'short' }],
+   '041d': [{ t: 'What eats into your {noun} most, if anything?', tone: 'any' }, { t: 'What gets in the way of your {noun} most, if anything?', tone: 'short' }],
+   '046': [{ t: 'When you think about how it’s going, is it one rough {night}, or the bigger picture?', tone: 'any' }, { t: 'Thinking about how it’s going, is it one rough {night}, or the bigger picture?', tone: 'short' }],
+@@ -153,7 +161,7 @@ export const MISSING_Q = [
+ // {When} {when} {poss} come from daypartOf; [[sleep||other]] as in the playbook. Lines with evening words are skipped
+ // for people whose chapter is not in the evening.
+ export const FRAME = {
+-  '002': [{ t: '[[{When} isn’t about forcing sleep, just somewhere quiet to land.||{When} isn’t about fixing anything, just somewhere quiet to land.]]', tone: 'any' }, { t: 'Nothing to fix {when}.', tone: 'short' }, { t: 'No goal {when}, just a quiet few minutes.', tone: 'short' }, { t: '[[Sleep can come when it comes. This is just somewhere quiet to land.||Nothing needs fixing. This is just somewhere quiet to land.]]', tone: 'any' }, { t: '[[{When} isn’t about forcing sleep. It’s about giving yourself a quiet place to land.||{When} isn’t about fixing anything. It’s about giving yourself a quiet place to land.]]', tone: 'warm' }],
++  '002': [{ t: '[[{When} isn’t about forcing sleep, just a few minutes to slow down.||{When} isn’t about fixing anything, just a few minutes to slow down.]]', tone: 'any' }, { t: 'Nothing to fix {when}.', tone: 'short' }, { t: 'No goal {when}, just a quiet few minutes.', tone: 'short' }, { t: '[[Sleep can come when it comes. These are just a few slow minutes.||Nothing needs fixing. These are just a few slow minutes.]]', tone: 'any' }, { t: '[[{When} isn’t about forcing sleep. It’s a few minutes that ask nothing of you.||{When} isn’t about fixing anything. It’s a few minutes that ask nothing of you.]]', tone: 'warm' }],
+   // J435: a frame says what the chapter is like, never an order for the body sent hours before it plays
+   // ("Let the mattress and pillow hold you" at 21:12 for a chapter played the next night read as a lecture).
+   '007': [{ t: 'It’s mostly a slow out-breath. Nothing to get right.', tone: 'any' }, { t: 'Mostly slow breathing. Nothing to get right.', tone: 'short' }, { t: 'It’s mostly a slow out-breath, a brake for your body. Nothing to get right.', tone: 'warm' }],
+diff --git a/docs/simulation/board/series-b/iteration1/compose.mjs b/docs/simulation/board/series-b/iteration1/compose.mjs
+index 2f68bca..d6d2d2f 100644
+--- a/docs/simulation/board/series-b/iteration1/compose.mjs
++++ b/docs/simulation/board/series-b/iteration1/compose.mjs
+@@ -140,7 +140,7 @@ export function answerBack(t) {
+  */
+ export const CT = {
+   '001': 'Hi {name}. Think of the last time {badEvent}: what was it like? No scores, just your words.',
+-  '002': '[[{When} isn’t about forcing sleep. It’s about giving yourself a quiet place to land.||{When} isn’t about fixing anything. It’s about giving yourself a quiet place to land.]]',
++  '002': '[[{When} isn’t about forcing sleep. It’s a few minutes that ask nothing of you.||{When} isn’t about fixing anything. It’s a few minutes that ask nothing of you.]]',
+   '005': 'Any shift counts, and so does none: it often comes slowly. The next one is {nmin} minutes.',
+   '007': '{When}, a slow out-breath is a brake for your body, not a test. Nothing to get right.',
+   '010': 'Your breath has a brake now. Next time we use it on the thought loops.',
+diff --git a/docs/simulation/board/series-b/iteration1/natural.mjs b/docs/simulation/board/series-b/iteration1/natural.mjs
+index a438cb0..47883cc 100644
+--- a/docs/simulation/board/series-b/iteration1/natural.mjs
++++ b/docs/simulation/board/series-b/iteration1/natural.mjs
+@@ -134,7 +134,7 @@ export const UPDATE = {
+   siti: [{ a: 'kids went down easy last night', r: 'That makes a difference, an easy bedtime.' }, { a: 'slept a bit better', r: 'That helps, a bit better sleep.' }, { a: 'quieter head this morning', r: 'Good start to the day, a quieter head.' }, { a: 'had a calm breakfast for once', r: 'A calm breakfast for a change. Nice.' }],
+   ken: [{ a: 'Walked to the river again this morning.', r: 'Down to the river again, that’s becoming a habit.' }, { a: 'I slept a little better, I think.', r: 'Worth noticing, a little better sleep.' }, { a: 'Had a chat with the neighbour over the fence.', r: 'That counts as company, a chat over the fence.' }, { a: 'Made soup and took some next door.', r: 'Lovely, soup for next door too.' }, { a: 'Went to the club today.', r: 'You made it to the club, good.' }],
+   lina: [{ a: 'slept after nights for once', r: 'Sleep after nights for a change, good.' }, { a: 'blinds trick again, ok sleep', r: 'The blinds are doing their job, then.' }, { a: 'woke up less groggy', r: 'Less groggy, good sign.' }],
+-  arjun: [{ a: 'No three am wake-up last night.', r: 'No three o’clock wake-up, a good sign.' }, { a: 'Slept through till the alarm again.', r: 'Through to the alarm again, that’s a run of them.' }, { a: 'Asleep before midnight two nights running.', r: 'Two nights running, that looks like a pattern starting.' }, { a: 'Phone stayed in the kitchen again.', r: 'That habit is sticking, the phone in the kitchen again.' }],
++  arjun: [{ a: 'No three am wake-up last night.', r: 'No three o’clock wake-up, a good sign.' }, { a: 'Slept right through till the alarm.', r: 'Through to the alarm, a good night.' }, { a: 'Asleep before midnight two nights running.', r: 'Two nights running, that looks like a pattern starting.' }, { a: 'Phone stayed in the kitchen again.', r: 'That habit is sticking, the phone in the kitchen again.' }],
+   sofia: [{ a: 'quiet morning', r: 'Good, a quiet start.' }, { a: 'slept fine', r: 'Good, that helps.' }],
+   budi: [{ a: 'slept like six hours lol', r: 'Six hours, that’s real progress.' }, { a: 'woke up not panicking for once', r: 'Waking up calm for a change, nice.' }],
+   grace: [{ a: 'Got up a bit earlier.', r: 'Up a bit earlier, that takes effort.' }, { a: 'Opened the curtains this morning.', r: 'Curtains open, good start.' }],
+@@ -239,7 +239,7 @@ export const TALK = {
+   ken: [
+     [{ q: 'How has your day been?', a: 'Quiet. I went to the post office and back.', r: 'The post office and back.' }, { q: 'Did you see anyone on the way?', a: 'The postman, briefly. We talked about the weather.', r: 'A chat about the weather with the postman. Short, and it counts.' }, { q: 'What’s the evening looking like?', a: 'The radio, I expect. Then bed.', r: 'The radio, then bed. A gentle end.' }],
+     [{ q: 'What did you get up to this morning?', a: 'I worked in the garden for an hour.', r: 'An hour in the garden.' }, { q: 'What needed doing out there?', a: 'The roses. She always did the pruning.', r: 'The roses she always pruned.' }, { q: 'How was it, doing them yourself?', a: 'Strange at first. Then quite peaceful.', r: 'Strange, then peaceful.' }],
+-    [{ q: 'How are you feeling this evening?', a: 'A little low. Sunday evenings are hard.', r: 'Sunday evenings being hard.' }, { q: 'What makes Sundays harder than other days?', a: 'We used to have a roast and do the crossword together.', r: 'A roast and the crossword together. Sundays carry that.' }],
++    [{ q: 'How are you feeling this evening?', a: 'A little low. The evenings are the hard part.', r: 'The evenings being the hard part.' }, { q: 'What makes the evenings harder than the rest of the day?', a: 'We used to have supper and do the crossword together.', r: 'Supper and the crossword together. The evenings carry that.' }],
+     [{ q: 'Have you spoken to anyone today?', a: 'My son rang at lunch. Only for a minute.', r: 'A minute with your son at lunch.' }, { q: 'How did that feel?', a: 'Nice to hear his voice. He sounded tired.', r: 'His voice, even tired, was good to hear.' }],
+     [{ q: 'How did you sleep last night?', a: 'Not badly. I woke at four, as I do.', r: 'Four o’clock, as usual.' }, { q: 'What do you do when you wake at four?', a: 'Lie there and listen to the birds start.', r: 'Listening to the birds start. There are worse ways to wait.' }],
+     [{ q: 'Anything you’re looking forward to this week?', a: 'The club on Thursday, if I can face it.', r: 'The club on Thursday, if you can face it.' }, { q: 'What would make it easier to go?', a: 'If Brian is there. He always saves me a seat.', r: 'Brian saving you a seat. That makes a difference.' }],
+diff --git a/docs/simulation/board/series-b/iteration1/simulate.mjs b/docs/simulation/board/series-b/iteration1/simulate.mjs
+index a70ecf9..ec1abb4 100644
+--- a/docs/simulation/board/series-b/iteration1/simulate.mjs
++++ b/docs/simulation/board/series-b/iteration1/simulate.mjs
+@@ -219,6 +219,9 @@ function brainDecide(P, data, dayN, minutes, history) {
+   const selfReport = lastH && lastH.after >= 7 ? { feeling: 'ok' } : undefined
+   const readings = data.readings.filter((x) => x.day <= today)
+   const dec = decideFromSignals({ now: `${today}T${hhmm(r.chat)}:00`, readings, consent: data.consent, badState: data.badState, selfReport, nextChapterMinutes: minutes, usualReminder: r.reminder })
++  // J452 (words only): a night-shift worker's day runs through the night, so the late-workout card speaks of her day and of
++  // falling asleep, not of "nights" (Lina, the open decision in the natural-conversation skill §9). Same rule, same number.
++  if ((P.traits ?? []).includes('Shift worker')) for (const i of dec.insights) if (i.rule === 'late-workout') i.text = i.text.replace(/^Late workouts on (\d+) nights this week, and slower nights after them/, 'Workouts late in your day on $1 days this week, and slower to fall asleep after them')
+   const t0 = Date.parse(`${today}T00:00:00Z`)
+   const usable = readings.filter((x) => data.consent[x.source] === 'connected' && t0 - Date.parse(`${x.day}T00:00:00Z`) < 7 * 86400000)
+   const vals = (ids) => usable.filter((x) => ids.includes(x.signal)).map((x) => ({ signal: x.signal, source: x.source, day: x.day, value: x.value, ...(x.clock === undefined ? {} : { clock: hhmm(x.clock) }) }))
+@@ -1309,7 +1312,7 @@ function run(P, plan, playbook, data = null, lab = null) {
+       // J429: the natural words for a playbook line (questions, frames, the change sheet), daypart and register fitted.
+       const nv = NX ? { ...R, noun: R.noun, night: P.flip === 'sleep' ? 'night' : 'day', short: P.flip === 'sleep' ? 'short night' : 'rough day' } : null
+       const natTxt = (id) => {
+-        const key = id === '021' && !evening ? '021d' : id === '041' && !evening ? '041d' : id === '051' && P.flip !== 'sleep' ? '051o' : id === '012' && !evening ? '012d' : id === '017' && !evening && P.flip === 'sleep' ? '017d' : id
++        const key = id === '021' && P.flip !== 'sleep' ? ({ stress: '021s', anxiety: '021a', 'low-mood': '021m' }[P.flip] ?? (!evening ? '021d' : id)) : id === '036' && evLog.some((x) => x.said && x.event && x.event.type !== 'good') ? '036e' : id === '021' && !evening ? '021d' : id === '041' && !evening ? '041d' : id === '051' && P.flip !== 'sleep' ? '051o' : id === '012' && !evening ? '012d' : id === '017' && !evening && P.flip === 'sleep' ? '017d' : id
+         const bank = id === '001' ? [FIRST_Q_OF()] : CO.CHIP_Q[key] ?? CO.TYPED_Q[key] ?? CO.FRAME[key] ?? CO.CHANGE[key]
+         if (!bank) return null
+         const b = id === '037' ? bank.filter((x) => !x.needs || (x.needs === 'cue' && (nx.cue || (answers['036'] && answers['036'] !== 'Open Aurelia')))) : bank
+@@ -1684,7 +1687,7 @@ function run(P, plan, playbook, data = null, lab = null) {
+       if (MODE.agent) { for (const i of fresh) agentActs.push({ action: 'card', rule: i.rule, why: st.shown.has(i.rule) ? 'changed since it was last shown' : 'new' }); for (const r of held) agentActs.push({ action: 'hold', rule: r, why: 'shown before and unchanged' }) }
+       if (fresh.length) {
+         const e = { id: 'DS-insight', slot: 4, window: 'After', agent: MODE.agent ? 'Insight agent' : AGENTS.FE, ui: 'insight', text: NX ? say1(CO.INSIGHT_INTRO, ch + 3) : MODE.compose ? CK.INSIGHT_INTRO[CK.pickLeast(CK.INSIGHT_INTRO, st.used.insight, ch)] : 'Something your data shows:', akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: a statement or card.' }, sys: MODE.once ? `data insight → card (Iteration 3rd: new or changed only${held.length ? `; held ${held.join(', ')}` : ''})` : 'data insight → card (Iteration 2nd: every new insight on a card)', brain: 'insight' }
+-        e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(fresh[0].rule) } : {}) }
++        e.card = { kind: 'insight', lines: fresh.map((i) => i.text), brain: fresh.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleFor(fresh[0]) } : {}) }
+         markShown(e.card)
+         // J423: with the composer the card comes after the check-in (the next morning), not before it.
+         const at = MODE.compose ? log.findIndex((x) => x.window === 'After' && x.ui !== 'rating' && x.id !== 'AI-answer') : log.findIndex((x) => x.window === 'After')
+@@ -1776,7 +1779,7 @@ function run(P, plan, playbook, data = null, lab = null) {
+ 
+ function card(st, plan, ui, bd = null) {
+   // Series B: an insight card carries the brain's insight text when the signals gave one; a data card adds the signal summary.
+-  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleOf(bd.insights[0].rule) } : {}) }
++  if (ui === 'insight' && bd?.insights.length) return { kind: 'insight', lines: bd.insights.map((i) => i.text), brain: bd.insights.map((i) => ({ rule: i.rule, trigger: i.triggerLabel, sources: i.sources })), ...(MODE.variety ? { title: titleFor(bd.insights[0]) } : {}) }
+   const base = cardBase(st, plan, ui)
+   if (MODE.variety && base.kind === 'insight' && rankRows(base.rows).length >= 2) return { ...base, rows: rankRows(base.rows), kind: 'ranking', title: 'What helps you most' }
+   if (ui === 'data' && bd?.summary.length) return { ...base, lines: [...base.lines.filter((l) => !/wearable readings are not simulated/.test(l)), ...bd.summary.map((l) => `${l} (simulated)`)], sources: bd.used }
+@@ -1804,6 +1807,8 @@ export const INSIGHT_TITLE = {
+ /** Ranking bars only for practices with 2+ of the person's own check-ins (one check-in is not a ranking). */
+ const rankRows = (rows) => (rows ?? []).filter((r) => r.n >= 2)
+ const titleOf = (rule) => INSIGHT_TITLE[rule] ?? 'From your data'
++/** J452: the late-workout card told in a night worker's day (its line was reworded in brainDecide) gets a title without "nights". */
++const titleFor = (i) => (i.rule === 'late-workout' && /^Workouts late in your day/.test(i.text) ? 'Late workouts, slower to fall asleep' : titleOf(i.rule))
+ /** The first number in an insight's text (what "changed" is measured on), or null. */
+ export const insightNum = (t) => { const m = /(\d+)/.exec(t); return m ? Number(m[1]) : null }
+ /** New (never shown) or changed (its number moved by CHANGED_BY or more, or its text changed when it has no number). */
+diff --git a/docs/simulation/board/series-b/iteration1/voices.mjs b/docs/simulation/board/series-b/iteration1/voices.mjs
+index 93159af..c3b77dd 100644
+--- a/docs/simulation/board/series-b/iteration1/voices.mjs
++++ b/docs/simulation/board/series-b/iteration1/voices.mjs
+@@ -19,7 +19,7 @@ export const VOICES = {
+       neu: ['work stuff', 'idk, late again', 'same deadlines', 'just the usual', 'tired but fine', 'meh'],
+       neg: ['awake till one again', 'brain wouldnt stop', 'bad night', 'not really', 'slept badly again', 'ugh deadline'],
+     },
+-    note: { pos: ['bit lighter', 'ok', 'yeah a bit', 'kinda', 'better i think'], neu: ['same i guess', 'meh', 'idk', 'no change really', 'eh'], neg: ['not really', 'nah', 'worse tbh', 'nope', 'didnt do much'] },
++    note: { pos: ['bit lighter', 'ok', 'little easier', 'kinda', 'better i think'], neu: ['same i guess', 'meh', 'idk', 'no change really', 'eh'], neg: ['still wired', 'worse if anything', 'worse tbh', 'still buzzy', 'didnt do much'] },
+   },
+   tomas: {
+     line: 'Brief, plain, no small talk',
+@@ -30,7 +30,7 @@ export const VOICES = {
+       neu: ['The inbox.', 'The late calls.', 'Busy.', 'Same as usual.', 'Quarter end.', 'Nothing new.'],
+       neg: ['Bad day. Targets.', 'Up at five again.', 'Long day.', 'Not great.', 'Lost a deal.', 'Tired.'],
+     },
+-    note: { pos: ['Better.', 'Fine.', 'Bit looser.', 'Good.', 'Somewhat.'], neu: ['Same.', 'No change.', 'Can’t say.', 'Not sure.', 'Average.'], neg: ['Not today.', 'No.', 'Worse.', 'Didn’t work.', 'Too busy.'] },
++    note: { pos: ['Better.', 'Fine.', 'Bit looser.', 'Good.', 'Somewhat.'], neu: ['Same.', 'No change.', 'Can’t say.', 'Not sure.', 'Average.'], neg: ['Still tight.', 'Tense.', 'Worse.', 'Didn’t work.', 'Too busy.'] },
+   },
+   siti: {
+     line: 'Quick, between chores, no time',
+@@ -41,7 +41,7 @@ export const VOICES = {
+       neu: ['bills, school run', 'everything at once', 'the usual', 'tired, kids', 'work and kids', 'long day'],
+       neg: ['cant switch off', 'too tired to think', 'not good tonight', 'worried about money again', 'kids sick', 'head full'],
+     },
+-    note: { pos: ['bit better', 'ok', 'quieter', 'yes a bit', 'easier'], neu: ['hard to say', 'same', 'not sure', 'kids woke up', 'so so'], neg: ['still worried', 'no', 'worse', 'couldnt focus', 'too tired'] },
++    note: { pos: ['bit better', 'ok', 'quieter', 'calmer', 'easier'], neu: ['hard to say', 'same', 'not sure', 'kids woke up', 'so so'], neg: ['still worried', 'on edge', 'worse', 'couldnt focus', 'too tired'] },
+   },
+   ken: {
+     line: 'Full sentences, slow, a little formal',
+@@ -52,7 +52,7 @@ export const VOICES = {
+       neu: ['The evenings are quiet. Too quiet.', 'Same as most days, really.', 'Not much to say today.', 'Pottered about the house.', 'Read the paper, that was it.', 'An ordinary day, I suppose.'],
+       neg: ['Missed her a lot today.', 'Did not get out of the house.', 'A long day on my own.', 'Not one of the better days.', 'Could not settle to anything.', 'Stayed in, it rained.'],
+     },
+-    note: { pos: ['A little brighter, I think.', 'Somewhat better.', 'Yes, a bit.', 'Better than this morning.', 'A little.'], neu: ['Hard to tell.', 'About the same.', 'I am not sure.', 'Much as before.', 'Neither here nor there.'], neg: ['A heavy day.', 'Not really.', 'No, not today.', 'Worse, I am afraid.', 'It did not lift.'] },
++    note: { pos: ['A little brighter, I think.', 'Somewhat better.', 'A touch lighter.', 'Better than this morning.', 'A little.'], neu: ['Hard to tell.', 'About the same.', 'I am not sure.', 'Much as before.', 'Neither here nor there.'], neg: ['A heavy day.', 'Still heavy.', 'Heavy today.', 'Worse, I am afraid.', 'It did not lift.'] },
+   },
+   lina: {
+     line: 'Minimal, after shifts, lowercase',
+@@ -63,7 +63,7 @@ export const VOICES = {
+       neu: ['nights this week', 'shift', 'post night', 'early shift', 'tired', 'meh'],
+       neg: ['wired after nights', 'no', 'couldnt sleep', 'bad shift', 'awake all day', 'nope'],
+     },
+-    note: { pos: ['ok', 'better', 'bit', 'yeah', 'fine'], neu: ['meh', 'same', 'dunno', 'eh', 'so so'], neg: ['nope', 'no', 'worse', 'too wired', 'nah'] },
++    note: { pos: ['ok', 'better', 'bit', 'easier', 'fine'], neu: ['meh', 'same', 'dunno', 'eh', 'so so'], neg: ['rough', 'still rough', 'worse', 'too wired', 'wiped'] },
+   },
+   arjun: {
+     line: 'Precise, talks about times',
+@@ -74,7 +74,7 @@ export const VOICES = {
+       neu: ['Woke at three, back asleep by half past.', 'Mixed night.', 'Normal, I think.', 'Late dinner, ok sleep.', 'Up once around four.', 'Not sure yet.'],
+       neg: ['Three am, wide awake, checked my phone.', 'Rough night.', 'Awake from three till half four.', 'Felt wrecked this morning.', 'Late deploy, slept late.', 'Woke at three again.'],
+     },
+-    note: { pos: ['Better.', 'Noticeably better.', 'A bit clearer.', 'Yes, better.', 'Less wired.'], neu: ['Flat.', 'No real change.', 'Unclear.', 'Same-ish.', 'Neutral.'], neg: ['Worse than yesterday.', 'Not great.', 'Worse.', 'Still wired.', 'Didn’t shift.'] },
++    note: { pos: ['Better.', 'Noticeably better.', 'A bit clearer.', 'Calmer.', 'Less wired.'], neu: ['Flat.', 'No real change.', 'Unclear.', 'Same-ish.', 'Neutral.'], neg: ['Worse than yesterday.', 'Not great.', 'Worse.', 'Still wired.', 'Didn’t shift.'] },
+   },
+   sofia: {
+     line: 'One or two words, wants quiet',
+@@ -85,7 +85,7 @@ export const VOICES = {
+       neu: ['marking', 'year nine', 'meetings', 'reports', 'busy', 'same'],
+       neg: ['loud day', 'tired', 'too much talking', 'no', 'long day', 'headache'],
+     },
+-    note: { pos: ['better', 'fine', 'quieter', 'ok', 'yes'], neu: ['same', 'eh', 'dunno', 'so so', 'hm'], neg: ['no', 'not really', 'worse', 'nope', 'still loud'] },
++    note: { pos: ['better', 'fine', 'quieter', 'ok', 'calmer'], neu: ['same', 'eh', 'dunno', 'so so', 'hm'], neg: ['tense', 'still tense', 'worse', 'bad', 'still loud'] },
+   },
+   budi: {
+     line: 'Fast, typos, a bit sceptical',
+@@ -96,7 +96,7 @@ export const VOICES = {
+       neu: ['investor call tmrw', 'asdf. fundraising', 'deck stuff', 'busy rn', 'meetings all day', 'eh'],
+       neg: ['this is slow', 'still buzzing', 'cant focus', 'bad call today', 'no', 'whatever'],
+     },
+-    note: { pos: ['better', 'ok', 'bit', 'yeah ok', 'kinda'], neu: ['eh', 'same', 'idk', 'meh', 'no diff'], neg: ['nah', 'no', 'worse', 'still buzzing lol', 'nope'] },
++    note: { pos: ['better', 'ok', 'bit', 'decent', 'kinda'], neu: ['eh', 'same', 'idk', 'meh', 'no diff'], neg: ['jittery', 'still jittery', 'worse', 'still buzzing lol', 'rough'] },
+   },
+   grace: {
+     line: 'Very few words, low energy',
+@@ -107,7 +107,7 @@ export const VOICES = {
+       neu: ['Tired.', 'Same.', 'Not much.', 'Quiet day.', 'Just tired.', 'Don’t know.'],
+       neg: ['Everything feels heavy.', 'Couldn’t get up today.', 'Bad day.', 'Stayed in bed.', 'No.', 'Very tired.'],
+     },
+-    note: { pos: ['A bit lighter.', 'Bit better.', 'A little.', 'Yes.', 'Slightly.'], neu: ['The same.', 'Same.', 'Don’t know.', 'Can’t tell.', 'Not much.'], neg: ['Heavy.', 'No.', 'Worse.', 'Not really.', 'Too tired.'] },
++    note: { pos: ['A bit lighter.', 'Bit better.', 'A little.', 'Lighter.', 'Slightly.'], neu: ['The same.', 'Same.', 'Don’t know.', 'Can’t tell.', 'Not much.'], neg: ['Heavy.', 'Low.', 'Worse.', 'Still low.', 'Too tired.'] },
+   },
+   hana: {
+     line: 'Warm, chatty at night, some emoji',
+@@ -118,7 +118,7 @@ export const VOICES = {
+       neu: ['Studying alone again', 'Quiet evening', 'Library till late', 'Just class and home', 'Cooked, watched something', 'Nothing special'],
+       neg: ['Pretty lonely tonight', 'Didn’t talk to anyone today', 'Miss home', 'Long evening alone', 'Bit down', 'Couldn’t sleep, kept thinking'],
+     },
+-    note: { pos: ['A bit warmer', 'Better :)', 'Yes a little', 'Nicer', 'Bit lighter'], neu: ['Okay', 'Same-ish', 'Not sure', 'Hmm same', 'So-so'], neg: ['Still lonely', 'Not really', 'Worse tonight', 'Nope :(', 'Still sad'] },
++    note: { pos: ['A bit warmer', 'Better :)', 'A little better', 'Nicer', 'Bit lighter'], neu: ['Okay', 'Same-ish', 'Not sure', 'Hmm same', 'So-so'], neg: ['Still lonely', 'Still meh', 'Worse tonight', 'Bad :(', 'Still sad'] },
+   },
+ }
+ 
+diff --git a/docs/simulation/board/series-b/lib/coach/learner-v1.mjs b/docs/simulation/board/series-b/lib/coach/learner-v1.mjs
+index 78ee6d6..445386c 100644
+--- a/docs/simulation/board/series-b/lib/coach/learner-v1.mjs
++++ b/docs/simulation/board/series-b/lib/coach/learner-v1.mjs
+@@ -3,5 +3,8 @@ import { countBy, chose } from '../read.mjs'
+ export default {
+   id: 'learner-v1', title: 'Learner L-v1: Beta weight per practice, Thompson draw', since: '1st (variant)', request: 'J414',
+   coachKind: 'learner', learner: 'L-v1', what: 'src/brain/akpWeights.ts, learningLoop.ts',
++  /** J452: L-v1 ran in the learned-weights variant arm (seriesB-iteration<key>-variant.json), never in the shown as-is
++   *  arm, so the mapping audit reads its choices there (it read 0 on the shown arm: the module did act, 72 and 92 choices). */
++  firedOn: 'variant',
+   fired: (ps) => countBy(ps, (c) => (chose(c) ? 1 : 0)), firedLabel: 'choices among 2+ practices', seedField: 'choices',
+ }
+diff --git a/docs/simulation/board/series-b/lib/configs/9-ready.mjs b/docs/simulation/board/series-b/lib/configs/9-ready.mjs
+new file mode 100644
+index 0000000..708bc30
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/configs/9-ready.mjs
+@@ -0,0 +1,57 @@
++import { EIGHTH_1, WORLD_3 } from './products.mjs'
++// READY candidates for the 9th (J452, the product owner: "fix the list before running the 9th so nothing is missed").
++// NOT RUN: no pre-registration committed as a run's, no power check, no seeds. Each candidate is one switch, so the 9th's
++// pre-registration chooses one (or an ablation set) and says what may move: every one of them changes outcomes, which is
++// why none was folded into the words-only fixes. The draft is prereg/J452-9th-ready-draft.md. All read the knowledge graph
++// (graph/graph.json; its version goes into the run's manifest with usedByRun: true).
++export const CANDIDATES = {
++  // M6/M7 (item 3): low mood picks from practices that serve low mood. The catalogue tags SF-EMO-01 by matching words, so it
++  // offers "Low-key lighting" and one script; the reviewed edges (graph/reviewed-edges.json) give 14 named practices.
++  lowMoodPool: {
++    what: 'Low mood’s candidate pool comes from the graph’s reviewed need → practice edges (14 named practices), never from the word-matched catalogue tags.',
++    module: 'catalogue-pool', option: { source: 'graph.poolForNeed', need: 'low-mood' },
++    mayMove: ['mood (low-mood people)', 'retention'], byteIdenticalWhen: 'the pool is the plan’s own leads (the 8th)',
++  },
++  // Item 5: every stage offers at least three named practices (13 chapters a run had a choice between two).
++  stagePools: {
++    what: 'A stage’s pool is all of its named leads, padded to three from the need’s reviewed named practices (graph.stageLeads + poolForNeed).',
++    module: 'catalogue-pool', option: { minPool: 3 },
++    pools: {
++      'anxiety|moderate|*#mood': ['WS-F11', 'WS-H1', '+WS-M2'], 'stress|moderate|body-tension#mood': ['WS-F11', 'WS-H5', '+WS-M2'],
++      'sleep|moderate|*#mood (ch 1–2 offered 2 of 3)': ['WS-LU-01', 'WS-LU-02', '+WS-BL-02'], 'low-mood|*#mood (ch 1–2 offered 2 of 3)': ['WS-TQ016', 'WS-C3-03', '+WS-F26'],
++    },
++    mayMove: ['which practice leads chapters 1–2', 'mood under A-resp'], byteIdenticalWhen: 'minPool 2',
++  },
++  // M9 (item 2): pace by routine never lifts a retry day. Diagnosis: the only clash term in the world is Siti's (a reminder
++  // in the kids' bedtime), and the data-signals brain already moves her reminder to 21:45, outside it, before A-pace looks
++  // (seriesB-iteration8a1.json siti: "the brain moved the reminder to 21:45 … so no clash"); the module's 6 moves are other
++  // people's reminders, which no rule reads. Two honest fixes, pick one in the pre-registration:
++  paceDrop: { what: 'Drop pace-by-routine from the product as inert under our rules (display only); the board keeps its moved reminders as words.', module: 'pace-by-routine', option: { off: true }, mayMove: [], byteIdenticalWhen: 'always (it never acted)' },
++  paceWorld: {
++    what: 'A-pace-2 (new world assumption, pre-registered with its sensitivity at zero): a reminder inside anyone’s busy window is half-seen, −0.05 on that retry day, for every person with a busy window; pace then lifts it back by moving the reminder.',
++    module: 'pace-by-routine', assumption: { id: 'A-pace-2', values: { BUSY_MISS: -0.05, LIFT: 0.05 }, sensitivity: 'BUSY_MISS 0 (byte-identical to the 8th)' },
++    code: 'iteration5b/attempt2.mjs hooks.attempt(): today it lifts only when `clash` (Siti’s trait); A-pace-2 passes the reminder time and routine.busy so the term applies to every busy window. Engine change: new roll keys none (the play roll is the same draw; only p moves).',
++    mayMove: ['retention (Lina, Sofia, Budi, Hana)'],
++  },
++  // L-v1 (item 2): it did act. It ran in the learned-weights variant arm (72 choices in the 1st, 92 in the 3rd), never in
++  // the shown as-is arm the audit read; in the 2nd it is listed but no variant was run. Fixed read-side (learner-v1.mjs
++  // firedOn: 'variant', audit/mapping.mjs); the 9th does not use L-v1 (L-v3 + population prior are the current best).
++  learnerV1: { what: 'Read-side fix only (done in J452): the audit reads L-v1 where it ran. Nothing for the 9th.', mayMove: [] },
++  // M11 (item 4): the fifth need, foggy head, as ready pieces (lib/world/ready/fog.mjs, gated by fog-check.mjs).
++  fogPerson: {
++    what: 'An eleventh person, Noor (foggy head, moderate, afternoons): a world change, so both arms carry her; the comparison stays the product’s change.',
++    world: 'lib/world/ready/fog.mjs', gate: 'lib/world/ready/fog-check.mjs', mayMove: ['every cohort number (11 people, not 10)'],
++    before: 'add NEW_PLAIN_NAMES to PLAIN_NAME through the phrasebook words step; give her the engine persona record (v4/personas.mjs) and her routine (timeline.ts ROUTINES).',
++  },
++}
++
++export default {
++  id: 'series-b-iteration-9ready', key: '9ready', n: 9, attempt: 0, label: 'Iteration 9th (ready candidates, not run)', folder: 'iteration9',
++  template: 'attempt-vs-best', request: 'J452', rule: 'v3.1', notRun: true, dry: true,
++  seeds: { discovery: 'dev9rdy', confirmation: 'dev9rdyc', n: 4 },
++  baseline: '8a1', product: EIGHTH_1, world: [...WORLD_3, 'A-cohort'], changed: [], graph: 'docs/simulation/board/series-b/graph/graph.json',
++  candidates: Object.keys(CANDIDATES),
++  reality: { judged: 'A-resp', null: 'asIs' },
++  change: 'Not chosen yet: the 9th’s pre-registration picks from CANDIDATES (lowMoodPool, stagePools, paceDrop or paceWorld, fogPerson).',
++  text: { against: 'the 8th’s attempt 1', judgedNote: 'Not run.', assumptions: [], asIsNote: 'Not run.', assumedNote: 'Not run.' },
++}
+diff --git a/docs/simulation/board/series-b/lib/configs/index.mjs b/docs/simulation/board/series-b/lib/configs/index.mjs
+index d4f3596..de017c6 100644
+--- a/docs/simulation/board/series-b/lib/configs/index.mjs
++++ b/docs/simulation/board/series-b/lib/configs/index.mjs
+@@ -13,8 +13,9 @@ import c8a1 from './8a1.mjs'
+ import dry from './dry-run.mjs'
+ import psychBridge from './psych-bridge.mjs'
+ import nine from './9-psych.mjs'
++import nineReady from './9-ready.mjs'
+ 
+ export const CONFIGS = Object.fromEntries([c1, c2, c3, c4, c5, c6, c5b, c7a1, c8a1].map((c) => [c.key, c]))
+ /** Configs that are not runs (examples, dry runs): resolvable by key, never on the board. */
+-export const EXAMPLES = { [dry.key]: dry, 'psych-bridge': psychBridge, [nine.key]: nine }
++export const EXAMPLES = { [dry.key]: dry, 'psych-bridge': psychBridge, [nine.key]: nine, [nineReady.key]: nineReady }
+ export const configOf = (key) => CONFIGS[key] ?? EXAMPLES[key] ?? (() => { throw new Error(`no config "${key}"; known: ${[...Object.keys(CONFIGS), ...Object.keys(EXAMPLES)].join(', ')}`) })()
+diff --git a/docs/simulation/board/series-b/lib/manifest.mjs b/docs/simulation/board/series-b/lib/manifest.mjs
+index 7000a82..6135745 100644
+--- a/docs/simulation/board/series-b/lib/manifest.mjs
++++ b/docs/simulation/board/series-b/lib/manifest.mjs
+@@ -37,6 +37,13 @@ export function engineOf(readText = (f) => readFileSync(resolve(ROOT, f))) {
+   return { frozen: E.frozen, refrozen: (E.refrozen ?? []).map((r) => r.ref), files: Object.keys(E.files).length, hash, file: 'docs/simulation/board/series-b/prereg/ENGINE.json' }
+ }
+ 
++/** The knowledge graph version (J452): graph/graph.json's version, its catalogue snapshot and integrity. Runs 1st to 8th
++ *  read plans from their own generators, not from this file (`usedByRun: false`); a run built on it says true. */
++export function graphOf(read = (p) => JSON.parse(readFileSync(p, 'utf8')), usedByRun = false) {
++  const g = read(resolve(SERIES, 'graph/graph.json'))
++  return { version: g.version, schema: g.schema, file: 'docs/simulation/board/series-b/graph/graph.json', catalogue: g.catalogue, nodes: g.counts.nodes, edges: g.counts.edges, checks: `${g.integrity.passed}/${g.integrity.of}`, usedByRun }
++}
++
+ /** The verdict rule a run is judged by, with every threshold, from verdict.ts's own constants (passed in). */
+ function ruleOf(id, ts) {
+   if (id === 'none') return { id: 'none', title: 'Baseline: not judged', thresholds: null }
+@@ -118,6 +125,7 @@ export function manifestOf(key, { ts, read = (p) => JSON.parse(readFileSync(p, '
+       ...(cfg.sensitivity ? { sensitivity: cfg.sensitivity } : {}),
+       power: power ? { file: rel(resolve(SIM, cfg.power)), seeds: power.seeds ?? null, seedsTotal: power.seedsTotal ?? null, resamples: power.resamples ?? null, adopted: power.adopted ?? it?.power?.adopted ?? null, bars: power.bars ?? null, null: cfg.powerNull ?? (tests.some((t) => t.id === 'exact-null') ? 'exact' : 'resampled') } : null,
+       cost: { source: cost.source, preset: cost.preset, stage: cost.stage, chatPriced: false, perChapterByMinutes: cost.perChapterByMinutes, reportPrice: cost.reportPrice, stageCostFactor: cost.stageCostFactor },
++      graph: graphOf(read),
+       engine: { ...engine, note: 'The engine every compared run uses; refrozen only outcome-identically (ENGINE.json). The hash is the current files’, the same one the gate records.' },
+     },
+     provenance: {
+diff --git a/docs/simulation/board/series-b/lib/tasks/bench.mjs b/docs/simulation/board/series-b/lib/tasks/bench.mjs
+index 0039ea1..565f77d 100644
+--- a/docs/simulation/board/series-b/lib/tasks/bench.mjs
++++ b/docs/simulation/board/series-b/lib/tasks/bench.mjs
+@@ -1,7 +1,7 @@
+ // Scale benchmarks (J444), one unit of work per call on a worker: a cohort of the ten profiles through one arm, or one
+ // arm whose coach chooses among k practices from the AKP graph. Never a verdict; timings and memory only.
+ import { resolveProduct, hooksOf, learnerOf } from '../products.mjs'
+-import { akpGraph } from '../world/akp-graph.mjs'
++import { akpGraph, EXPORT } from '../world/akp-graph.mjs'
+ import { OFF } from '../../chain.mjs'
+ import { checkinsPerPractice } from '../reports/why.mjs'
+ import { PLAIN_NAME } from '../../iteration1/coach.mjs'
+@@ -31,7 +31,7 @@ export const named = () => new Set(Object.keys(PLAIN_NAME))
+ export function poolArm(L, { seed, k }, { product }) {
+   const { E, A, C } = L
+   const p = resolveProduct(...product)
+-  const g = akpGraph()
++  const g = akpGraph(EXPORT)
+   const ok = named()
+   const cands = (P, plan) => g.poolFor(plan.flip, g.wellnessTotal).filter((a) => ok.has(a.id)).slice(0, k).map((a) => ({ id: a.id, name: a.name, family: a.family, dim: a.dim }))
+   const t0 = performance.now()
+@@ -47,7 +47,7 @@ export function poolArm(L, { seed, k }, { product }) {
+  *  the number of practices. A chapter of 40 choices for 10 people, L-v2's estimate and Thompson draws from seeded uniforms. */
+ export function chooseOnly(L, { k, seed }) {
+   const { E, PL } = L
+-  const g = akpGraph()
++  const g = akpGraph(EXPORT)
+   const list = g.wellness.slice(0, k).map((a) => ({ id: a.id, name: a.name }))
+   E.setSeed(seed)
+   const Lr = new PL.PersonLearner()
+diff --git a/docs/simulation/board/series-b/lib/world/akp-graph.mjs b/docs/simulation/board/series-b/lib/world/akp-graph.mjs
+index 393776a..b3332cc 100644
+--- a/docs/simulation/board/series-b/lib/world/akp-graph.mjs
++++ b/docs/simulation/board/series-b/lib/world/akp-graph.mjs
+@@ -5,6 +5,7 @@
+ import { readFileSync } from 'node:fs'
+ import { resolve } from 'node:path'
+ import { ROOT } from '../engine.mjs'
++import { loadCatalogue, SNAPSHOT } from './catalogue-snapshot.mjs'
+ 
+ const split = (s) => String(s ?? '').split(/[\s,;|]+/).filter((x) => /^SF-/.test(x))
+ let cached = null
+@@ -18,8 +19,13 @@ const fromAdmin = (list) => ({
+   akps: list.map((a) => ({ id: a.id, name: a.name, family: a.family, u_dimension: a.modality === '—' ? 'Script' : a.modality, layer: a.layer, function: a.fn, kind: a.kind, stateflips: a.flips.join(' ') })),
+   stateflips: list.filter((a) => a.layer === 'StateFlip').map((a) => ({ id: a.flips[0], name: a.name })),
+ })
+-export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = null } = {}) {
++/** J452: the default is now the admin catalogue (4,058 / 1,680 / 125) from graph/admin-catalogue.json, read without vite
++ *  (catalogue-snapshot.mjs, drift-checked). `akpGraph(EXPORT)` still builds the old 3,106 export for the J444 benchmark. */
++export const EXPORT = resolve(ROOT, 'docs/akp/akps.json')
++export function akpGraph(file = SNAPSHOT, { admin = null } = {}) {
+   if (!admin && cached && cached.file === file) return cached
++  const cacheable = !admin
++  if (!admin && file === SNAPSHOT) admin = loadCatalogue(file).akps
+   const cat = admin ? fromAdmin(admin) : JSON.parse(readFileSync(file, 'utf8'))
+   const byId = new Map(), wellness = [], byFlip = new Map(), byArea = new Map(), byLayer = new Map(), byFamily = new Map()
+   const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v) }
+@@ -34,7 +40,7 @@ export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = n
+   }
+   const flips = new Map(cat.stateflips.map((s) => [s.id, s]))
+   const g = {
+-    file: admin ? 'admin' : file, byId, wellness, byFlip, byArea, byLayer, byFamily, flips,
++    file, byId, wellness, byFlip, byArea, byLayer, byFamily, flips,
+     total: cat.akps.length, wellnessTotal: wellness.length, stateflipsTotal: cat.stateflips.length,
+     /** Practices serving a StateFlip, then its area, then any wellness strategy, up to k (stable order, no scan). */
+     poolFor(flip, k) {
+@@ -44,6 +50,6 @@ export function akpGraph(file = resolve(ROOT, 'docs/akp/akps.json'), { admin = n
+       return out
+     },
+   }
+-  if (!admin) cached = g
++  if (cacheable) cached = g
+   return g
+ }
+diff --git a/docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs b/docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs
+new file mode 100644
+index 0000000..84f2f3b
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs
+@@ -0,0 +1,47 @@
++// The admin catalogue as a file (J452, the product owner: "make the graph information very tidy, the goal is a faster
++// simulation"). src/admin/data/akps.ts `akps()` (4,058 AKPs, 1,680 wellness strategies) needs vite to load, so every
++// tool that wanted it started a vite server (~several seconds). This writes the fields the simulation reads into
++// series-b/graph/admin-catalogue.json once; `--check` reloads the admin list through vite and fails on any drift, so the
++// snapshot can never quietly fall behind the admin. Read-only for every run.
++//   node docs/simulation/board/series-b/lib/world/catalogue-snapshot.mjs --write | --check
++import { createHash } from 'node:crypto'
++import { existsSync, readFileSync, writeFileSync } from 'node:fs'
++import { resolve, dirname } from 'node:path'
++import { fileURLToPath } from 'node:url'
++
++const HERE = dirname(fileURLToPath(import.meta.url))
++export const ROOT = resolve(HERE, '../../../../../..')
++export const SNAPSHOT = resolve(HERE, '../../graph/admin-catalogue.json')
++
++/** Only the fields the graph and the audits read; links kept typed. Order = the admin list's own order. */
++export const slim = (a) => ({ id: a.id, name: a.name, family: a.family, fn: a.fn, kind: a.kind, layer: a.layer, modality: a.modality, flips: a.flips, links: a.links.map((l) => [l.to, l.type]) })
++
++export function snapshotJson(admin) {
++  const akps = admin.map(slim)
++  const body = JSON.stringify(akps)
++  return `${JSON.stringify({ schema: 'aurelia.admin-catalogue/1', source: 'src/admin/data/akps.ts akps()', sha256: createHash('sha256').update(body).digest('hex').slice(0, 16), total: akps.length, wellness: akps.filter((a) => a.fn === 'wellness' && a.kind === 'strategy').length, akps }, null, 0).replace(/\},\{"id"/g, '},\n{"id"')}\n`
++}
++
++/** The snapshot without vite: what every simulation tool reads. */
++export function loadCatalogue(file = SNAPSHOT) {
++  const s = JSON.parse(readFileSync(file, 'utf8'))
++  return { ...s, akps: s.akps.map((a) => ({ ...a, links: a.links.map(([to, type]) => ({ to, type })) })) }
++}
++
++export async function adminViaVite() {
++  const { createServer } = await import('vite')
++  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
++  try { const { akps } = await server.ssrLoadModule('/src/admin/data/akps.ts'); return akps() } finally { await server.close() }
++}
++
++const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
++if (isMain) {
++  const out = snapshotJson(await adminViaVite())
++  if (process.argv.includes('--check')) {
++    const same = existsSync(SNAPSHOT) && readFileSync(SNAPSHOT, 'utf8') === out
++    console.log(same ? 'catalogue snapshot: identical to the admin' : 'catalogue snapshot: DRIFT (run --write, then rebuild the graph)')
++    process.exit(same ? 0 : 1)
++  }
++  writeFileSync(SNAPSHOT, out)
++  console.log(`wrote ${SNAPSHOT.replace(`${ROOT}/`, '')}`)
++}
+diff --git a/docs/simulation/board/series-b/lib/world/graph-bench.mjs b/docs/simulation/board/series-b/lib/world/graph-bench.mjs
+new file mode 100644
+index 0000000..ddcf4a1
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/graph-bench.mjs
+@@ -0,0 +1,35 @@
++// Graph benchmark, before → after (J452). Before: the export graph (akp-graph.mjs over docs/akp/akps.json, 2.7 MB) and the
++// admin catalogue through vite (what audit/mapping.mjs started for every read). After: graph/graph.json through loadGraph.
++// Per-choice lookup: a stage's pool of named practices. Timings depend on the machine; the file records the cores.
++//   node docs/simulation/board/series-b/lib/world/graph-bench.mjs [--write]
++import { cpus } from 'node:os'
++import { writeFileSync } from 'node:fs'
++import { resolve, dirname } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { akpGraph } from './akp-graph.mjs'
++import { loadGraph, GRAPH } from './graph.mjs'
++import { adminViaVite, loadCatalogue } from './catalogue-snapshot.mjs'
++import { PLAIN_NAME } from '../../iteration1/coach.mjs'
++
++const HERE = dirname(fileURLToPath(import.meta.url))
++const ms = (f) => { const t = performance.now(); const r = f(); return [Math.round((performance.now() - t) * 10) / 10, r] }
++const N = 100000
++const NEEDS = { sleep: 'SF-PHY-01', stress: 'SF-EMO-11', anxiety: 'SF-EMO-02', 'low-mood': 'SF-EMO-01', fog: 'SF-MEN-04' }
++
++const [exportMs, ge] = ms(() => akpGraph(resolve(HERE, '../../../../../akp/akps.json')))
++const t0 = performance.now(); const admin = await adminViaVite(); const viteMs = Math.round(performance.now() - t0)
++const [adminGraphMs] = ms(() => akpGraph(undefined, { admin }))
++const [snapMs] = ms(() => loadCatalogue())
++const [graphMs, g] = ms(() => loadGraph(GRAPH))
++const keys = Object.keys(NEEDS)
++// Before: the export graph's pool for the need's StateFlip, then a plain-name filter (what a run would have to do).
++const [beforeLookMs] = ms(() => { let s = 0; for (let i = 0; i < N; i++) { const n = keys[i % 5]; s += ge.poolFor(NEEDS[n], 40).filter((a) => PLAIN_NAME[a.id]).slice(0, 4).length } return s })
++const [afterLookMs] = ms(() => { let s = 0; for (let i = 0; i < N; i++) s += g.poolForNeed(keys[i % 5], 4).length; return s })
++const out = {
++  note: 'J452 graph benchmark; wall times on this machine, one process, warm file cache.', cores: cpus().length, lookups: N,
++  build: { before: { exportGraphMs: exportMs, adminViaViteMs: viteMs, adminGraphMs }, after: { snapshotMs: snapMs, graphMs } },
++  perChoiceUs: { before: Math.round((beforeLookMs / N) * 1e4) / 10, after: Math.round((afterLookMs / N) * 1e4) / 10 },
++  graph: { version: g.version, nodes: g.counts.nodes, edges: g.counts.edges, checks: `${g.integrity.passed}/${g.integrity.of}` },
++}
++console.log(JSON.stringify(out, null, 1))
++if (process.argv.includes('--write')) writeFileSync(resolve(HERE, '../../graph/bench.json'), `${JSON.stringify(out, null, 1)}\n`)
+diff --git a/docs/simulation/board/series-b/lib/world/graph.mjs b/docs/simulation/board/series-b/lib/world/graph.mjs
+new file mode 100644
+index 0000000..544debb
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/graph.mjs
+@@ -0,0 +1,189 @@
++// The simulation's knowledge graph, normalised (J452, the product owner: "make sure the graph information we have is very
++// tidy, because the goal is to speed up the simulation"). One generated file, series-b/graph/graph.json, holds every
++// structure a run reads, as typed nodes and typed edges with ids, a version, integrity checks and the hot-path indexes
++// precomputed, so a run, an audit or the board reads one file and never starts vite or scans the catalogue:
++//
++//   need ─aims-for→ stateflip ─served-by→ practice ─has-plain-name→ (attribute)      the catalogue (admin, 4,058 / 1,680)
++//   plan ─for-need→ need;  plan ─has-stage→ stage ─leads-with→ practice              the plans every run uses
++//   persona ─has-need→ need (severity, trigger) ;  persona ─follows→ plan ;  persona ─connects→ source
++//   coach module ─fires-on→ trigger ;  coach module ─assumes→ assumption
++//   need ─reviewed-practice→ practice                                                 reviewed edges (graph/reviewed-edges.json)
++//
++// Sources: graph/admin-catalogue.json (catalogue-snapshot.mjs, drift-checked against src/admin/data/akps.ts), the newest
++// committed run file's plans and people, iteration1/coach.mjs PLAIN_NAME, the coach and world registries, and the
++// reviewed edges. Read-only for every run: no run reads it yet, so nothing an existing run produced can move.
++//   node docs/simulation/board/series-b/lib/world/graph.mjs --write | --check
++import { createHash } from 'node:crypto'
++import { existsSync, readFileSync, writeFileSync } from 'node:fs'
++import { resolve, dirname } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { loadCatalogue, ROOT } from './catalogue-snapshot.mjs'
++
++const HERE = dirname(fileURLToPath(import.meta.url))
++export const GRAPH = resolve(HERE, '../../graph/graph.json')
++export const HEALTH = resolve(HERE, '../../graph/health.json')
++export const REVIEWED = resolve(HERE, '../../graph/reviewed-edges.json')
++export const SCHEMA = 'aurelia.simulation.graph/1'
++const SIM = resolve(ROOT, 'src/admin/data/simulation')
++const RUN_FILES = ['iteration1', 'iteration2', 'iteration3', 'iteration4', 'iteration5', 'iteration5b', 'iteration6', 'iteration7a1', 'iteration8a1']
++export const NODE_TYPES = ['need', 'stateflip', 'practice', 'plan', 'stage', 'persona', 'source', 'coach', 'trigger', 'assumption']
++export const EDGE_TYPES = ['aims-for', 'served-by', 'reviewed-practice', 'for-need', 'has-stage', 'leads-with', 'has-need', 'follows', 'connects', 'fires-on', 'assumes']
++const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
++
++export async function buildGraph() {
++  const cat = loadCatalogue()
++  const { PLAIN_NAME } = await import('../../iteration1/coach.mjs')
++  const { COACH } = await import('../coach/index.mjs')
++  const { WORLD } = await import('./index.mjs')
++  const needsMod = Object.values(WORLD).find((w) => w.id === 'needs')
++  const reviewed = JSON.parse(readFileSync(REVIEWED, 'utf8'))
++  const nodes = new Map(), edges = [], seenEdge = new Set(), dup = { nodes: [], edges: [] }, unresolved = new Set()
++  const node = (id, type, props = {}) => { if (nodes.has(id)) { if (nodes.get(id).type !== type) dup.nodes.push(id); return } nodes.set(id, { id, type, ...props }) }
++  const edge = (from, type, to, props) => { const k = `${from}|${type}|${to}`; if (seenEdge.has(k)) return; seenEdge.add(k); edges.push(props ? [from, type, to, props] : [from, type, to]) }
++
++  // Catalogue: StateFlips and wellness strategies (the practices a chapter can lead with or carry).
++  for (const a of cat.akps) if (a.layer === 'StateFlip' && a.flips[0]) node(a.flips[0], 'stateflip', { name: a.name, akp: a.id })
++  for (const a of cat.akps) {
++    if (a.fn !== 'wellness' || a.kind !== 'strategy') continue
++    node(a.id, 'practice', { name: a.name, family: a.family, layer: a.layer, modality: a.modality, ...(PLAIN_NAME[a.id] ? { plain: PLAIN_NAME[a.id] } : {}) })
++    for (const f of a.flips) edge(f, 'served-by', a.id)
++  }
++  // Needs.
++  for (const [need, flip] of Object.entries(needsMod.needs)) { node(`need:${need}`, 'need', { name: need, severities: needsMod.severities }); edge(`need:${need}`, 'aims-for', flip) }
++  for (const r of reviewed.edges) edge(`need:${r.need}`, 'reviewed-practice', r.practice, { by: reviewed.by, ref: reviewed.ref })
++  // Plans and people, from the committed runs (newest wins for a plan key; every person once).
++  for (const f of RUN_FILES) {
++    const d = JSON.parse(readFileSync(resolve(SIM, `seriesB-${f}.json`), 'utf8'))
++    for (const [key, p] of Object.entries(d.plans ?? {})) {
++      const id = `plan:${key}`
++      if (!nodes.has(id)) node(id, 'plan', { key, title: p.title, severity: p.severity, trigger: p.trigger, chapters: p.planChapters, stages: p.planStages })
++      edge(id, 'for-need', `need:${p.goal}`)
++      for (const [layer, names] of Object.entries(p.leadsByLayer ?? {})) {
++        const sid = `${id}#${layer}`
++        node(sid, 'stage', { plan: key, layer, upTo: p.planStages?.[layer] ?? null })
++        edge(id, 'has-stage', sid)
++        // A plan names its leads in words; leadAkps keys them in the catalogue's case ("Respiratory awareness" vs
++        // "Respiratory Awareness"), so the match ignores case; a name that still resolves to nothing is an integrity failure.
++        const lk = new Map(Object.entries(p.leadAkps ?? {}).map(([k, v]) => [k.toLowerCase(), v]))
++        for (const nm of names) { const a = lk.get(nm.toLowerCase()); if (a) edge(sid, 'leads-with', a.id); else unresolved.add(`${key} ${layer}: ${nm}`) }
++      }
++    }
++    for (const p of d.personas ?? []) {
++      const pid = `persona:${p.id}`
++      node(pid, 'persona', { name: p.name, age: p.age })
++      if (p.plan?.key) { const [need, severity, trigger] = p.plan.key.split('|'); edge(pid, 'has-need', `need:${need}`, { severity, trigger }); edge(pid, 'follows', `plan:${p.plan.key}`) }
++      for (const s of p.sources ?? []) { node(`source:${s}`, 'source', { name: s }); edge(pid, 'connects', `source:${s}`) }
++    }
++  }
++  // Coach modules: what each fires on and the world assumption it acts through.
++  for (const m of Object.values(COACH)) {
++    node(`coach:${m.id}`, 'coach', { title: m.title, coachKind: m.coachKind, since: m.since })
++    const t = `trigger:${m.firedLabel ?? m.coachKind}`
++    node(t, 'trigger', { label: m.firedLabel ?? m.coachKind })
++    edge(`coach:${m.id}`, 'fires-on', t)
++    if (m.assumption) { node(`assumption:${m.assumption}`, 'assumption', { label: m.assumption }); edge(`coach:${m.id}`, 'assumes', `assumption:${m.assumption}`) }
++  }
++  return finish([...nodes.values()], edges, dup, cat, [...unresolved].sort())
++}
++
++/** Integrity checks and the precomputed indexes. */
++export function finish(nodeList, edges, dup, cat, unresolved = []) {
++  nodeList.sort((a, b) => (a.type === b.type ? (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) : NODE_TYPES.indexOf(a.type) - NODE_TYPES.indexOf(b.type)))
++  edges.sort((a, b) => (`${a[0]}|${a[1]}|${a[2]}` < `${b[0]}|${b[1]}|${b[2]}` ? -1 : 1))
++  const byId = new Map(nodeList.map((n) => [n.id, n]))
++  const touched = new Set(edges.flatMap((e) => [e[0], e[2]]))
++  const out = (id, type) => edges.filter((e) => e[0] === id && e[1] === type).map((e) => e[2])
++  const dangling = edges.filter((e) => !byId.has(e[0]) || !byId.has(e[2])).map((e) => e.slice(0, 3).join(' '))
++  // A practice the catalogue does not tag with any StateFlip is a catalogue row, not a graph defect: counted, not an orphan.
++  const untagged = nodeList.filter((n) => n.type === 'practice' && !touched.has(n.id)).length
++  const orphans = nodeList.filter((n) => n.type !== 'practice' && !touched.has(n.id)).map((n) => n.id)
++  const badType = edges.filter((e) => !EDGE_TYPES.includes(e[1])).length + nodeList.filter((n) => !NODE_TYPES.includes(n.type)).length
++  // Every practice a plan leads with is reachable from the plan's need: need → stateflip → practice (catalogue), or a
++  // reviewed edge need → practice. Exceptions are listed, never hidden: they are the mapping defects the 9th fixes.
++  const reach = { checked: 0, viaCatalogue: 0, viaReviewed: 0, unreachable: [] }
++  for (const p of nodeList.filter((n) => n.type === 'plan')) {
++    const need = out(p.id, 'for-need')[0]
++    const flip = out(need, 'aims-for')[0]
++    const viaCat = new Set(out(flip, 'served-by')), viaRev = new Set(out(need, 'reviewed-practice'))
++    for (const s of out(p.id, 'has-stage')) for (const a of out(s, 'leads-with')) {
++      reach.checked++
++      if (viaCat.has(a)) reach.viaCatalogue++
++      else if (viaRev.has(a)) reach.viaReviewed++
++      else reach.unreachable.push(`${p.key} → ${a}`)
++    }
++  }
++  const leadsNoPlain = [...new Set(edges.filter((e) => e[1] === 'leads-with' && !byId.get(e[2])?.plain).map((e) => e[2]))]
++  const checks = {
++    noDuplicateNode: dup.nodes.length === 0, noDuplicateEdge: dup.edges.length === 0, noDanglingEdge: dangling.length === 0,
++    noOrphan: orphans.length === 0, typedOnly: badType === 0, everyLeadHasPlainName: leadsNoPlain.length === 0,
++    everyPlanPracticeReachable: reach.unreachable.length === 0, everyLeadNameResolves: unresolved.length === 0,
++  }
++  // Hot-path indexes (ids only; a run turns them into Maps once).
++  const idx = { practicesByFlip: {}, practicesByNeed: {}, stageLeads: {}, planOfPersona: {}, plain: {} }
++  for (const e of edges) {
++    if (e[1] === 'served-by') (idx.practicesByFlip[e[0]] ??= []).push(e[2])
++    if (e[1] === 'leads-with') (idx.stageLeads[e[0]] ??= []).push(e[2])
++    if (e[1] === 'follows') idx.planOfPersona[e[0]] = e[2]
++  }
++  for (const n of nodeList.filter((x) => x.type === 'need')) {
++    const flip = out(n.id, 'aims-for')[0]
++    const named = (ids) => ids.filter((id) => byId.get(id)?.plain)
++    const cat2 = idx.practicesByFlip[flip] ?? [], rev = out(n.id, 'reviewed-practice')
++    idx.practicesByNeed[n.id] = { flip, catalogue: cat2, catalogueNamed: named(cat2), reviewed: rev, reviewedNamed: named(rev) }
++  }
++  for (const n of nodeList) if (n.plain) idx.plain[n.id] = n.plain
++  const counts = { nodes: nodeList.length, edges: edges.length, byNodeType: Object.fromEntries(NODE_TYPES.map((t) => [t, nodeList.filter((n) => n.type === t).length])), byEdgeType: Object.fromEntries(EDGE_TYPES.map((t) => [t, edges.filter((e) => e[1] === t).length])) }
++  const body = JSON.stringify({ nodes: nodeList, edges })
++  return {
++    schema: SCHEMA, version: sha(body), catalogue: { source: cat.source, sha256: cat.sha256, total: cat.total, wellness: cat.wellness },
++    counts, integrity: { checks, passed: Object.values(checks).filter(Boolean).length, of: Object.keys(checks).length, orphans, dangling, duplicates: dup, unresolvedLeadNames: unresolved, untaggedPractices: untagged, leadsNoPlain, reach },
++    index: idx, nodes: nodeList, edges,
++  }
++}
++
++/** The few numbers the board's Data used tab shows (a small file so the page never bundles the graph). */
++export const healthJson = (g) => `${JSON.stringify({ version: g.version, nodes: g.counts.nodes, edges: g.counts.edges, passed: g.integrity.passed, of: g.integrity.of, catalogue: g.catalogue.total, wellness: g.catalogue.wellness, viaReviewed: g.integrity.reach.viaReviewed, checkedLeads: g.integrity.reach.checked }, null, 1)}\n`
++export const graphJson = (g) => `${JSON.stringify(g, null, 0).replace(/\},\{"id"/g, '},\n{"id"').replace(/\],\["/g, '],\n["')}\n`
++
++let cached = null
++/**
++ * The graph without vite or a catalogue scan: one JSON parse, then Maps built from the precomputed indexes. The hot path
++ * (a choice's pool, a practice's plain name, a person's plan) is a Map get.
++ */
++export function loadGraph(file = GRAPH) {
++  if (cached && cached.file === file) return cached
++  const g = JSON.parse(readFileSync(file, 'utf8'))
++  const byId = new Map(g.nodes.map((n) => [n.id, n]))
++  const byFlip = new Map(Object.entries(g.index.practicesByFlip))
++  const byNeed = new Map(Object.entries(g.index.practicesByNeed))
++  const stageLeads = new Map(Object.entries(g.index.stageLeads))
++  const plain = new Map(Object.entries(g.index.plain))
++  cached = {
++    file, version: g.version, counts: g.counts, integrity: g.integrity, byId, byFlip, byNeed, stageLeads, plain,
++    /** Named practices for a need: reviewed edges first, then the catalogue's StateFlip edges, up to k (stable, no scan). */
++    poolForNeed(need, k) {
++      const n = byNeed.get(`need:${need}`); if (!n) return []
++      const out = [], seen = new Set()
++      for (const id of [...n.reviewedNamed, ...n.catalogueNamed]) { if (out.length >= k) break; if (!seen.has(id)) { seen.add(id); out.push(id) } }
++      return out
++    },
++  }
++  return cached
++}
++
++const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
++if (isMain) {
++  const t0 = performance.now()
++  const out = graphJson(await buildGraph())
++  const ms = Math.round(performance.now() - t0)
++  const g = JSON.parse(out)
++  console.log(`graph ${g.version}: ${g.counts.nodes} nodes, ${g.counts.edges} edges, checks ${g.integrity.passed}/${g.integrity.of} (${ms} ms)`)
++  if (g.integrity.reach.unreachable.length) console.log('unreachable:', g.integrity.reach.unreachable.join('; '))
++  if (process.argv.includes('--check')) {
++    const same = existsSync(GRAPH) && readFileSync(GRAPH, 'utf8') === out && existsSync(HEALTH) && readFileSync(HEALTH, 'utf8') === healthJson(g)
++    console.log(same ? 'graph: identical' : 'graph: DIFFERS (run --write)')
++    process.exit(same && g.integrity.passed === g.integrity.of ? 0 : 1)
++  }
++  writeFileSync(GRAPH, out)
++  writeFileSync(HEALTH, healthJson(g))
++}
+diff --git a/docs/simulation/board/series-b/lib/world/ready/fog-check.mjs b/docs/simulation/board/series-b/lib/world/ready/fog-check.mjs
+new file mode 100644
+index 0000000..c780ef6
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/ready/fog-check.mjs
+@@ -0,0 +1,44 @@
++// The gate on the foggy-head ready pieces (J452), on dry-run text: every persona line and every coach line, with the
++// rules the run's own gates apply (personaVoice.test.ts: cap, banned words, no digits, no line shared with another
++// persona; naturalness.mjs: tone, one question, N56/N57; the graph: every lead a reviewed fog practice with a plain name).
++//   node docs/simulation/board/series-b/lib/world/ready/fog-check.mjs        (exit 1 on any finding)
++import { PERSONA, PLAN, CHIPS, COACH, NEW_PLAIN_NAMES } from './fog.mjs'
++import { VOICES } from '../../../iteration1/voices.mjs'
++import { loadGraph } from '../graph.mjs'
++
++const BANNED = ['akp', 'stateflip', 'chapter', 'readiness', 'hrv', 'heart rate', 'score', 'sleep efficiency', 'rem', 'deep sleep', 'steps', 'mood score', 'anxiety', 'rumination', 'ruminat', 'mindful', 'grounding', 'cognitive', 'nervous system', 'self-care', 'self care', 'breathwork', 'coping', 'regulat', 'wellbeing', 'wellness', 'trigger', 'intention', 'thank', 'helped', 'helpful', 'love this', 'love it', 'great app', 'this app', 'amazing', 'awesome', 'game changer', 'so good']
++const THERAPY = /\b(hold space|validate|your feelings are valid|trauma|healing|inner child|journey|safe space|self-care|you.ve got this|proud of you|honou?r your|quiet place to land)\b/i
++const EVENING = /\b(evening|tonight|bed|wind-down|sleep well)\b/i
++const hasWord = (t, w) => new RegExp(`\\b${w.replace(/[-]/g, '\\-')}`, 'i').test(t)
++const out = []
++const others = new Set(Object.values(VOICES).flatMap((v) => [...Object.values(v.typed ?? {}).flat(), ...Object.values(v.note ?? {}).flat()]).map((x) => x.toLowerCase()))
++const persona = [...Object.values(PERSONA.voice.typed).flat(), ...Object.values(PERSONA.voice.note).flat()]
++for (const l of persona) {
++  if (l.length > 60) out.push(`persona over 60 characters: ${l}`)
++  if (/\d/.test(l)) out.push(`persona digit: ${l}`)
++  for (const w of BANNED) if (hasWord(l, w)) out.push(`persona banned “${w}”: ${l}`)
++  if (l.split(/\s+/).length >= 3 && others.has(l.toLowerCase())) out.push(`persona line shared with another persona: ${l}`)
++}
++for (const l of Object.values(PERSONA.voice.note).flat()) if (/^(yes|yeah|yep|nope|nah|not really)\b|^no(\s*[.,!:(]|\s*$)/i.test(l)) out.push(`N57 yes/no note: ${l}`)
++const coach = [COACH.firstQ, ...COACH.reminders, ...Object.values(COACH.ack).flat(), ...Object.values(CHIPS).flatMap((c) => c.q.map((x) => x.t)), ...Object.values(NEW_PLAIN_NAMES)]
++for (const l of coach) {
++  if (/!/.test(l)) out.push(`coach exclamation: ${l}`)
++  if (THERAPY.test(l)) out.push(`coach therapy-speak: ${l}`)
++  if ((l.match(/\?/g) ?? []).length > 1) out.push(`coach two questions: ${l}`)
++  if (EVENING.test(l)) out.push(`coach evening word to an afternoon person (N14): ${l}`)
++  if (/\bclock\b.*\btomorrow/i.test(l)) out.push(`N56 sleep-onset question: ${l}`)
++  if (/\b(SF-|WS-|StateFlip|AKP)/.test(l)) out.push(`coach internal name: ${l}`)
++}
++const g = loadGraph()
++const reviewed = new Set(g.byNeed.get('need:fog').reviewed)
++const leads = Object.values(PLAN.leads).flat()
++for (const id of leads) {
++  if (!reviewed.has(id) && !g.byNeed.get('need:fog').catalogue.includes(id)) out.push(`lead ${id} not a reviewed or catalogue fog practice`)
++  if (!g.plain.get(id) && !NEW_PLAIN_NAMES[id]) out.push(`lead ${id} has no plain name`)
++}
++for (const [s, ids] of Object.entries(PLAN.leads)) if (ids.length < 3) out.push(`stage ${s} has ${ids.length} practices`)
++if (leads.length < 8) out.push(`only ${leads.length} named practices`)
++const b5 = Object.values(PERSONA.psych.bigFive)
++if (b5.some((x) => x < 0 || x > 100) || !/^[EI][SN][TF][JP]$/.test(PERSONA.psych.mbti)) out.push('psych profile off J448 scales')
++console.log(out.length ? out.join('\n') : `fog ready pieces: 0 findings (${persona.length} persona lines, ${coach.length} coach lines, ${leads.length} practices)`)
++process.exit(out.length ? 1 : 0)
+diff --git a/docs/simulation/board/series-b/lib/world/ready/fog.mjs b/docs/simulation/board/series-b/lib/world/ready/fog.mjs
+new file mode 100644
+index 0000000..5865ec2
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/ready/fog.mjs
+@@ -0,0 +1,60 @@
++// The fifth need, foggy head (SF-MEN-04), as READY pieces (J452; the before-9th list, M11). NOT in any run, no engine
++// reads it: a persona with biography, voice bank, Big Five / MBTI / AI profile on J448's scales, data sources, a plan of
++// three stages with named practices from the graph's reviewed edges, check-in chips and the coach's own first lines.
++// `node lib/world/ready/fog-check.mjs` gates every line (persona voice rules, the coach's tone, the J452 checks N56/N57)
++// before any run may use it; the phrasebook review happens in the 9th's words step (run.mjs `words`).
++export const NEED = { id: 'fog', flip: 'SF-MEN-04', label: 'Foggy head → clear head', severities: ['mild', 'moderate', 'severe'] }
++
++export const PERSONA = {
++  id: 'noor', name: 'Noor', age: 38, job: 'project manager, one child (6)',
++  badState: { need: 'fog', severity: 'moderate', trigger: 'afternoon-overload', triggerLabel: 'Foggy after lunch on meeting-heavy days', why: 'Most weekdays her head goes foggy by mid-afternoon after broken sleep and back-to-back meetings: real, not extreme, and worst on long days.' },
++  traits: ['Busy calendar', 'Apple Watch connected', 'Wants it short and practical'],
++  routine: { wake: 6 * 60 + 15, bed: 23 * 60, chat: 13 * 60 + 40, play: 14 * 60 + 15, reminder: 14 * 60, busy: { from: 9 * 60, to: 12 * 60 + 30, label: 'morning meetings' } },
++  sources: ['apple-health', 'google-calendar'],
++  sourcesWhy: 'A watch for sleep and steps, the work calendar for meeting-heavy days; nothing about her child or her home.',
++  // J448 scales (Big Five 0–100, MBTI as a lens, AI profile 0–1); consistent with the voice below.
++  psych: {
++    mbti: 'ESTJ', why: 'Organised, direct, time-boxed; types in short practical sentences and wants the next step, not the reasons.',
++    bigFive: { O: 45, C: 75, E: 55, A: 55, N: 50 },
++    ai: { trust: 0.5, disclosure: 0.4, longWords: 25, repetition: 0.35, triggers: ['long explanations', 'being told to rest when she cannot'], writesFirst: 0.1, note: 'Uses tools for a job; discloses little unless the reply is useful (task-oriented AI users, J448 research).' },
++  },
++  voice: {
++    line: 'Short, practical, sentence case, no emoji',
++    profile: { length: '2–10 words', case: 'sentence case', punctuation: 'full stops, the odd dash', emoji: 'none', formality: 'brisk, friendly', typical: 'meetings, lunch, head, coffee' },
++    noteRate: 0.35,
++    typed: {
++      pos: ['Clearer after the walk.', 'Head fine today.', 'Got through the afternoon.', 'Fewer meetings, easier day.', 'Better after lunch outside.', 'Sharp enough today.'],
++      neu: ['Usual afternoon.', 'Bit slow after lunch.', 'Busy, nothing new.', 'Coffee and push on.', 'Normal day.', 'Middling.'],
++      neg: ['Total fog by three.', 'Back to back all day.', 'Head like cotton wool.', 'Couldn’t think straight.', 'Slept badly, foggy all day.', 'Too many meetings.'],
++    },
++    // A check-in note answers "how do you feel now", never yes or no (N57).
++    note: { pos: ['Clearer.', 'Bit sharper.', 'Less foggy.', 'Lighter head.', 'Easier.'], neu: ['Same.', 'Much the same.', 'Can’t say yet.', 'So-so.', 'Not sure.'], neg: ['Still foggy.', 'Heavy head.', 'Worse.', 'Still slow.', 'Tired.'] },
++  },
++}
++
++/** The plan: three stages, each with three or more named practices (reviewed need → practice edges in graph/). */
++export const PLAN = {
++  key: 'fog|moderate|afternoon-overload', goal: 'fog', flip: 'SF-MEN-04', title: 'Foggy head → clear head', severity: 'moderate',
++  planChapters: 20, flipChapter: 20, planStages: { mood: 3, habit: 9, skill: 20 },
++  leads: {
++    mood: ['WS-H2', 'WS-SK1', 'WS-TQ008'],
++    habit: ['WS-TQ068', 'WS-F8', 'WS-M3'],
++    skill: ['WS-SK4', 'WS-S1', 'WS-S8', 'WS-F12'],
++  },
++}
++
++/** Plain names still to add to PLAIN_NAME for this need (read here, entered into the phrasebook at the 9th's words step). */
++export const NEW_PLAIN_NAMES = { 'WS-M3': 'One thing at a time', 'WS-S8': 'Thinking clearly', 'WS-TQ008': 'A slow body scan' }
++
++/** Check-in chips: the same before/now faces as every need, and two fog questions whose chips answer them (N7). */
++export const CHIPS = {
++  'fog-when': { q: [{ t: 'When does your head feel foggiest: the morning, after lunch, or late afternoon?', tone: 'any' }, { t: 'Foggiest when: morning, after lunch, or late afternoon?', tone: 'short' }], chips: ['Morning', 'After lunch', 'Late afternoon'] },
++  'fog-clears': { q: [{ t: 'What clears your head a little, if anything: a walk, water, or a short break?', tone: 'any' }, { t: 'What clears your head most, if anything?', tone: 'short' }], chips: ['A walk', 'Water', 'A short break', 'Nothing yet'] },
++}
++
++/** The coach's first lines for her (C7: her day is the afternoon; no evening or sleep words). */
++export const COACH = {
++  firstQ: 'If you want to say: what does a foggy afternoon look like?',
++  reminders: ['A few minutes after lunch, if it suits.', 'Between meetings, if there’s a gap.', 'Something short this afternoon, only if you want.', 'Whenever the afternoon allows.', 'No pressure today.', 'A quick one before the next call, if you like.'],
++  ack: { pos: ['Clearer today, good.', 'A sharper afternoon, nice.'], neu: ['A usual afternoon, then.', 'Same as usual, then.'], neg: ['A foggy one, then. Sorry it didn’t lift.', 'Still foggy, then. Go easy on the rest of the day.'] },
++}
+diff --git a/docs/simulation/board/series-b/prereg/J452-9th-ready-draft.md b/docs/simulation/board/series-b/prereg/J452-9th-ready-draft.md
+new file mode 100644
+index 0000000..8ae055f
+--- /dev/null
++++ b/docs/simulation/board/series-b/prereg/J452-9th-ready-draft.md
+@@ -0,0 +1,61 @@
++# J452 · The 9th: ready candidates (DRAFT, not a pre-registration, not run)
++
++**Status.** Draft written on 2026-12-21 for the product owner's "fix the list before running the 9th so nothing is
++missed". It is not the 9th's pre-registration: the 9th's request picks one candidate (or an ablation set) from
++`lib/configs/9-ready.mjs` `CANDIDATES`, copies the chosen part into `prereg/J###-iteration9-attempt1.{md,json}`, commits
++and pushes it before any run (rule: pre-registration first). Every candidate below **may move outcomes**; that is why none
++was done as a words fix.
++
++All simulated. The board's seed and the 8th's files are the evidence.
++
++## The candidates
++
++| Id | From the list | What changes | What may move | Byte-identical when |
++| --- | --- | --- | --- | --- |
++| `lowMoodPool` | M6/M7 (item 3) | Low mood's pool from the graph's reviewed edges: 14 named practices (was 1 the catalogue maps to SF-EMO-01) | mood of the three low-mood people, retention | pool = the plan's own leads |
++| `stagePools` | item 5 | Each stage offers ≥ 3 named practices (13 chapters a run chose between 2) | the lead of chapters 1–2; mood under A-resp | `minPool: 2` |
++| `paceDrop` | M9 (item 2) | Drop pace-by-routine: inert under our rules | nothing | always |
++| `paceWorld` | M9 (item 2) | A-pace-2: a reminder in anyone's busy window is half-seen (−0.05), pace lifts it | retention of Lina, Sofia, Budi, Hana | `BUSY_MISS: 0` |
++| `fogPerson` | M11 (item 4) | Noor, foggy head, as an eleventh person in both arms | every cohort number | not added |
++
++## Diagnoses (why the modules never acted)
++
++- **Pace by routine (0 retry days lifted in 5th·2, 7th, 8th).** The only clash term in our rules is Siti's (a reminder
++  in the kids' bedtime costs −0.10 on a retry day). The data-signals brain already moves her reminder to 21:45, outside the
++  window, so the term is never on and A-pace has nothing to undo (`seriesB-iteration8a1.json`, Siti: "the brain moved the
++  reminder to 21:45, outside the kids' bedtime, so no clash"). Its 6 moves a run are other people's reminders, which no
++  rule reads. Recommendation: `paceDrop` unless the business owner wants busy windows to matter for everyone (`paceWorld`,
++  a new assumption the pilot must check).
++- **Learner L-v1 (0 choices in 1st–3rd).** It did act: 72 choices in the 1st and 92 in the 3rd, in the learned-weights
++  variant arm (`seriesB-iteration1-variant.json`, `-3-variant.json`). The audit read the shown as-is arm, where no learner
++  runs. In the 2nd it is listed in the product but no variant was run. Fixed read-side in J452 (`learner-v1.mjs`
++  `firedOn: 'variant'`, `audit/mapping.mjs`); nothing for the 9th.
++
++## The low mood mapping (item 3)
++
++The catalogue tags practices with StateFlips by matching words, so SF-EMO-01 (low mood → emotional vitality) is served by
++"Low-key lighting", "Low contrast", "Low horizon line", a low-pass filter and voice presets, and by one script (Emotional
++Regulation). The plans lead with three good things, gratitude, self-compassion, writing it down, recharging and small lifts
++of energy, which the catalogue never tags SF-EMO-01. The plan is right; the tags are wrong. `graph/reviewed-edges.json`
++holds the reviewed edges (the plans' own, read-only, plus five more for the 9th: one small step, small goals, naming
++feelings, feeling capable, noticing what helps; all already have reviewed plain names) and the rejected word matches.
++To confirm with the catalogue owner; the admin catalogue itself is unchanged.
++
++## Stages with only two candidates (item 5)
++
++13 chapters a run (from the 5th) choose between two: chapters 1–2 of Maya, Tomás, Siti, Ken, Lina and Hana, and chapter 1
++of Budi. Proposed pools in `9-ready.mjs` `stagePools`.
++
++## Foggy head (item 4)
++
++`lib/world/ready/fog.mjs`: Noor, 38, project manager; foggy after lunch on meeting-heavy days (moderate); Apple Health and
++Google Calendar; ESTJ, Big Five O45 C75 E55 A55 N50, AI trust 0.5, disclosure 0.4 (J448 scales); a voice bank (6+6+6 typed,
++5+5+5 notes, none shaped yes/no); a plan of three stages and 10 named practices (3 new plain names to enter through the
++phrasebook: "One thing at a time", "Thinking clearly", "A slow body scan"); two check-in chip questions; first question,
++reminders and acknowledgements in her afternoon. `fog-check.mjs` gates every line: 0 findings.
++
++## Before the run
++
++1. Choose candidates; write the pre-registration with thresholds, seeds (fresh), the power check and the ablations.
++2. `run.mjs 9… --only words` puts every new line through the phrasebook; read them; accept.
++3. The run's manifest records the graph version with `usedByRun: true`.
+diff --git a/docs/simulation/board/series-b/prereg/J452-refreeze.md b/docs/simulation/board/series-b/prereg/J452-refreeze.md
+new file mode 100644
+index 0000000..8cc1b58
+--- /dev/null
++++ b/docs/simulation/board/series-b/prereg/J452-refreeze.md
+@@ -0,0 +1,25 @@
++# J452 · The before-9th list, words only, re-frozen (2026-12-21)
++
++**Why.** The product owner: "fix the list before running the 9th so nothing is missed" (do not run the 9th). J446 listed
++four naturalness classes (N-a to N-d) and four single lines; all are words and can be fixed outcome-identically.
++
++**What changed (words only; no roll key, rate or threshold).**
++
++| Id | Before | After | Where |
++| --- | --- | --- | --- |
++| N-a | "Is it more the clock or tomorrow's worries that keep you up?" asked to every need | each need its own wording, same chips (Clock · Tomorrow · Both · Neither): stress `021s` ("When the day winds you up, is it more the clock or tomorrow's worries?"), anxiety `021a`, low mood `021m` ("On the heavy days, is it more the clock dragging or tomorrow on your mind?"); sleep keeps `021` / `021d` | `iteration1/coach.mjs` CHIP_Q, the key in `simulate.mjs` natTxt |
++| N-b | check-in notes shaped as yes/no ("Yes, a bit.", "No, not today.", "Not really.", "nope") under "how are you feeling?" | each bank line at the same index with the same sentiment, answering how they feel ("A touch lighter.", "Heavy today.", "Still heavy.", "still tense") | `iteration1/voices.mjs` `note` (9 personas) |
++| N-c | "Now it's about making it a habit. Which cue would you use?" the evening a trip starts | after a told trip, illness or bad news: "Once things settle, what cue would you use?" (`036e`) | `coach.mjs`, `simulate.mjs` |
++| N-d | Ken "A little low. Sunday evenings are hard." typed on a Monday; Arjun "Slept through till the alarm again." with no earlier night | "The evenings are the hard part."; "Slept right through till the alarm." | `iteration1/natural.mjs` |
++| — | "It's about giving yourself a quiet place to land." (close to therapy-speak) | "It's a few minutes that ask nothing of you." | `coach.mjs` 002, `compose.mjs` 002 |
++| — | Sofia: "Loud. Which cue would you use?" (abrupt) | "What cue would tell you it's time to switch off?" | `coach.mjs` 036 short |
++| — | Lina (night shift): "Late workouts on 5 nights this week, and slower nights after them." · "Late workouts, slower nights" | "Workouts late in your day on 5 days this week, and slower to fall asleep after them." · "Late workouts, slower to fall asleep" (same rule, same number; `isFresh` reads the number) | `simulate.mjs` brainDecide, `titleFor` |
++
++**Gate.** N56–N59 added to `audit/naturalness.mjs` (zero tolerance), each written to fail on the files before and pass
++after: N56 sleep-onset question to a need that is not sleep (before: Grace ch 5, Hana ch 2 on each iteration's file),
++N57 yes/no note (before: 5 on the 1st's file), N58 habit cue after a told disruption (Maya, Lina ch 3), N59 a weekday
++that is not today (Ken ch 4). After: 0 on 1st to 8th and on every seed (`lib/gate.mjs --write`).
++
++**Proof.** `strip-compare.mjs` against the files before: 23 of 23 identical (every run, variant, power, learner, trend,
++summary and report). Every run regenerated through `lib/build.mjs <key>` (1 … 6, 5b, 7a1, 8a1; the 7th and 8th still
++good on discovery and confirmation). `ENGINE.json` re-frozen with this note.
+diff --git a/docs/simulation/board/series-b/prereg/engine.mjs b/docs/simulation/board/series-b/prereg/engine.mjs
+index 5e12175..289d187 100644
+--- a/docs/simulation/board/series-b/prereg/engine.mjs
++++ b/docs/simulation/board/series-b/prereg/engine.mjs
+@@ -60,6 +60,8 @@ export const manifest = () => ({
+     // J446 (the naturalness recap of 1st to 8th): a short answer is not said back twice (N55). Outcome-identical
+     // (strip-compare); proof in prereg/J446-refreeze.md.
+     { on: '2026-12-20', ref: 'J446', kind: 'words only (the naturalness recap of 1st to 8th: a short answer is not said back twice, N55), outcome-identical to 37ddcf2 and every re-freeze since', proof: 'docs/simulation/board/series-b/prereg/J446-refreeze.md' },
++    // J452 (the before-9th list, N-a to N-d and four more words): outcome-identical (strip-compare); proof in prereg/J452-refreeze.md.
++    { on: '2026-12-21', ref: 'J452', kind: 'words only (the before-9th list: the clock-or-tomorrow question by need, notes that answer how they feel, the cue after a told disruption, weekday and "again" words, two rewritten coach lines, the late-workout card in a night worker\'s terms), outcome-identical to 37ddcf2 and every re-freeze since', proof: 'docs/simulation/board/series-b/prereg/J452-refreeze.md' },
+   ],
+   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
+ })
+diff --git a/src/admin/data/simulation/graph.test.ts b/src/admin/data/simulation/graph.test.ts
+new file mode 100644
+index 0000000..012c42d
+--- /dev/null
++++ b/src/admin/data/simulation/graph.test.ts
+@@ -0,0 +1,41 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { describe, expect, it } from 'vitest'
++import { akps } from '../akps'
++
++/**
++ * The simulation's knowledge graph (J452): series-b/graph/graph.json is generated, normalised (typed nodes and edges),
++ * passes every integrity check, and its catalogue snapshot equals the admin's akps() today (the drift check).
++ */
++const root = resolve(__dirname, '../../../..')
++// oxlint-disable-next-line no-explicit-any
++type Any = any
++const lib = async (p: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', p)).href)
++const read = (p: string) => readFileSync(resolve(root, 'docs/simulation/board/series-b/graph', p), 'utf8')
++
++describe('the knowledge graph (J452)', () => {
++  it('the catalogue snapshot equals the admin catalogue (no drift): 4,058 AKPs, 1,680 wellness strategies', async () => {
++    const S = await lib('catalogue-snapshot.mjs')
++    expect(read('admin-catalogue.json'), 'graph/admin-catalogue.json drifted: run lib/world/catalogue-snapshot.mjs --write, then graph.mjs --write').toBe(S.snapshotJson(akps()))
++    const c = S.loadCatalogue()
++    expect([c.total, c.wellness]).toEqual([4058, 1680])
++  })
++  it('graph.json and health.json are what the builder writes today, and every integrity check passes', async () => {
++    const G = await lib('graph.mjs')
++    const g = await G.buildGraph()
++    expect(read('graph.json'), 'graph/graph.json is stale: run lib/world/graph.mjs --write').toBe(G.graphJson(g))
++    expect(read('health.json')).toBe(G.healthJson(g))
++    expect(g.integrity.passed).toBe(g.integrity.of)
++    expect(g.integrity.reach.unreachable).toEqual([])
++  })
++  it('the loader needs no vite and the hot path is a Map get: low mood has at least 12 named practices', async () => {
++    const G = await lib('graph.mjs')
++    const g = G.loadGraph()
++    for (const need of ['sleep', 'stress', 'anxiety', 'low-mood']) expect(g.poolForNeed(need, 99).length).toBeGreaterThanOrEqual(8)
++    expect(g.poolForNeed('low-mood', 99).length).toBeGreaterThanOrEqual(12)
++    expect(g.poolForNeed('low-mood', 99).every((id: string) => g.plain.has(id))).toBe(true)
++    const ids = new Set(g.byId.keys())
++    expect(ids.size).toBe(g.counts.nodes)
++  })
++})
+diff --git a/src/admin/data/simulation/library.test.ts b/src/admin/data/simulation/library.test.ts
+index 93f4400..c2d7d83 100644
+--- a/src/admin/data/simulation/library.test.ts
++++ b/src/admin/data/simulation/library.test.ts
+@@ -212,15 +212,15 @@ describe('the PDF report reads only the export (J445)', () => {
+ })
+ 
+ describe('scale: the AKP graph, people as a parameter and the runner (J444)', () => {
+-  it('the AKP graph indexes the catalogue once: 943 wellness strategies, StateFlip → practices, pools without a scan', () => {
++  it('the AKP graph indexes the admin catalogue once (J452: 1,680 wellness strategies of 4,058, no vite), pools without a scan', () => {
+     const g = akpGraph()
+-    expect(g.wellnessTotal).toBe(943)
+-    expect(g.total).toBe(3106)
++    expect(g.wellnessTotal).toBe(1680)
++    expect(g.total).toBe(4058)
+     expect(g.stateflipsTotal).toBe(125)
+     const p = g.poolFor('SF-PHY-01', 152)
+     expect(p).toHaveLength(152)
+     expect(new Set(p.map((x: { id: string }) => x.id)).size).toBe(152)
+-    expect(g.poolFor('SF-PHY-01', 943)).toHaveLength(943)
++    expect(g.poolFor('SF-PHY-01', 1680)).toHaveLength(1680)
+     expect(p.slice(0, g.byFlip.get('SF-PHY-01')?.length ?? 0).every((x: { flips: string[] }) => x.flips.includes('SF-PHY-01'))).toBe(true)
+   })
+   it('people come as records from the ten profiles: 10, 100 and 1,000 are a parameter', () => {
+diff --git a/src/admin/pages/SimulationTabs.tsx b/src/admin/pages/SimulationTabs.tsx
+index 83f228f..e84cedb 100644
+--- a/src/admin/pages/SimulationTabs.tsx
++++ b/src/admin/pages/SimulationTabs.tsx
+@@ -46,6 +46,7 @@ import { prefersReducedMotion } from '../data/simulation/autoplay'
+ import { InfoTip } from './SimulationInfoTip'
+ import { SimSection } from './SimulationSection'
+ import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
++import GRAPH_HEALTH from '../../../docs/simulation/board/series-b/graph/health.json'
+ 
+ /**
+  * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
+@@ -486,6 +487,11 @@ export function DataUsed({ d, life }: { d: SimData; life?: ReactNode }) {
+         <Tile icon={Blocks} label="AKPs" value={`${akps.size}`} sub="used in chapters" />
+         <Tile icon={Dices} label="Seed" value="iter1" sub="same run every time" tip="Every reply, play and check-in is a seeded roll on the persona’s own traits. Rerunning gives the same file byte for byte (generator --check)." />
+       </div>
++      <p className="mt-8 flex items-center gap-6 text-11 text-adm-muted" data-sim-graph-health>
++        <Route size={12} aria-hidden="true" />
++        Graph health · {GRAPH_HEALTH.nodes.toLocaleString('en-US')} nodes · {GRAPH_HEALTH.edges.toLocaleString('en-US')} edges · {GRAPH_HEALTH.passed}/{GRAPH_HEALTH.of} checks passed · v{GRAPH_HEALTH.version.slice(0, 8)}
++        <InfoTip label="Graph health">The knowledge graph the simulation reads (series-b/graph/graph.json): needs, StateFlips, the admin catalogue’s {GRAPH_HEALTH.wellness.toLocaleString('en-US')} practices, plans, stages, people, sources and coach modules. Checks: no duplicate, no dangling edge, no orphan, typed only, every lead has a plain name, every plan practice reachable from its need ({GRAPH_HEALTH.viaReviewed} of {GRAPH_HEALTH.checkedLeads} only through a reviewed edge).</InfoTip>
++      </p>
+       </SimSection>
+ 
+       <SimSection id="people-used" icon={Users} title="The people" sub="Who the 10 made-up people are, how they type, and what happens in their lives.">
+-- 
+2.43.0
+

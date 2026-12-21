@@ -21,5 +21,6 @@ N57 yes/no note (before: 5 on the 1st's file), N58 habit cue after a told disrup
 that is not today (Ken ch 4). After: 0 on 1st to 8th and on every seed (`lib/gate.mjs --write`).
 
 **Proof.** `strip-compare.mjs` against the files before: 23 of 23 identical (every run, variant, power, learner, trend,
-summary and report). Every run regenerated through `lib/build.mjs <key>` (1 … 6, 5b, 7a1, 8a1; the 7th and 8th still
+summary and report); after `snapshot.mjs` rewrites the export, it differs only in each run's engine hash and run-file
+sha-256 (provenance). Every run regenerated through `lib/build.mjs <key>` (1 … 6, 5b, 7a1, 8a1; the 7th and 8th still
 good on discovery and confirmation). `ENGINE.json` re-frozen with this note.

@@ -96,14 +96,14 @@ All simulated.
 
 ## Verification
 
-`strip-compare.mjs` against the files before: 23 of 23 identical. Every run regenerated (`lib/build.mjs` 1 … 8a1; the 7th
+`strip-compare.mjs` against the files before: 23 of 23 identical on every run, variant, power, learner, trend and summary file; the export `seriesB-report.json`, rewritten by `snapshot.mjs`, differs only in its provenance (each run's engine hash and run-file sha-256, as a words re-freeze must). Every run regenerated (`lib/build.mjs` 1 … 8a1; the 7th
 and 8th still good on discovery and confirmation). `naturalness.mjs --check` 0; `lib/gate.mjs --write` 0 on every seed;
 phrasebook 0 unreviewed; `engine.mjs --check`; `mapping.mjs --check`; `graph.mjs --check` 8/8; `catalogue-snapshot.mjs
---check`; `fog-check.mjs` 0; `manifest.mjs --check`; `npm run check`; `npm run build`; audit; page probe.
+--check`; `fog-check.mjs` 0; `manifest.mjs --check`; `npm run check` (237 files, 1,665 tests); `npm run build`; `audit.mjs` 279 of 279; page probe 594 of 594 page numbers match; the Graph health line read in a browser at 1440 and 375 (no horizontal scroll).
 
 ## Commits
 
-See `docs/UPDATE-LOG.md` U345.
+`f706863` (the change), a merge of `origin/web_app`, and the records commit; see `docs/UPDATE-LOG.md` U345.
 
 ## Open questions and follow-ups
 
