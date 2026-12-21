@@ -1,0 +1,133 @@
+{
+ "note": "J454 synthetic scale benchmark; wall times on this machine, one process, warm cache; heap after a forced GC when node runs with --expose-gc. Seeded data shaped like graph.json (≈2 edges a node). v1 = graph.json today, v2 = the sharded columnar layout in graph/SCALE.md.",
+ "cores": 4,
+ "node": "v22",
+ "gc": true,
+ "lookups": 100000,
+ "rows": [
+  {
+   "nodes": 1902,
+   "edges": 3404,
+   "integrityMs": 3.9,
+   "integrity": {
+    "dupN": 0,
+    "dupE": 29,
+    "dangling": 0,
+    "orphans": 19
+   },
+   "v1": {
+    "buildMs": 4.1,
+    "bytes": 422711,
+    "loadMs": 2.9,
+    "heapMB": 0.7,
+    "lookupUs": 0.04
+   },
+   "v2": {
+    "buildMs": 11.4,
+    "bytes": 118006,
+    "shards": 14,
+    "loadMs": 1,
+    "heapMB": 0.3,
+    "lookupUs": 0.25,
+    "incrementalMs": 8,
+    "incrementalShards": [
+     "nodes/practice"
+    ],
+    "incrementalBytes": 73804
+   }
+  },
+  {
+   "nodes": 10087,
+   "edges": 17951,
+   "integrityMs": 19.6,
+   "integrity": {
+    "dupN": 0,
+    "dupE": 33,
+    "dangling": 0,
+    "orphans": 101
+   },
+   "v1": {
+    "buildMs": 20,
+    "bytes": 2283460,
+    "loadMs": 16.4,
+    "heapMB": 3.8,
+    "lookupUs": 0.04
+   },
+   "v2": {
+    "buildMs": 41.2,
+    "bytes": 652926,
+    "shards": 14,
+    "loadMs": 5.3,
+    "heapMB": 0.4,
+    "lookupUs": 0.21,
+    "incrementalMs": 42,
+    "incrementalShards": [
+     "nodes/practice"
+    ],
+    "incrementalBytes": 401074
+   }
+  },
+  {
+   "nodes": 50000,
+   "edges": 88875,
+   "integrityMs": 126.2,
+   "integrity": {
+    "dupN": 0,
+    "dupE": 50,
+    "dangling": 0,
+    "orphans": 501
+   },
+   "v1": {
+    "buildMs": 101.6,
+    "bytes": 11620327,
+    "loadMs": 88.8,
+    "heapMB": 19.2,
+    "lookupUs": 0.07
+   },
+   "v2": {
+    "buildMs": 167.7,
+    "bytes": 3403139,
+    "shards": 14,
+    "loadMs": 34.5,
+    "heapMB": 7,
+    "lookupUs": 0.33,
+    "incrementalMs": 242.2,
+    "incrementalShards": [
+     "nodes/practice"
+    ],
+    "incrementalBytes": 2070224
+   }
+  },
+  {
+   "nodes": 120000,
+   "edges": 213308,
+   "integrityMs": 311.7,
+   "integrity": {
+    "dupN": 0,
+    "dupE": 178,
+    "dangling": 0,
+    "orphans": 1472
+   },
+   "v1": {
+    "buildMs": 251.2,
+    "bytes": 28146503,
+    "loadMs": 232.7,
+    "heapMB": 45.7,
+    "lookupUs": 0.12
+   },
+   "v2": {
+    "buildMs": 454.3,
+    "bytes": 8404460,
+    "shards": 14,
+    "loadMs": 53,
+    "heapMB": 16.6,
+    "lookupUs": 0.31,
+    "incrementalMs": 529.1,
+    "incrementalShards": [
+     "nodes/practice"
+    ],
+    "incrementalBytes": 5022919
+   }
+  }
+ ]
+}

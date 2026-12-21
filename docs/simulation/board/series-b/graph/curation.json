@@ -1,0 +1,73 @@
+{
+ "schema": "aurelia.simulation.graph-curation/1",
+ "ref": "J454",
+ "baseGraph": "a2514c0e9c6ec062",
+ "catalogue": "4f34be0dd8ede269",
+ "note": "Safe, reversible cleanups on the GRAPH layer only; the admin catalogue is never edited here. Rules: D1 alias an exact duplicate (same family, normalised name, definition and StateFlips) to the lowest id; R1 whitespace-only rename; T1 drop a StateFlip tag already rejected in reviewed-edges.json. Remove an op to undo it. Applied in memory by graph-quality.mjs curatedView(); no run reads it.",
+ "ops": [
+  {
+   "op": "untag",
+   "id": "WI-LFT1",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WI-VME104",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WI-VT108",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WM-MT103",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WM-MT118",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WN-PZ01",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WN-PZ10",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WN-TT06",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  },
+  {
+   "op": "untag",
+   "id": "WV-CST105",
+   "flip": "SF-EMO-01",
+   "rule": "T1 rejected in reviewed-edges.json (J452)",
+   "why": "word-matched on “low”"
+  }
+ ],
+ "version": "05fee99425e990d1"
+}

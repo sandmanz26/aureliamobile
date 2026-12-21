@@ -47,6 +47,7 @@ import { InfoTip } from './SimulationInfoTip'
 import { SimSection } from './SimulationSection'
 import { SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simulationUi'
 import GRAPH_HEALTH from '../../../docs/simulation/board/series-b/graph/health.json'
+import GRAPH_QUALITY from '../../../docs/simulation/board/series-b/graph/quality.json'
 
 /**
  * Simulation Board tabs (U306, J412): Results (what we learnt, what the brain predicted, the run against our
@@ -491,6 +492,11 @@ export function DataUsed({ d, life }: { d: SimData; life?: ReactNode }) {
         <Route size={12} aria-hidden="true" />
         Graph health · {GRAPH_HEALTH.nodes.toLocaleString('en-US')} nodes · {GRAPH_HEALTH.edges.toLocaleString('en-US')} edges · {GRAPH_HEALTH.passed}/{GRAPH_HEALTH.of} checks passed · v{GRAPH_HEALTH.version.slice(0, 8)}
         <InfoTip label="Graph health">The knowledge graph the simulation reads (series-b/graph/graph.json): needs, StateFlips, the admin catalogue’s {GRAPH_HEALTH.wellness.toLocaleString('en-US')} practices, plans, stages, people, sources and coach modules. Checks: no duplicate, no dangling edge, no orphan, typed only, every lead has a plain name, every plan practice reachable from its need ({GRAPH_HEALTH.viaReviewed} of {GRAPH_HEALTH.checkedLeads} only through a reviewed edge).</InfoTip>
+      </p>
+      <p className="mt-4 flex flex-wrap items-center gap-6 text-11 text-adm-muted" data-sim-graph-quality>
+        <ListChecks size={12} aria-hidden="true" />
+        Graph quality · {GRAPH_QUALITY.queue.size.toLocaleString('en-US')} to review · {GRAPH_QUALITY.counts.suspectTags} tags by words · {GRAPH_QUALITY.counts.missingDefinition} templated definitions · {GRAPH_QUALITY.counts.orphanPractices} orphan practices · {GRAPH_QUALITY.counts.duplicates} duplicates · {GRAPH_QUALITY.trend ? 'vs previous version' : 'first audit'}
+        <InfoTip label="Graph quality">The whole admin catalogue ({GRAPH_QUALITY.catalogue.total.toLocaleString('en-US')} rows), audited by lib/world/graph-quality.mjs: duplicates, casing, missing fields, enums, ids, links and cycles, orphans, StateFlip coverage, tags matched by a word rather than by meaning, provenance ({GRAPH_QUALITY.counts.unreviewedRows.toLocaleString('en-US')} rows not reviewed yet). Items needing a person are ranked by impact in graph/review-queue.csv; safe fixes ({GRAPH_QUALITY.counts.overlayOps}) sit in graph/curation.json, never in the admin. Report: graph/QUALITY.md.</InfoTip>
       </p>
       </SimSection>
 

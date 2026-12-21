@@ -212,6 +212,22 @@ node docs/simulation/board/series-b/lib/world/graph-bench.mjs                  #
 node docs/simulation/board/series-b/lib/world/ready/fog-check.mjs              # the fifth need's ready pieces
 ```
 
+## Graph quality and scale (J454)
+
+The product owner (21 Dec 2026, translated): *"Cross-check what else we can improve in the graph data so it is better;
+our data is in the thousands and there is a lot of it."* `lib/world/graph-quality.mjs --write | --check` audits the
+**whole** admin catalogue (all 4,058 rows, every field, through vite) against `graph.json`, ten linear-time checks
+(duplicates, casing, missing fields, enums, ids, links / cycles, orphans, StateFlip coverage and modality balance, tags by
+words vs meaning, provenance), and writes `graph/quality.json` (counts, trend against the previous audited version, last
+12 kept; the board's "Graph quality" line), `graph/review-queue.json` + `.csv` (every item needing a human decision,
+ranked by impact on the simulation, `decision: null`), `graph/curation.json` (the overlay: safe, reversible cleanups on
+the graph layer only, rules D1 alias exact duplicate, R1 whitespace rename, T1 drop a tag rejected in
+`reviewed-edges.json`; applied in memory by `curatedView()`, never written over `graph.json` or the admin) and
+`graph/QUALITY.md` (the report). No run reads any of them; `graph.json` and its version are unchanged. `graph.test.ts`
+fails when the files are stale. Scale: `lib/world/graph-scale.mjs --write` → `graph/scale-bench.json`, a synthetic
+1,902 / 10,087 / 50,000 / 120,000-node benchmark of today's layout against the proposed sharded, columnar v2 with a
+provenance table (`graph/SCALE.md`: ids, versioning, provenance and review per node and edge, when to move).
+
 **Before the 9th (J452)**: `lib/configs/9-ready.mjs` (`CANDIDATES`: `lowMoodPool`, `stagePools`, `paceDrop` or
 `paceWorld`, `fogPerson`) and `prereg/J452-9th-ready-draft.md`; not run, each may move outcomes.
 
