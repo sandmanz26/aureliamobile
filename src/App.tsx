@@ -99,6 +99,7 @@ const CausalAiPage = lazy(() => import('./admin/pages/CausalAiPage').then((m) =>
 const AdminPilotPage = lazy(() => import('./admin/pages/PilotPage').then((m) => ({ default: m.PilotPage })))
 const PilotPage = lazy(() => import('./pilot/PilotPage'))
 const PilotCheckInPage = lazy(() => import('./pilot/PilotCheckInPage'))
+const AppExplorationPage = lazy(() => import('./admin/pages/AppExplorationPage').then((m) => ({ default: m.AppExplorationPage })))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
 const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
@@ -349,6 +350,8 @@ export default function App() {
             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
             {/* U292 (J398): staging only (RELEASES). */}
             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
+            {/* U344 (J451): app exploration preparation, its own page; same staging-only gate. */}
+            {RELEASES.simulationBoard && <Route path="app-exploration" element={<AppExplorationPage />} />}
             {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
             {RELEASES.checkinPilot && <Route path="pilot" element={<AdminPilotPage />} />}
             {/* U299: staging only (RELEASES). */}

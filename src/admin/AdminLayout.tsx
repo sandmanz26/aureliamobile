@@ -407,6 +407,7 @@ const NAV2: NavGroup[] = [
     items: [
       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
       ...(RELEASES.simulationBoard ? [{ to: '/admin/simulation', label: 'Simulation Board', flag: 'admin', hint: 'Iteration 1st: 10 simulated people through every chapter, with the chat replayed per chapter and what the AI brain did behind it' }] : []),
+      ...(RELEASES.simulationBoard ? [{ to: '/admin/app-exploration', label: 'App exploration · prep', flag: 'admin', hint: 'Preparation, not an iteration: the real app replaying a dry run, the app map and the readiness list' }] : []),
       ...(RELEASES.checkinPilot ? [{ to: '/admin/pilot', label: 'Real check-in pilot', flag: 'admin', hint: 'The invite-only pilot on staging: invite codes, real check-ins (pseudonymous), the learning loop on real data, the pre-registered plan. Needs the pilot admin token' }] : []),
       ...(RELEASES.causalAiDoc ? [{ to: '/admin/causal-ai', label: 'Causal AI & AKPs', flag: 'admin', hint: 'How the AI brain learns which AKPs help: the causal chain, the loop, lead-only credit, what we can and cannot say, live numbers' }] : []),
       ...(RELEASES.wellnessSim ? [{ to: '/admin/wellness-simulator', label: 'Wellness simulator', flag: 'admin', hint: 'Pick a person and see what Aurelia would give them: StateFlips, AKPs, plan, journey and a simulated outcome' }] : []),

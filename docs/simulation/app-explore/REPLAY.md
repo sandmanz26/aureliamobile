@@ -1,11 +1,16 @@
-# App replay on the Simulation Board (J450 / U343)
+# App replay (J450 / U343; on its own page since J451 / U344)
 
 The product owner, clarifying the business owner's ask (A173): trying the app must be **in** the simulation,
 and the simulation must show **exactly the UI a person sees while exploring the app**, not only the chat.
 
-This is preparation. Nothing in an existing iteration changed: the board's phone still opens on **Chat**. A
-toggle **Chat · App** above the phone switches to the App replay, labelled *Preparation · dry run, not an
-iteration*, which today plays the J449 dry run (one fictional persona, one evening, 18 taps).
+This is preparation. **Since J451 / U344 it lives on its own staging-only admin page, `/admin/app-exploration`
+("App exploration · prep", sidebar under Wellness model, next to Simulation Board, same `RELEASES.simulationBoard`
+gate).** The product owner asked for it to stay off the Simulation Board until it is real: the board is back to
+exactly its pre-J450 state (chat phone only, no toggle; `SimulationBoardPage.tsx` byte-identical to before J450).
+The page shows the label *Preparation · dry run, not an iteration*, ⓘ links to DESIGN / READINESS / REPLAY, the
+app map summary (routes, screens, elements, edges from `app-map.json`), the readiness list as a 10-item checklist
+(`src/admin/pages/appExploration.ts`), and the replay, which today plays the J449 dry run (one fictional persona,
+one evening, 18 taps). In the text below, "the board" means the host page.
 
 ## How it works
 
@@ -43,7 +48,7 @@ the real screens: Create, Sign in, Onboarding, Chat, /start, Player, Progress, M
   `src/v15`, `src/main.tsx` or `src/App.tsx` changed. The replay uses its own entry, the way `/__sim/chat.html`
   does. No guarded hook in a v15 component was needed.
 - **Chat inside the app**: when the replay reaches `/chat`, the phone shows the app's real chat screen as the app
-  renders it. The scripted chat thread of an iteration stays on the **Chat** side of the toggle; merging the two is
+  renders it. The scripted chat thread of an iteration stays on the Simulation Board; merging the two is
   the plug-in point below.
 
 ## Files
@@ -56,7 +61,8 @@ the real screens: Create, Sign in, Onboarding, Chat, /start, Player, Progress, M
 | `src/sim/app/replay.ts` (+ test) | log to steps, timing, names |
 | `src/sim/app/protocol.ts` | board and frame messages |
 | `src/sim/app/samples/dry-run.json` | the J449 dry run's log, as the board plays it |
-| `src/admin/pages/SimulationAppReplay.tsx` | the board's App phone, controls and log (lazy chunk) |
+| `src/admin/pages/SimulationAppReplay.tsx` | the App phone, controls and log (lazy chunk) |
+| `src/admin/pages/AppExplorationPage.tsx`, `appExploration.ts` | the host page `/admin/app-exploration` (U344): label, doc links, map summary, readiness checklist |
 | `docs/simulation/app-explore/replay/dry-run.steps.json` | sample replay data: the steps the phone plays |
 | `docs/simulation/app-explore/replay/merged-timeline.sample.json` | sample of the hybrid timeline (below) |
 | `docs/simulation/app-explore/replay/export.mjs` | writes both samples with the board's own code |
@@ -95,7 +101,7 @@ the real screens: Create, Sign in, Onboarding, Chat, /start, Player, Progress, M
 
 - READINESS items 1 to 4 (the model runner, persona policies, multi-day state, the join with the chat) and 5 to 10.
 - The frame's `state` message for day 2 onwards (item 3 above); today every replay is a first visit.
-- The board picking a log per persona and day (today one sample); and showing the merged timeline (chat entries on
-  the Chat phone, app entries on the App phone) instead of a manual toggle.
+- The host page picking a log per persona and day (today one sample); and showing the merged timeline (chat entries
+  and app entries). Whether it returns to the Simulation Board is the product owner's call once a real iteration exists.
 - A UI change since a log is recorded shows up as taps found by position or missed; the run pipeline should stop on
   any (READINESS item 10).

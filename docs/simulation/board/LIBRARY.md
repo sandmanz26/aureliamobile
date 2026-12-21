@@ -215,3 +215,8 @@ listing `'persona-psychology'` in its `world`; `psych: { beta: 'zero' }` keeps i
 `node lib/build.mjs psych-bridge --check` regenerates the 8th byte for byte. `configs/9-psych.mjs` is ready, not run.
 After editing a trait or coefficient: `node lib/world/persona-psychology-params.mjs` and `assumptions/registry.mjs`.
 Research and evidence strength: `docs/simulation/research/persona-psychology.md`.
+
+
+## App exploration is not on the board (J451 / U344)
+
+The real-app replay (J450) moved to its own staging-only page, `/admin/app-exploration`; the board shows only the chat phone, as before J450. Iterations here are unchanged. See `docs/simulation/app-explore/REPLAY.md`.
