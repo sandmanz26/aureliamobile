@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — Persona psychology: MBTI, Big Five and an AI-interaction profile (U341, J448)
+
+- U341 (J448): admin and docs, `web_app` and `admin_cms` (staging). The ten Simulation Board personas get an MBTI type (label), Big Five scores (operative) and an AI-interaction profile (`series-b/lib/world/persona-psychology.{json,mjs}`), the trait-to-communication formula as assumption A-psych (registered alone), research with sources (`docs/simulation/research/persona-psychology.md`), the person card and a coverage line on `/admin/simulation`. Off in every run: 1st–8th `--check` identical, the bridge (module on, mapping zero) identical to the 8th; a ready 9th config, not run. Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-20 — The mapping audit and a naturalness recap of iterations 1 to 8 (U339, J446)
 
 - U339 (J446): admin and docs, `web_app` and `admin_cms` (staging). `series-b/audit/mapping.mjs` (new, read-only: every run link checked against the admin catalogue, missed-day cause), `akpGraph(file, { admin })`, gate check N55 and the composer fix behind it (a short answer is not said back twice); every run regenerated, text only, every number identical (strip-compare); engine re-frozen. No consumer change; nothing on `web_prod`.

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J448 | 2026-12-21 | [Persona psychology: MBTI, Big Five and an AI-interaction profile for the ten personas](J448-persona-psychology.md) | The product owner | U341 |
 | J446 | 2026-12-20 | [The mapping audit for the next iterations, and a naturalness recap of iterations 1st to 8th](J446-mapping-and-naturalness-recap.md) | The product owner | U339 |
 | J445 | 2026-12-20 | [A simple PDF report of Simulation iterations 1st to 8th for the business owner (v1 and v2, from the one export)](J445-pdf-report-iterations-1-to-8.md) | The product owner | none |
 | J444 | 2026-12-20 | [The simulation library: an iteration is a config, one command runs it; Coverage, Why and Headroom; one export](J444-simulation-library.md) | The product owner | U338 |
