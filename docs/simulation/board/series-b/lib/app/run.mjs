@@ -79,7 +79,7 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
     [resolve(out, 'manifest.json')]: manifest,
     [resolve(out, 'gate.json')]: { findings: gateBad, seeds: gate },
     [resolve(out, 'held-notes.json')]: held,
-    [resolve(ROOT, `src/sim/app/samples/${cfg.key}.json`)]: { about: `${cfg.label}: the board seed (${A.boardSeed}) of the app layer, per person. Written by lib/app/run.mjs; never hand-edited.`, key: cfg.key, label: cfg.label, seed: A.boardSeed, days: A.days, chatIteration: 'series-b-iteration-8a1', persons: board },
+    [resolve(ROOT, `src/sim/app/samples/${cfg.key}.json`)]: { about: `${cfg.label}: the board seed (${A.boardSeed}) of the app layer, per person. Written by lib/app/run.mjs; never hand-edited.`, key: cfg.key, label: cfg.label, seed: A.boardSeed, days: A.days, chatIteration: 'series-b-iteration-8a1', persons: board, heldNotes: held },
   }
   let same = true
   for (const [f, v] of Object.entries(files)) {

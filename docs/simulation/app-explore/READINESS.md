@@ -1,27 +1,30 @@
-# App exploration: readiness list (J449; status J457)
+# App exploration: readiness list (J449; status J458)
 
-**Status after J457 / U350: 8 of 10 done** (items 1–7 and 10; 9 partly, 8 open). Built in
-`docs/simulation/board/series-b/lib/app/` (world, policy, runner, gate, run, panel) and `lib/metrics/app/`; the board's
-phone switches between the real app and the chat for an app-exploration run (`/admin/simulation?app=app-dry`). The dry
-iteration (*dry run, not the 9th*) is in `docs/reports/app-explore/app-dry/`.
+**Status after J458 / U351: 10 of 10 done.** Built in `docs/simulation/board/series-b/lib/app/` (world, policy,
+runner, gate, run, panel) and `lib/metrics/app/`; the board's phone switches between the real app and the chat for an
+app-exploration run (`/admin/simulation?app=app-dry`), with the run's held notes under its label. The dry iteration
+(*dry run, not the 9th*) is in `docs/reports/app-explore/app-dry/`.
 
 | # | Status | Where |
 | --- | --- | --- |
-| 1 Model runner | done | `lib/app/world.mjs` (map index, BFS distances), `runner.mjs` (worker pool, deterministic per seed, 1/4 workers identical) |
-| 2 Persona policies | done | `lib/app/policy.mjs`: J448 Big Five + AI profile → explore, finish, fragile, social, accept; J456's natural-use files (`natural-use/<id>.json`, A-use) for reading, deciding, scrolling, back, mis-taps, abandoning, notification opens, returns and the usual window (formulas in the manifest) |
-| 3 Multi-day | done | `runner.mjs`: sessions per day from the chat's own days, reminder opens, habit opens, after-the-end visits, day-state per day |
-| 4 Join with the chat | done | `src/sim/app/merged.ts` (one timeline, app first at the same minute; bridge test: app off = the thread); typed turns handed to the chat (no new words) |
+| 1 Model runner | done | `lib/app/world.mjs` (map index, BFS distances), `runner.mjs` (worker pool, deterministic per seed, 0/2 workers identical) |
+| 2 Persona policies | done | `lib/app/policy.mjs`: J448 Big Five + AI profile; J456's natural-use files for reading, deciding, scrolling, back, mis-taps, abandoning, notification opens, returns and the usual window (formulas in the manifest). J458: the back rate rolled on every screen, /start answered from the person's own need and length |
+| 3 Multi-day | done | `runner.mjs`: sessions per day from the chat's own days; J458: Home before a plan (`/home#new`) until the plan is begun, the coach card after |
+| 4 Join with the chat | done | `src/sim/app/merged.ts` (one timeline, app first at the same minute; app off = the thread) |
 | 5 Metrics | done | `lib/metrics/app/` (9 modules, formulas in `manifest.json`) |
-| 6 Calibration | done (targets DRAFT) | `CALIBRATION.md`, `lib/app/panel.mjs`; dry-run panel: routes 1.00 (met), taps by name 0.49 (not met), screens Δ −1.33 (not met) |
-| 7 Real-app panel runner | done (small) | `panel.mjs`: N people × D days on one browser, screenshots in the run folder |
-| 8 Map coverage | open | the model reports `edgeOnly` edges (held notes); `/chat`'s Play link exists only for the map's demo state (panel misses) |
-| 9 Held-notes channel | partly | `held-notes.json` per run; not yet on the board |
+| 6 Calibration | done (targets DRAFT) | `CALIBRATION.md`, `lib/app/panel.mjs`; J458 panel: routes 1.00, taps by name 0.83, screens Δ 0.00 (all three met) |
+| 7 Real-app panel runner | done | `panel.mjs`: a person's days on one page, the page clock on each day (J458) |
+| 8 Map coverage | done (J458) | `map.mjs` pass 2b reads the real state: `/home#new`, `/start` → `/start#time` → `/start#plan` → Begin, the next evening's Home (coach card "Play tonight") and the person's own `/chat`; every tap from one restored state. `edgeOnly` taps 0 (was 220) |
+| 9 Held-notes channel | done (J458) | `held-notes.json` per run, in the board's sample (`heldNotes`), shown on the board (`SimulationHeldNotes.tsx`, admin, staging) |
 | 10 `map.mjs --check` in the pipeline | done | `run.mjs` step `mapcheck` (app configs only; a drift must show on two reads) |
 
-**Before the 9th (open):** J456's U5 (a perfect path in > 80% of a person's sessions) has 7 findings on the dry run's
-4 seeds: short sessions of careful people have no hesitation in the model; the panel's taps-by-name (0.49) and screens Δ
-(−1.33) miss their draft targets because the map's `/chat` and Home names come from its demo state (item 8).
-
+**Before the 9th (open, a product-owner decision, not a model gap):** J456's U5 (a perfect path in more than 80% of a
+person's sessions) has 2 findings on the dry run's 4 seeds (was 7): Sofia on devapp1 (7 of 8 sessions) and Tomás on
+devapp2 (10 of 11). Both have the lowest back-tap rates of the ten (J456: 0.039 and 0.036 a screen) and mis-tap little,
+and most of their sessions are the habit of the plan: Home, "Play tonight", listen, the check-in. By their own
+parameters a three-screen session has no detour about 9 times in 10, so the finding is the person, not a missing
+detour. Not redefined here and the threshold is unchanged: the product owner decides whether U5 should judge such a
+person (see J458's open questions).
 
 What is needed before the **first** iteration that simulates people exploring the app, ranked: the top items block
 the run, the lower ones make it better. Approach: the hybrid in `DESIGN.md` §1 (model for the population, the real
@@ -43,7 +46,8 @@ app for a calibration panel and screenshots).
 ## Time budget
 
 Measured: the dry run (one persona, one evening, 18 taps, 19 screens, 10 virtual minutes of listening) takes about
-**37 s** of wall time on one core; `map.mjs` about **8 min**; `dry-run.mjs --check` the same 37 s.
+**37 s** of wall time on one core; `map.mjs` about **8 min** (J458: **about 10 min** with the real-state pass, each of
+its taps from a restored state and a fresh sign-in); `dry-run.mjs --check` the same 37 s.
 
 | Population | Real app only (b), 1 core | Real app, 4 workers | Hybrid (c): model + panel of 10 × 3 days |
 | --- | --- | --- | --- |

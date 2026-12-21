@@ -76,7 +76,8 @@ describe('app explorer: committed outputs (J449)', () => {
     expect(map.counts.edges).toBe(map.edges.length)
     expect(map.counts.elements).toBe(map.screens.reduce((n, s) => n + s.elements.length, 0))
     const patterns = new Set(g.ROUTES.map((r) => r.pattern))
-    for (const e of map.edges) expect(patterns.has(e.from), `edge from ${e.from}`).toBe(true)
+    // J458: a real-state step (`/home#new`, `/start#time`) is its route's own screen.
+    for (const e of map.edges) expect(patterns.has(e.from.split('#')[0]), `edge from ${e.from}`).toBe(true)
     expect(g.diffMaps(map, map)).toEqual([])
     expect(map.screens.some((s) => s.id === 'in:/home')).toBe(true)
   })

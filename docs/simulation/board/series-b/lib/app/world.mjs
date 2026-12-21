@@ -13,12 +13,14 @@ export const MAP_FILE = resolve(here, '../../../../app-explore/app-map.json')
 
 /** One concrete address per route pattern (the replay drives the real app with it). */
 export const SAMPLE = Object.fromEntries(ROUTES.map((r) => [r.pattern, r.sample]))
+// J458 (READINESS item 8): the real-state steps map.mjs records as their own screens are the same address in the app.
+Object.assign(SAMPLE, { '/home#new': '/home', '/start#time': '/start', '/start#plan': '/start' })
 
 /** The features the business owner asked about (feature discovery reads these, in this order). */
 export const FEATURES = [
   { id: 'chat', title: 'The chat (coach)', screens: ['/chat'] },
   { id: 'player', title: 'The player', screens: ['/play/:slug'] },
-  { id: 'start', title: 'Start your first StateFlip', screens: ['/start'] },
+  { id: 'start', title: 'Start your first StateFlip', screens: ['/start', '/start#time', '/start#plan'] },
   { id: 'progress', title: 'Progress', screens: ['/wellness'] },
   { id: 'discover', title: 'Discover', screens: ['/explore', '/see-all/:shelf', '/challenge/:slug'] },
   { id: 'me', title: 'Me', screens: ['/profile'] },

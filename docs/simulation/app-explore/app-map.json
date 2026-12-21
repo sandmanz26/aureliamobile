@@ -9,10 +9,10 @@
  "clock": "2026-12-21T20:30:00Z",
  "maxTapsPerScreen": 30,
  "counts": {
-  "screens": 50,
-  "routes": 27,
-  "elements": 654,
-  "edges": 351
+  "screens": 53,
+  "routes": 30,
+  "elements": 768,
+  "edges": 455
  },
  "screens": [
   {
@@ -143,6 +143,10 @@
    "elements": [
     {
      "role": "button",
+     "name": "Add to this session"
+    },
+    {
+     "role": "button",
      "name": "Back"
     },
     {
@@ -151,15 +155,15 @@
     },
     {
      "role": "button",
-     "name": "Cancel"
+     "name": "Create a meditation for tonight"
     },
     {
      "role": "button",
-     "name": "Help me choose"
+     "name": "Good morning, how did I sleep?"
     },
     {
      "role": "button",
-     "name": "How does a plan work?"
+     "name": "I only have # minutes"
     },
     {
      "role": "button",
@@ -171,27 +175,35 @@
     },
     {
      "role": "button",
-     "name": "Mute Aurelia’s voice"
-    },
-    {
-     "role": "button",
      "name": "Night Rain Sleep #Hz rain bed"
     },
     {
      "role": "button",
-     "name": "Pause listening"
+     "name": "Play tonight"
     },
     {
      "role": "button",
-     "name": "Start"
+     "name": "Send"
     },
     {
      "role": "button",
-     "name": "Stop"
+     "name": "Something for a restless afternoon"
     },
     {
      "role": "button",
      "name": "Summary"
+    },
+    {
+     "role": "button",
+     "name": "Voice input"
+    },
+    {
+     "role": "button",
+     "name": "What will tonight do?"
+    },
+    {
+     "role": "textbox",
+     "name": "Type here"
     }
    ]
   },
@@ -922,6 +934,597 @@
    "id": "in:/home",
    "auth": "in",
    "pattern": "/home",
+   "title": "Home · Aurelia",
+   "elements": [
+    {
+     "role": "button",
+     "name": "All",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "button",
+     "name": "Anxious",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Calm (#.#k)",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "button",
+     "name": "Can’t focus",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Create"
+    },
+    {
+     "role": "button",
+     "name": "Discover"
+    },
+    {
+     "role": "button",
+     "name": "Energy (#.#k)",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "button",
+     "name": "Feeling low",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Hard to sleep",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Low energy",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Me"
+    },
+    {
+     "role": "button",
+     "name": "Meditations (#.#k)",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "button",
+     "name": "Music (#.#k)",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "button",
+     "name": "Next: First calm night · # more chapter"
+    },
+    {
+     "role": "button",
+     "name": "Not sure",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Overthinking",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Play tonight"
+    },
+    {
+     "role": "button",
+     "name": "Progress"
+    },
+    {
+     "role": "button",
+     "name": "Send",
+     "section": "create.hero"
+    },
+    {
+     "role": "button",
+     "name": "Sleep (#.#k)",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "button",
+     "name": "Stressed",
+     "section": "create.feelings"
+    },
+    {
+     "role": "button",
+     "name": "Voice input",
+     "section": "create.hero"
+    },
+    {
+     "role": "link",
+     "name": "Explore other sessions",
+     "href": "/explore",
+     "section": "create.more"
+    },
+    {
+     "role": "link",
+     "name": "Help me focus this morning #d ago · made a #-min energy session",
+     "href": "/chat",
+     "section": "create.recent"
+    },
+    {
+     "role": "link",
+     "name": "My mind won’t slow down #h ago · made a #-min sleep session",
+     "href": "/chat",
+     "section": "create.recent"
+    },
+    {
+     "role": "link",
+     "name": "Need someone now?",
+     "href": "/help-now",
+     "section": "create.more"
+    },
+    {
+     "role": "link",
+     "name": "Ocean Breath Yesterday · recreated from Maya Chen",
+     "href": "/chat",
+     "section": "create.recent"
+    },
+    {
+     "role": "link",
+     "name": "Open # Hz Reset",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open # Hz Strings",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Body Scan, Slowly",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Bowl Bath",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Clear Skies",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Cold Start",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Cosmic Flow",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Deep Grounding",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Deep Space",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Dolphins frequency",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Dream Drift",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Golden Hour",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Inner Balance",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Inner Frequency",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Mind Dance",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Morning Spark",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Night Rain Sleep",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Noting Practice",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Ocean Breath",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Quiet Space",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Rainy Mind",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Raise your Vibration",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Slow Piano Drift",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Open Soft Reset",
+     "href": "/session/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play # Hz Reset",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play # Hz Strings",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play again:",
+     "href": "/play/:slug",
+     "section": "create.recent"
+    },
+    {
+     "role": "link",
+     "name": "Play Body Scan, Slowly",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Bowl Bath",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Clear Skies",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Cold Start",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Cosmic Flow",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Deep Grounding",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Deep Space",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Dolphins frequency",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Dream Drift",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Golden Hour",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Inner Balance",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Inner Frequency",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Mind Dance",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Morning Spark",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Night Rain Sleep",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Noting Practice",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Ocean Breath",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Quiet Space",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Rainy Mind",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Raise your Vibration",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Slow Piano Drift",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Play Soft Reset",
+     "href": "/play/:slug",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate # Hz Reset",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate # Hz Strings",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Body Scan, Slowly",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Bowl Bath",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Clear Skies",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Cold Start",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Cosmic Flow",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Deep Grounding",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Deep Space",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Dolphins frequency",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Dream Drift",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Golden Hour",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Inner Balance",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Inner Frequency",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Mind Dance",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Morning Spark",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Night Rain Sleep",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Noting Practice",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Ocean Breath",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Quiet Space",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Rainy Mind",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Raise your Vibration",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Slow Piano Drift",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "Recreate Soft Reset",
+     "href": "/chat",
+     "section": "create.suggestions"
+    },
+    {
+     "role": "link",
+     "name": "See all recent conversations",
+     "href": "/recent",
+     "section": "create.recent"
+    },
+    {
+     "role": "textbox",
+     "name": "Ask Aurelia",
+     "section": "create.hero"
+    }
+   ]
+  },
+  {
+   "id": "in:/home#new",
+   "auth": "in",
+   "pattern": "/home#new",
    "title": "Home · Aurelia",
    "elements": [
     {
@@ -1800,6 +2403,10 @@
     },
     {
      "role": "button",
+     "name": "Revert to this version"
+    },
+    {
+     "role": "button",
      "name": "Social Impact"
     },
     {
@@ -1850,13 +2457,18 @@
     },
     {
      "role": "link",
-     "name": "Help me choose #m ago",
+     "name": "Hi Aurelia AI, I'm joining the #-Day Nervous System Reset Challenge! #m ago",
      "href": "/chat"
     },
     {
      "role": "link",
-     "name": "Hi Aurelia AI, I'm joining the #-Day Nervous System Reset Challenge! #m ago",
-     "href": "/chat"
+     "name": "It was good, but it was to short, I had to repeat it multiple times. #m ago",
+     "href": "/chat/:slug"
+    },
+    {
+     "role": "link",
+     "name": "Play again:",
+     "href": "/play/:slug"
     }
    ]
   },
@@ -2434,6 +3046,50 @@
     {
      "role": "button",
      "name": "Worry less Security"
+    }
+   ]
+  },
+  {
+   "id": "in:/start#plan",
+   "auth": "in",
+   "pattern": "/start#plan",
+   "title": "Start your first plan · Aurelia",
+   "elements": [
+    {
+     "role": "button",
+     "name": "Back"
+    },
+    {
+     "role": "button",
+     "name": "Begin chapter #"
+    },
+    {
+     "role": "button",
+     "name": "Choose another"
+    },
+    {
+     "role": "button",
+     "name": "Not now"
+    }
+   ]
+  },
+  {
+   "id": "in:/start#time",
+   "auth": "in",
+   "pattern": "/start#time",
+   "title": "Start your first plan · Aurelia",
+   "elements": [
+    {
+     "role": "button",
+     "name": "# min"
+    },
+    {
+     "role": "button",
+     "name": "Back"
+    },
+    {
+     "role": "button",
+     "name": "Not now"
     }
    ]
   },
@@ -3861,7 +4517,35 @@
   {
    "from": "/chat",
    "to": "/chat#sheet",
-   "via": "button:Help me choose",
+   "via": "button:Add to this session",
+   "kind": "sheet",
+   "auth": "in"
+  },
+  {
+   "from": "/chat",
+   "to": "/chat#sheet",
+   "via": "button:Create a meditation for tonight",
+   "kind": "sheet",
+   "auth": "in"
+  },
+  {
+   "from": "/chat",
+   "to": "/chat#sheet",
+   "via": "button:Good morning, how did I sleep?",
+   "kind": "sheet",
+   "auth": "in"
+  },
+  {
+   "from": "/chat",
+   "to": "/chat#sheet",
+   "via": "button:I only have # minutes",
+   "kind": "sheet",
+   "auth": "in"
+  },
+  {
+   "from": "/chat",
+   "to": "/chat#sheet",
+   "via": "button:Something for a restless afternoon",
    "kind": "sheet",
    "auth": "in"
   },
@@ -3869,6 +4553,13 @@
    "from": "/chat",
    "to": "/chat#sheet",
    "via": "button:Summary",
+   "kind": "sheet",
+   "auth": "in"
+  },
+  {
+   "from": "/chat",
+   "to": "/chat#sheet",
+   "via": "button:What will tonight do?",
    "kind": "sheet",
    "auth": "in"
   },
@@ -3888,8 +4579,8 @@
   },
   {
    "from": "/chat",
-   "to": "/start",
-   "via": "button:Start",
+   "to": "/play/:slug",
+   "via": "button:Play tonight",
    "kind": "tap",
    "auth": "in"
   },
@@ -4378,6 +5069,13 @@
   },
   {
    "from": "/home",
+   "to": "/explore",
+   "via": "button:Discover",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home",
    "to": "/help-now",
    "via": "link:Need someone now?",
    "kind": "link",
@@ -4392,6 +5090,20 @@
   },
   {
    "from": "/home",
+   "to": "/play/:slug",
+   "via": "button:Play tonight",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home",
+   "to": "/profile",
+   "via": "button:Me",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home",
    "to": "/recent",
    "via": "link:See all recent conversations",
    "kind": "link",
@@ -4399,6 +5111,587 @@
   },
   {
    "from": "/home",
+   "to": "/wellness",
+   "via": "button:Next: First calm night · # more chapter",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home",
+   "to": "/wellness",
+   "via": "button:Progress",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Help me focus this morning #d ago · made a #-min energy session",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:My mind won’t slow down #h ago · made a #-min sleep session",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Ocean Breath Yesterday · recreated from Maya Chen",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate # Hz Reset",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate # Hz Strings",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Body Scan, Slowly",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Bowl Bath",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Clear Skies",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Cold Start",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Cosmic Flow",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Deep Grounding",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Deep Space",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Dolphins frequency",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Dream Drift",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Golden Hour",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Inner Balance",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Inner Frequency",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Mind Dance",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Morning Spark",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Night Rain Sleep",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Noting Practice",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Ocean Breath",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Quiet Space",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Rainy Mind",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Raise your Vibration",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Slow Piano Drift",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "link:Recreate Soft Reset",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "button:Send",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/chat",
+   "via": "button:Voice input",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/explore",
+   "via": "link:Explore other sessions",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/help-now",
+   "via": "link:Need someone now?",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play # Hz Reset",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play # Hz Strings",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play again:",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Body Scan, Slowly",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Bowl Bath",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Clear Skies",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Cold Start",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Cosmic Flow",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Deep Grounding",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Deep Space",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Dolphins frequency",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Dream Drift",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Golden Hour",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Inner Balance",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Inner Frequency",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Mind Dance",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Morning Spark",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Night Rain Sleep",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Noting Practice",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Ocean Breath",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Quiet Space",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Rainy Mind",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Raise your Vibration",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Slow Piano Drift",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/play/:slug",
+   "via": "link:Play Soft Reset",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/recent",
+   "via": "link:See all recent conversations",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open # Hz Reset",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open # Hz Strings",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Body Scan, Slowly",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Bowl Bath",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Clear Skies",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Cold Start",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Cosmic Flow",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Deep Grounding",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Deep Space",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Dolphins frequency",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Dream Drift",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Golden Hour",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Inner Balance",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Inner Frequency",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Mind Dance",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Morning Spark",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Night Rain Sleep",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Noting Practice",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Ocean Breath",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Quiet Space",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Rainy Mind",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Raise your Vibration",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Slow Piano Drift",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
+   "to": "/session/:slug",
+   "via": "link:Open Soft Reset",
+   "kind": "link",
+   "auth": "in"
+  },
+  {
+   "from": "/home#new",
    "to": "/start",
    "via": "button:New here? Start with two questions",
    "kind": "tap",
@@ -4658,6 +5951,13 @@
   },
   {
    "from": "/progress/:slug",
+   "to": "/chat/:slug",
+   "via": "button:Revert to this version",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/progress/:slug",
    "to": "/explore",
    "via": "button:Discover",
    "kind": "tap",
@@ -4701,13 +6001,6 @@
   {
    "from": "/recent",
    "to": "/chat",
-   "via": "link:Help me choose #m ago",
-   "kind": "link",
-   "auth": "in"
-  },
-  {
-   "from": "/recent",
-   "to": "/chat",
    "via": "link:Hi Aurelia AI, I'm joining the #-Day Nervous System Reset Challenge! #m ago",
    "kind": "link",
    "auth": "in"
@@ -4731,6 +6024,13 @@
    "to": "/home",
    "via": "button:Create",
    "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/recent",
+   "to": "/play/:slug",
+   "via": "link:Play again:",
+   "kind": "link",
    "auth": "in"
   },
   {
@@ -5281,16 +6581,100 @@
   },
   {
    "from": "/start",
-   "to": "/home",
+   "to": "/chat",
+   "via": "button:Something else? Tell Aurelia",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/start",
+   "to": "/home#new",
    "via": "button:Close",
    "kind": "tap",
    "auth": "in"
   },
   {
    "from": "/start",
-   "to": "/home",
+   "to": "/home#new",
    "via": "button:Not now",
    "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/start",
+   "to": "/start#time",
+   "via": "button:Feel less stressed Tranquility",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start",
+   "to": "/start#time",
+   "via": "button:Lift a low mood Emotional vitality",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start",
+   "to": "/start#time",
+   "via": "button:Sleep better Good sleep",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start",
+   "to": "/start#time",
+   "via": "button:Worry less Security",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start#plan",
+   "to": "/home#new",
+   "via": "button:Not now",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/start#plan",
+   "to": "/play/:slug",
+   "via": "button:Begin chapter #",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/start#plan",
+   "to": "/start#time",
+   "via": "button:Back",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start#plan",
+   "to": "/start",
+   "via": "button:Choose another",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start#time",
+   "to": "/home#new",
+   "via": "button:Not now",
+   "kind": "tap",
+   "auth": "in"
+  },
+  {
+   "from": "/start#time",
+   "to": "/start#plan",
+   "via": "button:# min",
+   "kind": "step",
+   "auth": "in"
+  },
+  {
+   "from": "/start#time",
+   "to": "/start",
+   "via": "button:Back",
+   "kind": "step",
    "auth": "in"
   },
   {
@@ -5323,7 +6707,7 @@
   },
   {
    "from": "/welcome",
-   "to": "/home",
+   "to": "/home#new",
    "via": "button:Skip",
    "kind": "tap",
    "auth": "in"

@@ -119,6 +119,7 @@ import { dayLabel, offerDay, routineOf, stampChapter } from '../data/simulation/
 import type { AppRunSample, ChatMark } from '../../sim/app/merged'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
 import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
+import { HeldNotesCard } from './SimulationHeldNotes'
 
 /**
  * Admin → Simulation Board (U292, J398): the main place to read a simulation iteration.
@@ -1403,6 +1404,7 @@ export function SimulationBoardPage() {
               {appRun.label} · app seed {appRun.seed} · the chat is {appRun.chatIteration}
             </p>
           )}
+          {appRun?.heldNotes && <HeldNotesCard notes={appRun.heldNotes} />}
           <Board d={data.d} it={it} tab={tab} setTab={setTab} appRun={appRun} />
         </>
       ) : (

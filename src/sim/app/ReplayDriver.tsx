@@ -15,7 +15,9 @@ function findTarget(label: string, x?: number, y?: number): HTMLElement | null {
     if (el.closest('.fixed.inset-x-0.top-0.h-28, [aria-hidden="true"], [inert], [data-sim-replay-ui]')) continue
     const r = el.getBoundingClientRect()
     if (r.width === 0 || r.height === 0) continue
-    if (accessibleName(el) !== label) continue
+    // J458: the app map stores names with digits as # ("# min", "#h ago"), so a label with # matches its live name with the digits in.
+    const name = accessibleName(el)
+    if (name !== label && !(label.includes('#') && name.replace(/\d+/g, '#') === label)) continue
     const d = x == null || y == null ? 0 : Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 + window.scrollY - y)
     if (d < bestD) { bestD = d; best = el }
   }

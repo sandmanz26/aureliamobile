@@ -24,8 +24,8 @@ const addEdge = (from, to, via, kind, auth) => {
   const k = `${from}→${to}→${kind}→${via}`
   if (!edges.has(k)) edges.set(k, { from, to, via, kind, auth })
 }
-function record(auth, shot) {
-  const pattern = toPattern(shot.path)
+function record(auth, shot, as) {
+  const pattern = as ?? toPattern(shot.path)
   const key = `${auth}:${pattern}`
   const els = shot.elements.map((e) => ({ role: e.role, name: normName(e.name), href: e.href && e.href !== 'external' ? toPattern(e.href.split('?')[0]) : e.href, section: e.section }))
   const prev = screens.get(key)
@@ -59,11 +59,78 @@ function dedupe(els) {
   addEdge('/login', record('in-new', shot), 'button:Continue with Google', 'tap', 'in-new')
   await ctx.close()
 }
+// Pass 2b (J458, READINESS item 8) — the real state a simulated person sees, not the demo's: a fresh sign-in, the
+// welcome skipped, Home before a plan (`/home#new`), /start's two questions as their own steps (`/start#time`,
+// `/start#plan`), Begin, and then the next evening (the clock a day on) with Home's coach card and the person's own
+// /chat. Screens read here are skipped by pass 3, so their elements and edges are the real state's only.
+const REAL = ['/welcome', '/home', '/start', '/chat']
+{
+  const { ctx, page } = await app.newPage()
+  await signIn(page, app.url)
+  const find = async (re) => (await readScreen(page)).elements.find((x) => re.test(x.name))
+  let restore = null
+  const tapAll = async (sample, as, skip = []) => {
+    if (restore) await restore()
+    await softGo(page, sample)
+    const shot = await readScreen(page)
+    record('in', shot, as)
+    const taps = dedupe(shot.elements.filter((e) => e.role !== 'link' && e.role !== 'textbox' && !UNSAFE.test(e.name) && !skip.some((r) => r.test(e.name))).map((e) => ({ role: e.role, name: e.name }))).slice(0, MAX_TAPS)
+    for (const t of taps) {
+      if (restore) await restore()
+      await softGo(page, sample)
+      const here = (await readScreen(page)).elements.find((x) => x.role === t.role && x.name === t.name)
+      if (!here || !(await tap(page, here.i)).ok) continue
+      await settle(page, 400)
+      const now = toPattern(new URL(page.url()).pathname)
+      if (now !== toPattern(sample)) addEdge(as, now === '/home' && as === '/home#new' ? '/home#new' : now, `${t.role}:${normName(t.name)}`, 'tap', 'in')
+      else if (await page.locator('[role="dialog"]').count()) addEdge(as, `${as}#sheet`, `${t.role}:${normName(t.name)}`, 'sheet', 'in')
+      await page.keyboard.press('Escape').catch(() => {})
+    }
+  }
+  // /welcome as a first sign-in shows it; Skip leads to Home before a plan.
+  record('in', await readScreen(page))
+  const skip = await find(/^Skip$/)
+  if (skip) { await tap(page, skip.i); await settle(page, 600); addEdge('/welcome', '/home#new', 'button:Skip', 'tap', 'in') }
+  // Home before a plan: everything but the way into /start is tapped as usual (the plan is begun below, once).
+  await tapAll('/home', '/home#new', [/two questions/i])
+  addEdge('/home#new', '/start', 'button:New here? Start with two questions', 'tap', 'in')
+  // /start, step by step (the four goals lead to the same time step, the three lengths to the same plan step).
+  await softGo(page, '/start')
+  const goal = await readScreen(page)
+  record('in', goal)
+  for (const e of goal.elements) if (/^(Sleep better|Feel less stressed|Worry less|Lift a low mood)/.test(e.name)) addEdge('/start', '/start#time', `${e.role}:${normName(e.name)}`, 'step', 'in')
+  for (const e of goal.elements) if (/^(Close|Not now)$/.test(e.name)) addEdge('/start', '/home#new', `${e.role}:${normName(e.name)}`, 'tap', 'in')
+  const other = goal.elements.find((e) => /Something else/.test(e.name))
+  if (other) addEdge('/start', '/chat', `${other.role}:${normName(other.name)}`, 'tap', 'in')
+  await tap(page, (await find(/^Sleep better/)).i); await settle(page, 500)
+  const time = await readScreen(page)
+  record('in', time, '/start#time')
+  for (const e of time.elements) if (/^\d+ min$/.test(e.name)) addEdge('/start#time', '/start#plan', `${e.role}:${normName(e.name)}`, 'step', 'in')
+  addEdge('/start#time', '/start', 'button:Back', 'step', 'in'); addEdge('/start#time', '/home#new', 'button:Not now', 'tap', 'in')
+  await tap(page, (await find(/^5 min$/)).i); await settle(page, 500)
+  const plan = await readScreen(page)
+  record('in', plan, '/start#plan')
+  addEdge('/start#plan', '/start#time', 'button:Back', 'step', 'in'); addEdge('/start#plan', '/start', 'button:Choose another', 'step', 'in'); addEdge('/start#plan', '/home#new', 'button:Not now', 'tap', 'in')
+  await tap(page, (await find(/^Begin chapter/)).i); await settle(page, 600)
+  addEdge('/start#plan', toPattern(new URL(page.url()).pathname), 'button:Begin chapter #', 'tap', 'in')
+  // The next evening: chapter 2 is due, Home's coach card offers it, /chat is the person's own.
+  await page.clock.setSystemTime(new Date(Date.parse(CLOCK) + 86400000))
+  // Every tap from here starts from this one state (the next evening, nothing else done): the app's storage put back
+  // and a fresh sign-in, so a chip tapped in the chat or Home's Play tonight does not change what the next tap sees.
+  const snap = await page.evaluate(() => Object.entries(localStorage))
+  restore = async () => {
+    await page.evaluate((kv) => { localStorage.clear(); for (const [k, v] of kv) localStorage.setItem(k, v) }, snap)
+    await signIn(page, app.url)
+  }
+  await tapAll('/chat', '/chat')
+  await tapAll('/home', '/home')
+  await ctx.close()
+}
 // Pass 3 — signed in and onboarded: every route reached in-app, then every button on it tapped once.
 {
   const { ctx, page } = await app.newPage({ 'aurelia.onboarding': ONBOARDED })
   await signIn(page, app.url)
-  for (const r of ROUTES.filter((x) => !x.public)) {
+  for (const r of ROUTES.filter((x) => !x.public && !REAL.includes(x.pattern))) {
     await softGo(page, r.sample)
     const shot = await readScreen(page)
     const pattern = record('in', shot)

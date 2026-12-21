@@ -15,7 +15,7 @@ export const APP_MAP_SUMMARY = {
   ],
 }
 
-/** The ten items of docs/simulation/app-explore/READINESS.md, in its order (status J457 / U350). */
+/** The ten items of docs/simulation/app-explore/READINESS.md, in its order (status J458 / U351). */
 export const READINESS: { item: string; size: string; done: boolean }[] = [
   { item: 'Model runner on the app map', size: '1 d', done: true },
   { item: 'Persona policies per trait', size: '1 d', done: true },
@@ -24,8 +24,8 @@ export const READINESS: { item: string; size: string; done: boolean }[] = [
   { item: 'Metrics modules', size: '1 d', done: true },
   { item: 'Calibration targets', size: '½ d', done: true },
   { item: 'Real-app panel runner', size: '½ d', done: true },
-  { item: 'Map coverage', size: '½ d', done: false },
-  { item: 'Held-notes channel', size: '¼ d', done: false },
+  { item: 'Map coverage', size: '½ d', done: true },
+  { item: 'Held-notes channel', size: '¼ d', done: true },
   { item: 'Map check in the pipeline', size: '¼ d', done: true },
 ]
 

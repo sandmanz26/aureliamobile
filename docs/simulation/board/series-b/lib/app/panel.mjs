@@ -33,36 +33,48 @@ const unlock = async (page) => page.addInitScript((pw) => {
 }, password)
 
 const rows = []
+// J458 (READINESS item 8): one page per person for all their days, so the app's own state (the plan begun on day 1,
+// the chapters played) carries from day to day as it does for the model; the page's clock is set to each day's first
+// event (the map's day 1 is CLOCK's date), so "tonight" and "played today" are the model's day, not the wall clock's.
+const BASE = Date.parse('2026-12-21T00:00:00Z')
 for (const pid of who) {
   const events = sample.persons[pid].events
   const days = [...new Set(events.map((e) => e.day))].sort((x, y) => x - y).slice(0, nDays)
+  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, timezoneId: 'UTC' })
+  const page = await ctx.newPage()
+  await unlock(page)
+  page.setDefaultTimeout(30000)
+  const first = events.find((e) => e.day === days[0])
+  await page.clock.install({ time: new Date(BASE + (days[0] - 1) * 86400000 + first.ms) })
+  await page.goto(`${url}/__sim/app.html`)
   for (const day of days) {
-    const page = await b.newPage({ viewport: { width: 402, height: 874 } })
-    await unlock(page)
-    page.setDefaultTimeout(30000)
-    await page.goto(`${url}/__sim/app.html`)
-    const r = await page.evaluate(async ({ events, day }) => {
+    const signIn = day === days[0]
+    const d0 = events.find((e) => e.day === day)
+    if (!signIn) await page.clock.setSystemTime(new Date(BASE + (day - 1) * 86400000 + d0.ms))
+    const r = await page.evaluate(async ({ events, day, signIn }) => {
       const { appSteps } = await import('/src/sim/app/merged.ts')
-      const { steps } = appSteps(events.filter((e) => e.day === day), true)
+      const { steps } = appSteps(events.filter((e) => e.day === day), signIn)
       const msg = (type) => new Promise((res) => { const on = (e) => { if (e.data?.type === type) { window.removeEventListener('message', on); res(e.data) } }; window.addEventListener('message', on) })
-      // The driver announced itself before we listened; LOAD is idempotent.
+      // The driver announced itself before we listened; LOAD is idempotent and starts the day's steps at 0.
       window.postMessage({ type: 'aurelia-sim-app:load', steps }, location.origin)
       const out = []
       for (let i = 0; i < steps.length; i++) {
         const done = msg('aurelia-sim-app:done')
         window.postMessage({ type: 'aurelia-sim-app:go', to: i, fast: true }, location.origin)
         const d = await Promise.race([done, new Promise((res) => setTimeout(() => res({ at: i, route: '?', found: 'timeout' }), 8000))])
-        out.push({ i, kind: steps[i].kind, page: steps[i].page, label: steps[i].label ?? null, route: d.route, found: d.found })
+        out.push({ i, kind: steps[i].kind, back: steps[i].line === 'Goes back', page: steps[i].page, label: steps[i].label ?? null, route: d.route, found: d.found })
       }
       return out
-    }, { events, day })
-    if (pid === who[0] && day === days[0]) await page.screenshot({ path: resolve(OUT, 'shots', `panel-${pid}-day${day}.png`) })
-    await page.close()
-    const real = r.slice(2) // after the replay's own sign-in
+    }, { events, day, signIn })
+    if (pid === who[0] && signIn) await page.screenshot({ path: resolve(OUT, 'shots', `panel-${pid}-day${day}.png`) })
+    const real = r.slice(signIn ? 2 : 0) // after the replay's own sign-in
     const screens = real.filter((s) => s.kind === 'screen' || s.kind === 'open')
     const tapsR = real.filter((s) => s.kind === 'tap')
     const modelViews = events.filter((e) => e.day === day && e.type === 'view').length
-    const realViews = new Set(screens.filter((s) => s.route === s.page).map((s, k) => `${k}`)).size
+    // J458 measurement fix: the model counts screen views (`view` events). An `open` step and the view of the screen it
+    // opens on are one screen, and so are a back step ("Goes back") and the view it returns to; the real side counts
+    // the view steps only (J457 counted all three, one or more extra per session).
+    const realViews = screens.filter((s) => s.kind === 'screen' && !s.back && s.route === s.page).length
     rows.push({
       pid, day,
       routeAgreement: screens.length ? screens.filter((s) => s.route === s.page).length / screens.length : null,
@@ -72,6 +84,7 @@ for (const pid of who) {
     })
     console.log(`panel ${pid} day ${day}: route ${rows.at(-1).routeAgreement?.toFixed(2)} · taps by name ${rows.at(-1).tapFoundByName?.toFixed(2)}`)
   }
+  await ctx.close()
 }
 const mean = (k) => { const xs = rows.map((r) => r[k]).filter((x) => x != null); return xs.length ? xs.reduce((a, c) => a + c, 0) / xs.length : null }
 const sps = mean('modelViews') - mean('realViews')

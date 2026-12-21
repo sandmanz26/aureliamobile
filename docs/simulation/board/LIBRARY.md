@@ -300,10 +300,19 @@ A config with an `app` block (`configs/app-dry.mjs`) runs the app model beside t
 | world | `lib/app/world.mjs` | the generated app map indexed once (screens, out-edges, BFS taps-to-goal) |
 | policy | `lib/app/policy.mjs` | per person from the J448 psychology: explore, finish, fragile, social, accept; patience, mis-taps, reminder opens, habit opens, typing first (formulas in `FORMULAS`); J456's natural-use parameters override field by field when `app-explore/natural-use.json` exists |
 | runner | `lib/app/runner.mjs` | N people × D days per seed on the worker pool; the chat's days, reminders and ends are read, never changed |
-| gate | `lib/app/gate.mjs` | the app-log gate A1–A7 on every seed (0); J456's app-log gate is added when it lands |
+| gate | `lib/app/gate.mjs` | the app-log gate A1–A7 on every seed (0) plus J456's U1–U8 (`use-gate.mjs`) |
 | metrics | `lib/metrics/app/` | `APP_METRICS` (9), apart from `METRICS` so the 1st–8th manifests do not move |
 | run | `lib/app/run.mjs` | writes `docs/reports/app-explore/<key>/` (run, events, metrics, manifest, gate, held notes) and the board's sample |
 | panel | `lib/app/panel.mjs` | the real-app calibration panel and the board's app ↔ chat screenshots |
 
 `run.mjs` gained three steps, active only for a config with `app`: `mapcheck` (stops on UI drift, read twice),
 `app` and `panel`. Every other config runs exactly as before.
+
+**J458 (READINESS items 8 and 9, U5):** the map has a real-state pass (`map.mjs` pass 2b: a fresh sign-in, Home before a
+plan as `/home#new`, /start's two questions as `/start#time` and `/start#plan`, Begin, then the next evening's Home and
+chat, every tap from that one restored state), so the model reaches the chapter by the coach card ("Play tonight") or
+the plan's "Begin chapter #" and goes through onboarding. The runner answers /start from the person's own need (the
+chat's flip) and length (maxMin), rolls J456's per-screen back rate on every screen (a look back, or on the first screen
+a look at one thing and back), and only counts a tap as `tried` when it did not navigate. The panel replays a person's
+days on one page with the page clock on each day, and counts view steps only. Held notes are in the board's sample
+(`heldNotes`) and shown on the board under the run's label (`SimulationHeldNotes.tsx`).

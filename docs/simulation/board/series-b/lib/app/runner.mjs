@@ -35,7 +35,7 @@ export function chatPlan(exp) {
       for (const r of c.reminders) { const m = r.text.match(/sent at (\d\d:\d\d)/); at(r.day).reminders.push({ ch: c.n, time: m ? m[1] : slot }) }
     }
     const lastDay = Math.max(...p.chapters.flatMap((c) => c.play.attempts.map((a) => a.day)))
-    out[p.id] = { id: p.id, name: p.name, days, end: { ...p.end, day: lastDay }, slot: days[1]?.attempts[0]?.slot ?? '20:30' }
+    out[p.id] = { id: p.id, name: p.name, flip: p.flip, maxMin: p.maxMin, days, end: { ...p.end, day: lastDay }, slot: days[1]?.attempts[0]?.slot ?? '20:30' }
   }
   return out
 }
@@ -53,14 +53,33 @@ function tappable(page) {
   return els
 }
 
+/** J458: the way to the chapter. In the real state only the plan's own buttons play tonight's chapter (Home's and the
+ * chat's coach card "Play tonight", /start's "Begin chapter #"); a catalogue "Play …" or "Play again" link opens the
+ * player on another recording, so it is not a way to the chapter. A screen without one heads for Home's coach card. */
+const CHAPTER_WAY = /^(Play tonight|Begin chapter #)$/
+const PLAY = '/play/:slug'
+const hasChapterWay = (p) => tappable(p).some((e) => CHAPTER_WAY.test(e.name) && nextOf(W, p, `${e.role}:${e.name}`) === PLAY)
+let BEGUN = false // set per session: before a plan is begun the way to the chapter is /start's plan, after it Home
+const goalAt = (p, goal) => (goal === PLAY && !hasChapterWay(p) ? (BEGUN ? (p === '/home' ? goal : '/home') : '/start#plan') : goal)
+/** Does tapping `e` on `p` bring the person closer to `goal`? */
+function closer(p, e, goal) {
+  const to = nextOf(W, p, `${e.role}:${e.name}`)
+  if (!to) return false
+  if (goal === PLAY && to === PLAY) return CHAPTER_WAY.test(e.name)
+  const g = goalAt(p, goal)
+  return taps(W, to, g) < taps(W, p, g)
+}
+
 /** One session: open on `entry`, reach each goal in turn, then leave. Returns events and how it ended. */
 function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) {
   const { pol, rand, ev } = ctx
+  BEGUN = Boolean(ctx.begun)
   let t = start, page = entry, ended = 'left'
   const seen = ctx.seen
   const push = (e) => ev.push({ sid, day, ms: Math.round(t), path: SAMPLE[e.page] ?? e.page, ...e })
   push({ type: 'open', page, path: SAMPLE[page] ?? page, from })
-  const view = (p) => { seen.add(p); push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p) }) }
+  let arrivals = 0, glancedAt = -1
+  const view = (p) => { seen.add(p); arrivals++; push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p) }) }
   view(page)
   // J456 (NATURAL-USE.md §2): reading time for the share of words read, then the choice (Hick–Hyman), at night slower.
   const dwell = () => {
@@ -72,6 +91,27 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
     if (rand() < pol.use.scrollFirst) { t += 600 + rand() * 900; push({ type: 'scroll', page, why: 'looks before tapping' }) }
   }
   const history = [page]
+  // J458 / U5: J456's backTapPerScreen is a per-screen rate (NATURAL-USE.md §2, rule 5). Until J458 it was rolled only
+  // on a screen that was not the first one and not yet the goal, so a one- or two-screen session could never have one.
+  // Now each screen a person arrives on (not the player, where they are listening) rolls it once: with a screen behind
+  // them they go back to it ("a look back"); on the first screen they open one thing that does not lead to the goal
+  // (the coach card's path, a recent chat, a tab) and come back ("a look, then back"). No new rate: the same parameter.
+  const glance = (goal) => {
+    if (page === '/play/:slug' || glancedAt === arrivals) return false
+    glancedAt = arrivals
+    if (rand() >= pol.use.back) return false
+    if (history.length > 1) { history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look back' }); view(page); glancedAt = arrivals; return true }
+    const looks = tappable(page).filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && to !== PLAY && !to.startsWith('/start') && W.screens.has(to) && !(goal && closer(page, e, goal)) })
+    if (!looks.length) return false
+    const e = looks[Math.floor(rand() * looks.length)], to = nextOf(W, page, `${e.role}:${e.name}`)
+    push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: e.name, role: e.role, fx: 'navigated', to, why: 'a look', ...(e.edgeOnly ? { edgeOnly: true } : {}) })
+    t += pol.use.minActionMs + rand() * 600
+    const from = page
+    page = to; view(page); dwell()
+    page = from; t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look, then back' }); view(page)
+    glancedAt = arrivals
+    return true
+  }
   for (const goal of goals) {
     let budget = 8
     while (page !== goal && budget-- > 0) {
@@ -79,16 +119,16 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
       const s = W.screens.get(page)
       if (!s) break
       const els = tappable(page)
-      const here = taps(W, page, goal)
-      // J456: a back tap while exploring (a detour), on a screen that is not where they started.
-      if (history.length > 1 && rand() < pol.use.back) { history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look back' }); view(page); continue }
+      const here = taps(W, page, goalAt(page, goal))
+      // J456 rule 5 (J458: on every screen, the first one included): a back tap or a look at something, then back.
+      if (glance(goal)) { budget++; continue }
       let pick = null, why = ''
       const crowded = els.length >= 20
       if (rand() < pol.use.misTap) { pick = els[Math.floor(rand() * els.length)]; why = 'mis-tap' }
       else if (crowded && rand() < (1 - pol.use.readShare) * 0.15) {
         // A wrong turn (J457, A-use addition): skimming a crowded screen, a plausible link that does not lead closer;
         // the next screen then has nothing on the way, and they come back.
-        const wrong = els.filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && !(taps(W, to, goal) < here) })
+        const wrong = els.filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && !closer(page, e, goal) })
         if (wrong.length) { pick = wrong[Math.floor(rand() * wrong.length)]; why = 'wrong turn' }
       }
       else {
@@ -96,14 +136,15 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
         els.forEach((e, i) => {
           const via = `${e.role}:${e.name}`, to = nextOf(W, page, via)
           let sc = rand() * 2 - 60 * (ctx.tried.get(`${page}|${via}`) ?? 0)
-          if (to && taps(W, to, goal) < here) sc += 100
+          if (closer(page, e, goal)) sc += 100
+          if (ctx.answers?.[page] && e.name.startsWith(ctx.answers[page])) sc += 50 // their own answer to the question
           if (to && !seen.has(to)) sc += 4 * pol.traits.explore
           if (i > 14) sc -= 1.5 * (1 - pol.use.patience) // below the fold: less likely
-          if (sc > best) { best = sc; pick = e; why = sc >= 100 ? 'goal' : to && !seen.has(to) ? 'new screen' : 'browsing' }
+          if (sc > best) { best = sc; pick = e; why = closer(page, e, goal) ? 'goal' : to && !seen.has(to) ? 'new screen' : 'browsing' }
         })
       }
       if (!pick) break
-      if (why !== 'mis-tap' && why !== 'wrong turn' && !(nextOf(W, page, `${pick.role}:${pick.name}`) && taps(W, nextOf(W, page, `${pick.role}:${pick.name}`), goal) < here)) {
+      if (why !== 'mis-tap' && why !== 'wrong turn' && !closer(page, pick, goal)) {
         // Nothing here leads closer: back the way they came, or give up.
         if (history.length > 1 && here === Infinity) { history.pop(); page = history.at(-1); push({ type: 'back', page }); view(page); continue }
         if (rand() < pol.traits.explore * 0.5 && !ctx.tried.get(`${page}|${pick.role}:${pick.name}`)) { /* a look around before giving up */ } else break
@@ -116,7 +157,9 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
       // The map knows navigation, sheets and options. Any other element the map read is interactive (it changes
       // something on the screen); a mis-tap lands beside its target and does nothing (a dead tap).
       const fx = why === 'mis-tap' ? 'nothing' : to ? 'navigated' : opt ? 'changed' : 'changed'
-      ctx.tried.set(`${page}|${via}`, (ctx.tried.get(`${page}|${via}`) ?? 0) + 1)
+      // J458: `tried` counts taps that did not take the person anywhere (graph.mjs's rule), so a way that worked is
+      // still the way when they come back later the same day.
+      if (fx !== 'navigated') ctx.tried.set(`${page}|${via}`, (ctx.tried.get(`${page}|${via}`) ?? 0) + 1)
       push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, ...(to && fx !== 'nothing' ? { to } : {}), why, ...(pick.edgeOnly ? { edgeOnly: true } : {}) })
       t += pol.use.minActionMs + rand() * 600
       if (fx === 'nothing') {
@@ -141,9 +184,16 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
     if (goal === '/chat' && checkin === 'coach') { push({ type: 'handoff', page, surface: 'chat', why: rand() < pol.use.typesFirst ? 'types in the chat (the thread’s words)' : 'reads the coach moment, taps' }) }
   }
   dwell()
+  if (page !== '/play/:slug' && glance(null)) dwell() // the same per-screen roll on the screen they leave from
   push({ type: 'leave', page })
   return { t, ended, last: page }
 }
+
+/** J458: how a person answers /start's two questions (taps, no typing): the goal from their own need (the chat
+ * simulation's flip), the length the largest of 5 / 10 / 15 that fits their maxMin (at least 5). The map names the three
+ * lengths alike (`# min`, digits normalised), so the length is the one element. */
+const KICK = { sleep: 'Sleep better', stress: 'Feel less stressed', anxiety: 'Worry less', 'low-mood': 'Lift a low mood' }
+export const answersOf = (C) => ({ '/start': KICK[C.flip] ?? null })
 
 const DETOURS = ['/wellness', '/explore', '/profile', '/sessions', '/settings', '/notifications']
 
@@ -153,33 +203,41 @@ export function runPerson(seed, pid, days, chat = CHAT) {
   const C = chat[pid]
   const ev = [], sessions = []
   const seen = new Set()
+  let begun = false
   for (let day = 1; day <= days; day++) {
     const rand = rng(seedOf(seed, pid, day))
-    const ctx = { pol, rand, ev, seen, tried: new Map() }
+    const ctx = { pol, rand, ev, seen, tried: new Map(), answers: answersOf(C), begun }
     const today = C.days[day] ?? { attempts: [], reminders: [] }
     const ok = today.attempts.find((a) => a.ok)
     const missed = today.attempts.find((a) => !a.ok)
     const after = day > C.end.day
     const plans = []
-    if (day === 1) plans.push({ start: pol.use.playAt * 60000, entry: '/welcome', from: 'first open', goals: ['/start', '/chat', ...(ok ? ['/play/:slug'] : [])], listen: ok?.minutes, checkin: ok ? 'after' : 'coach' })
+    // J458 (READINESS item 8): the real state. Day 1 goes through /start's two questions to the plan; Begin plays
+    // chapter 1 only when the chat says it was played that day. Until a plan is begun Home is `/home#new` (no coach
+    // card), so a person who has not begun yet opens there; afterwards Home's coach card ("Play tonight") is the way to
+    // the chapter, and a reminder lands in the person's own chat, which has no Play of its own.
+    const home = begun ? '/home' : '/home#new'
+    if (day === 1) plans.push({ start: pol.use.playAt * 60000, entry: '/welcome', from: 'first open', goals: ok ? ['/start#plan', '/play/:slug'] : ['/start#plan', '/chat'], listen: ok?.minutes, checkin: ok ? 'after' : 'coach' })
     else if (ok) {
       const rem = today.reminders[0]
       const viaReminder = rem && rand() < pol.use.openFromReminder
-      plans.push({ start: (viaReminder ? hm(rem.time) : pol.use.playAt * 60000) + Math.round(rand() * 20 * 60000), entry: viaReminder ? '/chat' : '/home', from: viaReminder ? 'reminder' : 'habit', goals: [...(viaReminder ? [] : ['/chat']), '/play/:slug'], listen: ok.minutes, checkin: 'after' })
+      plans.push({ start: (viaReminder ? hm(rem.time) : pol.use.playAt * 60000) + Math.round(rand() * 20 * 60000), entry: viaReminder && begun ? '/chat' : home, from: viaReminder ? 'reminder' : 'habit', goals: [...(begun ? [] : ['/start#plan']), '/play/:slug'], listen: ok.minutes, checkin: 'after' })
     } else if (missed || today.reminders.length) {
       const rem = today.reminders[0]
       if (rem && rand() < pol.use.openFromReminder * 0.5) plans.push({ start: hm(rem.time) + Math.round(rand() * 30 * 60000), entry: '/chat', from: 'reminder', goals: [], checkin: 'coach' })
     } else if (!after && rand() < pol.use.habitOpen) {
-      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [DETOURS[Math.floor(rand() * 3)]] })
+      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: home, from: 'habit', goals: [DETOURS[Math.floor(rand() * 3)]] })
     } else if (after && C.end.outcome === 'care' && day === C.end.day + 1) {
-      plans.push({ start: pol.use.chatAt * 60000, entry: '/home', from: 'after the referral', goals: ['/help-now'] })
+      plans.push({ start: pol.use.chatAt * 60000, entry: home, from: 'after the referral', goals: ['/help-now'] })
     } else if (after && rand() < pol.use.habitOpen * Math.pow(0.6, day - C.end.day)) {
-      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [] })
+      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: home, from: 'habit', goals: [] })
     }
     // A detour after the chapter (openness), the way people look around once the thing they came for is done.
     if (plans.length && plans[0].goals.length && rand() < pol.traits.explore * 0.6) plans[0].goals.push(DETOURS[Math.floor(rand() * DETOURS.length)])
     let k = 0, lastEnd = -Infinity
-    while (plans.length && k < pol.use.sessionsCap) {
+    // The cap holds for optional sessions; a return on a day the chat says was played may go two past it (J458: the
+    // onboarding steps give abandonPerFlowStep more chances on day 1), so the two surfaces keep agreeing.
+    while (plans.length && (k < pol.use.sessionsCap || (k < pol.use.sessionsCap + 2 && ok && plans[0].goals.includes(PLAY)))) {
       const pl = plans.shift()
       const sid = `${pid}-${day}-${k++}`
       const n0 = ev.length
@@ -189,8 +247,10 @@ export function runPerson(seed, pid, days, chat = CHAT) {
       sessions.push({ sid, day, from: pl.from, ended: r.ended, last: r.last, views: ev.slice(n0).filter((e) => e.type === 'view').length, start: Math.max(pl.start, 0), end: Math.round(r.t), played })
       // A chapter the chat says was played that day and the app session did not reach: they come back later the same
       // day (J456 returnLaterSameDay, here certain, because the chat already decided they played).
-      if (ok && !played && pl.goals.includes('/play/:slug')) plans.push({ ...pl, start: r.t + (30 + Math.round(rand() * 90)) * 60000, entry: '/home', from: 'came back later', goals: ['/chat', '/play/:slug'] })
-      else if (!plans.length && r.ended !== 'left' && rand() < pol.use.returnSameDay) plans.push({ start: r.t + (20 + Math.round(rand() * 120)) * 60000, entry: '/home', from: 'came back later', goals: [] })
+      if (played) { begun = true; ctx.begun = true }
+      const h2 = begun ? '/home' : '/home#new'
+      if (ok && !played && pl.goals.includes('/play/:slug')) plans.push({ ...pl, start: r.t + (30 + Math.round(rand() * 90)) * 60000, entry: h2, from: 'came back later', goals: [...(begun ? [] : ['/start#plan']), '/play/:slug'] })
+      else if (!plans.length && r.ended !== 'left' && rand() < pol.use.returnSameDay) plans.push({ start: r.t + (20 + Math.round(rand() * 120)) * 60000, entry: h2, from: 'came back later', goals: [] })
     }
   }
   return { seed, pid, policy: pol, events: ev, sessions, chat: { end: C.end, playedDays: Object.entries(C.days).filter(([, d]) => d.attempts.some((a) => a.ok)).map(([d]) => Number(d)).filter((d) => d <= days) } }

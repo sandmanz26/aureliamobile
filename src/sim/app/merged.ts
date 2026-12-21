@@ -29,7 +29,9 @@ export type AppEvent = {
 }
 
 export type AppRunPerson = { policy: { mbti?: string; traits: Record<string, number>; use: Record<string, number>; source: string }; sessions: { sid: string; day: number; from: string; ended: string; views: number }[]; events: AppEvent[] }
-export type AppRunSample = { about: string; key: string; label: string; seed: string; days: number; chatIteration: string; persons: Record<string, AppRunPerson> }
+/** J458 (READINESS item 9): UI findings from the app model, held as notes (never app changes). Same object as `held-notes.json`. */
+export type HeldNotes = { about: string; deadTapsByScreen: Record<string, number>; edgeOnly: { about: string; taps: Record<string, number> }; neverReached: string[] }
+export type AppRunSample = { about: string; key: string; label: string; seed: string; days: number; chatIteration: string; persons: Record<string, AppRunPerson>; heldNotes?: HeldNotes }
 
 /** One chat step of the iteration's thread, with its stamp. */
 export type ChatMark = { ch: number; i: number; day: number; at: number; line: string }
