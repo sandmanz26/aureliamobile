@@ -81,8 +81,8 @@ screen) and then goes back. A step that does not reach its goal in `max` taps is
 moves on (or stops, for a `required` step).
 
 **Traits.** The policy reads `traits.openness`, `traits.conscientiousness`, `traits.patience`, `traits.need` today. J448
-(running in parallel) adds the Big Five, an MBTI-style communication profile and an AI-interaction profile to the
-personas. The mapping planned for the first iteration (READINESS item 2): openness → exploring (new screens,
+added the Big Five, an MBTI label and an AI-interaction profile to the ten personas
+(`docs/simulation/board/series-b/lib/world/persona-psychology.{json,mjs}`, A-psych, off in every run). The mapping planned for the first iteration (READINESS item 2): openness → exploring (new screens,
 Discover), conscientiousness → finishing onboarding and check-ins, neuroticism → leaving after a dead end or a slow
 build (a lower wait budget), extraversion → sharing and community taps, agreeableness → accepting the coach's
 suggestion (the "+" sheet, Apply); from the AI-interaction profile: who types first (the ask dock, the chat composer)
