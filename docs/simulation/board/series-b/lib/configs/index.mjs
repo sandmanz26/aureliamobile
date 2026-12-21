@@ -14,8 +14,10 @@ import dry from './dry-run.mjs'
 import psychBridge from './psych-bridge.mjs'
 import nine from './9-psych.mjs'
 import nineReady from './9-ready.mjs'
+import appDry from './app-dry.mjs'
+import nineApp from './9-app-ready.mjs'
 
 export const CONFIGS = Object.fromEntries([c1, c2, c3, c4, c5, c6, c5b, c7a1, c8a1].map((c) => [c.key, c]))
 /** Configs that are not runs (examples, dry runs): resolvable by key, never on the board. */
-export const EXAMPLES = { [dry.key]: dry, 'psych-bridge': psychBridge, [nine.key]: nine, [nineReady.key]: nineReady }
+export const EXAMPLES = { [dry.key]: dry, 'psych-bridge': psychBridge, [nine.key]: nine, [nineReady.key]: nineReady, [appDry.key]: appDry, [nineApp.key]: nineApp }
 export const configOf = (key) => CONFIGS[key] ?? EXAMPLES[key] ?? (() => { throw new Error(`no config "${key}"; known: ${[...Object.keys(CONFIGS), ...Object.keys(EXAMPLES)].join(', ')}`) })()

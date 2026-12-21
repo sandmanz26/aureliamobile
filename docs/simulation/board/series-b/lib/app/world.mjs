@@ -1,0 +1,61 @@
+// J457 / U350 (READINESS item 1): the app world, read from the generated app map (docs/simulation/app-explore/app-map.json,
+// never hand-edited; `map.mjs --check` stops a run when the UI has drifted from it). Indexed once: screens by route
+// pattern (signed in), out-edges by `role:name`, and the shortest number of taps from any screen to any other (BFS), so a
+// goal-directed step is one Map get. Pure, no browser, no engine.
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { ROUTES } from '../../../../app-explore/graph.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+export const MAP_FILE = resolve(here, '../../../../app-explore/app-map.json')
+
+/** One concrete address per route pattern (the replay drives the real app with it). */
+export const SAMPLE = Object.fromEntries(ROUTES.map((r) => [r.pattern, r.sample]))
+
+/** The features the business owner asked about (feature discovery reads these, in this order). */
+export const FEATURES = [
+  { id: 'chat', title: 'The chat (coach)', screens: ['/chat'] },
+  { id: 'player', title: 'The player', screens: ['/play/:slug'] },
+  { id: 'start', title: 'Start your first StateFlip', screens: ['/start'] },
+  { id: 'progress', title: 'Progress', screens: ['/wellness'] },
+  { id: 'discover', title: 'Discover', screens: ['/explore', '/see-all/:shelf', '/challenge/:slug'] },
+  { id: 'me', title: 'Me', screens: ['/profile'] },
+  { id: 'library', title: 'Library (sessions)', screens: ['/sessions', '/recent', '/session/:slug'] },
+  { id: 'settings', title: 'Settings', screens: ['/settings', '/session-settings'] },
+  { id: 'help', title: 'Get help now', screens: ['/help-now', '/help'] },
+  { id: 'notifications', title: 'Notifications', screens: ['/notifications'] },
+]
+export const featureOf = (pattern) => FEATURES.find((f) => f.screens.includes(pattern))?.id ?? null
+
+export function loadAppWorld(file = MAP_FILE) {
+  const raw = readFileSync(file, 'utf8')
+  const map = JSON.parse(raw)
+  const version = createHash('sha256').update(raw).digest('hex').slice(0, 16)
+  const screens = new Map()
+  for (const s of map.screens) if (s.auth === 'in') screens.set(s.pattern, s)
+  const edges = new Map() // pattern -> Map(via -> to)
+  for (const e of map.edges) {
+    if (e.auth !== 'in' || e.to.endsWith('#sheet')) continue
+    if (!edges.has(e.from)) edges.set(e.from, new Map())
+    if (!edges.get(e.from).has(e.via)) edges.get(e.from).set(e.via, e.to)
+  }
+  const patterns = [...screens.keys()].sort()
+  // dist.get(target).get(from) = fewest taps from `from` to `target` (reverse BFS from each target).
+  const rev = new Map()
+  for (const [from, m] of edges) for (const to of m.values()) { if (!rev.has(to)) rev.set(to, new Set()); rev.get(to).add(from) }
+  const dist = new Map()
+  for (const t of patterns) {
+    const d = new Map([[t, 0]]), q = [t]
+    while (q.length) { const x = q.shift(); for (const y of [...(rev.get(x) ?? [])].sort()) if (!d.has(y)) { d.set(y, d.get(x) + 1); q.push(y) } }
+    dist.set(t, d)
+  }
+  const sheets = new Set(map.edges.filter((e) => e.auth === 'in' && e.to.endsWith('#sheet')).map((e) => `${e.from}|${e.via}`))
+  return { map, version, screens, edges, dist, sheets, patterns, counts: map.counts, uiVersion: map.uiVersion }
+}
+
+/** Where a tap on `via` leads from `pattern`, or null (it changes something on the screen, or nothing). */
+export const nextOf = (W, pattern, via) => W.edges.get(pattern)?.get(via) ?? null
+/** Fewest taps from `from` to `to` (Infinity when the map has no path). */
+export const taps = (W, from, to) => W.dist.get(to)?.get(from) ?? Infinity

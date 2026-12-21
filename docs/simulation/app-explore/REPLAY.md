@@ -105,3 +105,18 @@ the real screens: Create, Sign in, Onboarding, Chat, /start, Player, Progress, M
   and app entries). Whether it returns to the Simulation Board is the product owner's call once a real iteration exists.
 - A UI change since a log is recorded shows up as taps found by position or missed; the run pipeline should stop on
   any (READINESS item 10).
+
+## J457 / U350: app-exploration runs on the Simulation Board
+
+The product owner asked that the 9th simulate the whole journey in the app, not only the chat. For an
+**app-exploration run** the board's phone now switches by itself between the real app and the chat: open
+`/admin/simulation?tab=simulation&app=app-dry` (the link is on `/admin/app-exploration`). This reverses J451 **only for
+app-exploration runs**: without `?app=` the board is exactly as before (chat phone only; checked by the panel and the
+page probe), and `/admin/app-exploration` stays.
+
+- One timeline per person: `src/sim/app/merged.ts` merges the run's app events (`src/sim/app/samples/app-dry.json`,
+  written by `series-b/lib/app/run.mjs`) with the iteration's own chat thread (stamped by `timeline.ts`), app first at
+  the same minute. With the app layer off it is the thread alone (`merged.test.ts`).
+- The phone: `SimulationMergedReplay.tsx`. App entries drive `/__sim/app.html` (each day starts with the replay's own
+  sign-in, labelled, because the app keeps no session); chat entries show the board's chat phone at that step.
+- Screenshots: `docs/reports/app-explore/board-{1440,375}-{app,chat}.png`.

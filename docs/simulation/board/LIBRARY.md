@@ -289,3 +289,21 @@ Research and evidence strength: `docs/simulation/research/persona-psychology.md`
 ## App exploration is not on the board (J451 / U344)
 
 The real-app replay (J450) moved to its own staging-only page, `/admin/app-exploration`; the board shows only the chat phone, as before J450. Iterations here are unchanged. See `docs/simulation/app-explore/REPLAY.md`.
+
+## The app layer (J457)
+
+The product owner: the 9th simulates the full user journey in the app, not only the chat ("build readiness first").
+A config with an `app` block (`configs/app-dry.mjs`) runs the app model beside the chat simulation:
+
+| Piece | File | What |
+| --- | --- | --- |
+| world | `lib/app/world.mjs` | the generated app map indexed once (screens, out-edges, BFS taps-to-goal) |
+| policy | `lib/app/policy.mjs` | per person from the J448 psychology: explore, finish, fragile, social, accept; patience, mis-taps, reminder opens, habit opens, typing first (formulas in `FORMULAS`); J456's natural-use parameters override field by field when `app-explore/natural-use.json` exists |
+| runner | `lib/app/runner.mjs` | N people × D days per seed on the worker pool; the chat's days, reminders and ends are read, never changed |
+| gate | `lib/app/gate.mjs` | the app-log gate A1–A7 on every seed (0); J456's app-log gate is added when it lands |
+| metrics | `lib/metrics/app/` | `APP_METRICS` (9), apart from `METRICS` so the 1st–8th manifests do not move |
+| run | `lib/app/run.mjs` | writes `docs/reports/app-explore/<key>/` (run, events, metrics, manifest, gate, held notes) and the board's sample |
+| panel | `lib/app/panel.mjs` | the real-app calibration panel and the board's app ↔ chat screenshots |
+
+`run.mjs` gained three steps, active only for a config with `app`: `mapcheck` (stops on UI drift, read twice),
+`app` and `panel`. Every other config runs exactly as before.

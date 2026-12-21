@@ -1,4 +1,23 @@
-# App exploration: readiness list (J449)
+# App exploration: readiness list (J449; status J457)
+
+**Status after J457 / U350: 8 of 10 done** (items 1–7 and 10; 9 partly, 8 open). Built in
+`docs/simulation/board/series-b/lib/app/` (world, policy, runner, gate, run, panel) and `lib/metrics/app/`; the board's
+phone switches between the real app and the chat for an app-exploration run (`/admin/simulation?app=app-dry`). The dry
+iteration (*dry run, not the 9th*) is in `docs/reports/app-explore/app-dry/`.
+
+| # | Status | Where |
+| --- | --- | --- |
+| 1 Model runner | done | `lib/app/world.mjs` (map index, BFS distances), `runner.mjs` (worker pool, deterministic per seed, 1/4 workers identical) |
+| 2 Persona policies | done | `lib/app/policy.mjs` (Big Five + AI profile → weights, formulas in the manifest); natural-use parameters behind an interface until J456's `natural-use.json` lands |
+| 3 Multi-day | done | `runner.mjs`: sessions per day from the chat's own days, reminder opens, habit opens, after-the-end visits, day-state per day |
+| 4 Join with the chat | done | `src/sim/app/merged.ts` (one timeline, app first at the same minute; bridge test: app off = the thread); typed turns handed to the chat (no new words) |
+| 5 Metrics | done | `lib/metrics/app/` (9 modules, formulas in `manifest.json`) |
+| 6 Calibration | done (targets DRAFT) | `CALIBRATION.md`, `lib/app/panel.mjs`; dry-run panel: routes 0.98 (met), taps by name 0.45 (not met), screens Δ −0.9 (met) |
+| 7 Real-app panel runner | done (small) | `panel.mjs`: N people × D days on one browser, screenshots in the run folder |
+| 8 Map coverage | open | the model reports `edgeOnly` edges (held notes); `/chat`'s Play link exists only for the map's demo state (panel misses) |
+| 9 Held-notes channel | partly | `held-notes.json` per run; not yet on the board |
+| 10 `map.mjs --check` in the pipeline | done | `run.mjs` step `mapcheck` (app configs only) |
+
 
 What is needed before the **first** iteration that simulates people exploring the app, ranked: the top items block
 the run, the lower ones make it better. Approach: the hybrid in `DESIGN.md` §1 (model for the population, the real

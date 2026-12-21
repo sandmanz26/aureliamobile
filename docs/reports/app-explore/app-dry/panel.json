@@ -1,0 +1,128 @@
+{
+ "about": "Real-app calibration panel (J457): the model’s paths replayed in the real v15 app. Targets are the DRAFT ones in docs/simulation/app-explore/CALIBRATION.md.",
+ "personas": [
+  "maya",
+  "tomas",
+  "siti"
+ ],
+ "daysEach": 3,
+ "targets": {
+  "routeAgreement": 0.9,
+  "tapFoundByName": 0.8,
+  "screensPerSessionDelta": 1
+ },
+ "summary": {
+  "routeAgreement": 1,
+  "tapFoundByName": 0.45238095238095233,
+  "screensPerPersonDayDelta": -1
+ },
+ "met": {
+  "routeAgreement": true,
+  "tapFoundByName": false,
+  "screensPerSessionDelta": true
+ },
+ "rows": [
+  {
+   "pid": "maya",
+   "day": 1,
+   "routeAgreement": 1,
+   "tapFoundByName": 0.5714285714285714,
+   "modelViews": 5,
+   "realViews": 6,
+   "misses": [
+    "tap /start “Feel less stressed Tranquility” → /start (missed)",
+    "tap /start “Feel less stressed Tranquility” → /start (missed)",
+    "tap /home “My mind won’t slow down #h ago · made a #-min sleep session” → /home (missed)"
+   ]
+  },
+  {
+   "pid": "maya",
+   "day": 2,
+   "routeAgreement": 1,
+   "tapFoundByName": 0.6666666666666666,
+   "modelViews": 5,
+   "realViews": 6,
+   "misses": [
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "maya",
+   "day": 5,
+   "routeAgreement": 1,
+   "tapFoundByName": 0.3333333333333333,
+   "modelViews": 4,
+   "realViews": 5,
+   "misses": [
+    "tap /chat “Night Rain Sleep #Hz rain bed” → /chat (missed)",
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "tomas",
+   "day": 1,
+   "routeAgreement": 1,
+   "tapFoundByName": 0.75,
+   "modelViews": 10,
+   "realViews": 11,
+   "misses": [
+    "tap /home “My mind won’t slow down #h ago · made a #-min sleep session” → /home (missed)",
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "tomas",
+   "day": 3,
+   "routeAgreement": 1,
+   "tapFoundByName": 0,
+   "modelViews": 4,
+   "realViews": 5,
+   "misses": [
+    "tap /home “Help me focus this morning #d ago · made a #-min energy session” → /home (missed)",
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "tomas",
+   "day": 4,
+   "routeAgreement": 1,
+   "tapFoundByName": 0.75,
+   "modelViews": 6,
+   "realViews": 7,
+   "misses": [
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "siti",
+   "day": 1,
+   "routeAgreement": 1,
+   "tapFoundByName": 1,
+   "modelViews": 9,
+   "realViews": 10,
+   "misses": []
+  },
+  {
+   "pid": "siti",
+   "day": 2,
+   "routeAgreement": 1,
+   "tapFoundByName": 0,
+   "modelViews": 3,
+   "realViews": 4,
+   "misses": [
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "siti",
+   "day": 6,
+   "routeAgreement": 1,
+   "tapFoundByName": 0,
+   "modelViews": 3,
+   "realViews": 4,
+   "misses": [
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  }
+ ]
+}

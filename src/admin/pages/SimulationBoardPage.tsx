@@ -52,7 +52,7 @@ import {
   Wind,
   type LucideIcon,
 } from 'lucide-react'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
 import { useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
@@ -115,7 +115,8 @@ import {
 } from '../data/simulation/simulation'
 import { DECISION_LABEL, dataEffect, decisionTally, sheetTally, findingsB, fmtCounts, typedRate } from '../data/simulation/seriesB'
 import { SPEEDS, prefersReducedMotion, useAutoplay, type AutoAction, type AutoState } from '../data/simulation/autoplay'
-import { dayLabel, offerDay, routineOf } from '../data/simulation/timeline'
+import { dayLabel, offerDay, routineOf, stampChapter } from '../data/simulation/timeline'
+import type { AppRunSample, ChatMark } from '../../sim/app/merged'
 import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
 import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
 
@@ -1153,7 +1154,46 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
   )
 }
 
-function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: SimTab; setTab: (t: SimTab) => void }) {
+/* ------------------------------------------- app-exploration runs (J457 / U350) */
+
+/** App-exploration runs the board can show (`?app=<key>`): the phone then switches between the real app and the chat. */
+const APP_RUNS: Record<string, () => Promise<AppRunSample>> = {
+  'app-dry': () => import('../../sim/app/samples/app-dry.json').then((m) => m.default as unknown as AppRunSample),
+}
+const MergedReplay = lazy(() => import('./SimulationMergedReplay').then((m) => ({ default: m.MergedReplay })))
+
+/** One person's chat steps on the board's own clock, for the merged timeline. */
+function chatMarks(p: Persona): { marks: ChatMark[]; steps: Map<number, SimStep[]> } {
+  const marks: ChatMark[] = []
+  const steps = new Map<number, SimStep[]>()
+  for (const c of p.chapters) {
+    const st = stepsOf(p, c)
+    steps.set(c.n, st)
+    const stamps = stampChapter(p, c, st)
+    st.forEach((x, i) => {
+      const t = stamps[i]
+      if (!t || x.k === 'silent') return
+      const line = x.k === 'ai' ? x.e.text : x.k === 'user' ? x.text : x.k === 'reminder' ? `Reminder · ${x.text}` : x.k === 'player' ? `Chapter ${c.n} · ${x.ok ? 'played' : 'not played'}` : x.k === 'build' ? BUILD_LABEL[x.reason] : x.k === 'steer' ? x.text : x.k === 'end' ? x.text : ''
+      marks.push({ ch: c.n, i, day: t.day, at: t.at, line: `Ch ${c.n} · ${line}` })
+    })
+  }
+  return { marks, steps }
+}
+
+function MergedPerson({ run, p }: { run: AppRunSample; p: Persona }) {
+  const { marks, steps } = useMemo(() => chatMarks(p), [p])
+  const renderChat = useCallback((ch: number, shown: number) => {
+    const c = p.chapters.find((x) => x.n === ch)!
+    return <SimPhone screen={toScreen(p, c, steps.get(ch) ?? [], shown, false)} height={760} label={`${p.name}, chapter ${ch}: the Aurelia chat`} />
+  }, [p, steps])
+  return (
+    <Suspense fallback={<p className="text-12 text-adm-muted">Loading the app replay…</p>}>
+      <MergedReplay run={run} pid={p.id} name={p.name} chat={marks} renderChat={renderChat} />
+    </Suspense>
+  )
+}
+
+function Board({ d, it, tab, setTab, appRun }: { d: SimData; it: IterationEntry; tab: SimTab; setTab: (t: SimTab) => void; appRun?: AppRunSample | null }) {
   const iterationLabel = it.label
   const hasLog = it.modules.includes('realtimeLog')
   const [sel, setSel] = useState({ pid: d.personas[0].id, ch: 1, nonce: 0 })
@@ -1265,7 +1305,7 @@ function Board({ d, it, tab, setTab }: { d: SimData; it: IterationEntry; tab: Si
               <PersonaList d={d} selected={p.id} onSelect={(id) => pick(id)} />
             </aside>
             <div ref={detailRef} className="flex min-w-0 scroll-mt-[calc(var(--staging-bar,0px)+16px)] flex-col gap-16 rounded-12 border border-adm-line bg-adm-surface px-16 py-16 lg:px-20">
-              <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />
+              {appRun ? <MergedPerson key={p.id} run={appRun} p={p} /> : <PersonaDetail key={`${p.id}-${sel.nonce}`} d={d} p={p} startCh={sel.ch} view={view} setView={setView} />}
             </div>
           </div>
         </SimSection>
@@ -1312,6 +1352,16 @@ export function SimulationBoardPage() {
   const setSummary = (on: boolean) => setParams((q) => { const n = new URLSearchParams(q); if (on) n.set('summary', '1'); else n.delete('summary'); return n }, { replace: true })
   const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
   const [error, setError] = useState(false)
+  // J457: an app-exploration run (`?app=app-dry`) puts the app on the phone beside the chat; without it nothing changes.
+  const appKey = params.get('app')
+  const [appLoaded, setAppLoaded] = useState<{ key: string; run: AppRunSample } | null>(null)
+  const appRun = appKey && appLoaded?.key === appKey ? appLoaded.run : null
+  useEffect(() => {
+    let live = true
+    const load = appKey ? APP_RUNS[appKey] : undefined
+    if (load && appKey) load().then((run) => { if (live) setAppLoaded({ key: appKey, run }) })
+    return () => { live = false }
+  }, [appKey])
   useEffect(() => {
     let live = true
     it.load().then((d) => { if (live) setData({ id: it.id, d }) }, () => { if (live) setError(true) })
@@ -1348,7 +1398,12 @@ export function SimulationBoardPage() {
               {it.detail && <InfoTip label="this run">{it.detail}</InfoTip>}
             </p>
           )}
-          <Board d={data.d} it={it} tab={tab} setTab={setTab} />
+          {appRun && (
+            <p data-app-run={appRun.key} className="mt-12 inline-flex items-center gap-4 rounded-full border border-dashed border-[#B86E00]/50 bg-[#FFF6E5] px-8 py-2 text-12 font-semibold text-[#8A5200]">
+              {appRun.label} · app seed {appRun.seed} · the chat is {appRun.chatIteration}
+            </p>
+          )}
+          <Board d={data.d} it={it} tab={tab} setTab={setTab} appRun={appRun} />
         </>
       ) : (
         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>

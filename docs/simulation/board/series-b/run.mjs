@@ -11,11 +11,14 @@
 //
 // Steps, in order (the pipeline refuses a config whose pre-registration is not committed and pushed):
 //   prereg   the config's pre-registration (.md and .json) is committed and on origin/web_app
+//   mapcheck (J457, app layer only) `map.mjs --check`: the app map still matches the real app; a UI drift stops the run
 //   words    phrasebook PRE-check before any verdict run: every line the attempt's phone shows on the board's seed is
 //            already reviewed in phrasebook.json, and no rewritten or deleted line is said on any planned seed (new lines
 //            are listed for review BEFORE the run, so no second words pass after it)
 //   power    the attempt's own power check (exact null), writes seriesB-power<key>.json
 //   run      discovery + confirmation seeds, verdict, writes seriesB-iteration<key>.json
+//   app      (J457, app layer only) the app model on every app seed (lib/app/run.mjs): run, events, metrics, app
+//            manifest, the app-log gate (0 findings or the step fails), held notes, the board's sample
 //   manifest the run's formula manifest (manifests/<key>.json, J447): every formula, rule threshold and variable it used
 //   trend    the header trend and the progress summary snapshots (vitest with TREND_WRITE=1)
 //   oracle   the headroom's oracle arm on the verdict's seeds
@@ -25,6 +28,9 @@
 //   probe    the page probe against a running dev server (--url)
 //   shots    screenshots of Results (Why, Coverage, Headroom) at 1440 and 375, into the repo (J447, no backend yet:
 //            docs/reports/simulation-iterations/shots/, webp when ImageMagick is there)
+//   panel    (J457, app layer only) the real-app calibration panel (lib/app/panel.mjs, --url): a few people × a few
+//            days of the model's paths replayed in /__sim/app.html; agreement against the pre-registered targets;
+//            the board's phone switching app ↔ chat at 1440 and 375 into docs/reports/app-explore/
 //   records  draft J/U rows, registry entry and request-file skeleton in lib/drafts/<key>/ for the agent to finish
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -33,7 +39,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(here, '../../../..')
-export const STEPS = ['prereg', 'words', 'power', 'run', 'manifest', 'trend', 'oracle', 'report', 'gate', 'audit', 'probe', 'shots', 'records']
+export const STEPS = ['prereg', 'mapcheck', 'words', 'power', 'run', 'app', 'manifest', 'trend', 'oracle', 'report', 'gate', 'audit', 'probe', 'shots', 'panel', 'records']
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null }
 const list = (k) => (arg(k) ? arg(k).split(',') : null)
 const sh = (cmd, args, env = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...env }, maxBuffer: 1 << 28 })
@@ -56,12 +62,14 @@ export function preregStatus(cfg) {
 }
 
 async function main() {
-  const dry = process.argv.includes('--dry-run')
-  const key = dry ? 'dry' : process.argv[2]
+  const dryFlag = process.argv.includes('--dry-run')
+  const key = dryFlag ? 'dry' : process.argv[2]
   if (process.argv.includes('--list') || !key || key.startsWith('--')) { console.log(`steps: ${STEPS.join(' → ')}\nusage: run.mjs <key> [--only a,b] [--skip a,b] [--check] [--workers N] [--url U] | --dry-run`); return 0 }
   const { configOf, CONFIGS } = await import('./lib/configs/index.mjs')
   const { defaultWorkers } = await import('./lib/parallel.mjs')
   const cfg = configOf(key)
+  // A dry config (`dry: true`, e.g. app-dry, J457) runs like --dry-run: checks, timings, no committed run file.
+  const dry = dryFlag || Boolean(cfg.dry)
   const check = process.argv.includes('--check') || dry
   const workers = Number(arg('--workers') ?? defaultWorkers())
   const url = arg('--url') ?? 'http://localhost:5173'
@@ -80,6 +88,25 @@ async function main() {
   }
   const isNew = cfg.template === 'attempt-vs-best'
   await step('prereg', () => { const p = preregStatus(cfg); console.log(p.why); return p.ok })
+  await step('mapcheck', () => {
+    if (!cfg.app) { console.log('no app layer'); return true }
+    if (process.argv.includes('--no-mapcheck')) { console.log('skipped on request (--no-mapcheck): the run says so in its records'); return true }
+    // A screen read can catch a page before its lazy chunk settles (seen once on signed-out /help-now, J457): a drift
+    // stops the run only when a second read shows the same drift lines.
+    const drift = (x) => `${x.stdout}${x.stderr}`.split('\n').filter((l) => /^[+-] /.test(l.trim())).map((l) => l.trim()).sort().join('\n')
+    let r = sh(process.execPath, [resolve(ROOT, 'docs/simulation/app-explore/map.mjs'), '--check'])
+    if (r.status !== 0) {
+      const first = drift(r)
+      console.log(`drift on the first read, reading again:\n${first.split('\n').slice(0, 8).join('\n')}`)
+      const r2 = sh(process.execPath, [resolve(ROOT, 'docs/simulation/app-explore/map.mjs'), '--check'])
+      const both = first.split('\n').filter((l) => l && drift(r2).split('\n').includes(l))
+      r = { ...r2, status: r2.status !== 0 && both.length ? 1 : 0 }
+      if (!both.length) console.log('the second read matches the map: the first was a slow page, not a UI change')
+    }
+    console.log(`${r.stdout}${r.stderr}`.trim().split('\n').slice(-6).join('\n'))
+    if (r.status !== 0) console.log('the app has drifted from app-map.json: regenerate the map (map.mjs) before running')
+    return r.status === 0
+  })
   await step('words', async () => {
     if (!isNew) { console.log('legacy run: its words are in phrasebook.json already'); return true }
     const { wordsCheck } = await import('./lib/words.mjs')
@@ -103,6 +130,13 @@ async function main() {
     const r = await buildRun(key, { check: check && !dry, write: !check && !dry, workers })
     if (dry) { mkdirSync(scratch, { recursive: true }); writeFileSync(resolve(scratch, 'run.json'), r.json ?? '') }
     return r.same !== false
+  })
+  await step('app', async () => {
+    if (!cfg.app) { console.log('no app layer'); return true }
+    const { runApp } = await import('./lib/app/run.mjs')
+    const r = await runApp(cfg, { check: process.argv.includes('--check'), workers })
+    if (r.skipped) { console.log(r.why); return true }
+    return r.same !== false && !r.gateBad
   })
   await step('manifest', () => {
     if (dry) return true
@@ -154,6 +188,13 @@ async function main() {
     const out = arg('--shots') ?? (dry ? resolve(scratch, 'shots') : resolve(ROOT, 'docs/reports/simulation-iterations/shots'))
     const r = sh(process.execPath, [resolve(here, 'lib/shots.mjs'), url, await lock(), out, cfg.id])
     console.log(r.stdout.trim())
+    return r.status === 0
+  })
+  await step('panel', async () => {
+    if (!cfg.app || !Array.isArray(cfg.app.seeds)) { console.log('no app layer'); return true }
+    if (!(await up())) { console.log(`no dev server at ${url}: start one (npm run dev) and run --only panel`); return true }
+    const r = sh(process.execPath, [resolve(here, 'lib/app/panel.mjs'), url, cfg.key, await lock()])
+    console.log(r.stdout.trim().split('\n').slice(-6).join('\n'))
     return r.status === 0
   })
   await step('records', async () => {

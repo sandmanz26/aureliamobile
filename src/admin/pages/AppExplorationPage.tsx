@@ -1,7 +1,8 @@
 import { CheckSquare, Info, ListChecks, Map as MapIcon, PlayCircle } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 import { PageHeader } from '../components/ui'
-import { APP_MAP_SUMMARY, READINESS, prepDocs } from './appExploration'
+import { Link } from 'react-router-dom'
+import { APP_MAP_SUMMARY, BOARD_APP_RUN, READINESS, prepDocs } from './appExploration'
 
 /**
  * App exploration · preparation (U344, J451): its own staging-only page, apart from the Simulation
@@ -24,6 +25,9 @@ export function AppExplorationPage() {
             <Info size={12} aria-hidden="true" /> {d.label}
           </a>
         ))}
+        <Link to={BOARD_APP_RUN} className="inline-flex items-center gap-4 rounded-full border border-adm-line px-8 py-2 text-12 font-medium text-adm-ink hover:bg-adm-hover" data-board-app-run="">
+          <PlayCircle size={12} aria-hidden="true" /> Dry run on the Simulation Board (app and chat)
+        </Link>
       </div>
       <div className="mb-12 grid gap-12 lg:grid-cols-2">
         <section className={CARD} aria-label="App map" data-app-map="">

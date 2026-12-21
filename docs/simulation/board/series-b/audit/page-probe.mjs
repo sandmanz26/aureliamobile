@@ -206,6 +206,16 @@ for (const [k, cells] of rows) shownNs.forEach((N, i) => {
   cmp('summary owner rows', ids.join(','), Prog.ownerRows().map((r) => r.id).join(','))
   cmp('summary owner covers every iteration', ids.length, Reg.ITERATIONS.length)
 }
+// J457: an app-exploration run (?app=app-dry): the label, and each person's app sessions on the phone are the sample's.
+{
+  const sample = JSON.parse(readFileSync(resolve(root, 'src/sim/app/samples/app-dry.json'), 'utf8'))
+  await page.goto(`${url}/admin/simulation?tab=simulation&app=app-dry`); await page.waitForSelector('[data-merged-replay]', { timeout: 60000 })
+  cmp('app run label', await page.getAttribute('[data-app-run]', 'data-app-run'), 'app-dry')
+  const text = await page.textContent('[data-merged-replay]')
+  cmp('app run: Maya’s app sessions', /(\d+) app sessions/.exec(text)?.[1], String(sample.persons.maya.sessions.length))
+  await page.goto(`${url}/admin/simulation?tab=simulation`); await page.waitForSelector('[data-sim-frame]', { timeout: 60000 })
+  cmp('chat-only run: no merged replay', await page.$('[data-merged-replay]'), null)
+}
 await b.close()
 console.log(`${n - bad.length} of ${n} page numbers match the data`)
 for (const x of bad) console.log('MISMATCH', x)
