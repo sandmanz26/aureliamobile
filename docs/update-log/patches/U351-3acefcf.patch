@@ -1,0 +1,885 @@
+commit 3acefcff5059fb56959f4292517ac9492bc063a8
+Author: Claude <noreply@anthropic.com>
+Date:   Mon Dec 21 16:20:31 2026 +0000
+
+    U351: close app readiness (10/10): U5 at the model, the map's real state and /start's questions, held notes on the board, dry run again (J458)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/reports/app-explore/app-dry/README.md b/docs/reports/app-explore/app-dry/README.md
+index 8730ed7..d72a2e0 100644
+--- a/docs/reports/app-explore/app-dry/README.md
++++ b/docs/reports/app-explore/app-dry/README.md
+@@ -1,4 +1,4 @@
+-# App exploration · dry run, not the 9th (J457 / U350)
++# App exploration · dry run, not the 9th (J457 / U350; re-run J458 / U351)
+ 
+ The 8th's product (`EIGHTH_1`, unchanged) and its chat thread, plus the app layer (`series-b/lib/app/`), end to end
+ through `run.mjs app-dry` on development seeds. **Not an iteration, no verdict, no pre-registration.** Proves the 9th
+@@ -8,85 +8,95 @@ Config: `docs/simulation/board/series-b/lib/configs/app-dry.mjs`. Chat side: the
+ (`seriesB-iteration8a1.json`, read only, hash unchanged). App seeds: `devapp1`…`devapp4`, 10 people × 14 days each.
+ Board view: `/admin/simulation?tab=simulation&app=app-dry` (the phone switches between the real app and the chat).
+ 
+-## Metrics (mean of 4 app seeds; per seed in `metrics.json`; formulas in `manifest.json`)
++**J458 re-run** (the product owner: "close the remaining readiness"): the map now reads the real state (`map.mjs` pass
++2b: `/home#new`, /start's two questions as `/start#time` and `/start#plan`, Begin, the next evening's coach card and
++the person's own chat), people answer /start from their own need and length and reach the chapter by "Begin chapter #"
++or "Play tonight", J456's back rate is rolled on every screen, and the panel replays each person's days on one page.
++J457's numbers are kept in git history (`git show c5354bd:docs/reports/app-explore/app-dry/README.md`).
+ 
+-Policy: J448 traits plus J456's natural-use parameters (`docs/simulation/app-explore/natural-use/<id>.json`, A-use:
+-reading share and speed, decide time, scroll first, back taps, mis-taps on small targets at night and one-handed,
+-abandon per step, wait budget, notification opens, return later the same day, the routine's usual window), adopted
+-after J456 landed mid-task (J457's own derived values remain only as the fallback).
++## Metrics (mean of 4 app seeds; per seed in `metrics.json`; formulas in `manifest.json`)
+ 
+-| Metric | Value | Per seed (devapp1 · 2 · 3 · 4) |
+-| --- | --- | --- |
+-| Time to first play (median, minutes from the first open) | 1,369 | 1,393 · 1,323 · 1,319 · 1,443 |
+-| Screens per session | 4.71 | 4.72 · 5.08 · 4.20 · 4.85 |
+-| Dead taps per 100 taps | 7.29 | 5.09 · 5.37 · 12.61 · 6.10 |
+-| Rage taps per person | 0.35 | 0.2 · 0.1 · 0.9 · 0.2 |
+-| Drop-off screen (last session's last screen) | `/chat` (50–70% of people) | 60% · 60% · 70% · 50% |
+-| Feature discovery (share of 10 features opened) | 0.605 | 0.60 · 0.59 · 0.57 · 0.66 |
+-| Return days (share of days 2–14 with a session) | 0.477 | 0.462 · 0.454 · 0.492 · 0.500 |
+-| Chapter reached in the app on the chat's played days | 1.00 | 1 · 1 · 1 · 1 |
+-| Retention, last 3 days: chat only → merged (effect) | 0.80 → 0.80 (+0.00) | the same on every seed |
++| Metric | J458 | J457 | Per seed J458 (devapp1 · 2 · 3 · 4) |
++| --- | --- | --- | --- |
++| Time to first play (median, minutes from the first open) | 1,127 | 1,369 | 1,431 · 312 · 1,321 · 1,443 |
++| Screens per session | 4.49 | 4.71 | 4.44 · 4.49 · 4.75 · 4.26 |
++| Dead taps per 100 taps | 4.94 | 7.29 | 5.19 · 4.02 · 6.64 · 3.90 |
++| Rage taps per person | 0.23 | 0.35 | 0.2 · 0.2 · 0.4 · 0.1 |
++| Drop-off screen (last session's last screen) | `/chat` (40–70%) | `/chat` (50–70%) | 60% · 40% · 70% · 60% |
++| Feature discovery (share of 10 features opened) | 0.590 | 0.605 | 0.61 · 0.53 · 0.64 · 0.58 |
++| Return days (share of days 2–14 with a session) | 0.477 | 0.477 | 0.462 · 0.454 · 0.492 · 0.500 |
++| Chapter reached in the app on the chat's played days | 1.00 | 1.00 | 1 · 1 · 1 · 1 |
++| Retention, last 3 days: chat only → merged (effect) | 0.80 → 0.80 (+0.00) | the same | the same on every seed |
+ 
+ How to read them:
+ 
+-- **Time to first play** is about a day because the chat simulation itself has five of the ten people miss their first
+-  evening (the play roll); the app layer never plays a chapter the chat did not. Of the four who played on day 1, three
+-  reached the player 2 to 3 minutes after the first open; Hana took 87 minutes (she left half-way and came back).
+-- **Chapter reach 1.00**: when an app session does not reach the chapter on a day the chat says it was played, the
+-  person comes back later the same day (30 of 318 sessions are such returns), so the two surfaces never disagree.
+-- **Merged retention +0.00**: nobody who had stopped in the chat came back to the app in the last three days. The
+-  measure is ready; the 9th will say more.
+-- **Dead taps** are the policy's mis-taps (J456's small-target rate × night × one-handed); they show where small
+-  targets crowd (`/home` 17, `/chat` 13 over 4 seeds), not broken elements.
+-- Sessions over 4 seeds: 318 (211 habit opens, 40 first opens, 33 from a reminder, 30 came back later, 4 the day after a
+-  referral); 271 left normally, 43 abandoned half-way or after a dead tap, 4 gave up (no way to the goal on the map).
++- **Time to first play** is still about a day on three seeds because the chat simulation has half the people miss their
++  first evening; devapp2's median is 312 minutes because more of its people played on day 1. Day 1 now goes through
++  /start's two questions to the plan before Begin.
++- **Dead taps fell** (7.29 → 4.94) because the real-state screens are less crowded than the demo state's (the demo
++  chat had a dozen chips and three session cards).
++- Sessions over 4 seeds: 317 (211 habit opens, 40 first opens, 33 from a reminder, 29 came back later, 4 after a
++  referral); 277 left normally, 38 abandoned half-way or after a dead tap, 2 gave up. Taps and backs by reason: 734 on
++  the way, 46 a look back, 23 a look at one thing and back, 43 wrong turns (and 41 backs from them), 24 mis-taps, 18
++  rage taps.
++- Chapter reach stays 1.00: a played day whose session did not reach the chapter comes back later the same day; the cap
++  of three sessions a day may go two past for that return only (the onboarding steps give `abandonPerFlowStep` more
++  chances on day 1).
+ 
+ ## Gates and checks
+ 
+ | Check | Result |
+ | --- | --- |
+-| `map.mjs --check` (step `mapcheck`) | matches (`screens 50, routes 27, elements 654, edges 351`) on the second read; the first read caught signed-out `/help-now` and `/home` before their chunks settled (the page renders fine when loaded alone), so the step now reads twice before stopping |
+-| words (phrasebook PRE-check) | 1,623 templates on 5 seeds; 0 unreviewed on the board's seed, 0 banned |
+-| run (the 8th's product on `dev9dry`) | built, 117 s on 2 workers (4 workers ran out of memory on this 16 GB machine) |
+-| app layer | 0.18 s on 2 workers, 0.07 s in-process; identical with 0, 1 and 4 workers |
++| `map.mjs --check` (step `mapcheck`) | matches (`screens 53, routes 30, elements 768, edges 455`) on the second read; the first read caught a chat chip's sheet before it opened (`I only have # minutes`) |
++| words (phrasebook PRE-check) | 1,636 templates on 5 seeds; 0 unreviewed on the board's seed, 0 banned |
++| run (the 8th's product on `dev9dry`) | built, 8 seeds in 59 s on 2 workers |
++| app layer | 0.05 s in-process, 0.09 s on 2 workers; identical with 0 and 2 workers |
+ | app-log gate A1–A7, every seed | 0 findings |
+-| J456's natural-use gate U1–U8, every seed (`use-gate.mjs`, adopted) | **7 findings, all U5** (a perfect path in more than 80% of a person's sessions: Arjun, Grace · Tomás, Hana · Tomás, Sofia · Lina); U1–U4 and U6–U8 are 0. **Open: the 9th must not run until U5 is 0** (see below) |
+-| naturalness gate, every seed (9 runs) | 0 findings, `seeds.json` identical, 309 s |
+-| report, audit, oracle, trend | identical (1st to 8th untouched) |
+-| page probe | 597 / 597 page numbers match, including the app run's label and Maya's app sessions, and no merged replay without `?app=` |
+-| replay probe (`app-explore/replay/probe.mjs`) | all passed (the board without `?app=` has no app frame) |
+-| real-app panel (3 people × 3 days, rerun on the J456 policy) | route agreement 1.00 (target ≥ 0.90, met); taps found by name 0.49 (≥ 0.80, **not met**); screens per person-day Δ −1.33 (±1, **not met**) |
+-
+-**U5, honestly:** most sessions of a careful person are one or two taps (a reminder opens the chat, Play); J456's U5
+-counts back, dead and mis-taps as detours, so those sessions read as perfect. The model has no hesitation on a short
+-session yet. Fixing it is model work (or a product-owner decision on how U5 treats a one-tap session), never a loosened
+-threshold; it is the first item before the 9th.
+-
+-**The panel's misses, honestly:** the model taps "Play Dolphins frequency" on `/chat` (an edge `map.mjs` recorded on the
+-map's demo state) and onboarding/home links whose names carry live counts (`#h ago`). The real app shows the chat with
+-the person's own thread and different names, so the driver falls back to the route. A map coverage finding
+-(READINESS item 8), held as a note; the target is not loosened.
++| J456's natural-use gate U1–U8, every seed | **2 findings, both U5** (Sofia on devapp1, 7 of 8 sessions; Tomás on devapp2, 10 of 11); was 7. U1–U4 and U6–U8 0. The `app` step stops on them (zero tolerance), so part 2 ran the remaining steps with `--only` |
++| naturalness gate, every seed (9 runs) | 0 findings, `seeds.json` identical, 241 s |
++| report, audit (279/279), oracle, trend | identical (1st to 8th untouched) |
++| page probe | 597 / 597 page numbers match |
++| replay probe (`app-explore/replay/probe.mjs`) | all passed |
++| real-app panel (maya, tomas, siti × 3 days) | route agreement **1.00** (≥ 0.90, met); taps found by name **0.83** (≥ 0.80, met; was 0.49); screens per person-day Δ **0.00** (±1, met; was −1.33). Two measurement fixes, said in CALIBRATION.md before the numbers: one page per person with the page clock per day, and view steps only (the screens measure is 0 by construction while routes agree) |
++| held notes on the board | `/admin/simulation?tab=simulation&app=app-dry`, under the run's label; `../board-held-notes-{1440,375}.png`, no horizontal scroll at either |
++
++**U5, honestly:** J457's model rolled J456's back rate only on a screen that was neither the first nor the goal, so a
++one- or two-screen session could never have a detour. J458 rolls the same rate on every screen a person arrives on (a
++look back, or on the first screen a look at one thing and back); no new parameter. Perfect sessions fell from 64.8% to
++58.0% of all sessions and U5 from 7 to 2 findings. The two left are the two people with the lowest back rates (0.039
++and 0.036 a screen) and few mis-taps, whose sessions are the plan's habit (Home, "Play tonight", listen, the check-in):
++by their own parameters a three-screen session has no detour about 9 times in 10. **That is how such a person uses an
++app, so it is left as an open decision for the product owner** (how U5 should judge a person like this), not
++redefined here and not loosened. Read strictly (a "Back" button on the way to the goal not counted as a detour), 5
++person-seeds are above 80% (was 9).
++
++**The panel's misses left** (`panel.json`): a mis-tap the replay can only play as a real tap (Siti, day 2, which then
++leaves the model's path), a chat that offers "Play tonight" in the model's state but not in the sandbox's (Siti, day 6),
++and names specific to one flip ("Next: First calm night" is the sleep plan's): the map reads the sleep flip's state.
+ 
+ ## Step timings (s)
+ 
+-part 1 (`run-mjs.part1.log`, stopped at `power` by a config bug fixed since): `mapcheck` two reads, each about 443 s (one `map.mjs` read measured 7 min 23 s); `words` passed (not timed separately). Part 2 (`run-mjs.part2.log`): run 117.4 ·
+-app 0.3 · trend 6.9 · oracle 69 · report 6.5 · gate 308.9 · audit 20.6 · probe 158.7 · panel 150.2 (+ shots 11.1 run
+-alone) · total 838.5 s for part 2. After adopting J456: the app step 0.07–0.16 s (identical with 0 and 4 workers), the panel 163 s, the replay probe all passed.
++Part 1 (`run-mjs.j458.log`, stopped at `app` by U5 as it must): `mapcheck` two reads (a `map.mjs` read is about 10
++min now, each real-state tap from a restored state and a fresh sign-in; 9 min 57 s measured alone), words, power and
++run (8 seeds in 59 s): 21 min 33 s in all. Part 2 (`run-mjs.j458.part2.log`): manifest 0 · trend 2.9 · oracle 32.3 ·
++report 2.8 · gate 240.8 · audit 20.2 · probe 121 · shots 0 · panel 119.6 · total 539.6 s. The app step alone 0.05 s.
+ 
+ ## The 9th, estimated (2 workers, as measured here)
+ 
+ | | 10 people | 100 people |
+ | --- | --- | --- |
+-| mapcheck | 7.5 min (15 with a re-read) | 7.5 min |
+-| words | ≈ 5–10 min (not timed separately here) | longer (more lines) |
+-| power + run (60 seeds, the 8th's shape) | 2.5 + 2.2 min (2 workers; 115 s on 4) | ≈ 30 + 30 min (bench: 17 min a run at 100 people on 4 cores) |
++| mapcheck | 10 min (20 with a re-read) | 10 min (20) |
++| words | ≈ 5–10 min | longer (more lines) |
++| power + run (60 seeds, the 8th's shape) | 2.5 + 2.2 min (2 workers) | ≈ 30 + 30 min (bench: 17 min a run at 100 people on 4 cores) |
+ | app layer | < 1 s | ≈ 10 s |
+-| gate, every seed | 5 min | ≈ 10 min |
+-| oracle, report, audit, trend, probe | 4.5 min | 6 min |
+-| panel (fixed 5 people × 3 days) | 4 min | 4 min |
+-| **Total** | **≈ 31 min** | **≈ 1.6 h** (≈ 1 h on 4 workers with more memory) |
++| gate, every seed | 4 min | ≈ 10 min |
++| oracle, report, audit, trend, probe | 3 min | 5 min |
++| panel (fixed 5 people × 3 days) | 3.5 min | 3.5 min |
++| **Total** | **≈ 32 min** (≈ 42 with a map re-read) | **≈ 1.7 h** (≈ 1 h on 4 workers with more memory) |
++
++The 9th cannot run until the product owner decides U5 (above): the `app` step stops on its findings.
+ 
+ ## Files
+ 
+ `run.json`, `events.json`, `metrics.json`, `manifest.json`, `gate.json`, `held-notes.json`, `panel.json`,
+-`shots/` (the panel's first frame, Results at 1440 and 375), `../board-{1440,375}-{app,chat}.png`, the two run logs.
++`shots/` (the panel's first frame, Results at 1440 and 375), `../board-{1440,375}-{app,chat}.png`, `../board-held-notes-{1440,375}.png`, the run logs (`run-mjs.part{1,2}.log` J457, `run-mjs.j458{,.part2}.log` J458).
+diff --git a/docs/simulation/app-explore/CALIBRATION.md b/docs/simulation/app-explore/CALIBRATION.md
+index bbfe135..0fde9d7 100644
+--- a/docs/simulation/app-explore/CALIBRATION.md
++++ b/docs/simulation/app-explore/CALIBRATION.md
+@@ -21,3 +21,21 @@ same three plus two chosen by the pre-registration, 3 days each.
+ **If a target is missed:** the miss is a finding about the model or the map (a map coverage gap, READINESS item 8), never
+ a reason to change the app (standing rule) and never a reason to loosen the target after seeing the number. Each miss is
+ listed in `panel.json` `misses`.
++
++## J458: two measurement fixes, said before the numbers are read
++
++- **The panel replays a person's days on one page** with the page clock set to each day's first event, so the app's own
++  state (the plan begun on day 1, chapters played) carries over as it does in the model. J457 opened a fresh sandbox
++  per day, so every day after the first started as a first visit.
++- **Screens per person-day counts view steps only.** The model counts `view` events; J457's real side also counted the
++  `open` step and the "Goes back" step, each of which is the same screen as the view next to it (about one extra per
++  session). With route agreement at 1.00 this measure is now 0 by construction: it can only move when a route
++  disagrees. A stronger version (distinct screens the real app showed, read from the frame, not from the steps) is a
++  follow-up for the 9th's pre-registration; the target is not changed.
++- The replay driver matches a map name with `#` (digits normalised: `# min`, `#h ago`) against the live name with its
++  digits in (`ReplayDriver.tsx`), since the map stores names that way.
++
++J458 panel (maya, tomas, siti × 3 days): route agreement **1.00** (≥ 0.90, met), taps found by name **0.83** (≥ 0.80,
++met; J457 0.49), screens Δ **0.00** (±1, met; J457 −1.33). The misses left are in `panel.json`: a mis-tap the replay
++can only play as a real tap (Siti, day 2, which then leaves the model's path), and a chat that offers "Play tonight" in
++the model's state but not in the sandbox's on day 6.
+diff --git a/docs/simulation/app-explore/READINESS.md b/docs/simulation/app-explore/READINESS.md
+index 89c6f00..9f611fc 100644
+--- a/docs/simulation/app-explore/READINESS.md
++++ b/docs/simulation/app-explore/READINESS.md
+@@ -1,27 +1,30 @@
+-# App exploration: readiness list (J449; status J457)
++# App exploration: readiness list (J449; status J458)
+ 
+-**Status after J457 / U350: 8 of 10 done** (items 1–7 and 10; 9 partly, 8 open). Built in
+-`docs/simulation/board/series-b/lib/app/` (world, policy, runner, gate, run, panel) and `lib/metrics/app/`; the board's
+-phone switches between the real app and the chat for an app-exploration run (`/admin/simulation?app=app-dry`). The dry
+-iteration (*dry run, not the 9th*) is in `docs/reports/app-explore/app-dry/`.
++**Status after J458 / U351: 10 of 10 done.** Built in `docs/simulation/board/series-b/lib/app/` (world, policy,
++runner, gate, run, panel) and `lib/metrics/app/`; the board's phone switches between the real app and the chat for an
++app-exploration run (`/admin/simulation?app=app-dry`), with the run's held notes under its label. The dry iteration
++(*dry run, not the 9th*) is in `docs/reports/app-explore/app-dry/`.
+ 
+ | # | Status | Where |
+ | --- | --- | --- |
+-| 1 Model runner | done | `lib/app/world.mjs` (map index, BFS distances), `runner.mjs` (worker pool, deterministic per seed, 1/4 workers identical) |
+-| 2 Persona policies | done | `lib/app/policy.mjs`: J448 Big Five + AI profile → explore, finish, fragile, social, accept; J456's natural-use files (`natural-use/<id>.json`, A-use) for reading, deciding, scrolling, back, mis-taps, abandoning, notification opens, returns and the usual window (formulas in the manifest) |
+-| 3 Multi-day | done | `runner.mjs`: sessions per day from the chat's own days, reminder opens, habit opens, after-the-end visits, day-state per day |
+-| 4 Join with the chat | done | `src/sim/app/merged.ts` (one timeline, app first at the same minute; bridge test: app off = the thread); typed turns handed to the chat (no new words) |
++| 1 Model runner | done | `lib/app/world.mjs` (map index, BFS distances), `runner.mjs` (worker pool, deterministic per seed, 0/2 workers identical) |
++| 2 Persona policies | done | `lib/app/policy.mjs`: J448 Big Five + AI profile; J456's natural-use files for reading, deciding, scrolling, back, mis-taps, abandoning, notification opens, returns and the usual window (formulas in the manifest). J458: the back rate rolled on every screen, /start answered from the person's own need and length |
++| 3 Multi-day | done | `runner.mjs`: sessions per day from the chat's own days; J458: Home before a plan (`/home#new`) until the plan is begun, the coach card after |
++| 4 Join with the chat | done | `src/sim/app/merged.ts` (one timeline, app first at the same minute; app off = the thread) |
+ | 5 Metrics | done | `lib/metrics/app/` (9 modules, formulas in `manifest.json`) |
+-| 6 Calibration | done (targets DRAFT) | `CALIBRATION.md`, `lib/app/panel.mjs`; dry-run panel: routes 1.00 (met), taps by name 0.49 (not met), screens Δ −1.33 (not met) |
+-| 7 Real-app panel runner | done (small) | `panel.mjs`: N people × D days on one browser, screenshots in the run folder |
+-| 8 Map coverage | open | the model reports `edgeOnly` edges (held notes); `/chat`'s Play link exists only for the map's demo state (panel misses) |
+-| 9 Held-notes channel | partly | `held-notes.json` per run; not yet on the board |
++| 6 Calibration | done (targets DRAFT) | `CALIBRATION.md`, `lib/app/panel.mjs`; J458 panel: routes 1.00, taps by name 0.83, screens Δ 0.00 (all three met) |
++| 7 Real-app panel runner | done | `panel.mjs`: a person's days on one page, the page clock on each day (J458) |
++| 8 Map coverage | done (J458) | `map.mjs` pass 2b reads the real state: `/home#new`, `/start` → `/start#time` → `/start#plan` → Begin, the next evening's Home (coach card "Play tonight") and the person's own `/chat`; every tap from one restored state. `edgeOnly` taps 0 (was 220) |
++| 9 Held-notes channel | done (J458) | `held-notes.json` per run, in the board's sample (`heldNotes`), shown on the board (`SimulationHeldNotes.tsx`, admin, staging) |
+ | 10 `map.mjs --check` in the pipeline | done | `run.mjs` step `mapcheck` (app configs only; a drift must show on two reads) |
+ 
+-**Before the 9th (open):** J456's U5 (a perfect path in > 80% of a person's sessions) has 7 findings on the dry run's
+-4 seeds: short sessions of careful people have no hesitation in the model; the panel's taps-by-name (0.49) and screens Δ
+-(−1.33) miss their draft targets because the map's `/chat` and Home names come from its demo state (item 8).
+-
++**Before the 9th (open, a product-owner decision, not a model gap):** J456's U5 (a perfect path in more than 80% of a
++person's sessions) has 2 findings on the dry run's 4 seeds (was 7): Sofia on devapp1 (7 of 8 sessions) and Tomás on
++devapp2 (10 of 11). Both have the lowest back-tap rates of the ten (J456: 0.039 and 0.036 a screen) and mis-tap little,
++and most of their sessions are the habit of the plan: Home, "Play tonight", listen, the check-in. By their own
++parameters a three-screen session has no detour about 9 times in 10, so the finding is the person, not a missing
++detour. Not redefined here and the threshold is unchanged: the product owner decides whether U5 should judge such a
++person (see J458's open questions).
+ 
+ What is needed before the **first** iteration that simulates people exploring the app, ranked: the top items block
+ the run, the lower ones make it better. Approach: the hybrid in `DESIGN.md` §1 (model for the population, the real
+@@ -43,7 +46,8 @@ app for a calibration panel and screenshots).
+ ## Time budget
+ 
+ Measured: the dry run (one persona, one evening, 18 taps, 19 screens, 10 virtual minutes of listening) takes about
+-**37 s** of wall time on one core; `map.mjs` about **8 min**; `dry-run.mjs --check` the same 37 s.
++**37 s** of wall time on one core; `map.mjs` about **8 min** (J458: **about 10 min** with the real-state pass, each of
++its taps from a restored state and a fresh sign-in); `dry-run.mjs --check` the same 37 s.
+ 
+ | Population | Real app only (b), 1 core | Real app, 4 workers | Hybrid (c): model + panel of 10 × 3 days |
+ | --- | --- | --- | --- |
+diff --git a/docs/simulation/app-explore/map.mjs b/docs/simulation/app-explore/map.mjs
+index 824bf70..b2bf37f 100644
+--- a/docs/simulation/app-explore/map.mjs
++++ b/docs/simulation/app-explore/map.mjs
+@@ -24,8 +24,8 @@ const addEdge = (from, to, via, kind, auth) => {
+   const k = `${from}→${to}→${kind}→${via}`
+   if (!edges.has(k)) edges.set(k, { from, to, via, kind, auth })
+ }
+-function record(auth, shot) {
+-  const pattern = toPattern(shot.path)
++function record(auth, shot, as) {
++  const pattern = as ?? toPattern(shot.path)
+   const key = `${auth}:${pattern}`
+   const els = shot.elements.map((e) => ({ role: e.role, name: normName(e.name), href: e.href && e.href !== 'external' ? toPattern(e.href.split('?')[0]) : e.href, section: e.section }))
+   const prev = screens.get(key)
+@@ -59,11 +59,78 @@ function dedupe(els) {
+   addEdge('/login', record('in-new', shot), 'button:Continue with Google', 'tap', 'in-new')
+   await ctx.close()
+ }
++// Pass 2b (J458, READINESS item 8) — the real state a simulated person sees, not the demo's: a fresh sign-in, the
++// welcome skipped, Home before a plan (`/home#new`), /start's two questions as their own steps (`/start#time`,
++// `/start#plan`), Begin, and then the next evening (the clock a day on) with Home's coach card and the person's own
++// /chat. Screens read here are skipped by pass 3, so their elements and edges are the real state's only.
++const REAL = ['/welcome', '/home', '/start', '/chat']
++{
++  const { ctx, page } = await app.newPage()
++  await signIn(page, app.url)
++  const find = async (re) => (await readScreen(page)).elements.find((x) => re.test(x.name))
++  let restore = null
++  const tapAll = async (sample, as, skip = []) => {
++    if (restore) await restore()
++    await softGo(page, sample)
++    const shot = await readScreen(page)
++    record('in', shot, as)
++    const taps = dedupe(shot.elements.filter((e) => e.role !== 'link' && e.role !== 'textbox' && !UNSAFE.test(e.name) && !skip.some((r) => r.test(e.name))).map((e) => ({ role: e.role, name: e.name }))).slice(0, MAX_TAPS)
++    for (const t of taps) {
++      if (restore) await restore()
++      await softGo(page, sample)
++      const here = (await readScreen(page)).elements.find((x) => x.role === t.role && x.name === t.name)
++      if (!here || !(await tap(page, here.i)).ok) continue
++      await settle(page, 400)
++      const now = toPattern(new URL(page.url()).pathname)
++      if (now !== toPattern(sample)) addEdge(as, now === '/home' && as === '/home#new' ? '/home#new' : now, `${t.role}:${normName(t.name)}`, 'tap', 'in')
++      else if (await page.locator('[role="dialog"]').count()) addEdge(as, `${as}#sheet`, `${t.role}:${normName(t.name)}`, 'sheet', 'in')
++      await page.keyboard.press('Escape').catch(() => {})
++    }
++  }
++  // /welcome as a first sign-in shows it; Skip leads to Home before a plan.
++  record('in', await readScreen(page))
++  const skip = await find(/^Skip$/)
++  if (skip) { await tap(page, skip.i); await settle(page, 600); addEdge('/welcome', '/home#new', 'button:Skip', 'tap', 'in') }
++  // Home before a plan: everything but the way into /start is tapped as usual (the plan is begun below, once).
++  await tapAll('/home', '/home#new', [/two questions/i])
++  addEdge('/home#new', '/start', 'button:New here? Start with two questions', 'tap', 'in')
++  // /start, step by step (the four goals lead to the same time step, the three lengths to the same plan step).
++  await softGo(page, '/start')
++  const goal = await readScreen(page)
++  record('in', goal)
++  for (const e of goal.elements) if (/^(Sleep better|Feel less stressed|Worry less|Lift a low mood)/.test(e.name)) addEdge('/start', '/start#time', `${e.role}:${normName(e.name)}`, 'step', 'in')
++  for (const e of goal.elements) if (/^(Close|Not now)$/.test(e.name)) addEdge('/start', '/home#new', `${e.role}:${normName(e.name)}`, 'tap', 'in')
++  const other = goal.elements.find((e) => /Something else/.test(e.name))
++  if (other) addEdge('/start', '/chat', `${other.role}:${normName(other.name)}`, 'tap', 'in')
++  await tap(page, (await find(/^Sleep better/)).i); await settle(page, 500)
++  const time = await readScreen(page)
++  record('in', time, '/start#time')
++  for (const e of time.elements) if (/^\d+ min$/.test(e.name)) addEdge('/start#time', '/start#plan', `${e.role}:${normName(e.name)}`, 'step', 'in')
++  addEdge('/start#time', '/start', 'button:Back', 'step', 'in'); addEdge('/start#time', '/home#new', 'button:Not now', 'tap', 'in')
++  await tap(page, (await find(/^5 min$/)).i); await settle(page, 500)
++  const plan = await readScreen(page)
++  record('in', plan, '/start#plan')
++  addEdge('/start#plan', '/start#time', 'button:Back', 'step', 'in'); addEdge('/start#plan', '/start', 'button:Choose another', 'step', 'in'); addEdge('/start#plan', '/home#new', 'button:Not now', 'tap', 'in')
++  await tap(page, (await find(/^Begin chapter/)).i); await settle(page, 600)
++  addEdge('/start#plan', toPattern(new URL(page.url()).pathname), 'button:Begin chapter #', 'tap', 'in')
++  // The next evening: chapter 2 is due, Home's coach card offers it, /chat is the person's own.
++  await page.clock.setSystemTime(new Date(Date.parse(CLOCK) + 86400000))
++  // Every tap from here starts from this one state (the next evening, nothing else done): the app's storage put back
++  // and a fresh sign-in, so a chip tapped in the chat or Home's Play tonight does not change what the next tap sees.
++  const snap = await page.evaluate(() => Object.entries(localStorage))
++  restore = async () => {
++    await page.evaluate((kv) => { localStorage.clear(); for (const [k, v] of kv) localStorage.setItem(k, v) }, snap)
++    await signIn(page, app.url)
++  }
++  await tapAll('/chat', '/chat')
++  await tapAll('/home', '/home')
++  await ctx.close()
++}
+ // Pass 3 — signed in and onboarded: every route reached in-app, then every button on it tapped once.
+ {
+   const { ctx, page } = await app.newPage({ 'aurelia.onboarding': ONBOARDED })
+   await signIn(page, app.url)
+-  for (const r of ROUTES.filter((x) => !x.public)) {
++  for (const r of ROUTES.filter((x) => !x.public && !REAL.includes(x.pattern))) {
+     await softGo(page, r.sample)
+     const shot = await readScreen(page)
+     const pattern = record('in', shot)
+diff --git a/docs/simulation/board/LIBRARY.md b/docs/simulation/board/LIBRARY.md
+index 26277e6..8a69f29 100644
+--- a/docs/simulation/board/LIBRARY.md
++++ b/docs/simulation/board/LIBRARY.md
+@@ -300,10 +300,19 @@ A config with an `app` block (`configs/app-dry.mjs`) runs the app model beside t
+ | world | `lib/app/world.mjs` | the generated app map indexed once (screens, out-edges, BFS taps-to-goal) |
+ | policy | `lib/app/policy.mjs` | per person from the J448 psychology: explore, finish, fragile, social, accept; patience, mis-taps, reminder opens, habit opens, typing first (formulas in `FORMULAS`); J456's natural-use parameters override field by field when `app-explore/natural-use.json` exists |
+ | runner | `lib/app/runner.mjs` | N people × D days per seed on the worker pool; the chat's days, reminders and ends are read, never changed |
+-| gate | `lib/app/gate.mjs` | the app-log gate A1–A7 on every seed (0); J456's app-log gate is added when it lands |
++| gate | `lib/app/gate.mjs` | the app-log gate A1–A7 on every seed (0) plus J456's U1–U8 (`use-gate.mjs`) |
+ | metrics | `lib/metrics/app/` | `APP_METRICS` (9), apart from `METRICS` so the 1st–8th manifests do not move |
+ | run | `lib/app/run.mjs` | writes `docs/reports/app-explore/<key>/` (run, events, metrics, manifest, gate, held notes) and the board's sample |
+ | panel | `lib/app/panel.mjs` | the real-app calibration panel and the board's app ↔ chat screenshots |
+ 
+ `run.mjs` gained three steps, active only for a config with `app`: `mapcheck` (stops on UI drift, read twice),
+ `app` and `panel`. Every other config runs exactly as before.
++
++**J458 (READINESS items 8 and 9, U5):** the map has a real-state pass (`map.mjs` pass 2b: a fresh sign-in, Home before a
++plan as `/home#new`, /start's two questions as `/start#time` and `/start#plan`, Begin, then the next evening's Home and
++chat, every tap from that one restored state), so the model reaches the chapter by the coach card ("Play tonight") or
++the plan's "Begin chapter #" and goes through onboarding. The runner answers /start from the person's own need (the
++chat's flip) and length (maxMin), rolls J456's per-screen back rate on every screen (a look back, or on the first screen
++a look at one thing and back), and only counts a tap as `tried` when it did not navigate. The panel replays a person's
++days on one page with the page clock on each day, and counts view steps only. Held notes are in the board's sample
++(`heldNotes`) and shown on the board under the run's label (`SimulationHeldNotes.tsx`).
+diff --git a/docs/simulation/board/series-b/lib/app/panel.mjs b/docs/simulation/board/series-b/lib/app/panel.mjs
+index e11a176..2790439 100644
+--- a/docs/simulation/board/series-b/lib/app/panel.mjs
++++ b/docs/simulation/board/series-b/lib/app/panel.mjs
+@@ -33,36 +33,48 @@ const unlock = async (page) => page.addInitScript((pw) => {
+ }, password)
+ 
+ const rows = []
++// J458 (READINESS item 8): one page per person for all their days, so the app's own state (the plan begun on day 1,
++// the chapters played) carries from day to day as it does for the model; the page's clock is set to each day's first
++// event (the map's day 1 is CLOCK's date), so "tonight" and "played today" are the model's day, not the wall clock's.
++const BASE = Date.parse('2026-12-21T00:00:00Z')
+ for (const pid of who) {
+   const events = sample.persons[pid].events
+   const days = [...new Set(events.map((e) => e.day))].sort((x, y) => x - y).slice(0, nDays)
++  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, timezoneId: 'UTC' })
++  const page = await ctx.newPage()
++  await unlock(page)
++  page.setDefaultTimeout(30000)
++  const first = events.find((e) => e.day === days[0])
++  await page.clock.install({ time: new Date(BASE + (days[0] - 1) * 86400000 + first.ms) })
++  await page.goto(`${url}/__sim/app.html`)
+   for (const day of days) {
+-    const page = await b.newPage({ viewport: { width: 402, height: 874 } })
+-    await unlock(page)
+-    page.setDefaultTimeout(30000)
+-    await page.goto(`${url}/__sim/app.html`)
+-    const r = await page.evaluate(async ({ events, day }) => {
++    const signIn = day === days[0]
++    const d0 = events.find((e) => e.day === day)
++    if (!signIn) await page.clock.setSystemTime(new Date(BASE + (day - 1) * 86400000 + d0.ms))
++    const r = await page.evaluate(async ({ events, day, signIn }) => {
+       const { appSteps } = await import('/src/sim/app/merged.ts')
+-      const { steps } = appSteps(events.filter((e) => e.day === day), true)
++      const { steps } = appSteps(events.filter((e) => e.day === day), signIn)
+       const msg = (type) => new Promise((res) => { const on = (e) => { if (e.data?.type === type) { window.removeEventListener('message', on); res(e.data) } }; window.addEventListener('message', on) })
+-      // The driver announced itself before we listened; LOAD is idempotent.
++      // The driver announced itself before we listened; LOAD is idempotent and starts the day's steps at 0.
+       window.postMessage({ type: 'aurelia-sim-app:load', steps }, location.origin)
+       const out = []
+       for (let i = 0; i < steps.length; i++) {
+         const done = msg('aurelia-sim-app:done')
+         window.postMessage({ type: 'aurelia-sim-app:go', to: i, fast: true }, location.origin)
+         const d = await Promise.race([done, new Promise((res) => setTimeout(() => res({ at: i, route: '?', found: 'timeout' }), 8000))])
+-        out.push({ i, kind: steps[i].kind, page: steps[i].page, label: steps[i].label ?? null, route: d.route, found: d.found })
++        out.push({ i, kind: steps[i].kind, back: steps[i].line === 'Goes back', page: steps[i].page, label: steps[i].label ?? null, route: d.route, found: d.found })
+       }
+       return out
+-    }, { events, day })
+-    if (pid === who[0] && day === days[0]) await page.screenshot({ path: resolve(OUT, 'shots', `panel-${pid}-day${day}.png`) })
+-    await page.close()
+-    const real = r.slice(2) // after the replay's own sign-in
++    }, { events, day, signIn })
++    if (pid === who[0] && signIn) await page.screenshot({ path: resolve(OUT, 'shots', `panel-${pid}-day${day}.png`) })
++    const real = r.slice(signIn ? 2 : 0) // after the replay's own sign-in
+     const screens = real.filter((s) => s.kind === 'screen' || s.kind === 'open')
+     const tapsR = real.filter((s) => s.kind === 'tap')
+     const modelViews = events.filter((e) => e.day === day && e.type === 'view').length
+-    const realViews = new Set(screens.filter((s) => s.route === s.page).map((s, k) => `${k}`)).size
++    // J458 measurement fix: the model counts screen views (`view` events). An `open` step and the view of the screen it
++    // opens on are one screen, and so are a back step ("Goes back") and the view it returns to; the real side counts
++    // the view steps only (J457 counted all three, one or more extra per session).
++    const realViews = screens.filter((s) => s.kind === 'screen' && !s.back && s.route === s.page).length
+     rows.push({
+       pid, day,
+       routeAgreement: screens.length ? screens.filter((s) => s.route === s.page).length / screens.length : null,
+@@ -72,6 +84,7 @@ for (const pid of who) {
+     })
+     console.log(`panel ${pid} day ${day}: route ${rows.at(-1).routeAgreement?.toFixed(2)} · taps by name ${rows.at(-1).tapFoundByName?.toFixed(2)}`)
+   }
++  await ctx.close()
+ }
+ const mean = (k) => { const xs = rows.map((r) => r[k]).filter((x) => x != null); return xs.length ? xs.reduce((a, c) => a + c, 0) / xs.length : null }
+ const sps = mean('modelViews') - mean('realViews')
+diff --git a/docs/simulation/board/series-b/lib/app/run.mjs b/docs/simulation/board/series-b/lib/app/run.mjs
+index 6e53f61..9e24290 100644
+--- a/docs/simulation/board/series-b/lib/app/run.mjs
++++ b/docs/simulation/board/series-b/lib/app/run.mjs
+@@ -79,7 +79,7 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
+     [resolve(out, 'manifest.json')]: manifest,
+     [resolve(out, 'gate.json')]: { findings: gateBad, seeds: gate },
+     [resolve(out, 'held-notes.json')]: held,
+-    [resolve(ROOT, `src/sim/app/samples/${cfg.key}.json`)]: { about: `${cfg.label}: the board seed (${A.boardSeed}) of the app layer, per person. Written by lib/app/run.mjs; never hand-edited.`, key: cfg.key, label: cfg.label, seed: A.boardSeed, days: A.days, chatIteration: 'series-b-iteration-8a1', persons: board },
++    [resolve(ROOT, `src/sim/app/samples/${cfg.key}.json`)]: { about: `${cfg.label}: the board seed (${A.boardSeed}) of the app layer, per person. Written by lib/app/run.mjs; never hand-edited.`, key: cfg.key, label: cfg.label, seed: A.boardSeed, days: A.days, chatIteration: 'series-b-iteration-8a1', persons: board, heldNotes: held },
+   }
+   let same = true
+   for (const [f, v] of Object.entries(files)) {
+diff --git a/docs/simulation/board/series-b/lib/app/runner.mjs b/docs/simulation/board/series-b/lib/app/runner.mjs
+index 81961a9..045e2f2 100644
+--- a/docs/simulation/board/series-b/lib/app/runner.mjs
++++ b/docs/simulation/board/series-b/lib/app/runner.mjs
+@@ -35,7 +35,7 @@ export function chatPlan(exp) {
+       for (const r of c.reminders) { const m = r.text.match(/sent at (\d\d:\d\d)/); at(r.day).reminders.push({ ch: c.n, time: m ? m[1] : slot }) }
+     }
+     const lastDay = Math.max(...p.chapters.flatMap((c) => c.play.attempts.map((a) => a.day)))
+-    out[p.id] = { id: p.id, name: p.name, days, end: { ...p.end, day: lastDay }, slot: days[1]?.attempts[0]?.slot ?? '20:30' }
++    out[p.id] = { id: p.id, name: p.name, flip: p.flip, maxMin: p.maxMin, days, end: { ...p.end, day: lastDay }, slot: days[1]?.attempts[0]?.slot ?? '20:30' }
+   }
+   return out
+ }
+@@ -53,14 +53,33 @@ function tappable(page) {
+   return els
+ }
+ 
++/** J458: the way to the chapter. In the real state only the plan's own buttons play tonight's chapter (Home's and the
++ * chat's coach card "Play tonight", /start's "Begin chapter #"); a catalogue "Play …" or "Play again" link opens the
++ * player on another recording, so it is not a way to the chapter. A screen without one heads for Home's coach card. */
++const CHAPTER_WAY = /^(Play tonight|Begin chapter #)$/
++const PLAY = '/play/:slug'
++const hasChapterWay = (p) => tappable(p).some((e) => CHAPTER_WAY.test(e.name) && nextOf(W, p, `${e.role}:${e.name}`) === PLAY)
++let BEGUN = false // set per session: before a plan is begun the way to the chapter is /start's plan, after it Home
++const goalAt = (p, goal) => (goal === PLAY && !hasChapterWay(p) ? (BEGUN ? (p === '/home' ? goal : '/home') : '/start#plan') : goal)
++/** Does tapping `e` on `p` bring the person closer to `goal`? */
++function closer(p, e, goal) {
++  const to = nextOf(W, p, `${e.role}:${e.name}`)
++  if (!to) return false
++  if (goal === PLAY && to === PLAY) return CHAPTER_WAY.test(e.name)
++  const g = goalAt(p, goal)
++  return taps(W, to, g) < taps(W, p, g)
++}
++
+ /** One session: open on `entry`, reach each goal in turn, then leave. Returns events and how it ended. */
+ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) {
+   const { pol, rand, ev } = ctx
++  BEGUN = Boolean(ctx.begun)
+   let t = start, page = entry, ended = 'left'
+   const seen = ctx.seen
+   const push = (e) => ev.push({ sid, day, ms: Math.round(t), path: SAMPLE[e.page] ?? e.page, ...e })
+   push({ type: 'open', page, path: SAMPLE[page] ?? page, from })
+-  const view = (p) => { seen.add(p); push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p) }) }
++  let arrivals = 0, glancedAt = -1
++  const view = (p) => { seen.add(p); arrivals++; push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p) }) }
+   view(page)
+   // J456 (NATURAL-USE.md §2): reading time for the share of words read, then the choice (Hick–Hyman), at night slower.
+   const dwell = () => {
+@@ -72,6 +91,27 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin })
+     if (rand() < pol.use.scrollFirst) { t += 600 + rand() * 900; push({ type: 'scroll', page, why: 'looks before tapping' }) }
+   }
+   const history = [page]
++  // J458 / U5: J456's backTapPerScreen is a per-screen rate (NATURAL-USE.md §2, rule 5). Until J458 it was rolled only
++  // on a screen that was not the first one and not yet the goal, so a one- or two-screen session could never have one.
++  // Now each screen a person arrives on (not the player, where they are listening) rolls it once: with a screen behind
++  // them they go back to it ("a look back"); on the first screen they open one thing that does not lead to the goal
++  // (the coach card's path, a recent chat, a tab) and come back ("a look, then back"). No new rate: the same parameter.
++  const glance = (goal) => {
++    if (page === '/play/:slug' || glancedAt === arrivals) return false
++    glancedAt = arrivals
++    if (rand() >= pol.use.back) return false
++    if (history.length > 1) { history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look back' }); view(page); glancedAt = arrivals; return true }
++    const looks = tappable(page).filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && to !== PLAY && !to.startsWith('/start') && W.screens.has(to) && !(goal && closer(page, e, goal)) })
++    if (!looks.length) return false
++    const e = looks[Math.floor(rand() * looks.length)], to = nextOf(W, page, `${e.role}:${e.name}`)
++    push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: e.name, role: e.role, fx: 'navigated', to, why: 'a look', ...(e.edgeOnly ? { edgeOnly: true } : {}) })
++    t += pol.use.minActionMs + rand() * 600
++    const from = page
++    page = to; view(page); dwell()
++    page = from; t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look, then back' }); view(page)
++    glancedAt = arrivals
++    return true
++  }
+   for (const goal of goals) {
+     let budget = 8
+     while (page !== goal && budget-- > 0) {
+@@ -79,16 +119,16 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin })
+       const s = W.screens.get(page)
+       if (!s) break
+       const els = tappable(page)
+-      const here = taps(W, page, goal)
+-      // J456: a back tap while exploring (a detour), on a screen that is not where they started.
+-      if (history.length > 1 && rand() < pol.use.back) { history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look back' }); view(page); continue }
++      const here = taps(W, page, goalAt(page, goal))
++      // J456 rule 5 (J458: on every screen, the first one included): a back tap or a look at something, then back.
++      if (glance(goal)) { budget++; continue }
+       let pick = null, why = ''
+       const crowded = els.length >= 20
+       if (rand() < pol.use.misTap) { pick = els[Math.floor(rand() * els.length)]; why = 'mis-tap' }
+       else if (crowded && rand() < (1 - pol.use.readShare) * 0.15) {
+         // A wrong turn (J457, A-use addition): skimming a crowded screen, a plausible link that does not lead closer;
+         // the next screen then has nothing on the way, and they come back.
+-        const wrong = els.filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && !(taps(W, to, goal) < here) })
++        const wrong = els.filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && !closer(page, e, goal) })
+         if (wrong.length) { pick = wrong[Math.floor(rand() * wrong.length)]; why = 'wrong turn' }
+       }
+       else {
+@@ -96,14 +136,15 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin })
+         els.forEach((e, i) => {
+           const via = `${e.role}:${e.name}`, to = nextOf(W, page, via)
+           let sc = rand() * 2 - 60 * (ctx.tried.get(`${page}|${via}`) ?? 0)
+-          if (to && taps(W, to, goal) < here) sc += 100
++          if (closer(page, e, goal)) sc += 100
++          if (ctx.answers?.[page] && e.name.startsWith(ctx.answers[page])) sc += 50 // their own answer to the question
+           if (to && !seen.has(to)) sc += 4 * pol.traits.explore
+           if (i > 14) sc -= 1.5 * (1 - pol.use.patience) // below the fold: less likely
+-          if (sc > best) { best = sc; pick = e; why = sc >= 100 ? 'goal' : to && !seen.has(to) ? 'new screen' : 'browsing' }
++          if (sc > best) { best = sc; pick = e; why = closer(page, e, goal) ? 'goal' : to && !seen.has(to) ? 'new screen' : 'browsing' }
+         })
+       }
+       if (!pick) break
+-      if (why !== 'mis-tap' && why !== 'wrong turn' && !(nextOf(W, page, `${pick.role}:${pick.name}`) && taps(W, nextOf(W, page, `${pick.role}:${pick.name}`), goal) < here)) {
++      if (why !== 'mis-tap' && why !== 'wrong turn' && !closer(page, pick, goal)) {
+         // Nothing here leads closer: back the way they came, or give up.
+         if (history.length > 1 && here === Infinity) { history.pop(); page = history.at(-1); push({ type: 'back', page }); view(page); continue }
+         if (rand() < pol.traits.explore * 0.5 && !ctx.tried.get(`${page}|${pick.role}:${pick.name}`)) { /* a look around before giving up */ } else break
+@@ -116,7 +157,9 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin })
+       // The map knows navigation, sheets and options. Any other element the map read is interactive (it changes
+       // something on the screen); a mis-tap lands beside its target and does nothing (a dead tap).
+       const fx = why === 'mis-tap' ? 'nothing' : to ? 'navigated' : opt ? 'changed' : 'changed'
+-      ctx.tried.set(`${page}|${via}`, (ctx.tried.get(`${page}|${via}`) ?? 0) + 1)
++      // J458: `tried` counts taps that did not take the person anywhere (graph.mjs's rule), so a way that worked is
++      // still the way when they come back later the same day.
++      if (fx !== 'navigated') ctx.tried.set(`${page}|${via}`, (ctx.tried.get(`${page}|${via}`) ?? 0) + 1)
+       push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, ...(to && fx !== 'nothing' ? { to } : {}), why, ...(pick.edgeOnly ? { edgeOnly: true } : {}) })
+       t += pol.use.minActionMs + rand() * 600
+       if (fx === 'nothing') {
+@@ -141,10 +184,17 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin })
+     if (goal === '/chat' && checkin === 'coach') { push({ type: 'handoff', page, surface: 'chat', why: rand() < pol.use.typesFirst ? 'types in the chat (the thread’s words)' : 'reads the coach moment, taps' }) }
+   }
+   dwell()
++  if (page !== '/play/:slug' && glance(null)) dwell() // the same per-screen roll on the screen they leave from
+   push({ type: 'leave', page })
+   return { t, ended, last: page }
+ }
+ 
++/** J458: how a person answers /start's two questions (taps, no typing): the goal from their own need (the chat
++ * simulation's flip), the length the largest of 5 / 10 / 15 that fits their maxMin (at least 5). The map names the three
++ * lengths alike (`# min`, digits normalised), so the length is the one element. */
++const KICK = { sleep: 'Sleep better', stress: 'Feel less stressed', anxiety: 'Worry less', 'low-mood': 'Lift a low mood' }
++export const answersOf = (C) => ({ '/start': KICK[C.flip] ?? null })
++
+ const DETOURS = ['/wellness', '/explore', '/profile', '/sessions', '/settings', '/notifications']
+ 
+ /** One person on one app seed over D days. */
+@@ -153,33 +203,41 @@ export function runPerson(seed, pid, days, chat = CHAT) {
+   const C = chat[pid]
+   const ev = [], sessions = []
+   const seen = new Set()
++  let begun = false
+   for (let day = 1; day <= days; day++) {
+     const rand = rng(seedOf(seed, pid, day))
+-    const ctx = { pol, rand, ev, seen, tried: new Map() }
++    const ctx = { pol, rand, ev, seen, tried: new Map(), answers: answersOf(C), begun }
+     const today = C.days[day] ?? { attempts: [], reminders: [] }
+     const ok = today.attempts.find((a) => a.ok)
+     const missed = today.attempts.find((a) => !a.ok)
+     const after = day > C.end.day
+     const plans = []
+-    if (day === 1) plans.push({ start: pol.use.playAt * 60000, entry: '/welcome', from: 'first open', goals: ['/start', '/chat', ...(ok ? ['/play/:slug'] : [])], listen: ok?.minutes, checkin: ok ? 'after' : 'coach' })
++    // J458 (READINESS item 8): the real state. Day 1 goes through /start's two questions to the plan; Begin plays
++    // chapter 1 only when the chat says it was played that day. Until a plan is begun Home is `/home#new` (no coach
++    // card), so a person who has not begun yet opens there; afterwards Home's coach card ("Play tonight") is the way to
++    // the chapter, and a reminder lands in the person's own chat, which has no Play of its own.
++    const home = begun ? '/home' : '/home#new'
++    if (day === 1) plans.push({ start: pol.use.playAt * 60000, entry: '/welcome', from: 'first open', goals: ok ? ['/start#plan', '/play/:slug'] : ['/start#plan', '/chat'], listen: ok?.minutes, checkin: ok ? 'after' : 'coach' })
+     else if (ok) {
+       const rem = today.reminders[0]
+       const viaReminder = rem && rand() < pol.use.openFromReminder
+-      plans.push({ start: (viaReminder ? hm(rem.time) : pol.use.playAt * 60000) + Math.round(rand() * 20 * 60000), entry: viaReminder ? '/chat' : '/home', from: viaReminder ? 'reminder' : 'habit', goals: [...(viaReminder ? [] : ['/chat']), '/play/:slug'], listen: ok.minutes, checkin: 'after' })
++      plans.push({ start: (viaReminder ? hm(rem.time) : pol.use.playAt * 60000) + Math.round(rand() * 20 * 60000), entry: viaReminder && begun ? '/chat' : home, from: viaReminder ? 'reminder' : 'habit', goals: [...(begun ? [] : ['/start#plan']), '/play/:slug'], listen: ok.minutes, checkin: 'after' })
+     } else if (missed || today.reminders.length) {
+       const rem = today.reminders[0]
+       if (rem && rand() < pol.use.openFromReminder * 0.5) plans.push({ start: hm(rem.time) + Math.round(rand() * 30 * 60000), entry: '/chat', from: 'reminder', goals: [], checkin: 'coach' })
+     } else if (!after && rand() < pol.use.habitOpen) {
+-      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [DETOURS[Math.floor(rand() * 3)]] })
++      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: home, from: 'habit', goals: [DETOURS[Math.floor(rand() * 3)]] })
+     } else if (after && C.end.outcome === 'care' && day === C.end.day + 1) {
+-      plans.push({ start: pol.use.chatAt * 60000, entry: '/home', from: 'after the referral', goals: ['/help-now'] })
++      plans.push({ start: pol.use.chatAt * 60000, entry: home, from: 'after the referral', goals: ['/help-now'] })
+     } else if (after && rand() < pol.use.habitOpen * Math.pow(0.6, day - C.end.day)) {
+-      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [] })
++      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: home, from: 'habit', goals: [] })
+     }
+     // A detour after the chapter (openness), the way people look around once the thing they came for is done.
+     if (plans.length && plans[0].goals.length && rand() < pol.traits.explore * 0.6) plans[0].goals.push(DETOURS[Math.floor(rand() * DETOURS.length)])
+     let k = 0, lastEnd = -Infinity
+-    while (plans.length && k < pol.use.sessionsCap) {
++    // The cap holds for optional sessions; a return on a day the chat says was played may go two past it (J458: the
++    // onboarding steps give abandonPerFlowStep more chances on day 1), so the two surfaces keep agreeing.
++    while (plans.length && (k < pol.use.sessionsCap || (k < pol.use.sessionsCap + 2 && ok && plans[0].goals.includes(PLAY)))) {
+       const pl = plans.shift()
+       const sid = `${pid}-${day}-${k++}`
+       const n0 = ev.length
+@@ -189,8 +247,10 @@ export function runPerson(seed, pid, days, chat = CHAT) {
+       sessions.push({ sid, day, from: pl.from, ended: r.ended, last: r.last, views: ev.slice(n0).filter((e) => e.type === 'view').length, start: Math.max(pl.start, 0), end: Math.round(r.t), played })
+       // A chapter the chat says was played that day and the app session did not reach: they come back later the same
+       // day (J456 returnLaterSameDay, here certain, because the chat already decided they played).
+-      if (ok && !played && pl.goals.includes('/play/:slug')) plans.push({ ...pl, start: r.t + (30 + Math.round(rand() * 90)) * 60000, entry: '/home', from: 'came back later', goals: ['/chat', '/play/:slug'] })
+-      else if (!plans.length && r.ended !== 'left' && rand() < pol.use.returnSameDay) plans.push({ start: r.t + (20 + Math.round(rand() * 120)) * 60000, entry: '/home', from: 'came back later', goals: [] })
++      if (played) { begun = true; ctx.begun = true }
++      const h2 = begun ? '/home' : '/home#new'
++      if (ok && !played && pl.goals.includes('/play/:slug')) plans.push({ ...pl, start: r.t + (30 + Math.round(rand() * 90)) * 60000, entry: h2, from: 'came back later', goals: [...(begun ? [] : ['/start#plan']), '/play/:slug'] })
++      else if (!plans.length && r.ended !== 'left' && rand() < pol.use.returnSameDay) plans.push({ start: r.t + (20 + Math.round(rand() * 120)) * 60000, entry: h2, from: 'came back later', goals: [] })
+     }
+   }
+   return { seed, pid, policy: pol, events: ev, sessions, chat: { end: C.end, playedDays: Object.entries(C.days).filter(([, d]) => d.attempts.some((a) => a.ok)).map(([d]) => Number(d)).filter((d) => d <= days) } }
+diff --git a/docs/simulation/board/series-b/lib/app/world.mjs b/docs/simulation/board/series-b/lib/app/world.mjs
+index f2c6c16..f9fde24 100644
+--- a/docs/simulation/board/series-b/lib/app/world.mjs
++++ b/docs/simulation/board/series-b/lib/app/world.mjs
+@@ -13,12 +13,14 @@ export const MAP_FILE = resolve(here, '../../../../app-explore/app-map.json')
+ 
+ /** One concrete address per route pattern (the replay drives the real app with it). */
+ export const SAMPLE = Object.fromEntries(ROUTES.map((r) => [r.pattern, r.sample]))
++// J458 (READINESS item 8): the real-state steps map.mjs records as their own screens are the same address in the app.
++Object.assign(SAMPLE, { '/home#new': '/home', '/start#time': '/start', '/start#plan': '/start' })
+ 
+ /** The features the business owner asked about (feature discovery reads these, in this order). */
+ export const FEATURES = [
+   { id: 'chat', title: 'The chat (coach)', screens: ['/chat'] },
+   { id: 'player', title: 'The player', screens: ['/play/:slug'] },
+-  { id: 'start', title: 'Start your first StateFlip', screens: ['/start'] },
++  { id: 'start', title: 'Start your first StateFlip', screens: ['/start', '/start#time', '/start#plan'] },
+   { id: 'progress', title: 'Progress', screens: ['/wellness'] },
+   { id: 'discover', title: 'Discover', screens: ['/explore', '/see-all/:shelf', '/challenge/:slug'] },
+   { id: 'me', title: 'Me', screens: ['/profile'] },
+diff --git a/docs/simulation/board/series-b/prereg/drafts/J457-9th-app-draft.md b/docs/simulation/board/series-b/prereg/drafts/J457-9th-app-draft.md
+index 3cd57d2..1bc73b5 100644
+--- a/docs/simulation/board/series-b/prereg/drafts/J457-9th-app-draft.md
++++ b/docs/simulation/board/series-b/prereg/drafts/J457-9th-app-draft.md
+@@ -1,4 +1,4 @@
+-# The 9th with the app layer: pre-registration DRAFT (J457)
++# The 9th with the app layer: pre-registration DRAFT (J457, updated J458)
+ 
+ **DRAFT. Not final, not committed as a run's pre-registration, not run.** The product owner: the 9th is for later. This
+ file has no `.json` twin on purpose, so `run.mjs`'s `prereg` step refuses the config (`lib/configs/9-app-ready.mjs`)
+@@ -18,7 +18,7 @@ J452's ready candidates (`lib/configs/9-ready.mjs` `CANDIDATES`), chosen togethe
+ 
+ The app model (`lib/app/`) on every chat seed (one app seed per chat seed: `seedOf(chatSeed, 'app')`), 10 people × 14
+ days, policy per person from the J448 psychology and the natural-use parameters (J456's `natural-use.json` when it has
+-landed; its hash goes into the app manifest). App metrics (`lib/metrics/app/`): time to first play, screens per
++landed in J456; its hash goes into the app manifest). App metrics (`lib/metrics/app/`): time to first play, screens per
+ session, dead and rage taps, drop-off screen, feature discovery, return days, chapter reach, merged retention.
+ **They are diagnostic in the 9th** (reported, never part of the verdict); the verdict stays rule v3.1 under A-resp on
+ mood, with the exact null and confirmation on fresh seeds.
+@@ -36,6 +36,19 @@ The naturalness gate on every seed (0), the app-log gate on every seed (0; J456'
+ audit, the page probe, the real-app panel against the calibration targets (`docs/simulation/app-explore/CALIBRATION.md`,
+ draft; a miss is reported, never loosened after the fact).
+ 
++## J458 (readiness 10 of 10): what this draft now assumes
++
++- **The map is the real state** (`map.mjs` pass 2b): people go through /start's two questions (their own need and
++  length; taps, no typing) and reach the chapter by the plan's "Begin chapter #" or the coach card's "Play tonight".
++  The map's hash in the app manifest names the version the 9th walks.
++- **The app-log gate includes J456's U1–U8 at zero tolerance.** On the dry run U5 has 2 findings (two people whose own
++  back and mis-tap rates make a three-screen habit session perfect about 9 times in 10). **Open decision for the
++  product owner before this draft becomes final:** (a) keep U5 as it is and accept that the 9th cannot be shown while a
++  person like this is in the panel, (b) U5 judges only people whose parameters can produce a detour often enough (a
++  rule written before the run), or (c) another reading. This draft does not choose; U5's threshold is unchanged.
++- **Calibration targets** (CALIBRATION.md, draft): the dry run met all three (routes 1.00, taps by name 0.83, screens
++  Δ 0.00, the last 0 by construction while routes agree; a stronger screens measure is proposed for the final).
++
+ ## Expected timing
+ 
+-See `docs/reports/app-explore/app-dry/README.md` (measured on the dry run).
++See `docs/reports/app-explore/app-dry/README.md` (measured on the dry run, J458).
+diff --git a/src/admin/data/appExplore/appExplore.test.ts b/src/admin/data/appExplore/appExplore.test.ts
+index 737a613..f530843 100644
+--- a/src/admin/data/appExplore/appExplore.test.ts
++++ b/src/admin/data/appExplore/appExplore.test.ts
+@@ -76,7 +76,8 @@ describe('app explorer: committed outputs (J449)', () => {
+     expect(map.counts.edges).toBe(map.edges.length)
+     expect(map.counts.elements).toBe(map.screens.reduce((n, s) => n + s.elements.length, 0))
+     const patterns = new Set(g.ROUTES.map((r) => r.pattern))
+-    for (const e of map.edges) expect(patterns.has(e.from), `edge from ${e.from}`).toBe(true)
++    // J458: a real-state step (`/home#new`, `/start#time`) is its route's own screen.
++    for (const e of map.edges) expect(patterns.has(e.from.split('#')[0]), `edge from ${e.from}`).toBe(true)
+     expect(g.diffMaps(map, map)).toEqual([])
+     expect(map.screens.some((s) => s.id === 'in:/home')).toBe(true)
+   })
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 7f21810..1a0ada6 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -119,6 +119,7 @@ import { dayLabel, offerDay, routineOf, stampChapter } from '../data/simulation/
+ import type { AppRunSample, ChatMark } from '../../sim/app/merged'
+ import { BUILD_AGENTS, BUILD_LABEL, clockAt, toAllScreen, toScreen, withBuilds, type SimScreen, type SimStep } from '../data/simulation/toThread'
+ import { SIM_FRAME_URL, SIM_READY, SIM_SCREEN, isFromFrame } from '../../sim/protocol'
++import { HeldNotesCard } from './SimulationHeldNotes'
+ 
+ /**
+  * Admin → Simulation Board (U292, J398): the main place to read a simulation iteration.
+@@ -1403,6 +1404,7 @@ export function SimulationBoardPage() {
+               {appRun.label} · app seed {appRun.seed} · the chat is {appRun.chatIteration}
+             </p>
+           )}
++          {appRun?.heldNotes && <HeldNotesCard notes={appRun.heldNotes} />}
+           <Board d={data.d} it={it} tab={tab} setTab={setTab} appRun={appRun} />
+         </>
+       ) : (
+diff --git a/src/admin/pages/SimulationHeldNotes.tsx b/src/admin/pages/SimulationHeldNotes.tsx
+new file mode 100644
+index 0000000..35bdba7
+--- /dev/null
++++ b/src/admin/pages/SimulationHeldNotes.tsx
+@@ -0,0 +1,56 @@
++import { NotebookPen } from 'lucide-react'
++import type { HeldNotes } from '../../sim/app/merged'
++
++/**
++ * J458 (READINESS item 9): the app run's held notes on the Simulation Board, admin and staging only (the board is
++ * behind RELEASES.simulationBoard). UI findings from the app model, shown as notes, never as changes to the consumer
++ * app (standing rule). Read from the run's sample (`src/sim/app/samples/<key>.json`, written by lib/app/run.mjs from
++ * the same object as `held-notes.json`).
++ */
++export function HeldNotesCard({ notes }: { notes: HeldNotes }) {
++  const dead = Object.entries(notes.deadTapsByScreen).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
++  const max = Math.max(1, ...dead.map(([, n]) => n))
++  const edge = Object.entries(notes.edgeOnly.taps).sort((a, b) => b[1] - a[1])
++  return (
++    <section className="mt-12 rounded-12 border border-adm-line bg-adm-surface p-12" aria-label="Held notes" data-held-notes="">
++      <h2 className="mb-6 flex items-center gap-6 text-12 font-semibold uppercase tracking-[0.04em] text-adm-muted">
++        <NotebookPen size={12} aria-hidden="true" /> Held notes · this app run
++      </h2>
++      <p className="mb-10 text-12 text-adm-ink-2">{notes.about}</p>
++      <div className="grid gap-12 lg:grid-cols-3">
++        <div className="min-w-0">
++          <h3 className="mb-6 text-12 font-semibold text-adm-ink">Dead taps by screen</h3>
++          {dead.length ? (
++            <ul className="grid gap-4" data-held-dead="">
++              {dead.map(([page, n]) => (
++                <li key={page} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-8 text-12">
++                  <span className="min-w-0">
++                    <code className="block truncate text-adm-ink">{page}</code>
++                    <span className="mt-2 block h-4 rounded-full bg-[#F2B705]" style={{ width: `${Math.round((n / max) * 100)}%` }} aria-hidden="true" />
++                  </span>
++                  <span className="tabular-nums text-adm-muted">{n}</span>
++                </li>
++              ))}
++            </ul>
++          ) : <p className="text-12 text-adm-muted">None.</p>}
++        </div>
++        <div className="min-w-0">
++          <h3 className="mb-6 text-12 font-semibold text-adm-ink">Map coverage · taps on edges the screen read missed</h3>
++          {edge.length ? (
++            <ul className="grid gap-4" data-held-edge="">
++              {edge.map(([k, n]) => <li key={k} className="flex justify-between gap-8 text-12"><code className="min-w-0 break-words text-adm-ink">{k}</code><span className="tabular-nums text-adm-muted">{n}</span></li>)}
++            </ul>
++          ) : <p className="text-12 text-adm-muted" data-held-edge="0">None: every tap was on an element the map read on its screen.</p>}
++        </div>
++        <div className="min-w-0">
++          <h3 className="mb-6 text-12 font-semibold text-adm-ink">Screens nobody reached</h3>
++          {notes.neverReached.length ? (
++            <ul className="flex flex-wrap gap-4" data-held-never="">
++              {notes.neverReached.map((p) => <li key={p}><code className="rounded-full bg-adm-hover px-8 py-2 text-12 text-adm-ink">{p}</code></li>)}
++            </ul>
++          ) : <p className="text-12 text-adm-muted">None.</p>}
++        </div>
++      </div>
++    </section>
++  )
++}
+diff --git a/src/admin/pages/appExploration.ts b/src/admin/pages/appExploration.ts
+index 5cb2df9..1b0f377 100644
+--- a/src/admin/pages/appExploration.ts
++++ b/src/admin/pages/appExploration.ts
+@@ -15,7 +15,7 @@ export const APP_MAP_SUMMARY = {
+   ],
+ }
+ 
+-/** The ten items of docs/simulation/app-explore/READINESS.md, in its order (status J457 / U350). */
++/** The ten items of docs/simulation/app-explore/READINESS.md, in its order (status J458 / U351). */
+ export const READINESS: { item: string; size: string; done: boolean }[] = [
+   { item: 'Model runner on the app map', size: '1 d', done: true },
+   { item: 'Persona policies per trait', size: '1 d', done: true },
+@@ -24,8 +24,8 @@ export const READINESS: { item: string; size: string; done: boolean }[] = [
+   { item: 'Metrics modules', size: '1 d', done: true },
+   { item: 'Calibration targets', size: '½ d', done: true },
+   { item: 'Real-app panel runner', size: '½ d', done: true },
+-  { item: 'Map coverage', size: '½ d', done: false },
+-  { item: 'Held-notes channel', size: '¼ d', done: false },
++  { item: 'Map coverage', size: '½ d', done: true },
++  { item: 'Held-notes channel', size: '¼ d', done: true },
+   { item: 'Map check in the pipeline', size: '¼ d', done: true },
+ ]
+ 
+diff --git a/src/sim/app/ReplayDriver.tsx b/src/sim/app/ReplayDriver.tsx
+index 862b85c..52fb184 100644
+--- a/src/sim/app/ReplayDriver.tsx
++++ b/src/sim/app/ReplayDriver.tsx
+@@ -15,7 +15,9 @@ function findTarget(label: string, x?: number, y?: number): HTMLElement | null {
+     if (el.closest('.fixed.inset-x-0.top-0.h-28, [aria-hidden="true"], [inert], [data-sim-replay-ui]')) continue
+     const r = el.getBoundingClientRect()
+     if (r.width === 0 || r.height === 0) continue
+-    if (accessibleName(el) !== label) continue
++    // J458: the app map stores names with digits as # ("# min", "#h ago"), so a label with # matches its live name with the digits in.
++    const name = accessibleName(el)
++    if (name !== label && !(label.includes('#') && name.replace(/\d+/g, '#') === label)) continue
+     const d = x == null || y == null ? 0 : Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 + window.scrollY - y)
+     if (d < bestD) { bestD = d; best = el }
+   }
+diff --git a/src/sim/app/merged.ts b/src/sim/app/merged.ts
+index 668ce94..59dbf2c 100644
+--- a/src/sim/app/merged.ts
++++ b/src/sim/app/merged.ts
+@@ -29,7 +29,9 @@ export type AppEvent = {
+ }
+ 
+ export type AppRunPerson = { policy: { mbti?: string; traits: Record<string, number>; use: Record<string, number>; source: string }; sessions: { sid: string; day: number; from: string; ended: string; views: number }[]; events: AppEvent[] }
+-export type AppRunSample = { about: string; key: string; label: string; seed: string; days: number; chatIteration: string; persons: Record<string, AppRunPerson> }
++/** J458 (READINESS item 9): UI findings from the app model, held as notes (never app changes). Same object as `held-notes.json`. */
++export type HeldNotes = { about: string; deadTapsByScreen: Record<string, number>; edgeOnly: { about: string; taps: Record<string, number> }; neverReached: string[] }
++export type AppRunSample = { about: string; key: string; label: string; seed: string; days: number; chatIteration: string; persons: Record<string, AppRunPerson>; heldNotes?: HeldNotes }
+ 
+ /** One chat step of the iteration's thread, with its stamp. */
+ export type ChatMark = { ch: number; i: number; day: number; at: number; line: string }

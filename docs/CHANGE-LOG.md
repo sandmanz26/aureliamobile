@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — App readiness closed: U5 at the model, the map's real state, held notes on the board (U351, J458)
+
+- U351 (J458): simulation library, admin Simulation Board and App exploration page, `web_app` and `admin_cms`; not `web_prod`. The app model rolls J456's back rate on every screen; `map.mjs` reads the real state (`/home#new`, /start's two questions, the next evening's coach card and chat); the panel replays a person's days on one page; the board shows the run's held notes under its label. Dry run again (not the 9th); READINESS 10/10; U5 2 findings left as a product-owner decision. No consumer screen changed (the replay driver runs only in the board's frame); `mobile_app` not affected.
+
 ### 2026-12-21 — The app layer for the 9th and the board's phone app ↔ chat (U350, J457)
 
 - U350 (J457): simulation library, admin Simulation Board and App exploration page, `web_app` and `admin_cms`; not `web_prod`. The app model (`docs/simulation/board/series-b/lib/app/`, `lib/metrics/app/`), the merged app + chat timeline (`src/sim/app/merged.ts`), the board's phone switching between the real app and the chat for an app-exploration run (`/admin/simulation?app=app-dry`; chat-only runs unchanged), a calibration panel, `run.mjs` steps `mapcheck` / `app` / `panel`, a dry run in `docs/reports/app-explore/app-dry/`, and the 9th ready but not run. No consumer screen changed; `mobile_app` not affected (admin and simulation only).
