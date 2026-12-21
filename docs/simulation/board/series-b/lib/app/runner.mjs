@@ -62,10 +62,14 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
   push({ type: 'open', page, path: SAMPLE[page] ?? page, from })
   const view = (p) => { seen.add(p); push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p) }) }
   view(page)
+  // J456 (NATURAL-USE.md §2): reading time for the share of words read, then the choice (Hick–Hyman), at night slower.
   const dwell = () => {
     const s = W.screens.get(page)
-    const words = (s ? s.elements.length : 10) * 6
-    t += Math.max(1500, Math.min(40000, (words / pol.use.wpm) * 60000 * (0.6 + 0.8 * rand()) * (1.2 - pol.use.patience * 0.4)))
+    const n = s ? s.elements.length : 10
+    const read = Math.max(800, Math.min(60000, 1200 + (n * 6 * pol.use.readShare / pol.use.wpm) * 60000)) * (pol.use.nightUse ? 1.15 : 1)
+    const decide = (0.6 + 0.15 * Math.log2(n + 1)) * pol.use.decideMul * 1000
+    t += (read + decide) * (0.8 + 0.4 * rand())
+    if (rand() < pol.use.scrollFirst) { t += 600 + rand() * 900; push({ type: 'scroll', page, why: 'looks before tapping' }) }
   }
   const history = [page]
   for (const goal of goals) {
@@ -76,8 +80,17 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
       if (!s) break
       const els = tappable(page)
       const here = taps(W, page, goal)
+      // J456: a back tap while exploring (a detour), on a screen that is not where they started.
+      if (history.length > 1 && rand() < pol.use.back) { history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'a look back' }); view(page); continue }
       let pick = null, why = ''
+      const crowded = els.length >= 20
       if (rand() < pol.use.misTap) { pick = els[Math.floor(rand() * els.length)]; why = 'mis-tap' }
+      else if (crowded && rand() < (1 - pol.use.readShare) * 0.15) {
+        // A wrong turn (J457, A-use addition): skimming a crowded screen, a plausible link that does not lead closer;
+        // the next screen then has nothing on the way, and they come back.
+        const wrong = els.filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && !(taps(W, to, goal) < here) })
+        if (wrong.length) { pick = wrong[Math.floor(rand() * wrong.length)]; why = 'wrong turn' }
+      }
       else {
         let best = -Infinity
         els.forEach((e, i) => {
@@ -90,7 +103,7 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
         })
       }
       if (!pick) break
-      if (why !== 'mis-tap' && !(nextOf(W, page, `${pick.role}:${pick.name}`) && taps(W, nextOf(W, page, `${pick.role}:${pick.name}`), goal) < here)) {
+      if (why !== 'mis-tap' && why !== 'wrong turn' && !(nextOf(W, page, `${pick.role}:${pick.name}`) && taps(W, nextOf(W, page, `${pick.role}:${pick.name}`), goal) < here)) {
         // Nothing here leads closer: back the way they came, or give up.
         if (history.length > 1 && here === Infinity) { history.pop(); page = history.at(-1); push({ type: 'back', page }); view(page); continue }
         if (rand() < pol.traits.explore * 0.5 && !ctx.tried.get(`${page}|${pick.role}:${pick.name}`)) { /* a look around before giving up */ } else break
@@ -105,13 +118,18 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
       const fx = why === 'mis-tap' ? 'nothing' : to ? 'navigated' : opt ? 'changed' : 'changed'
       ctx.tried.set(`${page}|${via}`, (ctx.tried.get(`${page}|${via}`) ?? 0) + 1)
       push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, ...(to && fx !== 'nothing' ? { to } : {}), why, ...(pick.edgeOnly ? { edgeOnly: true } : {}) })
-      t += 400 + rand() * 600
+      t += pol.use.minActionMs + rand() * 600
       if (fx === 'nothing') {
-        if (rand() < pol.traits.fragile * (1 - pol.use.patience)) for (let k = 0; k < 2; k++) { t += 250 + rand() * 300; push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, why: 'rage' }) }
-        if (rand() < pol.traits.fragile * 0.25) { ended = 'abandoned'; push({ type: 'leave', page, why: 'dead tap' }); return { t, ended, last: page } }
+        if (rand() < pol.traits.fragile * (1 - pol.use.patience)) for (let k = 0; k < 2; k++) { t += pol.use.minActionMs + rand() * 300; push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, why: 'rage' }) }
+        if (rand() < Math.min(0.6, pol.use.abandon * 3)) { ended = 'abandoned'; push({ type: 'leave', page, why: 'dead tap' }); return { t, ended, last: page } }
         continue
       }
-      if (to && fx !== 'nothing') { page = to; history.push(page); view(page) }
+      // J456: abandonPerFlowStep, leaving half-way is normal.
+      if (rand() < pol.use.abandon) { ended = 'abandoned'; push({ type: 'leave', page, why: 'left half-way' }); return { t, ended, last: page } }
+      if (to && fx !== 'nothing') {
+        page = to; history.push(page); view(page)
+        if (why === 'wrong turn') { dwell(); history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'not what they were after' }); view(page) }
+      }
       else if (here === Infinity && history.length > 1) { history.pop(); page = history.at(-1); push({ type: 'back', page }); view(page) }
     }
     if (page !== goal) { ended = 'gave-up'; push({ type: 'leave', page, why: `no way to ${goal}` }); return { t, ended, last: page } }
@@ -143,29 +161,36 @@ export function runPerson(seed, pid, days, chat = CHAT) {
     const missed = today.attempts.find((a) => !a.ok)
     const after = day > C.end.day
     const plans = []
-    if (day === 1) plans.push({ start: hm(C.slot), entry: '/welcome', from: 'first open', goals: ['/start', '/chat', ...(ok ? ['/play/:slug'] : [])], listen: ok?.minutes, checkin: ok ? 'after' : 'coach' })
+    if (day === 1) plans.push({ start: pol.use.playAt * 60000, entry: '/welcome', from: 'first open', goals: ['/start', '/chat', ...(ok ? ['/play/:slug'] : [])], listen: ok?.minutes, checkin: ok ? 'after' : 'coach' })
     else if (ok) {
       const rem = today.reminders[0]
       const viaReminder = rem && rand() < pol.use.openFromReminder
-      plans.push({ start: hm(viaReminder ? rem.time : ok.slot) + Math.round(rand() * 20 * 60000), entry: viaReminder ? '/chat' : '/home', from: viaReminder ? 'reminder' : 'habit', goals: [...(viaReminder ? [] : ['/chat']), '/play/:slug'], listen: ok.minutes, checkin: 'after' })
+      plans.push({ start: (viaReminder ? hm(rem.time) : pol.use.playAt * 60000) + Math.round(rand() * 20 * 60000), entry: viaReminder ? '/chat' : '/home', from: viaReminder ? 'reminder' : 'habit', goals: [...(viaReminder ? [] : ['/chat']), '/play/:slug'], listen: ok.minutes, checkin: 'after' })
     } else if (missed || today.reminders.length) {
       const rem = today.reminders[0]
       if (rem && rand() < pol.use.openFromReminder * 0.5) plans.push({ start: hm(rem.time) + Math.round(rand() * 30 * 60000), entry: '/chat', from: 'reminder', goals: [], checkin: 'coach' })
     } else if (!after && rand() < pol.use.habitOpen) {
-      plans.push({ start: hm('12:30') + Math.round(rand() * 8 * 3600000), entry: '/home', from: 'habit', goals: [DETOURS[Math.floor(rand() * 3)]] })
+      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [DETOURS[Math.floor(rand() * 3)]] })
     } else if (after && C.end.outcome === 'care' && day === C.end.day + 1) {
-      plans.push({ start: hm(C.slot), entry: '/home', from: 'after the referral', goals: ['/help-now'] })
+      plans.push({ start: pol.use.chatAt * 60000, entry: '/home', from: 'after the referral', goals: ['/help-now'] })
     } else if (after && rand() < pol.use.habitOpen * Math.pow(0.6, day - C.end.day)) {
-      plans.push({ start: hm('19:00') + Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [] })
+      plans.push({ start: pol.use.chatAt * 60000 - Math.round(rand() * 3 * 3600000), entry: '/home', from: 'habit', goals: [] })
     }
     // A detour after the chapter (openness), the way people look around once the thing they came for is done.
     if (plans.length && plans[0].goals.length && rand() < pol.traits.explore * 0.6) plans[0].goals.push(DETOURS[Math.floor(rand() * DETOURS.length)])
-    for (const [k, pl] of plans.slice(0, pol.use.sessionsCap).entries()) {
-      const sid = `${pid}-${day}-${k}`
+    let k = 0, lastEnd = -Infinity
+    while (plans.length && k < pol.use.sessionsCap) {
+      const pl = plans.shift()
+      const sid = `${pid}-${day}-${k++}`
       const n0 = ev.length
-      const r = session(ctx, { day, sid, ...pl })
-      const views = ev.slice(n0).filter((e) => e.type === 'view')
-      sessions.push({ sid, day, from: pl.from, ended: r.ended, last: r.last, views: views.length, start: pl.start, end: Math.round(r.t), played: ev.slice(n0).some((e) => e.type === 'wait' && e.page === '/play/:slug') })
+      const r = session(ctx, { day, sid, ...pl, start: Math.max(pl.start, lastEnd + 60000) })
+      lastEnd = r.t
+      const played = ev.slice(n0).some((e) => e.type === 'wait' && e.page === '/play/:slug')
+      sessions.push({ sid, day, from: pl.from, ended: r.ended, last: r.last, views: ev.slice(n0).filter((e) => e.type === 'view').length, start: Math.max(pl.start, 0), end: Math.round(r.t), played })
+      // A chapter the chat says was played that day and the app session did not reach: they come back later the same
+      // day (J456 returnLaterSameDay, here certain, because the chat already decided they played).
+      if (ok && !played && pl.goals.includes('/play/:slug')) plans.push({ ...pl, start: r.t + (30 + Math.round(rand() * 90)) * 60000, entry: '/home', from: 'came back later', goals: ['/chat', '/play/:slug'] })
+      else if (!plans.length && r.ended !== 'left' && rand() < pol.use.returnSameDay) plans.push({ start: r.t + (20 + Math.round(rand() * 120)) * 60000, entry: '/home', from: 'came back later', goals: [] })
     }
   }
   return { seed, pid, policy: pol, events: ev, sessions, chat: { end: C.end, playedDays: Object.entries(C.days).filter(([, d]) => d.attempts.some((a) => a.ok)).map(([d]) => Number(d)).filter((d) => d <= days) } }

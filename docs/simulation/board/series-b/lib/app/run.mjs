@@ -16,7 +16,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mapSeeds, defaultWorkers } from '../parallel.mjs'
 import { APP_METRICS } from '../metrics/app/index.mjs'
-import { FORMULAS, NATURAL_USE_FIELDS, NATURAL_USE_FILE, PSYCH_FILE, naturalUseFile } from './policy.mjs'
+import { FORMULAS, NATURAL_USE_DIR, NATURAL_USE_FIELDS, PSYCH_FILE, naturalUseFile } from './policy.mjs'
 import { loadAppWorld, FEATURES } from './world.mjs'
 import { appGate } from './gate.mjs'
 
@@ -56,13 +56,13 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
     neverReached: W.patterns.filter((p) => !reached.has(p)),
   }
   const board = Object.fromEntries(bySeed[A.boardSeed].map((r) => [r.pid, { policy: r.policy, sessions: r.sessions, events: r.events }]))
-  const naturalUse = naturalUseFile()
+  const nuFiles = A.personas.filter((p) => naturalUseFile(p))
   const manifest = {
     schema: 'aurelia.simulation.app-manifest/1', key: cfg.key, label: cfg.label, request: cfg.request,
     inputs: {
       appMap: { file: 'docs/simulation/app-explore/app-map.json', version: W.version, uiVersion: W.uiVersion, counts: W.counts },
       psychology: { file: 'docs/simulation/board/series-b/lib/world/persona-psychology.json', hash: hash(readFileSync(PSYCH_FILE, 'utf8')) },
-      naturalUse: naturalUse ? { file: 'docs/simulation/app-explore/natural-use.json', hash: hash(readFileSync(NATURAL_USE_FILE, 'utf8')) } : { file: null, note: 'J456 not landed: derived from the traits (policy.mjs)' , fields: NATURAL_USE_FIELDS },
+      naturalUse: { dir: 'docs/simulation/app-explore/natural-use/', assumption: 'A-use (J456)', fields: NATURAL_USE_FIELDS, persons: Object.fromEntries(nuFiles.map((p) => [p, hash(readFileSync(resolve(NATURAL_USE_DIR, `${p}.json`), 'utf8'))])), missing: A.personas.filter((p) => !naturalUseFile(p)) },
       chatExport: { file: A.chatExport, hash: chatBefore, note: 'read only; the chat side of the run' },
     },
     seeds: A.seeds, boardSeed: A.boardSeed, personas: A.personas, days: A.days,

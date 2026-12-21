@@ -36,12 +36,16 @@ describe('the app layer (J457)', () => {
     expect(a).toBe(b)
     expect(JSON.stringify(R.runPerson('devapp2', 'maya', 14).events)).not.toBe(JSON.parse(a).events && JSON.stringify(JSON.parse(a).events))
   })
-  it('the app-log gate is 0 and the app never plays a chapter the chat did not', () => {
+  it('A1–A7 are 0 on every seed (no invented words, never against the chat); J456’s U1–U8 are what gate.json records', () => {
     const W = world.loadAppWorld()
+    const rec = JSON.parse(readFileSync(resolve(root, cfg.app.out, 'gate.json'), 'utf8'))
     for (const seed of cfg.app.seeds) {
       const P = PEOPLE.map((id) => R.runPerson(seed, id, cfg.app.days))
       const g = gate.appGate(P, W, null)
-      expect(g.findings, g.examples.join('\n')).toBe(0)
+      expect(Object.values(g.checks).reduce((a: number, b) => a + (b as number), 0), g.examples.join('\n')).toBe(0)
+      expect(g.j456.checks).toEqual(rec.seeds[seed].j456.checks)
+      // Only U5 (a perfect path in too many sessions) is open: listed in the J457 request file as the model gap to close before the 9th.
+      for (const [k, v] of Object.entries(g.j456.checks)) if (k !== 'U5') expect(v).toBe(0)
     }
   })
   it('the app metrics are registered with formulas', () => {

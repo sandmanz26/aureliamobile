@@ -1,13 +1,13 @@
 // J457 / U350: the app-log gate, run on every seed of an app layer (zero tolerance). It checks that the app layer never
-// writes words of its own and never contradicts the chat. When J456's app-log naturalness gate lands
-// (docs/simulation/app-explore/app-log-gate.mjs, export `lintAppLog(persons)` returning { findings, checks }), its
-// checks are added here and count toward the same total; ours stay.
+// writes words of its own and never contradicts the chat (A1–A7), and runs J456's natural-use gate (U1–U8,
+// docs/simulation/app-explore/use-gate.mjs `lintUse`, NATURAL-USE.md §4) on each person's log, converted to its
+// click-insights shape. Both count toward one total.
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-export const J456_GATE = resolve(here, '../../../../app-explore/app-log-gate.mjs')
+export const J456_GATE = resolve(here, '../../../../app-explore/use-gate.mjs')
 let J456 = undefined
 async function loadJ456() { if (J456 === undefined) J456 = existsSync(J456_GATE) ? await import(pathToFileURL(J456_GATE).href) : null; return J456 }
 await loadJ456()
@@ -54,8 +54,32 @@ export function appGate(persons, W, exp) {
     }
   }
   let extra = null
-  if (J456?.lintAppLog) extra = J456.lintAppLog(persons)
+  if (J456?.lintUse) {
+    const checks = {}
+    let n = 0
+    for (const p of persons) {
+      const r = J456.lintUse(toUseLog(p), { minActionMs: p.policy.use.minActionMs })
+      for (const [k, v] of Object.entries(r.counts)) checks[k] = (checks[k] ?? 0) + v
+      n += r.failed
+      for (const [k, xs] of Object.entries(r.findings)) for (const x of xs) if (examples.length < 20) examples.push(`${k} ${p.pid} ${x}`)
+    }
+    extra = { checks, findings: n }
+  }
   const findings = Object.values(found).reduce((a, b) => a + b, 0) + (extra?.findings ?? 0)
   void exp
-  return { findings, checks: found, examples, j456: extra ? { checks: extra.checks, findings: extra.findings } : 'not landed yet: J456’s app-log gate is added here when it lands' }
+  return { findings, checks: found, examples, j456: extra ?? 'use-gate.mjs not found' }
+}
+
+const DAY1 = Date.UTC(2026, 0, 5)
+/** One person's app events in the shape J456's lintUse reads (click-insights: view / click, `t`, `sid`, `dead`, `misTap`). */
+export function toUseLog(p) {
+  const events = []
+  for (const e of p.events) {
+    const t = new Date(DAY1 + (e.day - 1) * 86400000 + e.ms).toISOString()
+    if (e.type === 'view' || e.type === 'open') { if (e.type === 'view') events.push({ type: 'view', t, sid: e.sid, page: e.path ?? e.page }) }
+    else if (e.type === 'tap') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: e.label, ...(e.fx === 'nothing' ? { dead: true } : {}), ...(e.why === 'mis-tap' ? { misTap: true } : {}) })
+    else if (e.type === 'back') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: 'Back' })
+  }
+  const taps = p.events.filter((e) => e.type === 'tap' && e.why).length + p.events.filter((e) => e.type === 'back').length
+  return { events, decisions: [{ taps }], typed: [] }
 }

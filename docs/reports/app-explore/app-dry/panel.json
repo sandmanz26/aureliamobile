@@ -13,36 +13,33 @@
  },
  "summary": {
   "routeAgreement": 1,
-  "tapFoundByName": 0.45238095238095233,
-  "screensPerPersonDayDelta": -1
+  "tapFoundByName": 0.4938552188552188,
+  "screensPerPersonDayDelta": -1.333333333333334
  },
  "met": {
   "routeAgreement": true,
   "tapFoundByName": false,
-  "screensPerSessionDelta": true
+  "screensPerSessionDelta": false
  },
  "rows": [
   {
    "pid": "maya",
    "day": 1,
    "routeAgreement": 1,
-   "tapFoundByName": 0.5714285714285714,
+   "tapFoundByName": 1,
    "modelViews": 5,
    "realViews": 6,
-   "misses": [
-    "tap /start “Feel less stressed Tranquility” → /start (missed)",
-    "tap /start “Feel less stressed Tranquility” → /start (missed)",
-    "tap /home “My mind won’t slow down #h ago · made a #-min sleep session” → /home (missed)"
-   ]
+   "misses": []
   },
   {
    "pid": "maya",
    "day": 2,
    "routeAgreement": 1,
-   "tapFoundByName": 0.6666666666666666,
-   "modelViews": 5,
-   "realViews": 6,
+   "tapFoundByName": 0.6,
+   "modelViews": 8,
+   "realViews": 10,
    "misses": [
+    "tap /home “Help me focus this morning #d ago · made a #-min energy session” → /home (missed)",
     "tap /chat “Play Dolphins frequency” → /chat (missed)"
    ]
   },
@@ -50,21 +47,9 @@
    "pid": "maya",
    "day": 5,
    "routeAgreement": 1,
-   "tapFoundByName": 0.3333333333333333,
+   "tapFoundByName": 0,
    "modelViews": 4,
    "realViews": 5,
-   "misses": [
-    "tap /chat “Night Rain Sleep #Hz rain bed” → /chat (missed)",
-    "tap /chat “Play Dolphins frequency” → /chat (missed)"
-   ]
-  },
-  {
-   "pid": "tomas",
-   "day": 1,
-   "routeAgreement": 1,
-   "tapFoundByName": 0.75,
-   "modelViews": 10,
-   "realViews": 11,
    "misses": [
     "tap /home “My mind won’t slow down #h ago · made a #-min sleep session” → /home (missed)",
     "tap /chat “Play Dolphins frequency” → /chat (missed)"
@@ -72,13 +57,29 @@
   },
   {
    "pid": "tomas",
+   "day": 1,
+   "routeAgreement": 1,
+   "tapFoundByName": 0.6363636363636364,
+   "modelViews": 10,
+   "realViews": 11,
+   "misses": [
+    "tap /home “Play Clear Skies” → /play/clear-skies (missed)",
+    "tap /home “Play Clear Skies” → /play/clear-skies (missed)",
+    "tap /home “Help me focus this morning #d ago · made a #-min energy session” → /play/clear-skies (missed)",
+    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+   ]
+  },
+  {
+   "pid": "tomas",
    "day": 3,
    "routeAgreement": 1,
-   "tapFoundByName": 0,
+   "tapFoundByName": 0.2,
    "modelViews": 4,
    "realViews": 5,
    "misses": [
-    "tap /home “Help me focus this morning #d ago · made a #-min energy session” → /home (missed)",
+    "tap /chat “Help me choose” → /chat (missed)",
+    "tap /chat “Help me choose” → /chat (missed)",
+    "tap /chat “Help me choose” → /chat (missed)",
     "tap /chat “Play Dolphins frequency” → /chat (missed)"
    ]
   },
@@ -86,21 +87,23 @@
    "pid": "tomas",
    "day": 4,
    "routeAgreement": 1,
-   "tapFoundByName": 0.75,
-   "modelViews": 6,
-   "realViews": 7,
+   "tapFoundByName": 0.8,
+   "modelViews": 7,
+   "realViews": 9,
    "misses": [
-    "tap /chat “Play Dolphins frequency” → /chat (missed)"
+    "tap /home “Send” → /session/night-rain-sleep (missed)"
    ]
   },
   {
    "pid": "siti",
    "day": 1,
    "routeAgreement": 1,
-   "tapFoundByName": 1,
+   "tapFoundByName": 0.875,
    "modelViews": 9,
    "realViews": 10,
-   "misses": []
+   "misses": [
+    "tap /home “My mind won’t slow down #h ago · made a #-min sleep session” → /home (missed)"
+   ]
   },
   {
    "pid": "siti",
@@ -117,10 +120,11 @@
    "pid": "siti",
    "day": 6,
    "routeAgreement": 1,
-   "tapFoundByName": 0,
-   "modelViews": 3,
-   "realViews": 4,
+   "tapFoundByName": 0.3333333333333333,
+   "modelViews": 5,
+   "realViews": 7,
    "misses": [
+    "tap /chat “Play Dolphins frequency” → /chat (missed)",
     "tap /chat “Play Dolphins frequency” → /chat (missed)"
    ]
   }
