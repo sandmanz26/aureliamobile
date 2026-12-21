@@ -87,7 +87,7 @@ identical. `naturalness.mjs --check` 0; `lib/gate.mjs --write` 0 on every seed; 
 
 ## Commits
 
-See `docs/UPDATE-LOG.md` U349 (the change, a merge of `origin/web_app`, the records).
+`3584883` (the change), `0dea126` (a merge of `origin/web_app`), and the records commit; see `docs/UPDATE-LOG.md` U349.
 
 ## Open questions and follow-ups
 
@@ -99,4 +99,4 @@ pre-registration. The 9th is still not run.
 
 `docs/simulation/research/texting-norms.md`, `docs/simulation/research/persona-psychology.md` (J448),
 `docs/simulation/app-explore/DESIGN.md`, `REPLAY.md`, `NATURAL-USE.md`, `series-b/prereg/J456-refreeze.md`, J435, J436,
-J446, J448, J452, `docs/update-log/patches/U349-*.patch`.
+J446, J448, J452, `docs/update-log/patches/U349-3584883.patch` (generated run files left out).

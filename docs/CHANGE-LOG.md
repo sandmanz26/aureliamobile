@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-21 — Texting norms for the chat, natural use for the app simulation (U349, J456)
+
+- U349 (J456): simulation library, gate and app-explorer preparation only, `web_app` and `admin_cms`; not `web_prod`. Two naturalness classes fixed at the root, words only (the “…, then.” tic capped, N60; careful typists never start lowercase, N61); every run regenerated, every number identical; texting norms per persona (`docs/simulation/research/texting-norms.md`); `docs/simulation/app-explore/NATURAL-USE.md`, per-persona `natural-use/*.json` and the app-log gate `use-gate.mjs`. No consumer screen changed.
+
 ### 2026-12-21 — Archive of the December working files (U348, J455)
 
 - U348 (J455): docs only, `web_app` and `admin_cms`; not `web_prod`. `docs/archive/` holds the inventory of the session scratchpad (`INVENTORY.md`, `inventory.json`) and 2,338 saved files (126 MB) under `<J###-slug>/` folders; builds, checkouts and packages are listed with their regenerate command. The Simulation Board Graph quality probe (skipped in J454) ran at 1440 and 402: correct line, no overflow.
