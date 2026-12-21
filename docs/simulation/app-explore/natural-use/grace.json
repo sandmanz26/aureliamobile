@@ -1,0 +1,74 @@
+{
+  "id": "grace",
+  "assumption": "A-use",
+  "request": "J456",
+  "status": "prepared, not run: read by no iteration",
+  "inputs": {
+    "age": 58,
+    "bigFive": {
+      "O": 45,
+      "C": 50,
+      "E": 20,
+      "A": 70,
+      "N": 85
+    },
+    "mbti": "ISFJ",
+    "aiTrust": 0.4,
+    "writesFirst": 0.1,
+    "longWords": 25,
+    "typingWpm": 28,
+    "thinkMedianMin": 15
+  },
+  "reading": {
+    "readWpm": 201,
+    "readShare": 0.38,
+    "skipOnboardingText": 0.62,
+    "dwellMs": "clamp(1200 + words × 0.38 / 201 × 60000, 800, 60000) × mood (bad day 0.8, good day 1.1) × (night 1.15)"
+  },
+  "deciding": {
+    "decideMs": "(0.6 + 0.15 × log2(choices + 1)) × 1.14 × 1.3 × 1000",
+    "minActionMs": 450,
+    "scrollBeforeTap": 0.33
+  },
+  "errors": {
+    "backTapPerScreen": 0.083,
+    "misTapOnSmallTarget": 0.048,
+    "misTapMultipliers": {
+      "night": 1.5,
+      "oneHanded": 1.3,
+      "smallTargetPx": 44
+    }
+  },
+  "answering": {
+    "partialAnswer": 0.21,
+    "typesInFreeText": 0.16,
+    "typedTextSource": "the persona voice banks (voices.mjs, natural.mjs, lengths.mjs) through the same composer step; never written by the explorer",
+    "typedTextGate": "personaVoice rules + the naturalness gate persona checks (N17, N27, N29, N31, N57, N61)"
+  },
+  "leaving": {
+    "abandonPerFlowStep": 0.076,
+    "waitBudgetS": 8,
+    "returnLaterSameDay": 0.17,
+    "triggers": [
+      "pressure to do more",
+      "cheerfulness after a bad day",
+      "an effortful task"
+    ]
+  },
+  "opening": {
+    "notificationOpen": 0.32,
+    "usualWindow": {
+      "chat": 1205,
+      "play": 1290,
+      "wake": 420,
+      "bed": 1320,
+      "busy": null
+    },
+    "nightUse": false
+  },
+  "device": {
+    "oneHanded": 0.49,
+    "textScale": 1.3,
+    "darkRoom": false
+  }
+}

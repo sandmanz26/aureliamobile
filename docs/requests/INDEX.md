@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J456 | 2026-12-21 | [Naturalness again: texting norms for the chat (N60, N61) and natural use for the app simulation](J456-texting-norms-and-natural-app-use.md) | The product owner | U349 |
 | J455 | 2026-12-21 | [Archive of the December working files: inventory, saved deliverables, regenerate list](J455-archive-scratchpad.md) | The product owner | U348 |
 | J454 | 2026-12-21 | [Graph quality: the whole catalogue audited, a review queue, a curation overlay and a scale plan](J454-graph-quality-audit.md) | The product owner | U347 |
 | J453 | 2026-12-21 | [Simulation Board phone matches the v15 app](J453-simulation-phone-matches-app.md) | The product owner | U346 |

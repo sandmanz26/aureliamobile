@@ -1,0 +1,73 @@
+{
+  "id": "arjun",
+  "assumption": "A-use",
+  "request": "J456",
+  "status": "prepared, not run: read by no iteration",
+  "inputs": {
+    "age": 38,
+    "bigFive": {
+      "O": 70,
+      "C": 80,
+      "E": 35,
+      "A": 45,
+      "N": 50
+    },
+    "mbti": "INTJ",
+    "aiTrust": 0.7,
+    "writesFirst": 0.25,
+    "longWords": 40,
+    "typingWpm": 36,
+    "thinkMedianMin": 5
+  },
+  "reading": {
+    "readWpm": 246,
+    "readShare": 0.39,
+    "skipOnboardingText": 0.61,
+    "dwellMs": "clamp(1200 + words × 0.39 / 246 × 60000, 800, 60000) × mood (bad day 0.8, good day 1.1) × (night 1.15)"
+  },
+  "deciding": {
+    "decideMs": "(0.6 + 0.15 × log2(choices + 1)) × 1 × 1000",
+    "minActionMs": 300,
+    "scrollBeforeTap": 0.49
+  },
+  "errors": {
+    "backTapPerScreen": 0.068,
+    "misTapOnSmallTarget": 0.02,
+    "misTapMultipliers": {
+      "night": 1.5,
+      "oneHanded": 1.3,
+      "smallTargetPx": 44
+    }
+  },
+  "answering": {
+    "partialAnswer": 0.06,
+    "typesInFreeText": 0.46,
+    "typedTextSource": "the persona voice banks (voices.mjs, natural.mjs, lengths.mjs) through the same composer step; never written by the explorer",
+    "typedTextGate": "personaVoice rules + the naturalness gate persona checks (N17, N27, N29, N31, N57, N61)"
+  },
+  "leaving": {
+    "abandonPerFlowStep": 0.01,
+    "waitBudgetS": 11,
+    "returnLaterSameDay": 0.25,
+    "triggers": [
+      "vague advice",
+      "advice that contradicts his own data"
+    ]
+  },
+  "opening": {
+    "notificationOpen": 0.45,
+    "usualWindow": {
+      "chat": 1350,
+      "play": 1425,
+      "wake": 450,
+      "bed": 20,
+      "busy": null
+    },
+    "nightUse": true
+  },
+  "device": {
+    "oneHanded": 0.49,
+    "textScale": 1,
+    "darkRoom": true
+  }
+}
