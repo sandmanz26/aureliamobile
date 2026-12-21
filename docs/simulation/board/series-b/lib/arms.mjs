@@ -3,6 +3,7 @@
 // The 10 people in list order, the plan's own leads, the product's learner, hooks, mode and earlier cohorts.
 import { hooksOf, learnerOf } from './products.mjs'
 import { OFF } from '../chain.mjs'
+import { applyPsych } from './world/persona-psychology.mjs'
 
 export function makeArms(L, products) {
   const { E, A, LL } = L
@@ -14,9 +15,12 @@ export function makeArms(L, products) {
     return { ...p, hooks: hooksOf(p, L), Learner: learnerOf(p, L) }
   }
   const P = Object.fromEntries(Object.entries(products).map(([k, p]) => [k, prep(p)]))
+  // J448: with the persona psychology module on, the engine personas carry the mapped talk / tap / maxMin for the arm.
+  let psychNow = null
   const go = (mode, hooks, PLx, reality, salt, extra = null) => {
     globalThis.__SIM_HOOKS__ = hooks
-    try { return A.runArm2(E, PLx, mode, OFF, { salt, reality, cands: A.ownCands, extra }).ps } finally { globalThis.__SIM_HOOKS__ = null }
+    const restore = psychNow ? applyPsych(E.PERSONAS, psychNow) : null
+    try { return A.runArm2(E, PLx, mode, OFF, { salt, reality, cands: A.ownCands, extra }).ps } finally { globalThis.__SIM_HOOKS__ = null; restore?.() }
   }
   /** One learner through `cohorts` earlier cohorts, then the measured people (the seed set by the caller, restored after). */
   const warmed = (p, reality, salt, transfer) => {
@@ -36,6 +40,7 @@ export function makeArms(L, products) {
   }
   const run = (k, reality, { salt = '', transfer = true, oracle = false } = {}) => {
     const p = P[k]
+    psychNow = p.psych
     if (oracle) return go(p.mode, p.hooks(), oracleLearner(E), reality, salt)
     return p.cohorts ? warmed(p, reality, salt, transfer) : go(p.mode, p.hooks(), { PersonLearner: p.Learner }, reality, salt)
   }

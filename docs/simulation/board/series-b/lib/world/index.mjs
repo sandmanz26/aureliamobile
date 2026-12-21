@@ -13,6 +13,7 @@ import aCard from './a-card.mjs'
 import aPace from './a-pace.mjs'
 import aDay from './a-day.mjs'
 import aCohort from './a-cohort.mjs'
+import personaPsychology from './persona-psychology.mjs'
 
-export const WORLD = registry('world', [personas, needs, dataSources, lifeEvents, realAnswers, asIs, aResp, aCard, aPace, aDay, aCohort])
+export const WORLD = registry('world', [personas, needs, dataSources, lifeEvents, realAnswers, asIs, aResp, aCard, aPace, aDay, aCohort, personaPsychology])
 for (const m of Object.values(WORLD)) if (!['people', 'reality'].includes(m.worldKind)) throw new Error(`world/${m.id}: worldKind is people or reality`)

@@ -21,7 +21,7 @@ export async function oracleReadings({ workers = defaultWorkers(), only = null, 
     const k = it.defaultReality ?? 'asIs'
     const learner = cfg.product.find((id) => id.startsWith('learner-'))
     if (learner === 'learner-v1') { runs[key] = { reality: k, rows: [], note: 'No learner chooses in this run’s shown arm (the playbook leads); under our rules nothing reads the lead.' }; continue }
-    const product = [cfg.product.filter((id) => id !== 'catalogue-pool' && id !== 'population-prior'), cfg.world]
+    const product = [cfg.product.filter((id) => id !== 'catalogue-pool' && id !== 'population-prior'), cfg.world, ...(cfg.psych ? [{ psych: cfg.psych }] : [])]
     const cands = cfg.product.includes('catalogue-pool') ? 'pool' : 'own'
     const seeds = k === 'assumed' ? it.seeds.seeds ?? it.seeds.rows.map((r) => r.seed) : ['iter1']
     const t0 = Date.now()

@@ -157,3 +157,15 @@ modules that never act) and tags each missed day by cause (`life` when the day's
 `product`). Read-only; writes `audit/mapping.json`. `akpGraph(file, { admin })` builds the graph on the admin catalogue
 (4,058 / 1,680 / 125) for a run that picks from it. The ranked defects before the 9th are in
 `docs/requests/J446-mapping-and-naturalness-recap.md`.
+
+## Persona psychology (J448, A-psych)
+
+`lib/world/persona-psychology.{json,mjs}`: each of the ten carries an MBTI type (a label for readers), Big Five scores
+0–100 (the operative variables) and an AI-interaction profile (trust, disclosure, writes first, long-text limit,
+repetition sensitivity, drop-off triggers). The formula maps traits to `talk`, `tap` and `maxMin` (applied to the engine
+personas for an arm, restored after) and derives reply length, latency, disclosure and `opensChapter` (the future "the
+person asks first" moment; not read by the engine yet). **OFF in 1st to 8th** (no run lists it). A config turns it on by
+listing `'persona-psychology'` in its `world`; `psych: { beta: 'zero' }` keeps it on at zero:
+`node lib/build.mjs psych-bridge --check` regenerates the 8th byte for byte. `configs/9-psych.mjs` is ready, not run.
+After editing a trait or coefficient: `node lib/world/persona-psychology-params.mjs` and `assumptions/registry.mjs`.
+Research and evidence strength: `docs/simulation/research/persona-psychology.md`.
