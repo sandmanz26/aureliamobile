@@ -1,0 +1,27 @@
+ok   board 1440: chat phone, no Chat · App toggle, no app frame
+ok   board 375: chat phone, no Chat · App toggle, no app frame
+ok   page: map summary shows routes, elements, edges
+ok   page: readiness checklist has 10 items
+ok   page: links to DESIGN, READINESS, REPLAY
+ok   label says preparation, not an iteration
+ok   log lists 38 app events
+ok   step 0 Opens the app on Create: route /home
+ok   step 1 tap “Sign in” found by name
+ok   step 2 Sign in opens: route /login
+ok   step 3 tap “Continue with Google” found by name
+ok   step 4 Onboarding opens: route /welcome
+ok   step 5 tap “Let’s begin” found by name
+ok   step 6 Onboarding changes: route /welcome
+ok   step 7 tap “Sleep better Fall asleep faster, wake less” found by name
+ok   step 8 Onboarding changes: route /welcome
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 60000ms exceeded.
+    at /home/user/aureliamobile/.claude/worktrees/agent-a8c7c3ab4ba6c8450/docs/simulation/app-explore/replay/probe.mjs:58:14 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

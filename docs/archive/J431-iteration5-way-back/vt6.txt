@@ -1,0 +1,46 @@
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-a06cd73ce0f8c80d4
+
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+ ❯ src/admin/pages/SimulationBoardPage.test.tsx (17 tests | 1 failed) 12624ms
+   ❯ SimulationBoardPage (17)
+     × Results: the verdict first, then People, AI, Cost and Caveats, each with more detail behind a disclosure (U313) 333ms
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/admin/pages/SimulationBoardPage.test.tsx > SimulationBoardPage > Results: the verdict first, then People, AI, Cost and Caveats, each with more detail behind a disclosure (U313)
+AssertionError: expected 'Not betterIteration 6th vs Iteration …' to match /Not better than Iteration 3rd/
+
+- Expected:
+/Not better than Iteration 3rd/
+
++ Received:
+"Not betterIteration 6th vs Iteration 5th · 20 seeds · Our rules (3rd’s reality)Not better than Iteration 5thno clear difference: within the luck of the seedsBy group · seeds that movedPeopleno clear change· mood per person 1/20 seedsAIno clear change· goal score 10/20 seedsCostbetter· cost a chapter 20/20 seeds + assumption A-resp: Same· nothing could move: every seed ends the same"
+
+ ❯ src/admin/pages/SimulationBoardPage.test.tsx:273:27
+    271|     // J423: Not better → Worse; J430 (re-run with the fixed learner, …
+    272|     expect(v.getAttribute('data-sim-iteration-verdict')).toBe('not-bet…
+    273|     expect(v.textContent).toMatch(/Not better than Iteration 3rd/)
+       |                           ^
+    274|     expect(v.textContent).toMatch(/20 seeds/)
+    275|     expect([...document.querySelectorAll('[data-sim-iteration-verdict-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 219 passed (220)
+      Tests  1 failed | 1546 passed | 1 skipped (1548)
+   Start at  00:19:37
+   Duration  209.06s (tests 46%, environment 26%, import 22%, setup 4%, transform 2%)
+
+Environment  jsdom was created 220 times · 101.39s total, 26% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

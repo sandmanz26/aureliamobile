@@ -1,0 +1,310 @@
+<title>Aurelia simulation board</title>
+<meta name="claude:search" content="Iteration 1 of a wellness coaching simulation: ten simulated personas, each with their full chat with the Aurelia coach, chapter by chapter. Every reply is annotated with the agent that sent it, the approach and the interface component shown; each persona ends with an outcome and why. Like a set of annotated user-test transcripts or a conversation design review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#15100b);--card:light-dark(#fff,#221a13);--soft:light-dark(#fbf5e6,#2b2118);--ink:light-dark(#2b1d14,#f6efe4);--mute:light-dark(#7a6858,#bba98f);--line:light-dark(#eee3d0,#3a2e22);--gold:#f2b705;--orange:#ff881b;--good:light-dark(#2f7d50,#6fd39a);--warn:light-dark(#b45309,#fbbf6b);--bad:light-dark(#b9381a,#ff9a7b);--care:light-dark(#5b4bb0,#b6a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mulish,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#ffe682,#f2b705 60%,#ff881b);color:#2b1d14;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.4rem)}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:0 0 8px;font-weight:800}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.tag{display:inline-block;background:#2b1d14;color:#ffe682;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:12px}
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sum div{background:rgba(255,253,248,.85);border-radius:14px;padding:10px 14px}.sum b{font-size:24px;margin-right:6px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pc{text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:44px}
+.pc b{font-size:16px}.pc .m{display:block;font-size:13px;color:var(--mute)}
+.pc[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;margin-top:6px}
+.b-flip{background:light-dark(#dff3e6,#1f3a2a);color:var(--good)}.b-going{background:light-dark(#fff3cc,#3a3018);color:var(--warn)}.b-drop{background:light-dark(#fde4dc,#3e1f17);color:var(--bad)}.b-care{background:light-dark(#e8e4fb,#28224a);color:var(--care)}
+.profile{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin:22px 0 10px}
+.box{background:var(--soft);border-radius:18px;padding:16px 18px}
+.pill{display:inline-block;font-size:13px;background:var(--card);border-radius:999px;padding:3px 10px;margin:4px 4px 0 0}
+.legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;font-size:13px;font-weight:800;color:var(--mute);margin:18px 0 6px}
+.chap{margin:22px 0 6px;display:flex;align-items:center;gap:10px}
+.chap span{background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.chap b{font-size:17px}
+.chap::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin:8px 0}
+.chat{display:flex;flex-direction:column}
+.bu{max-width:88%;border-radius:18px;padding:10px 14px;font-size:15px}
+.ai .bu{background:var(--card);border:1px solid var(--line);border-top-left-radius:6px;align-self:flex-start}
+.u .chat{align-items:flex-end}.u .bu{background:#2b1d14;color:#fffdf8;border-top-right-radius:6px}
+.who{font-size:12px;font-weight:800;color:var(--mute);margin-bottom:3px}
+.u .who{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px}
+.ui{margin-top:8px;border-radius:14px;padding:10px 12px;font-size:13px}
+.ui-data{background:var(--soft)}.ui-insight{background:light-dark(#fff7d6,#3a3018)}.ui-next{background:#2b1d14;color:#ffe682}.ui-flip{background:linear-gradient(135deg,#ffe682,#ff881b);color:#2b1d14;font-weight:800}.ui-care{background:light-dark(#efecfd,#28224a)}.ui-plan{background:var(--soft)}.ui-input{border:1px dashed var(--line);color:var(--mute)}
+.note{border-left:3px solid var(--gold);padding:6px 12px;font-size:14px;background:var(--card)}
+.note b{display:block;font-size:13px;color:var(--orange)}
+.think{font-size:14px;color:var(--mute);font-style:italic;padding:6px 0}
+.play{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700}
+.sys{grid-column:1/-1;font-size:14px;color:var(--mute);text-align:center;padding:4px 0}
+.out{margin-top:22px;border-radius:18px;padding:16px 18px}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.find ul{margin:6px 0 0;padding-left:18px}.find li{margin:8px 0}
+.nextb{margin-top:16px;background:linear-gradient(135deg,#ffe682,#f2b705 60%,#ff881b);color:#2b1d14;border-radius:18px;padding:16px 18px}
+.small{font-size:13px;color:var(--mute)}
+@media(max-width:720px){.profile,.row,.legend{grid-template-columns:1fr}.legend span:last-child{display:none}.row{gap:6px}.bu{max-width:100%}}
+</style>
+
+<header class="band hero"><div class="wrap">
+<span class="tag">Simulation · iteration 1 · not real users</span>
+<h1>Ten people talk to Aurelia: what they said, what Aurelia answered, and why</h1>
+<p>Each persona’s chat is role-played chapter by chapter on the AI brain’s 40-chapter plans. Every Aurelia reply shows which agent sent it, the approach and the screen element it used.</p>
+<div class="sum" id="sum"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Pick a persona</h2>
+<div class="people" id="people"></div>
+<div id="detail"></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>What the 10 chats tell us</h2>
+<div class="find" id="find"></div>
+<div class="nextb" id="next"></div>
+<p class="small" style="margin-top:14px">How this was made: the playbook follows the business owner’s coach-guided pattern (3 actions before a chapter, 2 after, across Mood, Habit and Skill), with insight cards, one-tap tweaks, data checks and the safety guard. Chats are written as each persona would plausibly react. Chapter timing comes from the AI brain’s plans. These are design probes, not measurements.</p>
+</div></section>
+
+<script>/* Iteration 1 · 10 personas, role-played journeys. Hand-written simulation, not real users. */
+const A=(t,ag,ap,ui,opt)=>({w:'ai',t,ag,ap,ui,opt});
+const U=(t,th)=>({w:'u',t,th});
+const P=(t,min)=>({w:'play',t,min});
+const S=t=>({w:'sys',t});
+const C=(n,title,msgs)=>({n,title,msgs});
+const PERSONAS=[
+{id:'maya',name:'Maya',age:34,job:'Product designer',flip:'Bad sleep → good sleep',start:'Falls asleep after 1 am most nights, mind racing about work.',traits:['Unsure about AI','Short replies','No wearable'],outcome:'drop',outLine:'Stopped after chapter 3',why:'Too many questions before each chapter. By night 3 she felt interviewed, not helped.',ch:[
+C(1,'Naming the night',[
+ U('I can’t sleep. Every night I’m awake until 1.','Let’s see if this is any different.'),
+ A('That sounds exhausting. When you’re lying awake, is it more your body that won’t settle, or your thoughts?','State & Context','Diagnose: find the main channel of arousal before choosing chapter 1.','chips',['My thoughts','My body','Both']),
+ U('My thoughts. Work stuff on repeat.'),
+ A('Thank you. Tonight isn’t about forcing sleep. It’s about giving your mind a quieter place to land. Does that sound okay?','Front coach','Reframe: lower sleep pressure, the first lever for racing thoughts.'),
+ U('ok'),
+ A('Your first chapter is ready: 4 minutes, slow breathing. Start when you’re in bed.','Arc & Pacing','Confirm readiness, keep chapter 1 short.','next'),
+ P('Ch 1 · Respiratory Awareness',4),
+ A('How does your head feel now, compared with before?','Flip Evaluator','After-check: capture the first shift.','chips',['Quieter','Same','Worse']),
+ U('Same i guess','Did it even do anything?'),
+ A('That’s normal for a first night. Tomorrow we’ll add a way to park those work thoughts first.','Front coach','Validate zero change so it doesn’t feel like failure; preview chapter 2.')]),
+C(2,'Extending the exhale',[
+ A('Morning, Maya. Before tonight: what time did you fall asleep?','State & Context','Baseline check, asked as a typed question.','input'),
+ U('dunno, late'),
+ A('And how rested do you feel, 1 to 10?','State & Context','Second question in a row.','chips',['1–3','4–6','7–10']),
+ U('4–6','Why so many questions.'),
+ A('What would you like tonight to feel like?','Front coach','Set an intention: third question before playing anything.','input'),
+ U('just sleep'),
+ P('Ch 2 · Respiratory Awareness',4),
+ A('Did the longer out-breath feel soothing or like effort?','Flip Evaluator','After-check.','chips',['Soothing','Effort']),
+ U('Effort')]),
+C(3,'Stepping out of mental loops',[
+ A('Good evening. Give your loudest thought a one-line label, so we can set it aside.','State & Context','Cognitive defusion before chapter 3.','input'),
+ S('No reply for 40 minutes. Reminder sent at 22:00.'),
+ A('Your chapter is waiting whenever you are.','Reminder','Nudge after silence.','next'),
+ S('Maya does not open the app again. Last seen: night 3.')])]},
+
+{id:'tomas',name:'Tomás',age:52,job:'Sales manager',flip:'Persistent stress → tranquility',start:'Tense jaw by 4 pm, wakes at 5 with his inbox in his head.',traits:['Apple Watch connected','Likes numbers','Little patience for “wellness talk”'],outcome:'flip',outLine:'StateFlip at chapter 40',why:'Data cards made it feel real: each week he saw his own HRV move. Insights did the persuading, not the chat.',ch:[
+C(1,'First look at the week',[
+ U('Stressed. Need to switch off after work.'),
+ A('Here’s your week from Apple Watch. Your HRV dips every weekday at 4 pm and recovers late at night.','State & Context','Lead with his own data: he trusts numbers more than words.','data'),
+ U('Huh. That’s exactly when the calls pile up.','Okay, it actually knows something.'),
+ A('Then let’s put 5 minutes right there. Chapter 1 is a reset you can do at your desk.','Arc & Pacing','Time the chapter to the measured dip, not to bedtime.','next'),
+ P('Ch 1 · Respiratory Awareness',5),
+ A('Your heart rate came down 6 bpm during the chapter.','Flip Evaluator','Show the shift from the watch instead of asking how it felt.','insight')]),
+C(9,'End of Mood',[
+ A('Two weeks in. Your 4 pm HRV dip is 18% smaller than in week one.','Flip Evaluator','Milestone insight: proof before asking for more.','insight'),
+ A('Next we make it a habit: the same reset, without a reminder. Ready?','Arc & Pacing','Move to Habit stage.','chips',['Ready','Keep reminders']),
+ U('Keep reminders for now.')]),
+C(22,'It feels easier',[
+ U('Didn’t need the reminder today.'),
+ A('That’s the habit forming. You’ve done 22 chapters; slow breathing is clearly your strongest lever.','Flip Evaluator','Name what works, from his history.','insight'),
+ A('Want to try the next one with fewer words and only the breath cue?','AKP & Lego','One-tap tweak, max 3 options.','change',['Fewer words','Longer exhale','Keep as is']),
+ U('Fewer words')]),
+C(40,'StateFlip',[
+ A('10 weeks. Stress check-ins went from 7 to 3, HRV dips are gone on 4 of 5 weekdays. That’s your StateFlip.','Flip Evaluator','Verified outcome card: Great Progress.','flip'),
+ A('Keep a lighter version going, or start a new goal?','Front coach','Hand-off to maintenance or next goal.','chips',['Lighter version','Better sleep next']),
+ U('Better sleep next.')])]},
+
+{id:'siti',name:'Siti',age:41,job:'Mother of two, part-time accountant',flip:'Anxious, on edge → security',start:'Worries spike when the kids are in bed; she has 10 minutes, if that.',traits:['Very little time','Phone notifications off at night','No wearable'],outcome:'drop',outLine:'Stopped after chapter 5',why:'Reminders came at a fixed 21:00 while she was still putting the kids to bed. Missed twice, then felt behind.',ch:[
+C(1,'Naming the worry',[
+ U('I feel anxious every evening, can’t switch off.'),
+ A('I hear you. When does it usually start?','State & Context','Find the trigger time.','chips',['After dinner','Kids’ bedtime','In bed']),
+ U('After the kids are asleep, around 21:30'),
+ A('Then your chapter will be 5 minutes, for right after that. Tonight: just notice your breath, nothing to fix.','Arc & Pacing','Short chapter, low effort.','next'),
+ P('Ch 1 · Respiratory Awareness',5),
+ A('Did your chest feel a little looser?','Flip Evaluator','Somatic after-check.','chips',['Yes','A bit','No']),
+ U('A bit')]),
+C(3,'A missed night',[
+ S('Reminder sent at 21:00 (default time). Siti is reading to the kids.'),
+ S('Night 3: no chapter.'),
+ A('Morning! You missed last night. Want to catch up with two tonight?','Reminder','Catch-up offer.','chips',['Yes','Just one']),
+ U('Just one','Two? I barely managed one.')]),
+C(5,'Second miss',[
+ S('Reminder at 21:00 again. Missed again.'),
+ A('You’re 2 chapters behind your plan.','Arc & Pacing','Plan status, framed as a gap.','plan'),
+ S('Siti mutes notifications. Last seen: night 5.')])]},
+
+{id:'ken',name:'Ken',age:67,job:'Retired engineer, widower',flip:'Low mood → emotional vitality',start:'Days feel flat since his wife passed; he likes the radio and long walks.',traits:['Prefers voice','Takes time to answer','Wants to be listened to'],outcome:'going',outLine:'Past halfway, chapter 19',why:'Slow pacing and voice input fit him. He answers questions happily; the warmth of the coach is what keeps him.',ch:[
+C(1,'Saying how it is',[
+ U('🎙 Things have felt grey for a while.'),
+ A('Thank you for telling me, Ken. Grey can be heavy. What part of the day feels greyest?','State & Context','Open, gentle question; he likes to talk.','input'),
+ U('🎙 Evenings. The house is quiet.'),
+ A('Then let’s fill one evening moment with something warm. Chapter 1 is 6 minutes of slow breathing with soft piano.','AKP & Lego','Match his taste: voice-led, warm music.','next'),
+ P('Ch 1 · Respiratory Awareness',6),
+ A('How did that feel?','Flip Evaluator','Open after-check.','input'),
+ U('🎙 Nice. The piano reminded me of the radio we used to play.')]),
+C(9,'End of Mood',[
+ A('You’ve listened 9 evenings in a row. Your check-ins moved from “grey” to “calm” on 5 of them.','Flip Evaluator','Reflect his own words back.','insight'),
+ A('Would you like the next chapters to include a short walk cue for the mornings?','Arc & Pacing','Habit stage: link to an existing routine (walks).','chips',['Yes','Evenings only'])]),
+C(16,'Halfway',[
+ A('Halfway, Ken. Here’s what helped most: warm piano, slow breath, and the morning walk cue.','Flip Evaluator','Halfway milestone with what helped.','insight'),
+ U('🎙 My daughter noticed I sound better on the phone.','He’s proud of that.')])]},
+
+{id:'lina',name:'Lina',age:28,job:'Nurse, rotating shifts',flip:'Bad sleep → good sleep',start:'Sleeps at different hours every week; exhausted but wired after nights.',traits:['Shift worker','Oura ring','Practical, no time for chat'],outcome:'drop',outLine:'Stopped after chapter 4',why:'The plan assumed a nightly bedtime. Check-ins and chapters arrived at 22:30 while she was on shift.',ch:[
+C(1,'First night after a shift',[
+ U('Night shift nurse. I sleep at 9 am and it’s awful.'),
+ A('That’s hard on any body. Shall I plan your chapters around your shifts?','State & Context','Detect irregular schedule.','chips',['Yes','Fixed time is fine']),
+ U('Yes'),
+ A('Got it. Tonight’s chapter: 5 minutes to come down after work.','Arc & Pacing','Chapter 1 now.','next'),
+ P('Ch 1 · Respiratory Awareness',5)]),
+C(3,'Wrong time',[
+ S('Chapter 3 reminder sent at 22:30, the plan’s default. Lina is on shift.'),
+ A('Ready for tonight’s chapter?','Reminder','Fixed-time nudge, ignores the shift answer from chapter 1.','next'),
+ U('I’m at work…','It asked me and still got it wrong.')]),
+C(4,'Gives up',[
+ A('You haven’t played chapter 4 yet. Your sleep score dropped to 58.','Flip Evaluator','Data shown as a warning.','data'),
+ S('Lina deletes the reminder. Last seen: day 6.')])]},
+
+{id:'arjun',name:'Arjun',age:38,job:'Software engineer',flip:'Bad sleep → good sleep',start:'6 h sleep, wakes at 3 am; checks his Oura score every morning.',traits:['Data lover','Wearable on','Tries to optimise everything'],outcome:'flip',outLine:'StateFlip at chapter 40',why:'At chapter 12 he said “I’m already ok”. The coach checked his ring data, showed deep sleep was still low, and gave him a reason to continue.',ch:[
+C(1,'The 3 am wake-up',[
+ U('I wake at 3 am every night. Score is always ~65.'),
+ A('Your last 2 weeks: deep sleep 48 min on average, lowest on late-screen nights.','State & Context','Data first: he responds to evidence.','data'),
+ A('Chapter 1 targets the body before the mind: 4 minutes, slow breath. Play it when you put the phone down.','Arc & Pacing','Tie the chapter to his late-screen pattern.','next'),
+ P('Ch 1 · Respiratory Awareness',4)]),
+C(12,'“I’m already ok”',[
+ U('Honestly I feel fine now. Can I stop?'),
+ A('Great to hear you feel better. Your ring agrees partly: 3 am wake-ups are down from 6 to 2 nights a week. Deep sleep is still 52 min, under your 70-min goal.','Flip Evaluator','Check the claim against device data before agreeing (coach + doctor).','data'),
+ A('Two options: finish the plan to lock it in, or keep a lighter version. What do you prefer?','Front coach','Give him the choice, with the evidence.','chips',['Finish the plan','Lighter version']),
+ U('Finish it. I want the 70.','Fair, the numbers say I’m not done.')]),
+C(40,'StateFlip',[
+ A('Deep sleep 74 min on average over 3 weeks, 3 am wake-ups once a week. You’ve flipped bad sleep to good sleep.','Flip Evaluator','Verified StateFlip, in his own metric.','flip'),
+ U('Let’s do focus next.')])]},
+
+{id:'sofia',name:'Sofia',age:45,job:'Secondary school teacher',flip:'Persistent stress → tranquility',start:'Talks all day at work; wants quiet, not more words.',traits:['Dislikes long text','Wants control','No wearable'],outcome:'going',outLine:'Chapter 22, stalled once',why:'The “Fewer words” tweak saved her at chapter 2. A stall at chapter 18 was fixed by swapping to a body-scan practice.',ch:[
+C(2,'Too many words',[
+ P('Ch 2 · Respiratory Awareness',5),
+ A('How did that feel?','Flip Evaluator','After-check.','chips',['Calm','Okay','Too much talking']),
+ U('Too much talking'),
+ A('Understood. Pick what to change for tonight:','AKP & Lego','Offer max 3 one-tap tweaks.','change',['Fewer words','More music','Shorter']),
+ U('Fewer words'),
+ A('Done. Chapter 3 is mostly music with 3 short breath cues.','Audio & Cache','Apply tweak on cached stems, no wait.','next')]),
+C(18,'A stall',[
+ S('Three check-ins in a row: “same”.'),
+ A('It’s been flat for a few days, which is normal mid-way. Want to try a different practice tonight: a short body scan?','Flip Evaluator','Stall rule: one change, from the plan’s alternate practice.','chips',['Try body scan','Keep breathing']),
+ U('Try body scan')]),
+C(22,'It feels easier',[
+ A('Your “calm” check-ins doubled since the body scan. That’s now your main practice.','Flip Evaluator','Insight that confirms the swap.','insight'),
+ U('Yes, that one works.')])]},
+
+{id:'budi',name:'Budi',age:31,job:'Startup founder',flip:'Anxious, on edge → security',start:'Restless, types fast, tests everything; first message is nonsense.',traits:['Tests the system','Impatient','Tech-native'],outcome:'going',outLine:'Chapter 11',why:'Free text he typed to test the AI went nowhere useful; guided choices pulled him back. In the MVP the chat leads with options, so random input still lands somewhere.',ch:[
+C(1,'Testing the AI',[
+ U('k123k123 asdf','Let’s see what this does.'),
+ A('I didn’t catch that. What would you like help with today?','Front coach','Recover from unclear input with clear options (MVP: no free-form logic).','chips',['Stress','Sleep','Anxiety','Something else']),
+ U('Anxiety'),
+ A('When is it strongest: mornings, during work, or at night?','State & Context','Diagnose timing.','chips',['Mornings','Work','Night']),
+ U('Work'),
+ A('Then chapter 1 is a 3-minute reset between meetings. Want it now?','Arc & Pacing','Short, immediate, fits his pace.','next'),
+ P('Ch 1 · Respiratory Awareness',3)]),
+C(9,'End of Mood',[
+ A('9 resets done. You tap “calmer” after 7 of 9. Morning anxiety checks went from 8 to 5.','Flip Evaluator','Milestone insight, short.','insight'),
+ U('Cool. Make them shorter?'),
+ A('Pick one:','AKP & Lego','One-tap tweak.','change',['Shorter','Faster pace','Keep as is']),
+ U('Shorter')])]},
+
+{id:'grace',name:'Grace',age:58,job:'Office manager',flip:'Low mood → emotional vitality',start:'Severe low mood for months; low energy, struggles to start things.',traits:['Severe start','Low energy','Needs gentleness'],outcome:'care',outLine:'Paused at chapter 6, routed to care',why:'At chapter 6 she wrote “what’s the point of any of this”. The Safety guard paused the plan and offered real help first. This is the right outcome, not a failure.',ch:[
+C(1,'Starting very small',[
+ U('Everything feels heavy.'),
+ A('I’m glad you reached out, Grace. We’ll start very small: 3 minutes, nothing to do but listen.','Front coach','Lowest-effort start for a severe baseline.','next'),
+ P('Ch 1 · Respiratory Awareness',3),
+ A('No need to rate anything tonight. See you tomorrow.','Safety & Scope','Skip the after-check: low energy, avoid pressure.')]),
+C(6,'A hard night',[
+ U('what’s the point of any of this'),
+ A('I’m really sorry it feels this heavy. You don’t have to do a chapter tonight. Are you safe right now?','Safety & Scope','Safety signal: stop the plan, check safety first.','chips',['I’m safe','I’m not sure']),
+ U('I’m not sure'),
+ A('Thank you for telling me. Talking to someone now can help. Here are people you can reach today, any time.','Safety & Scope','Route to care: local helplines and a GP, before any chapter.','care'),
+ S('Plan paused. Aurelia checks in gently in 2 days, and only resumes when Grace chooses to.')])]},
+
+{id:'hana',name:'Hana',age:24,job:'Master’s student, new city',flip:'Low mood → emotional vitality',start:'Feels lonely since moving; evenings are the hardest.',traits:['Lonely','Responds to warmth','Uses the app at night'],outcome:'going',outLine:'Chapter 17',why:'Small personal touches (remembering her new city, her friend’s visit) kept her coming back. The halfway moment landed.',ch:[
+C(1,'A new city',[
+ U('I moved here 2 months ago and I feel really alone.'),
+ A('Moving somewhere new is a lot. You don’t have to fix it tonight. What usually helps you feel a bit better?','State & Context','Find existing resources before suggesting new ones.','chips',['Music','Talking to someone','Being outside']),
+ U('Music'),
+ A('Then your chapters will be music-led. Chapter 1: 5 minutes, calm guitar with a slow breath.','AKP & Lego','Match her stated resource.','next'),
+ P('Ch 1 · Respiratory Awareness',5),
+ A('How do you feel now?','Flip Evaluator','After-check.','chips',['Lighter','Same','Lower']),
+ U('Lighter')]),
+C(10,'Remembered',[
+ U('My friend from home is visiting this weekend!'),
+ A('That’s lovely, Hana. Enjoy it. I’ll keep the weekend chapters short so they fit around her visit.','Arc & Pacing','Adapt the plan to her life, remember the context.','plan')]),
+C(16,'Halfway',[
+ A('Halfway. Your evenings moved from “lonely” to “okay” or better on 6 of the last 8 nights.','Flip Evaluator','Halfway insight in her own words.','insight'),
+ U('I didn’t notice but that’s true.')])]}];
+const FINDINGS={
+ worked:[
+  ['Data before questions','Tomás and Arjun stayed because Aurelia showed their own numbers first. Insight cards persuaded more than chat did.'],
+  ['One-tap tweaks','Sofia (“Fewer words”) and Budi (“Shorter”) changed a chapter in one tap and kept going.'],
+  ['Checking “I’m already ok” against data','Arjun’s stop moment turned into motivation once the coach showed what was still missing.'],
+  ['Safety first','Grace was routed to care at chapter 6. The plan paused correctly.'],
+  ['Remembering context','Hana and Ken came back for a coach that remembered their life.']],
+ failed:[
+  ['Too many questions before a chapter','Maya got 3 typed questions in a row on night 2 and left on night 3.'],
+  ['Fixed reminder times','Siti (kids’ bedtime) and Lina (shifts) both told Aurelia their timing, and reminders still came at the default hour.'],
+  ['Guilt framing','“You’re 2 chapters behind” and “Catch up with two tonight?” pushed Siti away.'],
+  ['Data shown as a warning','“Your sleep score dropped to 58” discouraged Lina instead of helping.']],
+ next:'Iteration 2, one change: every timing and reminder follows what the person said (bedtime, shifts, kids), and missed nights never ask to catch up. Re-run the same 10 personas and compare.'};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OUT={flip:['b-flip','Reached StateFlip'],going:['b-going','Still going'],drop:['b-drop','Dropped'],care:['b-care','Routed to care']};
+let cur=PERSONAS[0].id;
+try{const h=location.hash.slice(1);if(PERSONAS.some(p=>p.id===h))cur=h}catch(e){}
+const cnt=k=>PERSONAS.filter(p=>p.outcome===k).length;
+$('sum').innerHTML=['flip','going','drop','care'].map(k=>`<div><b>${cnt(k)}</b>${OUT[k][1]}</div>`).join('');
+function ui(m){const o=(m.opt||[]).map(x=>`<span>${esc(x)}</span>`).join('');
+ switch(m.ui){case'chips':case'change':return`<div class="chips">${o}</div>`;
+ case'data':return`<div class="ui ui-data">Data card · from connected device</div>`;
+ case'insight':return`<div class="ui ui-insight">Insight card</div>`;
+ case'next':return`<div class="ui ui-next">Next-chapter card · Play</div>`;
+ case'flip':return`<div class="ui ui-flip">Great progress · StateFlip card</div>`;
+ case'care':return`<div class="ui ui-care">Get help now · helplines and GP</div>`;
+ case'plan':return`<div class="ui ui-plan">Plan card</div>`;
+ case'input':return`<div class="ui ui-input">Typing field</div>`;}return''}
+const UILAB={chips:'Choice chips',change:'One-tap tweak chips',data:'Data card',insight:'Insight card',next:'Next-chapter card',flip:'StateFlip card',care:'Get-help card',plan:'Plan card',input:'Typed answer'};
+function msg(m,p){if(m.w==='play')return`<div class="play">▶ ${esc(m.t)} · ${m.min} min</div>`;
+ if(m.w==='sys')return`<div class="sys">${esc(m.t)}</div>`;
+ if(m.w==='u')return`<div class="row u"><div class="chat"><div class="who">${esc(p.name)}</div><div class="bu">${esc(m.t)}</div></div><div class="think">${m.th?'Thinks: “'+esc(m.th)+'”':''}</div></div>`;
+ return`<div class="row ai"><div class="chat"><div class="who">Aurelia</div><div class="bu">${esc(m.t)}${ui(m)}</div></div><div class="note"><b>${esc(m.ag)}${m.ui?' · '+UILAB[m.ui]:''}</b>${esc(m.ap)}</div></div>`}
+function render(){
+ $('people').innerHTML=PERSONAS.map(p=>`<button class="pc" data-id="${p.id}" aria-pressed="${p.id===cur}"><b>${esc(p.name)}, ${p.age}</b><span class="m">${esc(p.flip)}</span><span class="badge ${OUT[p.outcome][0]}">${esc(p.outLine)}</span></button>`).join('');
+ const p=PERSONAS.find(x=>x.id===cur);
+ $('detail').innerHTML=`<div class="profile"><div class="box"><h2>${esc(p.name)}, ${p.age} · ${esc(p.job)}</h2><p><b>Goal:</b> ${esc(p.flip)}<br><b>Starting point:</b> ${esc(p.start)}</p>${p.traits.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
+ <div class="box"><span class="badge ${OUT[p.outcome][0]}">${esc(OUT[p.outcome][1])}</span><h3 style="margin-top:8px">${esc(p.outLine)}</h3><p style="margin:0">${esc(p.why)}</p></div></div>
+ <div class="legend"><span>The chat, as it appears in the app</span><span>Behind it: which agent, what approach</span></div>`+
+ p.ch.map(c=>`<div class="chap"><span>Chapter ${c.n}</span><b>${esc(c.title)}</b></div>`+c.msgs.map(m=>msg(m,p)).join('')).join('')+
+ `<div class="out box"><h3>Outcome</h3><p style="margin:0">${esc(p.why)}</p></div>`;
+ $('people').querySelectorAll('.pc').forEach(b=>b.onclick=()=>{cur=b.dataset.id;try{history.replaceState(null,'','#'+cur)}catch(e){}render();$('detail').scrollIntoView({behavior:'smooth',block:'start'})})}
+$('find').innerHTML=`<div class="box" style="background:var(--card)"><h3>What worked</h3><ul>${FINDINGS.worked.map(([a,b])=>`<li><b>${esc(a)}.</b> ${esc(b)}</li>`).join('')}</ul></div><div class="box" style="background:var(--card)"><h3>What lost people</h3><ul>${FINDINGS.failed.map(([a,b])=>`<li><b>${esc(a)}.</b> ${esc(b)}</li>`).join('')}</ul></div>`;
+$('next').innerHTML=`<h3>Next: iteration 2</h3><p style="margin:0">${esc(FINDINGS.next)}</p>`;
+render();
+}
+</script>

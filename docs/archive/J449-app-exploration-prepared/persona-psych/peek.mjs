@@ -1,0 +1,15 @@
+const { createServer } = await import('/home/user/aureliamobile/node_modules/vite/dist/node/index.js')
+const root = '/home/user/aureliamobile/.claude/worktrees/agent-a46b09dd245015aed/'
+const server = await createServer({ root, configFile: `${root}vite.config.ts`, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+const lock = (await server.ssrLoadModule('/src/demo/siteLock.ts')).SITE_PASSWORD
+await server.close()
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+page.on('pageerror', (e) => console.log('ERR', e.message))
+await page.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l) }, lock)
+await page.goto(`http://localhost:5199/admin/simulation?it=series-b-iteration-8a1`)
+await page.waitForTimeout(15000)
+console.log(await page.evaluate(() => [document.querySelectorAll('[data-sim-psych]').length, document.body.innerText.slice(0, 600)]))
+await page.screenshot({ path: process.argv[2] })
+await b.close()

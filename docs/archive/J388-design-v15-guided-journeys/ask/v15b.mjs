@@ -1,0 +1,27 @@
+import { open, signIn, go, shot, BASE } from './lib.mjs'
+const W = Number(process.argv[2] ?? 402)
+const tag = W === 402 ? '' : '-' + W
+const { browser, page } = await open(15, W)
+await signIn(page)
+const wv = () => page.waitForSelector('[data-v15-coach]', { timeout: 8000 }).catch(() => console.log('no coach'))
+const closeMoment = async () => { const b = page.locator('[data-v15-moment] button', { hasText: 'Keep going' }); if (await b.count()) { await b.click(); await page.waitForTimeout(400) } }
+await go(page, '/profile'); await go(page, '/home?journey=new'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-01-create-kickstart' + tag)
+await page.locator('[data-v15-coach-action]').first().click(); await page.waitForTimeout(900); await shot(page, 'v15-02-kick-goal' + tag)
+await page.locator('[data-v15-kick-goal="sleep"]').click(); await page.waitForTimeout(400); await shot(page, 'v15-03-kick-time' + tag)
+await page.locator('[data-v15-kick-minutes="10"]').click(); await page.waitForTimeout(400); await shot(page, 'v15-04-kick-plan' + tag)
+await page.locator('[data-v15-begin]').click(); await page.waitForTimeout(1800); await shot(page, 'v15-05-chapter1' + tag)
+// stop the floating player
+await page.evaluate(() => document.querySelector('[aria-label="Close player"], [aria-label="Close"]')?.click())
+await go(page, '/profile'); await go(page, '/home?journey=first'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-06-moment-first' + tag); await closeMoment(); await shot(page, 'v15-07-create-done' + tag)
+await go(page, '/profile'); await go(page, '/home?journey=tonight'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-08-coach-tonight' + tag)
+await go(page, '/profile'); await go(page, '/home?journey=missed'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-09-coach-missed' + tag)
+await go(page, '/profile'); await go(page, '/home?journey=streak'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-10-moment-streak' + tag); await closeMoment(); await shot(page, 'v15-11-coach-streak' + tag)
+await go(page, '/profile'); await go(page, '/wellness?journey=stall'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-12-coach-stall' + tag)
+await go(page, '/profile'); await go(page, '/wellness?journey=easier'); await wv(); await page.waitForTimeout(500); await shot(page, 'v15-13-moment-easier' + tag); await closeMoment(); await shot(page, 'v15-14-progress-path' + tag)
+await go(page, '/profile'); await go(page, '/wellness?journey=halfway'); await wv(); await page.waitForTimeout(500); await closeMoment(); await page.mouse.wheel(0, 300); await page.waitForTimeout(400); await shot(page, 'v15-15-progress-halfway' + tag)
+await go(page, '/profile'); await go(page, '/home?journey=missed'); await wv(); await page.waitForTimeout(500); await go(page, '/chat?from=coach'); await page.waitForTimeout(800); await shot(page, 'v15-16-chat-opener' + tag)
+await go(page, '/profile'); await go(page, '/home?journey=stall'); await wv(); await page.waitForTimeout(500); await go(page, '/chat?from=coach'); await page.waitForTimeout(800); await shot(page, 'v15-17-chat-opener-stall' + tag)
+await go(page, '/__demo/insights'); await page.waitForTimeout(1500)
+const f = page.locator('[data-v15-funnels]'); if (await f.count()) await f.screenshot({ path: `/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/shots/v15-18-admin-funnel${tag}.png` })
+await go(page, '/admin/changelog?v=v15'); await page.waitForTimeout(2000); await shot(page, 'v15-19-admin-changelog' + tag, { fullPage: true })
+await browser.close()

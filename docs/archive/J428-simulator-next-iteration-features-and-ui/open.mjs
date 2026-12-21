@@ -1,0 +1,15 @@
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+for (const it of ['series-b-iteration-1','series-b-iteration-2','series-b-iteration-3','series-b-iteration-4']) for (const w of [375,768,1440]) {
+  const page = await b.newPage({ viewport: { width: w, height: 900 } })
+  await page.addInitScript(() => { localStorage.setItem('aurelia.site.unlocked', 'tmp-next2-lock'); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) })
+  await page.goto(`http://localhost:5288/admin/simulation?it=${it}&tab=next`)
+  await page.waitForSelector('[data-sim-next]', { timeout: 60000 }); await page.waitForTimeout(800)
+  await page.evaluate(() => document.querySelectorAll('[role=tabpanel] details').forEach((d) => (d.open = true)))
+  await page.waitForTimeout(300)
+  const o = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth])
+  console.log(it, w, o[0] > o[1] ? 'OVERFLOW' : 'ok')
+  if (w === 1440 && it.endsWith('4')) await page.screenshot({ path: 'next2-after-1440-open.png', fullPage: true })
+  await page.close()
+}
+await b.close()

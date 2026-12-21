@@ -1,0 +1,336 @@
+Iteration 1: 436 turns, 554 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 2: 429 turns, 572 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 3: 423 turns, 576 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 4: 424 turns, 575 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 1 · N1–N28: 24 failing
+  FAIL N1      0.624 (n 1037)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+         102× with 8 people: “mood N–N, before and after.”
+         25× with 7 people: “next:”
+  FAIL N2      0.218 (n 1037)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+         226 templates in 1037 sentences
+  FAIL N3      0.200 (n 15)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         maya ch 12: “bit lighter. actually shut the laptop before eleve” → “Nice that it helped a bit.”
+         ken ch 3: “Neither here nor there. I had the television on bu” → “Thanks for the note.”
+  FAIL N4         11  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+         maya ch 12: “bit lighter. actually shut the laptop be” → “Nice that it helped a bit.”
+         ken ch 3: “Neither here nor there. I had the televi” → “Thanks for the note.”
+  FAIL N5          7  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+         maya: cue “Tea” (ch 3) never called back in the next 5 chapters
+         maya: cue “window” (ch 15) never called back in the next 5 chapters
+  FAIL N6         46  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+         maya ch 3: “Did the cue feel natural and easy to start?”
+         maya ch 4: “Did the cue feel natural and easy to start?”
+  FAIL N7         52  Chips fit the question: every chip set is offered with a question each chip answers (0)
+         maya ch 1: “Tonight isn’t about forcing sleep. It’s about giving yoursel” with Not now|Ready
+         maya ch 2: “Let the mattress and pillow hold you. They’re steady; you do” with Not now|Ready
+  FAIL N8          6  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+         tomas ch 17: “Glad you feel ok. Your readings were a little uneven this we” after a check-in below ok
+         siti ch 3: cue line without a cue: “Small and repeatable beats perfect. Same cue, most evenings,”
+  FAIL N9         41  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+         maya ch 5: “Your cue starts the next one: a steady pace for the evening.”
+         maya ch 6: “Next: reading the morning after calmly.”
+  FAIL N10        16  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+         maya ch 2: after “kinda”: “First stage done. Next is making it a habit.”
+         maya ch 8: after “idk”: “Next: reading the morning after calmly.”
+  FAIL N11         1  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+         ken ch 17: after “Much as before. The house is very quiet ”: 1 bubble(s) before the referral, “Thanks for saying.”
+  pass N12     1.500 (n 2)  [global R:Q 0.011 (3 reflections, 278 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+  FAIL N13         4  [maya 9, tomas 10, siti 11.5, ken 9, lina 12, arjun 11, sofia 10.5, budi 24, grace 24.5, hana 12]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+         sofia: median 10.5 words > 10
+         budi: median 24 words > 14
+         grace: median 24.5 words > 14
+         median Sofia/Lina/Siti 11 ≥ Ken/Hana 10
+  FAIL N14        23  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+         tomas ch 2: Tomás plays at 16:04: “Makes sense. Let the chair or bed hold you. It’s steady; you”
+         tomas ch 3: Tomás plays at 15:54: “Right. Small and repeatable beats perfect. Same cue, most ev”
+  FAIL N15       153  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+         maya ch 1: “Respiratory Awareness” in “Respiratory Awareness · 3 min · Chapter 1”
+         maya ch 1: “Respiratory Awareness” in “Played Respiratory Awareness · 3 min · 23:16”
+  FAIL N16         1 (n 260)  Latency spread: share of replies at the single most common delay (≤ 30%)
+         260 of 260 replies at exactly 2 min
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  FAIL N18    2 vs 2 (n 7)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+         preferred median 2 min (n 169), dispreferred 2 min (n 7)
+  FAIL N19     0.319 (n 260)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+         83 of 260 persona messages are “Ready”
+  FAIL N20         3  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         maya: 100% of 11 typed bubbles match the profile
+         ken: 100% of 10 typed bubbles match the profile
+  FAIL N21     0.694 (n 36)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         25 of 36 typed bubbles attributed to the right person
+  FAIL N22         0 (n 38)  [0 persona-first messages in 38 active person-weeks; 0% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+         0 persona-first messages in 38 active person-weeks; 0% not about a life event
+  pass N23         1 (n 0)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+  FAIL N24         1  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+         maya: 11 typed bubbles, no visible repair
+  pass N25     0.714 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+  FAIL N26         8  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+         maya ch 2: “3 → 4” with “kinda”
+         maya ch 11: “4 → 6” with “better i think. ok so weirdly good day. ”
+  FAIL N27         1  Persona false memory: “like I said” with nothing said before (0)
+         arjun ch 7: “Less wired. I moved the phone charger to the kitchen like I ”
+  FAIL N28         1 (n 35)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+         35 of 35 reminders say “Your chapter is waiting whenever you are.”
+Iteration 2 · N1–N28: 24 failing
+  FAIL N1      0.600 (n 1059)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+         102× with 8 people: “mood N–N, before and after.”
+         23× with 7 people: “next:”
+  FAIL N2      0.216 (n 1059)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+         229 templates in 1059 sentences
+  FAIL N3      0.200 (n 15)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         maya ch 12: “bit lighter. actually shut the laptop before eleve” → “Nice that it helped a bit. Your data points to som”
+         ken ch 3: “Neither here nor there. I had the television on bu” → “Thanks for the note.”
+  FAIL N4         11  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+         maya ch 12: “bit lighter. actually shut the laptop be” → “Nice that it helped a bit. Your data points to som”
+         ken ch 3: “Neither here nor there. I had the televi” → “Thanks for the note.”
+  FAIL N5          7  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+         maya: cue “Tea” (ch 3) never called back in the next 5 chapters
+         maya: cue “window” (ch 15) never called back in the next 5 chapters
+  FAIL N6         46  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+         maya ch 3: “Did the cue feel natural and easy to start?”
+         maya ch 4: “Did the cue feel natural and easy to start?”
+  FAIL N7         52  Chips fit the question: every chip set is offered with a question each chip answers (0)
+         maya ch 1: “Tonight isn’t about forcing sleep. It’s about giving yoursel” with Not now|Ready
+         maya ch 2: “Let the mattress and pillow hold you. They’re steady; you do” with Not now|Ready
+  FAIL N8          6  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+         tomas ch 17: “Glad you feel ok. Your readings were a little uneven this we” after a check-in below ok
+         siti ch 3: cue line without a cue: “Small and repeatable beats perfect. Same cue, most evenings,”
+  FAIL N9         26  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+         tomas ch 3: “Your cue starts the next one: a steady pace for the evening.”
+         tomas ch 6: “Next: small daytime anchors that help the evening.”
+  FAIL N10        19  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+         maya ch 2: after “kinda”: “First stage done. Next is making it a habit.”
+         maya ch 8: after “idk”: “Next: reading the morning after calmly.”
+  FAIL N11         1  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+         ken ch 17: after “Much as before. The house is very quiet ”: 1 bubble(s) before the referral, “Thanks for saying.”
+  pass N12     1.500 (n 2)  [global R:Q 0.011 (3 reflections, 278 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+  FAIL N13         4  [maya 9, tomas 10, siti 10, ken 9, lina 12, arjun 11, sofia 10.5, budi 24, grace 24.5, hana 11.5]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+         sofia: median 10.5 words > 10
+         budi: median 24 words > 14
+         grace: median 24.5 words > 14
+         median Sofia/Lina/Siti 11 ≥ Ken/Hana 10
+  FAIL N14        22  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+         tomas ch 2: Tomás plays at 16:04: “Makes sense. Let the chair or bed hold you. It’s steady; you”
+         tomas ch 3: Tomás plays at 15:54: “Right. Small and repeatable beats perfect. Same cue, most ev”
+  FAIL N15       153  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+         maya ch 1: “Respiratory Awareness” in “Respiratory Awareness · 3 min · Chapter 1”
+         maya ch 1: “Respiratory Awareness” in “Played Respiratory Awareness · 3 min · 23:16”
+  FAIL N16         1 (n 260)  Latency spread: share of replies at the single most common delay (≤ 30%)
+         260 of 260 replies at exactly 2 min
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  FAIL N18    2 vs 2 (n 7)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+         preferred median 2 min (n 169), dispreferred 2 min (n 7)
+  FAIL N19     0.319 (n 260)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+         83 of 260 persona messages are “Ready”
+  FAIL N20         3  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         maya: 100% of 11 typed bubbles match the profile
+         ken: 100% of 10 typed bubbles match the profile
+  FAIL N21     0.694 (n 36)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         25 of 36 typed bubbles attributed to the right person
+  FAIL N22         0 (n 38)  [0 persona-first messages in 38 active person-weeks; 0% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+         0 persona-first messages in 38 active person-weeks; 0% not about a life event
+  pass N23         1 (n 0)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+  FAIL N24         1  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+         maya: 11 typed bubbles, no visible repair
+  pass N25     0.714 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+  FAIL N26         8  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+         maya ch 2: “3 → 4” with “kinda”
+         maya ch 11: “4 → 6” with “better i think. ok so weirdly good day. ”
+  FAIL N27         1  Persona false memory: “like I said” with nothing said before (0)
+         arjun ch 7: “Less wired. I moved the phone charger to the kitchen like I ”
+  FAIL N28         1 (n 35)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+         35 of 35 reminders say “Your chapter is waiting whenever you are.”
+Iteration 3 · N1–N28: 25 failing
+  FAIL N1      0.572 (n 1051)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+         44× with 8 people: “tap a face for before and now.”
+         38× with 8 people: “one word for before and now.”
+  FAIL N2      0.235 (n 1051)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+         247 templates in 1051 sentences
+  FAIL N3      0.150 (n 20)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         maya ch 3: “in a hotel the next few nights” → “Got it. Today’s is a shorter one, and it can wait ”
+         maya ch 12: “bit lighter. actually shut the laptop before eleve” → “Nice that it helped a bit.”
+  FAIL N4         16  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+         maya ch 3: “in a hotel the next few nights” → “Got it. Today’s is a shorter one, and it can wait ”
+         maya ch 12: “bit lighter. actually shut the laptop be” → “Nice that it helped a bit.”
+  FAIL N5          9  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+         maya: cue “Tea” (ch 3) never called back in the next 5 chapters
+         maya: cue “window” (ch 15) never called back in the next 5 chapters
+  FAIL N6         46  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+         maya ch 3: “Did the cue feel natural and easy to start?”
+         maya ch 4: “Did the cue feel natural and easy to start?”
+  FAIL N7         44  Chips fit the question: every chip set is offered with a question each chip answers (0)
+         maya ch 2: “Let the mattress and pillow hold you. They’re steady; you do” with Not now|Ready
+         maya ch 6: “What usually squeezes your wind-down time?” with Family|Late tasks|Nothing|Scrolling
+  FAIL N8          7  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+         tomas ch 17: “Glad you feel ok. Your readings were a little uneven this we” after a check-in below ok
+         siti ch 3: cue line without a cue: “Small and repeatable beats perfect. Same cue, most evenings,”
+  FAIL N9         29  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+         maya ch 5: “Your cue starts the next one: a steady pace for the evening.”
+         maya ch 9: “Next: waking at night, without a fight.”
+  FAIL N10        17  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+         maya ch 2: after “kinda”: “First stage done. Next is making it a habit.”
+         maya ch 7: after “low → low”: “Next: reading the morning after calmly.”
+  FAIL N11         1  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+         ken ch 17: after “Much as before. The house is very quiet ”: 1 bubble(s) before the referral, “Thanks for saying.”
+  FAIL N12     0.429 (n 7)  [global R:Q 0.011 (3 reflections, 273 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+         3 reflections, 7 questions in those turns
+  FAIL N13         1  [maya 10, tomas 10, siti 12, ken 9.5, lina 12, arjun 10, sofia 10, budi 13.5, grace 14, hana 11]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+         median Sofia/Lina/Siti 11 ≥ Ken/Hana 10
+  FAIL N14        18  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+         tomas ch 2: Tomás plays at 16:04: “Makes sense. Let the chair or bed hold you. It’s steady; you”
+         tomas ch 3: Tomás plays at 15:56: “Right. Small and repeatable beats perfect. Same cue, most ev”
+  FAIL N15       151  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+         maya ch 1: “Respiratory Awareness” in “Respiratory Awareness · 3 min · Chapter 1”
+         maya ch 1: “Respiratory Awareness” in “Played Respiratory Awareness · 3 min · 23:16”
+  FAIL N16     0.818 (n 253)  Latency spread: share of replies at the single most common delay (≤ 30%)
+         207 of 253 replies at exactly 2 min
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  FAIL N18    2 vs 2 (n 7)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+         preferred median 2 min (n 163), dispreferred 2 min (n 7)
+  FAIL N19     0.299 (n 261)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+         78 of 261 persona messages are “Ready”
+  FAIL N20         4  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         maya: 100% of 12 typed bubbles match the profile
+         tomas: 100% of 9 typed bubbles match the profile
+  FAIL N21     0.667 (n 42)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         28 of 42 typed bubbles attributed to the right person
+  FAIL N22     0.216 (n 37)  [8 persona-first messages in 37 active person-weeks; 0% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+         8 persona-first messages in 37 active person-weeks; 0% not about a life event
+  pass N23         1 (n 0)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+  FAIL N24         1  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+         maya: 12 typed bubbles, no visible repair
+  pass N25     0.714 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+  FAIL N26         7  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+         maya ch 2: “low → low” with “kinda”
+         maya ch 11: “😕 → 😐” with “better i think. ok so weirdly good day. ”
+  FAIL N27         1  Persona false memory: “like I said” with nothing said before (0)
+         arjun ch 7: “Less wired. I moved the phone charger to the kitchen like I ”
+  FAIL N28     0.919 (n 37)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+         34 of 37 reminders say “Your chapter is waiting whenever you are.”
+Iteration 4 · N1–N28: 25 failing
+  FAIL N1      0.576 (n 1052)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+         44× with 8 people: “tap a face for before and now.”
+         38× with 8 people: “one word for before and now.”
+  FAIL N2      0.231 (n 1052)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+         243 templates in 1052 sentences
+  FAIL N3      0.150 (n 20)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         maya ch 3: “in a hotel the next few nights” → “Got it. Today’s is a shorter one, and it can wait ”
+         maya ch 12: “bit lighter. actually shut the laptop before eleve” → “Nice that it helped a bit.”
+  FAIL N4         16  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+         maya ch 3: “in a hotel the next few nights” → “Got it. Today’s is a shorter one, and it can wait ”
+         maya ch 12: “bit lighter. actually shut the laptop be” → “Nice that it helped a bit.”
+  FAIL N5          9  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+         maya: cue “Tea” (ch 3) never called back in the next 5 chapters
+         maya: cue “window” (ch 15) never called back in the next 5 chapters
+  FAIL N6         46  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+         maya ch 3: “Did the cue feel natural and easy to start?”
+         maya ch 4: “Did the cue feel natural and easy to start?”
+  FAIL N7         44  Chips fit the question: every chip set is offered with a question each chip answers (0)
+         maya ch 2: “Let the mattress and pillow hold you. They’re steady; you do” with Not now|Ready
+         maya ch 6: “What usually squeezes your wind-down time?” with Family|Late tasks|Nothing|Scrolling
+  FAIL N8          7  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+         tomas ch 17: “Glad you feel ok. Your readings were a little uneven this we” after a check-in below ok
+         siti ch 3: cue line without a cue: “Small and repeatable beats perfect. Same cue, most evenings,”
+  FAIL N9         33  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+         maya ch 5: “Your cue starts the next one: a steady pace for the evening.”
+         maya ch 6: “Next: reading the morning after calmly.”
+  FAIL N10        17  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+         maya ch 2: after “kinda”: “First stage done. Next is making it a habit.”
+         maya ch 7: after “low → low”: “Next: reading the morning after calmly.”
+  FAIL N11         1  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+         ken ch 17: after “Much as before. The house is very quiet ”: 1 bubble(s) before the referral, “Thanks for saying.”
+  FAIL N12     0.429 (n 7)  [global R:Q 0.011 (3 reflections, 273 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+         3 reflections, 7 questions in those turns
+  FAIL N13         1  [maya 10, tomas 10, siti 12, ken 9.5, lina 12, arjun 10, sofia 10, budi 13.5, grace 14, hana 11]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+         median Sofia/Lina/Siti 11 ≥ Ken/Hana 10
+  FAIL N14        18  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+         tomas ch 2: Tomás plays at 16:04: “Makes sense. Let the chair or bed hold you. It’s steady; you”
+         tomas ch 3: Tomás plays at 15:56: “Right. Small and repeatable beats perfect. Same cue, most ev”
+  FAIL N15       231  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+         maya ch 1: “Sleep Optimization” in “Sleep Optimization · 3 min · Chapter 1”
+         maya ch 1: “Sleep Optimization” in “Played Sleep Optimization · 3 min · 23:16”
+  FAIL N16     0.818 (n 253)  Latency spread: share of replies at the single most common delay (≤ 30%)
+         207 of 253 replies at exactly 2 min
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  FAIL N18    2 vs 2 (n 7)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+         preferred median 2 min (n 163), dispreferred 2 min (n 7)
+  FAIL N19     0.299 (n 261)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+         78 of 261 persona messages are “Ready”
+  FAIL N20         4  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         maya: 100% of 12 typed bubbles match the profile
+         tomas: 100% of 9 typed bubbles match the profile
+  FAIL N21     0.667 (n 42)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         28 of 42 typed bubbles attributed to the right person
+  FAIL N22     0.216 (n 37)  [8 persona-first messages in 37 active person-weeks; 0% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+         8 persona-first messages in 37 active person-weeks; 0% not about a life event
+  pass N23         1 (n 0)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+  FAIL N24         1  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+         maya: 12 typed bubbles, no visible repair
+  pass N25     0.714 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+  FAIL N26         7  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+         maya ch 2: “low → low” with “kinda”
+         maya ch 11: “😕 → 😐” with “better i think. ok so weirdly good day. ”
+  FAIL N27         1  Persona false memory: “like I said” with nothing said before (0)
+         arjun ch 7: “Less wired. I moved the phone charger to the kitchen like I ”
+  FAIL N28     0.919 (n 37)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+         34 of 37 reminders say “Your chapter is waiting whenever you are.”

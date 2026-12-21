@@ -1,0 +1,12 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+const c = await b.newContext({ viewport: { width: 402, height: 874 } })
+await c.addInitScript(() => { localStorage.setItem('aurelia.site.unlocked', 'throwaway-j424'); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) })
+const p = await c.newPage()
+p.on('console', (m) => console.log('console', m.type(), m.text().slice(0, 300)))
+p.on('pageerror', (e) => console.log('pageerror', e.message))
+await p.goto('http://localhost:5291' + (process.argv[2] ?? '/pilot?code=ABCDEFGH'))
+await p.waitForTimeout(8000)
+console.log((await p.textContent('body')).slice(0, 500))
+await p.screenshot({ path: 'probe.png' })
+await b.close()

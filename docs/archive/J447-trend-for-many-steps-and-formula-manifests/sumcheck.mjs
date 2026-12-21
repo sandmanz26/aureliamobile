@@ -1,0 +1,16 @@
+import { createServer } from '/home/user/aureliamobile/node_modules/vite/dist/node/index.js'
+const root = process.cwd()
+const server = await createServer({ root, configFile: `${root}/vite.config.ts`, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+const lock = (await server.ssrLoadModule('/src/demo/siteLock.ts')).SITE_PASSWORD
+await server.close()
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+const page = await b.newPage({ viewport: { width: 1440, height: 900 } })
+await page.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l) }, lock)
+await page.goto(`${process.argv[2]}/admin/simulation`); await page.waitForSelector('[data-sim-summary-button]', { timeout: 30000 })
+await page.click('[data-sim-summary-button]')
+await page.waitForSelector('[role="dialog"] [data-sim-summary-need]', { timeout: 30000 })
+console.log('dialogs', (await page.$$('[role="dialog"]')).length, await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)))
+await page.keyboard.press('Escape'); await page.waitForTimeout(200)
+await page.waitForTimeout(1500); console.log("after", (await page.$$eval("[role=dialog]", (xs) => xs.map((x) => x.outerHTML.slice(0, 200)))), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 160)))
+await b.close()

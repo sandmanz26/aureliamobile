@@ -1,0 +1,97 @@
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-afe7daac59855d8d2
+
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ ❯ src/playground/overrides.test.ts (10 tests | 1 failed) 56ms
+   ❯ playground overrides (U288) (10)
+     × is inert outside the playground build: every hook is gated on PLAYGROUND 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/playground/overrides.test.ts > playground overrides (U288) > is inert outside the playground build: every hook is gated on PLAYGROUND
+AssertionError: src/auth/AuthContext.tsx: expected 'import { createContext, useContext, u…' to contain 'useState(PLAYGROUND)'
+
+- Expected
++ Received
+
+- useState(PLAYGROUND)
++ import { createContext, useContext, useMemo, useState } from 'react'
++ import type { ReactNode } from 'react'
++ import { PLAYGROUND } from '../playground/mode'
++ import { inPilot } from '../pilot/store'
++
++ /**
++  * Who is looking at the app.
++  *
++  * Home is open to everyone — a visitor can read the pitch, see what the
++  * community made, and get a feel for the product before handing over an email.
++  * The moment they try to *do* something (ask Aurelia, open a session, recreate,
++  * press a CTA) they are asked to sign in, and land back where they were headed.
++  *
++  * Deliberately not persisted: every visit starts signed out, so the first thing
++  * anyone opening the app sees is the case for it, not a session someone left
++  * behind. Signing in holds for as long as the page is open — enough to walk the
++  * whole product — and a reload returns to the front door.
++  *
++  * There is no backend yet. When there is one, this is the file that gains a
++  * real session token, and persistence becomes the token's lifetime rather than
++  * a flag: a returning user should not be signed out by a refresh once their
++  * account holds anything worth coming back to.
++  */
++ interface AuthValue {
++   signedIn: boolean
++   signIn: () => void
++   signOut: () => void
++ }
++
++ const AuthContext = createContext<AuthValue | null>(null)
++
++ export function AuthProvider({ children }: { children: ReactNode }) {
++   // Playground build (U288): opens signed in as the demo user. U317: so does a browser in the real check-in pilot
++   // (staging only): a participant has no account, only a random id, and a reload must not drop them at the front door.
++   const [signedIn, setSignedIn] = useState(() => PLAYGROUND || inPilot())
++
++   const value = useMemo<AuthValue>(
++     () => ({ signedIn, signIn: () => setSignedIn(true), signOut: () => setSignedIn(false) }),
++     [signedIn],
++   )
++
++   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
++ }
++
++ export function useAuth() {
++   const context = useContext(AuthContext)
++   if (!context) throw new Error('useAuth must be used inside AuthProvider')
++   return context
++ }
++
+
+ ❯ src/playground/overrides.test.ts:119:82
+    117|       ['src/demo/FeatureFlags.tsx', 'enabled: !PLAYGROUND'],
+    118|     ]
+    119|     for (const [file, needle] of gated) expect(readFileSync(file, 'utf…
+       |                                                                                  ^
+    120|   })
+    121| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 211 passed (212)
+      Tests  1 failed | 1477 passed | 1 skipped (1479)
+   Start at  19:17:34
+   Duration  168.82s (tests 42%, environment 27%, import 24%, setup 4%, transform 3%)
+
+Environment  jsdom was created 212 times · 85.65s total, 27% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+EXIT 1

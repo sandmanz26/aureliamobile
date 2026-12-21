@@ -1,0 +1,36 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+const S=process.argv[2]
+const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1440,height:900}})
+const errs=[];p.on('pageerror',e=>errs.push(e.message))
+const go=async(q)=>{await p.goto('http://localhost:5191/admin/simulation'+q); const pw=p.locator('#site-password'); if(await pw.count()){await pw.fill('throwaway-pw');await pw.press('Enter')} ; await p.waitForTimeout(7000)}
+await go('?tab=results')
+await p.screenshot({path:`${S}/u307-tab1-results.png`,fullPage:true})
+const sc=p.locator('[data-sim-scorecost]'); await sc.scrollIntoViewIfNeeded(); await sc.screenshot({path:`${S}/u307-results-score-cost.png`})
+await p.getByRole('tab',{name:/Data used/}).click(); await p.waitForTimeout(1500)
+await p.screenshot({path:`${S}/u307-tab3-data.png`,fullPage:true})
+await p.locator('[data-sim-voices]').screenshot({path:`${S}/u307-persona-voices.png`})
+await p.getByRole('tab',{name:/Next iteration/}).click(); await p.waitForTimeout(1500)
+console.log('url',p.url())
+await p.screenshot({path:`${S}/u307-tab4-next.png`,fullPage:true})
+await go('?tab=simulation')
+await p.waitForTimeout(8000)
+const log=p.locator('[data-sim-log]'); await log.scrollIntoViewIfNeeded(); await p.waitForTimeout(300)
+await log.screenshot({path:`${S}/u307-log-score-cost-autoplay-a.png`})
+console.log('a', await p.locator('[data-sim-goal-now]').innerText(), await p.locator('[data-sim-cost-now]').innerText(), await p.locator('[data-sim-log-count]').innerText())
+await p.waitForTimeout(9000)
+await log.screenshot({path:`${S}/u307-log-score-cost-autoplay-b.png`})
+console.log('b', await p.locator('[data-sim-goal-now]').innerText(), await p.locator('[data-sim-cost-now]').innerText(), await p.locator('[data-sim-log-count]').innerText())
+await p.getByRole('button',{name:'All moments'}).click(); await p.waitForTimeout(800)
+const wm=p.locator('[data-sim-wellmap]'); await wm.scrollIntoViewIfNeeded(); await wm.screenshot({path:`${S}/u307-wellness-map-maya.png`})
+await p.screenshot({path:`${S}/u307-tab2-simulation.png`,fullPage:true})
+// persona chats: Hana and Tomás, chapter with typed answers
+for (const [name,ch] of [['Hana',1],['Tomás',1]]) {
+  await p.locator('aside').getByText(name,{exact:false}).first().click(); await p.waitForTimeout(3000)
+  const all=p.getByRole('radio',{name:/All chapters/}); if (await all.count()) await all.click(); else await p.getByText('All chapters · show all').click()
+  await p.waitForTimeout(3000)
+  await p.screenshot({path:`${S}/u307-chat-${name==='Hana'?'hana':'tomas'}.png`})
+  await p.getByRole('button',{name:'All moments'}).click(); await p.waitForTimeout(800)
+  const w=p.locator('[data-sim-wellmap]'); await w.scrollIntoViewIfNeeded(); await w.screenshot({path:`${S}/u307-wellness-map-${name==='Hana'?'hana':'tomas'}.png`})
+}
+console.log('errors',errs, await p.evaluate(()=>document.documentElement.scrollWidth))
+await b.close()

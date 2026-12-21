@@ -1,0 +1,41 @@
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-a0da50a7db1e373f3
+
+ ❯ src/admin/pages/FeatureReviewPrintPage.test.tsx (1 test | 1 failed) 5099ms
+   ❯ feature review print route (1)
+     × renders the cover, summary, table, a page per feature and the assumptions, with no internal ids 5094ms
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/admin/pages/FeatureReviewPrintPage.test.tsx > feature review print route > renders the cover, summary, table, a page per feature and the assumptions, with no internal ids
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/admin/pages/FeatureReviewPrintPage.test.tsx:10:3
+      8|
+      9| describe('feature review print route', () => {
+     10|   it('renders the cover, summary, table, a page per feature and the as…
+       |   ^
+     11|     render(<MemoryRouter initialEntries={['/admin/feature-review/print…
+     12|     const root = document.querySelector('[data-print-report]')!
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 212 passed (213)
+      Tests  1 failed | 1482 passed | 1 skipped (1484)
+   Start at  20:08:05
+   Duration  260.79s (tests 46%, environment 26%, import 22%, setup 5%, transform 1%)
+
+Environment  jsdom was created 213 times · 128.03s total, 26% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

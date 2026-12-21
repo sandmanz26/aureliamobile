@@ -1,0 +1,64 @@
+diff --git a/src/admin/data/simulation/toThread.ts b/src/admin/data/simulation/toThread.ts
+index bb5889a..dcf5e23 100644
+--- a/src/admin/data/simulation/toThread.ts
++++ b/src/admin/data/simulation/toThread.ts
+@@ -52,6 +52,12 @@ export type SimItem =
+   /** U311: the app's own Apply / Review changes card (ChapterCard) under a change message; `open` until answered. */
+   | { type: 'apply'; key: string; title: string; offer: { id: string; label: string; dim: Dim }[]; open: boolean }
+   | { type: 'notice'; key: string; icon: 'play' | 'pause' | 'bell' | 'end'; text: string; tone?: 'clash' }
++  /**
++   * J435: an answer the person TAPPED in a widget, not typed: the before/now check-in scale, or picks on the change
++   * sheet. Shown as the app shows a tapped answer (small pills on the person's side), never as notation in a typed
++   * bubble ("low → low"). `text` is the same answer in words, for the gate and the phrasebook.
++   */
++  | { type: 'answer'; key: string; kind: 'checkin' | 'picks'; pills: { label?: string; value: string }[]; text: string }
+ 
+ /** What the phone shows at one moment of the replay; posted to the iframe as is. */
+ export interface SimScreen {
+@@ -80,6 +86,31 @@ export function sheetAt(steps: SimStep[], shown: number): { sheet: ChangeSheet;
+   return null
+ }
+ 
++/** The question a reply answers: the nearest Aurelia step above it (a silent step or a build card in between is skipped). */
++const askOf = (steps: SimStep[], i: number) => {
++  for (let j = i - 1; j >= 0; j--) { const x = steps[j]; if (x.k === 'silent' || x.k === 'build') continue; return x.k === 'ai' ? x : null }
++  return null
++}
++const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
++/**
++ * J435: a reply that was a tap in a widget, as the pills the app shows for it: the check-in's before and now (a face,
++ * a word or a number, as tapped), or the change sheet's picks. Null for anything typed or tapped as a quick reply.
++ */
++export function tappedAnswer(steps: SimStep[], i: number, text: string): { kind: 'checkin' | 'picks'; pills: { label?: string; value: string }[]; text: string } | null {
++  const q = askOf(steps, i)
++  if (q?.k !== 'ai') return null
++  const m = /^(\S+) → (\S+)$/.exec(text.split(' · ')[0])
++  if (q.e.ui === 'rating' && m) {
++    const [b, a] = [m[1], m[2]].map((x) => (/^[a-z]+$/.test(x) ? capFirst(x) : x))
++    return { kind: 'checkin', pills: [{ label: 'Before', value: b }, { label: 'Now', value: a }], text: `Before ${b}, now ${a}` }
++  }
++  if (q.e.ui === 'change' && q.e.offer && !/^keep as is\.?$/i.test(text.trim())) {
++    const picks = text.split(' + ').map((x) => capFirst(x.trim()))
++    return { kind: 'picks', pills: picks.map((value) => ({ value })), text: `Picked ${picks.join(' and ')}` }
++  }
++  return null
++}
++
+ /** Epoch for a journey day and clock time. Day 1 is Monday 5 Jan 2026 (our assumption). */
+ const DAY1 = Date.UTC(2026, 0, 5)
+ export const epoch = (s: Stamp) => DAY1 + (s.day - 1) * 86_400_000 + s.at * 60_000
+@@ -135,10 +166,13 @@ export function toItems(p: Persona, c: Chapter, steps: SimStep[], shown: number,
+         if (e.apply && e.offer) items.push({ type: 'apply', key: `${key}-apply`, title: `Chapter ${c.n}`, offer: e.offer.map((o) => ({ id: o.id, label: o.label, dim: o.dim })), open: !answered })
+         return
+       }
+-      case 'user':
++      case 'user': {
+         if (live && i === visible.length - 1 && s.kind === 'typed') return
++        const a = !s.part ? tappedAnswer(steps, i, s.text) : null
++        if (a) { items.push({ type: 'answer', key, ...a }); return }
+         items.push({ type: 'message', key, message: msg(s.text, undefined, 'user') })
+         return
++      }
+       case 'silent':
+         return
+       case 'reminder':

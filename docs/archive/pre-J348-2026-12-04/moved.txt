@@ -1,0 +1,36 @@
+function Steps({ items }: { items: readonly string[] }) {
+  return (
+    <ol className="flex flex-wrap items-center gap-6 text-12">
+      {items.map((s, i) => (
+        <li key={s} className="flex items-center gap-6">
+          <span className="rounded-full border border-adm-line bg-adm-hover px-10 py-4 text-adm-ink">{s}</span>
+          {i < items.length - 1 && <ArrowRight size={14} className="text-adm-muted" aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** One function as a tree: root on the left, branches, leaves under each. Plain HTML so it wraps on a phone. */
+function TreeCard({ tree, compact = false }: { tree: Tree; compact?: boolean }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-8 rounded-12 border-t-4 bg-adm-hover p-12" style={{ borderTopColor: GROUP_FILL[tree.fn] }}>
+      <div className="flex flex-wrap items-baseline gap-8">
+        <span className="text-14 font-semibold text-adm-ink">{tree.name}</span>
+        <span className="text-11 text-adm-ink-2">{tree.purpose}</span>
+      </div>
+      <ul className="flex flex-col gap-4 border-l-2 border-adm-line pl-10">
+        {tree.branches.map((b) => (
+          <li key={b.name} className="relative flex min-w-0 flex-col gap-2 text-12 before:absolute before:top-9 before:-left-10 before:h-0 before:w-8 before:border-t-2 before:border-adm-line">
+            <span className="flex items-baseline gap-6">
+              <span className="font-medium text-adm-ink">{b.name}</span>
+              {b.count !== undefined && <span className="tabular-nums text-adm-ink-2">{n(b.count)}</span>}
+            </span>
+            {!compact && <span className="text-11 text-adm-ink-2">{b.leaves.join(' · ')}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+

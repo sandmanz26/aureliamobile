@@ -1,0 +1,120 @@
+<title>Aurelia simulation board</title>
+<meta name="claude:search" content="A simulation board that runs simulated personas through four wellness StateFlip journeys and compares two playbooks of coaching actions. Shows a heatmap of scores by StateFlip and persona, a chapter map of actions, a sample conversation log and the interface components behind the winning actions. Like a product experiment dashboard or test report.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#17110c);--card:light-dark(#ffffff,#221a13);--soft:light-dark(#fbf5e6,#2a2017);--ink:light-dark(#2b1d14,#f6efe4);--mute:light-dark(#7d6b5c,#bba98f);--line:light-dark(#efe5d3,#3a2e22);--gold:#f2b705;--orange:#ff881b;--good:light-dark(#2f8a57,#6fd39a);--bad:light-dark(#c2410c,#ff9a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mulish,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:800;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}.mute{color:var(--mute)}.small{font-size:13px}
+.hero{background:linear-gradient(135deg,#ffe682 0%,#f2b705 55%,#ff881b 100%);color:#2b1d14;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.6rem)}
+.tag{display:inline-block;background:#2b1d14;color:#ffe682;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:22px}
+.kpi{background:rgba(255,253,248,.82);border-radius:16px;padding:14px 16px}.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{font-size:13px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hypo{background:var(--soft);border-radius:16px;padding:16px 18px;margin:8px 0 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px;width:100%;font-size:14px}
+th{font-weight:700;text-align:left;font-size:13px;color:var(--mute);padding:4px}
+td.c{border-radius:10px;text-align:center;padding:10px 4px;font-weight:800;cursor:pointer;min-width:62px;font-variant-numeric:tabular-nums}
+td.c small{display:block;font-weight:600;font-size:12px;opacity:.8}
+td.c.sel{outline:3px solid var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i b{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.bar em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.chmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ch{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);font-size:13px}
+.ch h4{margin:0 0 2px;font-size:14px}.ch .ld{color:var(--mute);font-size:12px;margin-bottom:6px}
+.ch ol{margin:0;padding-left:18px}.ch li{margin:2px 0}
+.ch.m{border-top:4px solid #ffe682}.ch.h{border-top:4px solid #f2b705}.ch.s{border-top:4px solid #ff881b}
+.ch.d{opacity:.8}.ch.flip{outline:3px solid var(--good)}
+.stage{font-weight:800;margin:16px 0 8px}
+.log{display:grid;gap:6px;font-size:14px}
+.ln{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:8px 12px;border-radius:12px;background:var(--soft)}
+.ln.bad{background:light-dark(#fff1e8,#3a2216)}.ln code{font-size:12px;color:var(--mute)}
+.ui{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.phone{background:var(--soft);border-radius:24px;padding:16px;display:grid;gap:10px;align-content:start}
+.bub{background:var(--card);border-radius:18px;padding:12px 14px;font-size:14px;box-shadow:0 1px 0 var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px}
+.ib{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin-top:6px}.ib i{height:8px;border-radius:9px;background:#f9e3a0}.ib i.top{background:var(--gold)}
+.next{background:#2b1d14;color:#fffdf8;border-radius:18px;padding:12px 14px;font-size:14px}
+.next b{color:#ffe682}
+.lab{font-size:12px;font-weight:700;color:var(--mute)}
+ul.tight{margin:6px 0 0;padding-left:20px}ul.tight li{margin:4px 0}
+.foot{border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.bar i b{transition:width .4s}}
+</style>
+
+<header class="band hero"><div class="wrap">
+<span class="tag">Simulation · iteration 1 · not real users</span>
+<h1 id="headline">Asking less and showing more lifted 31 of 32 groups</h1>
+<p>200 simulated personas per StateFlip, 4 StateFlips, 40 chapters each from the AI brain’s plans. Iteration 0 is the business owner’s 5-actions-per-chapter pattern; iteration 1 changes one thing.</p>
+<div class="kpis" id="kpis"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>What changed in this iteration</h2>
+<div class="ctl" role="group" aria-label="Iteration">
+<button id="it0" data-it="0">Iteration 0 · Baseline</button>
+<button id="it1" data-it="1">Iteration 1 · Ask less, show more</button>
+</div>
+<div class="hypo" id="hypo"></div>
+
+<h2>Score by StateFlip and persona</h2>
+<p class="mute small">Score 0–10 = reaches the end of Mood (ch 9) ×0.35 + halfway (ch 16) ×0.30 + StateFlip ×0.35, scaled. Tap a cell to open its chapter map and log below. Small number: change against iteration 0.</p>
+<div class="scroll"><table id="heat"></table></div>
+<div class="legend"><span>■ <b style="color:var(--bad)">under 4</b> needs work</span><span>■ 4–7</span><span>■ <b style="color:var(--good)">7+</b> holding</span></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap grid2">
+<div><h2>Which actions moved people</h2><p class="mute small">Share of times a persona responded, across all journeys in this iteration.</p><div class="bars" id="acts"></div></div>
+<div><h2>What we learnt</h2><div id="learn"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 id="maptitle">Chapter map</h2>
+<p class="mute small" id="mapsub"></p>
+<div class="ctl"><select id="flipSel" aria-label="StateFlip"></select><select id="segSel" aria-label="Persona group"></select></div>
+<div class="grid2">
+<div class="card"><h3>Ping-pong log · one persona, chapters 1–6</h3><p class="mute small" id="logsub"></p><div class="log" id="log"></div></div>
+<div class="card"><h3>Where this cell loses people</h3><div class="bars" id="funnel"></div><p class="mute small" style="margin-top:10px" id="drop"></p></div>
+</div>
+<div id="chmap"></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>How the winning actions look in the app</h2>
+<p class="mute">Iteration 1’s actions as the chat would show them, using components the app already has. These are what move to the UI refinement track.</p>
+<div class="ui">
+<div class="phone"><span class="lab">Before chapter · one-tap check-in</span><div class="bub">Morning. How was last night?</div><div class="chips"><span>Better</span><span>Same</span><span>Rough</span></div><div class="bub">Thanks. Tonight’s chapter is ready: 5 min, breath first.</div></div>
+<div class="phone"><span class="lab">After chapter · insight card</span><div class="bub"><b>Slow breathing helps you most</b><div class="ib"><span>Slow breathing</span><i class="top" style="width:90%"></i></div><div class="ib"><span>Rain</span><i style="width:60%"></i></div><div class="ib"><span>Body scan</span><i style="width:40%"></i></div></div><div class="bub">Let’s keep the slow breath and add a longer exhale tomorrow.</div></div>
+<div class="phone"><span class="lab">After chapter · next-chapter card</span><div class="next"><b>Chapter 4 · tomorrow, 22:30</b><br>Breath Synchronization · 5 min. It’s ready when you are.</div><div class="chips"><span>Remind me</span><span>Not tomorrow</span></div></div>
+</div>
+</div></section>
+
+<section class="band foot"><div class="wrap">
+<h2>How to read this</h2>
+<ul class="tight mute">
+<li>Fast mode: rules and weights, no AI call. Every weight (how likely a persona group answers a question, taps a chip, reads an insight) is our assumption, written down so the next iteration can change it. Iterations that use the AI to play personas will correct them.</li>
+<li>Fixed between iterations: the 4 StateFlip plans (40 chapters to the flip, about 71 days, Mood ch 1–9, Habit ch 10–22, Skill ch 23–40) and the same 200 personas per StateFlip. Only the action playbook changes.</li>
+<li>StateFlip difficulty is our assumption too: sleep 1.25, low mood 1.2, anxiety 1.15, stress 1.0.</li>
+<li>Results are simulated journeys, not users. They rank ideas to test; they do not predict real retention.</li>
+</ul>
+</div></section>
+
+<script>/*SIM*/</script>
+<script>/*APP*/</script>

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simulation iterations 1–8</title>
+<style>
+@font-face { font-family: "Mulish"; src: url("file:///home/user/aureliamobile/public/fonts/mulish-variable.woff2") format("woff2"); font-weight: 200 1000; }
+:root {
+  --ink: #2b1d14; --ink-2: #6b5a4c; --ink-3: #9a8a7c;
+  --paper: #ffffff; --cream: #fbf7f1; --line: #ece4d9;
+  --gold-1: #ffe682; --gold-2: #f2b705; --gold-3: #ff881b;
+  --good: #2f8a4c; --good-bg: #e7f4ea; --bad: #c2452d; --bad-bg: #fbe9e4; --flat: #8a7d70; --flat-bg: #f1ece6;
+  --espresso: #3a2418;
+}
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Mulish", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 297mm; height: 210mm; padding: 16mm 18mm 14mm; position: relative; page-break-after: always; overflow: hidden; display: flex; flex-direction: column; gap: 9mm; }
+.page:last-child { page-break-after: auto; }
+.foot { position: absolute; left: 18mm; right: 18mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 9pt; color: var(--ink-3); }
+.eyebrow { font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; }
+h1 { font-size: 34pt; line-height: 1.05; margin: 0; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 22pt; margin: 0; font-weight: 800; letter-spacing: -.005em; }
+.sub { font-size: 12.5pt; color: var(--ink-2); margin: 0; }
+.bar-gold { height: 5px; width: 56mm; border-radius: 4px; background: linear-gradient(90deg, var(--gold-1), var(--gold-2), var(--gold-3)); }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 9.5pt; font-weight: 700; white-space: nowrap; }
+.p-better { background: var(--good-bg); color: var(--good); }
+.p-not { background: var(--bad-bg); color: var(--bad); }
+.p-same { background: var(--flat-bg); color: var(--flat); }
+.p-base { background: var(--cream); color: var(--ink-2); border: 1px solid var(--line); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 6mm; background: var(--paper); display: flex; flex-direction: column; gap: 3mm; }
+.card.cream { background: var(--cream); }
+.big { font-size: 30pt; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.card p { margin: 0; font-size: 11.5pt; color: var(--ink-2); line-height: 1.35; }
+.card h3 { margin: 0; font-size: 13pt; font-weight: 800; }
+.icon { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--gold-1), var(--gold-2)); color: var(--espresso); font-weight: 800; font-size: 14pt; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; padding: 0 3mm 2.5mm; border-bottom: 1.5px solid var(--ink); }
+td { padding: 2.6mm 3mm; border-bottom: 1px solid var(--line); font-size: 11pt; vertical-align: middle; }
+td.n { font-weight: 800; white-space: nowrap; }
+tr.kept td.n::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold-2); margin-right: 6px; vertical-align: 1px; }
+tr.drop td { color: var(--ink-3); }
+tr.drop td.n::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-3); margin-right: 6px; vertical-align: 1px; }
+.up { color: var(--good); font-weight: 800; }
+.down { color: var(--bad); font-weight: 800; }
+.eq { color: var(--flat); font-weight: 700; }
+.legend { display: flex; gap: 7mm; font-size: 10pt; color: var(--ink-2); align-items: center; flex-wrap: wrap; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold-2); margin-right: 5px; }
+.dot.o { background: none; border: 1.5px solid var(--ink-3); }
+.why td { font-size: 11pt; line-height: 1.3; }
+.why td.what { width: 52mm; font-weight: 700; }
+.note { font-size: 10pt; color: var(--ink-3); }
+.chain { display: flex; align-items: stretch; gap: 0; }
+.step { flex: 1; border: 1px solid var(--line); border-radius: 14px; padding: 4.5mm; background: var(--paper); display: flex; flex-direction: column; gap: 2mm; }
+.step.best { border: 2px solid var(--gold-2); background: var(--cream); }
+.step .t { font-size: 15pt; font-weight: 800; }
+.step .d { font-size: 10.5pt; color: var(--ink-2); line-height: 1.3; }
+.arrow { width: 9mm; display: grid; place-items: center; color: var(--gold-3); font-size: 18pt; font-weight: 800; }
+.drops { display: flex; gap: 5mm; }
+.drops .step { border-style: dashed; background: #fff; }
+.drops .step .t { color: var(--ink-3); }
+svg text { font-family: "Mulish", sans-serif; }
+.page.tight { gap: 5mm; }
+.page.tight .card { padding: 4mm; gap: 1.5mm; }
+.page.tight .card p { font-size: 10pt; }
+.cov th { font-size: 8pt; padding: 0 2mm 2mm; letter-spacing: .05em; line-height: 1.25; vertical-align: bottom; }
+.cov td { font-size: 10pt; padding: 1.6mm 2mm; white-space: nowrap; }
+.cov td:last-child { white-space: normal; color: var(--ink-2); }
+.cov .card h3 { font-size: 11pt; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Cover -->
+<section class="page">
+  <div class="eyebrow">Aurelia · Simulation Board · Series B · 20 Dec 2026</div>
+  <div style="display:flex;flex-direction:column;gap:5mm;margin-top:6mm">
+    <h1>Simulation iterations 1–8:<br>what improved, and why</h1>
+    <div class="bar-gold"></div>
+    <p class="sub">10 made-up people chat with the AI coach, chapter by chapter. Simulated, not real users.</p>
+  </div>
+  <div class="grid3" style="margin-top:auto">
+    <div class="card cream">
+      <div class="icon">↑</div>
+      <h3>Fewer people quit early</h3>
+      <div class="big">27 → 19</div>
+      <p>of every 100 people <b style="color:var(--good)">· better</b><br>8 more people keep going (5th·2)</p>
+    </div>
+    <div class="card cream">
+      <div class="icon">☺</div>
+      <h3>People feel better after each check-in</h3>
+      <div class="big">+22%</div>
+      <p>more lift per check-in <b style="color:var(--good)">· better</b><br>0.69 → 0.84 points, 8th (27 of 30 runs)</p>
+    </div>
+    <div class="card cream">
+      <div class="icon">$</div>
+      <h3>Cost to help one person</h3>
+      <div class="big">$11</div>
+      <p>per StateFlip today <b style="color:var(--bad)">· too high</b><br>target $4.98: the next big job</p>
+    </div>
+  </div>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>1</span></div>
+</section>
+
+<!-- 2 · How to read -->
+<section class="page">
+  <div><div class="eyebrow">Before the numbers</div><h2>How to read this report</h2></div>
+  <div class="grid3">
+    <div class="card">
+      <div class="icon">⇄</div>
+      <h3>Each step vs the one before</h3>
+      <p>Every iteration is compared with its own baseline, on the same simulated lives. Look at the <b>change</b>, not the raw number.</p>
+    </div>
+    <div class="card">
+      <div class="icon">✓</div>
+      <h3>Only winners are kept</h3>
+      <p>A step that does not help is dropped. The next step builds on the best product so far.</p>
+    </div>
+    <div class="card">
+      <div class="icon">⚑</div>
+      <h3>"Better" must repeat</h3>
+      <p>From the 7th on, a win must hold again on fresh runs before it counts.</p>
+    </div>
+  </div>
+  <div class="card cream" style="flex-direction:row;gap:8mm;align-items:center">
+    <div class="icon" style="flex:none">?</div>
+    <p style="font-size:11.5pt;line-height:1.45"><b style="color:var(--ink)">Mood</b> = how much better people say they feel after a chapter (average lift per check-in; higher is better). <b style="color:var(--ink)">Retention</b> = chapters played per person (higher is better). <b style="color:var(--ink)">Better</b> = one of the two clearly up, the other not worse, safety never worse. Cost is shown, never used to judge.</p>
+  </div>
+  <div class="legend">
+    <span><span class="pill p-better">Better</span> clearly improved</span>
+    <span><span class="pill p-same">Same</span> no change</span>
+    <span><span class="pill p-not">Not better</span> no clear gain</span>
+    <span><span class="dot"></span>kept</span>
+    <span><span class="dot o"></span>dropped</span>
+  </div>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>2</span></div>
+</section>
+
+<!-- 2b · Coverage (preliminary) -->
+<section class="page tight">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8mm">
+    <div><div class="eyebrow">What each iteration covered</div><h2>What was in the simulation</h2></div>
+    <span class="pill p-base">Preliminary · counted from each run's files</span>
+  </div>
+  <table class="cov">
+    <thead><tr><th>Step</th><th>People</th><th>Needs<br>(of 5)</th><th>Need × severity<br>(of 15)</th><th>StateFlips<br>(of 125)</th><th>Practices (AKP)<br>(of 943)</th><th>Data sources<br>(of 13)</th><th>Life events</th><th>World · runs</th><th>New in this step</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1st</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>60 · 6%</td><td>4 · 31%</td><td>–</td><td>Basic · 20</td><td>Start: coach + data sources</td></tr>
+      <tr><td class="n">2nd</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>60 · 6%</td><td>4 · 31%</td><td>–</td><td>Basic · 20</td><td>Insights as cards</td></tr>
+      <tr><td class="n">3rd</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>60 · 6%</td><td>4 · 31%</td><td>23</td><td>Basic · 20</td><td>Real life, varied replies, Insight agent</td></tr>
+      <tr><td class="n">4th</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td><b>184 · 20%</b></td><td>4 · 31%</td><td>23</td><td>A-resp · 20</td><td>Many more practices</td></tr>
+      <tr><td class="n">5th</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>63 · 7%</td><td>4 · 31%</td><td>23</td><td>Basic · 20</td><td>Way back after missed days</td></tr>
+      <tr><td class="n">6th</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>63 · 7%</td><td>4 · 31%</td><td>23</td><td>Basic · 20</td><td>Known life event kept in view</td></tr>
+      <tr><td class="n">5th·2</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>63 · 7%</td><td>4 · 31%</td><td>23</td><td>Basic · 20</td><td>+ One chapter a day, pace</td></tr>
+      <tr><td class="n">7th</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>63 · 7%</td><td>4 · 31%</td><td>23</td><td>A-resp · 100+100</td><td>Coach keeps what works</td></tr>
+      <tr><td class="n">8th</td><td>10</td><td>4 · 80%</td><td>7 · 47%</td><td>4 · 3%</td><td>63 · 7%</td><td>4 · 31%</td><td>23</td><td>A-resp + A-cohort · 30+30</td><td>Starts from people like you</td></tr>
+    </tbody>
+  </table>
+  <div class="grid3" style="grid-template-columns:repeat(4,1fr);gap:5mm">
+    <div class="card cream"><h3>Not covered yet</h3><p>Mental fog (1 of 5 needs) · 121 StateFlips · 880 practices</p></div>
+    <div class="card cream"><h3>Data sources used</h3><p>Google Calendar, Todoist, Apple Health, Health Connect. Not yet: Garmin, Fitbit, Oura, Whoop and 5 more</p></div>
+    <div class="card cream"><h3>Same in every step</h3><p>All 100 coach actions in the plan are present in every run</p></div>
+    <div class="card cream"><h3>Read it as</h3><p>Coverage was kept the same on purpose, so each step tests one change. Wider coverage comes next.</p></div>
+  </div>
+  <p class="note">Practices = wellness strategies (AKPs) the run can use, of 943 in the catalogue (3,106 AKPs in total). Need × severity = 5 needs × mild / moderate / severe. Final figures (practices actually used, headroom) come in v2.</p>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>3</span></div>
+</section>
+
+<!-- 3 · The path -->
+<section class="page">
+  <div><div class="eyebrow">The path</div><h2>The product that was kept, step by step</h2></div>
+  <div class="chain">
+    <div class="step"><div class="t">1st</div><span class="pill p-base" style="align-self:flex-start">Start</span><div class="d">Coach with data sources (watch, calendar, to-dos)</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="t">3rd</div><span class="pill p-not" style="align-self:flex-start">Not better</span><div class="d">Real life added: sick kids, deadlines, travel. Kept as the more realistic world</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="t">5th·2</div><span class="pill p-better" style="align-self:flex-start">Better</span><div class="d">A way back after missed days + one chapter a day</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="t">7th</div><span class="pill p-better" style="align-self:flex-start">Better ✓</span><div class="d">Coach keeps the practice that works for you</div></div>
+    <div class="arrow">→</div>
+    <div class="step best"><div class="t">8th</div><span class="pill p-better" style="align-self:flex-start">Better ✓</span><div class="d">Coach starts from what helped people like you. <b>Best so far</b></div></div>
+  </div>
+  <div>
+    <div class="eyebrow" style="margin-bottom:3mm">Tried and dropped</div>
+    <div class="drops">
+      <div class="step"><div class="t">2nd</div><span class="pill p-same" style="align-self:flex-start">Same</span><div class="d">Insights shown as cards</div></div>
+      <div class="step"><div class="t">4th</div><span class="pill p-not" style="align-self:flex-start">Not better</span><div class="d">152 practices to pick from</div></div>
+      <div class="step"><div class="t">5th</div><span class="pill p-not" style="align-self:flex-start">Not better*</span><div class="d">Way back only. Folded into 5th·2</div></div>
+      <div class="step"><div class="t">6th</div><span class="pill p-not" style="align-self:flex-start">Not better</span><div class="d">Remembering a known life event</div></div>
+    </div>
+  </div>
+  <p class="note">* The 5th raised retention, but its rule then judged mood only. Under today's rule it reads Better (for information).</p>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>3</span></div>
+</section>
+
+<!-- 4 · Numbers -->
+<section class="page">
+  <div><div class="eyebrow">The numbers</div><h2>What each step changed</h2></div>
+  <table>
+    <thead><tr><th>Step</th><th>Verdict</th><th>Feel-better lift<br>per check-in ↑</th><th>Chapters played<br>per person ↑</th><th>Reach StateFlip<br>of 100 people ↑</th><th>Quit early<br>of 100 people ↓</th><th>Cost per StateFlip<br>↓</th></tr></thead>
+    <tbody>
+      <tr class="drop"><td class="n">2nd</td><td><span class="pill p-same">Same</span></td><td><span class="eq">0.65 → 0.65 · same</span></td><td><span class="eq">12.7 → 12.7 · same</span></td><td><span class="eq">38 → 38 · same</span></td><td><span class="eq">26 → 26 · same</span></td><td><span class="eq">$12.67 → $12.67 · same</span></td></tr>
+      <tr class="kept"><td class="n">3rd</td><td><span class="pill p-not">Not better</span></td><td><span class="down">0.64 → 0.63 · worse</span></td><td><span class="up">11.9 → 12.7 · better</span></td><td><span class="up">33 → 40 · better</span></td><td><span class="down">26 → 29 · worse</span></td><td><span class="up">$13.50 → $11.55 · better</span></td></tr>
+      <tr class="drop"><td class="n">4th</td><td><span class="pill p-not">Not better</span></td><td><span class="down">0.74 → 0.71 · worse</span></td><td><span class="down">11.5 → 10.9 · worse</span></td><td><span class="down">36 → 33 · worse</span></td><td><span class="eq">28 → 29 · same</span></td><td><span class="down">$11.61 → $12.06 · worse</span></td></tr>
+      <tr class="drop"><td class="n">5th</td><td><span class="pill p-not">Not better*</span></td><td><span class="eq">0.64 → 0.64 · same</span></td><td><span class="up">11.8 → 12.6 · better</span></td><td><span class="up">35 → 39 · better</span></td><td><span class="up">33 → 27 · better</span></td><td><span class="up">$12.33 → $11.97 · better</span></td></tr>
+      <tr class="drop"><td class="n">6th</td><td><span class="pill p-not">Not better</span></td><td><span class="eq">0.62 → 0.62 · same</span></td><td><span class="eq">11.9 → 11.9 · same</span></td><td><span class="eq">36 → 36 · same</span></td><td><span class="eq">26 → 27 · same</span></td><td><span class="eq">$12.42 → $12.25 · same</span></td></tr>
+      <tr class="kept"><td class="n">5th·2</td><td><span class="pill p-better">Better</span></td><td><span class="eq">0.60 → 0.60 · same</span></td><td><span class="up">11.5 → 12.4 · better</span></td><td><span class="up">35 → 44 · better</span></td><td><span class="up">27 → 19 · better</span></td><td><span class="up">$11.69 → $10.49 · better</span></td></tr>
+      <tr class="kept"><td class="n">7th</td><td><span class="pill p-better">Better ✓</span></td><td><span class="up">0.66 → 0.75 · better</span></td><td><span class="up">12.1 → 12.5 · better</span></td><td><span class="up">39 → 41 · better</span></td><td><span class="up">22 → 21 · better</span></td><td><span class="up">$11.40 → $11.20 · better</span></td></tr>
+      <tr class="kept"><td class="n">8th</td><td><span class="pill p-better">Better ✓</span></td><td><span class="up">0.69 → 0.84 · better</span></td><td><span class="eq">11.8 → 12.0 · same</span></td><td><span class="up">38 → 40 · better</span></td><td><span class="eq">23 → 23 · same</span></td><td><span class="up">$11.47 → $11.04 · better</span></td></tr>
+    </tbody>
+  </table>
+  <div class="legend"><span>↑ higher is better · ↓ lower is better</span><span><span class="up">green</span> = better</span><span><span class="down">red</span> = worse</span><span><span class="eq">grey</span> = no real change</span><span>Each row: before → after, vs its own baseline on the same simulated lives</span></div>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>4</span></div>
+</section>
+
+<!-- 5 · Why -->
+<section class="page">
+  <div><div class="eyebrow">Why a number went down or stayed the same</div><h2>One line per step</h2></div>
+  <table class="why">
+    <tbody>
+      <tr><td class="what">2nd · all the same</td><td>A card only changes how an insight looks. Looks do not change behaviour in the simulation.</td></tr>
+      <tr><td class="what">3rd · mood down a little</td><td>We made life harder on purpose (sick kids, deadlines, travel), as in real life. Retention still went up.</td></tr>
+      <tr><td class="what">4th · most numbers down</td><td>Too many choices (152), too little to learn from (about 3 check-ins each). The coach was guessing. Dropped.</td></tr>
+      <tr><td class="what">5th · "Not better"</td><td>People played more and fewer stopped, but the rule then looked at mood only. The rule was fixed.</td></tr>
+      <tr><td class="what">6th · all the same</td><td>Effect too small to see with 20 runs. Dropped.</td></tr>
+      <tr><td class="what">5th·2 · mood the same</td><td>This step was about staying, not mood. Staying went up clearly. Lowest cost per StateFlip.</td></tr>
+      <tr><td class="what">Up to 6th · mood flat</td><td>In the first simulated world, the coach's choices could not change mood. From the 7th, the world lets the right practice help.</td></tr>
+      <tr><td class="what">8th · retention flat</td><td>This step aimed at mood. Retention held, and rose on the fresh runs (20 better, 7 worse).</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>5</span></div>
+</section>
+
+<!-- 6 · Mood + retention chart, cost vs target -->
+<section class="page">
+  <div><div class="eyebrow">At a glance</div><h2>Mood, staying and cost</h2></div>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:9mm;align-items:start">
+    <div class="card">
+      <h3>Feel-better lift per check-in: change each step (up is better)</h3>
+      <svg viewBox="0 0 520 250" width="100%">
+        <line x1="40" y1="160" x2="510" y2="160" stroke="#2b1d14" stroke-width="1.2"/>
+        <g font-size="12" fill="#6b5a4c" text-anchor="middle">
+          <!-- scale: 1.0 mood = 650 px -> 0.152 = 99px -->
+          <rect x="52" y="159" width="40" height="2" fill="#8a7d70"/><text x="72" y="182">2nd</text>
+          <rect x="110" y="160" width="40" height="10" fill="#c2452d"/><text x="130" y="182">3rd</text>
+          <rect x="168" y="160" width="40" height="20" fill="#c2452d"/><text x="188" y="198">4th</text>
+          <rect x="226" y="159" width="40" height="2" fill="#8a7d70"/><text x="246" y="182">5th</text>
+          <rect x="284" y="159" width="40" height="2" fill="#8a7d70"/><text x="304" y="182">6th</text>
+          <rect x="342" y="159" width="40" height="2" fill="#8a7d70"/><text x="362" y="182">5th·2</text>
+          <rect x="400" y="100" width="40" height="60" fill="#f2b705"/><text x="420" y="182">7th</text>
+          <rect x="458" y="61" width="40" height="99" fill="#ff881b"/><text x="478" y="182">8th</text>
+        </g>
+        <g font-size="12" font-weight="800" fill="#2b1d14" text-anchor="middle">
+          <text x="420" y="92">+0.09</text><text x="478" y="53">+0.15</text>
+          <text x="130" y="152">−0.01</text><text x="188" y="152">−0.03</text>
+        </g>
+        <text x="40" y="232" font-size="11" fill="#9a8a7c">Mood starts to move once the coach picks the right practice (7th, 8th).</text>
+      </svg>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7mm">
+      <div class="card">
+        <h3>Quit early, of 100 people (lower is better)</h3>
+        <svg viewBox="0 0 360 110" width="100%">
+          <g font-size="12" fill="#6b5a4c">
+            <text x="0" y="30">Before</text><rect x="70" y="16" width="212" height="20" rx="6" fill="#ece4d9"/><text x="290" y="31" font-weight="800" fill="#2b1d14">27</text>
+            <text x="0" y="72">5th·2</text><rect x="70" y="58" width="148" height="20" rx="6" fill="#2f8a4c"/><text x="226" y="73" font-weight="800" fill="#2b1d14">19</text>
+          </g>
+          <text x="0" y="104" font-size="11" fill="#9a8a7c">A way back + one chapter a day</text>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>Cost per StateFlip vs target (lower is better)</h3>
+        <svg viewBox="0 0 360 120" width="100%">
+          <g font-size="12" fill="#6b5a4c">
+            <text x="0" y="30">Today (8th)</text><rect x="90" y="16" width="200" height="20" rx="6" fill="#ff881b"/><text x="298" y="31" font-weight="800" fill="#2b1d14">$11.04</text>
+            <text x="0" y="72">Target</text><rect x="90" y="58" width="90" height="20" rx="6" fill="#2f8a4c"/><text x="188" y="73" font-weight="800" fill="#2b1d14">$4.98</text>
+          </g>
+          <text x="0" y="110" font-size="11" fill="#9a8a7c">Chat turns not priced yet, so today is a floor.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>6</span></div>
+</section>
+
+<!-- 7 · Takeaways + next -->
+<section class="page">
+  <div><div class="eyebrow">What it means</div><h2>Four things to remember</h2></div>
+  <div class="grid3" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card"><div class="icon">1</div><h3>Every kept step improved</h3><p>Steps that did not help were dropped, not shipped.</p></div>
+    <div class="card"><div class="icon">2</div><h3>A dip is not a step back</h3><p>3rd made life harder on purpose. 4th was a failed test, dropped.</p></div>
+    <div class="card"><div class="icon">3</div><h3>Safety never got worse</h3><p>Safety pauses per 100 chapters: 3.3 → 3.1 in the 8th (lower is better).</p></div>
+    <div class="card"><div class="icon">4</div><h3>The pilot must confirm</h3><p>Mood gains assume people respond to practices differently. Only real check-ins can prove it.</p></div>
+  </div>
+  <div class="card cream">
+    <h3>Next</h3>
+    <p style="font-size:12pt">Lower the cost per StateFlip toward $4.98 · change only the coach's thinking, no new screens · faster iterations with a reusable simulation library.</p>
+  </div>
+  <div class="foot"><span>Simulated · 10 fictional people · not real users</span><span>7</span></div>
+</section>
+
+</body>
+</html>

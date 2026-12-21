@@ -1,0 +1,160 @@
+Iteration 1: 477 turns, 741 Aurelia bubbles, 1168 findings
+  FAIL bubbles           60  More than 2 Aurelia bubbles in one turn
+         maya ch 1: 4 bubbles: “Hi Maya. When bad sleep last showed up, ” / “Tonight isn’t about forcing sleep. It’s ” / “Chapter 1 is ready: Respiratory Awarenes” / “When the evening winds you up, is it mor”
+         maya ch 1: 5 bubbles: “Tonight a slow out-breath is a brake for” / “A gentle breath cue leads chapter 1 (Res” / “Give the loudest thought loop a one-line” / “Whatever isn’t solved can wait for dayti” / “Ready to set the mental load aside for c”
+  FAIL questions         55  More than 1 question in one turn
+         maya ch 1: 3 questions: “Hi Maya. When bad sleep last showed up, what was i” / “Chapter 1 is ready: Respiratory Awareness, 3 min. ” / “When the evening winds you up, is it more in your ”
+         maya ch 1: 2 questions: “A gentle breath cue leads chapter 1 (Respiratory A” / “Ready to set the mental load aside for chapter 1, ”
+  FAIL consent           21  More than one consent ask (“start?”) in a chapter
+         maya ch 1: 3 consent asks: “Chapter 1 is ready: Respiratory Awareness, 3 min. ” / “A gentle breath cue leads chapter 1 (Respiratory A” / “Ready to set the mental load aside for chapter 1, ”
+         maya ch 2: 4 consent asks: “Chapter 2 is slow body awareness (Breath Synchroni” / “Chapter 2, Breath Synchronization, 5 min, settles ” / “Launch chapter 2, Breath Synchronization, 5 min?” / “Chapter 2, Breath Synchronization, 5 min (build). ”
+  FAIL consentOrder      20  A consent ask before a question in the same chapter
+         maya ch 1: consent “Chapter 1 is ready: Respiratory Awarenes” before “When the evening winds you up, is it more in your ”
+         maya ch 2: consent “Chapter 2 is slow body awareness (Breath” before “Does clock-watching or worry about tomorrow keep y”
+  FAIL branch             8  An Aurelia line contradicting what the person just said
+         maya ch 1: answered “Body”, then “Give the loudest thought loop a one-line label. Just the lab”
+         maya ch 9: answered “The bigger picture”, then “One rough night doesn’t undo the trend. Your check-ins so fa”
+  FAIL title            141  The chapter title, or its duration, said more than once in a chapter
+         maya ch 1: “Respiratory Awareness” said 3 times
+         maya ch 1: “3 min” said 3 times
+  FAIL ids                8  An internal id shown to the person
+         maya ch 2: “Helped most: Respiratory Awareness (WS-LU-01), average +1 over 1 check-in(s) (simulated).”
+         tomas ch 2: “Helped most: Progressive Relaxation (WS-H5), average +1 over 1 check-in(s) (simulated).”
+  FAIL time             729  Times or day separators out of order, or a reply at an hour the person is asleep
+         maya ch 3: step 0 (ai) at day 4 1273 comes before the step above it
+         maya ch 3: a Day 4 separator under Day 6
+  FAIL clock             70  The clock above the phone disagreeing with the newest message
+         maya ch 1: clock “Day 1 · Mon · 21:12” at step 2, newest message Day 1 21:10
+         maya ch 2: clock “Day 3 · Wed · 21:13” at step 2, newest message Day 3 21:11
+  FAIL reuse             30  An opener or question used more than 3 times by one person, or asked again after it was answered
+         maya ch 4: asked again after it was answered: “What could be your cue to wind down?”
+         maya ch 5: asked again after it was answered: “What could be your cue to wind down?”
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  FAIL grammar           23  Broken template grammar
+         maya ch 1: /When (feeling|persistent|low mood|bad sleep) .*last showed up/i in “Hi Maya. When bad sleep last showed up, what was it like? No scores, just in you”
+         maya ch 2: card: /\(s\)/ in “Helped most: Respiratory Awareness (WS-LU-01), average +1 over 1 check-in(s) (si”
+  FAIL ignored            3  A question from the person that the next Aurelia bubble does not answer
+         maya ch 22: “kinda. is it weird that the quiet bit felt long” → “Chapter 23: you lead the settling, I follow. Sleep”
+         ken ch 2: “Neither here nor there. Is it normal to feel tired” → “Chapter 3 closes the Mood stage: Gratitude practic”
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 2: 468 turns, 778 Aurelia bubbles, 1173 findings
+  FAIL bubbles           68  More than 2 Aurelia bubbles in one turn
+         maya ch 1: 4 bubbles: “Hi Maya. When bad sleep last showed up, ” / “Tonight isn’t about forcing sleep. It’s ” / “Chapter 1 is ready: Respiratory Awarenes” / “When the evening winds you up, is it mor”
+         maya ch 1: 5 bubbles: “Tonight a slow out-breath is a brake for” / “A gentle breath cue leads chapter 1 (Res” / “Give the loudest thought loop a one-line” / “Whatever isn’t solved can wait for dayti” / “Ready to set the mental load aside for c”
+  FAIL questions         56  More than 1 question in one turn
+         maya ch 1: 3 questions: “Hi Maya. When bad sleep last showed up, what was i” / “Chapter 1 is ready: Respiratory Awareness, 3 min. ” / “When the evening winds you up, is it more in your ”
+         maya ch 1: 2 questions: “A gentle breath cue leads chapter 1 (Respiratory A” / “Ready to set the mental load aside for chapter 1, ”
+  FAIL consent           21  More than one consent ask (“start?”) in a chapter
+         maya ch 1: 3 consent asks: “Chapter 1 is ready: Respiratory Awareness, 3 min. ” / “A gentle breath cue leads chapter 1 (Respiratory A” / “Ready to set the mental load aside for chapter 1, ”
+         maya ch 2: 4 consent asks: “Chapter 2 is slow body awareness (Breath Synchroni” / “Chapter 2, Breath Synchronization, 5 min, settles ” / “Launch chapter 2, Breath Synchronization, 5 min?” / “Chapter 2, Breath Synchronization, 5 min (build). ”
+  FAIL consentOrder      20  A consent ask before a question in the same chapter
+         maya ch 1: consent “Chapter 1 is ready: Respiratory Awarenes” before “When the evening winds you up, is it more in your ”
+         maya ch 2: consent “Chapter 2 is slow body awareness (Breath” before “Does clock-watching or worry about tomorrow keep y”
+  FAIL branch             8  An Aurelia line contradicting what the person just said
+         maya ch 1: answered “Body”, then “Give the loudest thought loop a one-line label. Just the lab”
+         maya ch 9: answered “The bigger picture”, then “One rough night doesn’t undo the trend. Your check-ins so fa”
+  FAIL title            141  The chapter title, or its duration, said more than once in a chapter
+         maya ch 1: “Respiratory Awareness” said 3 times
+         maya ch 1: “3 min” said 3 times
+  FAIL ids                8  An internal id shown to the person
+         maya ch 2: “Helped most: Respiratory Awareness (WS-LU-01), average +1 over 1 check-in(s) (simulated).”
+         tomas ch 2: “Helped most: Progressive Relaxation (WS-H5), average +1 over 1 check-in(s) (simulated).”
+  FAIL time             725  Times or day separators out of order, or a reply at an hour the person is asleep
+         maya ch 3: step 0 (ai) at day 4 1273 comes before the step above it
+         maya ch 3: a Day 4 separator under Day 6
+  FAIL clock             70  The clock above the phone disagreeing with the newest message
+         maya ch 1: clock “Day 1 · Mon · 21:12” at step 2, newest message Day 1 21:10
+         maya ch 2: clock “Day 3 · Wed · 21:13” at step 2, newest message Day 3 21:11
+  FAIL reuse             30  An opener or question used more than 3 times by one person, or asked again after it was answered
+         maya ch 4: asked again after it was answered: “What could be your cue to wind down?”
+         maya ch 5: asked again after it was answered: “What could be your cue to wind down?”
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  FAIL grammar           23  Broken template grammar
+         maya ch 1: /When (feeling|persistent|low mood|bad sleep) .*last showed up/i in “Hi Maya. When bad sleep last showed up, what was it like? No scores, just in you”
+         maya ch 2: card: /\(s\)/ in “Helped most: Respiratory Awareness (WS-LU-01), average +1 over 1 check-in(s) (si”
+  FAIL ignored            3  A question from the person that the next Aurelia bubble does not answer
+         maya ch 22: “kinda. is it weird that the quiet bit felt long” → “Chapter 23: you lead the settling, I follow. Sleep”
+         ken ch 2: “Neither here nor there. Is it normal to feel tired” → “Chapter 3 closes the Mood stage: Gratitude practic”
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 3: 476 turns, 815 Aurelia bubbles, 1645 findings
+  FAIL bubbles           77  More than 2 Aurelia bubbles in one turn
+         maya ch 1: 5 bubbles: “Here’s the plan I made for you.” / “Hi Maya. When bad sleep last showed up, ” / “Tonight isn’t about forcing sleep. It’s ” / “Chapter 1 is ready: Respiratory Awarenes” / “When the evening winds you up, is it mor”
+         maya ch 1: 5 bubbles: “Tonight a slow out-breath is a brake for” / “A gentle breath cue leads chapter 1 (Res” / “Give the loudest thought loop a one-line” / “Whatever isn’t solved can wait for dayti” / “Ready to set the mental load aside for c”
+  FAIL questions        111  More than 1 question in one turn
+         maya ch 1: 3 questions: “Hi Maya. When bad sleep last showed up, what was i” / “Chapter 1 is ready: Respiratory Awareness, 3 min. ” / “When the evening winds you up, is it more in your ”
+         maya ch 1: 2 questions: “A gentle breath cue leads chapter 1 (Respiratory A” / “Ready to set the mental load aside for chapter 1, ”
+  FAIL consent           21  More than one consent ask (“start?”) in a chapter
+         maya ch 1: 3 consent asks: “Chapter 1 is ready: Respiratory Awareness, 3 min. ” / “A gentle breath cue leads chapter 1 (Respiratory A” / “Ready to set the mental load aside for chapter 1, ”
+         maya ch 2: 4 consent asks: “Chapter 2 is slow body awareness (Breath Synchroni” / “Chapter 2, Breath Synchronization, 5 min, settles ” / “Launch chapter 2, Breath Synchronization, 5 min?” / “Chapter 2, Breath Synchronization, 5 min (build). ”
+  FAIL consentOrder      20  A consent ask before a question in the same chapter
+         maya ch 1: consent “Chapter 1 is ready: Respiratory Awarenes” before “When the evening winds you up, is it more in your ”
+         maya ch 2: consent “Chapter 2 is slow body awareness (Breath” before “Does clock-watching or worry about tomorrow keep y”
+  FAIL branch             9  An Aurelia line contradicting what the person just said
+         maya ch 1: answered “Body”, then “Give the loudest thought loop a one-line label. Just the lab”
+         maya ch 9: answered “The bigger picture”, then “One rough night doesn’t undo the trend. Your check-ins so fa”
+  FAIL title            153  The chapter title, or its duration, said more than once in a chapter
+         maya ch 1: “Respiratory Awareness” said 3 times
+         maya ch 1: “3 min” said 3 times
+  FAIL ids               17  An internal id shown to the person
+         maya ch 2: “Helped most: Respiratory Awareness (WS-LU-01), average +2 over 1 check-in(s) (simulated).”
+         maya ch 7: “Helped most: Respiratory Awareness (WS-LU-01), average +2 over 1 check-in(s) (simulated).”
+  FAIL time            1083  Times or day separators out of order, or a reply at an hour the person is asleep
+         maya ch 1: step 8 at minute 1475 is outside its day
+         maya ch 1: step 9 at minute 1476 is outside its day
+  FAIL clock             83  The clock above the phone disagreeing with the newest message
+         maya ch 1: clock “Day 1 · Mon · 21:14” at step 3, newest message Day 1 21:12
+         maya ch 2: clock “Day 3 · Wed · 21:13” at step 2, newest message Day 3 21:11
+  FAIL reuse             37  An opener or question used more than 3 times by one person, or asked again after it was answered
+         maya ch 4: asked again after it was answered: “What could be your cue to wind down?”
+         maya ch 5: asked again after it was answered: “What could be your cue to wind down?”
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  FAIL grammar           32  Broken template grammar
+         maya ch 1: /When (feeling|persistent|low mood|bad sleep) .*last showed up/i in “Hi Maya. When bad sleep last showed up, what was it like? No scores, just in you”
+         maya ch 2: card: /\(s\)/ in “Helped most: Respiratory Awareness (WS-LU-01), average +2 over 1 check-in(s) (si”
+  FAIL ignored            2  A question from the person that the next Aurelia bubble does not answer
+         maya ch 22: “kinda. is it weird that the quiet bit felt long” → “Chapter 23: you lead the settling, I follow. Sleep”
+         hana ch 1: “Queit evening. Is it ok to do it lying in bed?” → “This evening isn’t about fixing low mood. It’s abo”
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 4: 476 turns, 808 Aurelia bubbles, 1604 findings
+  FAIL bubbles           76  More than 2 Aurelia bubbles in one turn
+         maya ch 1: 5 bubbles: “Here’s the plan I made for you.” / “Hi Maya. When bad sleep last showed up, ” / “Tonight isn’t about forcing sleep. It’s ” / “Chapter 1 is ready: Sleep Optimization, ” / “When the evening winds you up, is it mor”
+         maya ch 1: 5 bubbles: “Tonight a slow out-breath is a brake for” / “A gentle breath cue leads chapter 1 (Sle” / “Give the loudest thought loop a one-line” / “Whatever isn’t solved can wait for dayti” / “Ready to set the mental load aside for c”
+  FAIL questions        111  More than 1 question in one turn
+         maya ch 1: 3 questions: “Hi Maya. When bad sleep last showed up, what was i” / “Chapter 1 is ready: Sleep Optimization, 3 min. Sta” / “When the evening winds you up, is it more in your ”
+         maya ch 1: 2 questions: “A gentle breath cue leads chapter 1 (Sleep Optimiz” / “Ready to set the mental load aside for chapter 1, ”
+  FAIL consent           21  More than one consent ask (“start?”) in a chapter
+         maya ch 1: 3 consent asks: “Chapter 1 is ready: Sleep Optimization, 3 min. Sta” / “A gentle breath cue leads chapter 1 (Sleep Optimiz” / “Ready to set the mental load aside for chapter 1, ”
+         maya ch 2: 4 consent asks: “Chapter 2 is slow body awareness (Relaxation Routi” / “Chapter 2, Relaxation Routines, 5 min, settles you” / “Launch chapter 2, Relaxation Routines, 5 min?” / “Chapter 2, Relaxation Routines, 5 min (build). Rea”
+  FAIL consentOrder      20  A consent ask before a question in the same chapter
+         maya ch 1: consent “Chapter 1 is ready: Sleep Optimization, ” before “When the evening winds you up, is it more in your ”
+         maya ch 2: consent “Chapter 2 is slow body awareness (Relaxa” before “Does clock-watching or worry about tomorrow keep y”
+  FAIL branch             9  An Aurelia line contradicting what the person just said
+         maya ch 1: answered “Body”, then “Give the loudest thought loop a one-line label. Just the lab”
+         maya ch 9: answered “The bigger picture”, then “One rough night doesn’t undo the trend. Your check-ins so fa”
+  FAIL title             97  The chapter title, or its duration, said more than once in a chapter
+         maya ch 1: “Sleep Optimization” said 3 times
+         maya ch 1: “3 min” said 3 times
+  FAIL ids               35  An internal id shown to the person
+         maya ch 2: “Helped most: Sleep Optimization (WS-HT-09), average +2 over 1 check-in(s) (simulated).”
+         maya ch 7: “Helped most: Sleep Optimization (WS-HT-09), average +2 over 1 check-in(s) (simulated).”
+  FAIL time            1083  Times or day separators out of order, or a reply at an hour the person is asleep
+         maya ch 1: step 8 at minute 1475 is outside its day
+         maya ch 1: step 9 at minute 1476 is outside its day
+  FAIL clock             83  The clock above the phone disagreeing with the newest message
+         maya ch 1: clock “Day 1 · Mon · 21:14” at step 3, newest message Day 1 21:12
+         maya ch 2: clock “Day 3 · Wed · 21:13” at step 2, newest message Day 3 21:11
+  FAIL reuse             37  An opener or question used more than 3 times by one person, or asked again after it was answered
+         maya ch 4: asked again after it was answered: “What could be your cue to wind down?”
+         maya ch 5: asked again after it was answered: “What could be your cue to wind down?”
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  FAIL grammar           30  Broken template grammar
+         maya ch 1: /When (feeling|persistent|low mood|bad sleep) .*last showed up/i in “Hi Maya. When bad sleep last showed up, what was it like? No scores, just in you”
+         maya ch 2: card: /\(s\)/ in “Helped most: Sleep Optimization (WS-HT-09), average +2 over 1 check-in(s) (simul”
+  FAIL ignored            2  A question from the person that the next Aurelia bubble does not answer
+         maya ch 22: “kinda. is it weird that the quiet bit felt long” → “Chapter 23: you lead the settling, I follow. Sleep”
+         hana ch 1: “Queit evening. Is it ok to do it lying in bed?” → “This evening isn’t about fixing low mood. It’s abo”
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question

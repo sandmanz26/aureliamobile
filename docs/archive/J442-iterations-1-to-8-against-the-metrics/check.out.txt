@@ -1,0 +1,90 @@
+
+> aureliamobile@0.1.0 check
+> npm run typecheck && npm run lint && npm run test
+
+
+> aureliamobile@0.1.0 typecheck
+> tsc -b
+
+
+> aureliamobile@0.1.0 lint
+> oxlint --deny-warnings
+
+
+> aureliamobile@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-aab3162dbc3a7c7f0
+
+ ❯ src/admin/data/simulation/progressSummary.test.ts (8 tests | 1 failed) 147ms
+   ❯ Simulation Board progress summary (J437) (8)
+     × next: the iteration after the newest, its rule, and whether it is pre-registered (checked against the folder) 23ms
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ ❯ src/admin/pages/FeatureReviewPrintPage.test.tsx (1 test | 1 failed) 5238ms
+   ❯ feature review print route (1)
+     × renders the cover, summary, table, a page per feature and the assumptions, with no internal ids 5236ms
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/admin/pages/FeatureReviewPrintPage.test.tsx > feature review print route > renders the cover, summary, table, a page per feature and the assumptions, with no internal ids
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/admin/pages/FeatureReviewPrintPage.test.tsx:10:3
+      8|
+      9| describe('feature review print route', () => {
+     10|   it('renders the cover, summary, table, a page per feature and the as…
+       |   ^
+     11|     render(<MemoryRouter initialEntries={['/admin/feature-review/print…
+     12|     const root = document.querySelector('[data-print-report]')!
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/admin/data/simulation/progressSummary.test.ts > Simulation Board progress summary (J437) > next: the iteration after the newest, its rule, and whether it is pre-registered (checked against the folder)
+AssertionError: expected [ Array(5) ] to deeply equal [ Array(4) ]
+
+- Expected
++ Received
+
+@@ -13,6 +13,10 @@
+    },
+    {
+      "file": "J439-iteration7-attempt1.md",
+      "n": 7,
+    },
++   {
++     "file": "J440-iteration8-attempt1.md",
++     "n": 8,
++   },
+  ]
+
+ ❯ src/admin/data/simulation/progressSummary.test.ts:187:45
+    185|     const files = readdirSync(resolve(dir, '../../../../docs/simulatio…
+    186|     const found = files.map((x) => x.match(/^J\d+-iteration(\d+).*\.md…
+    187|     expect(found.sort((a, b) => a.n - b.n)).toEqual(PREREGISTERED)
+       |                                             ^
+    188|     const nx = nextDigest()
+    189|     expect(nx.n).toBe(Math.max(...ns) + 1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 226 passed (228)
+      Tests  2 failed | 1609 passed | 1 skipped (1612)
+   Start at  16:20:08
+   Duration  448.58s (tests 53%, environment 23%, import 18%, setup 4%, transform 2%)
+
+    Isolate  228 workers spawned · ~1.53s startup each (spawn + environment, per file)
+             at least ~114.49s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,80 @@
+      const r = roll(`${P.id}|${ch}|${a.id}`)
+      let thr, ruleTxt, reply = null, more = null
+      if (ui === 'typed') { thr = talkNow(evNow); ruleTxt = `typed question: answers if roll < talk ${thr === P.talk ? P.talk : `${P.talk} × life event = ${thr}`}` }
+      else if (ui === 'chips') { thr = r2(clamp(P.tap - 0.07 * (asks - 1), 0.05, 0.97)); ruleTxt = `chips: answers if roll < tap ${P.tap} − 0.07 × ${asks - 1} earlier question(s) this chapter = ${thr}` }
+      else if (ui === 'rating') { thr = P.tap; ruleTxt = `rating card: answers if roll < tap ${P.tap}` }
+      else if (ui === 'change') { thr = P.tap; ruleTxt = `change sheet (max 3): taps if roll < tap ${P.tap}; which one: “Fewer words” if the persona prefers it and it is offered, else the option at index floor(roll2 × 4) (index 3 = keep as is)` }
+      if (sayMore) ruleTxt += `; then “say more” (optional, never waited on): types if roll3 < talk ${P.talk}`
+      if (ui === 'rating' && MODE.formats) {
+        // Iteration 3rd: a merged chapter asks its one check-in once, answered or not; the playbook's later check-in
+        // actions fold into it (listed on the first, so they still count as reached) instead of asking again.
+        const first = log.find((x) => x.ui === 'rating')
+        if (first) { (first.folded ??= []).push(a.id); asks--; continue }
+      }
+      if (ui === 'rating' && checkin) {
+        // A merged chapter's later rating card shows the chapter's one check-in (the brain takes one per chapter).
+        e.checkin = checkin
+        e.reply = { t: `${checkin.before} → ${checkin.after}`, kind: 'tap', rule: 'merged chapter: the brain takes one check-in per chapter; this card shows it (no new roll)' }
+        e.sys = `rating a${a.id} → same check-in`
+        log.push(e); continue
+      }
+      const ok = r < thr
+      let real = null
+      if (ui === 'typed' && ok) { real = realTyped(a.id, sent, roll(`${P.id}|${ch}|${a.id}|txt`), `${P.id}|${ch}|${a.id}`, evNow); reply = real.t }
+      else if (ok) real = lateOf(`${P.id}|${ch}|${a.id}`)
+      if (ui === 'chips' && ok) reply = opts[Math.floor(roll(`${P.id}|${ch}|${a.id}|opt`) * opts.length)]
+      if (sayMore && ok) {
+        const r3 = roll(`${P.id}|${ch}|${a.id}|more`)
+        if (r3 < P.talk) more = P.bank.typed[sent][Math.floor(roll(`${P.id}|${ch}|${a.id}|txt`) * 2)]
+        e.more = { roll: r3, thr: P.talk, typed: !!more }
+      }
+      if (ui === 'change') {
+        const offer = offerTweaks(P.flip, st.tweaks)
+        e.offer = offer.map((t) => ({ label: t.label, id: t.id, name: t.name, dim: t.dim }))
+        e.akps = offer.map((t) => t.id)
+        if (ok) {
+          const r2b = roll(`${P.id}|${ch}|${a.id}|pick`)
+          const pick = P.fewerWords && offer.find((t) => t.label.startsWith('Fewer words')) ? offer.find((t) => t.label.startsWith('Fewer words')) : offer[Math.floor(r2b * 4)]
+          if (pick) { st.tweaks.push({ ...pick, ch }); reply = pick.label; e.swap = { id: pick.id, name: pick.name, dim: pick.dim } } else reply = 'Keep as is'
+        }
+        if (data) {
+          // The sheet (Series B only, so the engine and control checks stay exact). Diagnosis picks = the existing tap roll's
+          // pick. Experiments: each added if roll < tap × 0.5 (ASSUMPTION: an untested change is taken half as often as a
+          // tap), only when the person picked a change (keep-as-is adds nothing). Experiments go into this build only.
+          const sh = sheetOf(plan, ch, lead, akps, offer)
+          const thrX = r2(P.tap * 0.5)
+          const picked = ok && e.swap
+          const rolls = sh.experiments.map((x, i) => { const rr = roll(`${P.id}|${ch}|${a.id}|exp|${i}`); return { id: x.id, roll: rr, thr: thrX, added: !!picked && rr < thrX } })
+          sh.added = { diagnosis: picked ? [e.swap.id] : [], experiments: rolls.filter((x) => x.added).map((x) => x.id) }
+          sh.rolls = rolls
+          sh.opened = ok
+          sh.rule = ok ? (picked ? `opened (roll ${r} < tap ${P.tap}); diagnosis pick by the existing change rule; each experiment added if roll < tap ${P.tap} × 0.5 = ${thrX} (assumption)` : `opened (roll ${r} < tap ${P.tap}) and kept as is, so nothing added`) : `not opened (roll ${r} ≥ tap ${P.tap})`
+          e.sheet = sh
+          if (sh.added.experiments.length) {
+            e.trial = sh.experiments.filter((x) => sh.added.experiments.includes(x.id)).map((x) => ({ dim: x.dim, id: x.id, name: x.name }))
+            if (reply) reply = `${reply} + ${e.trial.map((x) => x.name).join(', ')}`
+          }
+        }
+      }
+      if (ui === 'rating' && ok) {
+        const evMood = MODE.life ? activeOn(LIFE, c.day + st.day).reduce((t, ev) => t + ev.mood, 0) : 0
+        const b = clamp(Math.round(P.mood0 + P.gain * st.played + (roll(`${P.id}|${ch}|b`) - 0.5) * 2) + evMood, 0, 10)
+        const respMood = lab ? lab.RESP_MOOD * lab.resp(P, planC.leadAkps[lead]?.id ?? lead) : 0
+        const aft = clamp(Math.round(b + P.lift + respMood + (roll(`${P.id}|${ch}|d`) - 0.5) * 3), 0, 10)
+        const d = aft - b
+        if (fmt) {
+          // The brain records what was tapped: a number as is, a face or a word as its band's reading.
+          const rb = fmt === 'number' ? b : READING[bandOf(b)], ra = fmt === 'number' ? aft : READING[bandOf(aft)]
+          e.checkin = checkin = { before: rb, after: ra, format: fmt, felt: { before: b, after: aft } }
+          const shown = (x) => (fmt === 'face' ? FACES[bandOf(x)] : fmt === 'word' ? WORDS[bandOf(x)] : `${x}`)
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, `${shown(b)} → ${shown(aft)}`, evNow)
+          st.history.push({ chapter: ch, before: rb, after: ra, lead: planC.leadAkps[lead]?.id ?? lead })
+        } else {
+          e.checkin = checkin = { before: b, after: aft }
+          reply = ratingReply(b, aft, d, `${P.id}|${ch}|${a.id}`, undefined, evNow)
+          st.history.push({ chapter: ch, before: b, after: aft, lead: planC.leadAkps[lead]?.id ?? lead })
+        }
+      }
+      if (ui === 'chips' && ok && a.id === '100') reply = opts[0]
+      e.reply = ok ? { t: more ? `${reply} · “${more}”` : reply, kind: ui === 'typed' ? 'typed' : 'tap', rule: ruleTxt, roll: r, thr, ...(real ? Object.fromEntries(Object.entries(real).filter(([k]) => k !== 't')) : {}) } : { t: null, kind: 'none', rule: ruleTxt, roll: r, thr }
+      e.sys = `${ui}${sayMore ? '+say more' : ''} a${a.id} → ${ok ? (more ? 'answered + said more' : 'answered') : 'no reply'}`

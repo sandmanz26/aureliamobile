@@ -1,0 +1,31 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright')
+const OUT = '/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/shots/'
+;(async () => {
+  const b = await chromium.launch()
+  for (const w of [1440, 402]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 900 } })
+    await ctx.addInitScript(() => localStorage.setItem('aurelia.site.unlocked', 'throwaway'))
+    const pg = await ctx.newPage()
+    const errs = []
+    pg.on('pageerror', (e) => errs.push(e.message))
+    pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
+    await pg.goto('http://localhost:5191/admin/simulation', { waitUntil: 'networkidle' })
+    await pg.getByRole('list', { name: 'Personas' }).waitFor({ timeout: 30000 })
+    await pg.screenshot({ path: `${OUT}admin-sim-summary-${w}.png`, fullPage: w === 402 ? false : false })
+    await pg.getByRole('list', { name: 'Personas' }).getByText('Siti').click()
+    await pg.getByRole('button', { name: 'Chapter 8: Not played · journey ended' }).click()
+    await pg.getByRole('button', { name: 'Play the chapter message by message' }).click()
+    await pg.waitForTimeout(3200)
+    const phone = pg.locator('[aria-live=polite]').first()
+    await phone.scrollIntoViewIfNeeded()
+    await pg.evaluate(() => window.scrollBy(0, -120))
+    await pg.screenshot({ path: `${OUT}admin-sim-replay-${w}.png` })
+    await pg.getByRole('radio', { name: /All chapters/ }).click()
+    await pg.waitForTimeout(300)
+    await pg.screenshot({ path: `${OUT}admin-sim-all-${w}.png` })
+    const sw = await pg.evaluate(() => document.documentElement.scrollWidth)
+    console.log(w, 'scrollWidth', sw, 'errors', errs.slice(0, 5))
+    await ctx.close()
+  }
+  await b.close()
+})()

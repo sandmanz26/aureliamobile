@@ -1,0 +1,37 @@
+
+> aureliamobile@0.1.0 check
+> npm run typecheck && npm run lint && npm run test
+
+
+> aureliamobile@0.1.0 typecheck
+> tsc -b
+
+
+> aureliamobile@0.1.0 lint
+> oxlint --deny-warnings
+
+
+> aureliamobile@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-ae0cb6308135e8fcf
+
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+
+ Test Files  226 passed (226)
+      Tests  1590 passed | 1 skipped (1591)
+   Start at  13:26:35
+   Duration  265.18s (tests 62%, environment 18%, import 15%, setup 3%, transform 1%)
+
+    Isolate  226 workers spawned · ~722ms startup each (spawn + environment, per file)
+             at least ~53.70s faster with isolate: false — reuses workers across files instead of one per file
+
