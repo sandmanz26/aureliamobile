@@ -38,15 +38,15 @@ describe('scripted chat session', () => {
 describe('forceVersion', () => {
   afterEach(() => forceVersion(null))
   it('pins the design version without storage, and clears', () => {
-    forceVersion(14)
-    expect(readVersion()).toBe(14)
+    forceVersion(15)
+    expect(readVersion()).toBe(15)
     forceVersion(null)
     expect(readVersion()).not.toBe(Number.NaN)
   })
 })
 
 describe('SimChatScreen renders the real chat components', () => {
-  beforeEach(() => forceVersion(14))
+  beforeEach(() => forceVersion(15))
   afterEach(() => forceVersion(null))
 
   it('header, Aurelia text, prompts, build card, thinking and composer', () => {
@@ -74,5 +74,16 @@ describe('SimChatScreen renders the real chat components', () => {
     expect(container.querySelector('[data-sim-chapter]')?.textContent).toMatch(/· \d+ min /)
     expect(container.querySelector('[data-sim-chapter]')?.textContent).not.toContain(c.steered.lead ?? c.brain.lead)
     expect(screen.getByRole('button', { name: 'Ready' })).toBeTruthy()
+  })
+
+  // J453: the phone is design v15's chat: ChatPage's footer caveat as v15 shows it and the coach card surface.
+  it('uses the v15 footer and CoachCardV15’s surface for data cards', () => {
+    const sc = toScreen(maya, c, steps, steps.length, false)
+    const card = { type: 'card' as const, key: 'k', card: { kind: 'data', lines: ['Two good nights.'], sources: ['oura'] } }
+    const { container } = render(<MemoryRouter><SimChatScreen screen={{ ...sc, items: [...sc.items, card as never] }} /></MemoryRouter>)
+    expect(screen.getByText('Aurelia AI can make mistakes. Check important info.')).toBeTruthy()
+    const dc = container.querySelector('[data-sim-datacard]')
+    expect(dc?.className).toContain('rounded-24')
+    expect(dc?.className).toContain('border-[#F1DDB4]')
   })
 })
