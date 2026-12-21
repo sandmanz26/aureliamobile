@@ -13,6 +13,7 @@ import { why } from './reports/why.mjs'
 import { headroom, HEADROOM_NOTE } from './reports/headroom.mjs'
 import { COACH } from './coach/index.mjs'
 import { pick } from './registry.mjs'
+import { MANIFESTS, manifestSummary } from './manifest.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(here, '../../../../..')
@@ -51,6 +52,8 @@ export function librarySnapshot({ read = json, reportCost = null, catalogue } = 
       coverage: coverage(d, cfg, cat),
       why: why(d, cfg, { step, power }),
       headroom: headroom(d, cfg, { oracle: oracle.runs[key] ?? null, owner: step?.owner ?? null }),
+      // J447: the run's formula manifest (manifests/<key>.json), summarised; the board's Formula & variables drawer reads the file.
+      manifest: existsSync(resolve(MANIFESTS, `${key}.json`)) ? manifestSummary(read(resolve(MANIFESTS, `${key}.json`))) : null,
     }
   })
   return {

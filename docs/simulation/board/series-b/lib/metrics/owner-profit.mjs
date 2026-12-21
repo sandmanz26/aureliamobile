@@ -1,1 +1,1 @@
-export default { id: 'owner-profit', title: 'Profit per person helped at the report’s price', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'profit', up: true, role: 'reported', digits: 2 }
+export default { id: 'owner-profit', title: 'Profit per person helped at the report’s price', since: '8th (J443)', request: 'J443', aRow: 'A172', owner: 'profit', up: true, role: 'reported', digits: 2, formula: "The Cost report's price per person helped minus the cost per person helped.", expr: 'profit = price − usd ÷ flips' }

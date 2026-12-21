@@ -1,7 +1,9 @@
-// Screenshots of a run's Why, Coverage and Headroom on Results, at 1440 and 375 (J444), for the request file.
+// Screenshots of a run's Why, Coverage and Headroom on Results, at 1440 and 375 (J444), for the request file. J447: the
+// pipeline writes them into the repo, docs/reports/simulation-iterations/shots/ (no backend: every record is a file).
 //   node lib/shots.mjs <url> <site-lock value> <out dir> [iteration id ...]
 // The lock value is passed by run.mjs and never printed.
-import { mkdirSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, unlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const [url, lockArg, out, ...ids] = process.argv.slice(2)
@@ -32,8 +34,11 @@ for (const id of ids.length ? ids : ['series-b-iteration-8a1']) {
     const top = await page.evaluate(() => window.scrollY)
     const f = resolve(out, `${id.replace('series-b-iteration-', 'it')}-library-${width}.png`)
     await page.screenshot({ path: f, fullPage: true, clip: { x: box.x, y: box.y + top, width: box.width, height: box.height } })
+    // J447: kept in the repo (docs/reports/simulation-iterations/shots/), so modest: webp when ImageMagick is there.
+    const conv = spawnSync('convert', [f, '-quality', '80', f.replace(/\.png$/, '.webp')])
+    if (conv.status === 0) unlinkSync(f)
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    shots.push(`${f}${over > 0 ? ` (horizontal overflow ${over}px)` : ''}`)
+    shots.push(`${conv.status === 0 ? f.replace(/\.png$/, '.webp') : f}${over > 0 ? ` (horizontal overflow ${over}px)` : ''}`)
     await page.close()
   }
 }

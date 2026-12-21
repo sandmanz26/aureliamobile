@@ -109,3 +109,47 @@ export function pointText(m: TrendMetric, s: TrendStep, base: string, iter: stri
   const x = s.points[m.id]
   return `${iter} vs ${base}: ${m.label.toLowerCase()} ${fmtValue(m, x.prev)} to ${fmtValue(m, x.now)}, change ${fmtDelta(m, x.delta)}; better in ${x.better}, worse in ${x.worse}, same in ${x.same} of ${x.n} seeds; p ${x.p}.`
 }
+
+/* ------------------------------------------------------------ J447: the kept product path, for any number of steps */
+
+/**
+ * The kept product path (J447): the iterations the product actually went through, oldest first. Walk back from the
+ * latest step judged Better along each step's baseline (what the next step was built on) to the first; a step whose
+ * verdict is Same (nothing moved, e.g. 2nd) is folded into the one before, so the path reads 1st → 3rd → 5th·2 → 7th →
+ * 8th today. Steps off the path were dropped (not adopted). Works for any N; tested on a 30-step fixture.
+ */
+export function keptPath(t: TrendFile = TREND): string[] {
+  const by = new Map(t.steps.map((s) => [s.id, s]))
+  const head = [...t.steps].reverse().find((s) => s.verdict === 'better')
+  const chain: string[] = []
+  for (let id: string | undefined = head?.id; id && id !== t.baseline; id = by.get(id)?.baseline) chain.unshift(id)
+  return [t.baseline, ...chain.filter((id) => by.get(id)?.verdict !== 'same')]
+}
+
+/** Every step on the chain, folded ones included (their change still counts in the running sum). */
+function chainOf(t: TrendFile): string[] {
+  const by = new Map(t.steps.map((s) => [s.id, s]))
+  const head = [...t.steps].reverse().find((s) => s.verdict === 'better')
+  const chain: string[] = []
+  for (let id: string | undefined = head?.id; id && id !== t.baseline; id = by.get(id)?.baseline) chain.unshift(id)
+  return chain
+}
+
+export interface KeptPoint { id: string; sum: number }
+/**
+ * The running sum of the paired changes along the kept path, per measure: 0 at the 1st, then + each kept step's mean
+ * paired change (new − previous on that step's own seeds). Not a level: levels are not comparable across runs (each has
+ * its own seeds and some changed the reality), but each paired change is, so their sum is the path's estimated total
+ * move since the 1st. Folded Same steps add their (zero) change.
+ */
+export function keptSums(m: TrendMetricId, t: TrendFile = TREND): KeptPoint[] {
+  const by = new Map(t.steps.map((s) => [s.id, s]))
+  const shown = new Set(keptPath(t))
+  const out: KeptPoint[] = [{ id: t.baseline, sum: 0 }]
+  let sum = 0
+  for (const id of chainOf(t)) {
+    sum = round(sum + by.get(id)!.points[m].delta)
+    if (shown.has(id)) out.push({ id, sum })
+  }
+  return out
+}

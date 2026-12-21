@@ -365,20 +365,24 @@ describe('SimulationBoardPage', () => {
     expect([...document.querySelectorAll('[data-sim-not-measured]')].map((x) => x.textContent?.trim())).toEqual(['Feature needs · not measured in Iteration 1st', 'UI to work on · not measured in Iteration 1st'])
   })
 
-  it('header trend: one column per iteration, the verdict row from the rule, a column opens its iteration (J433)', { timeout: 20000 }, async () => {
+  it('header trend: the kept path, one grid column per iteration, the verdict glyph from the rule, a column opens its iteration (J433, J447)', { timeout: 20000 }, async () => {
     render(<MemoryRouter><SimulationBoardPage /></MemoryRouter>)
     const trend = await screen.findByRole('region', { name: 'Trend across iterations' })
     const steps = [...trend.querySelectorAll('[data-sim-trend-step]')]
     expect(steps.map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['1', '2', '3', '4', '5', '6', '5b', '7a1', '8a1'])
     expect(steps.map((b) => b.getAttribute('data-verdict'))).toEqual(['baseline', ...TREND.steps.map((s) => s.verdict)])
     expect(steps.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['8a1'])
-    expect(steps[6].textContent).toMatch(/5th·2/)
-    expect(steps[7].textContent).toMatch(/7th/)
-    expect(steps[8].textContent).toMatch(/8th/)
+    expect(steps[6].textContent).toMatch(/5·2/)
+    expect(steps[7].textContent).toBe('7')
+    expect(steps[8].textContent).toBe('8')
+    // J447: the kept product path, and dropped steps marked (4th, 5th, 6th were not built on)
+    expect(trend.querySelector('[data-sim-trend-path]')?.getAttribute('data-sim-trend-path')).toBe('1,3,5b,7a1,8a1')
+    expect(steps.filter((b) => b.getAttribute('data-kept') === 'no').map((b) => b.getAttribute('data-sim-trend-step'))).toEqual(['2', '4', '5', '6'])
     expect(within(trend).getAllByText(/Simulated/).length).toBeGreaterThan(0)
     // every dot carries the chip's mark; each chart has a title and a description for screen readers
     for (const s of TREND.steps) for (const [id, p] of Object.entries(s.points)) expect(trend.querySelector(`[data-sim-trend-dot="${id}:${s.id.replace(/^.*-/, '')}"]`)?.getAttribute('data-mark')).toBe(p.mark)
-    expect(trend.querySelectorAll('svg title').length).toBe(6)
+    expect(trend.querySelectorAll('svg title').length).toBe(1)
+    expect(trend.querySelectorAll('[data-sim-trend-metric]').length).toBe(6)
     fireEvent.click(steps[4])
     expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe('series-b-iteration-5')
     // 5th: chapters played clearly up, yet the rule says Not better: the header says why

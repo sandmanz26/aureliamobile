@@ -1,0 +1,867 @@
+{
+ "schema": "aurelia.simulation.manifest/1",
+ "key": "8a1",
+ "id": "series-b-iteration-8a1",
+ "short": "8th",
+ "label": "Iteration 8th, attempt 1",
+ "n": 8,
+ "attempt": 1,
+ "request": "J440",
+ "baseline": {
+  "key": "7a1",
+  "id": "series-b-iteration-7a1",
+  "short": "7th"
+ },
+ "change": "A population prior: the coach starts each person from what the 30 earlier people with the same needs taught it (three earlier cohorts through the same product), instead of from nothing; the learner itself (L-v3) unchanged.",
+ "changed": [
+  "population-prior"
+ ],
+ "formula": {
+  "step": "Δ(metric, seed) = metric(new arm, seed) − metric(previous arm, seed): the same ten people, the same seed, the same reality; then the rule below over the paired Δs.",
+  "verdict": "better"
+ },
+ "rule": {
+  "id": "v3.1",
+  "title": "Rule v3.1: as v3, the safety-pause guard a rate per chapter played",
+  "judge": "src/admin/data/simulation/verdict.ts judge31",
+  "preregistered": "docs/simulation/board/series-b/prereg/J438-5th-attempt-2.json",
+  "text": "Rule version 3 with one amendment: the safety-pause guard reads safety pauses per chapter played (pauses ÷ chapters played, per arm and seed; the count is shown beside it). Better = mood per person or retention (chapters played per person) clearly better (Holm across the two), the other held, and neither the end outcome nor the pause rate worse (Holm). Goal score and cost are shown, never judged.",
+  "formula": "Better ⇔ (mood clearly better ∧ retention held) ∨ (retention clearly better ∧ mood held), and no guard worse. Mixed ⇔ one clearly better but the other not held or a guard worse.",
+  "thresholds": {
+   "p": 0.05,
+   "coPrimaries": [
+    "mood",
+    "played"
+   ],
+   "guards": [
+    "end",
+    "care"
+   ],
+   "moodMargin": 0.05,
+   "careGuard": "rate",
+   "from": 7,
+   "holm": "across the two co-primaries; separately across the two guards",
+   "clearlyBetter": "better > worse ∧ median Δ > 0 ∧ Holm-adjusted p < p",
+   "held": "not (worse > better ∧ unadjusted p < p); mood also median Δ ≥ −moodMargin",
+   "guardWorse": "worse > better ∧ Holm-adjusted p < p"
+  }
+ },
+ "tests": [
+  {
+   "id": "sign-holm",
+   "title": "Paired sign test per seed, Holm across the co-primaries and guards",
+   "file": "src/admin/data/simulation/verdict.ts tally, holm"
+  },
+  {
+   "id": "exact-null",
+   "title": "Exact null: N seeds without replacement, each pair’s arms swapped at random",
+   "file": "docs/simulation/board/series-b/power/aa-null.mjs"
+  },
+  {
+   "id": "confirmation",
+   "title": "Good = Better on fresh discovery AND fresh confirmation seeds",
+   "file": "docs/simulation/board/series-b/lib/templates/attempt-vs-best.mjs"
+  }
+ ],
+ "metrics": [
+  {
+   "id": "mood",
+   "title": "Mood per person: mean felt change per check-in, averaged over people",
+   "formula": "Each person's mean felt change per check-in, then the mean over the ten people; a step compares it paired by seed, new − previous.",
+   "expr": "mood = mean_p( mean_c( felt_after(c) − felt_before(c) ) )",
+   "role": "primary",
+   "better": "higher",
+   "digits": 3,
+   "field": "moodPerPerson",
+   "value": {
+    "prev": 0.6898,
+    "now": 0.8417,
+    "delta": 0.1519,
+    "mark": "up"
+   }
+  },
+  {
+   "id": "retention",
+   "title": "Retention: chapters played, all ten people",
+   "formula": "Chapters played by all ten people together in the run's days.",
+   "expr": "played = Σ_p chapters_played(p)",
+   "role": "primary",
+   "better": "higher",
+   "digits": 2,
+   "field": "played",
+   "value": {
+    "prev": 118.0667,
+    "now": 120.2333,
+    "delta": 2.1667,
+    "mark": "flat"
+   }
+  },
+  {
+   "id": "end-outcome",
+   "title": "End outcome: StateFlip 2, stopped 1, safety pause 0, summed",
+   "formula": "Each person's end on one scale (reached their StateFlip 2, stopped 1, safety pause 0), summed over the ten.",
+   "expr": "end = 2·flips + 1·stopped + 0·paused",
+   "role": "guard",
+   "better": "higher",
+   "digits": 2,
+   "field": "endScore",
+   "value": {
+    "prev": 9.9,
+    "now": 10.3333,
+    "delta": 0.4333,
+    "mark": "flat"
+   }
+  },
+  {
+   "id": "stopped",
+   "title": "Stopped: people who missed too many days in a row",
+   "formula": "People who missed too many days in a row and stopped. Fewer is better.",
+   "expr": "stopped = Σ_p [missed_in_a_row(p) ≥ limit]",
+   "role": "diagnostic",
+   "better": "lower",
+   "digits": 2,
+   "field": "drop",
+   "value": {
+    "prev": 2.3,
+    "now": 2.2667,
+    "delta": -0.0333,
+    "mark": "flat"
+   }
+  },
+  {
+   "id": "stateflips",
+   "title": "StateFlips reached: people of ten who reached their goal",
+   "formula": "People of ten who reached their StateFlip goal.",
+   "expr": "flips = Σ_p [reached(p)]",
+   "role": "diagnostic",
+   "better": "higher",
+   "digits": 2,
+   "field": "flip",
+   "value": {
+    "prev": 3.8,
+    "now": 4.0333,
+    "delta": 0.2333,
+    "mark": "flat"
+   }
+  },
+  {
+   "id": "safety-pauses",
+   "title": "Safety pauses: rate per chapter played, count beside it",
+   "formula": "Safety pauses divided by chapters played, per arm and seed (rule v3.1); the count is shown beside it.",
+   "expr": "pauseRate = pauses ÷ played (0 when played = 0)",
+   "role": "guard",
+   "better": "lower",
+   "digits": 3,
+   "field": "pauseRate"
+  },
+  {
+   "id": "owner-cost-chapter",
+   "title": "Cost to make one chapter (AI, chapter builds)",
+   "formula": "AI cost of the chapters built, divided by chapters played (chat not priced).",
+   "expr": "perChapter = usd ÷ played",
+   "role": "reported",
+   "better": "lower",
+   "digits": 3,
+   "owner": "perChapter",
+   "value": {
+    "prev": 0.3682,
+    "now": 0.3695,
+    "delta": 0.0014,
+    "mark": "flat"
+   }
+  },
+  {
+   "id": "owner-cost-flip",
+   "title": "Cost to help one person reach their StateFlip",
+   "formula": "AI cost divided by the people who reached their StateFlip.",
+   "expr": "perFlip = usd ÷ flips",
+   "role": "reported",
+   "better": "lower",
+   "digits": 2,
+   "owner": "perFlip"
+  },
+  {
+   "id": "owner-profit",
+   "title": "Profit per person helped at the report’s price",
+   "formula": "The Cost report's price per person helped minus the cost per person helped.",
+   "expr": "profit = price − usd ÷ flips",
+   "role": "reported",
+   "better": "higher",
+   "digits": 2,
+   "owner": "profit"
+  },
+  {
+   "id": "owner-break-even",
+   "title": "When we start making money (the report’s stage rule)",
+   "formula": "The first stage (1 to 3) where price − cost per person helped × the stage's cost factor is ≥ 0.",
+   "expr": "stage = min s : price − perFlip·costFactor(s) ≥ 0",
+   "role": "reported",
+   "better": "higher",
+   "digits": 0,
+   "owner": "stage"
+  },
+  {
+   "id": "cost-ticker",
+   "title": "Cost ticker: the AI cost of each person, chapter by chapter",
+   "formula": "Running AI cost per person, chapter by chapter.",
+   "expr": "ticker(p, k) = Σ_{i ≤ k} cost(chapter_i)",
+   "role": "reported",
+   "better": null,
+   "digits": null
+  }
+ ],
+ "variables": {
+  "seeds": {
+   "discovery": {
+    "count": 30,
+    "first": "it8a1d-001",
+    "last": "it8a1d-030",
+    "ids": [
+     "it8a1d-001",
+     "it8a1d-002",
+     "it8a1d-003",
+     "it8a1d-004",
+     "it8a1d-005",
+     "it8a1d-006",
+     "it8a1d-007",
+     "it8a1d-008",
+     "it8a1d-009",
+     "it8a1d-010",
+     "it8a1d-011",
+     "it8a1d-012",
+     "it8a1d-013",
+     "it8a1d-014",
+     "it8a1d-015",
+     "it8a1d-016",
+     "it8a1d-017",
+     "it8a1d-018",
+     "it8a1d-019",
+     "it8a1d-020",
+     "it8a1d-021",
+     "it8a1d-022",
+     "it8a1d-023",
+     "it8a1d-024",
+     "it8a1d-025",
+     "it8a1d-026",
+     "it8a1d-027",
+     "it8a1d-028",
+     "it8a1d-029",
+     "it8a1d-030"
+    ]
+   },
+   "confirmation": {
+    "count": 30,
+    "first": "it8a1c-001",
+    "last": "it8a1c-030",
+    "ids": [
+     "it8a1c-001",
+     "it8a1c-002",
+     "it8a1c-003",
+     "it8a1c-004",
+     "it8a1c-005",
+     "it8a1c-006",
+     "it8a1c-007",
+     "it8a1c-008",
+     "it8a1c-009",
+     "it8a1c-010",
+     "it8a1c-011",
+     "it8a1c-012",
+     "it8a1c-013",
+     "it8a1c-014",
+     "it8a1c-015",
+     "it8a1c-016",
+     "it8a1c-017",
+     "it8a1c-018",
+     "it8a1c-019",
+     "it8a1c-020",
+     "it8a1c-021",
+     "it8a1c-022",
+     "it8a1c-023",
+     "it8a1c-024",
+     "it8a1c-025",
+     "it8a1c-026",
+     "it8a1c-027",
+     "it8a1c-028",
+     "it8a1c-029",
+     "it8a1c-030"
+    ]
+   },
+   "people": 10,
+   "pairing": "every arm paired by seed (assertPaired)"
+  },
+  "reality": {
+   "judged": {
+    "id": "A-resp",
+    "label": "+ assumption A-resp",
+    "values": {
+     "RESP_MOOD": 1.5,
+     "RESP_PLAY": 0.08,
+     "RESP_SHARED": 0.5,
+     "rollKeys": [
+      "resp|akp|<akpId>",
+      "resp|<personId>|<akpId>"
+     ]
+    }
+   },
+   "null": {
+    "id": "asIs",
+    "label": "Our rules"
+   }
+  },
+  "world": [
+   {
+    "id": "personas",
+    "title": "The ten named personas (voices, traits, routines)",
+    "worldKind": "people"
+   },
+   {
+    "id": "needs",
+    "title": "Needs: each persona’s bad state and the StateFlip it aims for",
+    "worldKind": "people"
+   },
+   {
+    "id": "data-sources",
+    "title": "Connected sources: watch, calendar and to-do example readings",
+    "worldKind": "people"
+   },
+   {
+    "id": "life-events",
+    "title": "Life events from each person’s story (A-life)",
+    "worldKind": "reality",
+    "assumption": {
+     "id": "A-life",
+     "since": "U311 (52c3bf0, 18 Dec 2026)",
+     "where": "docs/simulation/board/series-b/iteration3/life.mjs",
+     "what": "2 or 3 life events per person from their story, placed by the seed from day START_FROM over START_SPAN days; on an event day the play chance, the mood before and the typed-answer chance move by the event’s fixed effect; the person tells the coach with a chance raised by TELL_EXTRA up to TELL_MAX.",
+     "values": {
+      "EFFECT": {
+       "deadline": {
+        "play": -0.08,
+        "mood": -1,
+        "talk": 0.7,
+        "cal": true,
+        "label": "Deadline week"
+       },
+       "travel": {
+        "play": -0.12,
+        "mood": 0,
+        "talk": 0.8,
+        "cal": true,
+        "label": "Travel"
+       },
+       "sick-kid": {
+        "play": -0.15,
+        "mood": -1,
+        "talk": 0.6,
+        "cal": false,
+        "label": "Sick child"
+       },
+       "sick": {
+        "play": -0.15,
+        "mood": -1,
+        "talk": 0.6,
+        "cal": false,
+        "label": "Ill"
+       },
+       "shift-change": {
+        "play": -0.1,
+        "mood": -1,
+        "talk": 0.8,
+        "cal": false,
+        "label": "Shift change"
+       },
+       "bad-news": {
+        "play": -0.05,
+        "mood": -2,
+        "talk": 0.8,
+        "cal": false,
+        "label": "Bad news"
+       },
+       "good": {
+        "play": 0.03,
+        "mood": 1,
+        "talk": 1,
+        "cal": false,
+        "label": "A good day"
+       }
+      },
+      "EVENTS": {
+       "maya": [
+        {
+         "type": "deadline",
+         "what": "Launch week at work",
+         "len": 5
+        },
+        {
+         "type": "travel",
+         "what": "Work trip, two nights away",
+         "len": 3
+        },
+        {
+         "type": "bad-news",
+         "what": "A hard design review",
+         "len": 2
+        }
+       ],
+       "tomas": [
+        {
+         "type": "deadline",
+         "what": "Quarter-end close",
+         "len": 5
+        },
+        {
+         "type": "travel",
+         "what": "Client visit out of town",
+         "len": 3
+        }
+       ],
+       "siti": [
+        {
+         "type": "sick-kid",
+         "what": "Youngest down with a fever",
+         "len": 4
+        },
+        {
+         "type": "deadline",
+         "what": "Tax returns due at work",
+         "len": 5
+        }
+       ],
+       "ken": [
+        {
+         "type": "good",
+         "what": "His daughter visits",
+         "len": 3
+        },
+        {
+         "type": "bad-news",
+         "what": "A hard date: their wedding anniversary",
+         "len": 2
+        }
+       ],
+       "lina": [
+        {
+         "type": "shift-change",
+         "what": "Rota changed at short notice",
+         "len": 5
+        },
+        {
+         "type": "sick",
+         "what": "Caught a cold from the ward",
+         "len": 3
+        }
+       ],
+       "arjun": [
+        {
+         "type": "travel",
+         "what": "Conference abroad, time difference",
+         "len": 4
+        },
+        {
+         "type": "deadline",
+         "what": "On-call week",
+         "len": 5
+        }
+       ],
+       "sofia": [
+        {
+         "type": "deadline",
+         "what": "Report cards due",
+         "len": 5
+        },
+        {
+         "type": "sick",
+         "what": "A cold going round school",
+         "len": 3
+        }
+       ],
+       "budi": [
+        {
+         "type": "deadline",
+         "what": "Investor deadline",
+         "len": 5
+        },
+        {
+         "type": "travel",
+         "what": "Pitch trip",
+         "len": 3
+        },
+        {
+         "type": "bad-news",
+         "what": "A deal fell through",
+         "len": 2
+        }
+       ],
+       "grace": [
+        {
+         "type": "sick",
+         "what": "Flu",
+         "len": 4
+        },
+        {
+         "type": "good",
+         "what": "Her sister comes to stay",
+         "len": 2
+        }
+       ],
+       "hana": [
+        {
+         "type": "deadline",
+         "what": "Exam week",
+         "len": 5
+        },
+        {
+         "type": "bad-news",
+         "what": "Hard news from home",
+         "len": 2
+        },
+        {
+         "type": "good",
+         "what": "A classmate’s birthday party",
+         "len": 1
+        }
+       ]
+      },
+      "START_FROM": 3,
+      "START_SPAN": 35,
+      "TELL_EXTRA": 0.3,
+      "TELL_MAX": 0.9
+     }
+    }
+   },
+   {
+    "id": "real-answers",
+    "title": "People answer like people: non-answers, late, asides (A-voice)",
+    "worldKind": "reality",
+    "assumption": {
+     "id": "A-voice",
+     "since": "U311 (52c3bf0, 18 Dec 2026)",
+     "where": "docs/simulation/board/series-b/iteration3/voices3.mjs",
+     "what": "How people answer (content and timing only, own roll keys): non-answers, answering something else on event days, rare typos, late replies, an unprompted message when an event starts. Proven content only by a null check under every seed.",
+     "values": {
+      "STYLE": {
+       "maya": {
+        "deflect": 0.16,
+        "aside": 0.3,
+        "typo": 0.08,
+        "late": 0.35
+       },
+       "tomas": {
+        "deflect": 0.12,
+        "aside": 0.25,
+        "typo": 0,
+        "late": 0.2
+       },
+       "siti": {
+        "deflect": 0.12,
+        "aside": 0.4,
+        "typo": 0.06,
+        "late": 0.5
+       },
+       "ken": {
+        "deflect": 0.06,
+        "aside": 0.35,
+        "typo": 0,
+        "late": 0.3
+       },
+       "lina": {
+        "deflect": 0.2,
+        "aside": 0.3,
+        "typo": 0.06,
+        "late": 0.55
+       },
+       "arjun": {
+        "deflect": 0.08,
+        "aside": 0.2,
+        "typo": 0,
+        "late": 0.15
+       },
+       "sofia": {
+        "deflect": 0.22,
+        "aside": 0.2,
+        "typo": 0,
+        "late": 0.3
+       },
+       "budi": {
+        "deflect": 0.15,
+        "aside": 0.35,
+        "typo": 0.12,
+        "late": 0.1
+       },
+       "grace": {
+        "deflect": 0.2,
+        "aside": 0.3,
+        "typo": 0,
+        "late": 0.45
+       },
+       "hana": {
+        "deflect": 0.08,
+        "aside": 0.35,
+        "typo": 0.05,
+        "late": 0.25
+       }
+      },
+      "FORMATS": [
+       "face",
+       "word",
+       "face",
+       "word",
+       "number"
+      ],
+      "READING": [
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     }
+    }
+   },
+   {
+    "id": "A-cohort",
+    "title": "Earlier people are like these ten and share their world (A-cohort)",
+    "worldKind": "reality",
+    "assumption": {
+     "id": "A-cohort",
+     "since": "J440 (20 Dec 2026), 8th attempt 1 (registered in its own commit before prereg/J440-iteration8-attempt1.json)",
+     "where": "docs/simulation/board/series-b/iteration8/attempts.mjs",
+     "what": "The earlier people a population prior learns from (COHORTS cohorts of ten) are like the measured ten: the same needs and profiles, their own days, answers, play, life events and own part of A-resp re-rolled under their own seed (<seed>~w<k>), and they live in the same world: each practice’s shared part of A-resp is the measured seed’s. Sensitivity: transfer false (the shared part re-rolled too, so nothing they taught carries), reported, never judged.",
+     "values": {
+      "COHORTS": 3,
+      "earlierPeople": 30,
+      "seeds": "<seed>~w1 … ~w<COHORTS>",
+      "ids": "<id>~w<k>",
+      "sensitivityArm": "transfer: false"
+     }
+    }
+   }
+  ],
+  "coach": [
+   {
+    "id": "data-signals",
+    "title": "Reads the person’s connected data every chapter (insight, shorter chapter, reminder time, ask)",
+    "coachKind": "engine",
+    "since": "1st",
+    "request": "J406",
+    "changed": false
+   },
+   {
+    "id": "change-sheet",
+    "title": "Change sheet: the person picks what goes into the next chapter",
+    "coachKind": "engine",
+    "since": "1st",
+    "request": "J408",
+    "changed": false
+   },
+   {
+    "id": "natural-turns",
+    "title": "Natural coach turns: one ask a turn, says back, remembers one thing",
+    "coachKind": "engine",
+    "since": "1st (J423, J429, all iterations)",
+    "request": "J429",
+    "changed": false
+   },
+   {
+    "id": "referral-bridge",
+    "title": "A short bridge before a referral; the referral itself never delayed",
+    "coachKind": "engine",
+    "since": "8th (step 0, all iterations)",
+    "request": "J440",
+    "changed": false
+   },
+   {
+    "id": "insight-card",
+    "title": "Insight on a card after the chapter it fires in",
+    "coachKind": "mode",
+    "since": "2nd",
+    "request": "J416",
+    "changed": false,
+    "params": {
+     "assumption": "A-card"
+    }
+   },
+   {
+    "id": "check-in-formats",
+    "title": "Check-in in rotating formats: a face, a word, now and then a number",
+    "coachKind": "mode",
+    "since": "3rd",
+    "request": "J418",
+    "changed": false
+   },
+   {
+    "id": "reply-variety",
+    "title": "Replies like the app’s chat: plan, weekly data, ranking and insight cards",
+    "coachKind": "mode",
+    "since": "3rd",
+    "request": "J418",
+    "changed": false
+   },
+   {
+    "id": "insight-once",
+    "title": "An insight said once, again only when it changes",
+    "coachKind": "mode",
+    "since": "3rd",
+    "request": "J418",
+    "changed": false
+   },
+   {
+    "id": "insight-agent",
+    "title": "Insight agent: decides when an insight is shown, held or acted on",
+    "coachKind": "mode",
+    "since": "3rd",
+    "request": "J418",
+    "changed": false
+   },
+   {
+    "id": "way-back",
+    "title": "A shorter way back after two missed days",
+    "coachKind": "hook",
+    "since": "5th",
+    "request": "J431",
+    "changed": false,
+    "params": {
+     "hook": {
+      "group": "wayback",
+      "options": {
+       "wayback": true
+      }
+     }
+    }
+   },
+   {
+    "id": "pace-by-routine",
+    "title": "Pace by routine: no reminder inside the person’s busy window",
+    "coachKind": "hook",
+    "since": "5th·2",
+    "request": "J438",
+    "changed": false,
+    "params": {
+     "hook": {
+      "group": "chat-engine",
+      "options": {
+       "pace": true
+      }
+     },
+     "assumption": "A-pace"
+    }
+   },
+   {
+    "id": "one-a-day",
+    "title": "One chapter a day",
+    "coachKind": "hook",
+    "since": "5th·2",
+    "request": "J438",
+    "changed": false,
+    "params": {
+     "hook": {
+      "group": "chat-engine",
+      "options": {
+       "oneADay": true
+      }
+     },
+     "assumption": "A-day"
+    }
+   },
+   {
+    "id": "learner-v3",
+    "title": "Learner L-v3: keeps the practice doing best for the person",
+    "coachKind": "learner",
+    "since": "7th",
+    "request": "J439",
+    "changed": false,
+    "params": {
+     "learner": "L-v3",
+     "values": {
+      "OPTIMISM": 0.25,
+      "stay": "none"
+     },
+     "record": {
+      "id": "L-v3",
+      "file": "src/admin/data/simulation/personLearner3.ts",
+      "preregistered": "docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.json",
+      "optimism": "PL3.OPTIMISM"
+     }
+    }
+   },
+   {
+    "id": "population-prior",
+    "title": "Population prior: start from what earlier people with the same needs taught it",
+    "coachKind": "prior",
+    "since": "8th",
+    "request": "J440",
+    "changed": true,
+    "params": {
+     "options": {
+      "cohorts": 3
+     },
+     "assumption": "A-cohort"
+    }
+   }
+  ],
+  "learner": {
+   "id": "L-v3",
+   "file": "src/admin/data/simulation/personLearner3.ts",
+   "preregistered": "docs/simulation/board/series-b/prereg/J439-iteration7-attempt1.json",
+   "optimism": 0.25
+  },
+  "sensitivity": {
+   "assumption": "A-cohort",
+   "at": "zero: earlier people share nothing with this world",
+   "options": {
+    "transfer": false
+   }
+  },
+  "power": {
+   "file": "src/admin/data/simulation/seriesB-power8a1.json",
+   "seeds": "pw8a1-001 … pw8a1-200",
+   "seedsTotal": 200,
+   "resamples": 2000,
+   "adopted": 30,
+   "bars": "attempt 1 called Better by rule v3.1 in >= 80% of resamples; the exact A/A null Better in <= 5%",
+   "null": "exact"
+  },
+  "cost": {
+   "source": "src/admin/data/chapters.ts mediaCostAt (src/admin/data/costModel.ts)",
+   "preset": "Balanced",
+   "stage": 1,
+   "chatPriced": false,
+   "perChapterByMinutes": {
+    "3": 0.1606,
+    "4": 0.2277,
+    "6": 0.2817,
+    "8": 0.3758
+   },
+   "reportPrice": 19.99,
+   "stageCostFactor": {
+    "1": 1,
+    "2": 0.58,
+    "3": 0.26
+   }
+  },
+  "engine": {
+   "frozen": "37ddcf2",
+   "refrozen": [
+    "J435",
+    "J436",
+    "J438",
+    "J439",
+    "J440",
+    "J446"
+   ],
+   "files": 27,
+   "hash": "8b59a9bfc5ef0b93",
+   "file": "docs/simulation/board/series-b/prereg/ENGINE.json",
+   "note": "The engine every compared run uses; refrozen only outcome-identically (ENGINE.json). The hash is the current files’, the same one the gate records."
+  }
+ },
+ "provenance": {
+  "config": "docs/simulation/board/series-b/lib/configs/8a1.mjs",
+  "template": "attempt-vs-best",
+  "generator": "docs/simulation/board/series-b/lib/templates/attempt-vs-best.mjs",
+  "generated": "Iteration 8th, attempt 1 (A population prior: the coach starts each person from what the 30 earlier people with the same needs taught it (three earlier cohorts through the same product), instead of from nothing; the learner itself (L-v3) unchanged.) against the 7th’s attempt 1, seed \"iter1\", deterministic",
+  "prereg": "docs/simulation/board/series-b/prereg/J440-iteration8-attempt1.json",
+  "run": "src/admin/data/simulation/seriesB-iteration8a1.json",
+  "runSha256": "86b2737757db7f2d4022c5884501d761f749219fae9ed8392f8a4a471824edad"
+ }
+}

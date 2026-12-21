@@ -16,13 +16,15 @@
 //            are listed for review BEFORE the run, so no second words pass after it)
 //   power    the attempt's own power check (exact null), writes seriesB-power<key>.json
 //   run      discovery + confirmation seeds, verdict, writes seriesB-iteration<key>.json
+//   manifest the run's formula manifest (manifests/<key>.json, J447): every formula, rule threshold and variable it used
 //   trend    the header trend and the progress summary snapshots (vitest with TREND_WRITE=1)
 //   oracle   the headroom's oracle arm on the verdict's seeds
 //   report   the one export seriesB-report.json (Coverage, Why, Headroom, the owner's metrics)
 //   gate     the naturalness gate on every seed (workers), writes audit/seeds.json
 //   audit    the validity audit (audit.mjs --check)
 //   probe    the page probe against a running dev server (--url)
-//   shots    screenshots of Results (Why, Coverage, Headroom) at 1440 and 375
+//   shots    screenshots of Results (Why, Coverage, Headroom) at 1440 and 375, into the repo (J447, no backend yet:
+//            docs/reports/simulation-iterations/shots/, webp when ImageMagick is there)
 //   records  draft J/U rows, registry entry and request-file skeleton in lib/drafts/<key>/ for the agent to finish
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -31,7 +33,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(here, '../../../..')
-export const STEPS = ['prereg', 'words', 'power', 'run', 'trend', 'oracle', 'report', 'gate', 'audit', 'probe', 'shots', 'records']
+export const STEPS = ['prereg', 'words', 'power', 'run', 'manifest', 'trend', 'oracle', 'report', 'gate', 'audit', 'probe', 'shots', 'records']
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null }
 const list = (k) => (arg(k) ? arg(k).split(',') : null)
 const sh = (cmd, args, env = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...env }, maxBuffer: 1 << 28 })
@@ -102,6 +104,12 @@ async function main() {
     if (dry) { mkdirSync(scratch, { recursive: true }); writeFileSync(resolve(scratch, 'run.json'), r.json ?? '') }
     return r.same !== false
   })
+  await step('manifest', () => {
+    if (dry) return true
+    const r = sh(process.execPath, [resolve(here, 'lib/manifest.mjs'), key, check ? '--check' : '--write'])
+    console.log(r.stdout.trim())
+    return r.status === 0
+  })
   await step('trend', () => {
     const r = sh('npx', ['vitest', 'run', 'src/admin/data/simulation/trend.test.ts', 'src/admin/data/simulation/progressSummary.test.ts'], check ? {} : { TREND_WRITE: '1' })
     console.log(r.stdout.split('\n').filter((l) => /Test Files|Tests /.test(l)).join('\n'))
@@ -143,7 +151,7 @@ async function main() {
   })
   await step('shots', async () => {
     if (!(await up())) { console.log(`no dev server at ${url}`); return true }
-    const out = arg('--shots') ?? resolve(scratch, 'shots')
+    const out = arg('--shots') ?? (dry ? resolve(scratch, 'shots') : resolve(ROOT, 'docs/reports/simulation-iterations/shots'))
     const r = sh(process.execPath, [resolve(here, 'lib/shots.mjs'), url, await lock(), out, cfg.id])
     console.log(r.stdout.trim())
     return r.status === 0

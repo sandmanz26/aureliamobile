@@ -1,7 +1,7 @@
 {
  "summary": {
-  "checks": 277,
-  "pass": 277,
+  "checks": 279,
+  "pass": 279,
   "fail": 0
  },
  "checks": [
@@ -1641,7 +1641,7 @@
    "area": "9 Library",
    "name": "the one export (seriesB-report.json) is exactly what the run files, the trend, the power files and the oracle readings give",
    "ok": true,
-   "detail": "116793 bytes"
+   "detail": "119831 bytes"
   },
   {
    "area": "9 Library",
@@ -1666,6 +1666,18 @@
    "name": "Headroom: under our rules the mood ceiling is the run itself",
    "ok": true,
    "detail": "2nd, 3rd, 5th, 5th·2, 6th"
+  },
+  {
+   "area": "9 Library",
+   "name": "every run has a formula manifest (manifests/<key>.json) and it is exactly what the config, the run file and the registries give",
+   "ok": true,
+   "detail": "1, 2, 3, 4, 5, 5b, 6, 7a1, 8a1"
+  },
+  {
+   "area": "9 Library",
+   "name": "a manifest’s discovery seeds are its run’s own seed ids (independent)",
+   "ok": true,
+   "detail": "1, 2, 3, 4, 5, 5b, 6, 7a1, 8a1"
   }
  ]
 }
