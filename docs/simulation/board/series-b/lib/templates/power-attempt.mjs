@@ -41,7 +41,7 @@ export async function run(cfg, configs, Lp, { workers, log = console.log } = {})
   const TOTAL = Number(/(\d+) \(fresh\)/.exec(PW.seeds)?.[1] ?? 200)
   const prefix = /^(\S+?)-001/.exec(PW.seeds)[1]
   const seeds = Array.from({ length: TOTAL }, (_, i) => `${prefix}-${String(i + 1).padStart(3, '0')}`)
-  const args = { products: { base: [configs[cfg.baseline].product, cfg.world], attempt: [cfg.product, cfg.world] }, reality }
+  const args = { products: { base: [configs[cfg.baseline].product, cfg.world, ...(cfg.psych ? [{ psych: cfg.psych }] : [])], attempt: [cfg.product, cfg.world, ...(cfg.psych ? [{ psych: cfg.psych }] : [])] }, reality }
   const t0 = Date.now()
   const pending = mapSeeds({ task: 'templates/power-attempt.mjs', fn: 'powerSeed', items: seeds.map((seed) => ({ seed })), args, workers })
   const L = await Lp

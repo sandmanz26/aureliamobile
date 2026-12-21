@@ -367,6 +367,85 @@
     "ids": "<id>~w<k>",
     "sensitivityArm": "transfer: false"
    }
+  },
+  {
+   "id": "A-psych",
+   "since": "J448 (21 Dec 2026): registered; OFF in every run (1st to 8th); a future iteration turns it on (lib/configs/9-psych.mjs, ready, not run)",
+   "where": "docs/simulation/board/series-b/lib/world/persona-psychology.json (traits, profiles, coefficients) and persona-psychology.mjs (the formula)",
+   "what": "Each persona’s Big Five traits (0–100; z = (score − 50) / 50) shift how often they answer a typed question (talk) and a tap (tap) and how long a chapter can be before it feels long (maxMin), by fixed linear coefficients, clamped; trust in AI adds to talk. Derived for the composer and timing, not read by the engine yet: reply length, reply latency, disclosure and the chance the person opens a chapter (asks first). MBTI is a label only and drives nothing. The coefficients follow the direction of published trait–language findings (docs/simulation/research/persona-psychology.md); their size is our assumption. Sensitivity: every coefficient at 0 with the module ON (lib/configs/psych-bridge.mjs) regenerates the 8th’s attempt 1 byte for byte; reported, never judged.",
+   "values": {
+    "beta": {
+     "talk": {
+      "O": 0.04,
+      "C": 0,
+      "E": 0.08,
+      "A": 0.03,
+      "N": 0.03
+     },
+     "tap": {
+      "O": 0,
+      "C": 0.06,
+      "E": 0,
+      "A": 0.03,
+      "N": 0
+     },
+     "maxMin": {
+      "O": 1,
+      "C": 1,
+      "E": 0,
+      "A": 0,
+      "N": -1
+     },
+     "lenLog": {
+      "O": 0.1,
+      "C": 0,
+      "E": 0.25,
+      "A": 0.05,
+      "N": 0.05
+     },
+     "latLog": {
+      "O": 0,
+      "C": -0.15,
+      "E": -0.2,
+      "A": 0,
+      "N": 0.1
+     },
+     "disclosure": {
+      "O": 0.05,
+      "C": 0,
+      "E": 0.1,
+      "A": 0.05,
+      "N": 0.1
+     },
+     "opensLog": {
+      "O": 0.3,
+      "C": 0,
+      "E": 0.6,
+      "A": 0,
+      "N": 0
+     }
+    },
+    "betaAi": {
+     "talk": 0.04,
+     "opensLog": 0.3
+    },
+    "clamp": {
+     "talk": [
+      0.05,
+      0.95
+     ],
+     "tap": [
+      0.05,
+      0.97
+     ],
+     "maxMin": [
+      3,
+      15
+     ]
+    },
+    "opensShare": 0.3,
+    "sensitivityArm": "beta: zero"
+   }
   }
  ],
  "decisions": [

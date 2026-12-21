@@ -17,7 +17,8 @@ const r3 = (x) => Math.round(x * 1000) / 1000
 const SIM = resolve(ROOT, 'src/admin/data/simulation')
 export const targetOf = (cfg) => resolve(SIM, `seriesB-iteration${cfg.key}.json`)
 export const docTargetOf = (cfg) => resolve(SERIES, cfg.folder, `sim-a${cfg.attempt}.json`)
-const productsOf = (cfg, configs) => ({ base: resolveProduct(configs[cfg.baseline].product, cfg.world), attempt: resolveProduct(cfg.product, cfg.world) })
+const psychOf = (cfg) => (cfg.psych ? [{ psych: cfg.psych }] : [])
+const productsOf = (cfg, configs) => ({ base: resolveProduct(configs[cfg.baseline].product, cfg.world, ...psychOf(cfg)), attempt: resolveProduct(cfg.product, cfg.world, ...psychOf(cfg)) })
 
 /* ---------- per seed (runs on a worker) ---------- */
 let armsCache = null
@@ -83,7 +84,7 @@ export async function run(cfg, configs, Lp, { workers, log = console.log } = {})
   const judged = PRE.reality.judged
   const other = judged === 'assumed' ? 'asIs' : 'assumed'
   const args = {
-    products: { base: [configs[cfg.baseline].product, cfg.world], attempt: [cfg.product, cfg.world] },
+    products: { base: [configs[cfg.baseline].product, cfg.world, ...psychOf(cfg)], attempt: [cfg.product, cfg.world, ...psychOf(cfg)] },
     nullCheck: !!PRE.reality.asIs?.startsWith('reported beside it as the null check'),
     sensitivity: cfg.sensitivity ?? null,
   }

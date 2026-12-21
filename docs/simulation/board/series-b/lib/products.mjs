@@ -10,7 +10,7 @@ export const MODE_KEYS = ['every', 'cardEffect', 'life', 'real', 'formats', 'var
 /** Hook groups in the order they are combined (the way back first, as 5th attempt 2). */
 export const HOOK_ORDER = ['wayback', 'lifeview', 'chat-engine']
 
-export function resolveProduct(ids, worldIds = []) {
+export function resolveProduct(ids, worldIds = [], opts = {}) {
   const mods = ids.map((id) => pick(COACH, id))
   const learners = mods.filter((m) => m.coachKind === 'learner')
   if (learners.length !== 1) throw new Error(`a product needs exactly one learner module (has ${learners.map((m) => m.id).join(', ') || 'none'})`)
@@ -18,7 +18,8 @@ export function resolveProduct(ids, worldIds = []) {
   if (priors.length > 1) throw new Error('at most one prior')
   const mode = Object.fromEntries(MODE_KEYS.map((k) => [k, false]))
   for (const m of mods) if (m.coachKind === 'mode') mode[m.mode] = true
-  for (const id of worldIds) { const w = pick(WORLD, id); if (w.mode) mode[w.mode] = true }
+  let psych = null
+  for (const id of worldIds) { const w = pick(WORLD, id); if (w.mode) mode[w.mode] = true; if (w.psych) psych = { ...(opts.psych ?? {}) } }
   const groups = {}
   for (const m of mods.filter((x) => x.coachKind === 'hook')) groups[m.hook.group] = { ...(groups[m.hook.group] ?? {}), ...m.hook.options }
   for (const g of Object.keys(groups)) if (!HOOK_ORDER.includes(g)) throw new Error(`unknown hook group ${g}`)
@@ -27,6 +28,8 @@ export function resolveProduct(ids, worldIds = []) {
     learner: learners[0].learner, cohorts: priors[0]?.options.cohorts ?? 0, prior: priors[0] ?? null,
     cands: mods.some((m) => m.coachKind === 'cands') ? 'pool' : 'own',
     has: (id) => ids.includes(id),
+    // J448: the persona psychology world module (OFF unless the config's world lists it; null keeps 1st–8th as they were).
+    psych,
   }
 }
 

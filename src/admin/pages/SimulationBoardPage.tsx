@@ -69,6 +69,7 @@ import { SIM_CARD, SIM_H3, SIM_H4, SIM_LABEL, SIM_TAB, SIM_TILE } from './simula
 import { FeatureNeeds, TopNeedLine } from './SimulationNeeds'
 import { ExpectedActual, IdeasVsBaseline, VsBaseline } from './SimulationCompare'
 import { PilotNextStep } from './SimulationPilotStep'
+import { PersonaPsych, PsychCoverageLine } from './SimulationPsych'
 import { HeaderTrend } from './SimulationTrend'
 import { trendFixture as makeTrendFixture } from '../data/simulation/trendFixture'
 import { BUILD } from '../../lib/build'
@@ -505,6 +506,7 @@ function PersonaList({ d, selected, onSelect }: { d: SimData; selected: string; 
         })}
         {list.length === 0 && <li className="px-10 py-8 text-12 text-adm-muted">No one matches both filters.</li>}
       </ul>
+      <PsychCoverageLine />
     </div>
   )
 }
@@ -536,6 +538,7 @@ function PersonaHeader({ p }: { p: Persona }) {
             <span key={t} className="rounded-full bg-adm-hover px-8 py-2 text-11 text-adm-ink-2">{t}</span>
           ))}
         </p>
+        <PersonaPsych id={p.id} />
         {p.voice && (
           <p className="mt-4 flex items-center gap-4 text-12 text-adm-ink-2">
             <span className="font-medium text-adm-ink">Voice</span> {p.voice.line}

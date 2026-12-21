@@ -19,6 +19,7 @@ const life = await import('../iteration3/life.mjs')
 const A2 = await import('../iteration5b/attempt2.mjs')
 const A8 = await import('../iteration8/attempts.mjs')
 const voices3 = await import('../iteration3/voices3.mjs')
+const PSY = await import('../lib/world/persona-psychology.mjs')
 const server = await createServer({ root, configFile: resolve(root, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 const LL = await server.ssrLoadModule('/src/admin/data/simulation/learningLoop.ts')
 const AW = await server.ssrLoadModule('/src/brain/akpWeights.ts')
@@ -77,6 +78,11 @@ export function registry() {
         id: 'A-cohort', since: 'J440 (20 Dec 2026), 8th attempt 1 (registered in its own commit before prereg/J440-iteration8-attempt1.json)', where: 'docs/simulation/board/series-b/iteration8/attempts.mjs',
         what: 'The earlier people a population prior learns from (COHORTS cohorts of ten) are like the measured ten: the same needs and profiles, their own days, answers, play, life events and own part of A-resp re-rolled under their own seed (<seed>~w<k>), and they live in the same world: each practice’s shared part of A-resp is the measured seed’s. Sensitivity: transfer false (the shared part re-rolled too, so nothing they taught carries), reported, never judged.',
         values: { COHORTS: A8.COHORTS, earlierPeople: A8.COHORTS * 10, seeds: '<seed>~w1 … ~w<COHORTS>', ids: '<id>~w<k>', sensitivityArm: 'transfer: false' },
+      },
+      {
+        id: 'A-psych', since: 'J448 (21 Dec 2026): registered; OFF in every run (1st to 8th); a future iteration turns it on (lib/configs/9-psych.mjs, ready, not run)', where: 'docs/simulation/board/series-b/lib/world/persona-psychology.json (traits, profiles, coefficients) and persona-psychology.mjs (the formula)',
+        what: 'Each persona’s Big Five traits (0–100; z = (score − 50) / 50) shift how often they answer a typed question (talk) and a tap (tap) and how long a chapter can be before it feels long (maxMin), by fixed linear coefficients, clamped; trust in AI adds to talk. Derived for the composer and timing, not read by the engine yet: reply length, reply latency, disclosure and the chance the person opens a chapter (asks first). MBTI is a label only and drives nothing. The coefficients follow the direction of published trait–language findings (docs/simulation/research/persona-psychology.md); their size is our assumption. Sensitivity: every coefficient at 0 with the module ON (lib/configs/psych-bridge.mjs) regenerates the 8th’s attempt 1 byte for byte; reported, never judged.',
+        values: { beta: PSY.PSYCH.beta, betaAi: PSY.PSYCH.betaAi, clamp: PSY.PSYCH.formula.clamp, opensShare: PSY.PSYCH.formula.opensShare, sensitivityArm: 'beta: zero' },
       },
     ],
     // J434: decisions that set how an iteration is judged, read from the code the same way (not assumptions about people).

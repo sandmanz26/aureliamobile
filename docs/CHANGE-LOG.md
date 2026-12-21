@@ -22,6 +22,9 @@ every time — that is the whole point of it existing.
 
 - U342 (J449): docs and tooling only, `web_app` and `admin_cms`. New folder `docs/simulation/app-explore/`: the design (hybrid recommended), `app-map.json` generated from the real v15 app by `map.mjs` (27 routes, 50 screen records, 654 elements, 351 edges; `--check`), a deterministic dry run on the real app headless (`dry-run.mjs`; log in the click-insights schema and six screenshots in `docs/reports/app-explore/dry-run/`), the readiness list; fast test `src/admin/data/appExplore/appExplore.test.ts`. No change to the consumer app, the admin, the board, the series-B library or any run.
 - Branches: `web_app`, `admin_cms`.
+### 2026-12-21 — Persona psychology: MBTI, Big Five and an AI-interaction profile (U341, J448)
+
+- U341 (J448): admin and docs, `web_app` and `admin_cms` (staging). The ten Simulation Board personas get an MBTI type (label), Big Five scores (operative) and an AI-interaction profile (`series-b/lib/world/persona-psychology.{json,mjs}`), the trait-to-communication formula as assumption A-psych (registered alone), research with sources (`docs/simulation/research/persona-psychology.md`), the person card and a coverage line on `/admin/simulation`. Off in every run: 1st–8th `--check` identical, the bridge (module on, mapping zero) identical to the 8th; a ready 9th config, not run. Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-21 — Simulation Board: a header trend for 20 to 50 steps, a formula manifest per run (U340, J447)
 

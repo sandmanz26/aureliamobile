@@ -1,0 +1,616 @@
+{
+  "id": "persona-psychology",
+  "request": "J448",
+  "assumption": "A-psych",
+  "note": "MBTI is a communication label for people reading the board; the Big Five (0–100, 50 = average adult) are the operative variables. Every number is our assumption, chosen to fit each persona’s existing biography and voice; nothing was measured. The module is OFF in iterations 1st to 8th.",
+  "caveat": "MBTI is a communication label; Big Five drives the model. MBTI types are unstable on retest and its four scales overlap four of the Big Five (not neuroticism). Trait–behaviour effects in text are small (r ≈ 0.1–0.3).",
+  "scale": {
+    "traits": {
+      "O": "openness",
+      "C": "conscientiousness",
+      "E": "extraversion",
+      "A": "agreeableness",
+      "N": "neuroticism"
+    },
+    "z": "z = (score − 50) / 50, in [−1, 1]"
+  },
+  "formula": {
+    "applied": "p′ = clamp(p + Σ_k beta[p][k] · z_k (+ betaAi[p] · (trust − 0.5) · 2), lo, hi); p ∈ {talk, tap} on the engine persona; maxMin′ = round(maxMin + Σ beta.maxMin · z). A parameter whose delta is 0 is not touched (so a zero mapping is byte-identical).",
+    "derived": "Carried for the composer and timing, not read by the engine yet: replyLenMul = exp(Σ beta.lenLog · z); latencyMul = exp(Σ beta.latLog · z); disclosure = clamp(ai.disclosure + Σ beta.disclosure · z, 0, 1); opensChapter = clamp(opensShare · writesFirst · exp(Σ beta.opensLog · z + betaAi.opensLog · (trust − 0.5) · 2), 0, 0.25): the chance a chapter opens with the person writing first (the future “asks first” moment); writesFirst is the existing per-chapter initiation rate (FINGERPRINT init.rate).",
+    "opensShare": 0.3,
+    "clamp": {
+      "talk": [
+        0.05,
+        0.95
+      ],
+      "tap": [
+        0.05,
+        0.97
+      ],
+      "maxMin": [
+        3,
+        15
+      ]
+    }
+  },
+  "beta": {
+    "talk": {
+      "O": 0.04,
+      "C": 0,
+      "E": 0.08,
+      "A": 0.03,
+      "N": 0.03
+    },
+    "tap": {
+      "O": 0,
+      "C": 0.06,
+      "E": 0,
+      "A": 0.03,
+      "N": 0
+    },
+    "maxMin": {
+      "O": 1,
+      "C": 1,
+      "E": 0,
+      "A": 0,
+      "N": -1
+    },
+    "lenLog": {
+      "O": 0.1,
+      "C": 0,
+      "E": 0.25,
+      "A": 0.05,
+      "N": 0.05
+    },
+    "latLog": {
+      "O": 0,
+      "C": -0.15,
+      "E": -0.2,
+      "A": 0,
+      "N": 0.1
+    },
+    "disclosure": {
+      "O": 0.05,
+      "C": 0,
+      "E": 0.1,
+      "A": 0.05,
+      "N": 0.1
+    },
+    "opensLog": {
+      "O": 0.3,
+      "C": 0,
+      "E": 0.6,
+      "A": 0,
+      "N": 0
+    }
+  },
+  "betaAi": {
+    "talk": 0.04,
+    "opensLog": 0.3
+  },
+  "sources": {
+    "talk": "Extraversion: more words and more messages (Mairesse et al. 2007; smartphone-sensing meta-analysis); openness and agreeableness weaker; neuroticism: more expression of distress (Yarkoni 2010).",
+    "tap": "Conscientiousness: adherence to digital interventions (review, PMC8218207).",
+    "maxMin": "Openness and conscientiousness: tolerance for a longer practice; neuroticism: lower.",
+    "lenLog": "Extraversion: longer messages (Mairesse et al. 2007).",
+    "latLog": "Conscientiousness and extraversion: quicker replies; neuroticism: hesitation. Assumed, weak evidence.",
+    "disclosure": "Extraversion and neuroticism: more emotional disclosure; to a machine disclosure is higher than to a human (Lucas et al. 2014).",
+    "opensLog": "Extraversion, openness and trust in AI: more likely to write first. Drives the future “the person asks first” moment (the product owner’s note, J448)."
+  },
+  "people": {
+    "maya": {
+      "mbti": "INFP",
+      "why": "A designer whose mind races at night, unsure about AI, short lowercase replies: introverted, values-led, open, prone to rumination.",
+      "bigFive": {
+        "O": 75,
+        "C": 45,
+        "E": 30,
+        "A": 60,
+        "N": 70
+      },
+      "ai": {
+        "trust": 0.3,
+        "disclosure": 0.4,
+        "longWords": 25,
+        "repetition": 0.8,
+        "triggers": [
+          "a long message",
+          "the same question twice",
+          "feeling judged"
+        ],
+        "note": "Unsure about AI; opens up only when a reply shows it heard her.",
+        "writesFirst": 0.25
+      },
+      "params": {
+        "written": {
+          "talk": 0.25,
+          "tap": 0.7,
+          "maxMin": 6
+        },
+        "delta": {
+          "talk": -0.01,
+          "tap": 0,
+          "maxMin": 0
+        },
+        "mapped": {
+          "talk": 0.24,
+          "tap": 0.7,
+          "maxMin": 6
+        },
+        "derived": {
+          "replyLenMul": 0.98,
+          "latencyMul": 1.145,
+          "disclosure": 0.435,
+          "opensChapter": 0.061
+        }
+      }
+    },
+    "tomas": {
+      "mbti": "ESTJ",
+      "why": "A sales manager who likes numbers and has little patience for wellness talk: outgoing at work, structured, blunt with an app.",
+      "bigFive": {
+        "O": 30,
+        "C": 70,
+        "E": 60,
+        "A": 40,
+        "N": 55
+      },
+      "ai": {
+        "trust": 0.45,
+        "disclosure": 0.2,
+        "longWords": 20,
+        "repetition": 0.9,
+        "triggers": [
+          "feelings talk",
+          "small talk",
+          "a claim with no number"
+        ],
+        "note": "Trusts a figure more than advice (algorithm appreciation for numeric tasks); discloses little.",
+        "writesFirst": 0.15
+      },
+      "flag": "His voice is curt for an extravert; kept ESTJ because curtness tracks low agreeableness and low openness, not introversion. Extraversion set moderate (60).",
+      "params": {
+        "written": {
+          "talk": 0.3,
+          "tap": 0.85,
+          "maxMin": 10
+        },
+        "delta": {
+          "talk": -0.007,
+          "tap": 0.018,
+          "maxMin": -0.1
+        },
+        "mapped": {
+          "talk": 0.29,
+          "tap": 0.87,
+          "maxMin": 10
+        },
+        "derived": {
+          "replyLenMul": 1.005,
+          "latencyMul": 0.914,
+          "disclosure": 0.2,
+          "opensChapter": 0.044
+        }
+      }
+    },
+    "siti": {
+      "mbti": "ESFJ",
+      "why": "A mother of two who answers friendly but rushed, family first, organised around others: warm, dutiful, worried.",
+      "bigFive": {
+        "O": 45,
+        "C": 70,
+        "E": 55,
+        "A": 75,
+        "N": 70
+      },
+      "ai": {
+        "trust": 0.5,
+        "disclosure": 0.5,
+        "longWords": 20,
+        "repetition": 0.6,
+        "triggers": [
+          "a reminder after the kids’ bedtime",
+          "anything over five minutes"
+        ],
+        "note": "Time, not trust, is her limit; a late notification is the likeliest reason she stops.",
+        "writesFirst": 0.25
+      },
+      "params": {
+        "written": {
+          "talk": 0.35,
+          "tap": 0.75,
+          "maxMin": 5
+        },
+        "delta": {
+          "talk": 0.031,
+          "tap": 0.039,
+          "maxMin": -0.1
+        },
+        "mapped": {
+          "talk": 0.38,
+          "tap": 0.79,
+          "maxMin": 5
+        },
+        "derived": {
+          "replyLenMul": 1.062,
+          "latencyMul": 0.961,
+          "disclosure": 0.57,
+          "opensChapter": 0.077
+        }
+      }
+    },
+    "ken": {
+      "mbti": "INFJ",
+      "why": "A retired engineer and widower who answers slowly in full, polite sentences and wants to be listened to: reflective, warm, meaning-seeking.",
+      "bigFive": {
+        "O": 60,
+        "C": 65,
+        "E": 40,
+        "A": 75,
+        "N": 55
+      },
+      "ai": {
+        "trust": 0.55,
+        "disclosure": 0.75,
+        "longWords": 60,
+        "repetition": 0.5,
+        "triggers": [
+          "being rushed",
+          "a reply that misses what he said",
+          "slang"
+        ],
+        "note": "Discloses most of the ten: a listener that cannot judge lowers the fear of telling (Lucas et al. 2014).",
+        "writesFirst": 0.25
+      },
+      "flag": "An engineer reads as a Thinking type (ISTJ/INTJ); his voice is warm and wants to be heard, so the type was set to INFJ, not the voice changed.",
+      "params": {
+        "written": {
+          "talk": 0.75,
+          "tap": 0.55,
+          "maxMin": 10
+        },
+        "delta": {
+          "talk": 0.014,
+          "tap": 0.033,
+          "maxMin": 0.4
+        },
+        "mapped": {
+          "talk": 0.76,
+          "tap": 0.58,
+          "maxMin": 10
+        },
+        "derived": {
+          "replyLenMul": 1,
+          "latencyMul": 1.005,
+          "disclosure": 0.775,
+          "opensChapter": 0.073
+        }
+      }
+    },
+    "lina": {
+      "mbti": "ISTP",
+      "why": "A nurse on rotating shifts, practical, one or two words, no time for chat: reserved, hands-on, steady under pressure.",
+      "bigFive": {
+        "O": 40,
+        "C": 55,
+        "E": 35,
+        "A": 55,
+        "N": 50
+      },
+      "ai": {
+        "trust": 0.5,
+        "disclosure": 0.3,
+        "longWords": 15,
+        "repetition": 0.7,
+        "triggers": [
+          "chat after a night shift",
+          "an evening word on a day she works nights"
+        ],
+        "note": "Uses it as a tool; drops off when it ignores her shifts.",
+        "writesFirst": 0.2
+      },
+      "params": {
+        "written": {
+          "talk": 0.2,
+          "tap": 0.6,
+          "maxMin": 6
+        },
+        "delta": {
+          "talk": -0.029,
+          "tap": 0.009,
+          "maxMin": -0.1
+        },
+        "mapped": {
+          "talk": 0.17,
+          "tap": 0.61,
+          "maxMin": 6
+        },
+        "derived": {
+          "replyLenMul": 0.914,
+          "latencyMul": 1.046,
+          "disclosure": 0.265,
+          "opensChapter": 0.047
+        }
+      }
+    },
+    "arjun": {
+      "mbti": "INTJ",
+      "why": "A software engineer who checks his ring score every morning and optimises everything: analytical, planned, data first.",
+      "bigFive": {
+        "O": 70,
+        "C": 80,
+        "E": 35,
+        "A": 45,
+        "N": 50
+      },
+      "ai": {
+        "trust": 0.7,
+        "disclosure": 0.4,
+        "longWords": 40,
+        "repetition": 0.7,
+        "triggers": [
+          "vague advice",
+          "advice that contradicts his own data"
+        ],
+        "note": "Highest trust in AI of the ten, conditional on it being right; one visible error costs more than with a person (Dietvorst et al. 2015).",
+        "writesFirst": 0.25
+      },
+      "params": {
+        "written": {
+          "talk": 0.5,
+          "tap": 0.9,
+          "maxMin": 12
+        },
+        "delta": {
+          "talk": 0.005,
+          "tap": 0.033,
+          "maxMin": 1
+        },
+        "mapped": {
+          "talk": 0.51,
+          "tap": 0.93,
+          "maxMin": 13
+        },
+        "derived": {
+          "replyLenMul": 0.961,
+          "latencyMul": 0.97,
+          "disclosure": 0.385,
+          "opensChapter": 0.08
+        }
+      }
+    },
+    "sofia": {
+      "mbti": "ISTJ",
+      "why": "A teacher who talks all day, wants quiet and control, and answers in one to three words: reserved off duty, orderly, wants control.",
+      "bigFive": {
+        "O": 35,
+        "C": 75,
+        "E": 25,
+        "A": 50,
+        "N": 55
+      },
+      "ai": {
+        "trust": 0.4,
+        "disclosure": 0.2,
+        "longWords": 10,
+        "repetition": 0.9,
+        "triggers": [
+          "long text",
+          "a question back",
+          "losing control of the plan"
+        ],
+        "note": "Taps rather than types; control over the plan lowers her aversion (Dietvorst et al. 2016).",
+        "writesFirst": 0.1
+      },
+      "flag": "A teacher reads as an Extraverted type; her voice is spare and private, so the type was set to ISTJ (introverted off duty), not the voice changed.",
+      "params": {
+        "written": {
+          "talk": 0.15,
+          "tap": 0.85,
+          "maxMin": 10
+        },
+        "delta": {
+          "talk": -0.057,
+          "tap": 0.03,
+          "maxMin": 0.1
+        },
+        "mapped": {
+          "talk": 0.09,
+          "tap": 0.88,
+          "maxMin": 10
+        },
+        "derived": {
+          "replyLenMul": 0.861,
+          "latencyMul": 1.036,
+          "disclosure": 0.145,
+          "opensChapter": 0.019
+        }
+      }
+    },
+    "budi": {
+      "mbti": "ENTP",
+      "why": "A founder who types fast, tests the system and is impatient: curious, argumentative, quick, restless.",
+      "bigFive": {
+        "O": 85,
+        "C": 35,
+        "E": 75,
+        "A": 35,
+        "N": 60
+      },
+      "ai": {
+        "trust": 0.35,
+        "disclosure": 0.45,
+        "longWords": 25,
+        "repetition": 0.95,
+        "triggers": [
+          "slowness",
+          "a visible mistake",
+          "a canned reply"
+        ],
+        "note": "Tests before he trusts; most sensitive of the ten to repetition and errors.",
+        "writesFirst": 0.35
+      },
+      "params": {
+        "written": {
+          "talk": 0.6,
+          "tap": 0.55,
+          "maxMin": 8
+        },
+        "delta": {
+          "talk": 0.053,
+          "tap": -0.027,
+          "maxMin": 0.2
+        },
+        "mapped": {
+          "talk": 0.65,
+          "tap": 0.52,
+          "maxMin": 8
+        },
+        "derived": {
+          "replyLenMul": 1.209,
+          "latencyMul": 0.966,
+          "disclosure": 0.54,
+          "opensChapter": 0.16
+        }
+      }
+    },
+    "grace": {
+      "mbti": "ISFJ",
+      "why": "An office manager in a severe low mood, low energy, who needs gentleness: quiet, dutiful, kind; depression lowers drive and energy.",
+      "bigFive": {
+        "O": 45,
+        "C": 50,
+        "E": 20,
+        "A": 70,
+        "N": 85
+      },
+      "ai": {
+        "trust": 0.4,
+        "disclosure": 0.5,
+        "longWords": 25,
+        "repetition": 0.6,
+        "triggers": [
+          "pressure to do more",
+          "cheerfulness after a bad day",
+          "an effortful task"
+        ],
+        "note": "Rarely writes first; low energy, not low trust, is why she goes quiet.",
+        "writesFirst": 0.1
+      },
+      "params": {
+        "written": {
+          "talk": 0.3,
+          "tap": 0.5,
+          "maxMin": 6
+        },
+        "delta": {
+          "talk": -0.027,
+          "tap": 0.012,
+          "maxMin": -0.8
+        },
+        "mapped": {
+          "talk": 0.27,
+          "tap": 0.51,
+          "maxMin": 5
+        },
+        "derived": {
+          "replyLenMul": 0.9,
+          "latencyMul": 1.209,
+          "disclosure": 0.525,
+          "opensChapter": 0.019
+        }
+      }
+    },
+    "hana": {
+      "mbti": "ENFP",
+      "why": "A student, lonely in a new city, friendly with the odd emoji, who answers warmth with warmth: sociable, open, warm, sensitive.",
+      "bigFive": {
+        "O": 75,
+        "C": 45,
+        "E": 65,
+        "A": 75,
+        "N": 70
+      },
+      "ai": {
+        "trust": 0.6,
+        "disclosure": 0.8,
+        "longWords": 50,
+        "repetition": 0.6,
+        "triggers": [
+          "a cold reply",
+          "being left unanswered at night"
+        ],
+        "note": "Most likely to treat the coach as company (anthropomorphism under loneliness, Epley et al. 2007).",
+        "writesFirst": 0.3
+      },
+      "params": {
+        "written": {
+          "talk": 0.65,
+          "tap": 0.8,
+          "maxMin": 10
+        },
+        "delta": {
+          "talk": 0.079,
+          "tap": 0.009,
+          "maxMin": 0
+        },
+        "mapped": {
+          "talk": 0.73,
+          "tap": 0.81,
+          "maxMin": 10
+        },
+        "derived": {
+          "replyLenMul": 1.185,
+          "latencyMul": 0.995,
+          "disclosure": 0.92,
+          "opensChapter": 0.133
+        }
+      }
+    }
+  },
+  "coverage": {
+    "types": [
+      "ENFP",
+      "ENTP",
+      "ESFJ",
+      "ESTJ",
+      "INFJ",
+      "INFP",
+      "INTJ",
+      "ISFJ",
+      "ISTJ",
+      "ISTP"
+    ],
+    "of": 16,
+    "missing": [
+      "ESTP",
+      "ESFP",
+      "ENTJ",
+      "ENFJ",
+      "ISFP",
+      "INTP"
+    ],
+    "spread": {
+      "O": {
+        "min": 30,
+        "max": 85
+      },
+      "C": {
+        "min": 35,
+        "max": 80
+      },
+      "E": {
+        "min": 20,
+        "max": 75
+      },
+      "A": {
+        "min": 35,
+        "max": 75
+      },
+      "N": {
+        "min": 50,
+        "max": 85
+      }
+    }
+  }
+}

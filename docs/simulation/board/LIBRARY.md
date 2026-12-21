@@ -203,3 +203,15 @@ product path** (`trend.ts keptPath`: back from the latest Better step along each
 1st → 3rd → 5th·2 → 7th → 8th) with the running sum of the kept steps' paired changes for mood and retention, and (2) a
 compact **iterations × measures grid** that scrolls inside its own box and opens on the latest steps, one verdict glyph per
 column, dropped steps faded or hidden. Review it at any N with `?trend=fixture30` (or `fixture50`; never on production).
+
+## Persona psychology (J448, A-psych)
+
+`lib/world/persona-psychology.{json,mjs}`: each of the ten carries an MBTI type (a label for readers), Big Five scores
+0–100 (the operative variables) and an AI-interaction profile (trust, disclosure, writes first, long-text limit,
+repetition sensitivity, drop-off triggers). The formula maps traits to `talk`, `tap` and `maxMin` (applied to the engine
+personas for an arm, restored after) and derives reply length, latency, disclosure and `opensChapter` (the future "the
+person asks first" moment; not read by the engine yet). **OFF in 1st to 8th** (no run lists it). A config turns it on by
+listing `'persona-psychology'` in its `world`; `psych: { beta: 'zero' }` keeps it on at zero:
+`node lib/build.mjs psych-bridge --check` regenerates the 8th byte for byte. `configs/9-psych.mjs` is ready, not run.
+After editing a trait or coefficient: `node lib/world/persona-psychology-params.mjs` and `assumptions/registry.mjs`.
+Research and evidence strength: `docs/simulation/research/persona-psychology.md`.
