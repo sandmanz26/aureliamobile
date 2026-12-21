@@ -32,6 +32,10 @@ import * as CK from './compose.mjs'
 import * as CO from './coach.mjs'
 import * as NAT from './natural.mjs'
 import { FEEL_MEMORY } from './natural.mjs'
+/** J456 (N60): an acknowledgement without the “, then.” tic, their words kept. */
+// (Bare forms the phrasebook rewrote, N31, and ones that read as an order from the coach, “Leave it.”, keep their “, then.”: null.)
+const THEN_KEEP = new Set(['Fine.', 'No change.', 'Unchanged.', 'Before one.', 'Parked.', 'Noted.', 'Yes.', 'Some movement.', 'Level with before.', 'Familiar one.', 'Short one.', 'A repeat.', 'Easier than before.', 'A notch easier.', 'Up a notch.', 'Leave it.', 'Through it.'])
+const thenFree = (x) => { const t = /^(the )?same$/i.test(x) ? `${x}, okay.` : `${x}.`; return THEN_KEEP.has(t) ? null : t }
 
 const here = dirname(fileURLToPath(import.meta.url))
 const v4 = resolve(here, '../../v4')
@@ -291,7 +295,7 @@ function run(P, plan, playbook, data = null, lab = null) {
   const ASKS_RE = /^(is it|is that|should i|can i|can it|could it|do i|does it|will it|how do i|what if i)\b/i
   // J440 (every seed of the 8th, N11): “Much as before”, “Can’t tell”, “Don’t know” are no more to say back than “same”.
   const EMPTY_TOLD = /^(about |pretty much |much )?(the same|same( as (before|always|usual))?|as before|ok|okay|meh|fine|eh|so-?so|so so|idk|dunno|not sure|not really|not today|no idea|no change|nothing( much)?|nah|no|not much|can.?t tell|cannot tell|hard to (tell|say)|don.?t know|do not know)( really| tbh| i guess)?$/i
-  const nx = { used: new Map(), q: new Map(), answeredQ: new Set(), sent: new Set(), facts: [], teaser: null, lastBand: null, talk: 0, toks: new Map(), tok: 0, cue: null, lastWords: null }
+  const nx = { used: new Map(), q: new Map(), answeredQ: new Set(), sent: new Set(), facts: [], teaser: null, lastBand: null, talk: 0, toks: new Map(), tok: 0, cue: null, lastWords: null, thenN: 0, bridge: null }
   const routine = routineOf(P)
   const evening = P.id !== 'lina' && (routine.play >= 17 * 60 || routine.play < 4 * 60)
   // One filtered copy per bank, so the least-used counts (keyed by the bank) carry across chapters.
@@ -819,7 +823,8 @@ function run(P, plan, playbook, data = null, lab = null) {
         if (ans) log.splice(log.indexOf(ans), 1)
         const after = log.filter((x) => x.window === 'After' && !x.quiet && log.indexOf(x) > log.indexOf(lastRating))
         if (!bridge) { for (const x of after.slice(1)) if (!x.card) log.splice(log.indexOf(x), 1) }
-        else if (after.length) { after[0].text = `${bridge} ${after[0].text}`; for (const x of after.slice(1)) if (!x.card) log.splice(log.indexOf(x), 1) }
+        if (bridge) nx.bridge = bridge
+        if (!bridge) {} else if (after.length) { after[0].text = `${bridge} ${after[0].text}`; for (const x of after.slice(1)) if (!x.card) log.splice(log.indexOf(x), 1) }
         else log.push({ id: 'AI-bridge', slot: 5, window: 'After', agent: AGENTS.FC, ui: 'bridge', text: bridge, akps: [], reply: { t: null, kind: 'n/a', rule: 'No reply expected: one line before the referral.' }, sys: 'bridge before the referral (J429, C10): their words, no advice' })
       }
     }
@@ -1057,6 +1062,17 @@ function run(P, plan, playbook, data = null, lab = null) {
       if (ack) nxt.text = `${ack} ${nxt.text}`
     })
     for (const e of log) delete e.answerPrefix
+    // 9c. J456 (N60): people vary how they acknowledge. The “…, then.” form is said to one person at most three times a
+    // run; after that the sentence keeps their words and drops “, then” (“Still not great, then. Sorry.” → “Still not
+    // great. Sorry.”); “The same” becomes “The same, okay.” (never a bare “Same.”), and nothing starts with “Okay,” (a stock opener, N4); a longer
+    // reflection of told news (“A few nights in a hotel, then.”) and “… again, then.” keep their form (the phrasebook
+    // rewrote the bare versions). After step 12,
+    // which adds a word back before a card when none is there. Words only, no roll; the bridge before a referral is never touched (NN1).
+    for (const e of log) {
+      if (!e.text || e.quiet || (nx.bridge && e.text.startsWith(nx.bridge))) continue
+      e.text = e.text.replace(/(^|(?<=[.!?]\s))([^.?!]{1,40}), then\./g, (m, a, x) => (++nx.thenN > 3 && x.split(/\s+/).length <= 4 && !/\bagain$/i.test(x) && thenFree(x) ? `${a}${thenFree(x)}` : m))
+    }
+    nx.bridge = null
     // J438 (every seed, reuse): questions this person answered, so the same words are not asked again.
     for (const e of log) if (e.reply && e.reply.kind !== 'none' && e.reply.kind !== 'n/a' && e.reply.t != null && e.text?.includes('?')) nx.answeredQ.add(e.text.split(/(?<=[.!?])\s+/).filter((x) => x.includes('?')).at(-1) ?? e.text)
     nx.lastUp = !!lastRating && visDir(lastRating) > 0

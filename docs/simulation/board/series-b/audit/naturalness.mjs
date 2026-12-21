@@ -300,6 +300,8 @@ export const NCHECKS = {
   N57: 'A check-in note shaped as yes or no (“Yes, a bit.”, “No, not today.”, “Not really.”) under a how-do-you-feel question, which asks no yes/no question (J452, N-b) (0)',
   N58: 'Habit cue asked right after a told disruption: “Which cue would you use?” in the chapter where the person said they are away, ill or had bad news, without “for when things settle” (J452, N-c) (0)',
   N59: 'A weekday that is not today: a person answers a question about this evening, today or tonight naming another weekday (“Sunday evenings are hard.” typed on a Monday; J452, N-d) (0)',
+  N60: 'A verbal tic: the short “…, then.” acknowledgement (four words or fewer: “Still not great, then.”, “The cue, then.”) said to one person more than 4 times in a run; people vary how they acknowledge (J456) (0)',
+  N61: 'Case that no keyboard makes: a careful typist (capitals and full stops, autocapitalisation on, as phones ship) sends a bubble that starts lowercase (“yes, now.”, “start.”) (J456) (0)',
   N52: 'Restated as a clause: the first sentence after the person’s message makes their own words its subject (“Before one is earlier than usual.”, “A looser jaw is a good sign.”) instead of reacting (0)',
 }
 /**
@@ -315,7 +317,12 @@ export const NCHECKS = {
  */
 export const NOT_MET = { N20: 'small samples: one bubble moves the share 11–12 points', N21: 'several personas share a written register; short replies are the same for anyone', N25: 'seven typed answers a run; J420 add-ons make three non-literal' }
 /** Checks that fail on any finding; the others fail outside their band. */
-export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55', 'N56', 'N57', 'N58', 'N59']
+export const NZERO = ['N4', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N14', 'N15', 'N17', 'N26', 'N27', 'N29', 'N30', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50', 'N51', 'N52', 'N53', 'N54', 'N55', 'N56', 'N57', 'N58', 'N59', 'N60', 'N61']
+/** N60 (J456): how many “…, then.” acknowledgements one person may get in a run (about one in six chapters). */
+export const THEN_CAP = 4
+/** N61 (J456): the gate's own list of careful typists (capital start and closing full stop in their voice): Ken, Tomás,
+ *  Arjun, Grace. Phones capitalise the first letter by default; a lowercase start from them is a rendering artefact. */
+export const CAREFUL = new Set(['ken', 'tomas', 'arjun', 'grace'])
 /* ---------- J436: this gate's own tables for N34–N47 (written from the read, apart from the generator) ---------- */
 /** N34: words that let an unanswered question go, in the question itself (optional framing) or in the next bubble. */
 const LETGO_Q = /\b(if you (want|like|feel like|’d like|'d like)|only if you|either way|no need to answer|no pressure)\b/i
@@ -501,6 +508,7 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
     const r = h.routineOf(p)
     const facts = []
     const typedBubbles = []
+    let thenN = 0 // N60 (J456): “…, then.” acknowledgements to this person in the run
     let repairs = 0
     const wk = new Set()
     bubbleWords[p.id] ??= [] // J438: a cohort of seeds pools each person's bubbles
@@ -917,6 +925,19 @@ export function lintNatural(d, h, { examplesPerCheck = 4 } = {}) {
           const re = new RegExp(`^(okay|ok|right|so),? ${said.replace(/[’']/g, '[’\']')}[.,]|^${said.replace(/[’']/g, '[’\']')}(, (then|okay|good)| it is)?[.,]`, 'i')
           if (sentencesOf(it.message.text).filter((x) => re.test(x)).length >= 2) hit('N55', where, `“${said}” → “${it.message.text.slice(0, 60)}”`)
         }
+      }
+      // N60–N61 (J456, the texting-norms read of the 1st and 8th: written to fail on the files before and pass after).
+      for (const it of items) {
+        if (it.type !== 'message') continue
+        const t = it.message.text ?? ''
+        if (it.message.from !== 'user') {
+          // A short acknowledgement (four words or fewer before “, then.”) is the tic; a longer reflection of told news
+          // (“Away for work till Thursday, then.”) carries its own content and is not counted.
+          for (const x of sentencesOf(t)) { const m = /^([^?]{1,40}), then\.$/.exec(x); if (m && m[1].split(/\s+/).length <= 4 && ++thenN > THEN_CAP) hit('N60', where, `${thenN}th: “${x}”`) }
+          continue
+        }
+        // A starred fix (“*sure”) and laughter alone are not a message's start.
+        if (CAREFUL.has(p.id) && /^[a-z]/.test(t) && !/^(lol|haha|ha)\b/.test(t)) hit('N61', where, `“${t.slice(0, 50)}”`)
       }
       // N56–N59 (J452, the before-9th list N-a to N-d, written to fail on the files before and pass after).
       {

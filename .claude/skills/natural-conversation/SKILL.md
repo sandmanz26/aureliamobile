@@ -264,6 +264,35 @@ the coach for C1, C2, C10; the persona so that "like I said" appears only about 
   (Ken's garden, Hana's lab group, Arjun's on-call) after the core.
 - **Notes agree with the chip:** a note's sentiment never contradicts the band the person sees (N26).
 
+### 4.8 Human texting norms (J456): what the cohort is measured against
+
+`series-b/audit/texting-norms.mjs` measures every persona's typed messages and the coach's bubbles on the phone as shown
+(1st and 8th) and writes `audit/texting-norms.json` plus the full read logs (`docs/simulation/research/texting-read-J456/`).
+Norms, sources and the per-persona comparison: `docs/simulation/research/texting-norms.md`. Bands:
+
+| Measure | Band | Source |
+| --- | --- | --- |
+| Words per typed message, median | 1–8 | IM 5.4 a transmission, a fifth one word (Baron 2004); to a chatbot 4.3 vs 8.0 to a person (Hill, Ford & Farreras 2015) |
+| Emoji share of messages | under 55: 0–15%; 55+: 0–3% | 3–15% in messaging corpora, fewer with age (Boutet et al. 2024); fewer to an app than to friends |
+| Questions from the person | 0–20% of typed messages | assumption: people mostly answer a coach |
+| Reply latency, median | 1–20 min | mobile messages mostly attended within minutes (Pielot et al. 2014; Avrahami et al. 2008) |
+| Coach bubble words, median | 4–20 | C7, register caps |
+| Coach's most used opener | ≤ 15% of bubbles | repetition reads as a bot (Xiao et al. 2020), C3 |
+
+Also read, not banded: lowercase starts and full stops (must match the fingerprint, N20, N61), abbreviations and
+dropped apostrophes (casual typists only), double texts and splits (N23), visible repairs (N24), questions left
+unanswered. **Phones autocapitalise**: a careful typist's slip is a missing full stop, not a lowercase start (N61).
+**Acknowledgements vary**: "…, then." at most a few times a person (N60); other forms keep their words ("Still not great.
+Sorry.", "The cue.", "The same, okay."); never a stock "Okay," opener (N4).
+
+### 4.9 The same standard when the app is simulated (J456)
+
+When an app-exploration iteration runs, everything a persona types in the app (onboarding free text, the ask bar, the
+chat composer, a check-in note) comes from the voice banks through the composer and passes this gate. How they tap,
+read, hesitate, go back, mis-tap, abandon and return is in `docs/simulation/app-explore/NATURAL-USE.md` (one parameter
+file per persona, assumption A-use) and its gate `use-gate.mjs` (U1–U8: no impossible speed, no reading faster than
+reading, no perfect path every time, pauses in human ranges, typed text passing the voice rules). Both gates must be 0.
+
 ---
 
 ## 5 · The gate
@@ -299,7 +328,7 @@ Also enforced: `personaVoice.test.ts` (length cap 60, banned words, no digits, n
 no 3+ word sentence shared by two personas, answers from the bank of the question's intent, the J420 length mix),
 `audit.mjs --check` text-safety checks, and every generator's `--check` (byte-identical on a second run).
 
-### 5.2 N1-N59 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446; N56-N59 J452)
+### 5.2 N1-N61 (N1-N28 research §8, written before implementation; N29-N33 J435; N34-N51 J436; N52 J438; N53-N54 J439; N55 J446; N56-N59 J452; N60-N61 J456)
 
 All N checks go into `naturalness.mjs` as `lintNatural(d, h)` beside `lintRun`, and into `naturalness.test.ts`.
 Persona-side thresholds apply only to people with enough messages (min n). **Status: pending implementation (Phase
@@ -368,8 +397,10 @@ before the fix; the gate must recompute it, fail on today's files, and pass afte
 | N57 | A check-in note shaped as yes or no (“Yes, a bit.”, “No, not today.”, “Not really.”) under a how-do-you-feel question | zero | 5+ a file | 0 | Enforced (J452) |
 | N58 | Habit cue asked right after a told disruption (a trip, illness, bad news) without “for when things settle” | zero | 2 (Maya, Lina ch 3) | 0 | Enforced (J452) |
 | N59 | A weekday that is not today, in an answer about this evening, today or tonight (“Sunday evenings are hard.” on a Monday) | zero | 1 (Ken ch 4) | 0 | Enforced (J452) |
+| N60 | A verbal tic: the short “…, then.” acknowledgement (four words or fewer: “Still not great, then.”, “The cue, then.”) said to one person more than 4 times in a run; a longer reflection of told news is not counted | zero | 24–33 a file (Tomás 14, Maya 15 on the 8th) | 0 | Enforced (J456) |
+| N61 | Case no keyboard makes: a careful typist (Ken, Tomás, Arjun, Grace: capitals and full stops; phones autocapitalise by default) sends a bubble that starts lowercase (“yes, now.”, “start.”) | zero | 5–7 a file | 0 | Enforced (J456) |
 
-**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N59.
+**Zero-tolerance:** N4, N6, N7, N8, N9, N10, N11, N14, N15, N17, N26, N27, N29, N30, N31, N32, N33, and N34–N61.
 
 **Every seed (J438, the lead's decision on O83 as head of product):** every seed an iteration shows or summarises passes
 the gate, not only the board's seed. `audit/seeds.mjs` rebuilds each iteration's shown arm seed by seed (equal to the
@@ -639,3 +670,10 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   bad news asked “for when things settle” (`036e`), Ken's evenings instead of “Sunday evenings” on a Monday, Arjun's “again”
   with no earlier night, “a quiet place to land” rewritten, the abrupt “Which cue would you use?” rewritten, Lina's late-workout
   card in her day's terms (the open decision in §9, as words). Outcome-identical (strip-compare; `prereg/J452-refreeze.md`).
+- 2026-12-21 · J456 / U349 · The product owner: "double-check the naturalness of the language again, how a person really
+  communicates and uses the app; this also applies when we simulate the app." A texting-norms pass (§4.8: corpus statistics
+  per persona on the 1st and 8th against cited human norms, 661 persona turns read and logged). Two classes fixed at the
+  root, words only: N60 (the “…, then.” tic, up to 15 times to one person; now at most three, then their short words without
+  it; longer reflections of told news keep it) and N61 (careful typists' lowercase starts, which autocapitalisation does not make; their slip is now a missing
+  full stop). Both fail on every file before, 0 after on every file and every seed; outcome-identical (strip-compare,
+  `prereg/J456-refreeze.md`). §4.9: the app explorer's natural use and its gate (U1–U8).

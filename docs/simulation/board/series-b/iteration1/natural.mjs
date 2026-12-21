@@ -78,7 +78,9 @@ export function latencyOf(fp, { text, kind, pref, dispref, late, r, rLate }) {
 export function styleLine(t, fp, { caps = false, stop = false } = {}) {
   let s = t
   if (fp.lower) s = caps ? s.charAt(0).toUpperCase() + s.slice(1) : s
-  else if (caps) s = s.charAt(0).toLowerCase() + s.slice(1)
+  // J456 (N61): phones capitalise the first letter by default, so a careful typist's slip is a missing full stop, never a
+  // lowercase start (“yes, now.” read as no keyboard makes it). Hana (no fixed stop) keeps the lowercase slip.
+  else if (caps) s = fp.stop === true ? s.replace(/\.$/, '') : s.charAt(0).toLowerCase() + s.slice(1)
   if (fp.stop === true && stop) s = s.replace(/\.$/, '')
   else if (fp.stop === false) s = stop && /[a-z]$/i.test(s) && !/^(can|is|does|do|should|what|how|why|will) /i.test(s) ? `${s}.` : s.replace(/\.$/, '')
   return s

@@ -62,6 +62,8 @@ export const manifest = () => ({
     { on: '2026-12-20', ref: 'J446', kind: 'words only (the naturalness recap of 1st to 8th: a short answer is not said back twice, N55), outcome-identical to 37ddcf2 and every re-freeze since', proof: 'docs/simulation/board/series-b/prereg/J446-refreeze.md' },
     // J452 (the before-9th list, N-a to N-d and four more words): outcome-identical (strip-compare); proof in prereg/J452-refreeze.md.
     { on: '2026-12-21', ref: 'J452', kind: 'words only (the before-9th list: the clock-or-tomorrow question by need, notes that answer how they feel, the cue after a told disruption, weekday and "again" words, two rewritten coach lines, the late-workout card in a night worker\'s terms), outcome-identical to 37ddcf2 and every re-freeze since', proof: 'docs/simulation/board/series-b/prereg/J452-refreeze.md' },
+    // J456 (the texting-norms read): the “…, then.” tic capped (N60) and careful typists' lowercase starts removed (N61); outcome-identical (strip-compare); proof in prereg/J456-refreeze.md.
+    { on: '2026-12-21', ref: 'J456', kind: 'words only (the “…, then.” acknowledgement at most three times a person, then their words without it; a careful typist\'s slip is a missing full stop, never a lowercase start), outcome-identical to 37ddcf2 and every re-freeze since', proof: 'docs/simulation/board/series-b/prereg/J456-refreeze.md' },
   ],
   files: Object.fromEntries(ENGINE_FILES.map((f) => [f, sha(f)])),
 })

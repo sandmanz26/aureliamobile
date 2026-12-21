@@ -1,0 +1,131 @@
+# How a persona naturally uses the app (J456, prepared, not run)
+
+The product owner (translated): *"Double-check the naturalness of the language again: how a person really
+communicates and uses the app. This also applies later, when we simulate the app."* The chat side already has a
+standard (`.claude/skills/natural-conversation/`). This document gives the app explorer the same kind of standard: what
+a person does with their thumbs and eyes, and how fast they do it. Nothing here is read by an iteration, the Simulation
+Board or the consumer app. It sits beside `DESIGN.md` (how the explorer decides) and `REPLAY.md` (how a log is shown).
+
+| File | What it is |
+| --- | --- |
+| `NATURAL-USE.md` | this document: the rules, the formulas, the gate |
+| `natural-use.mjs` | the formulas (pure). Writes `natural-use/<persona>.json`. `--check` reports a stale file |
+| `natural-use/*.json` | one parameter file per persona (ten), derived from J448's traits. Assumption **A-use** |
+| `use-gate.mjs` | the naturalness gate for app event logs (U1–U8), run on the J449 dry run |
+| `src/admin/data/appExplore/naturalUse.test.ts` | the fast test: formulas in range, files current, the gate passes the dry run and fails made-up bad logs |
+
+Every persona is fictional. Every number below is an assumption (A-use), chosen from the sources cited and from each
+persona's J448 traits. Nothing was measured on people.
+
+## 1 · The rules the explorer must follow
+
+1. **People read little and skim.** Most web visitors read about a fifth to a quarter of a page's words (Nielsen's
+   log studies, [Nielsen 2008](https://www.nngroup.com/articles/how-little-do-users-read/)). Onboarding text is skipped
+   by most people. A careful, conscientious or older person reads more. Dwell time is reading time for the share of
+   words read, never the whole screen.
+2. **Reading has a speed.** Silent reading averages about 238 words a minute for adults
+   ([Brysbaert 2019](https://doi.org/10.1016/j.jml.2019.104047)) and is slower with age. A tap never comes sooner than a
+   person can see and reach the target (perception plus movement: a few hundred milliseconds at best,
+   [Card, Moran & Newell 1983](https://doi.org/10.1201/9780203736166)).
+3. **More choices take longer.** Decision time grows with the log of the number of options (Hick–Hyman law), and
+   anxiety and age slow it.
+4. **People look before they tap.** A curious person scrolls a screen before choosing; a target below the fold is
+   always scrolled to (the dry run's `tap` already scrolls it to the middle).
+5. **People make mistakes and go back.** Mis-taps happen on small targets, more often one-handed, at night, and with
+   age ([Parhi, Karlson & Bederson 2006](https://doi.org/10.1145/1152215.1152260): targets under about 9.6 mm get more
+   errors; about half of phone use is one-handed, [Hoober 2013](https://www.uxmatters.com/mt/archives/2013/02/how-do-users-really-hold-mobile-devices.php)).
+   Back taps are part of exploring, more for curious and anxious people.
+6. **People leave.** A slow screen loses people after about ten seconds ([Nielsen, response times](https://www.nngroup.com/articles/response-times-3-important-limits/));
+   real engagement with wellbeing apps is short and falls fast ([Baumel et al. 2019](https://www.jmir.org/2019/9/e14567)).
+   Abandoning a flow half-way, and coming back later the same day, are normal, not failures of the simulation.
+7. **Notifications open some sessions, not all.** Prompted self-report compliance runs about 75% at best
+   ([EMA compliance](https://pmc.ncbi.nlm.nih.gov/articles/PMC9999286)); reminders from an app are opened far less often.
+8. **Time of day and the hand matter.** At night: dark room, one hand, slower reading and more slips. Older personas
+   use larger text (a 1.3 text scale).
+9. **Partial answers.** An optional question is skipped by some people; a low-conscientiousness or low-mood person
+   answers part of a form.
+10. **Typing is the chat's job.** Anything typed in the app (onboarding free text, the ask bar, the chat composer, a
+    check-in note) comes from the persona's voice banks through the same composer step, and passes the chat gate
+    (personaVoice rules and the naturalness gate's persona checks). The explorer never writes text of its own.
+
+## 2 · The formulas (A-use)
+
+`z_k = (score_k − 50) / 50` for each Big Five trait (J448); `older` = age 55+; `distrust = (0.5 − trust) × 2`.
+
+| Parameter | Formula | Bounds | Grounded in |
+| --- | --- | --- | --- |
+| `readWpm` | 238 × (1 + 0.08 z_O) × (0.85 if older) | 150–320 | Brysbaert 2019; slower with age |
+| `readShare` | 0.28 + 0.15 z_C + 0.05 z_O + 0.1 if older | 0.1–0.8 | Nielsen 2008 (about 20–28% read) |
+| `skipOnboardingText` | 1 − readShare | | rule 1 |
+| dwell (ms) | clamp(1200 + words × readShare ÷ readWpm × 60000, 800, 60000) × mood (bad 0.8, good 1.1) × night 1.15 | 0.8–60 s | rules 1, 2, 8 |
+| decide (ms) | (0.6 + 0.15 × log2(choices + 1)) × (1 + 0.2 z_N) × (1.3 if older) × 1000 | | Hick–Hyman; anxiety slows |
+| `minActionMs` | 300, or 450 if older | | Card, Moran & Newell 1983 |
+| `scrollBeforeTap` | 0.35 + 0.2 z_O + 0.1 z_C | 0.1–0.8 | rule 4 |
+| `backTapPerScreen` | 0.06 + 0.05 z_O + 0.04 z_N − 0.02 z_C | 0.01–0.2 | rule 5 |
+| `misTapOnSmallTarget` (under 44 px) | 0.02 × (2 if older) × (1 + 0.3 z_N); × 1.5 at night, × 1.3 one-handed | | Parhi et al. 2006; Hoober 2013 |
+| `partialAnswer` | 0.15 − 0.15 z_C + 0.08 z_N | 0.02–0.5 | rule 9 |
+| `typesInFreeText` | writesFirst × 2 × (1 + 0.3 z_E) | 0.05–0.9 | J448 `writesFirst`; extraversion and wordiness |
+| `abandonPerFlowStep` | 0.04 + 0.04 z_N − 0.03 z_C + 0.04 distrust | 0.01–0.2 | Baumel 2019; algorithm aversion (J448) |
+| `waitBudgetS` | 10 × (1 − 0.3 z_N + 0.2 z_C) | 3–30 | Nielsen's 10 s limit |
+| `returnLaterSameDay` | 0.2 + 0.1 z_C + 0.05 z_E | 0.05–0.5 | rule 6 |
+| `notificationOpen` | 0.3 + 0.2 z_C + 0.1 z_A − 0.1 distrust | 0.05–0.75 | rule 7 |
+| `oneHanded` | 0.49 | | Hoober 2013 |
+| `textScale` | 1.3 if older, else 1 | | rule 8 |
+| `nightUse`, usual window | from the routine (`timeline.ts` ROUTINES): chat, play, wake, bed, busy | | the chat simulation's own day |
+
+## 3 · The ten personas
+
+| Persona | Age | read wpm | reads | back / screen | mis-tap (small) | partial | types | abandon / step | wait s | notification opens | text |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Maya | 34 | 248 | 29% | 0.103 | 0.022 | 0.20 | 0.44 | 0.075 | 9 | 0.26 | 1 |
+| Tomás | 52 | 230 | 32% | 0.036 | 0.021 | 0.10 | 0.32 | 0.036 | 11 | 0.35 | 1 |
+| Siti | 41 | 236 | 34% | 0.063 | 0.022 | 0.12 | 0.52 | 0.044 | 10 | 0.43 | 1 |
+| Ken | 67 | 206 | 44% | 0.068 | 0.041 | 0.11 | 0.47 | 0.031 | 10 | 0.42 | 1.3 |
+| Lina | 28 | 234 | 29% | 0.048 | 0.02 | 0.14 | 0.36 | 0.037 | 10 | 0.33 | 1 |
+| Arjun | 38 | 246 | 39% | 0.068 | 0.02 | 0.06 | 0.46 | 0.01 | 11 | 0.45 | 1 |
+| Sofia | 45 | 232 | 34% | 0.039 | 0.021 | 0.08 | 0.17 | 0.037 | 11 | 0.38 | 1 |
+| Budi | 31 | 251 | 27% | 0.109 | 0.021 | 0.21 | 0.81 | 0.069 | 9 | 0.18 | 1 |
+| Grace | 58 | 201 | 38% | 0.083 | 0.048 | 0.21 | 0.16 | 0.076 | 8 | 0.32 | 1.3 |
+| Hana | 24 | 248 | 29% | 0.103 | 0.022 | 0.20 | 0.65 | 0.051 | 9 | 0.35 | 1 |
+
+(The JSON files are the source; `natural-use.mjs --check` fails when this table's inputs change and the files are not
+rewritten. Rows rounded as the files have them.)
+
+## 4 · The gate for app event logs (U1–U8)
+
+`node docs/simulation/app-explore/use-gate.mjs [log.json …]` (default: the J449 dry run). Zero tolerance, like the chat
+gate's zero checks. A future app-exploration iteration is shown only when every log passes, and the chat gate passes on
+everything the person typed.
+
+| Id | Fails when |
+| --- | --- |
+| U1 | time runs backwards inside a session |
+| U2 | an action comes less than `minActionMs` after the event before it (impossible speed) |
+| U3 | a screen is left by a tap sooner than its dwell floor (800 ms): read faster than reading |
+| U4 | a pause over 10 minutes that is not listening (the player, or the mini player after Minimise) or a told wait |
+| U5 | in a run of 3+ sessions, more than 80% of sessions with no detour (back, dead or mis-tap, wait, give-up): a perfect path every time |
+| U6 | a session longer than 60 minutes outside the player |
+| U7 | typed text that breaks the persona voice rules (digits, over 60 words, thanks or app praise, therapy or metric words, a line sent twice); the full chat gate runs on the thread as well |
+| U8 | a tap with no recorded reason (every simulated tap carries the persona's why) |
+
+## 5 · Applied to the J449 dry run (findings, the dry run not rewritten)
+
+0 findings after one measurement fix, which is written beside U4: the first reading flagged 10 minutes on `/chat` after
+**Minimise**, which is the person listening in the mini player (the dry run adds its 10 listening minutes after the
+player is minimised). U5 is not judged on one session (it needs three). What the gate cannot see yet, and the explorer
+must add when it follows these rules:
+
+- **No scrolls are logged as their own action**, and no back tap that was not the way forward: a first visit with no
+  hesitation at all. Under this file a person like the dry run's (conscientiousness 0.7, openness 0.4) scrolls first on
+  about 1 screen in 3 (openness 40 and conscientiousness 70 on the 0–100 scale) and goes back on about 1 in 20.
+- **The onboarding pace is even** (about 5–15 s a screen); with `readShare` the text-heavy first screen takes longer and
+  the answer screens less.
+- **Nothing is typed** (the dry run only taps). Typing lands with READINESS item 4 and runs through the chat gate.
+
+## 6 · What changes for the first app-exploration iteration
+
+- `chooseAction` (graph.mjs) reads the persona's natural-use file: scroll first, back, mis-tap and partial answers as
+  seeded rolls on new keys (`|use…`), dwell and decide times from §2.
+- The day planner reads `notificationOpen`, `returnLaterSameDay` and the routine window.
+- Every typed line goes through the composer and the chat gate (rule 10).
+- `use-gate.mjs` runs on every log, with the chat gate on the thread; findings block the iteration like the chat gate.
