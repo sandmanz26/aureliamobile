@@ -1,0 +1,10 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+const ctx = await b.newContext({ viewport: { width: 375, height: 800 } })
+await ctx.addInitScript(() => { localStorage.setItem('aurelia.site.unlocked', 'tmp-sim-ui-9'); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) })
+const p = await ctx.newPage()
+await p.goto('http://localhost:5191/admin/simulation?tab=next'); await p.waitForTimeout(2500)
+await p.screenshot({ path: 'crop-next375.png', clip: { x: 0, y: 330, width: 375, height: 800 } })
+await p.goto('http://localhost:5191/admin/simulation?tab=results'); await p.waitForTimeout(1500)
+await p.screenshot({ path: 'crop-res375.png', clip: { x: 0, y: 1300, width: 375, height: 900 }, fullPage: true })
+await b.close()

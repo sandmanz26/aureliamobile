@@ -1,0 +1,22 @@
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+const S = '/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/shots/'
+const b = await chromium.launch()
+for (const w of [1280, 402]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: 'light' })
+  await ctx.addInitScript(() => localStorage.setItem('aurelia.site.unlocked', 'throwaway-frv2'))
+  const p = await ctx.newPage()
+  await p.goto('http://localhost:5631/admin/feature-review', { waitUntil: 'networkidle' })
+  await p.waitForSelector('#impact')
+  await p.waitForTimeout(800)
+  await p.screenshot({ path: `${S}frv2-page-${w}.png` })
+  const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  const small = await p.evaluate(() => [...document.querySelectorAll('main *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13 && e.offsetParent).map(e => e.textContent.slice(0, 30)).slice(0, 5))
+  console.log(w, 'overflow', ov, 'small', JSON.stringify(small))
+  await p.locator('#impact').screenshot({ path: `${S}frv2-impact-${w}.png` })
+  await p.locator('[data-mockup]').first().screenshot({ path: `${S}frv2-mockup-${w}.png` })
+  await p.locator(w > 1000 ? '[data-feature-row] button' : '[data-feature-card] button').first().click()
+  await p.waitForTimeout(600)
+  await p.screenshot({ path: `${S}frv2-drawer-${w}.png` })
+  await ctx.close()
+}
+await b.close()

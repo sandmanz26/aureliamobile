@@ -1,0 +1,241 @@
+import {
+  BookOpen,
+  Briefcase,
+  ChevronRight,
+  Clapperboard,
+  HeartPulse,
+  Gauge as Gauge2,
+  Info,
+  RefreshCw,
+  Ruler,
+  Server,
+  ShieldCheck,
+  Smartphone,
+  UserRound,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { RouteVersionTag } from '../components/VersionTag'
+import { Chip, DetailDrawer } from '../components/read'
+import { READ } from '../components/read/type'
+import { shortDate } from '../data/elementVersions'
+import {
+  READINESS_CONFIG,
+  READINESS_HISTORY,
+  STAGES,
+  akpReadiness,
+  brainFacts,
+  readiness,
+  type AkpReadiness,
+  type DimensionId,
+  type DimensionResult,
+  type Indicator,
+  type Readiness,
+} from '../data/brainReadiness'
+
+/**
+ * Admin → AI brain → Dashboard (U226, J315). Staging only (RELEASES.brainDashboard).
+ *
+ * The overview of everything, led by "How ready is the Aurelia AI brain for
+ * the real market?". All figures come from data/brainReadiness.ts: facts read
+ * from the live modules, our judgement in one config. Layout follows API Hub
+ * v5: a title and one line, big numbers on tiles, details in one drawer, the
+ * method behind the "i".
+ *
+ * U231 (J320), v2: the admin type scale; one line under the gauge that says
+ * what the real number counts, with an "i" that opens how it is reached
+ * (weight × real score per dimension); and "AKP readiness" right after the
+ * hero, from AKP 3.0 and the Explorer, sharing its score with the Knowledge
+ * base dimension so it is shown twice and counted once.
+ */
+
+const label12 = 'text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em]'
+const focusCls = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-adm-accent'
+const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
+const fmt = (n: number) => n.toLocaleString('en-US')
+
+const DIM_STYLE: Record<DimensionId, { color: string; Icon: LucideIcon }> = {
+  knowledge: { color: 'var(--color-adm-s1)', Icon: BookOpen },
+  wellness: { color: 'var(--color-adm-s3)', Icon: HeartPulse },
+  content: { color: 'var(--color-adm-s2)', Icon: Clapperboard },
+  personal: { color: 'var(--color-adm-s5)', Icon: UserRound },
+  measure: { color: 'var(--color-adm-s4)', Icon: Ruler },
+  learning: { color: 'var(--color-adm-s6)', Icon: RefreshCw },
+  safety: { color: 'var(--color-adm-s3)', Icon: ShieldCheck },
+  backend: { color: 'var(--color-adm-s1-solid)', Icon: Server },
+  product: { color: 'var(--color-adm-s1)', Icon: Smartphone },
+  business: { color: 'var(--color-adm-s4)', Icon: Briefcase },
+}
+
+function DimIcon({ id, size = 'lg' }: { id: DimensionId; size?: 'lg' | 'md' | 'sm' }) {
+  const { color, Icon } = DIM_STYLE[id]
+  const box = size === 'lg' ? 'size-44 rounded-12' : size === 'md' ? 'size-40 rounded-12' : 'size-28 rounded-8'
+  return (
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center text-white ${box}`} style={{ background: color }}>
+      <Icon size={size === 'sm' ? 15 : 20} strokeWidth={2} />
+    </span>
+  )
+}
+
+/** The real score's mark in a drawer header. */
+function DrawerMark() {
+  return (
+    <span aria-hidden="true" className="flex size-40 items-center justify-center rounded-12 text-white" style={{ background: 'var(--color-adm-s2)' }}>
+      <Gauge2 size={20} strokeWidth={2} />
+    </span>
+  )
+}
+
+/* ------------------------------------------------------------------ Hero */
+
+/** A ring gauge: the real score as the arc, the stage under the number. */
+function Gauge({ value, size = 168, stroke = 14, color, children }: { value: number; size?: number; stroke?: number; color: string; children: ReactNode }) {
+  const r = (size - stroke) / 2
+  const len = 2 * Math.PI * r
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-adm-line)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${Math.max(0.5, (value / 100) * len)} ${len}`} />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+    </div>
+  )
+}
+
+function StageTrack({ r }: { r: Readiness }) {
+  const at = STAGES.findIndex((s) => s.id === r.stage.id)
+  return (
+    <ol className="flex flex-col gap-8" aria-label="Stages">
+      <li className="flex gap-4" aria-hidden="true">
+        {STAGES.map((s, i) => (
+          <span key={s.id} className="h-6 flex-1 rounded-full" style={{ background: i <= at ? 'var(--color-adm-s2)' : 'var(--color-adm-line)' }} />
+        ))}
+      </li>
+      <li className="flex justify-between gap-4">
+        {STAGES.map((s, i) => (
+          <span key={s.id} aria-current={i === at ? 'step' : undefined} className={`text-[13px] leading-[1.3] ${i === at ? 'font-semibold text-adm-ink' : 'text-adm-muted'}`}>
+            {s.label}
+          </span>
+        ))}
+      </li>
+    </ol>
+  )
+}
+
+function Hero({ r, onExplain }: { r: Readiness; onExplain: () => void }) {
+  return (
+    <section aria-label="How ready is the Aurelia AI brain for the real market?" data-readiness-hero="" className="flex flex-col gap-28 rounded-24 border p-20 lg:p-32" style={{ background: tint('var(--color-adm-s2)', 6), borderColor: tint('var(--color-adm-s2)', 28) }}>
+      <h2 className="text-20 font-semibold leading-[1.25] text-adm-ink lg:text-24">How ready is the Aurelia AI brain for the real market?</h2>
+      <div className="flex flex-col items-center gap-28 sm:flex-row sm:items-center sm:gap-40">
+        <div className="flex shrink-0 flex-col items-center gap-12 sm:w-[200px]">
+          <Gauge value={r.real} color="var(--color-adm-s2)">
+            <span className="text-[56px] font-semibold leading-none tabular-nums text-adm-ink" data-real-score="">{r.real}</span>
+            <span className="mt-4 text-[14px] text-adm-muted">/ 100</span>
+          </Gauge>
+          <p data-real-meaning="" className="flex items-start gap-6 text-center text-[14px] leading-[1.45] text-adm-ink-2">
+            <span>Counts only what works with real people, suppliers and backend today.</span>
+            <button type="button" data-real-explain="" onClick={onExplain} aria-label={`How ${r.real} is reached`} className={`-mt-2 flex size-24 shrink-0 items-center justify-center rounded-full border border-adm-line bg-adm-surface text-adm-ink-2 hover:bg-adm-hover ${focusCls}`}>
+              <Info size={14} aria-hidden="true" />
+            </button>
+          </p>
+        </div>
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-20">
+          <div className="flex flex-col gap-4">
+            <span className={`${label12} text-adm-serious-ink`}>Real-market readiness</span>
+            <span className="text-28 font-semibold leading-[1.15] text-adm-ink">{r.stage.label}</span>
+            <span className="text-[16px] leading-[1.6] text-adm-ink-2">{r.stage.line}</span>
+          </div>
+          <div className="flex items-end gap-16 border-t border-adm-line pt-16">
+            <div className="flex min-w-0 flex-1 flex-col gap-6">
+              <span className={`${label12} text-adm-muted`}>Design maturity</span>
+              <div className="h-8 overflow-hidden rounded-full bg-adm-line" aria-hidden="true">
+                <div className="h-full rounded-full bg-adm-s1" style={{ width: `${r.built}%` }} />
+              </div>
+            </div>
+            <span className="shrink-0 text-40 font-semibold leading-none tabular-nums text-adm-ink" data-built-score="">
+              {r.built}
+              <span className="text-[16px] font-normal text-adm-muted"> / 100</span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <p className="text-[16px] leading-[1.6] text-adm-ink-2">Well designed and simulated; nothing yet works with real people, real suppliers or a real backend.</p>
+      <StageTrack r={r} />
+    </section>
+  )
+}
+
+/** How the real number is reached: weight × real score per dimension, largest first. */
+function RealBreakdown({ r }: { r: Readiness }) {
+  const rows = r.dimensions.map((d) => ({ d, pts: d.weight * d.real })).sort((a, b) => b.pts - a.pts || b.d.weight - a.d.weight)
+  const sum = rows.reduce((t, x) => t + x.pts, 0)
+  return (
+    <div data-real-breakdown="" className="flex flex-col gap-20">
+      <p className="text-[16px] leading-[1.6] text-adm-ink-2">
+        Each dimension’s real score (0–100) times its weight. They add up to <b className="font-semibold text-adm-ink tabular-nums">{sum.toFixed(1)}</b>, shown rounded as <b className="font-semibold text-adm-ink tabular-nums">{r.real}</b>. Design maturity is the same sum over the design scores.
+      </p>
+      <table className="w-full text-left text-[15px]">
+        <caption className="sr-only">Contribution of each dimension to real-market readiness</caption>
+        <thead>
+          <tr className="border-b border-adm-line">
+            <th scope="col" className={`py-8 pr-8 ${label12} text-adm-muted`}>Dimension</th>
+            <th scope="col" className={`px-8 py-8 text-right ${label12} text-adm-muted`}>Weight</th>
+            <th scope="col" className={`px-8 py-8 text-right ${label12} text-adm-muted`}>Real</th>
+            <th scope="col" className={`py-8 pl-8 text-right ${label12} text-adm-muted`}>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ d, pts }) => (
+            <tr key={d.id} data-contribution={d.id} className="border-b border-adm-line">
+              <th scope="row" className="py-10 pr-8 font-normal">
+                <span className="flex items-center gap-10 text-adm-ink"><DimIcon id={d.id} size="sm" />{d.name}</span>
+              </th>
+              <td className="px-8 py-10 text-right text-adm-ink-2">{Math.round(d.weight * 100)}%</td>
+              <td className="px-8 py-10 text-right text-adm-ink-2">{d.real}</td>
+              <td className="py-10 pl-8 text-right font-semibold text-adm-ink">{pts.toFixed(1)}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" className="pt-12 font-semibold text-adm-ink">Total</th>
+            <td className="px-8 pt-12 text-right text-adm-ink-2">100%</td>
+            <td />
+            <td className="pt-12 pl-8 text-right text-[18px] font-semibold text-adm-ink">{sum.toFixed(1)} → {r.real}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p className="text-[14px] leading-[1.5] text-adm-muted">The method is unchanged (model {READINESS_CONFIG.version}). Open a dimension below for its indicators.</p>
+    </div>
+  )
+}
+
+/* --------------------------------------------------------- AKP readiness */
+
+const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0)
+
+/** One horizontal bar split into labelled parts. */
+function SplitBar({ parts, label }: { parts: { label: string; value: number; color: string }[]; label: string }) {
+  const total = parts.reduce((t, x) => t + x.value, 0)
+  return (
+    <div className="flex flex-col gap-10">
+      <div role="img" aria-label={`${label}: ${parts.map((x) => `${x.label} ${fmt(x.value)}`).join(', ')}`} className="flex h-12 gap-2 overflow-hidden rounded-full bg-adm-line">
+        {parts.map((x) => (x.value > 0 ? <span key={x.label} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(x.value / Math.max(1, total)) * 100}%`, background: x.color }} /> : null))}
+      </div>
+      <ul className="flex flex-wrap gap-x-20 gap-y-6">
+        {parts.map((x) => (
+          <li key={x.label} className="flex items-center gap-8 text-[14px] text-adm-ink-2">
+            <span aria-hidden="true" className="size-10 rounded-full" style={{ background: x.color }} />
+            {x.label} <b className="font-semibold tabular-nums text-adm-ink">{fmt(x.value)}</b>
+            <span className="tabular-nums text-adm-muted">{pct(x.value, total)}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+

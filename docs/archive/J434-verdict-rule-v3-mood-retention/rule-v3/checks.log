@@ -1,0 +1,70 @@
+== prereg/engine.mjs
+check: engine unchanged since 37ddcf2 (27 files)
+exit 0
+== assumptions/registry.mjs
+check: the code matches ASSUMPTIONS.json
+exit 0
+== iteration1/simulate.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+check: identical to seriesB-iteration1.json
+check: identical to seriesB-iteration1-variant.json
+exit 0
+== iteration2/simulate.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+variant: re-run under Iteration 2nd, identical to Iteration 1st’s (null check, control, variant, 20 seeds)
+check: identical to seriesB-iteration2.json
+exit 0
+== iteration3/simulate.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (77 chapters led by another AKP, 0 outcomes moved)
+check: identical to seriesB-iteration3.json
+check: identical to seriesB-iteration3-variant.json
+exit 0
+== iteration4/simulate.mjs
+re-run: null check: as our rules are, choosing from the wide pool with L-v2 ends exactly like Iteration 3rd under all 20 seeds
+check: identical to seriesB-iteration4.json
+check: identical to seriesB-iteration4-variant.json
+exit 0
+== iteration5/simulate.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+check: identical to seriesB-iteration5.json
+exit 0
+== iteration6/simulate.mjs
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+WebSocket server error: Port 24678 is already in use
+check: identical to seriesB-iteration6.json
+exit 0
+== power/power.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+check: identical to seriesB-power.json
+exit 0
+== power/learner.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+check: identical to seriesB-learner.json
+exit 0
+== iteration5/power.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+check: identical to seriesB-power5.json
+exit 0
+== iteration6/power.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+check: identical to seriesB-power6.json
+exit 0
+== power/power3.mjs
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+check: identical to seriesB-power3.json
+exit 0
+== audit/naturalness.mjs
+Iteration 6 · N1–N28: 2 failing
+  pass N6          0  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+  pass N10         0  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+exit 0
+== old iteration2
+engine check: iteration 1 reproduced exactly for all 10 personas
+check: identical to sim.json
+ALLDONE

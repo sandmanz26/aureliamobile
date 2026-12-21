@@ -1,0 +1,12 @@
+import { createServer } from 'vite'
+const root = process.cwd()
+const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+const m = await server.ssrLoadModule('/src/admin/data/simulation/seriesB.ts')
+const fs = await import('node:fs')
+const d = JSON.parse(fs.readFileSync('src/admin/data/simulation/seriesB-iteration1.json', 'utf8'))
+console.log(JSON.stringify(m.typedRate(d)))
+console.log(JSON.stringify(m.decisionTally(d)))
+const e = m.dataEffect(d); console.log(JSON.stringify({ ...e }))
+console.log(JSON.stringify(m.findingsB(d), null, 1))
+for (const p of d.personas) console.log(p.id, p.end.outcome, p.end.ch, '/', p.plan.flipChapter)
+await server.close()

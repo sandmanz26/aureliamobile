@@ -1,0 +1,153 @@
+
+> aureliamobile@0.1.0 check
+> npm run typecheck && npm run lint && npm run test
+
+
+> aureliamobile@0.1.0 typecheck
+> tsc -b
+
+
+> aureliamobile@0.1.0 lint
+> oxlint --deny-warnings
+
+
+> aureliamobile@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-a685585bfe06f2327
+
+ ❯ src/admin/data/simulation/iteration2.test.ts (7 tests | 1 failed) 180266ms
+   ❯ Iteration 2nd (U310) (7)
+     × reruns to byte-identical output, and keeps Iteration 1st byte-identical through the shared engine 180206ms
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+ ❯ src/admin/data/simulation/iteration3.test.ts (13 tests | 2 failed) 245502ms
+   ❯ Iteration 3rd (U311): real exchanges (4)
+     × the new lines a person types are short, digit-free, neutral, jargon-free, and no two people share a sentence 5115ms
+   ❯ Iteration 3rd (U311): insight once, Insight agent, life events, attribution (6)
+     × reruns to byte-identical output (sim and variant) 240175ms
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+WebSocket server error: Port 24678 is already in use
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ ❯ src/guides/records.test.ts (7 tests | 2 failed) 27ms
+   ❯ AI-KNOWLEDGE.md (1)
+     × is up to date with the latest request 5ms
+   ❯ HANDOFF.md §4 (1)
+     × states the current state as of the latest request and change 2ms
+ ❯ src/admin/data/simulation/validity.test.ts (1 test | 1 failed) 12ms
+   ❯ the validity line on Loop & math (J422) (1)
+     × quotes the audit file’s own summary, and the file exists 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/guides/records.test.ts > AI-KNOWLEDGE.md > is up to date with the latest request
+AssertionError: update docs/AI-KNOWLEDGE.md and its "Covers up to" line: expected 'J447' to be 'J446' // Object.is equality
+
+Expected: "J446"
+Received: "J447"
+
+ ❯ src/guides/records.test.ts:37:79
+     35|     const latest = ids(journal, 'J').sort().at(-1)
+     36|     const covers = knowledge.match(/Covers up to (J\d{3})/)?.[1]
+     37|     expect(covers, 'update docs/AI-KNOWLEDGE.md and its "Covers up to"…
+       |                                                                               ^
+     38|   })
+     39| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/guides/records.test.ts > HANDOFF.md §4 > states the current state as of the latest request and change
+AssertionError: rewrite HANDOFF §4 and its "State as of" line: expected 'J447' to be 'J446' // Object.is equality
+
+Expected: "J446"
+Received: "J447"
+
+ ❯ src/guides/records.test.ts:49:69
+     47|     const latestU = ids(updateLog, 'U').sort().at(-1)
+     48|     const m = handoff.match(/State as of (J\d{3}) \/ (U\d{3})/)
+     49|     expect(m?.[1], 'rewrite HANDOFF §4 and its "State as of" line').to…
+       |                                                                     ^
+     50|     expect(m?.[2], 'rewrite HANDOFF §4 and its "State as of" line').to…
+     51|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/admin/data/simulation/iteration2.test.ts > Iteration 2nd (U310) > reruns to byte-identical output, and keeps Iteration 1st byte-identical through the shared engine
+Error: spawnSync node ETIMEDOUT
+ ❯ src/admin/data/simulation/iteration2.test.ts:110:17
+    108|   it('reruns to byte-identical output, and keeps Iteration 1st byte-id…
+    109|     const root = resolve(__dirname, '../../../..')
+    110|     const out = execFileSync('node', ['docs/simulation/board/series-b/…
+       |                 ^
+    111|     expect(out).toContain('engine: Iteration 1st (sim + variant) still…
+    112|     expect(out).toContain('as-is: Iteration 2nd ends exactly like Iter…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/admin/data/simulation/iteration3.test.ts > Iteration 3rd (U311): real exchanges > the new lines a person types are short, digit-free, neutral, jargon-free, and no two people share a sentence
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/admin/data/simulation/iteration3.test.ts:39:3
+     37|
+     38| describe('Iteration 3rd (U311): real exchanges', () => {
+     39|   it('the new lines a person types are short, digit-free, neutral, jar…
+       |   ^
+     40|     const { v3 } = await load()
+     41|     const names = akps().map((a) => a.name.toLowerCase()).filter((n) =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/admin/data/simulation/iteration3.test.ts > Iteration 3rd (U311): insight once, Insight agent, life events, attribution > reruns to byte-identical output (sim and variant)
+Error: spawnSync node ETIMEDOUT
+ ❯ src/admin/data/simulation/iteration3.test.ts:200:17
+    198|   it('reruns to byte-identical output (sim and variant)', () => {
+    199|     const root = resolve(__dirname, '../../../..')
+    200|     const out = execFileSync('node', ['docs/simulation/board/series-b/…
+       |                 ^
+    201|     expect(out).toContain('null check: how people answer is content on…
+    202|     expect(out).toContain('check: identical to seriesB-iteration3.json…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/admin/data/simulation/validity.test.ts > the validity line on Loop & math (J422) > quotes the audit file’s own summary, and the file exists
+AssertionError: expected { checks: 279, pass: 279, fail: +0 } to deeply equal { checks: 277, pass: 277, fail: +0 }
+
+- Expected
++ Received
+
+  {
+-   "checks": 277,
++   "checks": 279,
+    "fail": 0,
+-   "pass": 277,
++   "pass": 279,
+  }
+
+ ❯ src/admin/data/simulation/validity.test.ts:11:23
+      9|   it('quotes the audit file’s own summary, and the file exists', () =>…
+     10|     const a = JSON.parse(readFileSync(resolve(ROOT, 'docs/simulation/b…
+     11|     expect(a.summary).toEqual(VALIDITY.automated)
+       |                       ^
+     12|     expect(existsSync(resolve(ROOT, VALIDITY.file))).toBe(true)
+     13|     expect(VALIDITY.url.endsWith(VALIDITY.file)).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 228 passed (232)
+      Tests  6 failed | 1635 passed | 1 skipped (1642)
+   Start at  00:55:07
+   Duration  460.11s (tests 72%, environment 13%, import 12%, setup 2%, transform 1%)
+
+    Isolate  232 workers spawned · ~884ms startup each (spawn + environment, per file)
+             at least ~67.48s faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT 1

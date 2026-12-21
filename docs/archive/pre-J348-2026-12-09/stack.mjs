@@ -1,0 +1,57 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+const dir = '/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/shots'
+const base = 'http://localhost:5421'
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, reducedMotion: process.argv[2] === 'rm' ? 'reduce' : 'no-preference' })
+const page = await ctx.newPage()
+page.on('pageerror', (e) => console.log('ERR', String(e)))
+await page.goto(base + '/__demo')
+await page.evaluate(async () => { const m = await import('/src/demo/siteLock.ts'); m.rememberUnlock(); localStorage.setItem('aurelia.ui.version', '8') })
+await page.evaluate(() => localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })))
+await page.goto(base + '/home')
+await page.waitForTimeout(2000)
+const go = (u) => page.evaluate((u) => { history.pushState({ usr: null, key: Math.random().toString(36).slice(2), idx: 1 }, '', u); dispatchEvent(new PopStateEvent('popstate')) }, u)
+await go('/login')
+await page.waitForTimeout(800)
+await page.getByRole('button', { name: /continue with google/i }).click()
+await page.waitForTimeout(1500)
+for (let i = 0; i < 6; i++) {
+  const skip = page.getByRole('button', { name: /^skip/i })
+  if (await skip.count()) { await skip.first().click().catch(() => {}); await page.waitForTimeout(400) } else break
+}
+await go('/wellness')
+await page.waitForTimeout(2500)
+const closeSheet = page.locator('.u-fade').getByRole('button', { name: /close/i })
+if (await closeSheet.count()) { await closeSheet.first().click(); await page.waitForTimeout(800) }
+await page.waitForSelector('[data-recommend-deck]', { timeout: 30000 })
+const deck = page.locator('[data-recommend-deck]')
+await deck.scrollIntoViewIfNeeded()
+await page.evaluate(() => document.querySelector('[data-recommend-deck]').scrollIntoView({ block: 'center' }))
+await page.waitForTimeout(1500)
+const sfx = process.argv[2] === 'rm' ? '-rm' : ''
+const info = await page.evaluate(() => {
+  const d = document.querySelector('[data-recommend-deck]').getBoundingClientRect()
+  const b = [...document.querySelectorAll('[data-recommend-deck] button')].map((x) => Math.round(x.getBoundingClientRect().bottom))
+  return { deck: [d.top, d.bottom, d.left, d.right], btn: b, layers: document.querySelectorAll('.v8-stack-layer').length, sw: document.documentElement.scrollWidth }
+})
+console.log(JSON.stringify(info))
+await deck.screenshot({ path: `${dir}/v8stack-front${sfx}.png` })
+const card = page.locator('.v8-swipe-card')
+await card.click()
+await page.waitForTimeout(900)
+await deck.screenshot({ path: `${dir}/v8stack-flipped${sfx}.png` })
+await card.click()
+await page.waitForTimeout(900)
+const box = await card.boundingBox()
+await page.mouse.move(box.x + box.width / 2, box.y + 200)
+await page.mouse.down()
+await page.mouse.move(box.x + box.width / 2 + 70, box.y + 200, { steps: 6 })
+await page.waitForTimeout(200)
+await deck.screenshot({ path: `${dir}/v8stack-midswipe${sfx}.png` })
+await page.mouse.move(box.x + box.width / 2 + 160, box.y + 200, { steps: 6 })
+await page.mouse.up()
+await page.waitForTimeout(140)
+await deck.screenshot({ path: `${dir}/v8stack-advancing${sfx}.png` })
+await page.waitForTimeout(800)
+await page.goBack().catch(() => {})
+await browser.close()

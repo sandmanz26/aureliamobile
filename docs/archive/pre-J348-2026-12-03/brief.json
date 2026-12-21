@@ -1,0 +1,207 @@
+{
+  "briefVersion": "pb-0.1",
+  "purpose": "wellness",
+  "chapterId": "CH-SF-PHY-01-007",
+  "stateFlipId": "SF-PHY-01",
+  "chapterNumber": 7,
+  "step": "X",
+  "causalLayer": "mood",
+  "durationS": 240,
+  "listener": {
+    "scoreBefore": 38.73,
+    "expectedScoreAfter": 41.02,
+    "locale": "en",
+    "context": "Sleep cohort persona; minutes a day and top helper from the person’s profile (synthetic until real accounts)"
+  },
+  "layers": {
+    "script": {
+      "media": "script",
+      "enabled": true,
+      "supplier": "llm",
+      "akps": [
+        {
+          "id": "WS-BL-02",
+          "uId": "WL-MET-126",
+          "name": "Relaxation Routines",
+          "role": "Leads"
+        },
+        {
+          "id": "WS-F11",
+          "uId": "WL-MET-183",
+          "name": "Breathing Techniques",
+          "role": "Supports"
+        }
+      ],
+      "spec": {
+        "words": 225,
+        "wpm": 105,
+        "phases": 4,
+        "format": "plain text with phase markers",
+        "tone": "warm, invitational, second person"
+      },
+      "costUsd": 0.01335
+    },
+    "voice": {
+      "media": "voice",
+      "enabled": true,
+      "supplier": "tts",
+      "akps": [
+        {
+          "id": "WN-PC03",
+          "uId": "WL-TEC-108",
+          "name": "110 words a minute",
+          "role": "Voice"
+        }
+      ],
+      "spec": {
+        "persona": "calm female, 40s, neutral accent (draft)",
+        "wpm": 105,
+        "pitch": "low",
+        "silenceS": 112,
+        "format": "wav 48 kHz mono",
+        "loudnessLufs": -19
+      },
+      "costUsd": 0.1008
+    },
+    "music": {
+      "media": "music",
+      "enabled": true,
+      "supplier": "music-generation",
+      "akps": [
+        {
+          "id": "WM-MM4",
+          "uId": "WL-MEC-024",
+          "name": "Tempo slowing",
+          "role": "Music"
+        }
+      ],
+      "spec": {
+        "outcome": "lower arousal",
+        "bpmStart": 66,
+        "bpmEnd": 52,
+        "key": "D major, drones",
+        "instrumentation": "soft pads, low piano, no percussion",
+        "vocals": false,
+        "lengthS": 245,
+        "duckUnderSpeechDb": -18,
+        "gainInSilenceDb": -8
+      },
+      "costUsd": 0.08
+    },
+    "image": {
+      "media": "image",
+      "enabled": true,
+      "supplier": "image-generation",
+      "akps": [
+        {
+          "id": "WI-LFT1",
+          "uId": "WL-TEC-078",
+          "name": "Low-key lighting",
+          "role": "Image"
+        }
+      ],
+      "spec": {
+        "images": 4,
+        "aspect": "3:4 cover, 9:16 player",
+        "palette": "deep blue, warm amber",
+        "text": false,
+        "faces": false
+      },
+      "costUsd": 0.0335
+    },
+    "video": {
+      "media": "video",
+      "enabled": false,
+      "supplier": "video-generation",
+      "akps": [],
+      "spec": {
+        "reason": "audio-first MVP; sleep chapters never have video"
+      },
+      "costUsd": 0
+    }
+  },
+  "timeline": [
+    {
+      "phase": "arrive",
+      "startS": 0,
+      "endS": 36,
+      "words": 54,
+      "wpm": 105,
+      "musicBpm": 66,
+      "duckDb": -18,
+      "image": "Dim room, warm lamp low in frame"
+    },
+    {
+      "phase": "practise",
+      "startS": 36,
+      "endS": 156,
+      "words": 116,
+      "wpm": 105,
+      "musicBpm": 60,
+      "duckDb": -18,
+      "image": "Slow tide at dusk, low-key light"
+    },
+    {
+      "phase": "settle",
+      "startS": 156,
+      "endS": 216,
+      "words": 42,
+      "wpm": 105,
+      "musicBpm": 56,
+      "duckDb": -18,
+      "image": "Moonlit water, almost dark"
+    },
+    {
+      "phase": "close",
+      "startS": 216,
+      "endS": 240,
+      "words": 13,
+      "wpm": 105,
+      "musicBpm": 52,
+      "duckDb": -18,
+      "image": "Near black, one soft light"
+    }
+  ],
+  "safety": {
+    "contentRules": [
+      "No medical claims or diagnosis",
+      "No instructions that conflict with a clinician’s",
+      "Invite, never command; the listener may stop at any time",
+      "No real people’s faces or voices cloned without consent"
+    ],
+    "stopIf": [
+      "Person reports crisis or self-harm → stop generation and show support resources",
+      "Supplier safety filter flags output → no retry with the same prompt"
+    ],
+    "ageMin": 18
+  },
+  "cost": {
+    "byMedia": {
+      "script": 0.01335,
+      "voice": 0.1008,
+      "music": 0.08,
+      "image": 0.0335,
+      "video": 0
+    },
+    "totalUsd": 0.22765
+  },
+  "checkIn": {
+    "when": "The morning after the chapter, before the next one (about 20 seconds).",
+    "questionIds": [
+      "latency",
+      "wakings",
+      "hours",
+      "energy"
+    ]
+  },
+  "prompt": "DRAFT PROMPT, NOT SENT. Sleep StateFlip (SF-PHY-01), chapter 7.\nGoal: calm the evening and lower arousal before bed. Heading for step X. The listener's sleep score is 38.7 of 100.\nLength: 4 minutes, spoken slowly (about 105 words a minute).\n1. Script: write it around Relaxation Routines [WS-BL-02]; Breathing Techniques [WS-F11].\n2. Voice: read it as 110 words a minute [WN-PC03].\n3. Music: underscore with Tempo slowing [WM-MM4].\n4. Image: one cover in the style of Low-key lighting [WI-LFT1].\n5. Video: none (audio-first MVP).\nClose by inviting tomorrow morning's check-in."
+}
+voice wellness: 1p63 2p30 3p13 4p8 5p0 6m0
+voice brand: 1p30 2m0 3m0 4m0 5p0 6m0
+music wellness: 1p41 2p52 3p80 4m0 5p0 6m0
+music brand: 1p10 2m0 3m0 4m0 5p0 6m0
+image wellness: 1p36 2p50 3p52 4p0 5m0
+image brand: 1p30 2m0 3m0 4p0 5m0
+video wellness: 1p42 2p37 3p29 4p0 5m0
+video brand: 1p0 2p50 3m0 4p0 5m0
+{"steps":22,"exists":0,"partial":17,"missing":5,"akps":533}{"steps":22,"exists":0,"partial":9,"missing":13,"akps":120}

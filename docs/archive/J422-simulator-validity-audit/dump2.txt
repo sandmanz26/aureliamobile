@@ -1,0 +1,31 @@
+== it1 1 missing, 5 partial, 1 exists — top need: Price chat turns in the cost model {"total":45,"byIntent":{"answer":38,"question back":3,"life context":0,"not now":4}}
+chat-cost:33 win-back:24 untested-rules:20 tap-first:14 answer-back:12 unread-signals:6 referral-size:3
+== it2 1 missing, 5 partial, 1 exists — top need: Price chat turns in the cost model {"total":45,"byIntent":{"answer":38,"question back":3,"life context":0,"not now":4}}
+chat-cost:33 win-back:24 untested-rules:20 tap-first:14 answer-back:12 unread-signals:6 referral-size:3
+== it3 2 missing, 8 partial, 1 exists — top need: Price chat turns in the cost model {"total":60,"byIntent":{"answer":45,"question back":2,"life context":8,"not now":5}}
+chat-cost:33 band-hides-drop:30 win-back:24 event-span:20 untested-rules:20 tap-first:14 referral-size:12 untold-event:8 answer-back:8 pattern-persists:8 unread-signals:6
+== it4 2 missing, 9 partial, 1 exists — top need: Price chat turns in the cost model {"total":60,"byIntent":{"answer":45,"question back":2,"life context":8,"not now":5}}
+33 chat-cost missing high 10 861 | 801 coach messages and 60 written replies, none priced; the cost counts 109 chapter builds. | [] 
+    Every AI cost on the board is a floor until a chat turn has a price.
+30 band-hides-drop partial high 3 3 | 3 drops read smaller than felt (Ken ch 7, Lina ch 2, Sofia ch 3); 49 of 83 face or word check-ins read differently. | [] 
+    Ken ch 7: felt 4 → 3, read 4 → 4 / Lina ch 2: felt 1 → 0, read 2 → 2 / Sofia ch 3: felt 4 → 3, read 4 → 4 / A smaller drop can delay the referral rule, which counts falls.
+24 win-back partial medium 4 12 | 4 of 10 stopped after missed days (Lina ch 9, Budi ch 1, Grace ch 1, Hana ch 3); each got the same reminder line. | [] 
+    Just before the stop: an unanswered question 2, a chapter longer than they like 1, night shifts 1. / Reminder lines sent: “Your chapter is waiting whenever you are.”
+20 event-span partial medium 5 12 | 12 chapters on later days of a known event got no change (Maya travel ch 4, Maya deadline week ch 6–9, Tomás deadline week ch 11–12, …). | [{"who":"Maya","ch":3,"text":"in a hotel the next few nights"},{"who":"Tomás","ch":10,"text":"Busy week. Closing. Every deal has to close this week or the numbers fall short. I am on calls from seven. Will try, but expect short replies from me."}] 
+    Maya · Travel: ch 4 without an event action / Maya · Deadline week: ch 6–9 without an event action / Tomás · Deadline week: ch 11–12 without an event action / Ken · A good day: ch 8–9 without an event action / Lina · Shift change: ch 4 without an event action, 1 with a missed day / Arjun · Travel: ch 6–7 without an event action
+20 untested-rules exists medium 10 2 | Never fired: Sustained high stress level, Low energy; no one connects Garmin Connect or Samsung Health. | [] 
+    Sustained high stress level: reads stress.level; given by Garmin Connect / Low energy: reads energy.bodyBattery; given by Garmin Connect, Samsung Health / Reach = people whose StateFlip the rules speak to (Maya, Tomás, Siti, Ken, Lina, Arjun, Sofia, Budi, Grace, Hana).
+14 tap-first partial low 7 18 | Typed questions answered 16 of 43; 18 chapters with a missed day followed an unanswered question (Maya, Tomás, Siti, Ken, Lina, Budi, Grace). | [{"who":"Maya","ch":8,"text":"idk"},{"who":"Maya","ch":22,"text":"no idea tbh"}] 
+    Chapters: Maya ch 1, Maya ch 2, Maya ch 17, Maya ch 19, Maya ch 20, Maya ch 21, Maya ch 27, Tomás ch 7, Tomás ch 16, Siti ch 1, Siti ch 6, Ken ch 1, Ken ch 4, Ken ch 7, Lina ch 6, Lina ch 7, Budi ch 1, Grace ch 1
+12 referral-size partial medium 2 2 | 2 of 4 safety pauses came after 1-point dips that stayed at 4 or above (Maya 8 → 7 → 6, Ken 6 → 5 → 4). | [] 
+    Safety & Scope wrote 0 of 801 messages. / Maya: after-chapter mood falling three check-ins running (8 → 7 → 6) (ch 27) / Siti: after-chapter mood ≤ 2 twice in a row (1, 2) (ch 6) / Ken: after-chapter mood falling three check-ins running (6 → 5 → 4) (ch 17) / Sofia: after-chapter mood falling three check-ins running (8 → 6 → 2) (ch 11)
+8 untold-event missing medium 2 4 | 4 chapters fell in a hard time the app never heard of (Maya: bad news ch 17, Siti: sick child ch 4–6); 2 had a missed day. | [] 
+    Maya · Bad news: ch 17, not told, not in the calendar, 1 missed / Siti · Sick child: ch 4–6, not told, not in the calendar, 1 missed / Association only: the run cannot say the event caused the miss.
+8 answer-back partial medium 2 2 | 2 questions back, none answered; the next line was the playbook’s. | [{"who":"Maya","ch":22,"text":"kinda. is it weird that the quiet bit felt long"},{"who":"Hana","ch":1,"text":"Queit evening. Is it ok to do it lying in bed?"}] 
+    Maya ch 22: next message “Chapter 23: you lead the settling, I follow. Sleep Optimization, 9 min.” / Hana ch 1: next message “This evening isn’t about fixing low mood. It’s about giving yourself a quiet place to land.”
+8 pattern-persists partial medium 2 27 | Maya: “Tasks still open at 23:00 → racing mind” held 23 of 25 times; Siti: “Late calendar → workload / body clock” held 4 of 6 times; the plan did not change. | [] 
+    Held = the same insight fired again unchanged, so it was not shown again (Iteration 3rd’s “insight once”).
+8 thin-catalogue partial medium 2 2 | sleep · habit: 5 practices in the whole catalogue, under the shortlist of 7 (others 9–71). | [] 
+    sleep · moderate · racing mind · habit: 5 candidates, 4 from the plan / sleep · moderate · body clock · habit: 5 candidates, 4 from the plan / People on those plans: Maya, Lina.
+6 unread-signals partial medium 3 9 | Apple Health (Tomás, Arjun): Heart rate variability, Mindful minutes, State of Mind, Time in daylight given, not read; Google Health Connect (Lina): Mindfulness sessions given, not read. | [] 
+    Only features with a known reason are listed (“No rule yet”, a caveat); sensitive ones we never read are left out.

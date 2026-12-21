@@ -1,0 +1,83 @@
+{
+  "id": "CH-SF-PHY-01-007",
+  "stateFlipId": "SF-PHY-01",
+  "number": 7,
+  "step": "X",
+  "causalLayer": "mood",
+  "minutes": 4,
+  "scoreBefore": 38.73,
+  "layers": {
+    "script": {
+      "media": "script",
+      "akps": [
+        {
+          "id": "WS-BL-02",
+          "name": "Relaxation Routines",
+          "role": "Leads"
+        },
+        {
+          "id": "WS-F11",
+          "name": "Breathing Techniques",
+          "role": "Supports"
+        }
+      ],
+      "cost": 0.0134
+    },
+    "voice": {
+      "media": "voice",
+      "akps": [
+        {
+          "id": "WN-PC03",
+          "name": "110 words a minute",
+          "role": "Voice"
+        }
+      ],
+      "cost": 0.1008
+    },
+    "music": {
+      "media": "music",
+      "akps": [
+        {
+          "id": "WM-MM4",
+          "name": "Tempo slowing",
+          "role": "Music"
+        }
+      ],
+      "cost": 0.08
+    },
+    "image": {
+      "media": "image",
+      "akps": [
+        {
+          "id": "WI-LFT1",
+          "name": "Low-key lighting",
+          "role": "Image"
+        }
+      ],
+      "cost": 0.0335
+    },
+    "video": {
+      "media": "video",
+      "akps": [],
+      "cost": 0,
+      "note": "Audio-first: no video in the MVP."
+    }
+  },
+  "scoreAfter": 41.02,
+  "uplift": 2.29,
+  "progressToTarget": 0.267,
+  "reaches": null,
+  "totalCost": 0.2277,
+  "prompt": "DRAFT PROMPT, NOT SENT. Sleep StateFlip (SF-PHY-01), chapter 7.\nGoal: calm the evening and lower arousal before bed. Heading for step X. The listener's sleep score is 38.7 of 100.\nLength: 4 minutes, spoken slowly (about 105 words a minute).\n1. Script: write it around Relaxation Routines [WS-BL-02]; Breathing Techniques [WS-F11].\n2. Voice: read it as 110 words a minute [WN-PC03].\n3. Music: underscore with Tempo slowing [WM-MM4].\n4. Image: one cover in the style of Low-key lighting [WI-LFT1].\n5. Video: none (audio-first MVP).\nClose by inviting tomorrow morning's check-in.",
+  "checkIn": {
+    "when": "The morning after the chapter, before the next one (about 20 seconds).",
+    "questions": [
+      "latency",
+      "wakings",
+      "hours",
+      "energy"
+    ],
+    "signal": "Sleep score = the four answers, each out of 25. Worse, same or better than before tells the Coach Planner how to re-plan."
+  },
+  "status": "draft"
+}

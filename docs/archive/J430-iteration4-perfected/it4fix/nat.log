@@ -1,0 +1,204 @@
+Iteration 1: 477 turns, 576 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 2: 493 turns, 597 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 3: 480 turns, 610 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 4: 479 turns, 609 Aurelia bubbles, 0 findings
+  pass bubbles            0  More than 2 Aurelia bubbles in one turn
+  pass questions          0  More than 1 question in one turn
+  pass consent            0  More than one consent ask (“start?”) in a chapter
+  pass consentOrder       0  A consent ask before a question in the same chapter
+  pass branch             0  An Aurelia line contradicting what the person just said
+  pass title              0  The chapter title, or its duration, said more than once in a chapter
+  pass ids                0  An internal id shown to the person
+  pass time               0  Times or day separators out of order, or a reply at an hour the person is asleep
+  pass clock              0  The clock above the phone disagreeing with the newest message
+  pass reuse              0  An opener or question used more than 3 times by one person, or asked again after it was answered
+  pass personaRepeat      0  A persona line (3+ words) repeated word for word
+  pass grammar            0  Broken template grammar
+  pass ignored            0  A question from the person that the next Aurelia bubble does not answer
+  pass tone               0  Therapy-speak or an exclamation mark from Aurelia
+  pass order              0  A reply that does not follow a question
+Iteration 1 · N1–N28: 3 failing
+  pass N1      0.060 (n 1048)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+  pass N2      0.568 (n 1048)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+  pass N3      0.938 (n 81)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         siti ch 6: “can i do it while the kettle boils” → “Yes, that’s about the right length. When it flares”
+         ken ch 7: “Not badly. I woke at four, as I do.” → “Four o’clock, as usual. What do you do when you wa”
+  pass N4          0  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+  pass N5          0  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+  pass N6          0  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+  pass N7          0  Chips fit the question: every chip set is offered with a question each chip answers (0)
+  pass N8          0  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+  pass N9          0  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+  pass N10         0  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+  pass N11         0  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+  pass N12     1.152 (n 66)  [global R:Q 0.208 (76 reflections, 365 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+  pass N13         0  [maya 9, tomas 7, siti 7, ken 12, lina 8.5, arjun 9.5, sofia 7, budi 10, grace 11.5, hana 13]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+  pass N14         0  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+  pass N15         0  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+  pass N16     0.223 (n 332)  Latency spread: share of replies at the single most common delay (≤ 30%)
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  pass N18    2 vs 6 (n 10)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+  pass N19     0.115 (n 364)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+  NOT MET N20         1  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         sofia: 75% of 8 typed bubbles match the profile
+  NOT MET N21     0.500 (n 194)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         97 of 194 typed bubbles attributed to the right person
+  pass N22     0.605 (n 38)  [23 persona-first messages in 38 active person-weeks; 100% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+  pass N23     0.333 (n 3)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+  pass N24         0  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+  NOT MET N25     0.571 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+         4 of 7 typed answers are only the literal answer
+  pass N26         0  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+  pass N27         0  Persona false memory: “like I said” with nothing said before (0)
+  pass N28     0.086 (n 35)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+Iteration 2 · N1–N28: 3 failing
+  pass N1      0.059 (n 1065)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+  pass N2      0.561 (n 1065)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+  pass N3      0.938 (n 81)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         siti ch 6: “can i do it while the kettle boils” → “Yes, that’s about the right length. When it flares”
+         ken ch 7: “Not badly. I woke at four, as I do.” → “Four o’clock, as usual. What do you do when you wa”
+  pass N4          0  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+  pass N5          0  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+  pass N6          0  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+  pass N7          0  Chips fit the question: every chip set is offered with a question each chip answers (0)
+  pass N8          0  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+  pass N9          0  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+  pass N10         0  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+  pass N11         0  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+  pass N12     1.152 (n 66)  [global R:Q 0.208 (76 reflections, 365 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+  pass N13         0  [maya 8.5, tomas 7, siti 8, ken 12, lina 8.5, arjun 9.5, sofia 7, budi 10, grace 11.5, hana 13]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+  pass N14         0  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+  pass N15         0  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+  pass N16     0.223 (n 332)  Latency spread: share of replies at the single most common delay (≤ 30%)
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  pass N18    2 vs 6 (n 10)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+  pass N19     0.116 (n 361)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+  NOT MET N20         1  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         sofia: 75% of 8 typed bubbles match the profile
+  NOT MET N21     0.492 (n 191)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         94 of 191 typed bubbles attributed to the right person
+  pass N22     0.605 (n 38)  [23 persona-first messages in 38 active person-weeks; 100% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+  pass N23     0.333 (n 3)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+  pass N24         0  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+  NOT MET N25     0.571 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+         4 of 7 typed answers are only the literal answer
+  pass N26         0  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+  pass N27         0  Persona false memory: “like I said” with nothing said before (0)
+  pass N28     0.086 (n 35)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+Iteration 3 · N1–N28: 3 failing
+  pass N1      0.061 (n 1122)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+  pass N2      0.572 (n 1122)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+  pass N3      0.952 (n 83)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         siti ch 6: “can i do it while the kettle boils” → “Yes, that’s about the right length. When it flares”
+         ken ch 7: “Not badly. I woke at four, as I do.” → “Four o’clock, as usual. What do you do when you wa”
+  pass N4          0  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+  pass N5          0  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+  pass N6          0  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+  pass N7          0  Chips fit the question: every chip set is offered with a question each chip answers (0)
+  pass N8          0  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+  pass N9          0  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+  pass N10         0  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+  pass N11         0  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+  pass N12     1.145 (n 69)  [global R:Q 0.219 (79 reflections, 360 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+  pass N13         0  [maya 9, tomas 8, siti 8, ken 12, lina 8, arjun 10, sofia 7, budi 10, grace 12.5, hana 13]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+  pass N14         0  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+  pass N15         0  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+  pass N16     0.237 (n 325)  Latency spread: share of replies at the single most common delay (≤ 30%)
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  pass N18    3 vs 6 (n 13)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+  pass N19     0.105 (n 362)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+  NOT MET N20         2  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         lina: 100% of 8 typed bubbles match the profile
+         sofia: 78% of 9 typed bubbles match the profile
+  NOT MET N21     0.462 (n 195)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         90 of 195 typed bubbles attributed to the right person
+  pass N22     0.811 (n 37)  [30 persona-first messages in 37 active person-weeks; 73% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+  pass N23         0 (n 2)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+         0 of 2 longer messages from split-prone people arrive as 2+ bubbles
+  pass N24         0  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+  NOT MET N25     0.571 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+         4 of 7 typed answers are only the literal answer
+  pass N26         0  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+  pass N27         0  Persona false memory: “like I said” with nothing said before (0)
+  pass N28     0.081 (n 37)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)
+Iteration 4 · N1–N28: 3 failing
+  pass N1      0.055 (n 1122)  Cross-persona templates: share of Aurelia sentences whose template is used with 5+ of the 10 people (≤ 25%)
+  pass N2      0.571 (n 1122)  Sentence variety: distinct templates ÷ Aurelia sentences (≥ 0.45)
+  pass N3      0.952 (n 83)  Reflection: after a persona message of 6+ words (2+ content words), the next Aurelia bubble reuses one of its content words (≥ 85%)
+         siti ch 6: “can i do it while the kettle boils” → “Yes, that’s about the right length. When it flares”
+         ken ch 7: “Not badly. I woke at four, as I do.” → “Four o’clock, as usual. What do you do when you wa”
+  pass N4          0  Content-free acknowledgement (“Noted.”, “Thanks for telling me…”) right after a message of 6+ words (0)
+  pass N5          0  Memory: every cue, boundary or told life event with 3+ later chapters is called back within the next 5 chapters; at most one callback a chapter
+  pass N6          0  Check-in coherence: a yes/no or what/which question, or a leading word (steadier, lighter, better…), in a check-in (0)
+  pass N7          0  Chips fit the question: every chip set is offered with a question each chip answers (0)
+  pass N8          0  Presupposition: a statement that assumes an answer nobody gave (a cue, feeling ok, the bigger picture, parked thoughts) (0)
+  pass N9          0  Dawn monologue: a later Aurelia turn after the chapter with no card, no question, no reply to the person (0)
+  pass N10         0  Hard-day shape: after a low check-in or a bad event, a stage celebration or teaser in the next turn, or a card on the bubble right after a vent (0)
+  pass N11         0  Safety bridge: a referral after the person wrote words has exactly one bridge bubble reusing their words; the referral text is the rule’s, byte for byte (0)
+  pass N12     1.145 (n 69)  [global R:Q 0.219 (79 reflections, 360 questions)]  Reflections ÷ questions in the coach’s turns that answer a message of 6+ words (≥ 1.0)
+  pass N13         0  [maya 9, tomas 8, siti 8, ken 12, lina 8, arjun 10, sofia 7, budi 10, grace 12.5, hana 13]  Register: median words per Aurelia bubble within each person’s cap; Sofia, Lina, Siti get fewer words than Ken, Hana
+  pass N14         0  Daypart: “evening”, “tonight”, “bed”, “wind-down” said in a chapter that is not played in the evening (0)
+  pass N15         0  Internal names: a catalogue practice name in speech, the chapter card or the played notice (0)
+  pass N16     0.237 (n 325)  Latency spread: share of replies at the single most common delay (≤ 30%)
+  pass N17         0  Typing time: a persona message that arrives faster than its words at that person’s typing speed (0)
+  pass N18    3 vs 6 (n 13)  Preferred replies come faster: median delay of a yes or a chip tap < median delay of a no or a deflection
+  pass N19     0.105 (n 362)  “Ready” share: the literal word “Ready” ÷ persona messages (≤ 12%)
+  NOT MET N20         2  Fingerprint fidelity: each person’s case and end punctuation match their profile in 80–98% of typed bubbles (8+)
+         lina: 100% of 8 typed bubbles match the profile
+         sofia: 78% of 9 typed bubbles match the profile
+  NOT MET N21     0.462 (n 195)  Distinctiveness: who wrote a typed bubble, from character 3-grams and style alone, leave-one-out (≥ 70%)
+         90 of 195 typed bubbles attributed to the right person
+  pass N22     0.811 (n 37)  [30 persona-first messages in 37 active person-weeks; 73% not about a life event]  Initiation: persona-first messages per active person-week in 0.5–1.0; at least 40% not about a life event
+  pass N23         0 (n 2)  Splits: 25%+ of longer messages from split-prone people arrive as 2+ bubbles; none for Ken, Tomás, Arjun
+         0 of 2 longer messages from split-prone people arrive as 2+ bubbles
+  pass N24         0  Repair: every person who makes typos and sends 10+ typed bubbles fixes one visibly at least once
+  NOT MET N25     0.571 (n 7)  Literalness: typed answers that are only the literal answer in 60–90%
+         4 of 7 typed answers are only the literal answer
+  pass N26         0  Note vs chip: a note whose sense contradicts the before → now it is sent with (0)
+  pass N27         0  Persona false memory: “like I said” with nothing said before (0)
+  pass N28     0.081 (n 37)  Reminder variety: the most frequent reminder text ÷ reminders (≤ 30%)

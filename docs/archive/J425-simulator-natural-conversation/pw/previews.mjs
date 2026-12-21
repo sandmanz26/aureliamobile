@@ -1,0 +1,12 @@
+import { open, signIn, go, OUT } from './lib.mjs'
+const { browser, page } = await open({ w: 402, h: 874 })
+await signIn(page)
+await go(page, '/home'); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(800)
+await page.screenshot({ path: `${OUT}/prev-create-start.png` })
+await go(page, '/explore'); await page.locator('.u-ask-fab-button').click(); await page.waitForTimeout(600)
+await page.keyboard.type('Something for a restless night')
+await page.screenshot({ path: `${OUT}/prev-ask-fab.png` })
+await page.keyboard.press('Escape')
+await go(page, '/wellness'); await page.locator('[data-v15-part="others"]').scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 120)); await page.waitForTimeout(600)
+await page.screenshot({ path: `${OUT}/prev-progress-others.png` })
+await browser.close()

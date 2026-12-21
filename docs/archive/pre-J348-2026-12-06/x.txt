@@ -1,0 +1,151 @@
+ms 2435
+base {"pw0":0.48778358250000003,"s4w":0.6736071087055503,"k":28,"ch":[{"offer":"B2C subscription","mix":0.7076923076923077,"convRel":0.9035788228334812,"revenue":82.50425531914888,"cost":15.931968085106378},{"offer":"B2B seat","mix":0.14358974358974358,"convRel":1.113338192419825,"revenue":57.5,"cost":15.633404255319148},{"offer":"B2B2C partner","mix":0.14871794871794872,"convRel":1.3494018296973962,"revenue":73.85593220338984,"cost":16.819152542372883}]}
+ev {"n2":975,"n3":1000,"language":{"v2":0.02,"v3":0.02,"lift":0.02},"trust":{"v2":0.003,"v3":0.003,"lift":0.005,"raw":0.003},"journey":{"v2":0.02325039937839947,"v3":0.023612245887445982,"lift":0.025},"objections":[{"objection":"language","label":"Not in my language","v2":330,"v3":338,"feature":"bahasa","how":"The engine cuts the chance to buy to 0.3× for a person who does not read English; Bahasa removes that cut."},{"objection":"not now","label":"Not now","v2":197,"v3":224,"feature":null,"how":"No candidate feature answers it: these buyers like the offer and still do not buy. The largest gap after language."},{"objection":"trust","label":"I don’t trust it yet","v2":109,"v3":97,"feature":"creator-voice","how":"One state warmer for a Doubtful or Wary buyer, the step a partner gives. The plain data line answers the same buyers, so they are counted once, here."},{"objection":"price","label":"Too expensive for me","v2":45,"v3":52,"feature":null,"how":"No price on the ladder fits them. A cheaper tier is a pricing decision, not one of the 13 features."},{"objection":"time","label":"Takes too long","v2":0,"v3":0,"feature":null,"how":"No buyer objects on time: every journey fits within 90 days at their minutes a day. The calendar and adaptive chapters stay assumptions."},{"objection":"fit","label":"Not sure it works for me","v2":0,"v3":0,"feature":null,"how":"No buyer objects on fit: every chance shown is above 40%."}]}
+count {"features":13,"floor":1,"fromRuns":2,"assumedOnly":10}{"features":13,"floor":1,"fromRuns":4,"assumedOnly":8}
+mvp need-help,persist,progress-upgrade,checkin-once,refund,calendar,free-week | need-help,persist,progress-upgrade,checkin-once,refund,calendar,free-week | top3 persist,progress-upgrade,checkin-once
+rankD persist#1(live1) progress-upgrade#2(live2) checkin-once#3(live3) calendar#4(live4) adaptive#5(live5) free-week#6(live6) refund#7(live7) sf-journey#8(live8) chapter-preview#9(live9) bahasa#10(live12) creator-voice#11(live10) data-line#12(live11) need-help#13(live13)
+live none: all=0 fn={"wellness":0.166,"product":0,"business":0} live=4.21/12
+   w-chance 0.419/0.488/0.555 ch=0.166
+   w-cost 19.250/26.463/34.388 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.753/0.889/0.938 ch=0.9875
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.470/0.545/0.623 ch=0.1755
+   p-r4 0.021/0.026/0.031 ch=0
+   p-good 0.013/0.019/0.025 ch=null
+   b-trial 0.377/0.472/0.528 ch=null
+   b-pay 0.038/0.050/0.064 ch=0
+   b-paid 0.016/0.024/0.030 ch=null
+   b-months 5.773/6.869/8.487 ch=null
+   b-cac 26.508/35.957/54.419 ch=null
+   b-ltv 27.597/34.751/44.578 ch=null
+   b-ratio 0.603/0.966/1.436 ch=0
+derived none: all=0 fn={"wellness":0.166,"product":0,"business":0} live=4.21/12
+   w-chance 0.419/0.488/0.555 ch=0.166
+   w-cost 19.250/26.463/34.388 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.753/0.889/0.938 ch=0.9875
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.470/0.545/0.623 ch=0.1755
+   p-r4 0.021/0.026/0.031 ch=0
+   p-good 0.013/0.019/0.025 ch=null
+   b-trial 0.377/0.472/0.528 ch=null
+   b-pay 0.038/0.050/0.064 ch=0
+   b-paid 0.016/0.024/0.030 ch=null
+   b-months 5.773/6.869/8.487 ch=null
+   b-cac 26.508/35.957/54.419 ch=null
+   b-ltv 27.597/34.751/44.578 ch=null
+   b-ratio 0.603/0.966/1.436 ch=0
+live top3: all=0 fn={"wellness":0.166,"product":0.013,"business":0} live=4.322/12
+   w-chance 0.419/0.488/0.555 ch=0.166
+   w-cost 19.250/26.463/34.388 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.753/0.889/0.938 ch=0.9875
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.470/0.545/0.623 ch=0.1755
+   p-r4 0.024/0.053/0.079 ch=0.5825
+   p-good 0.017/0.038/0.065 ch=null
+   b-trial 0.377/0.472/0.528 ch=null
+   b-pay 0.041/0.062/0.088 ch=0
+   b-paid 0.017/0.029/0.041 ch=null
+   b-months 6.088/7.260/9.052 ch=null
+   b-cac 19.611/29.026/50.353 ch=null
+   b-ltv 28.974/36.727/47.179 ch=null
+   b-ratio 0.707/1.265/1.980 ch=0.0065
+derived top3: all=0 fn={"wellness":0.166,"product":0.013,"business":0} live=4.322/12
+   w-chance 0.419/0.488/0.555 ch=0.166
+   w-cost 19.250/26.463/34.388 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.753/0.889/0.938 ch=0.9875
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.470/0.545/0.623 ch=0.1755
+   p-r4 0.024/0.053/0.079 ch=0.5825
+   p-good 0.017/0.038/0.065 ch=null
+   b-trial 0.377/0.472/0.528 ch=null
+   b-pay 0.041/0.062/0.088 ch=0
+   b-paid 0.017/0.029/0.041 ch=null
+   b-months 6.088/7.260/9.052 ch=null
+   b-cac 19.611/29.026/50.353 ch=null
+   b-ltv 28.974/36.727/47.179 ch=null
+   b-ratio 0.707/1.265/1.980 ch=0.0065
+live mvp: all=0 fn={"wellness":0.166,"product":0.013,"business":0.0015} live=4.5205/12
+   w-chance 0.419/0.488/0.555 ch=0.166
+   w-cost 19.250/26.463/34.388 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.773/0.914/0.968 ch=0.994
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.470/0.545/0.623 ch=0.1755
+   p-r4 0.026/0.055/0.082 ch=0.5895
+   p-good 0.018/0.040/0.067 ch=null
+   b-trial 0.386/0.486/0.545 ch=null
+   b-pay 0.049/0.083/0.118 ch=0.0035
+   b-paid 0.022/0.040/0.058 ch=null
+   b-months 6.106/7.273/9.093 ch=null
+   b-cac 14.025/21.111/39.596 ch=null
+   b-ltv 29.012/36.793/47.382 ch=null
+   b-ratio 0.884/1.743/2.766 ch=0.065
+derived mvp: all=0 fn={"wellness":0.166,"product":0.013,"business":0.0015} live=4.5205/12
+   w-chance 0.419/0.488/0.555 ch=0.166
+   w-cost 19.250/26.463/34.388 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.773/0.914/0.968 ch=0.994
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.470/0.545/0.623 ch=0.1755
+   p-r4 0.026/0.055/0.082 ch=0.5895
+   p-good 0.018/0.040/0.067 ch=null
+   b-trial 0.386/0.486/0.545 ch=null
+   b-pay 0.049/0.083/0.118 ch=0.0035
+   b-paid 0.022/0.040/0.058 ch=null
+   b-months 6.106/7.273/9.093 ch=null
+   b-cac 14.025/21.111/39.596 ch=null
+   b-ltv 29.012/36.793/47.382 ch=null
+   b-ratio 0.884/1.743/2.766 ch=0.065
+live all: all=0 fn={"wellness":0.2705,"product":0.017,"business":0.054} live=4.937/12
+   w-chance 0.430/0.503/0.576 ch=0.2705
+   w-cost 18.667/25.674/33.535 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.819/0.962/1.000 ch=0.9985
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.480/0.557/0.636 ch=0.2405
+   p-r4 0.026/0.057/0.085 ch=0.597
+   p-good 0.019/0.042/0.071 ch=null
+   b-trial 0.406/0.511/0.568 ch=null
+   b-pay 0.062/0.102/0.145 ch=0.074
+   b-paid 0.029/0.052/0.074 ch=null
+   b-months 6.088/7.256/9.053 ch=null
+   b-cac 10.836/16.331/30.696 ch=null
+   b-ltv 29.357/36.998/47.626 ch=null
+   b-ratio 1.187/2.266/3.569 ch=0.205
+derived all: all=0 fn={"wellness":0.2705,"product":0.017,"business":0.095} live=5.039/12
+   w-chance 0.430/0.503/0.576 ch=0.2705
+   w-cost 18.667/25.674/33.535 ch=0
+   w-days 56.293/65.000/73.833 ch=null
+   p-activation 0.819/0.962/1.000 ch=0.9985
+   p-completion 0.459/0.531/0.607 ch=0.125
+   p-felt 0.480/0.557/0.636 ch=0.2405
+   p-r4 0.026/0.057/0.085 ch=0.597
+   p-good 0.019/0.042/0.071 ch=null
+   b-trial 0.406/0.511/0.568 ch=null
+   b-pay 0.069/0.110/0.154 ch=0.123
+   b-paid 0.032/0.056/0.078 ch=null
+   b-months 6.088/7.256/9.053 ch=null
+   b-cac 10.194/15.146/27.292 ch=null
+   b-ltv 29.357/36.998/47.626 ch=null
+   b-ratio 1.290/2.443/3.832 ch=0.2725
+alone [{"id":"sf-journey","chanceAll":0,"liveReached":4.21},{"id":"chapter-preview","chanceAll":0,"liveReached":4.2135},{"id":"free-week","chanceAll":0,"liveReached":4.2165},{"id":"creator-voice","chanceAll":0,"liveReached":4.216},{"id":"refund","chanceAll":0,"liveReached":4.21},{"id":"progress-upgrade","chanceAll":0,"liveReached":4.21},{"id":"persist","chanceAll":0,"liveReached":4.2955},{"id":"checkin-once","chanceAll":0,"liveReached":4.21},{"id":"data-line","chanceAll":0,"liveReached":4.212},{"id":"bahasa","chanceAll":0,"liveReached":4.2125},{"id":"adaptive","chanceAll":0,"liveReached":4.3795},{"id":"calendar","chanceAll":0,"liveReached":4.21},{"id":"need-help","chanceAll":0,"liveReached":4.21}]
+drv {"w-chance":["w-chance:0.244"],"w-cost":["cpc:21.170","w-chance:14.114","played:13.232"],"w-days":["days:32.500"],"p-activation":["f-activation:0.333"],"p-completion":["f-completion:0.266"],"p-felt":["f-felt:0.273"],"p-r4":["f-d30:0.013","w-chance:0.013"],"p-good":["w-chance:0.019","s4w:0.010","f-d30:0.009"],"b-trial":["f-completion:0.236","f-activation:0.177"],"b-pay":["stated:0.040","b-paid:0.025"],"b-paid":["stated:0.019","b-paid:0.012","f-completion:0.012"],"b-months":["churn:5.349","f-completion:0.189","f-d30:0.176"],"b-cac":["stated:34.245","cpv-B2C:23.856","b-paid:19.177"],"b-ltv":["churn:27.060","rev-B2C:15.100","cpc:7.355"],"b-ratio":["stated:0.773","churn:0.753","cpv-B2C:0.720"]}
+p ms 36
+value 76.77142857142854 costRep 16.327525560751152
+Sleep (SF-PHY-01): cpc=0.470 cpf=26.46 pts/st=33.8 per$1000 {"points":2620.4390987609554,"flips":37.78844551969317,"sessions":3580.3808386900237} s1000 {"cost":279.2998971488955,"chapters":594.4131889308766,"listens":1253.2498602548403,"points":731.8883707688794,"flips":10.554308947066946,"value":1661.1247375275063} f1000 {"cost":26463.115543582157,"chapters":56319.479741595445,"sessions":94748.03182428169,"sessionsProposal":115155.30021720388,"listens":118742.95764320217,"points":69344.98264543146,"value":157388.29949535773} starters 90
+Whole catalogue: cpc=0.470 cpf=16.21 pts/st=19.4 per$1000 {"points":2230.17827503212,"flips":61.67295396105859,"sessions":4532.965483775505} s1000 {"cost":220.6061360006431,"chapters":469.4996243695517,"listens":1127.3517268881708,"points":491.9910118474154,"flips":13.60543206909469,"value":1947.851170876634} f1000 {"cost":16214.563042195416,"chapters":34508.248028082824,"sessions":73500.05460477377,"sessionsProposal":91657.32264348798,"listens":82860.41348506657,"points":36161.366235842936,"value":143167.16742140512} starters 6788
+Mental: cpc=0.470 cpf=17.52 pts/st=20.8 per$1000 {"points":2236.1958907652993,"flips":57.07162855889659,"sessions":4433.089764230172} s1000 {"cost":225.57630302657654,"chapters":480.0772610302241,"listens":1142.8039142577368,"points":504.43280188205836,"flips":12.874006978021878,"value":1866.0232745607325} f1000 {"cost":17521.84097862256,"chapters":37290.43038812996,"sessions":77675.89389280045,"sessionsProposal":96675.59730243005,"listens":88768.31558416098,"points":39182.2687950388,"value":144945.0258762755} starters 1717
+Emotional: cpc=0.470 cpf=14.47 pts/st=17.0 per$1000 {"points":2165.6941070452194,"flips":69.09468082247972,"sessions":4744.467930371151} s1000 {"cost":210.77179036212223,"chapters":448.5699183019362,"listens":1094.258455845366,"points":456.46722431861843,"flips":14.56320958145344,"value":2061.5549425481595} f1000 {"cost":14472.894122909873,"chapters":30801.583661420325,"sessions":68666.18202580299,"sessionsProposal":85811.48126549872,"listens":75138.550312352,"points":31343.861513875298,"value":141559.10694120574} starters 797
+Relational: cpc=0.470 cpf=14.66 pts/st=17.6 per$1000 {"points":2233.3495574501476,"flips":68.20647057609833,"sessions":4699.021763355928} s1000 {"cost":212.81025080544083,"chapters":452.90822198550865,"listens":1103.2349919812946,"points":475.27967945718626,"flips":14.515036109853407,"value":2070.733109710009} f1000 {"cost":14661.3655794474,"chapters":31202.69343856856,"sessions":68894.07593834083,"sessionsProposal":86585.86962366352,"listens":76006.35531539415,"points":32743.95432847368,"value":142661.24410839804} starters 1642
+Meaning and purpose: cpc=0.470 cpf=12.25 pts/st=14.9 per$1000 {"points":2181.7969845677962,"flips":81.65730975103685,"sessions":4989.611147524409} s1000 {"cost":200.41641932280618,"chapters":426.5313526423117,"listens":1065.0138830083035,"points":437.26793933637356,"flips":16.36546563183607,"value":2245.929352245559} f1000 {"cost":12246.30107272549,"chapters":26062.891349242862,"sessions":61104.28034841122,"sessionsProposal":76001.2361082455,"listens":65076.90688228941,"points":26718.942752581843,"value":137235.89678233827} starters 1150
+Physical: cpc=0.470 cpf=20.74 pts/st=24.5 per$1000 {"points":2270.6608146827775,"flips":48.220555006754125,"sessions":4190.362846530067} s1000 {"cost":238.6428184442487,"chapters":507.88575353923636,"listens":1184.1799507564192,"points":541.876896546812,"flips":11.507489153757732,"value":1697.336862030053} f1000 {"cost":20738.044177631982,"chapters":44135.23634505343,"sessions":86899.92983164823,"sessionsProposal":107883.377152358,"listens":102905.15462877748,"points":47089.064287309266,"value":147498.4542110816} starters 1482
+Lean Whole catalogue: cpc=0.026 cpf=0.89 pts/st=19.4 per$1000 {"points":40813.819416781414,"flips":1128.6581140379312,"sessions":82956.43301190894} s1000 {"cost":12.054520230594335,"chapters":469.4996243695517,"listens":1127.3517268881708,"points":491.9910118474154,"flips":13.60543206909469,"value":1947.851170876634} f1000 {"cost":886.0078951830338,"chapters":34508.248028082824,"sessions":73500.05460477377,"sessionsProposal":91657.32264348798,"listens":82860.41348506657,"points":36161.366235842936,"value":143167.16742140512} starters 6788
+Balanced Whole catalogue: cpc=0.470 cpf=16.21 pts/st=19.4 per$1000 {"points":2230.17827503212,"flips":61.67295396105859,"sessions":4532.965483775505} s1000 {"cost":220.6061360006431,"chapters":469.4996243695517,"listens":1127.3517268881708,"points":491.9910118474154,"flips":13.60543206909469,"value":1947.851170876634} f1000 {"cost":16214.563042195416,"chapters":34508.248028082824,"sessions":73500.05460477377,"sessionsProposal":91657.32264348798,"listens":82860.41348506657,"points":36161.366235842936,"value":143167.16742140512} starters 6788
+Premium Whole catalogue: cpc=2.187 cpf=75.46 pts/st=19.4 per$1000 {"points":479.2065928801724,"flips":13.251894017355617,"sessions":974.0149338923129} s1000 {"cost":1026.6783035901171,"chapters":469.4996243695517,"listens":1127.3517268881708,"points":491.9910118474154,"flips":13.60543206909469,"value":1947.851170876634} f1000 {"cost":75460.91137541011,"chapters":34508.248028082824,"sessions":73500.05460477377,"sessionsProposal":91657.32264348798,"listens":82860.41348506657,"points":36161.366235842936,"value":143167.16742140512} starters 6788
+Stage 1 Sleep at Stage 1: cpc=0.470 cpf=26.46 pts/st=33.8 per$1000 {"points":2620.4390987609554,"flips":37.78844551969317,"sessions":3580.3808386900237} s1000 {"cost":279.2998971488955,"chapters":594.4131889308766,"listens":1253.2498602548403,"points":731.8883707688794,"flips":10.554308947066946,"value":1661.1247375275063} f1000 {"cost":26463.115543582157,"chapters":56319.479741595445,"sessions":94748.03182428169,"sessionsProposal":115155.30021720388,"listens":118742.95764320217,"points":69344.98264543146,"value":157388.29949535773} starters 90
+Stage 2 Sleep at Stage 2: cpc=0.273 cpf=9.08 pts/st=38.5 per$1000 {"points":6309.408898902388,"flips":110.15698607454169,"sessions":6144.857845833156} s1000 {"cost":162.73769468533803,"chapters":597.1422872383081,"listens":1255.8464061517482,"points":1026.7786590345315,"flips":17.926693967255797,"value":2047.3518417655139} f1000 {"cost":9077.953524648125,"chapters":33310.22933336314,"sessions":55782.73394004278,"sessionsProposal":67797.47663482124,"listens":70054.54594392187,"points":57276.52075223717,"value":114206.88307086223} starters 90
+Stage 3 Sleep at Stage 3: cpc=0.122 cpf=2.51 pts/st=41.7 per$1000 {"points":21053.82401948266,"flips":397.81696736403165,"sessions":13602.206203435519} s1000 {"cost":73.51748569635926,"chapters":601.7761327387337,"listens":1266.1168009896455,"points":1547.8242062059817,"flips":29.24650320795422,"value":2846.89782196329} f1000 {"cost":2513.7188255847486,"chapters":20576.0028287781,"sessions":34192.12180306151,"sessionsProposal":41556.57880679781,"listens":43291.219876340554,"points":52923.393788321926,"value":97341.47708943934} starters 90

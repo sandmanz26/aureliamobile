@@ -1,0 +1,136 @@
+Proactive Causal AI Coach: 1–15 Chapter
+   aurelia · product & engineering blueprint                          AURELI A.CARE · PRODUCTION ARCHITECTURE
+
+
+
+
+Production Blueprint
+Guiding End Users From Mental Fog to Mental Clarity Without Choice Overload
+
+
+
+
+   Core Design Principle: Instead of waiting passively for user prompts like a static content library,
+   Aurelia runs a Proactive Coach Loop. One unified front-stage guide orchestrates six specialized
+   back-stage agents across a 1-to-15 chapter arc—automatically queuing Chapter N+1 , running
+   lightweight Lego calibrations, and verifying causal State-Flips ( Mental Fog → Mental Clarity ) at
+   $0.55/flip Stage 3 target compute.
+
+
+
+1. System Architecture: 1 Front-Stage Coach, 6 Back-Stage Agents
+End users never manage multi-agent controls directly. Every chapter completion, pause, skip, or daily
+check-in triggers a coordinated back-stage decision that surfaces as one calm, attentive human
+coach in the mobile app.
+
+
+ Layer / Agent                   Role in Production              Exact Responsibility (Mental Fog    → Mental Clarity)
+ Front-Stage Coach               Single conversational           Speaks like a calm, attentive guide (“Your focus is already
+ Persona                         voice & chapter player          lifting—let's sharpen Chapter 6”); hides all underlying
+                                                                 system complexity.
+
+ 1. State & Context Agent        Live baseline & drift           Reads initial fog signals (sleep debt, afternoon crash,
+                                 tracker                         scattered attention) and updates the user's state vector
+                                                                 after every chapter and check-in.
+
+ 2. Arc & Pacing Agent           1–15 chapter curriculum         Governs the macro arc so Chapters 1–5 clear cognitive
+                                 planner                         noise, Chapters 6–10 build focus endurance, and
+                                                                 Chapters 11–15 lock in sustained clarity.
+
+ 3. AKP & Lego                   Causal intervention             Selects exact Wellness AKPs ( Script , Voice ,
+ Assembler                       selector                         Music ) and proposes 2–3 one-tap “Lego” tweaks
+                                                                 ( Crisper pacing , 40Hz gamma bed , Shorter
+                                                                 pauses ).
+
+ 4. Audio & Cache                Lean multi-modal                Assembles chapters using pre-cached voice and music
+ Producer                        renderer                        stems ($0.55/flip Stage 3 target) so Chapter N+1 is
+                                                                 ready before the user asks.
+
+ 5. Causal Flip Evaluator        Telemetry & uplift verifier     Logs CPKS , FPKS , and pre/post clarity delta ( Mental
+                                                                 Fog → Mental Clarity ); prunes low-performing
+                                                                 AKPs and promotes winning ones.
+
+
+
+
+Aurelia · Proactive Causal AI Coach Production Blueprint (aurelia.care)                                              Page 1 of 3
+ Layer / Agent                   Role in Production              Exact Responsibility (Mental Fog   → Mental Clarity)
+ 6. Safety & Scope Guard         Clinical boundary               Enforces non-medical framing, gentle re-alerting at the
+                                 enforcer                        close of focus chapters, and safe pacing adjustments
+                                                                 whenever fatigue is detected.
+
+
+
+2. The 1–15 Chapter Proactive Coach Journey (Mental Fog → Mental
+Clarity)
+Across four structured phases, the proactive coach moves the user from immediate cognitive relief
+into durable mental clarity while testing and compounding winning AKP combinations:
+
+
+ Journey Phase             Chapters      End-User App Experience                     Proactive Coach & Causal AI Action
+
+
+ Phase 1: Clear the        Ch. 1–3       User taps “My head feels foggy.”            State + Arc + Assembler lock
+ Static                                  Coach immediately serves Chapter 1          baseline ( Mental Fog ), cache
+                                         (6 min: breath down-regulation +            Chapters 1–3 stems, and run 1 light
+                                         acoustic clearing) with zero setup.         Lego test ( Longer exhale vs.
+                                                                                     Steady pulse ).
+
+ Phase 2: Anchor           Ch. 4–7       After Chapter 3, Coach proactively          Feedback + Assembler read early
+ Attention                               prompts: “Ready to test sharper             check-in ( Focus +15% ), shift the
+                                         focus? Chapter 4 is queued for your         audio bed toward steady rhythmic
+                                         morning reset.” User taps one-touch         clarity, and drop low-lift scripts.
+                                         tweaks if needed.
+
+ Phase 3: Build            Ch. 8–11      Chapters lengthen slightly (10–12           Causal Flip Evaluator tracks mid-arc
+ Cognitive Stamina                       min) and introduce real-world mental-       trajectory ( Scattered →
+                                         clarity anchors before work or study        Grounded , Fog → Clarity ),
+                                         blocks.                                     pruning AKPs that fail to move daily
+                                                                                     check-in scores.
+
+ Phase 4: Lock In          Ch. 12–       By Chapter 15, Coach surfaces the           Evaluator marks status=WON
+ the StateFlip             15            Great Progress! card showing verified       ( CPKWF updated), updates global
+                                         uplift ( Mental Fog → Mental                AKP causal weights, and proactively
+                                         Clarity +60% ) and what helped              transitions user to maintenance or
+                                         most ( Steady pulse + Crisp                 their next goal.
+                                         voice ).
+
+
+3. Production Ping-Pong Contract (4-Beat State Machine)
+Every turn in production executes a deterministic 4-beat loop so the user is continuously pulled
+forward from Chapter 1 through Chapter 15:
+
+
+
+
+Aurelia · Proactive Causal AI Coach Production Blueprint (aurelia.care)                                               Page 2 of 3
+1. Trigger (Proactive or User): Time-of-day coach nudge (“Morning clarity window—Chapter 5 is
+   ready”), chapter completion event, or quick in-session feedback (“Still a bit sluggish”).
+
+2. Causal Decision (< 300ms): State, Arc, and Assembler agents select the next chapter's AKP
+   combination and up to 3 optional plain-English Lego tweaks.
+
+3. Pre-Cached Synthesis: Audio Producer stitches cached voice and music stems ($0.18–$0.55
+   target compute) and queues the player card before the user opens the screen.
+
+4. Telemetry & Weight Update: System logs session_id , chapter_num (1..15) , akp_ids ,
+    compute_cost , and clarity_delta to continuously raise FPKS (flips per 1,000 sessions) and
+   lower CPKWF (cost per 1,000 won flips).
+
+
+4. Production Guardrails: Simplicity & Margin Protection
+   Zero Blank-Screen Friction: Users never browse a library or configure agent settings; the Coach
+   always has the exact next chapter ( 1..15 ) queued and ready to play.
+
+   Max 3 One-Tap Tweaks per Turn: Live customization is capped at 3 plain-English Lego chips
+   ( Fewer words , Steady pulse , More energy ) so choice overload never stalls playback.
+
+   Stem Caching First: Full dynamic synthesis runs only when a user applies a new Lego change;
+   cached stems are reused across Chapters 1–15 to protect Aurelia's ~40% net margin at
+   $19.99/month.
+
+
+
+
+Aurelia · Proactive Causal AI Coach Production Blueprint (aurelia.care)                        Page 3 of 3
+

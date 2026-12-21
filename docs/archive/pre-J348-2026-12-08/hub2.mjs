@@ -1,0 +1,26 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
+const dir = '/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/shots'
+const b = await chromium.launch()
+for (const [w, scheme] of [[402, 'light'], [1280, 'dark']]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: w === 402 ? 874 : 800 }, colorScheme: scheme })
+  const p = await ctx.newPage()
+  p.on('pageerror', (e) => console.log('ERR', e.message))
+  await p.goto('http://localhost:5371/__demo')
+  await p.evaluate(async () => { const m = await import('/src/demo/siteLock.ts'); m.rememberUnlock() })
+  await p.goto('http://localhost:5371/admin/api-hub', { waitUntil: 'networkidle' })
+  await p.click('[data-task-tile="voice"]'); await p.waitForTimeout(300)
+  await p.screenshot({ path: `${dir}/apihub2-after-drawer-task-${w}-${scheme}.png` })
+  await p.click('[data-scan-row="eleven-flash"] button'); await p.waitForTimeout(300)
+  await p.screenshot({ path: `${dir}/apihub2-after-drawer-supplier-${w}-${scheme}.png` })
+  await p.keyboard.press('Escape')
+  await p.click('[data-open-matrix]'); await p.waitForTimeout(300)
+  await p.screenshot({ path: `${dir}/apihub2-after-drawer-matrix-${w}-${scheme}.png` })
+  await p.keyboard.press('Escape')
+  await p.click('[data-open-sim]'); await p.waitForTimeout(300)
+  await p.screenshot({ path: `${dir}/apihub2-after-drawer-sim-${w}-${scheme}.png` })
+  await p.keyboard.press('Escape')
+  await p.click('[data-hub-info]'); await p.waitForTimeout(300)
+  await p.screenshot({ path: `${dir}/apihub2-after-info-${w}-${scheme}.png` })
+  await ctx.close()
+}
+await b.close()

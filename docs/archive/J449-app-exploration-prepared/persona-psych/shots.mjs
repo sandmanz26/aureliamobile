@@ -1,0 +1,28 @@
+const [url, out] = process.argv.slice(2)
+const { createServer } = await import('/home/user/aureliamobile/node_modules/vite/dist/node/index.js')
+const root = '/home/user/aureliamobile/.claude/worktrees/agent-a46b09dd245015aed/'
+const server = await createServer({ root, configFile: `${root}vite.config.ts`, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
+const lock = (await server.ssrLoadModule('/src/demo/siteLock.ts')).SITE_PASSWORD
+await server.close()
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+for (const width of [1440, 375]) {
+  const page = await b.newPage({ viewport: { width, height: 900 } })
+  await page.addInitScript((l) => { localStorage.setItem('aurelia.site.unlocked', l); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ clickInsights: false, annotations: false })) }, lock)
+  await page.goto(`${url}/admin/simulation?it=series-b-iteration-8a1&tab=simulation`)
+  await page.waitForSelector('[data-sim-psych]', { timeout: 90000 })
+  await page.waitForTimeout(800)
+  await page.evaluate(() => { for (const e of document.querySelectorAll('*')) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') e.style.position = 'static' } })
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth)
+  const card = page.locator('[data-sim-psych]').first()
+  await card.scrollIntoViewIfNeeded()
+  const box = await card.evaluate((e) => { const h = e.closest('div.flex.flex-wrap.items-start') ?? e.parentElement; const r = h.getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, w: r.width, h: r.height } })
+  await page.screenshot({ path: `${out}/persona-card-${width}.png`, fullPage: true, clip: { x: Math.max(0, box.x - 8), y: Math.max(0, box.y - 8), width: Math.min(width, box.w + 16), height: box.h + 16 } })
+  const cov = page.locator('[data-sim-psych-coverage]')
+  await cov.scrollIntoViewIfNeeded()
+  const cb = await cov.evaluate((e) => { const u = e.previousElementSibling.getBoundingClientRect(); const r = e.getBoundingClientRect(); return { x: u.x, y: u.y + scrollY, w: u.width, h: r.bottom - u.top } })
+  await page.screenshot({ path: `${out}/persona-list-coverage-${width}.png`, fullPage: true, clip: { x: Math.max(0, cb.x - 8), y: Math.max(0, cb.y - 8), width: Math.min(width, cb.w + 16), height: cb.h + 16 } })
+  console.log(width, 'scrollWidth', sw, 'psych cards', await page.locator('[data-sim-psych]').count())
+  await page.close()
+}
+await b.close()

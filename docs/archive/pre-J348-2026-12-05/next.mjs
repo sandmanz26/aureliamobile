@@ -1,0 +1,81 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+const P = '/home/user/aureliamobile/scripts/report/akp-2-1-data.json'
+const D = JSON.parse(readFileSync(P, 'utf8'))
+D.nextSteps = {
+  source: 'Research of 5 December 2026, "Next steps for the AI brain and the Admin". Maturity scores, targets and effort are our judgement; benchmarks are cited in the research.',
+  scale: ['nothing exists', 'concept', 'modelled or simulated', 'working internally with real inputs', 'ready for a pilot', 'measured with real users'],
+  maturity: [
+    { area: 'AI brain', now: 2, target: 4, why: 'targets and selection logic real; every current value simulated' },
+    { area: 'AKPs', now: 2, target: 3, why: 'catalogue and structure real; none reviewed' },
+    { area: 'Chapters and Coach Planner', now: 2, target: 4, why: 'contract and check-in real; uplift and days modelled' },
+    { area: 'Session production', now: 1, target: 4, why: 'brief and list prices real; no supplier connected' },
+    { area: 'Personas', now: 2, target: 3, why: 'your clusters real; placement ours' },
+    { area: 'Buyer simulation', now: 2, target: 3, why: 'synthetic buyers; to calibrate on real offers' },
+    { area: 'Admin', now: 2, target: 4, why: 'explainers; no sign-in, no real data' },
+    { area: 'Backend', now: 0, target: 4, why: 'none' },
+    { area: 'Measurement', now: 1, target: 4, why: 'check-in designed; nothing stored' },
+    { area: 'Safety and compliance', now: 1, target: 4, why: 'principle set; no crisis route, no DPIA' },
+  ],
+  weeks: 12,
+  phases: [
+    { id: 1, name: 'Foundation for a real pilot', from: 1, to: 4, gate: '20 testers, a week on the real loop, zero safety misses',
+      steps: [
+        { name: 'Lock the pilot slice', from: 1, to: 1, owner: 'Business + product owner' },
+        { name: 'Admin sign-in and roles', from: 1, to: 2, owner: 'Full-stack' },
+        { name: 'Minimum backend', from: 1, to: 4, owner: 'Backend' },
+        { name: 'Session production v1', from: 2, to: 4, owner: 'AI + full-stack' },
+        { name: 'Review the pilot’s AKPs', from: 2, to: 4, owner: 'Wellness reviewer' },
+        { name: 'Safety layer and red team', from: 2, to: 4, owner: 'AI + clinical lead' },
+        { name: 'Scales, check-in, consent, claims', from: 2, to: 4, owner: 'Product + counsel' },
+        { name: 'Evaluation harness (AI judge)', from: 3, to: 4, owner: 'AI + reviewer' },
+      ] },
+    { id: 2, name: 'Pilot with real users', from: 5, to: 10, gate: '40+ Sean Ellis answers; week-4 retention and sleep change measured',
+      steps: [
+        { name: 'Recruit 60–100 people with poor sleep', from: 5, to: 6, owner: 'Business + product owner' },
+        { name: 'One employer cohort, 30–50 seats', from: 5, to: 10, owner: 'Business owner' },
+        { name: 'Weekly review, one change a week', from: 5, to: 10, owner: 'Product owner' },
+        { name: 'AI Judge v0: human ratings + check-ins', from: 5, to: 10, owner: 'Reviewer + AI' },
+        { name: 'Price test at the end of the free week', from: 6, to: 10, owner: 'Business owner' },
+        { name: '10–15 interviews', from: 8, to: 10, owner: 'Product owner' },
+      ] },
+    { id: 3, name: 'Learn and scale', from: 11, to: 12, gate: 'Go / iterate / pivot, next cohort designed',
+      steps: [
+        { name: 'Read results against the rules', from: 11, to: 11, owner: 'Product + AI' },
+        { name: 'Calibrate the models; first learned AI Judge', from: 11, to: 12, owner: 'AI' },
+        { name: 'Decide; design the tournament', from: 12, to: 12, owner: 'Business owner' },
+      ] },
+  ],
+  judge: [
+    { stage: 'Modelled', what: 'credit rule by role', when: 'today' },
+    { stage: 'AKP review', what: 'human gold labels', when: 'weeks 2–4' },
+    { stage: 'Exposure log', what: 'who heard which AKPs', when: 'week 4' },
+    { stage: 'Outcomes linked', what: 'check-ins and sleep scale per chapter', when: 'weeks 5–10' },
+    { stage: 'Evaluation', what: 'AI judge calibrated on human ratings', when: 'weeks 4–12' },
+    { stage: 'Tournament', what: '2–3 reviewed candidates per slot', when: 'cohort 2' },
+  ],
+  metrics: [
+    { name: '“Very disappointed” (Sean Ellis)', unit: 'share', go: 0.40, iterate: 0.25, def: 'active 14+ days, 40+ answers', bench: 'Ellis benchmark 40%; Superhuman began at 22%', simulated: 'b-vd' },
+    { name: 'Activation', unit: 'share', go: 0.60, iterate: 0.40, def: 'chapter 1 + next-morning check-in within 48 h', bench: 'our judgement' },
+    { name: 'Week-4 retention', unit: 'share', go: 0.25, iterate: 0.10, def: 'listened in days 22–28', bench: 'mental-health apps: median day-30 retention 3.3%', benchValue: 0.033 },
+    { name: 'Sleep outcome (ISI)', unit: 'share', go: 0.50, iterate: 0.30, def: 'completers improving 6+ points by week 6', bench: '6 points is a published minimal important difference' },
+    { name: 'Pays after the free week', unit: 'share', go: 0.15, iterate: 0.08, def: 'real offer, refund until week 4', bench: 'the funnel’s 15% target', simulated: 'b-paid' },
+    { name: 'Employer activation', unit: 'share', go: 0.30, iterate: 0.15, def: 'invited employees completing chapter 1', bench: 'EAP use is about 5% a year', benchValue: 0.05 },
+  ],
+  sample: { enrol: '80–100', answers: 40, margin: 0.15, completers: 30 },
+  stop: ['New buyer-agent, persona and proposal versions', 'More AKP imports and renaming passes', 'The other 124 StateFlips', 'The AI-model tournament simulation and “champions”', 'Video in wellness chapters', 'The 19 sample-data operations pages', 'Unmeasured scale claims in anything external'],
+  admin: {
+    tools: ['Pilot dashboard', 'Review queue (AKPs and scripts)', 'Safety queue', 'Users and consent', 'Cost monitor', 'Supplier settings'],
+    explainers: ['Big picture, Dictionary', 'AKP proposals 1.0–2.1', 'Simulator, Personas, Audience CNN', 'Buyer agent, Competitors, Combination', 'AKP Insights (until measured)'],
+  },
+  decisions: [
+    ['Pilot StateFlip', 'Sleep only'],
+    ['Market and language', 'One market, one language, chosen for easy recruitment'],
+    ['Channel mix', '60–100 consumers plus one employer cohort of 30–50 seats'],
+    ['Team and budget, 12 weeks', 'Backend, full-stack/AI, product owner, part-time wellness reviewer and clinical safety lead, counsel'],
+    ['Feature lock', 'The pilot slice signed in week 1'],
+    ['Reviewer and clinical safety lead', 'Named before week 2'],
+    ['Claims policy', 'Wellness-only language'],
+    ['Freeze simulation work', 'Yes, until the pilot report'],
+  ],
+}
+writeFileSync(P, JSON.stringify(D, null, 1) + '\n')

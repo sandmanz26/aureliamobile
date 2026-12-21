@@ -1,0 +1,143 @@
+
+ RUN  v5.0.5 /home/user/aureliamobile
+
+ ❯ src/admin/data/akpImport.test.ts (16 tests | 1 failed) 177ms
+   ❯ the AKP update (U183): PathAtlas and the Brand & Marketing workbook (16)
+     × keeps the List / Tree / Media pipeline views staging only (akpUpdate off in production) 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/admin/data/akpImport.test.ts > the AKP update (U183): PathAtlas and the Brand & Marketing workbook > keeps the List / Tree / Media pipeline views staging only (akpUpdate off in production)
+AssertionError: expected '/**\n * Changes that are on staging b…' to match /akpUpdate: BUILD\.environment !== 'pr…/
+
+- Expected:
+/akpUpdate: BUILD\.environment !== 'production'/
+
++ Received:
+"/**
+ * Changes that are on staging but not yet on production (U066).
+ *
+ * The owner keeps the documents at /wiki identical on both sites, which means
+ * `web_prod` is fast-forwarded whenever they change, and those pushes carry
+ * every app change on staging with them. So new app work lands switched on for
+ * staging and off for production. Shipping one to production is a request
+ * like any other: set it to `true` here (and say so in the logs).
+ *
+ * Every design version gets these: they are not a version of their own.
+ */
+// Every release is on for production since J083 (\"nyalakan semua ke production\").
+// A new one that should wait imports BUILD from '../lib/build' and uses
+// BUILD.environment !== 'production'. Since J153 nothing is waiting.
+
+import { BUILD } from '../lib/build'
+
+export const RELEASES = {
+  /** Figma \"Changes\" (16906:4947) item 1: one Chapter card + a Review sheet instead of the fanned deck. */
+  chapterCard: true,
+  /** Figma item 2: Personal journeys on Explore, and the story page (16906:8333). */
+  personalJourneys: true,
+  /** Figma Daily (16906:5362) + Journal (16906:5450). On both sites: the owner asked for staging and production (J079). */
+  dailyCheckIn: true,
+  /** Figma Player (16906:5328): back, share, play, the cue and the scrubber, nothing else. On both sites (J080). */
+  simplePlayer: true,
+  /** Figma Analysis (16906:5168): mood-face chart, \"What helped me?\" as a list, no Next chapter. On both sites (J082). */
+  analysisV2: true,
+  /** The session's About page (Chapters, Social Impact, Journal, Insights) in every version, v4+ included (J083). */
+  aboutPage: true,
+  /** Tags, review and coverage in Admin → User journey (U089, merged into that page in U092). On both sites since J153 (owner: staging and production). */
+  journeyTags: true,
+  /** Desktop sidebar that folds to an icon rail and expands again (U091, Eugene). On both sites since J153. */
+  sidebarRail: true,
+  /** Admin → AI brain → Personas (U096): the made-up research people (1,000 in persona set v4 since U141; tests 1–7 used the earlier 300). On both sites since J153. */
+  personas: true,
+  /** Admin → Reports → Buyer agent runs, older version (U101): the first demo run on ten personas. On both sites since J153. */
+  buyerAgent: true,
+  /** Admin → AI brain → Business funnel (U108): Eugene's stages as the market-fit scoreboard. On both sites (J153). */
+  businessFunnel: true,
+  /** Admin → Reports (U116, J167): the Buyer agent report and the Combination report, each with a source graph. On both sites since J173. */
+  reports: true,
+  /** Admin → AI brain → Therapeutic map and Wellness map (U131, J183). On both sites since U144. */
+  therapeuticMaps: true, // released to production 27 Nov 2026 (U144)
+  /** Admin → Reports → Number checks (U135, J186): every report number traced to its data and formula. On both sites since U144. */
+  reportMetrics: true, // released to production 27 Nov 2026 (U144)
+  /** Admin → AI brain → StateFlips (U140, J202): the sleep StateFlip, transparent chapters and chance, the cohort over time. On both sites since U144. */
+  stateFlips: true, // released to production 27 Nov 2026 (U144)
+  /**
+   * Admin menu review (U142, J203): the sidebar regrouped around the owners' work (Start here, AI brain,
+   * Reports & decisions, Research, Operations — sample data, Wiki), a Summary | Detail tab on the lab and
+   * report pages, and the audit's phase 1 quick wins (no design picker on /admin, compact header, sentence-case
+   * stat labels, a 12px text floor, no automatic tour, labelled details buttons). On both sites since U144.
+   */
+  adminNav2: true, // released to production 27 Nov 2026 (U144)
+  /** Buyer agent report → Summary: every buyer test newest first, each opening a drawer (U164, J220). Staging only until asked. */
+  buyerTestList: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Buyer agent report → a v1 ↔ v2 switch and Buyer agent v2 (U197, J270): cluster × persona buyers on today's variables. Staging only until asked. */
+  buyerAgentV2: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Retreat landing wireframes /landing1, /landing2, /landing3 (U167, J223): three lo-fi directions for the free 8-week retreat. On production since U168 (J224, on request). */
+  retreatLanding: true,
+  /** Retreat landing v4 /landing4 (U173, J231): v1's Night to Dawn with the Aurelia brand and Justine's real photo. On production since U175 (J233, on request). */
+  retreatLandingV4: true,
+  /**
+   * Challenges in the consumer app (U169, J225): the business owner asked to remove them from the MVP
+   * (\"we wait with this feature\"). Off on both sites: Explore's Monthly Challenge card and the challenge
+   * notifications are hidden in every design version. /challenge/:slug and Admin → Challenges stay
+   * reachable by URL. Set to `true` to bring every entry point back.
+   */
+  challenges: false,
+  /** Admin → AI brain → Chapters (U170, J226): the chapter as the one unit (progress, learning, cost, habit), its five layers, cost per chapter and the Coach Planner simulator. Staging only until asked. */
+  chapters: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → AI brain → AKP proposal (U174, J232): the business owner's ask to simplify AKPs, as a proposal for approval; changes nothing in the AKP system. On production since U176 (J234, on request). */
+  akpProposal: true,
+  /** Design v6 (U178, J237): Data sources as one list with a connect flow, Progress analytics from the AI brain, and Admin → v6 before / after. Staging only until asked. */
+  uiV6: BUILD.environment !== 'production',
+  /** Design v7 (U182, J241): v6 + the Coach Planner (up to 3 StateFlips in parallel, each with a game plan predicted by the AI brain and re-planned after every daily check-in), and Admin → v7 before / after. Staging only until asked. */
+  uiV7: BUILD.environment !== 'production',
+  /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+  akpProposal2: true,
+  /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
+  akpProposal21: true, // released to production 4 Dec 2026 (U200, J276)
+  /** The AKP update's DATA (U184, J244; split from akpUpdate): PathAtlas methods, techniques and frameworks plus the Brand & Marketing workbook's 215 rows as AKPs, the superseded-draft marks and Path steps 5–7's new status. On both sites: the product owner's \"AKP matters must go to production, but anything UI stays as is\". Off, the catalogue is proposal 1.0's 3,106. */
+  akpImportData: true,
+  /** The AKP update's UI (U183, J242; data split out in U184): the List / Tree / Media pipeline toggle and AkpTreeView on /admin/akps. Staging only until asked. */
+  akpUpdate: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → How a session is built → Voice, Music, Image, Video and Assembly stages, the Production Brief and the media pipeline (U185, J246). Staging only until asked. */
+  mediaFrameworks: true, // released to production 4 Dec 2026 (U186, J247)
+  /** \"Ready for your approval\" and \"Your decisions\" on the proposal and before/after pages (U188, J249): hidden on both sites; the business owner answers in chat. */
+  approvalSections: false,
+  /** Admin header \"Help\" button: a drawer explaining the current page for a new user (U189, J252). Staging only until asked. */
+  adminHelp: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → AI brain → Big picture (U191, J259): the business owner's vocabulary as diagrams (AKP → chapter → StateFlip → tournament, score, layer, dimension). Staging only until asked. */
+  bigPicture: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → AI brain → Command Center (U198, J271; A49): MVP targets, the minimum viable feature set over the AKPs, AKP readiness and launch blockers. Staging only until asked. */
+  commandCenter: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → Reports → Competitors (U195, J265; A13): Calm, Headspace and Waking Up against Aurelia, with a Google Analytics note (A14). Staging only until asked. */
+  competitorsReport: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → AI brain → API Hub (U196, J269; A48 + A47): every AI model supplier per task, and the AI-model tournament simulation. Staging only until asked. */
+  apiHub: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Version label on admin pages and sections (U194, J264): a \"v4 · 4 Dec · was v3\" chip that opens the element's version history, from `src/admin/data/elementVersions.ts`. Staging only until asked. */
+  elementVersions: true, // released to production 4 Dec 2026 (U200, J276)
+  /** Admin → Personas → Audience CNN (U194, J264): the business owner's segments → persona clusters → behavioural states, with our draft mapping. Staging only until asked. */
+  audienceCnn: true, // released to production 4 Dec 2026 (U200, J276)
+} as const
+"
+
+ ❯ src/admin/data/akpImport.test.ts:30:17
+     28|   it('keeps the List / Tree / Media pipeline views staging only (akpUp…
+     29|     const src = (await import('../../versions/releases?raw')).default …
+     30|     expect(src).toMatch(/akpUpdate: BUILD\.environment !== 'production…
+       |                 ^
+     31|     expect(src).toMatch(/akpImportData: true/)
+     32|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 97 passed (98)
+      Tests  1 failed | 626 passed | 1 skipped (628)
+   Start at  15:15:54
+   Duration  50.27s (environment 48%, import 22%, tests 20%, setup 8%, transform 2%)
+
+Environment  jsdom was created 98 times · 43.66s total, 48% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

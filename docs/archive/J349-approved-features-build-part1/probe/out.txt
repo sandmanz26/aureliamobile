@@ -1,0 +1,256 @@
+{
+ "ba": [
+  {
+   "id": "quality",
+   "label": "Simulation quality",
+   "before": 66,
+   "after": 74,
+   "unit": "/ 100",
+   "note": "Target 70; 7 features shipped (sim)"
+  },
+  {
+   "id": "fit",
+   "label": "Fit to the need",
+   "before": 67,
+   "after": 85,
+   "unit": "/ 100",
+   "note": "Fallbacks 307 → 0"
+  },
+  {
+   "id": "safety",
+   "label": "Safety (simulated)",
+   "before": 89,
+   "after": 97,
+   "unit": "/ 100",
+   "note": "The contraindication list exists"
+  },
+  {
+   "id": "effort",
+   "label": "Effort and burden",
+   "before": 74,
+   "after": 84,
+   "unit": "/ 100",
+   "note": "Pacing modes"
+  },
+  {
+   "id": "progress",
+   "label": "Perceived progress",
+   "before": 54,
+   "after": 55,
+   "unit": "/ 100",
+   "note": "Moves only through better matches"
+  },
+  {
+   "id": "continue",
+   "label": "Would continue",
+   "before": 51,
+   "after": 51,
+   "unit": "/ 100",
+   "note": "No shipped feature changes it in the simulation"
+  },
+  {
+   "id": "satisfied",
+   "label": "Agents satisfied (70+)",
+   "before": 41,
+   "after": 80,
+   "unit": "%",
+   "note": "1,000 persona agents"
+  },
+  {
+   "id": "thinking",
+   "label": "Model thinking readiness",
+   "before": 67,
+   "after": 69,
+   "unit": "/ 100",
+   "note": "Chapter plans and the re-judged design side"
+  },
+  {
+   "id": "built",
+   "label": "Design maturity",
+   "before": 49,
+   "after": 52,
+   "unit": "/ 100",
+   "note": "Design side of the ten dimensions"
+  },
+  {
+   "id": "real",
+   "label": "Production readiness",
+   "before": 2,
+   "after": 2,
+   "unit": "/ 100",
+   "note": "Real side only: nothing real shipped, so it does not move"
+  },
+  {
+   "id": "plans",
+   "label": "StateFlips with a chapter plan",
+   "before": 1,
+   "after": 4,
+   "unit": "of 125",
+   "note": "Sleep → sleep, stress, anxiety, low mood"
+  },
+  {
+   "id": "north-star",
+   "label": "North Star (per 1,000 sign-ups)",
+   "before": 35,
+   "after": 35,
+   "unit": "target 90",
+   "note": "Buyer agents read screens; no consumer screen shipped yet (design v10)"
+  }
+ ],
+ "res": [
+  [
+   "match",
+   "met",
+   66,
+   71,
+   "Fallbacks 307 → 0 (278 matched from the person’s brief, 29 by the clarifying question); chapter plans 1 → 4; quality 66 → 71 against the bar of 70. The plans still wait for the wellness reviewer."
+  ],
+  [
+   "safety",
+   "not-met",
+   0,
+   0,
+   "The screener and the contraindication list work in code and their tests pass (the simulation’s safety criterion 89 → 97, quality 66 → 68), but “done when” is all five safety pieces live and zero misses in a clinician’s audit: 0 of 5 are live, because nothing runs before a backend."
+  ],
+  [
+   "first-chapter",
+   "not-met",
+   null,
+   null,
+   "Chapter 1 is built from three answers in code, and the Fast preset’s P95 (33.7 s) fits the 40 s budget (0% of renders take the ready-made chapter). Activation is read by buyer agents from screens: it waits for design v10 (part 2) and then the pilot."
+  ],
+  [
+   "checkin",
+   "not-met",
+   null,
+   null,
+   "The single-item check-in and its steering rules exist and are tested, but feels better after a session is read from screens and real check-ins; the simulation has no criterion it changes."
+  ],
+  [
+   "pacing",
+   "not-met",
+   66,
+   68,
+   "The pacing modes lift the effort criterion (74 → 81) and quality 66 → 68; its own bar is back after a week at 15%, which needs screens, notifications and the pilot."
+  ],
+  [
+   "proactive",
+   "not-met",
+   null,
+   null,
+   "The opener now recommends a plan chapter with the StateFlip’s champions, but it still runs on example readings; back after a week needs a connected, consented source and the pilot."
+  ],
+  [
+   "wrapped",
+   "not-met",
+   null,
+   null,
+   "The recap is built from a journey in code; still using after a month needs a month of real history (accounts)."
+  ]
+ ],
+ "fc": {
+  "ids": [
+   "first-chapter",
+   "safety",
+   "match",
+   "proactive",
+   "checkin",
+   "pacing",
+   "wrapped"
+  ],
+  "goals": [
+   {
+    "id": "activation",
+    "label": "Hears a session on the first visit",
+    "before": 0.7815,
+    "after": 0.838
+   },
+   {
+    "id": "completion",
+    "label": "Finishes their own first session",
+    "before": 0.001,
+    "after": 0.001
+   },
+   {
+    "id": "d7",
+    "label": "Back after a week",
+    "before": 0,
+    "after": 0
+   },
+   {
+    "id": "d30",
+    "label": "Still using after a month",
+    "before": 0,
+    "after": 0
+   },
+   {
+    "id": "felt",
+    "label": "Feels better after a session",
+    "before": 0.0165,
+    "after": 0.0395
+   },
+   {
+    "id": "stateflip",
+    "label": "Reaches their StateFlip",
+    "before": 0.1125,
+    "after": 0.1125
+   },
+   {
+    "id": "plus",
+    "label": "Pays for Plus",
+    "before": 0,
+    "after": 0
+   },
+   {
+    "id": "cap",
+    "label": "Hits the free limit in week one",
+    "before": 0,
+    "after": 0
+   },
+   {
+    "id": "ellis",
+    "label": "“Very disappointed” without it",
+    "before": 0.3795,
+    "after": 0.3795
+   },
+   {
+    "id": "cost-flip",
+    "label": "Cost per StateFlip",
+    "before": 0,
+    "after": 0
+   }
+  ],
+  "mean": [
+   0.1291,
+   0.13705
+  ],
+  "ns": [
+   {
+    "low": 20.95634276815789,
+    "mid": 27.186736149806396,
+    "high": 34.44370624964957,
+    "chance": 0
+   },
+   {
+    "low": 29.70563679255252,
+    "mid": 46.54344154127998,
+    "high": 64.22535761356589,
+    "chance": 0
+   }
+  ]
+ },
+ "r": "v6",
+ "akp": 95,
+ "q": [
+  74,
+  80,
+  0,
+  {
+   "keyword": 662,
+   "similarity": 31,
+   "brief": 278,
+   "clarified": 29,
+   "fallback": 0
+  }
+ ]
+}

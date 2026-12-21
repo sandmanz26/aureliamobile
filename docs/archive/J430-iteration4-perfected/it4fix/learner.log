@@ -1,0 +1,33 @@
+engine check: iteration 1 reproduced exactly for all 10 personas (composer off)
+control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)
+variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)
+ctrl maya care 29 · tomas flip 18 · siti drop 2 · ken flip 20 · lina drop 9 · arjun flip 16 · sofia care 11 · budi drop 1 · grace drop 1 · hana drop 3
+var  maya care 10 · tomas flip 18 · siti drop 2 · ken care 3 · lina drop 9 · arjun care 13 · sofia care 2 · budi drop 1 · grace drop 1 · hana drop 4
+engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off
+v1|short|0     {"choices":113.21,"goldShare":0.126,"chance":0.127,"goldShare2":0.13,"chance2":0.128,"firstTries":0.307,"stayed":0,"switchRate":0.8,"below":0.822}
+v2|short|0     {"choices":113.8,"goldShare":0.133,"chance":0.127,"goldShare2":0.13,"chance2":0.129,"firstTries":0.252,"stayed":0.41,"switchRate":0.453,"below":0.562}
+v1|wide|0      {"choices":111.75,"goldShare":0.07,"chance":0.07,"goldShare2":0.098,"chance2":0.1,"firstTries":0.504,"stayed":0,"switchRate":0.902,"below":0.735}
+v2|wide|0      {"choices":115.47,"goldShare":0.071,"chance":0.07,"goldShare2":0.098,"chance2":0.1,"firstTries":0.342,"stayed":0.427,"switchRate":0.477,"below":0.557}
+v1|short|0.5   {"choices":113.73,"goldShare":0.172,"chance":0.128,"goldShare2":0.187,"chance2":0.128,"firstTries":0.304,"stayed":0,"switchRate":0.798,"below":0.813}
+v2|short|0.5   {"choices":114.92,"goldShare":0.181,"chance":0.127,"goldShare2":0.193,"chance2":0.128,"firstTries":0.248,"stayed":0.408,"switchRate":0.45,"below":0.558}
+v1|wide|0.5    {"choices":111.76,"goldShare":0.095,"chance":0.07,"goldShare2":0.139,"chance2":0.1,"firstTries":0.503,"stayed":0,"switchRate":0.899,"below":0.725}
+v2|wide|0.5    {"choices":115.15,"goldShare":0.097,"chance":0.07,"goldShare2":0.142,"chance2":0.101,"firstTries":0.342,"stayed":0.426,"switchRate":0.474,"below":0.551}
+v1|short|1     {"choices":114.53,"goldShare":0.23,"chance":0.128,"goldShare2":0.256,"chance2":0.128,"firstTries":0.302,"stayed":0,"switchRate":0.78,"below":0.788}
+v2|short|1     {"choices":116.82,"goldShare":0.237,"chance":0.127,"goldShare2":0.257,"chance2":0.129,"firstTries":0.242,"stayed":0.397,"switchRate":0.443,"below":0.579}
+v1|wide|1      {"choices":111.77,"goldShare":0.127,"chance":0.07,"goldShare2":0.188,"chance2":0.101,"firstTries":0.5,"stayed":0,"switchRate":0.891,"below":0.716}
+v2|wide|1      {"choices":116.38,"goldShare":0.14,"chance":0.07,"goldShare2":0.212,"chance2":0.102,"firstTries":0.333,"stayed":0.418,"switchRate":0.465,"below":0.551}
+pass {
+ "a": {
+  "ok": true,
+  "detail": "below the prior: L-v1 0.735, L-v2 0.557 (bar 0.40–0.60); first tries L-v1 0.504, L-v2 0.342"
+ },
+ "b": {
+  "ok": false,
+  "detail": "gold +1, shortlist, second half: L-v2 0.257 vs chance 0.129 (bar 2×) and L-v1 0.256; gold +0.5: L-v2 0.193 vs L-v1 0.187"
+ },
+ "ok": false
+}
+
+real	1m19.051s
+user	1m31.874s
+sys	0m1.666s

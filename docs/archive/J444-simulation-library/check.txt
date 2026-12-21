@@ -1,0 +1,75 @@
+
+ RUN  v5.0.5 /home/user/aureliamobile/.claude/worktrees/agent-a7e081c75abb69f54
+
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+WebSocket server error: Port 24678 is already in use
+ ❯ src/admin/pages/SimulationBoardPage.test.tsx (21 tests | 1 failed) 18222ms
+   ❯ SimulationBoardPage (21)
+     × Results: the verdict first, then People, AI, Cost and Caveats, each with more detail behind a disclosure (U313) 597ms
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+Not implemented: Window's scrollTo() method
+ ❯ src/guides/records.test.ts (7 tests | 1 failed) 27ms
+   ❯ HANDOFF.md §4 (1)
+     × states the current state as of the latest request and change 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/guides/records.test.ts > HANDOFF.md §4 > states the current state as of the latest request and change
+AssertionError: rewrite HANDOFF §4 and its "State as of" line: expected 'U338' to be 'U337' // Object.is equality
+
+Expected: "U337"
+Received: "U338"
+
+ ❯ src/guides/records.test.ts:50:69
+     48|     const m = handoff.match(/State as of (J\d{3}) \/ (U\d{3})/)
+     49|     expect(m?.[1], 'rewrite HANDOFF §4 and its "State as of" line').to…
+     50|     expect(m?.[2], 'rewrite HANDOFF §4 and its "State as of" line').to…
+       |                                                                     ^
+     51|   })
+     52| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/admin/pages/SimulationBoardPage.test.tsx > SimulationBoardPage > Results: the verdict first, then People, AI, Cost and Caveats, each with more detail behind a disclosure (U313)
+AssertionError: expected [ 'verdict', 'library', 'owner', …(5) ] to deeply equal [ 'verdict', 'owner', 'people', …(4) ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,8 @@
+  [
+    "verdict",
++   "library",
+    "owner",
+    "people",
+    "ai",
+    "needs",
+    "cost",
+
+ ❯ src/admin/pages/SimulationBoardPage.test.tsx:293:20
+    291|     const groups = [...document.querySelectorAll('[data-sim-group]')].…
+    292|     // J441: the business owner's metrics sit right after the verdict.
+    293|     expect(groups).toEqual(['verdict', 'owner', 'people', 'ai', 'needs…
+       |                    ^
+    294|     const v = document.querySelector('[data-sim-iteration-verdict]')!
+    295|     // J423: Not better → Worse; J430 (re-run with the fixed learner, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 228 passed (230)
+      Tests  2 failed | 1632 passed | 1 skipped (1635)
+   Start at  18:50:50
+   Duration  322.46s (tests 61%, environment 18%, import 16%, setup 3%, transform 2%)
+
+    Isolate  230 workers spawned · ~577ms startup each (spawn + environment, per file)
+             at least ~65.75s faster with isolate: false — reuses workers across files instead of one per file
+

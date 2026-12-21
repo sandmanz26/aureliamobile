@@ -1,0 +1,8 @@
+const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
+const p = await b.newPage({ viewport: { width: 402, height: 874 } })
+p.on('console', (m) => m.type() === 'error' && console.log('ERR', m.text().slice(0, 300)))
+p.on('pageerror', (e) => console.log('PAGEERR', e.message.slice(0, 300)))
+await p.goto('http://localhost:5191/__sim/chat.html'); await p.waitForTimeout(15000)
+console.log((await p.content()).length, await p.locator('header').count())
+await b.close()

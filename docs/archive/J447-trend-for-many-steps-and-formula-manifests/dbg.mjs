@@ -1,0 +1,10 @@
+import { startApp, go, settle, readScreen } from '/home/user/aureliamobile/.claude/worktrees/agent-a33b8786e532c2fb3/docs/simulation/app-explore/browser.mjs'
+const app = await startApp()
+const { page } = await app.newPage()
+page.on('console', m => console.log('console', m.type(), m.text().slice(0,200)))
+page.on('pageerror', e => console.log('err', e.message.slice(0,200)))
+await go(page, app.url + '/home')
+console.log((await page.evaluate(() => document.body.innerText)).slice(0, 300))
+console.log(JSON.stringify(await readScreen(page)).slice(0, 400))
+console.log(await page.evaluate(() => { const b=[...document.querySelectorAll('button,a')]; return b.length + ' ' + b.slice(0,3).map(e=>[e.closest('[aria-hidden="true"]')?.tagName, e.closest('[inert]')?.tagName, e.closest('[data-staging-bar]')?.tagName, e.getBoundingClientRect().width, getComputedStyle(e).visibility].join('/')).join(' ; ') }))
+await app.close()

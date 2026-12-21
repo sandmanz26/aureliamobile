@@ -1,0 +1,11 @@
+import { createRequire } from 'module'
+const require = createRequire('/usr/local/lib/node_modules/')
+const { chromium } = require(process.env.PW)
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+const ctx = await b.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark' })
+await ctx.addInitScript(() => localStorage.setItem('aurelia.site.unlocked', 'simpw'))
+const p = await ctx.newPage()
+await p.goto('http://localhost:5173/admin/simulation', { waitUntil: 'networkidle' }); await p.waitForTimeout(4000)
+await p.locator('iframe[data-sim-frame]').scrollIntoViewIfNeeded()
+await p.screenshot({ path: '/tmp/claude-0/-home-user-aureliamobile/92e8d9f8-4c35-5451-b5fe-5fd68304e711/scratchpad/shots/admin-sim3-1440-dark-admin.png' })
+await b.close()
