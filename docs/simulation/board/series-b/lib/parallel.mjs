@@ -8,7 +8,8 @@
 // `task` is a module under lib/ exporting `fn(L, item, args)` (L = ./engine.mjs's loaded engine); `items` any
 // structured-cloneable list. workers = 0 runs in this process (the serial reference).
 import { Worker } from 'node:worker_threads'
-import { availableParallelism } from 'node:os'
+import { availableParallelism, freemem } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 // Not `new URL('./worker.mjs', import.meta.url)` literally: vite (vitest) rewrites that pattern into a served asset URL.
@@ -17,13 +18,35 @@ const WORKER = fileURLToPath(new URL('./worker.mjs', HERE))
 
 export const defaultWorkers = () => Math.max(1, Math.min(availableParallelism(), Number(process.env.SIM_WORKERS ?? availableParallelism())))
 
-export async function mapSeeds({ task, fn, items, args = {}, workers = defaultWorkers(), onProgress = null }) {
+/** Memory a worker needs at peak, and what the main process and a browser step need beside them (MB), measured J463
+ *  on the gate (the heaviest step): see LIBRARY.md "Speed-ups (J463)". */
+export const MEM = { perWorkerMb: 800, mainMb: 1500, reserveMb: 2500 }
+const availableMb = () => {
+  try { return Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1024 } catch { return freemem() / 2 ** 20 }
+}
+/** J463: the number of workers from free memory: every core when they fit with margin, fewer when they do not.
+ *  SIM_WORKERS still wins. `concurrent` = how many worker-using processes will run at the same time. */
+export function autoWorkers({ concurrent = 2 } = {}) {
+  if (process.env.SIM_WORKERS) return { workers: defaultWorkers(), why: 'SIM_WORKERS' }
+  const cores = availableParallelism()
+  const avail = availableMb()
+  const fit = Math.floor((avail - MEM.reserveMb - concurrent * MEM.mainMb) / (concurrent * MEM.perWorkerMb))
+  const workers = Math.max(1, Math.min(cores, fit))
+  return { workers, why: `${Math.round(avail)} MB free: ${concurrent} process(es) × (${MEM.mainMb} + ${workers} × ${MEM.perWorkerMb} MB) + ${MEM.reserveMb} MB margin; ${cores} cores` }
+}
+
+// J463: `onResult(result, i)` streams results in item order and keeps none of them (memory: the gate's people per seed
+// are dropped as soon as they are used); the return value is then an empty array.
+export async function mapSeeds({ task, fn, items, args = {}, workers = defaultWorkers(), onProgress = null, onResult = null }) {
   if (!items.length) return []
+  let flushed = 0
+  const flush = (out) => { while (flushed < items.length && out[flushed] !== undefined) { onResult(out[flushed], flushed); out[flushed] = null; flushed++ } }
   if (workers <= 0) {
     const mod = await import(new URL(task, HERE).href)
     let L = null
     if (!mod.noEngine) { await import('../hooks/register.mjs'); L = await (await import('./engine.mjs')).loadEngine() }
     if (mod.prepare) await mod.prepare(L, args)
+    if (onResult) { items.forEach((it, i) => { onResult(mod[fn](L, it, args), i); onProgress?.(i + 1, items.length) }); return [] }
     return items.map((it, i) => { const r = mod[fn](L, it, args); onProgress?.(i + 1, items.length); return r })
   }
   const n = Math.min(workers, items.length)
@@ -35,10 +58,12 @@ export async function mapSeeds({ task, fn, items, args = {}, workers = defaultWo
     w.on('message', (m) => {
       if (m.ready) return feed()
       if (m.error) { w.terminate(); return reject(new Error(`seed ${JSON.stringify(items[m.i])}: ${m.error}`)) }
-      out[m.i] = m.result; done++; onProgress?.(done, items.length); feed()
+      out[m.i] = m.result; done++; onProgress?.(done, items.length)
+      if (onResult) { try { flush(out) } catch (e) { w.terminate(); return reject(e) } }
+      feed()
     })
     w.on('error', reject)
     w.on('exit', (code) => (code === 0 ? resolveW() : reject(new Error(`worker exited ${code}`))))
   })))
-  return out
+  return onResult ? [] : out
 }

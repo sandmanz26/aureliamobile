@@ -302,6 +302,10 @@ Numbers pass; people still read like robots. Before a run's app layer is shown t
    one with an interruption, one with a confusion or wrong turn, one frustrated or abandoned exit, and one on day 5 or
    later. Read each tap's `why`, `expect`, `got`, `feel` in order and ask: would a person with this persona's traits do
    this, at this hour, this fast?
+   **Start with the highlights (J463):** `lib/drafts/<key>/highlights.md` ranks the board seed's riskiest sessions
+   (frustrated, abandoned or given-up exits, rage and confused taps, unmet expectations, interruptions, unusual
+   lengths, people near U5's threshold). It orders the reading; it never replaces it: 10 sessions, one per persona, with
+   the mix above, are still the minimum.
 3. Read the same person's day 1 and day 5+ on one familiar screen: day 5 must be quicker and more direct.
 4. Write what you read in the request file (sessions read, anything that looked scripted). A session that looks
    scripted is a model finding: fix the model (a formula, with its reason), never the log.
@@ -341,3 +345,4 @@ as its own request.
   one millisecond, fixed gaps, an instant first screen, no idle glance, no accidental touch, no pause before a commit,
   no peek at Progress, habit opens on the minute, no fatigue, reading below the fold); U14–U20; ten app metrics; a third
   seeded stream; `attributes` rows in groups attention, memory, network, vision, reach, rhythm. U5 not decided.
+- **2026-12-22 · J463** · §7 step 2: the reading highlights (`lib/drafts/<key>/highlights.md`) set the order of the read; the 10-session minimum and its mix are unchanged. U5 not decided.

@@ -171,5 +171,7 @@ if (check) {
   console.log(`app map matches: ${JSON.stringify(map.counts)}`)
 } else {
   writeFileSync(OUT, JSON.stringify(map, null, 1) + '\n')
-  console.log(`wrote app-map.json ${JSON.stringify(map.counts)}`)
+  // J463: the consumer UI hash this map was read from, so run.mjs's mapcheck can skip while the UI is unchanged.
+  const { storeUiHash } = await import('../board/series-b/lib/uihash.mjs')
+  console.log(`wrote app-map.json ${JSON.stringify(map.counts)}; UI hash ${storeUiHash('map.mjs wrote the map').hash}`)
 }

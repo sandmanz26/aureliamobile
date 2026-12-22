@@ -1,0 +1,188 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "8a1",
+ "label": "Iteration 8th, attempt 1",
+ "command": "node docs/simulation/board/series-b/run.mjs 8a1 --check",
+ "started": "2026-12-22T07:16:59.522Z",
+ "finished": "2026-12-22T07:34:05.078Z",
+ "wallSeconds": 1025.556,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14135 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": true,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": false,
+  "appCheck": true
+ },
+ "ok": true,
+ "failed": [],
+ "error": null,
+ "peakRssMb": 7976,
+ "steps": [
+  {
+   "step": "prereg",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0.9,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "mapcheck",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "words",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 150.1,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "outputs": {}
+  },
+  {
+   "step": "power",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 203.9,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "run",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 148,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "app",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "manifest",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 3.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "trend",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 3.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "oracle",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "a2332a2366ffa4ad",
+   "seconds": 366.3,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "report",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "82144b741b83f764",
+   "seconds": 3.4,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "gate",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "4b369dc3b1d92360",
+   "seconds": 358.3,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "outputs": {}
+  },
+  {
+   "step": "audit",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "82144b741b83f764",
+   "seconds": 14.9,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "outputs": {}
+  },
+  {
+   "step": "probe",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "f4871c7b441578e4",
+   "seconds": 136.8,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "outputs": {}
+  },
+  {
+   "step": "shots",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "f4871c7b441578e4",
+   "seconds": 9.3,
+   "ok": true,
+   "gate": null,
+   "outputs": {
+    "docs/reports/simulation-iterations/shots/it8a1-library-1440.webp": "4f1f820d6fd7c2048f6d0bcf25320790a3849fd877a191bfaf0d1687be8e0561",
+    "docs/reports/simulation-iterations/shots/it8a1-library-375.webp": "695db2fbe91699a0a24fba968ee7ed53129f764f7b876308fbf98628b36ed036"
+   }
+  },
+  {
+   "step": "panel",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "9b3ed6093c06b42d",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

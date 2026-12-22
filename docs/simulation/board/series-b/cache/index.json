@@ -1,0 +1,657 @@
+{
+ "schema": "aurelia.simulation.step-cache/1",
+ "about": "run.mjs step cache (lib/cache.mjs): key → a step result. Reused only when every input is byte for byte the same.",
+ "entries": {
+  "027202b794027cbc1dc24e2b24f250fb53d73593ce511bb7a6771eb87d11f413": {
+   "key": "027202b794027cbc1dc24e2b24f250fb53d73593ce511bb7a6771eb87d11f413",
+   "step": "report",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:48:07.112Z",
+   "seconds": 3.4,
+   "ok": true,
+   "gate": null,
+   "inputHash": "82144b741b83f764",
+   "outputs": {},
+   "log": [
+    "check: identical to seriesB-report.json"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "1bed904c676105ffc4e6d58ac93ef7ba19273539e985839f42fe4cb3af281647": {
+   "key": "1bed904c676105ffc4e6d58ac93ef7ba19273539e985839f42fe4cb3af281647",
+   "step": "run",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:42:24.265Z",
+   "seconds": 133.6,
+   "ok": true,
+   "gate": null,
+   "inputHash": "dab0aa612d4e70bd",
+   "outputs": {},
+   "log": [
+    "seeds: 60 in 129.5 s on 4 worker(s)",
+    "discovery (30 seeds, assumed): better · mood 27/3 md 0.133 p 0 holm 0 | played 12/14 md 0 p 0.845 holm 0.845 | end 15/12 md 0.5 p 0.701 holm 1 | care 15/13 md -0.001 p 0.851 holm 1 · asIs: same",
+    "confirmation (30 seeds, assumed): better · mood 26/4 md 0.135 p 0 holm 0 | played 20/7 md 6 p 0.019 holm 0.019 | end 14/10 md 0 p 0.541 holm 1 | care 16/12 md -0.001 p 0.572 holm 1 · asIs: same",
+    "sensitivity (A-cohort at zero, discovery, A-resp; reported, never judged): not-better · mood 16/14 md 0.011 p 0.856 holm 1 | played 15/13 md 0.5 p 0.851 holm 1 | end 9/11 md 0 p 0.824 holm 1 | care 13/15 md 0.001 p 0.851 holm 1",
+    "good (Better on discovery AND confirmation): true",
+    "check: identical to seriesB-iteration8a1.json"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "21d53c6bdd968d915cc5280092cc8d285ba737033ddcfdffcdd7b5193ebc0c00": {
+   "key": "21d53c6bdd968d915cc5280092cc8d285ba737033ddcfdffcdd7b5193ebc0c00",
+   "step": "app",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:09:10.263Z",
+   "seconds": 0.3,
+   "ok": false,
+   "gate": "A1–A7 + U1–U20: 3 finding(s)",
+   "inputHash": "c51324e56276e189",
+   "outputs": {},
+   "log": [
+    "app: 10 people × 14 days × 4 seeds in 0.20 s (4 workers); gate 3 findings; written"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-56-44Z.md"
+  },
+  "233f6c9b7c2d1277ee40a6bb0ee7113fe6edea5aadfe7d70d11566eb4d89171a": {
+   "key": "233f6c9b7c2d1277ee40a6bb0ee7113fe6edea5aadfe7d70d11566eb4d89171a",
+   "step": "trend",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:09:13.514Z",
+   "seconds": 2.7,
+   "ok": true,
+   "gate": null,
+   "inputHash": "c51324e56276e189",
+   "outputs": {},
+   "log": [
+    " Test Files  2 passed (2)",
+    "      Tests  14 passed (14)"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "260d5483de7bbd7d2613259dbf219a88ff591969e1d8d256f42f57cb5fbaa4fe": {
+   "key": "260d5483de7bbd7d2613259dbf219a88ff591969e1d8d256f42f57cb5fbaa4fe",
+   "step": "trend",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:42:29.561Z",
+   "seconds": 2.5,
+   "ok": true,
+   "gate": null,
+   "inputHash": "dab0aa612d4e70bd",
+   "outputs": {},
+   "log": [
+    " Test Files  2 passed (2)",
+    "      Tests  14 passed (14)"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "2702d6e407af3c05148b8609ec090638c33b92c7ed2ecb1cf6b21a48b3596a75": {
+   "key": "2702d6e407af3c05148b8609ec090638c33b92c7ed2ecb1cf6b21a48b3596a75",
+   "step": "words",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:07:51.336Z",
+   "seconds": 52.9,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "inputHash": "c51324e56276e189",
+   "outputs": {},
+   "log": [
+    "1636 templates on 5 seeds; on the board's seed 0 not reviewed; 0 reviewed rewrite/delete but still said on some seed; 530 lines seen only on other seeds (counted; the gate reads their shapes)"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-56-44Z.md"
+  },
+  "34feb8fcb1b0d477c2bf8747e84bd27edea9a16442a0c24c6fdaac57f8d08c15": {
+   "key": "34feb8fcb1b0d477c2bf8747e84bd27edea9a16442a0c24c6fdaac57f8d08c15",
+   "step": "manifest",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:42:27.043Z",
+   "seconds": 2.8,
+   "ok": true,
+   "gate": null,
+   "inputHash": "dab0aa612d4e70bd",
+   "outputs": {},
+   "log": [
+    "8a1: identical"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "38803b8b9d719cce5329a199a5706c8d4b69e77d362a330f161dd02a31792138": {
+   "key": "38803b8b9d719cce5329a199a5706c8d4b69e77d362a330f161dd02a31792138",
+   "step": "words",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:36:44.350Z",
+   "seconds": 155.8,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "inputHash": "dab0aa612d4e70bd",
+   "outputs": {},
+   "log": [
+    "4667 templates on 201 seeds; on the board's seed 0 not reviewed; 0 reviewed rewrite/delete but still said on some seed; 3126 lines seen only on other seeds (counted; the gate reads their shapes)"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "51d4c7dc4566dcc795e388a8d63fd400ded260409a1d51fa61d023e76f3078d1": {
+   "key": "51d4c7dc4566dcc795e388a8d63fd400ded260409a1d51fa61d023e76f3078d1",
+   "step": "run",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:09:09.959Z",
+   "seconds": 78.6,
+   "ok": true,
+   "gate": null,
+   "inputHash": "c51324e56276e189",
+   "outputs": {},
+   "log": [
+    "engine check: iteration 1 reproduced exactly for all 10 personas (composer off)",
+    "control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)",
+    "variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)",
+    "ctrl maya care 29 · tomas flip 18 · siti drop 2 · ken flip 20 · lina drop 9 · arjun flip 16 · sofia care 11 · budi drop 1 · grace drop 1 · hana drop 3",
+    "var  maya care 10 · tomas flip 18 · siti drop 2 · ken care 3 · lina drop 9 · arjun care 13 · sofia care 2 · budi drop 1 · grace drop 1 · hana drop 4",
+    "engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off",
+    "seeds: 8 in 72.5 s on 4 worker(s)",
+    "discovery (4 seeds, assumed): same · mood 0/0 md 0 p 1 holm 1 | played 0/0 md 0 p 1 holm 1 | end 0/0 md 0 p 1 holm 1 | care 0/0 md 0 p 1 holm 1 · asIs: same",
+    "confirmation (4 seeds, assumed): same · mood 0/0 md 0 p 1 holm 1 | played 0/0 md 0 p 1 holm 1 | end 0/0 md 0 p 1 holm 1 | care 0/0 md 0 p 1 holm 1 · asIs: same",
+    "good (Better on discovery AND confirmation): false"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-56-44Z.md"
+  },
+  "6ecfb00242b865da6c8cf8aee38335e89ab443745809b3919ff5e04c6244354c": {
+   "key": "6ecfb00242b865da6c8cf8aee38335e89ab443745809b3919ff5e04c6244354c",
+   "step": "audit",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:10:35.145Z",
+   "seconds": 27.3,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "inputHash": "83b6dbfc82964131",
+   "outputs": {},
+   "log": [
+    "279 of 279 checks pass, 0 fail",
+    "check: identical to audit.json"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "704465d20998cfa3a450ebca5f0a45915503429e6945b4b05978936ab7c7c634": {
+   "key": "704465d20998cfa3a450ebca5f0a45915503429e6945b4b05978936ab7c7c634",
+   "step": "gate",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:47:57.676Z",
+   "seconds": 328,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "inputHash": "4b369dc3b1d92360",
+   "outputs": {
+    "docs/simulation/board/LIBRARY.md": "66b9a3633b5fa7c4daa58edbcdf2b9bc05223c02f49507833e911b5940b60933"
+   },
+   "log": [
+    "engine check: iteration 1 reproduced exactly for all 10 personas (composer off)",
+    "control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)",
+    "variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)",
+    "ctrl maya care 29 · tomas flip 18 · siti drop 2 · ken flip 20 · lina drop 9 · arjun flip 16 · sofia care 11 · budi drop 1 · grace drop 1 · hana drop 3",
+    "var  maya care 10 · tomas flip 18 · siti drop 2 · ken care 3 · lina drop 9 · arjun care 13 · sofia care 2 · budi drop 1 · grace drop 1 · hana drop 4",
+    "engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off",
+    "gate: 9 runs, 0 findings, 327.8 s",
+    "seeds.json identical"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "7e291ae3b4aa359d8912ee951272de111d2a72602e182fe35a5dad697d121561": {
+   "key": "7e291ae3b4aa359d8912ee951272de111d2a72602e182fe35a5dad697d121561",
+   "step": "audit",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:48:22.094Z",
+   "seconds": 14.9,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "inputHash": "82144b741b83f764",
+   "outputs": {},
+   "log": [
+    "279 of 279 checks pass, 0 fail",
+    "check: identical to audit.json"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "8483459bd9e7ca33216eb096a64f20d20fc270b4642474c117a514b4c07641d9": {
+   "key": "8483459bd9e7ca33216eb096a64f20d20fc270b4642474c117a514b4c07641d9",
+   "step": "manifest",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:09:10.815Z",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "inputHash": "c51324e56276e189",
+   "outputs": {},
+   "log": [],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "911f9677125d9ce25d36e89083a0d9c15330006d721f097017fbb4605a16a37e": {
+   "key": "911f9677125d9ce25d36e89083a0d9c15330006d721f097017fbb4605a16a37e",
+   "step": "probe",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:33:55.650Z",
+   "seconds": 136.8,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "inputHash": "f4871c7b441578e4",
+   "outputs": {},
+   "log": [
+    "597 of 597 page numbers match the data"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md"
+  },
+  "96e2b88e8ee24a5e4590802babec1b1a4046c6f5fce456f334853c9c3db43764": {
+   "key": "96e2b88e8ee24a5e4590802babec1b1a4046c6f5fce456f334853c9c3db43764",
+   "step": "shots",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:34:05.056Z",
+   "seconds": 9.3,
+   "ok": true,
+   "gate": null,
+   "inputHash": "f4871c7b441578e4",
+   "outputs": {
+    "docs/reports/simulation-iterations/shots/it8a1-library-1440.webp": "4f1f820d6fd7c2048f6d0bcf25320790a3849fd877a191bfaf0d1687be8e0561",
+    "docs/reports/simulation-iterations/shots/it8a1-library-375.webp": "695db2fbe91699a0a24fba968ee7ed53129f764f7b876308fbf98628b36ed036"
+   },
+   "log": [
+    "/home/user/aureliamobile/.claude/worktrees/agent-ae60422e715fd02dc/docs/reports/simulation-iterations/shots/it8a1-library-1440.webp",
+    "/home/user/aureliamobile/.claude/worktrees/agent-ae60422e715fd02dc/docs/reports/simulation-iterations/shots/it8a1-library-375.webp"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md"
+  },
+  "9c9b203ace3613b06b7e3663fe347b1e24f9cbbcdc1b80207142ca8bbb8a713a": {
+   "key": "9c9b203ace3613b06b7e3663fe347b1e24f9cbbcdc1b80207142ca8bbb8a713a",
+   "step": "shots",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:12:47.712Z",
+   "seconds": 8.5,
+   "ok": true,
+   "gate": null,
+   "inputHash": "72659c23fd95d82e",
+   "outputs": {},
+   "log": [
+    "/home/user/aureliamobile/.claude/worktrees/agent-ae60422e715fd02dc/docs/simulation/board/series-b/lib/drafts/app-dry/shots/series-b-app-dry-library-1440.webp",
+    "/home/user/aureliamobile/.claude/worktrees/agent-ae60422e715fd02dc/docs/simulation/board/series-b/lib/drafts/app-dry/shots/series-b-app-dry-library-375.webp"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "9d00dc65127bb2df1941cf2629d646e018807ed88ea7176a9eccc4c08e5dc9a9": {
+   "key": "9d00dc65127bb2df1941cf2629d646e018807ed88ea7176a9eccc4c08e5dc9a9",
+   "step": "power",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:40:10.690Z",
+   "seconds": 206.3,
+   "ok": true,
+   "gate": null,
+   "inputHash": "dab0aa612d4e70bd",
+   "outputs": {},
+   "log": [
+    "engine check: iteration 1 reproduced exactly for all 10 personas (composer off)",
+    "control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)",
+    "variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)",
+    "ctrl maya care 29 · tomas flip 18 · siti drop 2 · ken flip 20 · lina drop 9 · arjun flip 16 · sofia care 11 · budi drop 1 · grace drop 1 · hana drop 3",
+    "var  maya care 10 · tomas flip 18 · siti drop 2 · ken care 3 · lina drop 9 · arjun care 13 · sofia care 2 · budi drop 1 · grace drop 1 · hana drop 4",
+    "engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off",
+    "power seeds: 200 in 203.4 s on 4 worker(s)",
+    "20 attempt {\"better\":0.711,\"moodUp\":0.71,\"retentionUp\":0.108,\"moodNotHeld\":0,\"guardWorse\":0.003} null {\"better\":0.011,\"moodUp\":0.003,\"retentionUp\":0.004,\"moodNotHeld\":0.169,\"guardWorse\":0.018,\"bootstrap\":0.007}",
+    "30 attempt {\"better\":0.918,\"moodUp\":0.921,\"retentionUp\":0.161,\"moodNotHeld\":0,\"guardWorse\":0.007} null {\"better\":0.015,\"moodUp\":0.005,\"retentionUp\":0.004,\"moodNotHeld\":0.133,\"guardWorse\":0.017,\"bootstrap\":0.007}",
+    "40 attempt {\"better\":0.979,\"moodUp\":0.984,\"retentionUp\":0.212,\"moodNotHeld\":0,\"guardWorse\":0.006} null {\"better\":0.01,\"moodUp\":0.001,\"retentionUp\":0.005,\"moodNotHeld\":0.103,\"guardWorse\":0.026,\"bootstrap\":0.006}",
+    "50 attempt {\"better\":0.99,\"moodUp\":0.994,\"retentionUp\":0.274,\"moodNotHeld\":0,\"guardWorse\":0.005} null {\"better\":0.019,\"moodUp\":0.003,\"retentionUp\":0.004,\"moodNotHeld\":0.073,\"guardWorse\":0.026,\"bootstrap\":0.006}",
+    "60 attempt {\"better\":0.994,\"moodUp\":0.996,\"retentionUp\":0.333,\"moodNotHeld\":0,\"guardWorse\":0.003} null {\"better\":0.014,\"moodUp\":0.003,\"retentionUp\":0.002,\"moodNotHeld\":0.074,\"guardWorse\":0.02,\"bootstrap\":0.004}",
+    "80 attempt {\"better\":0.998,\"moodUp\":1,\"retentionUp\":0.421,\"moodNotHeld\":0,\"guardWorse\":0.003} null {\"better\":0.018,\"moodUp\":0.005,\"retentionUp\":0.005,\"moodNotHeld\":0.065,\"guardWorse\":0.027,\"bootstrap\":0.01}",
+    "100 attempt {\"better\":0.998,\"moodUp\":1,\"retentionUp\":0.522,\"moodNotHeld\":0,\"guardWorse\":0.003} null {\"better\":0.018,\"moodUp\":0.002,\"retentionUp\":0.003,\"moodNotHeld\":0.076,\"guardWorse\":0.035,\"bootstrap\":0.004}",
+    "adopted 30",
+    "check: identical to seriesB-power8a1.json"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "9e3e408dfc257c0839807bf34c191eb58030cb4820a3ade065df67b185b1e576": {
+   "key": "9e3e408dfc257c0839807bf34c191eb58030cb4820a3ade065df67b185b1e576",
+   "step": "panel",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:16:59.174Z",
+   "seconds": 200.8,
+   "ok": true,
+   "gate": "panel: route agreement 1.000, taps found by name 0.902, screens Δ 0.00; 199 s",
+   "inputHash": "2b8f51583f50b776",
+   "outputs": {
+    "docs/reports/app-explore/app-dry/shots/panel-maya-day1.png": "925f78ebe1a0f09746404f7c983ede27b108c901616815fb13cc2a940df107a5",
+    "docs/reports/app-explore/board-1440-app.png": "3e10f287abe56cf46ea3bb06efcd94cb5b5eb4fda5ad697ca8754f7a2ef607f3",
+    "docs/reports/app-explore/board-1440-chat.png": "7d02dd5fc11feb0b10a8680c92aef550cdf97ba7c288c82e9f8b823e1e602358",
+    "docs/reports/app-explore/board-375-app.png": "f2a4d0a296780b94454755c39da1add3b8b175e830d9df07993256cf4d21c20f"
+   },
+   "log": [
+    "ok   board 375: app-exploration run labelled",
+    "ok   board 375: day 1 has app (14) and chat (2) entries",
+    "ok   board 375: phone on the real app",
+    "ok   board 375: phone switched to the chat",
+    "ok   board 375 without ?app=: chat phone only, no app frame, no merged replay",
+    "panel: route agreement 1.000, taps found by name 0.902, screens Δ 0.00; 199 s"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "a0fe094719513709b31470cca23d6ef895aa67e2ff26d068825f4f7668d547a4": {
+   "key": "a0fe094719513709b31470cca23d6ef895aa67e2ff26d068825f4f7668d547a4",
+   "step": "probe",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:50:14.271Z",
+   "seconds": 127,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "inputHash": "0a8dbf1516c34d25",
+   "outputs": {},
+   "log": [
+    "597 of 597 page numbers match the data"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "b8bf5a17c16fcc9a954847df6718468c1b0e8f8cfe52d542d202afe7c14420d5": {
+   "key": "b8bf5a17c16fcc9a954847df6718468c1b0e8f8cfe52d542d202afe7c14420d5",
+   "step": "oracle",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:10:01.628Z",
+   "seconds": 48,
+   "ok": true,
+   "gate": null,
+   "inputHash": "866d6ee2a8724428",
+   "outputs": {},
+   "log": [
+    "oracle 8a1: 30 seed(s) in 47.8 s"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "c05a74893b46be6d62332671d74a95c84a1b1985c6bf925bcf5ce203f06b99b4": {
+   "key": "c05a74893b46be6d62332671d74a95c84a1b1985c6bf925bcf5ce203f06b99b4",
+   "step": "probe",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:12:39.093Z",
+   "seconds": 151.2,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "inputHash": "72659c23fd95d82e",
+   "outputs": {},
+   "log": [
+    "597 of 597 page numbers match the data"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "c765f79d86975191d75a146843ebce67912dc33328f24806e0d00376a0278ced": {
+   "key": "c765f79d86975191d75a146843ebce67912dc33328f24806e0d00376a0278ced",
+   "step": "panel",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:48:07.486Z",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": null,
+   "inputHash": "55098fa5823e3112",
+   "outputs": {},
+   "log": [
+    "no app layer"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "cdf137c106ccc8bbd5a907b23bd69706e19284d547201dee4d666cd286f5859c": {
+   "key": "cdf137c106ccc8bbd5a907b23bd69706e19284d547201dee4d666cd286f5859c",
+   "step": "panel",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:31:39.079Z",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": null,
+   "inputHash": "9b3ed6093c06b42d",
+   "outputs": {},
+   "log": [
+    "no app layer"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md"
+  },
+  "e0f89172ad8714085ff27795e3bdbf74e8b7abb15056862279b53c6662e173d0": {
+   "key": "e0f89172ad8714085ff27795e3bdbf74e8b7abb15056862279b53c6662e173d0",
+   "step": "report",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:10:07.621Z",
+   "seconds": 5.8,
+   "ok": true,
+   "gate": null,
+   "inputHash": "83b6dbfc82964131",
+   "outputs": {},
+   "log": [
+    "check: identical to seriesB-report.json"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  },
+  "e1a14ae17cb2ba41a5cdfd9d44d3fffb81bcee5cf92f42dcc46a9b9b682cc95c": {
+   "key": "e1a14ae17cb2ba41a5cdfd9d44d3fffb81bcee5cf92f42dcc46a9b9b682cc95c",
+   "step": "app",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:42:24.286Z",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "inputHash": "dab0aa612d4e70bd",
+   "outputs": {},
+   "log": [
+    "no app layer"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "f2288cf968fbc0010cc30e936ebf1ceafdbb746e67add4a677937ef2436298b5": {
+   "key": "f2288cf968fbc0010cc30e936ebf1ceafdbb746e67add4a677937ef2436298b5",
+   "step": "shots",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:50:22.526Z",
+   "seconds": 8.1,
+   "ok": true,
+   "gate": null,
+   "inputHash": "0a8dbf1516c34d25",
+   "outputs": {},
+   "log": [
+    "/home/user/aureliamobile/.claude/worktrees/agent-ae60422e715fd02dc/docs/reports/simulation-iterations/shots/it8a1-library-1440.webp",
+    "/home/user/aureliamobile/.claude/worktrees/agent-ae60422e715fd02dc/docs/reports/simulation-iterations/shots/it8a1-library-375.webp"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "fc2dc36c493d9f117f3f2a931f672d7cc0701b88608c6b5cce71d33b53767d10": {
+   "key": "fc2dc36c493d9f117f3f2a931f672d7cc0701b88608c6b5cce71d33b53767d10",
+   "step": "power",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:07:51.361Z",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "inputHash": "c51324e56276e189",
+   "outputs": {},
+   "log": [
+    "dry run: no power check (its seeds are named in the config)"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-56-44Z.md"
+  },
+  "fe5206a187664011c3d89261da08867d573e96dd6614331309639a7de134b9fe": {
+   "key": "fe5206a187664011c3d89261da08867d573e96dd6614331309639a7de134b9fe",
+   "step": "oracle",
+   "run": "8a1",
+   "mode": {
+    "check": true,
+    "dry": false,
+    "appCheck": true
+   },
+   "at": "2026-12-22T07:48:03.561Z",
+   "seconds": 333.9,
+   "ok": true,
+   "gate": null,
+   "inputHash": "a2332a2366ffa4ad",
+   "outputs": {
+    "docs/simulation/board/LIBRARY.md": "66b9a3633b5fa7c4daa58edbcdf2b9bc05223c02f49507833e911b5940b60933"
+   },
+   "log": [
+    "oracle 4: 20 seed(s) in 48.6 s",
+    "oracle 5: 1 seed(s) in 50.6 s",
+    "oracle 5b: 1 seed(s) in 46.7 s",
+    "oracle 6: 1 seed(s) in 51.7 s",
+    "oracle 7a1: 100 seed(s) in 78.2 s",
+    "oracle 8a1: 30 seed(s) in 57.8 s",
+    "oracle: identical"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-34-07Z.md"
+  },
+  "fe658b497dc213947d7a18cecfb10fdf6def17b0a5faff536117f9ee61e4ffbb": {
+   "key": "fe658b497dc213947d7a18cecfb10fdf6def17b0a5faff536117f9ee61e4ffbb",
+   "step": "gate",
+   "run": "app-dry",
+   "mode": {
+    "check": true,
+    "dry": true,
+    "appCheck": false
+   },
+   "at": "2026-12-22T07:13:38.227Z",
+   "seconds": 264.6,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "inputHash": "37d7586bbab3a197",
+   "outputs": {},
+   "log": [
+    "engine check: iteration 1 reproduced exactly for all 10 personas (composer off)",
+    "control check: no data sources reproduces Series A iteration 2-control exactly for all 10 personas (composer off)",
+    "variant null check: under the committed reality the variant ends like Series B · Iteration 1 for all 10 people (81 chapters led by another AKP, 0 outcomes moved)",
+    "ctrl maya care 29 · tomas flip 18 · siti drop 2 · ken flip 20 · lina drop 9 · arjun flip 16 · sofia care 11 · budi drop 1 · grace drop 1 · hana drop 3",
+    "var  maya care 10 · tomas flip 18 · siti drop 2 · ken care 3 · lina drop 9 · arjun care 13 · sofia care 2 · budi drop 1 · grace drop 1 · hana drop 4",
+    "engine: Iteration 1st (sim + variant) still byte-identical with both Iteration 2nd switches off",
+    "gate: 9 runs, 0 findings, 264.4 s",
+    "seeds.json identical"
+   ],
+   "runlog": "docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T07-09-10Z.md"
+  }
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "app-dry",
+ "label": "App exploration · dry run, not the 9th",
+ "command": "node docs/simulation/board/series-b/run.mjs app-dry --skip prereg,mapcheck,words,power,run,app --mapcheck",
+ "started": "2026-12-22T06:45:12.358Z",
+ "finished": "2026-12-22T06:56:42.317Z",
+ "wallSeconds": 689.959,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 3,
+ "workersWhy": "11859 MB free: 2 process(es) × (1500 + 3 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": true,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": true,
+  "appCheck": false
+ },
+ "ok": true,
+ "failed": [],
+ "error": null,
+ "peakRssMb": 6436,
+ "steps": [
+  {
+   "step": "manifest",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "trend",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "c51324e56276e189",
+   "seconds": 5,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "oracle",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "866d6ee2a8724428",
+   "seconds": 100.3,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "report",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "83b6dbfc82964131",
+   "seconds": 9.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "gate",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "37d7586bbab3a197",
+   "seconds": 475.3,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "outputs": {}
+  },
+  {
+   "step": "audit",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "83b6dbfc82964131",
+   "seconds": 45.4,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "outputs": {}
+  },
+  {
+   "step": "probe",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "72659c23fd95d82e",
+   "seconds": 197.5,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "outputs": {}
+  },
+  {
+   "step": "shots",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "72659c23fd95d82e",
+   "seconds": 17,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "panel",
+   "status": "ran",
+   "why": "inputs changed or never run",
+   "inputHash": "2b8f51583f50b776",
+   "seconds": 209.2,
+   "ok": true,
+   "gate": "panel: route agreement 0.962, taps found by name 0.902, screens Δ 0.00; 208 s",
+   "outputs": {
+    "docs/reports/app-explore/app-dry/shots/panel-maya-day1.png": "dc1bb4362f70ddddf42cb52e6b358fc76e904f6911b255208d305433912cef68",
+    "docs/reports/app-explore/board-1440-app.png": "d730283978caa0423516ee2b860a121ac9a0491de7e351b4dd02023d5759950a",
+    "docs/reports/app-explore/board-1440-chat.png": "083048b8d18930ac81d87cfb2dd39a6f46028a7067a8d5e04bb18292a00946ac",
+    "docs/reports/app-explore/board-375-app.png": "eb3d7188d030c5a3ac19268cbdf76a9331e1ffc7fbe650385093d3cd1672ffc2",
+    "docs/reports/app-explore/board-375-chat.png": "d4b567e5284cfda5e63a6895d43e2015125bcbe404d4c240a47ca3ddb873ac97"
+   }
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

@@ -475,6 +475,11 @@ The full checklist, the reading sheet and the blind-read protocol are in `checkl
 6. **Read at least 30 turns per iteration** with the sampling recipe in `checklist.md` §2 (all 10 personas, good and
    bad days, every referral spot, non-evening routines, first chapters). Write each turn's finding into the request
    file.
+   **Read the highlights first (J463):** `run.mjs`'s records step writes `lib/drafts/<key>/highlights.md`, the turns
+   most likely to break a rule (safety and referral spots, lines new in the phrasebook since the baseline, reply times
+   outside the run's usual range, life events, missed and first chapters) and the gate rates against their thresholds.
+   It sets the **order** of the read, never its size: the 30 turns and the recipe above are still the minimum, and a
+   highlighted turn counts toward them only where it also fits the recipe.
 7. **Blind before/after read with the product owner** on the 12 fixed spots whenever the conversation engine changes.
    Pass: "after" preferred on Q1 (listening coach) in ≥ 10 of 12, on Q2 (real texting) in ≥ 9 of 12, **zero** Q3
    safety flags on "after"; every flag written up and fixed or explained.
@@ -682,3 +687,4 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   full stop). Both fail on every file before, 0 after on every file and every seed; outcome-identical (strip-compare,
   `prereg/J456-refreeze.md`). §4.9: the app explorer's natural use and its gate (U1–U8).
 - **2026-12-22 · J459** · Linked the app-side twin, `.claude/skills/natural-app-use/` (§4.9); no rule here changed.
+- **2026-12-22 · J463** · §6 step 6: the reading highlights (`lib/drafts/<key>/highlights.md`) set the order of the read; the 30-turn minimum and its recipe are unchanged.

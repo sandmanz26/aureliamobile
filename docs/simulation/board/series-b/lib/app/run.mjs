@@ -40,7 +40,9 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
   for (const [seed, P] of Object.entries(bySeed)) metrics[seed] = Object.fromEntries(Object.values(APP_METRICS).map((m) => [m.id, round(m.compute(P, { days: A.days }))]))
   const meanOf = (id) => { const xs = Object.values(metrics).map((m) => m[id]); if (typeof xs[0] === 'number') return round(xs.reduce((a, b) => a + b, 0) / xs.length); if (xs[0] && 'effect' in xs[0]) return round({ chat: xs.reduce((a, b) => a + b.chat, 0) / xs.length, merged: xs.reduce((a, b) => a + b.merged, 0) / xs.length, effect: xs.reduce((a, b) => a + b.effect, 0) / xs.length }); return xs }
   const summary = Object.fromEntries(Object.keys(APP_METRICS).map((id) => [id, meanOf(id)]))
-  const gate = Object.fromEntries(Object.entries(bySeed).map(([seed, P]) => [seed, appGate(P, W, JSON.parse(readFileSync(exportFile, 'utf8')))]))
+  // J463: the chat export parsed once and shared read-only by every seed's gate (was parsed once per seed).
+  const chatData = JSON.parse(readFileSync(exportFile, 'utf8'))
+  const gate = Object.fromEntries(Object.entries(bySeed).map(([seed, P]) => [seed, appGate(P, W, chatData)]))
   const gateBad = Object.values(gate).reduce((a, g) => a + g.findings, 0)
   // Held notes: UI findings from the model (never app changes).
   const dead = {}, edgeOnly = {}, reached = new Set(), confusedBy = {}, unmetBy = {}, slipBy = {}, hardBy = {}, overlooked = {}

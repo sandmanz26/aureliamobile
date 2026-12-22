@@ -8,10 +8,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { ROOT, SERIES } from './engine.mjs'
 import { mapSeeds, defaultWorkers } from './parallel.mjs'
+import { collectGarbage } from './gc.mjs'
 
 export async function runGate({ only = null, workers = defaultWorkers(), verbose = false, log = console.log } = {}) {
   const t0 = Date.now()
   const S = await import('../audit/seedArms.mjs')
+  collectGarbage() // J463 (memory): the engine's load leaves garbage; no value changes
   // RATE, SHARE and COHORT_NOT_MET as ../audit/seeds.mjs has them (that file runs on import, so they are restated here;
   // lib.test.ts checks the two agree).
   const { E, G, ARMS, fileOf, seedsOf, hn } = S
@@ -23,26 +25,31 @@ export async function runGate({ only = null, workers = defaultWorkers(), verbose
   const result = { note: 'J438: the naturalness gate (J423’s 15 checks and N1–N52) on every seed each iteration shows or summarises, on the arm its file shows (as our rules are). Written by audit/seeds.mjs --write; all 0 when the gate passes.', engine: null, gate: null, iterations: {} }
   let bad = 0
   const items = ITERS.flatMap((n) => seedsOf(n).map((seed) => ({ n, seed })))
-  const res = await mapSeeds({ task: 'tasks/gate.mjs', fn: 'gateSeed', items, args: { verify: !process.argv.includes('--no-verify'), verbose }, workers })
-  log(`gate: seeds linted on workers in ${Math.round((Date.now() - t0) / 1000)} s`)
-  let at = 0
-  for (const n of ITERS) {
-    const seeds = seedsOf(n)
-    const totals = {}, perSeed = {}, rates = {}, pooled = [], shares = {}
-    for (const seed of seeds) {
-      const r = res[at++]
-      const found = {}
-      for (const [k, v] of Object.entries(r.checks)) if (typeof v.value === 'number' && !Number.isInteger(v.value) && Number.isFinite(v.value)) { const q = (rates[k] ??= [Infinity, -Infinity]); q[0] = Math.min(q[0], v.value); q[1] = Math.max(q[1], v.value) }
-      for (const [k, v] of Object.entries(r.counts)) if (v) { found[k] = v; for (const e of r.examples1[k]) log(`  it${n} ${seed} ${k}: ${e}`) }
-      pooled.push(...r.ps)
-      for (const [k, v] of Object.entries(r.checks)) if (SHARE[k] && typeof v.value === 'number' && Number.isFinite(v.value)) (shares[k] ??= []).push(v.value)
-      if ((r.examples2.N23 ?? []).some((e) => /bubbles in a row/.test(e))) { found.N23z = 1; for (const e of r.examples2.N23) log(`  it${n} ${seed} N23: ${e}`) }
-      for (const [k, v] of Object.entries(r.checks)) if (!v.pass && !G.NOT_MET[k] && !RATE.has(k)) { found[k] = typeof v.value === 'number' ? v.value : 1; for (const e of r.examples2[k] ?? []) log(`  it${n} ${seed} ${k}: ${e}`) }
-      for (const [k, v] of Object.entries(found)) totals[k] = (totals[k] ?? 0) + (Number.isInteger(v) ? v : 1)
-      const nFound = Object.keys(found).length
-      if (nFound) { bad += nFound; perSeed[seed] = found }
-      if (verbose || nFound) log(`it${n} ${seed}: ${nFound ? JSON.stringify(found) : 'pass'}`)
-    }
+  // J463: results stream in seed order (mapSeeds onResult) and each iteration's people are dropped once its cohort is
+  // linted, so the main thread holds one iteration's people, not all 400-odd seeds' (the same order, the same record).
+  const seedsLeft = Object.fromEntries(ITERS.map((n) => [n, seedsOf(n).length]))
+  const state = {}
+  const begin = (n) => (state[n] ??= { seeds: seedsOf(n), i: 0, totals: {}, perSeed: {}, rates: {}, pooled: [], shares: {} })
+  const onSeed = (r, at) => {
+    const { n } = items[at]
+    const st = begin(n)
+    const seed = st.seeds[st.i++]
+    const { totals, perSeed, rates, pooled, shares } = st
+    const found = {}
+    for (const [k, v] of Object.entries(r.checks)) if (typeof v.value === 'number' && !Number.isInteger(v.value) && Number.isFinite(v.value)) { const q = (rates[k] ??= [Infinity, -Infinity]); q[0] = Math.min(q[0], v.value); q[1] = Math.max(q[1], v.value) }
+    for (const [k, v] of Object.entries(r.counts)) if (v) { found[k] = v; for (const e of r.examples1[k]) log(`  it${n} ${seed} ${k}: ${e}`) }
+    pooled.push(...r.ps)
+    for (const [k, v] of Object.entries(r.checks)) if (SHARE[k] && typeof v.value === 'number' && Number.isFinite(v.value)) (shares[k] ??= []).push(v.value)
+    if ((r.examples2.N23 ?? []).some((e) => /bubbles in a row/.test(e))) { found.N23z = 1; for (const e of r.examples2.N23) log(`  it${n} ${seed} N23: ${e}`) }
+    for (const [k, v] of Object.entries(r.checks)) if (!v.pass && !G.NOT_MET[k] && !RATE.has(k)) { found[k] = typeof v.value === 'number' ? v.value : 1; for (const e of r.examples2[k] ?? []) log(`  it${n} ${seed} ${k}: ${e}`) }
+    for (const [k, v] of Object.entries(found)) totals[k] = (totals[k] ?? 0) + (Number.isInteger(v) ? v : 1)
+    const nFound = Object.keys(found).length
+    if (nFound) { bad += nFound; perSeed[seed] = found }
+    if (verbose || nFound) log(`it${n} ${seed}: ${nFound ? JSON.stringify(found) : 'pass'}`)
+    if (--seedsLeft[n] === 0) finish(n)
+  }
+  const finish = (n) => {
+    const { seeds, totals, perSeed, rates, pooled, shares } = state[n]
     E.setSeed('iter1')
     const tc = Date.now()
     const rp = G.lintNatural({ personas: pooled }, hn, { examplesPerCheck: verbose ? 6 : 2 })
@@ -59,7 +66,11 @@ export async function runGate({ only = null, workers = defaultWorkers(), verbose
     log(`  cohort ${n}: ${pooled.length} people in ${Date.now() - tc} ms`)
     result.iterations[n] = { seeds: seeds.length, first: seeds[1], last: seeds.at(-1), findings: totals, failingSeeds: perSeed, cohort, rates: Object.fromEntries(Object.entries(rates).sort().map(([k, [a, b]]) => [k, [Math.round(a * 1000) / 1000, Math.round(b * 1000) / 1000]])) }
     log(`Iteration ${n}: ${seeds.length} seeds, ${Object.keys(perSeed).length} failing${Object.keys(totals).length ? ` ${JSON.stringify(totals)}` : ''}`)
+    delete state[n]
+    collectGarbage() // J463 (memory): this iteration's people are no longer referenced
   }
+  await mapSeeds({ task: 'tasks/gate.mjs', fn: 'gateSeed', items, args: { verify: !process.argv.includes('--no-verify'), verbose }, workers, onResult: onSeed })
+  log(`gate: seeds linted on workers in ${Math.round((Date.now() - t0) / 1000)} s`)
   const sha = (f) => createHash('sha256').update(readFileSync(resolve(ROOT, f))).digest('hex')
   const ENGINE = JSON.parse(readFileSync(resolve(SERIES, 'prereg/ENGINE.json'), 'utf8'))
   result.engine = createHash('sha256').update(Object.keys(ENGINE.files).sort().map((f) => `${f}:${sha(f)}`).join('\n')).digest('hex').slice(0, 16)

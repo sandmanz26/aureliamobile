@@ -1,0 +1,97 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "app-dry",
+ "label": "App exploration · dry run, not the 9th",
+ "command": "node docs/simulation/board/series-b/run.mjs app-dry",
+ "started": "2026-12-22T06:56:42.811Z",
+ "finished": "2026-12-22T06:56:43.040Z",
+ "wallSeconds": 0.229,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14196 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": true,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": true,
+  "appCheck": false
+ },
+ "ok": false,
+ "failed": [
+  "app"
+ ],
+ "error": "step app failed (reused result)",
+ "peakRssMb": 79,
+ "steps": [
+  {
+   "step": "prereg",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "mapcheck",
+   "status": "skipped",
+   "why": "skipped: UI unchanged since the map was last read or checked (UI hash ea70ab210f71c9e4, 471 files)",
+   "inputHash": null,
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "map unchanged (UI hash)",
+   "outputs": {}
+  },
+  {
+   "step": "words",
+   "status": "reused",
+   "why": "inputs unchanged (666 files, key 2702d6e407af) since 2026-12-22T06:42:10.938Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-30-19Z.md); ran in 104.7 s then",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "outputs": {}
+  },
+  {
+   "step": "power",
+   "status": "reused",
+   "why": "inputs unchanged (666 files, key fc2dc36c493d) since 2026-12-22T06:42:10.971Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-30-19Z.md); ran in 0 s then",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "run",
+   "status": "reused",
+   "why": "inputs unchanged (666 files, key 51d4c7dc4566) since 2026-12-22T06:45:10.999Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-30-19Z.md); ran in 180 s then",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "app",
+   "status": "reused",
+   "why": "inputs unchanged (666 files, key 21d53c6bdd96) since 2026-12-22T06:45:11.609Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-30-19Z.md); ran in 0.6 s then",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0,
+   "ok": false,
+   "gate": "A1–A7 + U1–U20: 3 finding(s)",
+   "outputs": {}
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

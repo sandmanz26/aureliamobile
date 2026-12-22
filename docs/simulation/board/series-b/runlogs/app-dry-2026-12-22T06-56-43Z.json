@@ -1,0 +1,131 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "app-dry",
+ "label": "App exploration · dry run, not the 9th",
+ "command": "node docs/simulation/board/series-b/run.mjs app-dry --skip prereg,mapcheck,words,power,run,app",
+ "started": "2026-12-22T06:56:43.328Z",
+ "finished": "2026-12-22T06:56:44.198Z",
+ "wallSeconds": 0.87,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14220 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": true,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": true,
+  "appCheck": false
+ },
+ "ok": true,
+ "failed": [],
+ "error": null,
+ "peakRssMb": 67,
+ "steps": [
+  {
+   "step": "manifest",
+   "status": "reused",
+   "why": "inputs unchanged (666 files, key 8483459bd9e7) since 2026-12-22T06:45:12.511Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 0.1 s then",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "trend",
+   "status": "reused",
+   "why": "inputs unchanged (666 files, key 233f6c9b7c2d) since 2026-12-22T06:45:17.540Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 5 s then",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "oracle",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key b8bf5a17c16f) since 2026-12-22T06:46:57.936Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 100.3 s then",
+   "inputHash": "866d6ee2a8724428",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "report",
+   "status": "reused",
+   "why": "inputs unchanged (668 files, key e0f89172ad87) since 2026-12-22T06:47:07.404Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 9.1 s then",
+   "inputHash": "83b6dbfc82964131",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "gate",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key fe658b497dc2) since 2026-12-22T06:53:12.972Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 475.3 s then",
+   "inputHash": "37d7586bbab3a197",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "outputs": {}
+  },
+  {
+   "step": "audit",
+   "status": "reused",
+   "why": "inputs unchanged (668 files, key 6ecfb00242b8) since 2026-12-22T06:47:53.097Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 45.4 s then",
+   "inputHash": "83b6dbfc82964131",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "outputs": {}
+  },
+  {
+   "step": "probe",
+   "status": "reused",
+   "why": "inputs unchanged (1717 files, key c05a74893b46) since 2026-12-22T06:50:25.321Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 197.5 s then",
+   "inputHash": "72659c23fd95d82e",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "outputs": {}
+  },
+  {
+   "step": "shots",
+   "status": "reused",
+   "why": "inputs unchanged (1717 files, key 9c9b203ace36) since 2026-12-22T06:50:42.718Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 17 s then",
+   "inputHash": "72659c23fd95d82e",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "panel",
+   "status": "reused",
+   "why": "inputs unchanged (1718 files, key 9e3e408dfc25) since 2026-12-22T06:56:42.283Z (docs/simulation/board/series-b/runlogs/app-dry-2026-12-22T06-45-12Z.md); ran in 209.2 s then",
+   "inputHash": "2b8f51583f50b776",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": "panel: route agreement 0.962, taps found by name 0.902, screens Δ 0.00; 208 s",
+   "outputs": {
+    "docs/reports/app-explore/app-dry/shots/panel-maya-day1.png": "dc1bb4362f70ddddf42cb52e6b358fc76e904f6911b255208d305433912cef68",
+    "docs/reports/app-explore/board-1440-app.png": "d730283978caa0423516ee2b860a121ac9a0491de7e351b4dd02023d5759950a",
+    "docs/reports/app-explore/board-1440-chat.png": "083048b8d18930ac81d87cfb2dd39a6f46028a7067a8d5e04bb18292a00946ac",
+    "docs/reports/app-explore/board-375-app.png": "eb3d7188d030c5a3ac19268cbdf76a9331e1ffc7fbe650385093d3cd1672ffc2",
+    "docs/reports/app-explore/board-375-chat.png": "d4b567e5284cfda5e63a6895d43e2015125bcbe404d4c240a47ca3ddb873ac97"
+   }
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

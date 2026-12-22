@@ -1,0 +1,188 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "8a1",
+ "label": "Iteration 8th, attempt 1",
+ "command": "node docs/simulation/board/series-b/run.mjs 8a1 --check",
+ "started": "2026-12-22T07:34:05.580Z",
+ "finished": "2026-12-22T07:34:07.394Z",
+ "wallSeconds": 1.814,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14054 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": true,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": false,
+  "appCheck": true
+ },
+ "ok": true,
+ "failed": [],
+ "error": null,
+ "peakRssMb": 103,
+ "steps": [
+  {
+   "step": "prereg",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "mapcheck",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "words",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key 38803b8b9d71) since 2026-12-22T07:19:30.512Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 150.1 s then",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "outputs": {}
+  },
+  {
+   "step": "power",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key 9d00dc65127b) since 2026-12-22T07:22:54.442Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 203.9 s then",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "run",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key 1bed904c6761) since 2026-12-22T07:25:22.466Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 148 s then",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "app",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key e1a14ae17cb2) since 2026-12-22T07:25:22.486Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 0 s then",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "manifest",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key 34feb8fcb1b0) since 2026-12-22T07:25:25.570Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 3.1 s then",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "trend",
+   "status": "reused",
+   "why": "inputs unchanged (667 files, key 260d5483de7b) since 2026-12-22T07:25:28.689Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 3.1 s then",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "oracle",
+   "status": "reused",
+   "why": "inputs unchanged (668 files, key fe5206a18766) since 2026-12-22T07:31:35.061Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 366.3 s then",
+   "inputHash": "a2332a2366ffa4ad",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "report",
+   "status": "reused",
+   "why": "inputs unchanged (669 files, key 027202b79402) since 2026-12-22T07:31:38.647Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 3.4 s then",
+   "inputHash": "82144b741b83f764",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "gate",
+   "status": "reused",
+   "why": "inputs unchanged (668 files, key 704465d20998) since 2026-12-22T07:31:27.108Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 358.3 s then",
+   "inputHash": "4b369dc3b1d92360",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "outputs": {}
+  },
+  {
+   "step": "audit",
+   "status": "reused",
+   "why": "inputs unchanged (669 files, key 7e291ae3b4aa) since 2026-12-22T07:31:53.693Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 14.9 s then",
+   "inputHash": "82144b741b83f764",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "outputs": {}
+  },
+  {
+   "step": "probe",
+   "status": "reused",
+   "why": "inputs unchanged (1718 files, key 911f9677125d) since 2026-12-22T07:33:55.650Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 136.8 s then",
+   "inputHash": "f4871c7b441578e4",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "outputs": {}
+  },
+  {
+   "step": "shots",
+   "status": "reused",
+   "why": "inputs unchanged (1718 files, key 96e2b88e8ee2) since 2026-12-22T07:34:05.056Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 9.3 s then",
+   "inputHash": "f4871c7b441578e4",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {
+    "docs/reports/simulation-iterations/shots/it8a1-library-1440.webp": "4f1f820d6fd7c2048f6d0bcf25320790a3849fd877a191bfaf0d1687be8e0561",
+    "docs/reports/simulation-iterations/shots/it8a1-library-375.webp": "695db2fbe91699a0a24fba968ee7ed53129f764f7b876308fbf98628b36ed036"
+   }
+  },
+  {
+   "step": "panel",
+   "status": "reused",
+   "why": "inputs unchanged (1719 files, key cdf137c106cc) since 2026-12-22T07:31:39.079Z (docs/simulation/board/series-b/runlogs/8a1-2026-12-22T07-16-59Z.md); ran in 0.2 s then",
+   "inputHash": "9b3ed6093c06b42d",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

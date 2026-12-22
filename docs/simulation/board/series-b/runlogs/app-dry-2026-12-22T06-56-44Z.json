@@ -1,0 +1,97 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "app-dry",
+ "label": "App exploration · dry run, not the 9th",
+ "command": "node docs/simulation/board/series-b/run.mjs app-dry --no-cache --mapcheck",
+ "started": "2026-12-22T06:56:44.445Z",
+ "finished": "2026-12-22T07:09:10.265Z",
+ "wallSeconds": 745.82,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14146 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": false,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": true,
+  "appCheck": false
+ },
+ "ok": false,
+ "failed": [
+  "app"
+ ],
+ "error": "step app failed",
+ "peakRssMb": 4859,
+ "steps": [
+  {
+   "step": "prereg",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "mapcheck",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 613.9,
+   "ok": true,
+   "gate": "map matches",
+   "outputs": {}
+  },
+  {
+   "step": "words",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "c51324e56276e189",
+   "seconds": 52.9,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "outputs": {}
+  },
+  {
+   "step": "power",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "run",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "c51324e56276e189",
+   "seconds": 78.6,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "app",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0.3,
+   "ok": false,
+   "gate": "A1–A7 + U1–U20: 3 finding(s)",
+   "outputs": {}
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

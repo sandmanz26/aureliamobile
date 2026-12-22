@@ -1,0 +1,130 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "app-dry",
+ "label": "App exploration · dry run, not the 9th",
+ "command": "node docs/simulation/board/series-b/run.mjs app-dry --skip prereg,mapcheck,words,power,run,app --no-cache --mapcheck",
+ "started": "2026-12-22T07:09:10.713Z",
+ "finished": "2026-12-22T07:16:59.203Z",
+ "wallSeconds": 468.49,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14284 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": false,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": true,
+  "appCheck": false
+ },
+ "ok": true,
+ "failed": [],
+ "error": null,
+ "peakRssMb": 6701,
+ "steps": [
+  {
+   "step": "manifest",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "c51324e56276e189",
+   "seconds": 0.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "trend",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "c51324e56276e189",
+   "seconds": 2.7,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "oracle",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "866d6ee2a8724428",
+   "seconds": 48,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "report",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "83b6dbfc82964131",
+   "seconds": 5.8,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "gate",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "37d7586bbab3a197",
+   "seconds": 264.6,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "outputs": {}
+  },
+  {
+   "step": "audit",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "83b6dbfc82964131",
+   "seconds": 27.3,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "outputs": {}
+  },
+  {
+   "step": "probe",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "72659c23fd95d82e",
+   "seconds": 151.2,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "outputs": {}
+  },
+  {
+   "step": "shots",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "72659c23fd95d82e",
+   "seconds": 8.5,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "panel",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "2b8f51583f50b776",
+   "seconds": 200.8,
+   "ok": true,
+   "gate": "panel: route agreement 1.000, taps found by name 0.902, screens Δ 0.00; 199 s",
+   "outputs": {
+    "docs/reports/app-explore/app-dry/shots/panel-maya-day1.png": "925f78ebe1a0f09746404f7c983ede27b108c901616815fb13cc2a940df107a5",
+    "docs/reports/app-explore/board-1440-app.png": "3e10f287abe56cf46ea3bb06efcd94cb5b5eb4fda5ad697ca8754f7a2ef607f3",
+    "docs/reports/app-explore/board-1440-chat.png": "7d02dd5fc11feb0b10a8680c92aef550cdf97ba7c288c82e9f8b823e1e602358",
+    "docs/reports/app-explore/board-375-app.png": "f2a4d0a296780b94454755c39da1add3b8b175e830d9df07993256cf4d21c20f"
+   }
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}

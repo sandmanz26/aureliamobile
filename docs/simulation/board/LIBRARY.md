@@ -316,3 +316,112 @@ chat's flip) and length (maxMin), rolls J456's per-screen back rate on every scr
 a look at one thing and back), and only counts a tap as `tried` when it did not navigate. The panel replays a person's
 days on one page with the page clock on each day, and counts view steps only. Held notes are in the board's sample
 (`heldNotes`) and shown on the board under the run's label (`SimulationHeldNotes.tsx`).
+
+## Speed-ups: map-check skip, step cache, run logs, parallel checks, memory, drafted records, highlights (J463)
+
+The product owner approved six speed-ups for the iteration pipeline (running the confirmation seeds in the background
+while reading is **not** approved and not built). None changes a result: every check step still compares byte for byte,
+and the proof below ran app-dry and the 8th cold, warm and forced.
+
+**New flags on `run.mjs`:**
+
+| Flag | What it does |
+| --- | --- |
+| *(none)* | `mapcheck` runs only when the consumer UI hash changed; a step whose inputs are unchanged is reused; oracle, report, gate, audit, probe, shots and panel run as their own processes; workers picked from free memory |
+| `--mapcheck` | force the ten-minute app-map check even when the UI hash is unchanged |
+| `--no-mapcheck` | skip it on request (said in the run log), as before |
+| `--no-cache` | run every step; results are still recorded in the cache and the run log (a forced re-run) |
+| `--serial` | the old order in one process (no child processes) |
+| `--workers N` | as before; without it `autoWorkers()` (`lib/parallel.mjs`) picks the number from free memory |
+
+**1 · The map-check skip** (`lib/uihash.mjs`). `app-map.json` is read from the consumer app, so it can only drift when
+the consumer UI or the map generator changes. The UI hash covers the import closure of `src/main.tsx`, `index.html` and
+`src/index.css` (relative imports, CSS `@import`, lazy `import()`), stopping at the admin screens (`src/admin/` outside
+`src/admin/data/`), the wiki (`src/guides/`, `src/designsystem/`), tests and anything outside `src/`; plus `map.mjs`,
+`browser.mjs`, `graph.mjs`, `index.html`, `vite.config.ts` and `package-lock.json` (471 files today). It is stored with the
+map in `app-explore/app-map.uihash.json` when `map.mjs` writes the map or `map.mjs --check` matches. `node lib/uihash.mjs
+[--files]` prints the current and stored hash. The run log says why the check ran or was skipped.
+
+**2 · The step cache and the run log** (`lib/cache.mjs`). A step's key is the sha-256 of the step, the run's key and mode
+(check, dry), the config, the frozen engine's hash, the Node version and the content of every file it can read: the
+simulation code and data (`docs/simulation/**`, `src/admin/data/**`, `src/brain/**`, `src/v14/proto/**`, `src/sim/**`, the
+app-explore JSON, `package-lock.json`, `vite.config.ts`), and for the browser steps (probe, shots, panel) all of `src/**`,
+`index.html` and `public/**` too. Committed files a step compares with are inputs; Markdown is left out for the non-browser
+steps (no step's code reads a `.md`); the parallel steps' outputs a step does not read are left out (`concurrentOutputs`
+in `run.mjs`, tested). Broad on purpose: a reuse is only claimed on inputs that are byte for byte the same. A reused
+step's outputs are checked on disk (restored from `cache/blobs/` when they differ), its printed lines are printed again
+and its pass or fail stands. `prereg` (reads git) and `mapcheck` (reads the live app) are never cached; a step that did
+not really run (no dev server) is never stored.
+
+- `series-b/cache/index.json` (in git): key → step, run, mode, result, seconds, input hash, outputs and their hashes,
+  printed lines, the run log it came from. `series-b/cache/blobs/` (git-ignored) holds output contents for restoring.
+- `series-b/runlogs/<run>-<timestamp>.json` and `.md` (in git), one per run: the command, commit, workers and why, cache
+  on/off, each step ran / reused / skipped and why, input hash, seconds, gate result, output files, wall time and the
+  peak memory of the process tree. **Read the `.md` first next time.**
+
+**3 · Independent checks in parallel.** After `trend`, `oracle → report → (audit, probe → shots)` and `gate` run as
+their own processes at the same time; a step waits only for the steps it reads (`DEPS` in `run.mjs`). The **panel**
+waits for the gate: its real-browser agreement depends on timing (run beside the gate it read 0.894 once; on a quiet
+machine 1.000, the committed value), so it keeps a quiet machine as in the serial order. The gate gets every worker, the
+oracle half. Output is printed per step in pipeline order.
+
+**4 · Memory.** Measured: a gate worker holds about 700 MB when the engine has loaded, 450 MB of it garbage from the vite
+server, and its heap then grows to about 730 MB over 60 seeds before V8 collects. `lib/gc.mjs` collects once after the
+load and whenever a worker's heap passes 600 MB (`GC_ABOVE_MB`, adaptive); the gate's main process streams results in
+seed order (`mapSeeds({ onResult })`) and drops each iteration's people after its cohort lint; the app layer parses the
+chat export once for every seed's gate. The gate alone on 4 workers: **5,579 → 4,178 MB** peak, `seeds.json` identical.
+`autoWorkers()` = every core when `concurrent × (1,500 + workers × 800 MB) + 2,500 MB` fits in `MemAvailable`, fewer
+otherwise; on this 16 GB, 4-core machine it picks 4 (14.3 GB free). The whole parallel phase (gate on 4 workers, oracle on
+2, a browser) peaked at 6.4–8.0 GB, about half the machine.
+
+**6 · Records drafted** (`lib/records.mjs`, the `records` step, or `node lib/records.mjs <key> [--runlog …] [--pdf]`):
+into `lib/drafts/<key>/` (git-ignored) the registry entry, the WORK-JOURNAL row (next free J), the UPDATE-LOG row (next
+free U) with its patch link, the INDEX row, the CHANGE-LOG entry, HANDOFF §17.1 / §17.2 rows, the "State as of" and
+"Numbering as of" lines and a §4 paragraph, the AI-KNOWLEDGE "Covers up to" line, the request file from the template,
+`summary.md` (the run log's steps and gates), `export.md` (the export and manifest the run reads, with hashes),
+`report.html` (`--pdf`: `report.pdf`) from the same builder as the committed PDF, and `prereg-draft.{md,json}` from the
+config's diff against its baseline config. Numbers come only from files; everything that needs judgement is `TODO(…)`.
+
+**7 · Reading highlights** (`lib/highlights.mjs`, written by the `records` step to `lib/drafts/<key>/highlights.md`):
+chat turns ranked by safety or referral spot (+5), a phrasebook line new since the baseline ran (+4), a reply time
+outside the run's 5th–95th percentile or an instant typed reply (+2), a life event, a missed or a first chapter (+1);
+app sessions by a frustrated, abandoned or given-up exit (+4), rage taps (+3 each), a confused tap (+2), unmet
+expectations, interruptions, an unusual length, a person near U5's 0.80; and the cohort gate rates against their
+thresholds. **It sets the order of the reading, never its size**: both skills still require at least 30 chat turns
+(natural-conversation §6) and 10 app sessions, one per persona (natural-app-use §7); `pipelineSpeed.test.ts` fails if
+either minimum disappears.
+
+### Proof and timings (J463, 4 cores, 16 GB)
+
+Before = the old `run.mjs` on 2 workers (the README's setting), serial. After = the new one, workers picked (4).
+app-dry stops at `app` on U5's 3 known findings, as it must, so each mode is two parts (part 2 with
+`--skip prereg,mapcheck,words,power,run,app`). Another session's test run shared the machine during the cold app-dry
+run, so its seconds are high; the forced run was on a quiet machine.
+
+| app-dry, seconds | Before | After, cold (`--mapcheck`) | After, warm | After, forced (`--no-cache --mapcheck`) |
+| --- | --- | --- | --- | --- |
+| mapcheck | 609 | 607 | 0.1 (skipped: UI hash unchanged) | 614 |
+| words · run · app | 39.9 · 67.8 · 0.2 | 104.7 · 180 · 0.6 | reused | 52.9 · 78.6 · 0.3 |
+| manifest · trend | 0 · 7 | 0.1 · 5 | reused | 0.1 · 2.7 |
+| oracle · report | 38.1 · 3.4 | 100.3 · 9.1 | reused | 48 · 5.8 |
+| gate | 289.2 | 475.3 | reused | 264.6 |
+| audit · probe · shots | 26.1 · 131.4 · 0 (no server, flaked) | 45.4 · 197.5 · 17 | reused | 27.3 · 151.2 · 8.5 |
+| panel | 209 | 209.2 | reused | 200.8 |
+| **wall, part 1 + part 2** | **732 + 704 = 1,436** | 893 + 690 = 1,583 | **0.2 + 0.9** | **746 + 469 = 1,215** |
+| peak memory, part 1 · part 2 | 3,481 · 4,468 MB | 6,524 · 6,448 MB | 22 · 227 MB | 4,886 · 6,703 MB |
+
+| The 8th (`8a1 --check`), seconds | Before | After, cold | After, warm | After, forced (`--no-cache`) |
+| --- | --- | --- | --- | --- |
+| words · power · run | 193.9 · 257.4 · 140.8 | 150.1 · 203.9 · 148 | reused | 155.8 · 206.3 · 133.6 |
+| oracle · gate (in parallel after) | 202.1 · 247.6 | 366.3 · 358.3 | reused | 333.9 · 328 |
+| report · audit · probe · shots | 3.3 · 13.5 · 136.2 · 0 (flaked) | 3.4 · 14.9 · 136.8 · 9.3 | reused | 3.4 · 14.9 · 127 · 8.1 |
+| **wall** | **1,204** (sum of steps) | **1,026** | **1.8** | **975** |
+| peak memory | 4,382 MB | 7,958 MB | 222 MB | 7,924 MB |
+
+Identical in every mode: `seriesB-power8a1.json`, `seriesB-iteration8a1.json`, manifest `8a1`, the oracle, the report
+(`seriesB-report.json`), `audit/seeds.json` (all nine runs, 0 findings), the audit (279/279), the page probe (597/597),
+and app-dry's run, events, metrics, manifest, gate (A1–A7 0, U1–U20 0 except **U5 3**, not decided) and held notes.
+The panel is the one output that moves, and it moved before too: its real-browser replay read 1.0 (committed), 0.935 on
+the old pipeline's run here, 0.894 beside the gate and 1.000 on a quiet machine; its screenshots differ every run. The
+1st to 8th are untouched (no engine, generator, config or run file changed; `manifest.mjs --check` identical for all).
+Run logs: `series-b/runlogs/app-dry-*` and `8a1-*`.

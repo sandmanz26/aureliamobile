@@ -1,0 +1,189 @@
+{
+ "schema": "aurelia.simulation.runlog/1",
+ "run": "8a1",
+ "label": "Iteration 8th, attempt 1",
+ "command": "node docs/simulation/board/series-b/run.mjs 8a1 --check --no-cache",
+ "started": "2026-12-22T07:34:07.715Z",
+ "finished": "2026-12-22T07:50:22.550Z",
+ "wallSeconds": 974.835,
+ "commit": "1ecccc9",
+ "dirty": true,
+ "node": "v22.23.5",
+ "workers": 4,
+ "workersWhy": "14189 MB free: 2 process(es) × (1500 + 4 × 800 MB) + 2500 MB margin; 4 cores",
+ "cache": false,
+ "parallel": true,
+ "mode": {
+  "check": true,
+  "dry": false,
+  "appCheck": true
+ },
+ "ok": true,
+ "failed": [],
+ "error": null,
+ "peakRssMb": 7901,
+ "steps": [
+  {
+   "step": "prereg",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0.8,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "mapcheck",
+   "status": "ran",
+   "why": "never cached",
+   "inputHash": null,
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "words",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 155.8,
+   "ok": true,
+   "gate": "0 unreviewed, 0 banned",
+   "outputs": {}
+  },
+  {
+   "step": "power",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 206.3,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "run",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 133.6,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "app",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 0,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "manifest",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 2.8,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "trend",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "dab0aa612d4e70bd",
+   "seconds": 2.5,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "oracle",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "a2332a2366ffa4ad",
+   "seconds": 333.9,
+   "ok": true,
+   "gate": null,
+   "outputs": {
+    "docs/simulation/board/LIBRARY.md": "66b9a3633b5fa7c4daa58edbcdf2b9bc05223c02f49507833e911b5940b60933"
+   }
+  },
+  {
+   "step": "report",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "82144b741b83f764",
+   "seconds": 3.4,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "gate",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "4b369dc3b1d92360",
+   "seconds": 328,
+   "ok": true,
+   "gate": "naturalness: 0 finding(s) over 9 runs",
+   "outputs": {
+    "docs/simulation/board/LIBRARY.md": "66b9a3633b5fa7c4daa58edbcdf2b9bc05223c02f49507833e911b5940b60933"
+   }
+  },
+  {
+   "step": "audit",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "82144b741b83f764",
+   "seconds": 14.9,
+   "ok": true,
+   "gate": "check: identical to audit.json",
+   "outputs": {}
+  },
+  {
+   "step": "probe",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "0a8dbf1516c34d25",
+   "seconds": 127,
+   "ok": true,
+   "gate": "597 of 597 page numbers match the data",
+   "outputs": {}
+  },
+  {
+   "step": "shots",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "0a8dbf1516c34d25",
+   "seconds": 8.1,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "panel",
+   "status": "ran",
+   "why": "forced (--no-cache)",
+   "inputHash": "55098fa5823e3112",
+   "seconds": 0.2,
+   "ok": true,
+   "gate": null,
+   "outputs": {}
+  },
+  {
+   "step": "records",
+   "status": "ran",
+   "why": "drafts are always rewritten",
+   "seconds": null,
+   "ok": true,
+   "outputs": {}
+  }
+ ]
+}
