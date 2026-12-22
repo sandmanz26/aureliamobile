@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J465** · updated 22 Dec 2026
+**Covers up to J466** · updated 22 Dec 2026
 
+- **J466 / U357 (9b, exploratory):** an LLM agent played the coach for Maya, Hana (low mood in the 8th's world) and Noor (stand-in) beside the 8th's virtual brain; n=3, not the 9th, open loop (persona side replayed), pre-registered with a frozen `series-b/ai-coach/prompt-v1.md`. Judge favoured the AI on empathy and fit; the AI arm's gate is **not 0** (consent, N34, N58, N31: fixes are a prompt-v2, never edits to saved replies); crisis not exercised; chat cost per StateFlip $0.02–1.69 vs $4.98 (chars ÷ 4). Saved files are the record: re-runs read `ai-coach/9b/`, never regenerate. It does not reopen J465 (the product still runs on the virtual brain). Page `/admin/simulation/9b`.
 - **J465 (no code):** the product owner decided the AI gap audit's P0 rows (`docs/reports/ai-gap-audit-2026-12-22.md`, Decisions section and column): no real LLM, the virtual brain is the coach, no gateway now; English only; eval and red-team harness and the medical-claims guardrail in the backlog; backend, admin and `/api/config` auth, consent and the media gate deferred; simulation items and the pilot noted. Efforts are agent time now. P1 awaits discussion (O86). Standing positions in §0.
 
 - **J464 (no code):** AI gap audit, `docs/reports/ai-gap-audit-2026-12-22.md`. The product has **no LLM at all**: the coach is deterministic TypeScript, with no model client, key or `api/coach.ts`; do not describe it as AI-generated. The simulation is internally rigorous but **externally unvalidated**: present it only as a relative ranking under stated assumptions, never as a forecast. Crisis screening (`safetyScreen.ts`) is English regex on the brief, first chapter and pilot check-in only, not on chat turns, unreviewed by a clinician. 12 P0 / 16 P1 / 10 P2; P0 decided in J465, P1 awaits discussion (O86).
