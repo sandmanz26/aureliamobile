@@ -1,6 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J462** · updated 22 Dec 2026
+**Covers up to J463** · updated 22 Dec 2026
+
+- **J463 / U356:** `series-b/run.mjs` is faster with identical results: the app-map check runs only when the consumer UI hash changed (`lib/uihash.mjs`, `app-explore/app-map.uihash.json`; `--mapcheck` forces); a step with byte-identical inputs is reused (`lib/cache.mjs`, `series-b/cache/index.json` in git, blobs ignored; `--no-cache` forces); every run writes `series-b/runlogs/<run>-<timestamp>.{json,md}` (read the `.md` first); oracle → report → (audit, probe → shots) and gate run as separate processes at once, the panel after the gate; `--serial` = old order. Editing any file under `docs/simulation` (not `.md`), `src/admin/data`, `src/brain`, `src/sim` invalidates the cache, by design. Workers: `autoWorkers()` picks 4 on 16 GB; GC in workers (`lib/gc.mjs`). The `records` step drafts every record and `highlights.md` into `lib/drafts/<key>/`: finish the TODOs, never copy a TODO into a ledger; highlights order the reading, the 30 turns and 10 sessions stay. The panel's agreement varies with machine load (pre-existing). Not built (not approved): confirmation seeds in the background.
 
 - **J462 / U355:** personas live at `/admin/simulation/personas` (staging, `RELEASES.personaSheet`): directory → summary → groups → Expert view. `personaDirectory.ts` maps every sheet panel into a plain group (unknown `use-*` panels go to "How they use the app", any other new panel becomes its own group), so new attribute rows still appear with no code, in Expert view; `personaDirectory.test.ts` and `SimulationPersonasPage.test.tsx` fail if one is dropped. The J460 dialog (`SimulationPersonaSheet.tsx`) is gone; the board's Persona details button opens the page.
 

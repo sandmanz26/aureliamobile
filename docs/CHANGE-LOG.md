@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-22 — Iteration pipeline speed-ups: map-check skip, step cache and run logs, parallel checks, memory, drafted records, highlights (U356, J463)
+
+- U356 (J463): simulation pipeline, skills (a highlights paragraph each), a test and docs only, `web_app` and `admin_cms`; not `web_prod`. `run.mjs` skips the app-map check while the consumer UI hash is unchanged, reuses steps with byte-identical inputs (`series-b/cache/`), writes a run log per run (`series-b/runlogs/`), runs the independent checks in parallel, uses less memory per worker and picks workers from free memory; `lib/records.mjs` drafts every record; `lib/highlights.mjs` orders the reading. app-dry and the 8th re-run cold, warm and forced: identical. No consumer UI change.
+
+Branches: web_app, admin_cms.
 ### 2026-12-22 — Personas: a directory and a layered persona detail (U355, J462)
 
 - U355 (J462): admin only, staging only (`RELEASES.personaSheet`), `web_app` and `admin_cms`; not `web_prod`. New page `/admin/simulation/personas` (menu entry and a link on the Simulation Board) replaces the character-sheet dialog: directory with search, filters and sort; detail with a summary, groups collapsed by default and Expert view; plain source words. No data or number changed; consumer app and mobile layout untouched.
