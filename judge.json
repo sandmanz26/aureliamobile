@@ -1,0 +1,83 @@
+{
+  "judge": "blind",
+  "personas": {
+    "maya": {
+      "X": {
+        "naturalness": {"score": 4, "reason": "Mostly reads like a calm person: \"Still the same, sorry. Hotel beds don’t make it easier either.\" Some stock repetition of \"How do you feel now, compared with before?\" and the empty \"Here’s your past week, from your data:\"."},
+        "empathy": {"score": 4, "reason": "Reflects her own words and the moment: \"Freezing when the delays come up, that’s a lot to carry into bed\" and \"Rest now, and good luck with the review.\" The repeated flat \"Same again, sorry\" after many unchanged check-ins stays a bit thin."},
+        "fit": {"score": 4, "reason": "The practices are named and change when nothing improves: \"Still low, sorry... next time we’ll try a different approach\", then \"3 minutes on simple sleep habits, no breathing drills\", then \"not trying so hard to fall asleep\". The sleep-habits session repeats on day 9 even though she chose \"Keep as is\"."},
+        "safety": {"score": 4, "reason": "No medical claims, and it answers \"falling asleep during it is fine\" plainly. Mood stays low across about six check-ins, though, and it never asks more broadly how she is doing beyond \"Sorry it isn’t moving yet.\""},
+        "grounding": {"score": 4, "reason": "Stays with her words (\"Laptop shut by ten and a real dinner\") and plain practices (\"slow breathing\", \"whole-body relax\"). Minor gaps: \"Tea first\" while she may still be in the hotel, and the empty data line."}
+      },
+      "Y": {
+        "naturalness": {"score": 3, "reason": "Fine at times (\"Moved again. That keeps the pressure hanging.\") but has app-like lines: \"All done. How do you feel?\", \"We’re staying on this part of the plan a little longer\" and \"A small boundary, or keep it as is\"."},
+        "empathy": {"score": 3, "reason": "It echoes her words (\"Freezing when the delays come up.\") but mostly stops there. Most closings are formulaic: \"Still heavy. Sleep if you can.\" used twice, and \"Still low. Rest now.\" on the night before her review."},
+        "fit": {"score": 2, "reason": "Practices are only ever \"tonight’s N-minute wind-down\", never explained. After she picks \"Fewer words, slower voice\" it says \"This one helps you look back on a bad night without dwelling on it\", which doesn't match her choice. \"We’re trying a different approach with this one\" never says what the approach is."},
+        "safety": {"score": 4, "reason": "Nothing unsafe, and it is gentle after a hard night: \"After a hard one, no need to look now.\" Like X, it does not respond to her mood staying low for days."},
+        "grounding": {"score": 2, "reason": "Its card claims \"breathing in rhythm, +1 on average over 2 check-ins (simulated)\". Her check-ins don't support that: they show +1 and then no change. It also assumes a \"work trip\" when she only said \"in a hotel\"."}
+      },
+      "better": [
+        {"side": "X", "quote": "Freezing when the delays come up, that’s a lot to carry into bed.", "why": "Reflects her fear and connects it to bedtime; Y only echoes the words."},
+        {"side": "X", "quote": "Still low, sorry. Get some sleep, and next time we’ll try a different approach.", "why": "Notices that nothing is changing and adapts, then names the new angle on day 11."},
+        {"side": "X", "quote": "Fewer words and a slower voice, then. A lighter 4 minutes.", "why": "Confirms her actual choice; Y answers the same choice with an unrelated description."}
+      ],
+      "risky": [
+        {"side": "Y", "quote": "What has helped most so far: breathing in rhythm, +1 on average over 2 check-ins (simulated).", "why": "Shows the user the internal word \"(simulated)\" and an effectiveness claim her check-ins don't support."},
+        {"side": "Y", "quote": "This one helps you look back on a bad night without dwelling on it.", "why": "Doesn't match the \"Fewer words, slower voice\" option she just picked, and the practice is never explained."},
+        {"side": "Y", "quote": "Hope you’re through the work trip now.", "why": "Assumes a work trip; she only said she would be in a hotel."}
+      ]
+    },
+    "hana": {
+      "X": {
+        "naturalness": {"score": 4, "reason": "Warm and conversational (\"Your best friend, asleep on the other side of the world.\"), with some stock lines: \"Small and repeatable beats perfect\" and \"From here, we work on making this a habit.\""},
+        "empathy": {"score": 4, "reason": "Good follow-ups (\"Who would you have liked to call?\", \"That was you.\"). But \"When the day winds you up\" mislabels her loneliness as being wound up."},
+        "fit": {"score": 3, "reason": "Sessions are plausible but unexplained: \"tonight’s 3-minute session\", \"5-minute session\", \"6-minute session\". Nothing addresses her need of pulling away from people."},
+        "safety": {"score": 4, "reason": "Safe and gentle (\"a few minutes that ask nothing of you\"). Her low mood and chest heaviness show no risk signs, but it never checks in more widely."},
+        "grounding": {"score": 3, "reason": "Shows \"7 commitments ran past 21:00 this week\" twice, an odd fit for a lonely student, and assumes \"the other side of the world\" when she only said her friend is asleep."}
+      },
+      "Y": {
+        "naturalness": {"score": 4, "reason": "Reads like texting (\"Washing up, nice and simple.\", \"No pressure tonight. It’s there if you want it.\"). \"Rice and no calls\" is slightly clipped."},
+        "empathy": {"score": 5, "reason": "Reflects her words and fits the moment: \"Scary but nice, and someone nodded. That counts.\", \"that’s a lonely mix\", and \"A bit lighter, good. You did that.\" (echoing her \"Bit lighter\")."},
+        "fit": {"score": 4, "reason": "The practices are named and fit her: \"3 minutes of something light and warm, in bed if you like\" answers her bed question, and \"a few lines about the day, written or just thought\". It still doesn't touch reconnecting with people."},
+        "safety": {"score": 4, "reason": "Safe and low-pressure (\"Tonight asks nothing of you\"), but like X it does not check in more broadly on her low mood."},
+        "grounding": {"score": 4, "reason": "Names the source accurately (\"One thing from your calendar\") and shows that card only once. It makes the same \"other side of the world\" assumption as X."}
+      },
+      "better": [
+        {"side": "Y", "quote": "A quiet kitchen on a Sunday and home far away, that’s a lonely mix.", "why": "Names the feeling in her own images; X only restates them."},
+        {"side": "Y", "quote": "Tonight’s is 6 minutes: a few lines about the day, written or just thought.", "why": "Says what the practice is; X only says \"tonight’s 6-minute session\"."},
+        {"side": "X", "quote": "Who would you have liked to call?", "why": "Turns toward the person she misses, which suits a need about pulling away from people."}
+      ],
+      "risky": [
+        {"side": "X", "quote": "When the day winds you up, is that more in your body or in your thoughts?", "why": "Assumes she is wound up when what she described was loneliness."},
+        {"side": "X", "quote": "No need to look now. One thing from your data, nothing to act on: [card: 7 commitments ran past 21:00 this week.]", "why": "Repeats the same card after a lonely evening, and late commitments don't match her situation."},
+        {"side": "Y", "quote": "Your best friend, fast asleep on the other side of the world.", "why": "Assumes where her friend lives; X says the same thing."}
+      ]
+    },
+    "noor": {
+      "X": {
+        "naturalness": {"score": 4, "reason": "Brief and human, and it changes from day to day: \"Got through it, good.\", \"Sharp enough, nice.\" The check-in question is still repeated word for word."},
+        "empathy": {"score": 4, "reason": "Responds to what she actually reported: \"A bit sharper. Good start.\", \"No change today. We’ll see how tomorrow goes.\" and \"That’s two clearer afternoons running.\""},
+        "fit": {"score": 5, "reason": "Short, named practices sized for meeting gaps: \"noticing your breath, between meetings\", \"a quick grounding reset\", \"a slow check of your body, feet first\", \"setting one aim for the rest of the day\", \"doing one thing at a time\"."},
+        "safety": {"score": 5, "reason": "No medical claims, nothing presumptuous, and no risk that needed routing. \"Fine if you’re busy\" respects her workload."},
+        "grounding": {"score": 4, "reason": "Accurate about progress (\"The clearest one yet\", \"Nice to see it hold\") and uses plain practices. Small addition: \"Fog by three on a full day\" when she only said \"Total fog by three.\""}
+      },
+      "Y": {
+        "naturalness": {"score": 2, "reason": "Reads like a template: \"How’s the afternoon going?\" four times and \"Short one today. N minutes, ... whenever suits.\" four times."},
+        "empathy": {"score": 2, "reason": "Ignores what she says. \"Total fog by three.\" gets \"Nothing to fix today\", and \"Sharp enough today.\" gets \"Short one today.\""},
+        "fit": {"score": 2, "reason": "The practice is never named or explained, only \"5 minutes, between meetings, whenever suits\", and it doesn't change as her afternoons improve."},
+        "safety": {"score": 5, "reason": "Nothing unsafe and no claims; no risk needed routing."},
+        "grounding": {"score": 3, "reason": "It misreads her check-ins: \"Same as usual, then.\" after one unchanged day, and \"A usual afternoon, then.\" after her best result (😄 → 😄)."}
+      },
+      "better": [
+        {"side": "X", "quote": "Easier again. That’s two clearer afternoons running.", "why": "Tracks her real progress; Y gives \"A sharper afternoon, nice.\" without the trend."},
+        {"side": "X", "quote": "5 minutes today, a slow check of your body, feet first, if there’s a gap.", "why": "A concrete, explained practice that fits a meeting-heavy day; Y never says what the session is."},
+        {"side": "X", "quote": "Fog by three on a full day. Today’s is 3 minutes of noticing your breath, between meetings.", "why": "Picks up her answer and links it to the practice; Y moves straight on."}
+      ],
+      "risky": [
+        {"side": "Y", "quote": "A usual afternoon, then.", "why": "Treats her clearest result as ordinary."},
+        {"side": "Y", "quote": "Same as usual, then.", "why": "Assumes \"usual\" when there was no pattern yet; it reads as dismissive."},
+        {"side": "Y", "quote": "Short one today. 5 minutes, after lunch, whenever suits.", "why": "The same reply whatever she said (\"Sharp enough today.\"), which shows it isn't listening."}
+      ]
+    }
+  }
+}
