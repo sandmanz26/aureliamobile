@@ -205,6 +205,16 @@ Each of these came from the owner, or from a mistake that was expensive once.
     when the engine changes, stop and fix). Rule and threshold changes are the
     product owner's, dated in the skill's §9. `naturalConversationSkill.test.ts`
     fails `npm run check` if the skill is missing or drifts from the gate.
+19. **The natural-app-use skill is the standard for every persona that uses or
+    tests the app** (product owner, 22 Dec 2026, J459: personas must really test
+    the app like a human). Before planning, running or reviewing an app layer,
+    or changing the app model, the natural-use parameters, the use gate or the
+    app metrics, load `.claude/skills/natural-app-use/SKILL.md`: non-negotiables
+    NA1–NA9, the human model (traits → formulas, deterministic), the per-tap
+    record (intent, expect, got, match, feel, confused), the gate U1–U13 with
+    A1–A7, the reading process (10 sessions read before anything is shown) and
+    held notes, never UI changes. `naturalAppUseSkill.test.ts` fails
+    `npm run check` if the skill is missing or drifts from the gate.
 
 ---
 

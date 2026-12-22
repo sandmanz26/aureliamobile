@@ -43,4 +43,34 @@ const reach = { ...base, id: 'app-chapter-reach', title: 'Chapter reached in the
   expr: 'reach = #{(p, d) played ∧ app reached /play} / #{(p, d) played}',
   compute: (P) => { let n = 0, k = 0; for (const p of P) for (const d of p.chat.playedDays) { n++; if (p.sessions.some((s) => s.day === d && s.played)) k++ } return n ? k / n : null } }
 
-export const APP_METRICS = registry('metrics', [ttfp, sps, dead, rage, drop, disc, ret, merged, reach])
+// J459 / U352: the human model's metrics (.claude/skills/natural-app-use/ §6). Diagnostics, like the nine above.
+const hb = { ...base, since: '9th (dry run, J459)', request: 'J459' }
+const allTaps = (P) => P.flatMap((p) => p.events.filter((e) => e.type === 'tap'))
+const match = { ...hb, id: 'app-expectation-match', title: 'Expectation met: share of taps whose result was what the person expected', up: true, digits: 3,
+  formula: 'Every tap records what the person expected (the screen the map says it leads to, or a change) and what happened; the share that matched.',
+  expr: 'match = #{tap: expect = got} / #{tap}', compute: (P) => { const t = allTaps(P); return t.length ? t.filter((e) => e.match).length / t.length : null } }
+const conf = { ...hb, id: 'app-confusion-rate', title: 'Confusion per 100 taps (a pause or a lookalike tap on an ambiguous label)', up: false, digits: 2,
+  formula: 'Taps flagged confused (the label is ambiguous on the map: unnamed, the same name for two places, or one word without its object), per 100 taps.',
+  expr: 'conf = 100 · #{tap: confused} / #{tap}', compute: (P) => { const t = allTaps(P); return t.length ? (100 * t.filter((e) => e.confused).length) / t.length : null } }
+const confScreen = { ...hb, id: 'app-confusion-by-screen', title: 'Confusion by screen: where people paused or took a lookalike', up: null, digits: 3, kind: 'category',
+  formula: 'Per screen, confused taps ÷ taps on it; the screen with the most confused taps, its rate, and every screen with one.',
+  expr: 'conf_s = #{tap on s: confused} / #{tap on s}; top = argmax_s #{confused on s}',
+  compute: (P) => { const n = {}, c = {}; for (const e of allTaps(P)) { n[e.page] = (n[e.page] ?? 0) + 1; if (e.confused) c[e.page] = (c[e.page] ?? 0) + 1 } const all = Object.fromEntries(Object.keys(c).sort().map((k) => [k, c[k] / n[k]])); const top = Object.entries(c).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]; return top ? { screen: top[0], rate: c[top[0]] / n[top[0]], all } : { screen: null, rate: 0, all } } }
+const find = { ...hb, id: 'app-findability', title: 'Findability: share of goals reached in the session they were tried', up: true, digits: 3,
+  formula: 'Each session pursues goals in turn (the plan, the chapter, a detour); the share of goals reached before the session ended, over every session.',
+  expr: 'find = #{goal: reached} / #{goal tried}', compute: (P) => { const g = P.flatMap((p) => p.sessions.flatMap((s) => s.goals ?? [])); return g.length ? g.filter((x) => x.reached).length / g.length : null } }
+const lost = { ...hb, id: 'app-lostness', title: 'Taps per goal over the shortest way (1 = the shortest way every time)', up: false, digits: 3,
+  formula: 'For goals reached, taps made on the way ÷ the fewest taps the map allows from where the goal started; the mean (after Smith 1996, lostness).',
+  expr: 'lost = mean_{goal reached, shortest > 0} taps / shortest', compute: (P) => mean(P.flatMap((p) => p.sessions.flatMap((s) => (s.goals ?? []).filter((x) => x.reached && x.shortest > 0 && Number.isFinite(x.shortest)).map((x) => x.taps / x.shortest)))) }
+const learn = { ...hb, id: 'app-learning', title: 'Learning: reading time on a screen seen on 4+ earlier days ÷ the first visit', up: false, digits: 3,
+  formula: 'Per person and screen (not the player), the mean time from the screen opening to the very next action on it, on views after 4+ earlier days, over the same on first-day views; the mean over screens and people that have both.',
+  expr: 'learn = mean_{p, s} mean(dwell | fam ≥ 4) / mean(dwell | fam = 0)',
+  compute: (P) => { const rs = []; for (const p of P) { const d = {}; const ev = p.events; for (let i = 0; i < ev.length; i++) { const e = ev[i]; if (e.type !== 'view') continue; const nx = ev[i + 1]; if (!nx || nx.sid !== e.sid || e.page === '/play/:slug' || !['tap', 'back', 'interrupt', 'leave', 'scroll'].includes(nx.type) || nx.ms <= e.ms) continue; const k = (d[e.page] ??= { f: [], l: [] }); if (!e.fam) k.f.push(nx.ms - e.ms); else if (e.fam >= 4) k.l.push(nx.ms - e.ms) } for (const k of Object.values(d)) if (k.f.length && k.l.length) rs.push(mean(k.l) / mean(k.f)) } return mean(rs) } }
+const intr = { ...hb, id: 'app-interruptions', title: 'Interruptions per session (a notification, an app switch, a call)', up: null, digits: 3,
+  formula: 'Interruptions while on a screen (not the player), per session; the share that ended the session is in run.json.',
+  expr: 'intr = Σ interrupted / Σ sessions', compute: (P) => mean(P.flatMap((p) => p.sessions.map((s) => s.interrupted ?? 0))) }
+const frus = { ...hb, id: 'app-frustrated-leaves', title: 'Sessions left in frustration (per 100 sessions)', up: false, digits: 2,
+  formula: 'Sessions whose last event is a leave for frustration (frustration reached the person’s tolerance, or raised the chance of leaving after a friction).',
+  expr: 'frus = 100 · #{session: leave why = frustrated} / #{session}', compute: (P) => { const n = P.reduce((a, p) => a + p.sessions.length, 0); const k = P.reduce((a, p) => a + p.events.filter((e) => e.type === 'leave' && e.why === 'frustrated').length, 0); return n ? (100 * k) / n : null } }
+
+export const APP_METRICS = registry('metrics', [ttfp, sps, dead, rage, drop, disc, ret, merged, reach, match, conf, confScreen, find, lost, learn, intr, frus])

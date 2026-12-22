@@ -14,6 +14,36 @@ the person's own chat), people answer /start from their own need and length and 
 or "Play tonight", J456's back rate is rolled on every screen, and the panel replays each person's days on one page.
 J457's numbers are kept in git history (`git show c5354bd:docs/reports/app-explore/app-dry/README.md`).
 
+## J459 re-run: the human model (dry run, not the 9th)
+
+The product owner: personas must test the app like a human. The model now follows `.claude/skills/natural-app-use/`:
+every tap records intent, expectation, result, match and feel; familiarity over days and remembered ways; confusion from
+labels the map makes ambiguous; interruptions (notification, app switch, call) with a resumption re-read; frustration
+that builds into leaving; night-time stress. New rolls come from their own seeded stream. Logs: `run-mjs.j459.log`
+(part 1, `--no-mapcheck`: no UI changed, `app-map.json` untouched; stops at `app` on U5 as it must),
+`run-mjs.j459.part2.log`, `run-mjs.j459.panel.log`.
+
+| Metric (mean of 4 seeds) | J458 | J459 |
+| --- | --- | --- |
+| Screens per session | 4.49 | 4.27 |
+| Dead taps per 100 taps | 4.94 | 4.65 |
+| Rage taps per person | 0.23 | 0.20 |
+| Feature discovery | 0.590 | 0.573 |
+| Time to first play (median min) | 1,127 | 1,125 |
+| Return days, chapter reach, retention | 0.477, 1.00, 0.80 | unchanged |
+| Expectation met (new) | — | 0.916 |
+| Confusion per 100 taps (new) | — | 0.12 (one seed; the walked path's labels are clear) |
+| Findability (new) | — | 0.890 |
+| Taps ÷ shortest way (new) | — | 1.081 |
+| Learning: day-5+ reading ÷ first visit (new) | — | 0.253 |
+| Interruptions per session (new) | — | 0.063 |
+| Frustrated leaves per 100 sessions (new) | — | 2.15 |
+
+Gates: A1–A7 0; U1–U4, U6–U13 0 on every seed; **U5 2** (Sofia devapp1 9 of 9, Tomás devapp2 10 of 11; was 7 of 8 and
+10 of 11): the open product-owner decision, not changed. Naturalness gate 9 runs 0, `seeds.json`, report and audit
+identical (1st to 8th untouched); page probe 597/597; panel route agreement 0.972 (≥ 0.90), taps by name 0.986
+(≥ 0.80), screens Δ 0.00; identical on 0 and 2 workers.
+
 ## Metrics (mean of 4 app seeds; per seed in `metrics.json`; formulas in `manifest.json`)
 
 | Metric | J458 | J457 | Per seed J458 (devapp1 · 2 · 3 · 4) |

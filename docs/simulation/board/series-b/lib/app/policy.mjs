@@ -39,10 +39,20 @@ export const FORMULAS = {
   openFromReminder: 'J456: notificationOpen (fallback clamp(0.35 + 0.3·accept + 0.2·finish − 0.15·fragile, 0.1, 0.9))',
   habitOpen: 'habitOpen = clamp(0.08 + 0.12·explore + 0.08·finish, 0.02, 0.35): opens on a day with no chapter',
   wpm: 'J456: readWpm (fallback 230 × (1 + 0.1·z_O))',
+  // J459 / U352: the human model (.claude/skills/natural-app-use/ §3, NATURAL-USE.md §7). Separate seeded stream
+  // (seedOf(seed, person, day, 'human')), so the J456/J457 rolls keep their order.
+  expectation: 'J459: every tap records intent (why), expect (the screen the map says it leads to, or “a change”), got (where it led, or “nothing”), match, feel (from F) and confused',
+  familiarity: 'J459: fam(k) = max(learnFloor, (1 + k)^(−learnAlpha)), k = earlier days the screen was seen; learnAlpha = clamp((0.3 + 0.1·z_O + 0.1·z_C) × (0.8 at 55+), 0.15, 0.5); multiplies dwell, wrong-turn and confusion chances (not the back rate, J456’s own); a way to the goal taken on this screen on an earlier day is remembered: the screen is not read again (1.2 s to find the known element, then decide)',
+  ambiguity: 'J459: per label on the map: 1 for an unnamed control or a name that leads to two different places on one screen; 0.5 for one word that is not a convention (Back, Close, Send, Skip, Play, Share, Create, Discover, Progress, Me, Settings, Help, Edit, Minimise); else 0',
+  confusion: 'J459: p(confused on a tap) = ambiguity(target) × confuseK × (1 − readShare) × fam(k); confuseK = clamp(0.5 + 0.3·z_N − 0.1·z_O, 0.2, 0.9); confused: hesitates (decide × 1.6); half the time taps a lookalike (a sibling with the same name, else another one-word label) and comes back',
+  interruption: 'J459: per screen arrival, interruptPerScreen = clamp(0.03 + 0.015·z_E + 0.015·z_N, 0.01, 0.08); kind notification 0.6 (5–40 s), app switch 0.25 (1–5 min), call 0.15 (1–6 min); after an app switch or a call, leaves with leaveAfterInterrupt = clamp(0.25 − 0.15·z_C + 0.1·z_N, 0.05, 0.6); on resuming, the screen is read again (dwell × 1.5)',
+  frustration: 'J459: F per session starts at 0.25 × the last session’s F; + 0.25 a dead tap, + 0.2 a result that did not match, + 0.15 a confusion, + 0.1 a rage burst; × 0.6 when a goal is reached; p(leave after a step) = min(0.6, abandon × (1 + 4·F ÷ tolerance)); F ≥ tolerance after a friction: leaves, why “frustrated”; tolerance = clamp(0.6 + 0.25·z_C − 0.3·z_N + 0.1·z_A, 0.2, 1)',
+  nightStress: 'J459 (research pass): at night, nightStressMul = 1 + 0.3·max(0, z_N) multiplies decide time and the chance of confusion (anxiety narrows attention)',
+  feel: 'J459: feel = calm (F < 0.15), unsure (< 0.4), annoyed (< 0.7), frustrated (≥ 0.7) × tolerance',
 }
 
 /** What J456's natural-use file is expected to carry per persona (the interface). */
-export const NATURAL_USE_FIELDS = ['openFromReminder', 'habitOpen', 'misTap', 'patience', 'typesFirst', 'readsWhy', 'wpm', 'sessionsCap', 'readShare', 'back', 'scrollFirst', 'abandon', 'returnSameDay', 'minActionMs', 'decideMul', 'nightUse', 'playAt', 'chatAt']
+export const NATURAL_USE_FIELDS = ['openFromReminder', 'habitOpen', 'misTap', 'patience', 'typesFirst', 'readsWhy', 'wpm', 'sessionsCap', 'readShare', 'back', 'scrollFirst', 'abandon', 'returnSameDay', 'minActionMs', 'decideMul', 'nightUse', 'playAt', 'chatAt', 'learnAlpha', 'learnFloor', 'confuseK', 'interrupt', 'leaveAfterInterrupt', 'tolerance', 'nightStress']
 
 let PSYCH = null
 export function psych() {
@@ -66,6 +76,7 @@ function fromJ456(f, zN) {
     abandon: f.leaving.abandonPerFlowStep, patience: Math.min(0.9, f.leaving.waitBudgetS / 30), returnSameDay: f.leaving.returnLaterSameDay,
     openFromReminder: f.opening.notificationOpen, typesFirst: f.answering.typesInFreeText, minActionMs: f.deciding.minActionMs,
     decideMul: (1 + 0.2 * zN) * (older ? 1.3 : 1), nightUse: f.opening.nightUse ? 1 : 0, playAt: f.opening.usualWindow.play, chatAt: f.opening.usualWindow.chat,
+    ...(f.human ? { learnAlpha: f.human.learnAlpha, learnFloor: f.human.learnFloor, confuseK: f.human.confuseK, interrupt: f.human.interruptPerScreen, leaveAfterInterrupt: f.human.leaveAfterInterrupt, tolerance: f.human.frustrationTolerance, nightStress: f.human.nightStressMul ?? 1 } : {}),
   }
 }
 
@@ -87,6 +98,7 @@ export function policyOf(pid) {
     wpm: Math.round(230 * (1 + 0.1 * zO)),
     sessionsCap: 3,
     readShare: 0.28, back: 0.06, scrollFirst: 0.35, abandon: 0.04, returnSameDay: 0.2, minActionMs: 300, decideMul: 1, nightUse: 0, playAt: 1230, chatAt: 1230,
+    learnAlpha: 0.3, learnFloor: 0.45, confuseK: 0.5, interrupt: 0.03, leaveAfterInterrupt: 0.25, tolerance: 0.6, nightStress: 1,
   }
   const file = fromJ456(naturalUseFile(pid), zN)
   const use = {}

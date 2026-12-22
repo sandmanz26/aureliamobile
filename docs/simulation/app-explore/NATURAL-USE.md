@@ -6,12 +6,16 @@ standard (`.claude/skills/natural-conversation/`). This document gives the app e
 a person does with their thumbs and eyes, and how fast they do it. Nothing here is read by an iteration, the Simulation
 Board or the consumer app. It sits beside `DESIGN.md` (how the explorer decides) and `REPLAY.md` (how a log is shown).
 
+**Since J459 the mandatory standard for any persona that explores or tests the app is the skill
+`.claude/skills/natural-app-use/SKILL.md`** (non-negotiables, the human model, the per-action record, the gate U1–U13,
+the reading process, the held-notes rule). This file keeps the formulas and the persona values; §7 adds J459's.
+
 | File | What it is |
 | --- | --- |
 | `NATURAL-USE.md` | this document: the rules, the formulas, the gate |
 | `natural-use.mjs` | the formulas (pure). Writes `natural-use/<persona>.json`. `--check` reports a stale file |
 | `natural-use/*.json` | one parameter file per persona (ten), derived from J448's traits. Assumption **A-use** |
-| `use-gate.mjs` | the naturalness gate for app event logs (U1–U8), run on the J449 dry run |
+| `use-gate.mjs` | the naturalness gate for app event logs (U1–U8; U9–U13 since J459 on logs of the human model) |
 | `src/admin/data/appExplore/naturalUse.test.ts` | the fast test: formulas in range, files current, the gate passes the dry run and fails made-up bad logs |
 
 Every persona is fictional. Every number below is an assumption (A-use), chosen from the sources cited and from each
@@ -129,3 +133,32 @@ must add when it follows these rules:
 - The day planner reads `notificationOpen`, `returnLaterSameDay` and the routine window.
 - Every typed line goes through the composer and the chat gate (rule 10).
 - `use-gate.mjs` runs on every log, with the chat gate on the thread; findings block the iteration like the chat gate.
+
+## 7 · The human model (J459, A-use): learning, confusion, interruptions, frustration, expectations
+
+Written by `natural-use.mjs` into each file's `human` block; the policy reads them (`learnAlpha`, `learnFloor`,
+`confuseK`, `interrupt`, `leaveAfterInterrupt`, `tolerance`); the formulas are in `FORMULAS` (`policy.mjs`) and so in
+every app manifest. Reasons and sources: `.claude/skills/natural-app-use/` §3 and `reference/gaps.md`.
+
+| Parameter | Formula | Bounds |
+| --- | --- | --- |
+| `learnAlpha` | (0.3 + 0.1 z_O + 0.1 z_C) × (0.8 if older); fam(k) = max(0.45, (1 + k)^(−learnAlpha)) | 0.15–0.5 |
+| `confuseK` | 0.5 + 0.3 z_N − 0.1 z_O; p(confused) = ambiguity × confuseK × (1 − readShare) × fam | 0.2–0.9 |
+| `interruptPerScreen` | 0.03 + 0.015 z_E + 0.015 z_N; kinds notification 0.6, app switch 0.25, call 0.15 | 0.01–0.08 |
+| `leaveAfterInterrupt` | 0.25 − 0.15 z_C + 0.1 z_N (after a switch or a call) | 0.05–0.6 |
+| `frustrationTolerance` | 0.6 + 0.25 z_C − 0.3 z_N + 0.1 z_A | 0.2–1 |
+
+| Persona | learnAlpha | confuseK | interrupt / screen | leave after interrupt | tolerance |
+| --- | --- | --- | --- | --- | --- |
+| Maya | 0.34 | 0.57 | 0.030 | 0.31 | 0.48 |
+| Tomás | 0.30 | 0.57 | 0.035 | 0.20 | 0.65 |
+| Siti | 0.33 | 0.63 | 0.038 | 0.23 | 0.63 |
+| Ken | 0.28 | 0.51 | 0.029 | 0.22 | 0.70 |
+| Lina | 0.29 | 0.52 | 0.026 | 0.24 | 0.64 |
+| Arjun | 0.40 | 0.46 | 0.026 | 0.16 | 0.74 |
+| Sofia | 0.32 | 0.56 | 0.024 | 0.19 | 0.70 |
+| Budi | 0.34 | 0.49 | 0.041 | 0.32 | 0.44 |
+| Grace | 0.23 | 0.72 | 0.032 | 0.32 | 0.43 |
+| Hana | 0.34 | 0.57 | 0.040 | 0.31 | 0.51 |
+
+The gate's new checks U9–U13 are in the skill's §6 (and `use-gate.mjs` `UCHECKS`).

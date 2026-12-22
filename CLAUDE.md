@@ -240,6 +240,13 @@ line. It sits under this file and the safety and clinical rules, and above
 turns read before an iteration is shown; `naturalConversationSkill.test.ts`
 fails `npm run check` if the skill goes missing or drifts from the gate.
 
+**Any simulated persona that explores, uses or tests the app follows `.claude/skills/natural-app-use/`: a
+mandatory standard (the product owner, 2026-12-22, J459; HANDOFF §2 rule 19).** That covers the app model
+(`docs/simulation/board/series-b/lib/app/`), the natural-use parameters and gate (`docs/simulation/app-explore/`
+`natural-use.mjs`, `use-gate.mjs`, U1–U13) and the app metrics. Every behaviour from traits by a written formula,
+deterministic; every tap records intent, expectation and result; findings are held notes, never UI changes.
+`naturalAppUseSkill.test.ts` fails `npm run check` if the skill goes missing or drifts from the gate.
+
 **Everything is mock data and it is meant to look real.** `src/lib/` holds 26
 sessions, two challenges, a notification feed and six signal sources. The figures
 in them — play counts, "−43% stress" — are invented. They are deliberately
