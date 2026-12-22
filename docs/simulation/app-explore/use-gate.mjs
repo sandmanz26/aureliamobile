@@ -14,6 +14,13 @@ export const UCHECKS = {
   U6: 'A session longer than 60 minutes outside the player',
   U7: 'Typed text that breaks the persona voice rules: digits, over 60 words, thanks or app praise, therapy or metric words, a line sent twice',
   U8: 'A tap with no recorded reason (every simulated tap carries the persona’s why)',
+  // J459 / U352 (.claude/skills/natural-app-use/ §5): judged on logs of the human model (`log.human`); a log written
+  // before it (the J449 dry run) is not judged on them and says so in `info`.
+  U9: 'A tap with no expectation record (intent, expect, got, match, feel), or a match that contradicts expect and got',
+  U10: 'No learning: over a person’s days, screens seen on 4+ earlier days are not read faster than on the first visit',
+  U11: 'A leave for frustration with no friction (a dead tap, a result that did not match, a confusion) earlier in that session',
+  U12: 'A confusion on a label the map does not make ambiguous (confusion must come from the labels, never from nowhere)',
+  U13: 'An interruption outside human ranges: back to tapping less than 800 ms after resuming (no re-reading), or away over 10 minutes inside one session',
 }
 const BANNED = /\b(thank(s| you)|love this app|great app|aurelia|stateflip|hrv|readiness|self-care|journey|validate)\b/i
 const wc = (t) => t.trim().split(/\s+/).filter(Boolean).length
@@ -56,6 +63,43 @@ export function lintUse(log, { minActionMs = 300, examples = 5 } = {}) {
   const info = { sessions: nS, perfectSessions: perfect, clicks: ev.filter((e) => e.type === 'click').length }
   if (nS >= 3 && perfect / nS > 0.8) hit('U5', `${perfect} of ${nS} sessions with no detour`)
   if (nS < 3) info.U5 = `not judged: ${nS} session(s); ${perfect ? 'the one session has no detour (a person on a first visit usually has one)' : 'has a detour'}`
+  // J459: U9–U13 on logs of the human model.
+  if (log.human) {
+    const bySid = new Map()
+    for (const e of ev) (bySid.get(e.sid) ?? bySid.set(e.sid, []).get(e.sid)).push(e)
+    const dw = new Map() // page -> { first: [], late: [] }
+    for (const xs of bySid.values()) {
+      let friction = 0
+      for (let i = 0; i < xs.length; i++) {
+        const e = xs[i]
+        if (e.type === 'click' && e.label !== 'Back') {
+          if (!e.why || e.expect == null || e.got == null || typeof e.match !== 'boolean' || !e.feel) hit('U9', `${e.page} “${e.label}” has no expectation record`)
+          else if (e.match !== (e.expect === e.got)) hit('U9', `${e.page} “${e.label}” match ${e.match} but expect ${e.expect}, got ${e.got}`)
+          if (e.dead || e.match === false || e.confused) friction++
+          if (e.confused && !(e.amb > 0)) hit('U12', `${e.page} “${e.label}” confused, ambiguity 0`)
+        }
+        if (e.type === 'leave' && e.why === 'frustrated' && !friction) hit('U11', `${e.sid} ${e.page}`)
+        if (e.type === 'interrupt') {
+          const r = xs.slice(i + 1).find((x) => x.type === 'resume')
+          if (r && ms(r) - ms(e) > 10 * 60000) hit('U13', `${e.page}: away ${Math.round((ms(r) - ms(e)) / 60000)} min`)
+        }
+        if (e.type === 'resume') { const c = xs.slice(i + 1).find((x) => x.type === 'click'); if (c && ms(c) - ms(e) < 800) hit('U13', `${e.page} “${c.label}” ${ms(c) - ms(e)} ms after resuming`) }
+        if (e.type === 'view') {
+          // Reading time: the screen opening to the very next action on it (not the player, where they listen).
+          const nx = xs[i + 1]
+          if (nx && !/^\/play\//.test(e.page) && ['click', 'interrupt', 'leave'].includes(nx.type) && ms(nx) > ms(e)) {
+            const d = dw.get(e.page) ?? dw.set(e.page, { first: [], late: [] }).get(e.page)
+            if (!e.fam) d.first.push(ms(nx) - ms(e)); else if (e.fam >= 4) d.late.push(ms(nx) - ms(e))
+          }
+        }
+      }
+    }
+    const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length
+    const ratios = [...dw.entries()].filter(([, d]) => d.first.length && d.late.length).map(([p, d]) => [p, avg(d.late) / avg(d.first)])
+    info.learning = ratios.length ? Math.round(avg(ratios.map((r) => r[1])) * 1000) / 1000 : null
+    if (ratios.length >= 3 && avg(ratios.map((r) => r[1])) >= 1) hit('U10', `late ÷ first dwell ${info.learning} over ${ratios.length} screens`)
+    if (ratios.length < 3) info.U10 = `not judged: ${ratios.length} screen(s) seen on a first visit and again after 4+ earlier days`
+  } else info.human = 'U9–U13 not judged: the log predates the human model (J459)'
   // U7 typed text
   const seen = new Set()
   for (const t of log.typed ?? []) {

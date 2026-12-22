@@ -18,9 +18,12 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
-### 2026-12-22 — Persona character sheet on the Simulation Board (U352, J459)
+### 2026-12-22 — Persona character sheet on the Simulation Board (U353, J460)
 
-- U352 (J459): admin Simulation Board only, `web_app` and `admin_cms`; not `web_prod` (staging only behind `RELEASES.personaSheet`). A Character sheet per persona: portrait, Big Five bars and radar, Personality, AI interaction, App use, Texting style, Life and routine, Status in a chosen iteration, compare two; each stat with meaning and source. Read by `personaSheet.ts` from the persona files; no simulation number changed. Consumer app and mobile layout untouched.
+- U353 (J460): admin Simulation Board only, `web_app` and `admin_cms`; not `web_prod` (staging only behind `RELEASES.personaSheet`). A Character sheet per persona: portrait, Big Five bars and radar, Personality, AI interaction, App use, Texting style, Life and routine, Status in a chosen iteration, compare two; each stat with meaning and source. Read by `personaSheet.ts` from the persona files; no simulation number changed. Consumer app and mobile layout untouched.
+### 2026-12-22 — Personas use and test the app like a human: the natural-app-use skill (U353, J460)
+
+- U352 (J459): simulation library, skills and docs, `web_app` and `admin_cms`; not `web_prod`. New mandatory skill `.claude/skills/natural-app-use/`; the app model records expectation vs result per tap and adds learning over days, label confusion, interruptions, frustration and night stress (U9–U13, eight app metrics); natural-use files carry machine-readable `attributes`; app dry run regenerated. No consumer UI change; `mobile_app` unaffected (simulation only).
 
 ### 2026-12-21 — App readiness closed: U5 at the model, the map's real state, held notes on the board (U351, J458)
 

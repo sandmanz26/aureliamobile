@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { mapSeeds, defaultWorkers } from '../parallel.mjs'
 import { APP_METRICS } from '../metrics/app/index.mjs'
 import { FORMULAS, NATURAL_USE_DIR, NATURAL_USE_FIELDS, PSYCH_FILE, naturalUseFile } from './policy.mjs'
-import { loadAppWorld, FEATURES } from './world.mjs'
+import { loadAppWorld, FEATURES, ambiguityOf } from './world.mjs'
 import { appGate } from './gate.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -43,10 +43,12 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
   const gate = Object.fromEntries(Object.entries(bySeed).map(([seed, P]) => [seed, appGate(P, W, JSON.parse(readFileSync(exportFile, 'utf8')))]))
   const gateBad = Object.values(gate).reduce((a, g) => a + g.findings, 0)
   // Held notes: UI findings from the model (never app changes).
-  const dead = {}, edgeOnly = {}, reached = new Set()
+  const dead = {}, edgeOnly = {}, reached = new Set(), confusedBy = {}, unmetBy = {}
   for (const r of rows) for (const e of r.events) {
     if (e.type === 'view') reached.add(e.page)
     if (e.type === 'tap' && e.fx === 'nothing' && e.why !== 'rage') dead[e.page] = (dead[e.page] ?? 0) + 1
+    if (e.type === 'tap' && e.confused) confusedBy[e.page] = (confusedBy[e.page] ?? 0) + 1
+    if (e.type === 'tap' && e.match === false && e.why !== 'rage') unmetBy[e.page] = (unmetBy[e.page] ?? 0) + 1
     if (e.edgeOnly) edgeOnly[`${e.page} · ${e.role}:${e.label}`] = (edgeOnly[`${e.page} · ${e.role}:${e.label}`] ?? 0) + 1
   }
   const held = {
@@ -54,6 +56,10 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
     deadTapsByScreen: dead,
     edgeOnly: { about: 'Edges map.mjs recorded whose element the screen read did not list (map coverage, READINESS item 8).', taps: edgeOnly },
     neverReached: W.patterns.filter((p) => !reached.has(p)),
+    // J459 / U352: what the human model saw (natural-app-use skill §8: findings are held notes, never changes).
+    ambiguousLabels: { about: 'Labels the map makes ambiguous (an unnamed control, one name for two places on a screen, or one word without its object): where a person may hesitate or tap a lookalike. Read from app-map.json.', screens: Object.fromEntries(W.patterns.map((p) => [p, (W.screens.get(p)?.elements ?? []).filter((e) => e.role !== 'textbox' && ambiguityOf(W, p, e) > 0).map((e) => `${e.role}:${e.name || '(no name)'}`)]).filter(([, xs]) => xs.length)) },
+    confusedTapsByScreen: confusedBy,
+    unmetExpectationsByScreen: unmetBy,
   }
   const board = Object.fromEntries(bySeed[A.boardSeed].map((r) => [r.pid, { policy: r.policy, sessions: r.sessions, events: r.events }]))
   const nuFiles = A.personas.filter((p) => naturalUseFile(p))

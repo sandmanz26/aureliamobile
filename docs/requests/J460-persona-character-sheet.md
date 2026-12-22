@@ -1,12 +1,12 @@
-# J459 · Persona character sheet on the Simulation Board
+# J460 · Persona character sheet on the Simulation Board
 
 | | |
 | --- | --- |
 | **Date** | 2026-12-22 |
 | **Requested by** | The product owner |
 | **Kind** | Code |
-| **Journal** | J459 in `docs/WORK-JOURNAL.md` |
-| **Update** | U352 in `docs/UPDATE-LOG.md` |
+| **Journal** | J460 in `docs/WORK-JOURNAL.md` |
+| **Update** | U353 in `docs/UPDATE-LOG.md` |
 
 ## Original request
 
@@ -46,7 +46,7 @@ equals viewport at both widths. Typecheck, lint, tests and build run.
 
 ## Commits
 
-U352 `31a6de1`, plus the records commit.
+U353 `31a6de1`, plus the records commit.
 
 ## Open questions
 

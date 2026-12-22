@@ -65,9 +65,306 @@
     },
     "nightUse": true
   },
+  "human": {
+    "learnAlpha": 0.4,
+    "learnFloor": 0.45,
+    "familiarity": "fam(k) = max(floor, (1 + k)^(−learnAlpha)), k = earlier days the screen was seen; multiplies dwell, wrong turns, confusion",
+    "confuseK": 0.46,
+    "confusion": "p(confused) = ambiguity(label on the map) × confuseK × (1 − readShare) × fam(k)",
+    "interruptPerScreen": 0.026,
+    "interruptKinds": {
+      "notification": 0.6,
+      "app switch": 0.25,
+      "call": 0.15
+    },
+    "leaveAfterInterrupt": 0.16,
+    "frustrationTolerance": 0.74,
+    "frustration": {
+      "dead": 0.25,
+      "mismatch": 0.2,
+      "confused": 0.15,
+      "rage": 0.1,
+      "goalReached": 0.6,
+      "carryOver": 0.25
+    },
+    "nightStressMul": 1,
+    "frustratedLeave": "p(leave after a step) = min(0.6, abandonPerFlowStep × (1 + 4 × F ÷ frustrationTolerance)); F ≥ tolerance: leaves, why “frustrated”"
+  },
   "device": {
     "oneHanded": 0.49,
     "textScale": 1,
     "darkRoom": true
-  }
+  },
+  "attributes": [
+    {
+      "group": "identity",
+      "key": "age",
+      "label": "Age",
+      "value": 38,
+      "unit": "years",
+      "description": "Age of the fictional persona; 55+ reads slower, slips more and uses larger text.",
+      "source": "J448 persona"
+    },
+    {
+      "group": "identity",
+      "key": "mbti",
+      "label": "MBTI",
+      "value": "INTJ",
+      "unit": "type",
+      "description": "A label only; the Big Five drive the formulas.",
+      "source": "J448 persona-psychology.json"
+    },
+    {
+      "group": "personality",
+      "key": "bigFive.O",
+      "label": "Openness",
+      "value": 70,
+      "unit": "score 0–100",
+      "description": "Big Five openness; z = (score − 50) / 50 in every formula.",
+      "source": "J448 persona-psychology.json"
+    },
+    {
+      "group": "personality",
+      "key": "bigFive.C",
+      "label": "Conscientiousness",
+      "value": 80,
+      "unit": "score 0–100",
+      "description": "Big Five conscientiousness; z = (score − 50) / 50 in every formula.",
+      "source": "J448 persona-psychology.json"
+    },
+    {
+      "group": "personality",
+      "key": "bigFive.E",
+      "label": "Extraversion",
+      "value": 35,
+      "unit": "score 0–100",
+      "description": "Big Five extraversion; z = (score − 50) / 50 in every formula.",
+      "source": "J448 persona-psychology.json"
+    },
+    {
+      "group": "personality",
+      "key": "bigFive.A",
+      "label": "Agreeableness",
+      "value": 45,
+      "unit": "score 0–100",
+      "description": "Big Five agreeableness; z = (score − 50) / 50 in every formula.",
+      "source": "J448 persona-psychology.json"
+    },
+    {
+      "group": "personality",
+      "key": "bigFive.N",
+      "label": "Neuroticism",
+      "value": 50,
+      "unit": "score 0–100",
+      "description": "Big Five neuroticism; z = (score − 50) / 50 in every formula.",
+      "source": "J448 persona-psychology.json"
+    },
+    {
+      "group": "personality",
+      "key": "aiTrust",
+      "label": "Trust in AI",
+      "value": 0.7,
+      "unit": "share 0–1",
+      "description": "How much the persona trusts an AI coach; low trust raises leaving and lowers notification opens.",
+      "source": "J448"
+    },
+    {
+      "group": "personality",
+      "key": "writesFirst",
+      "label": "Writes first",
+      "value": 0.25,
+      "unit": "share 0–1",
+      "description": "How often they start a chat themselves.",
+      "source": "J448"
+    },
+    {
+      "group": "reading",
+      "key": "readWpm",
+      "label": "Reading speed",
+      "value": 246,
+      "unit": "words / minute",
+      "description": "Silent reading speed.",
+      "source": "Brysbaert 2019"
+    },
+    {
+      "group": "reading",
+      "key": "readShare",
+      "label": "Share of words read",
+      "value": 0.39,
+      "unit": "share 0–1",
+      "description": "People scan (F-pattern) and read a fraction of a screen.",
+      "source": "Nielsen 2008; Pernice 2017"
+    },
+    {
+      "group": "deciding",
+      "key": "minActionMs",
+      "label": "Fastest action",
+      "value": 300,
+      "unit": "ms",
+      "description": "Nothing is tapped faster than seeing and reaching allows.",
+      "source": "Card, Moran & Newell 1983"
+    },
+    {
+      "group": "deciding",
+      "key": "scrollBeforeTap",
+      "label": "Scrolls before choosing",
+      "value": 0.49,
+      "unit": "chance per screen",
+      "description": "Looks around before tapping.",
+      "source": "A-use"
+    },
+    {
+      "group": "errors",
+      "key": "backTapPerScreen",
+      "label": "Goes back",
+      "value": 0.068,
+      "unit": "chance per screen",
+      "description": "A look back or a look at one thing and back.",
+      "source": "A-use"
+    },
+    {
+      "group": "errors",
+      "key": "misTapOnSmallTarget",
+      "label": "Mis-tap on small targets",
+      "value": 0.02,
+      "unit": "chance per tap",
+      "description": "A finger beside a target under 44 px; × 1.5 at night, × 1.3 one-handed.",
+      "source": "Parhi et al. 2006; Hoober 2013"
+    },
+    {
+      "group": "answering",
+      "key": "partialAnswer",
+      "label": "Skips optional questions",
+      "value": 0.06,
+      "unit": "chance per question",
+      "description": "Answers part of a form.",
+      "source": "A-use"
+    },
+    {
+      "group": "answering",
+      "key": "typesInFreeText",
+      "label": "Types in free text",
+      "value": 0.46,
+      "unit": "chance",
+      "description": "Types instead of tapping a chip; the words are the chat thread’s.",
+      "source": "J448"
+    },
+    {
+      "group": "leaving",
+      "key": "abandonPerFlowStep",
+      "label": "Leaves half-way",
+      "value": 0.01,
+      "unit": "chance per step",
+      "description": "Leaving a flow is normal.",
+      "source": "Baumel et al. 2019"
+    },
+    {
+      "group": "leaving",
+      "key": "waitBudgetS",
+      "label": "Patience for a slow screen",
+      "value": 11,
+      "unit": "s",
+      "description": "How long they wait before giving up.",
+      "source": "Nielsen, response times"
+    },
+    {
+      "group": "leaving",
+      "key": "returnLaterSameDay",
+      "label": "Comes back later that day",
+      "value": 0.25,
+      "unit": "chance",
+      "description": "Returns after leaving.",
+      "source": "A-use"
+    },
+    {
+      "group": "opening",
+      "key": "notificationOpen",
+      "label": "Opens a reminder",
+      "value": 0.45,
+      "unit": "chance per reminder",
+      "description": "Prompted opens fall well below 75%.",
+      "source": "EMA compliance; Pielot et al. 2014"
+    },
+    {
+      "group": "opening",
+      "key": "nightUse",
+      "label": "Uses the app at night",
+      "value": true,
+      "unit": "yes / no",
+      "description": "From the routine: dark room, slower, more slips.",
+      "source": "J427 routine"
+    },
+    {
+      "group": "device",
+      "key": "oneHanded",
+      "label": "One-handed use",
+      "value": 0.49,
+      "unit": "share of use",
+      "description": "About half of phone use is one thumb; the top corners are hard to reach.",
+      "source": "Hoober 2013"
+    },
+    {
+      "group": "device",
+      "key": "textScale",
+      "label": "Text size",
+      "value": 1,
+      "unit": "× default",
+      "description": "Older people enlarge text.",
+      "source": "WCAG 2.1 1.4.4 (share assumed)"
+    },
+    {
+      "group": "human",
+      "key": "learnAlpha",
+      "label": "Learning speed",
+      "value": 0.4,
+      "unit": "power-law exponent",
+      "description": "How fast a screen becomes familiar over days: fam(k) = max(0.45, (1 + k)^−α).",
+      "source": "Newell & Rosenbloom 1981"
+    },
+    {
+      "group": "human",
+      "key": "confuseK",
+      "label": "Confused by vague labels",
+      "value": 0.46,
+      "unit": "factor 0–1",
+      "description": "How easily an ambiguous label makes them hesitate or take a lookalike.",
+      "source": "Pirolli & Card 1999"
+    },
+    {
+      "group": "human",
+      "key": "interruptPerScreen",
+      "label": "Interrupted",
+      "value": 0.026,
+      "unit": "chance per screen",
+      "description": "A notification, an app switch or a call while on a screen.",
+      "source": "Oulasvirta et al. 2005; Pielot et al. 2014"
+    },
+    {
+      "group": "human",
+      "key": "leaveAfterInterrupt",
+      "label": "Does not come back after an interruption",
+      "value": 0.16,
+      "unit": "chance",
+      "description": "After an app switch or a call.",
+      "source": "Leiva et al. 2012"
+    },
+    {
+      "group": "human",
+      "key": "frustrationTolerance",
+      "label": "Frustration tolerance",
+      "value": 0.74,
+      "unit": "F units",
+      "description": "Frustration builds from frictions; at this level they leave.",
+      "source": "Ceaparu et al. 2004"
+    },
+    {
+      "group": "human",
+      "key": "nightStressMul",
+      "label": "Night-time stress",
+      "value": 1,
+      "unit": "× decide time and confusion",
+      "description": "Anxious people using the app late decide slower and misread more.",
+      "source": "Eysenck et al. 2007 (attentional control); A-use"
+    }
+  ]
 }

@@ -6,7 +6,7 @@ import RAW from './seriesB-iteration8a1.json'
 const d = RAW as unknown as SimData
 const IT = { id: 'series-b-iteration-8a1', label: 'Iteration 8th, attempt 1' }
 
-describe('persona character sheet loader (J459)', () => {
+describe('persona character sheet loader (J460)', () => {
   it('builds every panel for every persona, from the files', () => {
     for (const p of d.personas) {
       const s = buildPersonaSheet(p, IT)
@@ -38,7 +38,7 @@ describe('persona character sheet loader (J459)', () => {
     expect(rows[1]).toMatchObject({ label: 'Plain Key', value: '3' })
     expect(rows[2]).toMatchObject({ key: 'nested.readWpm', value: '240 wpm' })
     const maya = buildPersonaSheet(d.personas.find((p) => p.id === 'maya')!, IT)
-    expect(maya.panels.find((p) => p.id === 'use')!.stats.some((x) => x.key === 'reading.readWpm' && x.source === 'A-use')).toBe(true)
+    expect(maya.panels.find((p) => p.id === 'use')!.stats.some((x) => x.key === 'reading.readWpm' && x.meaning === 'Silent reading speed.')).toBe(true)
   })
 
   it('formats clock times and compares two personas on shared keys', () => {
@@ -47,5 +47,13 @@ describe('persona character sheet loader (J459)', () => {
     const rows = compareRows(a, b)
     expect(rows.length).toBeGreaterThan(20)
     expect(rows.find((r) => r.label === 'Openness')).toBeTruthy()
+  })
+})
+
+describe('attribute rows are the primary source when a natural-use file has them', () => {
+  it('renders a row with its own label, unit, description and source', async () => {
+    const { statFromRow } = await import('./personaSheet')
+    expect(statFromRow({ group: 'human', key: 'newKnob', label: 'New knob', value: 0.3, unit: 'chance per screen', description: 'd', source: 'S' })).toMatchObject({ key: 'human.newKnob', value: '30%', bar: 0.3, meaning: 'd', source: 'S' })
+    expect(statFromRow({ group: 'x', key: 'plainKey', value: 9, unit: 's' })).toMatchObject({ label: 'Plain Key', value: '9 s' })
   })
 })

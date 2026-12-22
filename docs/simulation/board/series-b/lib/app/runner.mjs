@@ -12,7 +12,7 @@
 // Used by mapSeeds (lib/parallel.mjs) as a task: `noEngine`, `prepare`, `appTask(L, { seed, pid }, args)`.
 import { readFileSync } from 'node:fs'
 import { rng, seedOf } from '../../../../app-explore/graph.mjs'
-import { loadAppWorld, nextOf, taps, SAMPLE, featureOf } from './world.mjs'
+import { loadAppWorld, nextOf, taps, SAMPLE, featureOf, ambiguityOf, normName } from './world.mjs'
 import { policyOf } from './policy.mjs'
 
 export const noEngine = true
@@ -70,26 +70,63 @@ function closer(p, e, goal) {
   return taps(W, to, g) < taps(W, p, g)
 }
 
+/** J459: what a person feels at frustration F (natural-app-use skill §3.5), relative to their own tolerance. */
+export const feelOf = (F, tol) => { const r = F / tol; return r < 0.15 ? 'calm' : r < 0.4 ? 'unsure' : r < 0.7 ? 'annoyed' : 'frustrated' }
+const FR = { dead: 0.25, mismatch: 0.2, confused: 0.15, rage: 0.1, goalReached: 0.6, carryOver: 0.25 } // = A_USE.frustration (natural-use.mjs)
+
 /** One session: open on `entry`, reach each goal in turn, then leave. Returns events and how it ended. */
 function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) {
   const { pol, rand, ev } = ctx
+  // J459 / U352: the human model's rolls come from their own stream, so J456/J457's rolls keep their order.
+  const h = ctx.h, mem = ctx.mem
   BEGUN = Boolean(ctx.begun)
   let t = start, page = entry, ended = 'left'
   const seen = ctx.seen
+  // J459: frustration (skill §3.5) starts from a share of the last session's and builds with each friction.
+  let F = FR.carryOver * mem.lastF, friction = 0, interrupted = 0, confused = 0
+  const feel = () => feelOf(F, pol.use.tolerance)
   const push = (e) => ev.push({ sid, day, ms: Math.round(t), path: SAMPLE[e.page] ?? e.page, ...e })
+  // Every tap carries what the person meant and expected, and what happened (skill §4): intent (why), expect, got, match.
+  const tapEv = (e, expect, got) => push({ ...e, expect, got, match: expect === got, feel: feel() })
   push({ type: 'open', page, path: SAMPLE[page] ?? page, from })
   let arrivals = 0, glancedAt = -1
-  const view = (p) => { seen.add(p); arrivals++; push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p) }) }
+  // J459: familiarity, k = earlier days this screen was seen (learning over days and remembering where things are).
+  const famK = (p) => [...(mem.daysSeen.get(p) ?? [])].filter((d) => d < day).length
+  const fam = (p) => Math.max(pol.use.learnFloor, Math.pow(1 + famK(p), -pol.use.learnAlpha))
+  const view = (p) => { seen.add(p); arrivals++; (mem.daysSeen.get(p) ?? mem.daysSeen.set(p, new Set()).get(p)).add(day); const k = famK(p); push({ type: 'view', page: p, path: SAMPLE[p] ?? p, feature: featureOf(p), ...(k ? { fam: k } : {}) }) }
   view(page)
   // J456 (NATURAL-USE.md §2): reading time for the share of words read, then the choice (Hick–Hyman), at night slower.
+  // J459: × fam (a screen seen on earlier days is read and decided faster), never below 1 s before the jitter.
+  // J459 (read in the reading process, skill §7): a person who has taken the way on this screen on an earlier day does
+  // not read the screen again; they look for the thing they know (1.2 s to find it), then decide as usual.
+  let lastDwell = 1000, curGoal = null
+  const knownWay = () => curGoal && tappable(page).some((e) => (mem.known.get(`${page}|${e.role}:${e.name}`) ?? day) < day && closer(page, e, curGoal))
   const dwell = () => {
     const s = W.screens.get(page)
     const n = s ? s.elements.length : 10
-    const read = Math.max(800, Math.min(60000, 1200 + (n * 6 * pol.use.readShare / pol.use.wpm) * 60000)) * (pol.use.nightUse ? 1.15 : 1)
-    const decide = (0.6 + 0.15 * Math.log2(n + 1)) * pol.use.decideMul * 1000
-    t += (read + decide) * (0.8 + 0.4 * rand())
+    const read = (knownWay() ? 1200 : Math.max(800, Math.min(60000, 1200 + (n * 6 * pol.use.readShare / pol.use.wpm) * 60000))) * (pol.use.nightUse ? 1.15 : 1)
+    const decide = (0.6 + 0.15 * Math.log2(n + 1)) * pol.use.decideMul * pol.use.nightStress * 1000
+    lastDwell = Math.max(1000, (read + decide) * fam(page)) * (0.8 + 0.4 * rand())
+    t += lastDwell
     if (rand() < pol.use.scrollFirst) { t += 600 + rand() * 900; push({ type: 'scroll', page, why: 'looks before tapping' }) }
   }
+  // J459: an interruption while on a screen (skill §3.4): a notification glance, an app switch, a call. After a switch or
+  // a call they may not come back to this session; on resuming they read the screen again (resumption lag).
+  const interrupt = () => {
+    if (page === PLAY || h() >= pol.use.interrupt) return false
+    const u = h(), kind = u < 0.6 ? 'notification' : u < 0.85 ? 'app switch' : 'call'
+    const gap = Math.round(kind === 'notification' ? 5000 + h() * 35000 : kind === 'app switch' ? 60000 + h() * 240000 : 60000 + h() * 300000)
+    interrupted++
+    push({ type: 'interrupt', page, kind, gap, why: kind === 'notification' ? 'a notification, a glance' : kind === 'call' ? 'a call' : 'switches to another app' })
+    t += gap
+    if (kind !== 'notification' && h() < pol.use.leaveAfterInterrupt) return 'leave'
+    push({ type: 'resume', page, why: 'back, reads the screen again' })
+    t += Math.max(900, 0.5 * lastDwell)
+    return true
+  }
+  // J459: a friction raises F; at the person's tolerance they leave (why “frustrated”).
+  const rub = (k) => { F += FR[k]; friction++; return F >= pol.use.tolerance }
+  const goalLog = []
   const history = [page]
   // J458 / U5: J456's backTapPerScreen is a per-screen rate (NATURAL-USE.md §2, rule 5). Until J458 it was rolled only
   // on a screen that was not the first one and not yet the goal, so a one- or two-screen session could never have one.
@@ -104,7 +141,10 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
     const looks = tappable(page).filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && to !== PLAY && !to.startsWith('/start') && W.screens.has(to) && !(goal && closer(page, e, goal)) })
     if (!looks.length) return false
     const e = looks[Math.floor(rand() * looks.length)], to = nextOf(W, page, `${e.role}:${e.name}`)
-    push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: e.name, role: e.role, fx: 'navigated', to, why: 'a look', ...(e.edgeOnly ? { edgeOnly: true } : {}) })
+    // J459: a look at an ambiguous label is a look to find out what it is (skill §3.3).
+    const unsure = ambiguityOf(W, page, e) > 0 && h() < ambiguityOf(W, page, e) * pol.use.confuseK * pol.use.nightStress * (1 - pol.use.readShare) * fam(page)
+    if (unsure) { confused++; rub('confused') }
+    tapEv({ type: 'tap', page, path: SAMPLE[page] ?? page, label: e.name, role: e.role, fx: 'navigated', to, why: unsure ? 'a look, unsure what it is' : 'a look', ...(unsure ? { confused: true } : {}), ...(e.edgeOnly ? { edgeOnly: true } : {}) }, unsure ? 'unsure' : to, to)
     t += pol.use.minActionMs + rand() * 600
     const from = page
     page = to; view(page); dwell()
@@ -112,10 +152,18 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
     glancedAt = arrivals
     return true
   }
+  const leaveNow = (why, how = 'abandoned') => { ended = how; push({ type: 'leave', page, why }); return finish() }
+  const finish = () => { mem.lastF = F; return { t, ended, last: page, F, friction, interrupted, confused, goals: goalLog } }
   for (const goal of goals) {
     let budget = 8
+    const g0 = { goal, from: page, shortest: taps(W, page, goalAt(page, goal)), taps: 0, reached: false }
+    curGoal = goal
+    goalLog.push(g0)
     while (page !== goal && budget-- > 0) {
       dwell()
+      // J459: an interruption on this screen (its own stream).
+      const it = interrupt()
+      if (it === 'leave') return leaveNow(`interrupted: did not come back`, 'interrupted')
       const s = W.screens.get(page)
       if (!s) break
       const els = tappable(page)
@@ -125,7 +173,7 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
       let pick = null, why = ''
       const crowded = els.length >= 20
       if (rand() < pol.use.misTap) { pick = els[Math.floor(rand() * els.length)]; why = 'mis-tap' }
-      else if (crowded && rand() < (1 - pol.use.readShare) * 0.15) {
+      else if (crowded && rand() < (1 - pol.use.readShare) * 0.15 * fam(page)) {
         // A wrong turn (J457, A-use addition): skimming a crowded screen, a plausible link that does not lead closer;
         // the next screen then has nothing on the way, and they come back.
         const wrong = els.filter((e) => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && !closer(page, e, goal) })
@@ -144,7 +192,32 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
         })
       }
       if (!pick) break
-      if (why !== 'mis-tap' && why !== 'wrong turn' && !closer(page, pick, goal)) {
+      // J459: confusion from the label (skill §3.3). The chosen element's label may be ambiguous on the map; the person
+      // hesitates, and half the time taps a lookalike: a sibling with the same name, else another one-word label.
+      let meant = null
+      if (why === 'goal') {
+        const amb = ambiguityOf(W, page, pick)
+        if (amb > 0 && h() < amb * pol.use.confuseK * pol.use.nightStress * (1 - pol.use.readShare) * fam(page)) {
+          confused++
+          t += 0.6 * (0.6 + 0.15 * Math.log2(els.length + 1)) * pol.use.decideMul * 1000
+          const n = normName(pick.name)
+          const alike = els.filter((e) => e !== pick && !e.edgeOnly && (() => { const to = nextOf(W, page, `${e.role}:${e.name}`); return to && to !== page && to !== PLAY && !to.startsWith('/start') && W.screens.has(to) && !closer(page, e, goal) })() && (normName(e.name) === n || ambiguityOf(W, page, e) >= 0.5))
+          if (alike.length && h() < 0.5) {
+            meant = pick
+            const twins = alike.filter((e) => normName(e.name) === n)
+            const pool = twins.length ? twins : alike
+            pick = pool[Math.floor(h() * pool.length)]; why = 'confused'
+          } else why = 'goal, after a pause'
+          rub('confused') // F rises; leaving is decided after the tap, like every other step
+        }
+      } else if ((why === 'new screen' || why === 'browsing') && ambiguityOf(W, page, pick) > 0 && h() < ambiguityOf(W, page, pick) * pol.use.confuseK * pol.use.nightStress * (1 - pol.use.readShare) * fam(page)) {
+        // Looking around: an ambiguous label is tapped to find out what it is (they could not tell; expect “unsure”).
+        confused++; why = why === 'new screen' ? 'new screen, unsure what it is' : 'browsing, unsure what it is'
+        t += 0.6 * (0.6 + 0.15 * Math.log2(els.length + 1)) * pol.use.decideMul * 1000
+        rub('confused')
+      }
+      g0.taps++
+      if (why !== 'mis-tap' && why !== 'wrong turn' && why !== 'confused' && why !== 'goal, after a pause' && !why.endsWith('unsure what it is') && !closer(page, pick, goal)) {
         // Nothing here leads closer: back the way they came, or give up.
         if (history.length > 1 && here === Infinity) { history.pop(); page = history.at(-1); push({ type: 'back', page }); view(page); continue }
         if (rand() < pol.traits.explore * 0.5 && !ctx.tried.get(`${page}|${pick.role}:${pick.name}`)) { /* a look around before giving up */ } else break
@@ -159,23 +232,34 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
       const fx = why === 'mis-tap' ? 'nothing' : to ? 'navigated' : opt ? 'changed' : 'changed'
       // J458: `tried` counts taps that did not take the person anywhere (graph.mjs's rule), so a way that worked is
       // still the way when they come back later the same day.
+      if (fx === 'navigated' && why === 'goal' && !mem.known.has(`${page}|${via}`)) mem.known.set(`${page}|${via}`, day) // J459: remembered where it is
       if (fx !== 'navigated') ctx.tried.set(`${page}|${via}`, (ctx.tried.get(`${page}|${via}`) ?? 0) + 1)
-      push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, ...(to && fx !== 'nothing' ? { to } : {}), why, ...(pick.edgeOnly ? { edgeOnly: true } : {}) })
+      // J459: what they expected. A goal tap expects where the map says it leads; a wrong turn expected the goal's way;
+      // a confused tap expected what the meant element leads to; a mis-tap expected the thing under the finger to do something.
+      const meantTo = meant ? nextOf(W, page, `${meant.role}:${meant.name}`) : null
+      const expect = why === 'wrong turn' ? goalAt(page, goal) : why === 'confused' ? meantTo : why === 'mis-tap' ? 'a change' : why.endsWith('unsure what it is') ? 'unsure' : to ?? 'a change'
+      const got = fx === 'nothing' ? 'nothing' : to ?? 'a change'
+      tapEv({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, ...(to && fx !== 'nothing' ? { to } : {}), why, ...(why === 'confused' || why === 'goal, after a pause' || why.endsWith('unsure what it is') ? { confused: true } : {}), ...(pick.edgeOnly ? { edgeOnly: true } : {}) }, expect, got)
       t += pol.use.minActionMs + rand() * 600
+      if (expect !== got && fx !== 'nothing' && rub('mismatch')) { if (to) { page = to; view(page) } return leaveNow('frustrated') }
       if (fx === 'nothing') {
-        if (rand() < pol.traits.fragile * (1 - pol.use.patience)) for (let k = 0; k < 2; k++) { t += pol.use.minActionMs + rand() * 300; push({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, why: 'rage' }) }
-        if (rand() < Math.min(0.6, pol.use.abandon * 3)) { ended = 'abandoned'; push({ type: 'leave', page, why: 'dead tap' }); return { t, ended, last: page } }
+        let fed = rub('dead')
+        if (rand() < pol.traits.fragile * (1 - pol.use.patience)) { for (let k = 0; k < 2; k++) { t += pol.use.minActionMs + rand() * 300; tapEv({ type: 'tap', page, path: SAMPLE[page] ?? page, label: pick.name, role: pick.role, fx, why: 'rage' }, 'a change', 'nothing') } fed = rub('rage') || fed }
+        if (rand() < Math.min(0.6, pol.use.abandon * 3)) return leaveNow('dead tap')
+        if (fed) return leaveNow('frustrated')
         continue
       }
-      // J456: abandonPerFlowStep, leaving half-way is normal.
-      if (rand() < pol.use.abandon) { ended = 'abandoned'; push({ type: 'leave', page, why: 'left half-way' }); return { t, ended, last: page } }
+      // J456: abandonPerFlowStep, leaving half-way is normal. J459: frustration raises it (the same roll, a higher bar).
+      { const u = rand(); if (u < Math.min(0.6, pol.use.abandon * (1 + 4 * F / pol.use.tolerance))) return leaveNow(u < pol.use.abandon || !friction ? 'left half-way' : 'frustrated') }
       if (to && fx !== 'nothing') {
         page = to; history.push(page); view(page)
-        if (why === 'wrong turn') { dwell(); history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: 'not what they were after' }); view(page) }
+        if (why === 'wrong turn' || why === 'confused') { dwell(); history.pop(); page = history.at(-1); t += pol.use.minActionMs + rand() * 500; push({ type: 'back', page, why: why === 'confused' ? 'not what they expected' : 'not what they were after' }); view(page) }
       }
       else if (here === Infinity && history.length > 1) { history.pop(); page = history.at(-1); push({ type: 'back', page }); view(page) }
     }
-    if (page !== goal) { ended = 'gave-up'; push({ type: 'leave', page, why: `no way to ${goal}` }); return { t, ended, last: page } }
+    if (page !== goal) return leaveNow(`no way to ${goal}`, 'gave-up')
+    g0.reached = true
+    F *= FR.goalReached
     if (goal === '/play/:slug' && listen) {
       t += listen * 60000
       push({ type: 'wait', page, why: `listens ${listen} min`, gap: listen * 60000 })
@@ -183,10 +267,11 @@ function session(ctx, { day, sid, start, entry, from, goals, listen, checkin }) 
     }
     if (goal === '/chat' && checkin === 'coach') { push({ type: 'handoff', page, surface: 'chat', why: rand() < pol.use.typesFirst ? 'types in the chat (the thread’s words)' : 'reads the coach moment, taps' }) }
   }
+  curGoal = null
   dwell()
   if (page !== '/play/:slug' && glance(null)) dwell() // the same per-screen roll on the screen they leave from
   push({ type: 'leave', page })
-  return { t, ended, last: page }
+  return finish()
 }
 
 /** J458: how a person answers /start's two questions (taps, no typing): the goal from their own need (the chat
@@ -204,9 +289,10 @@ export function runPerson(seed, pid, days, chat = CHAT) {
   const ev = [], sessions = []
   const seen = new Set()
   let begun = false
+  const mem = { daysSeen: new Map(), known: new Map(), lastF: 0 } // J459: what the person remembers across days
   for (let day = 1; day <= days; day++) {
     const rand = rng(seedOf(seed, pid, day))
-    const ctx = { pol, rand, ev, seen, tried: new Map(), answers: answersOf(C), begun }
+    const ctx = { pol, rand, h: rng(seedOf(seed, pid, day, 'human')), mem, ev, seen, tried: new Map(), answers: answersOf(C), begun }
     const today = C.days[day] ?? { attempts: [], reminders: [] }
     const ok = today.attempts.find((a) => a.ok)
     const missed = today.attempts.find((a) => !a.ok)
@@ -244,7 +330,7 @@ export function runPerson(seed, pid, days, chat = CHAT) {
       const r = session(ctx, { day, sid, ...pl, start: Math.max(pl.start, lastEnd + 60000) })
       lastEnd = r.t
       const played = ev.slice(n0).some((e) => e.type === 'wait' && e.page === '/play/:slug')
-      sessions.push({ sid, day, from: pl.from, ended: r.ended, last: r.last, views: ev.slice(n0).filter((e) => e.type === 'view').length, start: Math.max(pl.start, 0), end: Math.round(r.t), played })
+      sessions.push({ sid, day, from: pl.from, ended: r.ended, last: r.last, views: ev.slice(n0).filter((e) => e.type === 'view').length, start: Math.max(pl.start, 0), end: Math.round(r.t), played, F: Math.round(r.F * 1000) / 1000, friction: r.friction, interrupted: r.interrupted, confused: r.confused, goals: r.goals })
       // A chapter the chat says was played that day and the app session did not reach: they come back later the same
       // day (J456 returnLaterSameDay, here certain, because the chat already decided they played).
       if (played) { begun = true; ctx.begun = true }

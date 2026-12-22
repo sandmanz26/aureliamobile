@@ -197,6 +197,27 @@ export function statsFrom(obj: Obj, source: string, prefix = ''): Stat[] {
   return out
 }
 
+/* ---------------------------------------------------------------- attribute rows (primary, from J459's natural-use files) */
+
+export interface AttributeRow { group: string; key: string; label?: string; value: Json; unit?: string; description?: string; source?: string }
+
+/** One natural-use `attributes` row as a stat: its own label, unit, description and source. Shares and chances read as %. */
+export function statFromRow(r: AttributeRow): Stat {
+  const u = r.unit ?? ''
+  const v = r.value
+  let value: string
+  let bar: number | undefined
+  if (typeof v === 'number' && /share|chance/.test(u) && v >= 0 && v <= 1) { value = `${Math.round(v * 1000) / 10}%`; bar = v }
+  else if (typeof v === 'number' && /0–100/.test(u)) { value = `${v} / 100`; bar = v / 100 }
+  else if (typeof v === 'number' && u.startsWith('×')) value = `×${round(v)}${u.length > 1 ? ` ${u.slice(1).trim()}` : ''}`
+  else if (typeof v === 'number') value = `${round(v)}${u && !/^(type|yes)/.test(u) ? ` ${u}` : ''}`
+  else value = formatValue(v)
+  const label = r.label ?? GLOSSARY[r.key]?.label ?? humanKey(r.key)
+  return { key: `${r.group}.${r.key}`, label, value, bar, meaning: r.description ?? GLOSSARY[r.key]?.meaning, source: r.source ?? 'A-use' }
+}
+
+const ROW_PANEL: Record<string, string> = { reading: 'use', deciding: 'use', errors: 'use', answering: 'use', leaving: 'use', opening: 'life', device: 'life', personality: 'personality', identity: 'skip' }
+
 /* ---------------------------------------------------------------- per-run state */
 
 const STATUS: Record<Outcome, { kind: StatusKind; label: string }> = {
@@ -273,9 +294,24 @@ export function buildPersonaSheet(p: Persona, it: { id: string; label: string })
   // App use and Life (A-use), generic
   const groups: Record<string, Stat[]> = { use: [], life: [] }
   const extra: Panel[] = []
-  if (use) {
+  const rows = Array.isArray(use?.attributes) ? (use.attributes as unknown as AttributeRow[]) : null
+  const personalityRows: Stat[] = []
+  if (rows) {
+    for (const r of rows) {
+      const panel = ROW_PANEL[r.group]
+      const st = statFromRow(r)
+      if (panel === 'skip') continue
+      if (panel === 'personality') personalityRows.push(st)
+      else if (panel) groups[panel].push(st)
+      else {
+        let x = extra.find((p) => p.id === `use-${r.group}`)
+        if (!x) { x = { id: `use-${r.group}`, title: r.group === 'human' ? 'Human model' : humanKey(r.group), stats: [] }; extra.push(x) }
+        x.stats.push(st)
+      }
+    }
+  } else if (use) {
     for (const [g, v] of Object.entries(use)) {
-      if (USE_META.has(g) || !v || typeof v !== 'object' || Array.isArray(v)) continue
+      if (USE_META.has(g) || g === 'attributes' || !v || typeof v !== 'object' || Array.isArray(v)) continue
       const body = g === 'inputs' ? Object.fromEntries(Object.entries(v).filter(([k]) => !USE_INPUT_ELSEWHERE.has(k))) : (v as Obj)
       const stats = statsFrom(body, String(use.assumption ?? 'A-use'), g)
       const panel = USE_GROUP_PANEL[g]
@@ -283,10 +319,17 @@ export function buildPersonaSheet(p: Persona, it: { id: string; label: string })
       else extra.push({ id: `use-${g}`, title: humanKey(g), stats })
     }
   }
+  if (personalityRows.length) {
+    const pers = panels.find((p) => p.id === 'personality')
+    if (pers) pers.stats = [...pers.stats.filter((x) => x.key === 'mbti' || x.key === 'why' || x.key === 'flag'), ...personalityRows, ...pers.stats.filter((x) => !/^(mbti|why|flag|bigFive\.)/.test(x.key))]
+    const ai = panels.find((p) => p.id === 'ai')
+    if (ai) ai.stats = ai.stats.filter((x) => x.key !== 'trust' && x.key !== 'writesFirst')
+  }
+  const rowFive = (k: Trait) => rows?.find((r) => r.key === `bigFive.${k}` && typeof r.value === 'number')?.value as number | undefined
   panels.push({
     id: 'use',
     title: 'App use',
-    note: use ? `Natural-use parameters (${String(use.assumption ?? 'A-use')}, ${String(use.status ?? '')}).` : 'No natural-use file for this persona.',
+    note: rows ? `From the natural-use attribute rows (${String(use?.assumption ?? 'A-use')}); engine dials from the iteration file.` : use ? `Natural-use parameters (${String(use.assumption ?? 'A-use')}, ${String(use.status ?? '')}).` : 'No natural-use file for this persona.',
     stats: [
       ...statsFrom({ talk: engine.talk ?? null, tap: engine.tap ?? null, maxMin: engine.maxMin ?? null }, 'A-persona'),
       ...groups.use,
@@ -360,7 +403,7 @@ export function buildPersonaSheet(p: Persona, it: { id: string; label: string })
     why: psych?.why ?? null,
     need: p.badState?.triggerLabel ?? p.plan.title,
     status: { ...STATUS[p.end.outcome], rule: p.end.rule },
-    bigFive: psych ? TRAITS.map(([k, label, meaning]) => ({ k, label, v: psych.bigFive[k], meaning })) : [],
+    bigFive: psych || rows ? TRAITS.map(([k, label, meaning]) => ({ k, label, v: rowFive(k) ?? psych?.bigFive[k] ?? 50, meaning })) : [],
     mood,
     iteration: { id: it.id, label: it.label, key },
     panels,

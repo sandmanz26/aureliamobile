@@ -61,3 +61,27 @@ export function loadAppWorld(file = MAP_FILE) {
 export const nextOf = (W, pattern, via) => W.edges.get(pattern)?.get(via) ?? null
 /** Fewest taps from `from` to `to` (Infinity when the map has no path). */
 export const taps = (W, from, to) => W.dist.get(to)?.get(from) ?? Infinity
+
+// J459 / U352 (natural-app-use skill §3.3): how ambiguous a label on the map is, read from the map alone. 1 for an
+// unnamed control (an icon with no name) or a name that leads to two different places on one screen; 0.5 for a single
+// word that is not one of the app's conventions (tabs, Back, Close, …): a word without its object has weak
+// information scent; else 0. Deterministic, no rolls.
+export const CONVENTIONS = new Set(['back', 'close', 'send', 'skip', 'play', 'share', 'create', 'discover', 'progress', 'me', 'settings', 'help', 'edit', 'minimise'])
+export const normName = (s) => (s ?? '').toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim()
+const AMB = new Map()
+export function ambiguityOf(W, page, el) {
+  const key = `${page}|${el.role}:${el.name}`
+  if (AMB.has(key)) return AMB.get(key)
+  const n = normName(el.name)
+  const s = W.screens.get(page)
+  const to = nextOf(W, page, `${el.role}:${el.name}`)
+  const twin = (s?.elements ?? []).some((x) => x !== el && x.role !== 'textbox' && normName(x.name) === n && nextOf(W, page, `${x.role}:${x.name}`) !== to)
+  const a = !n || twin ? 1 : !n.includes(' ') && !CONVENTIONS.has(n) && !/^#/.test(n) ? 0.5 : 0
+  AMB.set(key, a)
+  return a
+}
+/** The mean label ambiguity of a screen's tappable elements (the held notes list the screens above 0). */
+export function screenAmbiguity(W, page) {
+  const els = (W.screens.get(page)?.elements ?? []).filter((e) => e.role !== 'textbox')
+  return els.length ? els.reduce((a, e) => a + ambiguityOf(W, page, e), 0) / els.length : 0
+}

@@ -287,6 +287,10 @@ Sorry.", "The cue.", "The same, okay."); never a stock "Okay," opener (N4).
 
 ### 4.9 The same standard when the app is simulated (J456)
 
+**Since J459 the app side has its own mandatory skill: `.claude/skills/natural-app-use/`** (taps, pauses, detours,
+interruptions, frustration, learning, the per-action expectation record, gate U1–U13). This skill still governs every
+word a persona types in the app; that one governs everything else they do.
+
 When an app-exploration iteration runs, everything a persona types in the app (onboarding free text, the ask bar, the
 chat composer, a check-in note) comes from the voice banks through the composer and passes this gate. How they tap,
 read, hesitate, go back, mis-tap, abandon and return is in `docs/simulation/app-explore/NATURAL-USE.md` (one parameter
@@ -677,3 +681,4 @@ Full report, diagnosis and every source: `reference/research.md`. The rules rest
   it; longer reflections of told news keep it) and N61 (careful typists' lowercase starts, which autocapitalisation does not make; their slip is now a missing
   full stop). Both fail on every file before, 0 after on every file and every seed; outcome-identical (strip-compare,
   `prereg/J456-refreeze.md`). §4.9: the app explorer's natural use and its gate (U1–U8).
+- **2026-12-22 · J459** · Linked the app-side twin, `.claude/skills/natural-app-use/` (§4.9); no rule here changed.

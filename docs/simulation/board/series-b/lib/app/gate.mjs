@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { ambiguityOf } from './world.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 export const J456_GATE = resolve(here, '../../../../app-explore/use-gate.mjs')
@@ -58,7 +59,7 @@ export function appGate(persons, W, exp) {
     const checks = {}
     let n = 0
     for (const p of persons) {
-      const r = J456.lintUse(toUseLog(p), { minActionMs: p.policy.use.minActionMs })
+      const r = J456.lintUse(toUseLog(p, W), { minActionMs: p.policy.use.minActionMs })
       for (const [k, v] of Object.entries(r.counts)) checks[k] = (checks[k] ?? 0) + v
       n += r.failed
       for (const [k, xs] of Object.entries(r.findings)) for (const x of xs) if (examples.length < 20) examples.push(`${k} ${p.pid} ${x}`)
@@ -71,15 +72,21 @@ export function appGate(persons, W, exp) {
 }
 
 const DAY1 = Date.UTC(2026, 0, 5)
-/** One person's app events in the shape J456's lintUse reads (click-insights: view / click, `t`, `sid`, `dead`, `misTap`). */
-export function toUseLog(p) {
+/** One person's app events in the shape J456's lintUse reads (click-insights: view / click, `t`, `sid`, `dead`, `misTap`).
+ * J459: with the human model's fields (expect, got, match, feel, confused, the label's ambiguity on the map, `fam` on a
+ * view) and its interrupt / resume / leave events, so U9–U13 can read them. A Back returns to the screen before (the
+ * model's history), so its expectation is met by construction. */
+export function toUseLog(p, W = null) {
   const events = []
+  const human = p.events.some((e) => 'expect' in e)
   for (const e of p.events) {
     const t = new Date(DAY1 + (e.day - 1) * 86400000 + e.ms).toISOString()
-    if (e.type === 'view' || e.type === 'open') { if (e.type === 'view') events.push({ type: 'view', t, sid: e.sid, page: e.path ?? e.page }) }
-    else if (e.type === 'tap') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: e.label, ...(e.fx === 'nothing' ? { dead: true } : {}), ...(e.why === 'mis-tap' ? { misTap: true } : {}) })
+    if (e.type === 'view' || e.type === 'open') { if (e.type === 'view') events.push({ type: 'view', t, sid: e.sid, page: e.path ?? e.page, ...(e.fam ? { fam: e.fam } : {}) }) }
+    else if (e.type === 'tap') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: e.label, ...(e.fx === 'nothing' ? { dead: true } : {}), ...(e.why === 'mis-tap' ? { misTap: true } : {}),
+      ...(human ? { why: e.why, expect: e.expect, got: e.got, match: e.match, feel: e.feel, ...(e.confused ? { confused: true, amb: W ? ambiguityOf(W, e.page, { role: e.role, name: e.label }) : 0 } : {}) } : {}) })
     else if (e.type === 'back') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: 'Back' })
+    else if (human && ['interrupt', 'resume', 'leave'].includes(e.type)) events.push({ type: e.type, t, sid: e.sid, page: e.path ?? e.page, ...(e.why ? { why: e.why } : {}), ...(e.gap ? { gap: e.gap } : {}) })
   }
   const taps = p.events.filter((e) => e.type === 'tap' && e.why).length + p.events.filter((e) => e.type === 'back').length
-  return { events, decisions: [{ taps }], typed: [] }
+  return { events, decisions: [{ taps }], typed: [], ...(human ? { human: true } : {}) }
 }
