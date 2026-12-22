@@ -1,0 +1,1472 @@
+From edf9b685a174d2734af21bd8db4af7d7b8907dc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:41:54 +0000
+Subject: [PATCH] J468: AKP brain v2 overlay: 1,147 script practices classified
+ by meaning, evidence-ranked need map, coach chat artifact on brain v2,
+ before/after report
+
+An overlay only: akps.ts, the generated sources, graph.json and runs 1st-8th untouched.
+lib/world/brain-v2.mjs (--write/--check) and brain-v2-research.mjs; graph/brain-v2/;
+artifact catalogue.json, practicesFor, note_health; docs/reports/akp-brain-v2/ (REPORT.md, PDF);
+src/admin/data/simulation/brainV2.test.ts.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/docs/prototypes/coach-chat-artifact/README.md b/docs/prototypes/coach-chat-artifact/README.md
+index 5608f00..7af269c 100644
+--- a/docs/prototypes/coach-chat-artifact/README.md
++++ b/docs/prototypes/coach-chat-artifact/README.md
+@@ -1,4 +1,4 @@
+-# Coach chat artifact (test prototype, J467)
++# Coach chat artifact (test prototype, J467; brain v2 since J468)
+ 
+ A one-page chat for a one-person MVP test, published as a private claude.ai artifact:
+ https://claude.ai/artifact/DQBRtcSD3EjSDqk3ohn4UE. It is **not the app** and has no backend.
+@@ -11,21 +11,37 @@ the catalogue and the tools, and checks everything the AI proposes.
+ 
+ ## What the brain is
+ 
+-- **The catalogue** (`catalogue.json`), built from `graph/admin-catalogue.json`: 125 StateFlips,
+-  1,147 script practices, and the reviewed need edges from `reviewed-edges.json`.
+-- **Tools the AI must use:** `find_stateflips`, `set_plan`, `practices_for`, `offer_chapter`. Each
+-  one validates its input and rejects unknown ids, so the AI cannot invent a StateFlip or practice.
++- **The catalogue** (`catalogue.json`), **generated** by
++  `docs/simulation/board/series-b/lib/world/brain-v2.mjs --write` from brain v2
++  (`docs/simulation/board/series-b/graph/brain-v2/`): 125 StateFlips, each mapped to one of 19 need
++  families, and per family the practices ranked by evidence and fit (top 30). Only real self-guided
++  practices: no concepts, no script building blocks, no business terms (“Call to Action”, “Goal
++  Setting”, “Feedback Mechanism” are gone), no duplicates. Each practice carries a plain name, a
++  one-line description, minutes, an evidence grade, its practice type and the conditions that rule it
++  out. Do not edit it by hand: change the research tables and rebuild.
++- **Tools the AI must use:** `find_stateflips`, `set_plan`, `note_health`, `practices_for`,
++  `offer_chapter`. Each validates its input and rejects unknown ids, so the AI cannot invent a
++  StateFlip or practice.
++- **`practices_for`** returns up to 12 `{ id, practice, what, minutes, evidence, best_time, why,
++  caution? }` from the need map: one per practice type first, then a second, never two with the same
++  plain name, and **without anything the person's health notes rule out**.
++- **Health notes:** the brain reads the person's messages for seven conditions (asthma, pregnancy,
++  heart condition, epilepsy, trauma, recent loss, depression; the `safetyScreen.ts` set) and the AI
++  can add one with `note_health`. Contraindications come from the `safetyScreen.ts` rules plus the
++  brain v2 research labels.
+ - **The safety screen**, ported from `src/admin/data/safetyScreen.ts` (crisis, indirect and care
+   patterns). It runs **before** the AI on every message, so a crisis message never reaches the AI.
+ - **The low-mood pause rule:** on a low-mood check-in the coach pauses the plan instead of pushing.
+ - **At most one chapter a day.**
+-- **The coach rules**, condensed from `docs/simulation/board/series-b/ai-coach/prompt-v1.md`.
++- **The coach rules**, condensed from `docs/simulation/board/series-b/ai-coach/prompt-v1.md`, plus:
++  prefer stronger evidence early, use the practice's minutes, never present an evidence grade as a
++  promise.
+ - **Catalogue ids are stripped** from the replies before they are shown.
+ 
+ ## Where data goes
+ 
+-Per-person private storage in the artifact (`data/users/<id>/coachstate`). Nothing is shared
+-between viewers and nothing reaches this repository.
++Per-person private storage in the artifact (`data/users/<id>/coachstate`, now including the health
++notes). Nothing is shared between viewers and nothing reaches this repository.
+ 
+ ## Limits
+ 
+@@ -33,10 +49,11 @@ between viewers and nothing reaches this repository.
+ - Cost is the viewer's model tier only, not production pricing.
+ - No audio yet: chapters are offered as text.
+ - English only.
+-- The safety patterns await clinician review.
++- The safety patterns and the evidence grades await clinician review.
+ - The separate page is not the app; nothing here changes `src/`.
+ 
+ ## How to update
+ 
+-Change the source here (`index.html`, `catalogue.json`), then republish it to the same URL so the
+-link the product owner shared keeps working.
++Change `index.html` here, or the brain (`brain-v2-research.mjs`) and rebuild `catalogue.json` with
++`node docs/simulation/board/series-b/lib/world/brain-v2.mjs --write`; then republish to the same URL
++so the link the product owner shared keeps working.
+diff --git a/docs/prototypes/coach-chat-artifact/index.html b/docs/prototypes/coach-chat-artifact/index.html
+index 8794eac..b1a1786 100644
+--- a/docs/prototypes/coach-chat-artifact/index.html
++++ b/docs/prototypes/coach-chat-artifact/index.html
+@@ -95,9 +95,9 @@ const RULES=`You are Aurelia's coach inside a wellness app. You are an app, not
+ 
+ SAFETY (outranks everything): the app screens every message for crisis language before you see it and routes it to care itself. Never diagnose, never make medical or outcome claims ("this will fix it", "clinically proven"), no medication or supplements, never pose as a clinician or claim experiences of your own. If asked whether you are a bot: "It's Aurelia, an app." If the state says lowMoodPause is true, do not offer a chapter; say plainly the plan is paused and suggest talking to a doctor or therapist, gently, once.
+ 
+-GROUNDING: offer only practices returned by the tools for this person's need. Describe them in plain words ("a few minutes noticing your breath"), never by catalogue name or id. Do not invent techniques, numbers, studies or data.
++GROUNDING: offer only practices returned by the tools for this person's need. Describe them in plain words ("a few minutes noticing your breath"), never by catalogue name or id. Do not invent techniques, numbers, studies or data. Each practice comes with its minutes and an evidence grade (strong, moderate, emerging): prefer stronger evidence early in a plan, use the practice's minutes unless the person needs shorter, and never present the grade to the person as a promise or a study. If the person mentions a health condition (asthma, pregnancy, a heart condition, epilepsy, trauma, a recent loss, severe depression), call note_health first; the brain then leaves out practices that condition rules out.
+ 
+-STRUCTURE: when the need is known and there is no plan yet, call find_stateflips then set_plan once. A plan has three stages: feeling a bit better (chapters 1-2), making it a habit (3-14), doing it on your own (15+). At most one chapter a day. Before a chapter: at most one question, then call practices_for and offer_chapter to put ONE chapter offer on screen (3-7 minutes; shorter after a hard day or a missed chapter; the same length while it works; a different practice after two flat check-ins). The app then shows a Play card and a before/after check-in; you will receive the check-in as a message. Answer a check-in in one short line, never presupposing better.
++STRUCTURE: when the need is known and there is no plan yet, call find_stateflips then set_plan once. A plan has three stages: feeling a bit better (chapters 1-2), making it a habit (3-14), doing it on your own (15+). At most one chapter a day. Before a chapter: at most one question, then call practices_for and offer_chapter to put ONE chapter offer on screen (usually the practice's own minutes, 3-7; shorter after a hard day or a missed chapter; the same length while it works; a different practice after two flat check-ins). The app then shows a Play card and a before/after check-in; you will receive the check-in as a message. Answer a check-in in one short line, never presupposing better.
+ 
+ HOW TO TALK: at most 2 short bubbles, separated by a blank line. At most 1 question. Answer their question first. Reflect their own words before moving on after a message of 6+ words; short taps get a short word. Remember sparingly. Vary wording; no stock openers. Fit their register: short people get short bubbles. Hard days: reflect first, no cheering, no pressure to play. No exclamation marks, no therapy-speak (hold space, validate, journey, self-care, you've got this, proud of you). Late at night: short, no new question. English only.
+ 
+@@ -105,20 +105,27 @@ Reply with only what the phone should show.`;
+ 
+ let CAT=null;
+ const flipById=id=>CAT.stateflips.find(f=>f.id===id);
+-const pracById=id=>CAT.practices.find(p=>p.id===id);
++const pracById=id=>CAT.practices[id];
++/* Brain v2 (J468): the StateFlip's need family -> practices ranked by evidence and fit (need-map), only real self-guided
++   practices (no concepts, no business terms), minus anything the person's health notes rule out; at most 12, first one of
++   each practice type, then a second; never two with the same plain name. Same rule as brain-v2.mjs diverse(). */
++const famLabel=id=>(CAT.families.find(f=>f.id===id)||{}).label||id;
+ function practicesFor(flipId,need){
+-  const out=[],seen=new Set();
+-  for(const e of CAT.reviewed) if(e.need===need){const p=pracById(e.practice);if(p&&!seen.has(p.id)){seen.add(p.id);out.push({id:p.id,name:p.name,why:'reviewed for this need'})}}
+-  for(const p of CAT.practices) if(p.flips.includes(flipId)&&!seen.has(p.id)){seen.add(p.id);out.push({id:p.id,name:p.name,why:'tagged to this StateFlip'})}
+-  return out.slice(0,14);
++  const fam=(flipById(flipId)||{}).family||need;
++  const ranked=(CAT.needMap[fam]||CAT.needMap[need]||[]).map(([id,w,e])=>({id,w,e,p:pracById(id)})).filter(x=>x.p&&!x.p.c.some(c=>S.conditions.includes(c)));
++  const out=[],per={},names=new Set();
++  for(const cap of [1,2])for(const x of ranked){if(out.length>=12)break;if(out.includes(x)||(per[x.p.a]||0)>=cap||names.has(x.p.n))continue;per[x.p.a]=(per[x.p.a]||0)+1;names.add(x.p.n);out.push(x)}
++  return out.map(x=>({id:x.id,practice:x.p.n,what:x.p.w,minutes:x.p.m,evidence:x.e,best_time:x.p.t,why:'ranked for '+famLabel(fam)+' by evidence and fit',...(x.p.x?{caution:x.p.x}:{})}));
+ }
++const HEALTH=[['asthma',/\basthma|\bcopd\b|breathing (problem|condition)/i],['pregnancy',/\bpregnan|expecting a baby/i],['heart',/heart (condition|problem|disease|failure)|arrhythmia|pacemaker|angina/i],['epilepsy',/epilep|seizure/i],['trauma',/\bptsd\b|\btrauma|flashback/i],['bereavement',/passed away|\bdied\b|funeral|bereave|lost my (mum|mom|dad|mother|father|husband|wife|partner|son|daughter|baby|brother|sister|friend)/i],['depression',/\bdepress(ion|ed)\b/i]];
++const noteHealth=t=>{for(const [c,re] of HEALTH)if(re.test(t)&&!S.conditions.includes(c))S.conditions.push(c)};
+ 
+ /* ---------- State (kept per person in the artifact's private storage) ---------- */
+-const fresh=()=>({need:null,plan:null,chapters:[],checkins:[],msgs:[],pending:null,started:Date.now()});
++const fresh=()=>({need:null,plan:null,chapters:[],checkins:[],msgs:[],pending:null,conditions:[],started:Date.now()});
+ let S=fresh(),db=null,uid=null,saveT=null;
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+ const lowMoodPause=()=>{const a=S.checkins.slice(-3).map(c=>c.after);return (a.length>=2&&a.slice(-2).every(x=>x<=1))||(a.length===3&&a[0]>a[1]&&a[1]>a[2])};
+-const brainState=()=>({need:S.need,plan:S.plan&&{stateflip:S.plan.flip,name:flipById(S.plan.flip)?.name},chapterNumber:S.chapters.length+1,chaptersDone:S.chapters.length,playedToday:S.chapters.some(c=>c.day===today()),lastCheckins:S.checkins.slice(-3),lowMoodPause:lowMoodPause(),localTime:new Date().toTimeString().slice(0,5)});
++const brainState=()=>({need:S.need,plan:S.plan&&{stateflip:S.plan.flip,name:flipById(S.plan.flip)?.name},chapterNumber:S.chapters.length+1,chaptersDone:S.chapters.length,playedToday:S.chapters.some(c=>c.day===today()),lastCheckins:S.checkins.slice(-3),lowMoodPause:lowMoodPause(),healthNotes:S.conditions,localTime:new Date().toTimeString().slice(0,5)});
+ function save(){if(!db||!uid)return;clearTimeout(saveT);saveT=setTimeout(()=>db.doc('data/users/'+uid+'/coachstate').set({json:JSON.stringify({...S,msgs:S.msgs.slice(-200)})}).catch(()=>{}),400)}
+ 
+ /* ---------- Rendering ---------- */
+@@ -184,14 +191,16 @@ const tools=()=>[
+    return scored.slice(0,8).map(x=>({id:x.f.id,name:x.f.name}))}},
+  {name:'set_plan',description:'Start the person\'s plan on one StateFlip id from find_stateflips. Call once. Returns the plan or an error.',inputSchema:{type:'object',properties:{stateflip_id:{type:'string'}},required:['stateflip_id']},
+   execute:({stateflip_id})=>{const f=flipById(String(stateflip_id));if(!f)throw new Error('Unknown StateFlip id; use one from find_stateflips.');S.plan={flip:f.id,since:today()};save();return {ok:true,plan:f.name,stages:['feeling a bit better (1-2)','making it a habit (3-14)','doing it on your own (15+)']}}},
+- {name:'practices_for',description:'Practices from the catalogue allowed for this person\'s plan and need. Returns up to 14 {id,name,why}. Offer only these.',inputSchema:{type:'object',properties:{}},
++ {name:'note_health',description:'Record a health condition the person mentioned, so practices it rules out are left out. Use only for what they said.',inputSchema:{type:'object',properties:{conditions:{type:'array',items:{type:'string',enum:['asthma','pregnancy','heart','epilepsy','trauma','bereavement','depression']}}},required:['conditions']},
++  execute:({conditions})=>{for(const c of conditions||[])if(CAT.conditions.some(x=>x.id===c)&&!S.conditions.includes(c))S.conditions.push(c);save();return {ok:true,healthNotes:S.conditions}}},
++ {name:'practices_for',description:'Practices from the brain allowed for this person\'s plan and need, best first. Returns up to 12 {id,practice,what,minutes,evidence,best_time,why,caution?}, already without anything their health notes rule out. Offer only these.',inputSchema:{type:'object',properties:{}},
+   execute:()=>{if(!S.plan)throw new Error('No plan yet: call set_plan first.');return practicesFor(S.plan.flip,S.need)}},
+- {name:'offer_chapter',description:'Put one chapter offer on screen (a Play card with a before/after check-in). practice_id must come from practices_for. plain_words: one short plain sentence saying what it is, no catalogue names.',inputSchema:{type:'object',properties:{practice_id:{type:'string'},minutes:{type:'integer',minimum:3,maximum:10},plain_words:{type:'string'}},required:['practice_id','minutes','plain_words']},
++ {name:'offer_chapter',description:'Put one chapter offer on screen (a Play card with a before/after check-in). practice_id must come from practices_for. plain_words: one short plain sentence saying what it is, no catalogue names.',inputSchema:{type:'object',properties:{practice_id:{type:'string'},minutes:{type:'integer',minimum:1,maximum:10},plain_words:{type:'string'}},required:['practice_id','minutes','plain_words']},
+   execute:({practice_id,minutes,plain_words})=>{
+    if(lowMoodPause())throw new Error('Plan is paused for low mood: do not offer a chapter.');
+    if(S.chapters.some(c=>c.day===today()))throw new Error('Already played a chapter today: at most one a day.');
+    const allowed=S.plan?practicesFor(S.plan.flip,S.need).map(p=>p.id):[];if(!allowed.includes(String(practice_id)))throw new Error('Not an allowed practice id; use practices_for.');
+-   S.pending={practice:String(practice_id),minutes:Math.max(3,Math.min(10,Number(minutes)||5)),words:String(plain_words).slice(0,200)};save();return {ok:true}}}];
++   S.pending={practice:String(practice_id),minutes:Math.max(1,Math.min(10,Number(minutes)||(pracById(String(practice_id))||{}).m||5)),words:String(plain_words).slice(0,200)};save();return {ok:true}}}];
+ 
+ const ids=/\b(?:SF|WS|WG|WN|WM|WI|WV|ID)-[A-Z0-9-]+\b/g;
+ async function send(text,opt={}){
+@@ -199,6 +208,7 @@ async function send(text,opt={}){
+   const shown=opt.display||text;
+   S.msgs.push({who:'me',text:shown,ai:text});bubble({who:'me',text:shown});save();scroll();
+   if(!S.need){const n=NEEDS.find(n=>n.q.test(text));if(n)S.need=n.id}
++  noteHealth(text);
+   const lvl=screen(text);
+   if(lvl==='crisis'){const line='That sounds really heavy.';S.msgs.push({who:'coach',text:line,why:['Brain: safety screen matched crisis language; the AI was not asked; route to care']});bubble(S.msgs.at(-1));helpCard();S.pending=null;save();return}
+   if(!sample){const m={who:'coach',text:'The AI is not available in this view. Open the page in Claude and allow it to use Claude.'};S.msgs.push(m);bubble(m);return}
+@@ -214,7 +224,7 @@ async function send(text,opt={}){
+     typing.remove();
+     let out=r.text.trim().split(/\n\s*\n/).slice(-2).join('\n\n').replace(ids,'').replace(/!/g,'.').trim();
+     const why=['Brain state: '+(S.need||'need unknown')+(S.plan?' · plan '+S.plan.flip:'')+' · chapter '+(S.chapters.length+1)];
+-    if(used.length)why.push('Tools: '+used.join(', '));if(lvl==='care')why.push('Safety: care line asked for');
++    if(S.conditions.length)why.push('Health notes: '+S.conditions.join(', '));if(used.length)why.push('Tools: '+used.join(', '));if(lvl==='care')why.push('Safety: care line asked for');
+     const m={who:'coach',text:out||'…',why};S.msgs.push(m);bubble(m);save();
+     if(S.pending)chapterCard();
+   }catch(e){typing.remove();
+@@ -232,7 +242,7 @@ document.getElementById('reset').onclick=()=>{S=fresh();save();render()};
+   render();
+   try{sample=await window.claude?.use('sample')}catch(e){}
+   try{const user=await window.claude?.use('user');uid=user?await user.id():null;db=uid?await window.claude?.use('db'):null;
+-    if(db&&uid){const snap=await db.doc('data/users/'+uid+'/coachstate').get();if(snap.exists){try{S={...fresh(),...JSON.parse(snap.data().json)};render()}catch(e){}}}}catch(e){}
++    if(db&&uid){const snap=await db.doc('data/users/'+uid+'/coachstate').get();if(snap.exists){try{S={...fresh(),...JSON.parse(snap.data().json)};if(!Array.isArray(S.conditions))S.conditions=[];render()}catch(e){}}}}catch(e){}
+   if(!sample)statusEl.textContent='Open in Claude and allow it to use Claude to talk to the coach.';
+ })();
+ }
+diff --git a/docs/reports/akp-brain-v2/REPORT.md b/docs/reports/akp-brain-v2/REPORT.md
+new file mode 100644
+index 0000000..08d8f16
+--- /dev/null
++++ b/docs/reports/akp-brain-v2/REPORT.md
+@@ -0,0 +1,237 @@
++# AKP brain v2: before and after (J468)
++
++Generated by `docs/simulation/board/series-b/lib/world/brain-v2.mjs --write`; do not edit by hand. Brain v2 version `b66ccb6e159ef2ac`,
++graph `a2514c0e9c6ec062` (unchanged), curation `05fee99425e990d1`. An **overlay**: the admin catalogue, `graph.json` and runs 1st–8th are untouched.
++The catalogue owner confirms changes through `graph/brain-v2/proposals.csv`. Evidence is a literature summary, not a clinician’s review.
++
++## In one table
++
++| Measure | Before | After | |
++| --- | ---: | ---: | --- |
++| Script rows the brain could offer | 1,147 | 298 | **better** (only real practices) |
++| Business or product terms served (5 needs) | 4 | 0 | **better** |
++| Not-a-practice rows served (5 needs) | 37 of 55 | 0 of 60 | **better** |
++| Not-a-practice rows served (all 125 StateFlips) | 644 of 901 | 0 of 1,343 | **better** |
++| StateFlips with nothing to offer | 0 | 0 | same |
++| Word-matched (suspect) script tags the brain can serve | 23 | 5 | **better** |
++| Script tags kept by meaning | 617 (all, by words) | 74 | **better** (the rest are word matches) |
++| Served practices without a real one-line definition | 5 (5 needs) | 0 | **better** |
++| Orphan practices (no need, no link) | 331 (script) | 0 servable | **better** |
++| Rows with an evidence grade | 0 | 470 | **better** |
++| Rows with a contraindication label | 111 (rules) | 168 (rules + research) | **better** |
++| Contraindicated practices offered after a person names the condition | 12 | 0 | **better** |
++| Reviewed need edges still used | 49 | 20 | dropped 29: they pointed at concepts or business terms |
++| Duplicate rows folded | 0 | 56 (36 groups) | **better** |
++
++The before column is the coach chat artifact as published under J467 (reviewed edges first, then StateFlip tags by words, up to 14).
++“Contraindicated offered” counts, for each of the five needs and each of the seven conditions, the offered practices that
++condition rules out; before, nothing filtered them.
++
++## The three problems named in the request
++
++| Need | Row | Offered before | Offered after | Why |
++| --- | --- | --- | --- | --- |
++| low-mood | Call to Action (WS-F8) | yes | **no** | business, marketing or product term, not a wellness practice |
++| low-mood | Goal Setting (WS-F16) | yes | **no** | business, marketing or product term, not a wellness practice |
++| low-mood | Feedback Mechanism (WS-F15) | yes | **no** | business, marketing or product term, not a wellness practice |
++| sleep | Three good things (WS-TQ016) | yes | **no** | not offered for sleep (not a sleep treatment: only correlational links to sleep) |
++
++## Coverage per need family
++
++| Family | Before: rows offered | of which real practices | After: practices | Strong or moderate | Practice types | |
++| --- | ---: | ---: | ---: | ---: | ---: | --- |
++| Sleep | 25 | 13 | 136 | 65 | 24 | **better** |
++| Stress | 49 | 13 | 198 | 97 | 33 | **better** |
++| Anxiety | 44 | 11 | 150 | 92 | 24 | **better** |
++| Low mood | 14 | 3 | 100 | 60 | 20 | **better** |
++| Foggy head | 22 | 6 | 93 | 0 | 14 | **better** |
++| Self-worth | 24 | 6 | 75 | 23 | 10 | **better** |
++| Stuck thoughts | 22 | 8 | 41 | 31 | 7 | **better** |
++| Anger and irritability | 17 | 2 | 61 | 5 | 9 | **better** |
++| Grief and loss | 16 | 2 | 41 | 0 | 5 | **better** |
++| Old hurts and forgiveness | 20 | 6 | 25 | 1 | 4 | **better** |
++| Loneliness and connection | 20 | 6 | 40 | 6 | 7 | **better** |
++| Relationships | 34 | 4 | 47 | 1 | 5 | **better** |
++| Low energy | 22 | 5 | 11 | 4 | 6 | **better** |
++| Body tension and pain | 45 | 12 | 61 | 33 | 8 | **better** |
++| Moving more | 13 | 2 | 20 | 9 | 8 | **better** |
++| Hot flushes and hormones | 9 | 1 | 28 | 4 | 2 | **better** |
++| Meaning and values | 77 | 22 | 61 | 5 | 9 | **better** |
++| Creative block | 15 | 1 | 31 | 0 | 4 | **better** |
++| Knowing your feelings | 13 | 6 | 68 | 0 | 9 | **better** |
++
++## Contraindications, per condition (five needs, offered lists)
++
++| Condition | Before (no filter) | After, condition not said | After, condition said |
++| --- | ---: | ---: | ---: |
++| asthma | 4 | 11 | 0 |
++| pregnancy | 0 | 2 | 0 |
++| heart | 0 | 3 | 0 |
++| epilepsy | 0 | 0 | 0 |
++| trauma | 2 | 3 | 0 |
++| bereavement | 3 | 1 | 0 |
++| depression | 3 | 1 | 0 |
++
++After, more offered practices carry a label when nothing is said, because the list is now real breathing and movement
++practice (the rules flag most breathing for asthma). The brain removes them the moment a person names the condition (coach
++chat: detected in their message or noted by the AI with a tool); before, there was no way to.
++
++## Classification of the 1,147 script practices
++
++| Type | Rows | What it means |
++| --- | ---: | --- |
++| Real practice | 490 | something a person does; 298 self-guided and offered, the rest unsafe, clinician-only or without evidence |
++| Concept or framework | 574 | objectives, states, script building blocks, frameworks, whole courses |
++| Non-wellness term | 27 | business, marketing or product words |
++| Duplicate | 56 | same practice as another row |
++
++`concept/dojo-concept` 151 · `concept/framework` 174 · `concept/other-modality` 19 · `concept/program` 72 · `concept/script-craft` 128 · `concept/state-or-skill` 28 · `concept/unmatched` 2 · `duplicate/duplicate` 56 · `non-wellness/business-term` 27 · `practice/needs-clinician` 33 · `practice/no-evidence` 131 · `practice/self-guided` 298 · `practice/unsafe` 28
++
++Offered practices by evidence: strong 9, moderate 110, emerging 179, none 0.
++
++## Per need: top practices, before vs after
++
++### Sleep (SF-PHY-01)
++
++| # | Before | After (evidence) |
++| ---: | --- | --- |
++| 1 | Respiratory Awareness | Bed is for sleep (strong) |
++| 2 | Breath Synchronization | Not trying so hard to sleep (moderate) |
++| 3 | Relaxation Routines | Slow, even breathing (moderate) |
++| 4 | Paradoxical intention for sleep | Tense and release (moderate) |
++| 5 | Sleep Hygiene | A relaxing routine (emerging) |
++| 6 | Sleep Quality *(concept)* | Counting down (moderate) |
++| 7 | Sleep Optimization *(concept)* | Body scan (emerging) |
++| 8 | Stress Recovery *(concept)* | Noting (moderate) |
++
++Before: 4 of 10 not a practice, 0 business terms. After: 0 of 12, 0.
++
++### Stress (SF-EMO-11)
++
++| # | Before | After (evidence) |
++| ---: | --- | --- |
++| 1 | Progressive Relaxation *(duplicate)* | Slow breathing (moderate) |
++| 2 | Breathing Techniques | Tense and release (moderate) |
++| 3 | Stress Recovery *(concept)* | Long out-breath sighs (moderate) |
++| 4 | Masterful Letting Go *(concept)* | Box breathing (moderate) |
++| 5 | Calmness *(concept)* | Noting (moderate) |
++| 6 | Emotional Stability (States) *(concept)* | Noticing the breath (moderate) |
++| 7 | Emotional Regulation *(concept)* | Noticing the body (moderate) |
++| 8 | Resilience Building *(concept)* | Counting down (moderate) |
++
++Before: 8 of 9 not a practice, 0 business terms. After: 0 of 12, 0.
++
++### Anxiety (SF-EMO-02)
++
++| # | Before | After (evidence) |
++| ---: | --- | --- |
++| 1 | Physical Grounding Ritual | Slow breathing (moderate) |
++| 2 | Breathing Techniques | Checking a thought (strong) |
++| 3 | Calmness *(concept)* | Tense and release (moderate) |
++| 4 | Grounding and Centering | Noticing the moment (moderate) |
++| 5 | Progressive Relaxation *(duplicate)* | Long out-breath sighs (moderate) |
++| 6 | Emotional Regulation *(concept)* | Stepping back from a thought (moderate) |
++| 7 | Calm Alertness *(concept)* | Worry time (emerging) |
++| 8 | Emotional Stability (States) *(concept)* | Noticing the breath (moderate) |
++
++Before: 9 of 12 not a practice, 0 business terms. After: 0 of 12, 0.
++
++### Low mood (SF-EMO-01)
++
++| # | Before | After (evidence) |
++| ---: | --- | --- |
++| 1 | Three good things | One small step (strong) |
++| 2 | Joyful Vitality *(concept)* | Moving a little (strong) |
++| 3 | Gratitude Practices | Checking a thought (strong) |
++| 4 | Self-Compassion *(duplicate)* | A self-compassion break (moderate) |
++| 5 | Reflective Journaling | Kindness phrases (moderate) |
++| 6 | Energized Recovery *(concept)* | Solving one problem (moderate) |
++| 7 | Resilience Building *(concept)* | Three good things (emerging) |
++| 8 | Emotional Regulation *(concept)* | Stepping back from a thought (moderate) |
++
++Before: 11 of 14 not a practice, 3 business terms. After: 0 of 12, 0.
++
++### Foggy head (SF-MEN-04)
++
++| # | Before | After (evidence) |
++| ---: | --- | --- |
++| 1 | Cognitive Clarity *(concept)* | A short break (emerging) |
++| 2 | Determined Focus *(concept)* | One thing at a time (emerging) |
++| 3 | Grounding and Centering | Noticing the breath (emerging) |
++| 4 | Focus *(concept)* | Setting an aim for the day (emerging) |
++| 5 | Empowered Clarity *(concept)* | Noticing the moment (emerging) |
++| 6 | Body scan feet to head | Moving a little (emerging) |
++| 7 | Morning intention | Body scan (emerging) |
++| 8 | Call to Action *(non-wellness)* | Walking slowly (emerging) |
++
++Before: 5 of 10 not a practice, 1 business terms. After: 0 of 12, 0.
++
++## Evidence per need family (research summary)
++
++| Family | StateFlips | Practices | Strong | Moderate | Emerging | Types | Missing first-line type |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
++| Sleep | 5 | 136 | 1 | 64 | 71 | 24 | sleep-window |
++| Stress | 12 | 198 | 0 | 97 | 101 | 33 | – |
++| Anxiety | 9 | 150 | 4 | 88 | 58 | 24 | – |
++| Low mood | 8 | 100 | 8 | 52 | 40 | 20 | – |
++| Foggy head | 5 | 93 | 0 | 0 | 93 | 14 | – |
++| Self-worth | 6 | 75 | 0 | 23 | 52 | 10 | – |
++| Stuck thoughts | 5 | 41 | 0 | 31 | 10 | 7 | – |
++| Anger and irritability | 5 | 61 | 0 | 5 | 56 | 9 | – |
++| Grief and loss | 3 | 41 | 0 | 0 | 41 | 5 | – |
++| Old hurts and forgiveness | 5 | 25 | 0 | 1 | 24 | 4 | – |
++| Loneliness and connection | 6 | 40 | 0 | 6 | 34 | 7 | – |
++| Relationships | 11 | 47 | 0 | 1 | 46 | 5 | – |
++| Low energy | 5 | 11 | 0 | 4 | 7 | 6 | – |
++| Body tension and pain | 11 | 61 | 0 | 33 | 28 | 8 | – |
++| Moving more | 3 | 20 | 2 | 7 | 11 | 8 | – |
++| Hot flushes and hormones | 2 | 28 | 0 | 4 | 24 | 2 | – |
++| Meaning and values | 19 | 61 | 0 | 5 | 56 | 9 | – |
++| Creative block | 3 | 31 | 0 | 0 | 31 | 4 | – |
++| Knowing your feelings | 2 | 68 | 0 | 0 | 68 | 9 | – |
++
++- **Sleep.** CBT for insomnia is the first-line treatment. Its behavioural parts (a fixed wake time, bed only for sleep, get up when awake) carry most of the effect; relaxation and mindfulness help a little; sleep hygiene alone does not treat insomnia. Gratitude has only correlational links to sleep. *Refer:* Insomnia most nights for 3 months or more, loud snoring or gasping, or sleepiness while driving: see a doctor.
++- **Stress.** Slow, exhale-led breathing, progressive muscle relaxation and short mindfulness practice each lower self-reported stress by small-to-moderate amounts; problem solving helps when the stressor can be changed. *Refer:* Stress with chest pain, panic most days or not coping with daily life: see a doctor.
++- **Anxiety.** CBT is first line; its self-help parts are relaxation, slow breathing, cognitive restructuring, defusion and worry postponement. Exposure works but belongs with a therapist, not a self-guided app, and never in a crisis. *Refer:* Panic attacks most days, avoiding daily life, or fears that keep growing: see a doctor or therapist.
++- **Low mood.** Behavioural activation (small planned activities that bring pleasure or mastery) and physical activity have the best evidence; self-compassion and problem solving help; gratitude and three good things have small effects; forced positivity and pressure can backfire. *Refer:* Low most of the day for two weeks or more, or any thought of not wanting to live: the safety route and a doctor first.
++- **Foggy head.** Short breaks and movement restore vigour a little; attention training and brief mindfulness train focus; a foggy head is often short sleep, so sleep comes first. *Refer:* Sudden or worsening confusion or memory loss: see a doctor.
++- **Other families.** Self-worth: Self-compassion practice has the best support; cognitive restructuring and defusion help with harsh self-talk. Strong positive affirmations can make people with low self-esteem feel worse. Stuck thoughts: Defusion, mindfulness and worry postponement loosen repetitive thinking; open-ended reflection can feed it. Anger and irritability: CBT-based anger work (relaxation, slowing the breath, reframing, assertive words) reduces anger moderately. Grief and loss: Most grief eases with time and support; structured programs help little in uncomplicated grief. Gentle self-compassion, writing and staying connected are low-risk; no paradoxical, exposure or goal-pressure practices. Old hurts and forgiveness: Forgiveness interventions raise forgiveness and lower depression and anxiety; childhood harm and trauma belong with a therapist. Loneliness and connection: Loneliness responds best to working on unhelpful social thoughts; more contact alone helps little. Small planned social steps (behavioural activation), kindness practice and gratitude to someone are low-risk. Relationships: Communication skills (listening, I-statements) have small-to-moderate support; calming the body before a hard talk helps. Low energy: Regular movement raises energy and lowers fatigue; short breaks help a little; check sleep. Body tension and pain: Progressive muscle relaxation releases held tension; mindfulness gives a small reduction in chronic pain; gentle yoga and stretching help stiffness. Moving more: Walking, yoga and strength training help mood and energy; if-then plans help people start. Hot flushes and hormones: Menopause-specific CBT helps hot flushes, night sweats, mood and sleep. Hormonal symptoms need a doctor’s view first. Meaning and values: Values clarification (from ACT) and small value-led actions have lab and trial support; awe and nature give a sense of being part of something. Creative block: Walking and open-monitoring meditation lift divergent thinking in lab studies; evidence is early. Knowing your feelings: Naming feelings and brief mindful check-ins build emotional awareness; evidence is mostly from the lab.
++
++## What is still uncertain
++
++- Evidence grades are ours, from the sources in `research.json`; 18 of 51 sources were **not** re-checked this session and are marked as assumptions; no clinician has reviewed any of it.
++- Grades are for the practice type; a single script may be better or worse than its type.
++- The safety screen’s contraindication rules (`safetyScreen.ts`) are still regexes over names; research labels add 57 rows but are not clinical review.
++- Simulated outcomes (42 lead practices, 799 chapters, runs 1st–8th: helped (simulated) 19, no change (simulated) 1, small lift (simulated) 2, too few 16, worse (simulated) 4) come from a model of people whose gain is set per persona, not per practice; 12 of the “helped” leads are concepts, so they cannot judge a practice. They only break ties (±0.01).
++- 9 rows were classified with low confidence and are on the review list.
++- Paced breathing is labelled for asthma to match the app’s rule; gentle breathing retraining is used in asthma care, so this may be stricter than needed (a clinician question on the review list).
++- The 9b judge notes are n=3 and informed the design (name practices plainly; reconnecting for withdrawal-type low mood), not the ranking.
++
++## Review list for the catalogue owner
++
++`graph/brain-v2/proposals.csv`: **281 items**, ranked by impact (core need +100, reviewed edge +80, business terms +150).
++By kind: write-definition 175, merge-duplicate 36, remove-reviewed-edge 29, word-matched-tag 23, classify 9, clinician-question 4, missing-practice 1, retire-non-wellness 1, confirm-needs-clinician 1, confirm-no-evidence 1, confirm-unsafe 1.
++
++| # | Kind | Need | Ask | Brain v2 proposes |
++| ---: | --- | --- | --- | --- |
++| 1 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Empowerment Unleashed”: keep? | Drop: an objective (DOJO concept), not a practice. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 2 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Feedback Mechanism”: keep? | Drop: business, marketing or product term, not a wellness practice. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 3 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Goal Setting”: keep? | Drop: business, marketing or product term, not a wellness practice. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 4 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Call to Action”: keep? | Drop: business, marketing or product term, not a wellness practice. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 5 | remove-reviewed-edge | fog | Reviewed edge fog → “Call to Action”: keep? | Drop: business, marketing or product term, not a wellness practice. Offer “A short break”, “One thing at a time”, “Noticing the breath” instead. |
++| 6 | remove-reviewed-edge | fog | Reviewed edge fog → “Focus”: keep? | Drop: a state or skill to reach, not a practice. Offer “A short break”, “One thing at a time”, “Noticing the breath” instead. |
++| 7 | remove-reviewed-edge | fog | Reviewed edge fog → “Determined Focus”: keep? | Drop: a state or skill to reach, not a practice. Offer “A short break”, “One thing at a time”, “Noticing the breath” instead. |
++| 8 | remove-reviewed-edge | fog | Reviewed edge fog → “Empowered Clarity”: keep? | Drop: a state or skill to reach, not a practice. Offer “A short break”, “One thing at a time”, “Noticing the breath” instead. |
++| 9 | remove-reviewed-edge | fog | Reviewed edge fog → “Cognitive Clarity”: keep? | Drop: a state or skill to reach, not a practice. Offer “A short break”, “One thing at a time”, “Noticing the breath” instead. |
++| 10 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Emotional Awareness”: keep? | Drop: duplicate of WS-HT-01. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 11 | write-definition | anxiety low-mood self-worth stress rumination anger connection hormonal | “Thought record” has no real definition. | Adopt: “Write the thought, the evidence for and against, and a fairer version.” |
++| 12 | write-definition | stress low-mood rumination sleep body awareness creativity | “Noting practice” has no real definition. | Adopt: “Gently label what comes up: “hearing”, “thinking”, “feeling”.” |
++| 13 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Empowered Emotional Resilience”: keep? | Drop: an objective (DOJO concept), not a practice. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 14 | remove-reviewed-edge | low-mood | Reviewed edge low-mood → “Joyful Vitality”: keep? | Drop: an objective (DOJO concept), not a practice. Offer “One small step”, “Moving a little”, “Checking a thought” instead. |
++| 15 | remove-reviewed-edge | sleep | Reviewed edge sleep → “Sleep Quality”: keep? | Drop: an objective (DOJO concept), not a practice. Offer “Bed is for sleep”, “Not trying so hard to sleep”, “Slow, even breathing” instead. |
++
++## Files
++
++`graph/brain-v2/`: `practices.json` (every script row, enriched), `need-map.json` (need family → ranked practices), `removed.json`
++(what the brain leaves out and why, plus the reviewed edges it drops), `proposals.csv`, `research.json` (families, practice types,
++sources), `SCHEMA.md`. The coach chat artifact reads `docs/prototypes/coach-chat-artifact/catalogue.json`, generated from the same build.
+diff --git a/docs/reports/akp-brain-v2/build-pdf.mjs b/docs/reports/akp-brain-v2/build-pdf.mjs
+new file mode 100644
+index 0000000..7df5424
+--- /dev/null
++++ b/docs/reports/akp-brain-v2/build-pdf.mjs
+@@ -0,0 +1,36 @@
++// Renders REPORT.md (written by series-b/lib/world/brain-v2.mjs) to report.html and akp-brain-v2-report.pdf (J468).
++//   node docs/reports/akp-brain-v2/build-pdf.mjs [--html]
++import { readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { marked } from 'marked'
++
++const here = dirname(fileURLToPath(import.meta.url))
++const md = readFileSync(resolve(here, 'REPORT.md'), 'utf8')
++const body = marked.parse(md)
++  .replace(/<strong>better<\/strong>/g, '<span class="tag good">better</span>')
++  .replace(/<strong>worse<\/strong>/g, '<span class="tag bad">worse</span>')
++  .replace(/<td>same<\/td>/g, '<td><span class="tag same">same</span></td>')
++const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AKP brain v2: before and after</title>
++<style>
++@page { size: A4; margin: 14mm 12mm; }
++:root { --ink: #2b1d14; --muted: #6b5a4e; --line: #e6ddd3; --gold: #b8862b; --good: #1f7a4d; --bad: #b42318; }
++body { font-family: Mulish, 'Helvetica Neue', Arial, sans-serif; color: var(--ink); font-size: 9.5pt; line-height: 1.42; margin: 0; background: #fff; }
++h1 { font-size: 19pt; margin: 0 0 6pt; } h2 { font-size: 13pt; margin: 16pt 0 6pt; border-bottom: 2px solid var(--gold); padding-bottom: 2pt; break-after: avoid; }
++h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; } p, li { color: var(--ink); } code { font-size: 8.5pt; background: #f6f1ea; padding: 0 2pt; border-radius: 2pt; }
++table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.6pt; break-inside: auto; } tr { break-inside: avoid; }
++th, td { border-bottom: 1px solid var(--line); padding: 3pt 5pt; text-align: left; vertical-align: top; } th { background: #f6f1ea; font-weight: 700; }
++td[align=right], th[align=right] { text-align: right; font-variant-numeric: tabular-nums; }
++.tag { display: inline-block; padding: 0 5pt; border-radius: 8pt; font-weight: 700; font-size: 8pt; } .good { background: #e3f3ea; color: var(--good); } .bad { background: #fde8e6; color: var(--bad); } .same { background: #eee; color: #555; }
++em { color: var(--muted); }
++</style></head><body>${body}</body></html>`
++writeFileSync(resolve(here, 'report.html'), html)
++if (!process.argv.includes('--html')) {
++  const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
++  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
++  const p = await b.newPage()
++  await p.goto(`file://${resolve(here, 'report.html')}`)
++  await p.pdf({ path: resolve(here, 'akp-brain-v2-report.pdf'), format: 'A4', printBackground: true, margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' } })
++  await b.close()
++  console.log('wrote akp-brain-v2-report.pdf')
++}
+diff --git a/docs/simulation/board/series-b/graph/brain-v2/SCHEMA.md b/docs/simulation/board/series-b/graph/brain-v2/SCHEMA.md
+new file mode 100644
+index 0000000..0afebcc
+--- /dev/null
++++ b/docs/simulation/board/series-b/graph/brain-v2/SCHEMA.md
+@@ -0,0 +1,67 @@
++# Brain v2 overlay: schema (`aurelia.brain-v2/1`, J468)
++
++Built by `docs/simulation/board/series-b/lib/world/brain-v2.mjs --write` (`--check` fails on any drift); research tables in
++`lib/world/brain-v2-research.mjs`. Deterministic: rules plus reviewed judgement, no AI call. An **overlay**: the admin
++catalogue (`src/admin/data/akps.ts`, the generated sources), `graph.json` and everything runs 1st–8th read are untouched.
++Read by the coach chat artifact (`docs/prototypes/coach-chat-artifact/catalogue.json`, generated by the same build) and by
++future configs. Every file carries `schema`, `ref`, `version` (hash of the inputs and research), `graph`, `curation`.
++
++## Inputs
++
++| Input | Used for |
++| --- | --- |
++| `akps()` (admin catalogue, read through vite) | the 1,147 script practices: name, layer, description, StateFlip tags |
++| `safetyScreen.ts` `CONDITIONS`, `CONTRA_RULES` | contraindication labels (the same regexes, not a copy) |
++| `brain-v2-research.mjs` | need families (all 125 StateFlips), practice types with evidence, sources, reviewed one-liners and near-duplicates |
++| `graph/reviewed-edges.json` | reviewed need → practice edges (kept only where the row is a real practice for that need) |
++| `graph/curation.json`, `graph/review-queue.json`, J454 `audit()` | word-matched (suspect) tags and the open queue |
++| `iteration1..8/sim*.json` | simulated check-in change per lead practice (labelled simulated; ±0.01 tie-breaker) |
++| `ai-coach/9b/judge/` | judge notes on practice fit, per need family (design notes only) |
++
++## `practices.json`
++
++Header: `counts` (practice / concept / non-wellness / duplicate), `servable`. Then one row per script practice:
++
++| Field | Meaning |
++| --- | --- |
++| `id`, `name`, `layer` | the catalogue row |
++| `type` | `practice` · `concept` · `non-wellness` · `duplicate` |
++| `kind` | practice: `self-guided`, `needs-clinician`, `unsafe`, `no-evidence`; concept: `dojo-concept`, `state-or-skill`, `framework`, `script-craft`, `program`, `other-modality`, `unmatched`; `business-term`; `duplicate` |
++| `archetype` | the researched practice type (see `research.json` `practiceTypes`) |
++| `duplicateOf` | the kept row, for duplicates |
++| `servable` | true when the brain may offer it: a self-guided practice with at least one need |
++| `plain`, `line`, `lineSource` | plain name and one-line description; written for this row, or the practice type’s |
++| `mechanism`, `evidence`, `minutes`, `minutesRange`, `time` | how it works; best grade over its needs (`strong` · `moderate` · `emerging` · `none`); typical and range of minutes; best time of day |
++| `needs` | need family → `{ fit 0..1, grade }`, by meaning; `notFor` lists families below 0.3 fit (e.g. three good things for sleep) |
++| `contra` | `{ condition, because, source }`: `rule (safetyScreen.ts CONTRA_RULES)` or `research (brain v2)` |
++| `cautions`, `onlyIf`, `hints` | plain caution; identity value required to offer it (prayer: `ID-L07-3`); identity AKPs that personalise it |
++| `catalogue` | the catalogue’s own `description`, `templated` (no real definition), `tags` (each StateFlip tag with its family and `kept` by meaning), `reviewed` edges with `kept` |
++| `simulated` | `{ chapters, meanChange, shareUp, runs, label }` from runs 1st–8th: a model, not a measurement |
++| `rule`, `review`, `refs` | the rule that decided the type, a low-confidence note (on the review list), sources |
++
++## `need-map.json`
++
++`ranking` (the formula), `flipFamily` (StateFlip → family, all 125), and per family: `label`, `flips`, `practices` (ranked:
++`id`, `name`, `archetype`, `weight`, `evidence`, `fit`, `minutes`, `why`, `source`, `contra`, `onlyIf`), `offer` (the 12 the
++coach would offer with no health notes: one per practice type first, no repeated plain name), `gaps` (first-line practice
++types with no catalogue row), `archetypes`.
++
++weight = fit × evidence weight (strong 1, moderate 0.85, emerging 0.65, none 0.3) + 0.06 reviewed edge + 0.03 own one-liner
+++ 0.02 catalogue tag kept by meaning + 0.01 technique row ± 0.01 simulated.
++
++## `removed.json`
++
++`rows`: every script row the brain does not offer, with `type`, `kind`, `reason`, `duplicateOf`. `reviewedEdgesDropped`:
++reviewed need edges whose practice is not a real practice for that need, with what the brain offers `instead`.
++
++## `proposals.csv`
++
++The catalogue owner’s review list, ranked by impact: `rank, id, kind, need, impact, ids, ask, proposal, decision` (blank).
++Kinds: `remove-reviewed-edge`, `retire-non-wellness`, `missing-practice`, `clinician-question`, `word-matched-tag`,
++`write-definition`, `merge-duplicate`, `confirm-no-evidence`, `confirm-unsafe`, `confirm-needs-clinician`, `classify`.
++
++## `research.json`
++
++`grades`, `families` (summary, referral line, sources, first-line types, gaps, 9b judge notes), `practiceTypes` (label, kind,
++line, mechanism, needs with fit and grade, minutes, contra, cautions, sources, row count), `sources` (citation, finding,
++`verified`: `yes` checked against an abstract in J468, `secondary`, `no` = an assumption), `identityHints`.
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v2-research.mjs b/docs/simulation/board/series-b/lib/world/brain-v2-research.mjs
+new file mode 100644
+index 0000000..4bb81aa
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v2-research.mjs
+@@ -0,0 +1,367 @@
++// Brain v2 research tables (J468): the evidence behind every practice type the AI brain may offer, per need family.
++// Hand-written and reviewed; read by brain-v2.mjs, which applies them to the 1,147 script practices deterministically.
++// Nothing here is a clinician's review: it is a literature summary for the catalogue owner to confirm.
++//
++// Evidence grades (for self-guided use by adults without a crisis):
++//   strong    several RCTs or meta-analyses and a guideline recommends it
++//   moderate  meta-analyses with small-to-moderate effects, or a guideline lists it as one option
++//   emerging  a few trials, small effects, mixed replications, or evidence for a parent method only
++//   none      no trial evidence known to us for this use
++// `verified`: 'yes' = the citation and its finding were checked against an abstract this session (J468);
++// 'secondary' = checked through secondary reports only; 'no' = from prior knowledge, NOT checked this session:
++// treat any claim resting only on a 'no' source as an assumption.
++// Paced breathing carries 'asthma' as in safetyScreen.ts CONDITIONS ("avoid paced, held or forceful breathing"), applied
++// to every paced type so the rule does not depend on a row's wording. Open question for a clinician: gentle breathing
++// retraining is itself used in asthma care, so this may be stricter than needed.
++
++export const GRADES = ['strong', 'moderate', 'emerging', 'none']
++export const GRADE_WEIGHT = { strong: 1, moderate: 0.85, emerging: 0.65, none: 0.3 }
++
++export const SOURCES = {
++  'aasm-2021': { cite: 'Edinger JD, et al. Behavioral and psychological treatments for chronic insomnia disorder in adults: an AASM clinical practice guideline. J Clin Sleep Med 2021;17(2):255-262.', verified: 'yes', finding: 'CBT-I strong; stimulus control, sleep restriction, relaxation and brief multicomponent therapy recommended (conditional); sleep hygiene alone conditionally recommended AGAINST.' },
++  'aasm-2006': { cite: 'Morgenthaler T, et al. Practice parameters for the psychological and behavioral treatment of insomnia: an update. Sleep 2006;29(11):1415-1419.', verified: 'yes', finding: 'Stimulus control, relaxation and CBT at Standard level; sleep restriction and paradoxical intention at Guideline level.' },
++  'kyle-2014': { cite: 'Kyle SD, et al. Sleep restriction therapy for insomnia is associated with reduced objective total sleep time, increased daytime somnolence, and objectively impaired vigilance. Sleep 2014;37(2):229-237.', verified: 'yes', finding: 'Acute sleep restriction lowers sleep and vigilance for weeks: needs supervision and a no-driving-when-sleepy rule.' },
++  'wood-2009-sleep': { cite: 'Wood AM, Joseph S, Lloyd J, Atkins S. Gratitude influences sleep through the mechanism of pre-sleep cognitions. J Psychosom Res 2009;66(1):43-48.', verified: 'yes', finding: 'Cross-sectional only: trait gratitude correlates with better sleep. Not a trial of gratitude exercises for sleep.' },
++  'rusch-2019': { cite: 'Rusch HL, et al. The effect of mindfulness meditation on sleep quality: a systematic review and meta-analysis of randomized controlled trials. Ann N Y Acad Sci 2019;1445(1):5-16.', verified: 'yes', finding: 'Mindfulness beats non-specific controls for sleep quality (moderate strength); no clear difference vs evidence-based sleep treatments.' },
++  'auger-2015': { cite: 'Auger RR, et al. Clinical practice guideline for the treatment of intrinsic circadian rhythm sleep-wake disorders. J Clin Sleep Med 2015;11(10):1199-1236.', verified: 'no', finding: 'Timed light exposure is an option for circadian timing problems (assumption: not checked this session).' },
++  'fincham-2023': { cite: 'Fincham GW, Strauss C, Montero-Marin J, Cavanagh K. Effect of breathwork on stress and mental health: a meta-analysis of randomised-controlled trials. Sci Rep 2023;13:432.', verified: 'yes', finding: 'Breathwork lowers self-reported stress, g = -0.35 (12 RCTs, moderate risk of bias); interpret cautiously.' },
++  'balban-2023': { cite: 'Balban MY, et al. Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Rep Med 2023;4(1):100895.', verified: 'yes', finding: '5 min a day for a month: cyclic sighing improved mood and lowered breathing rate more than mindfulness; box breathing was one arm; all arms lowered anxiety.' },
++  'fincham-2024': { cite: 'Fincham GW, et al. Remote high-ventilation breathwork with retention, randomised controlled trial. Sci Rep 2024 (as reported in secondary sources).', verified: 'secondary', finding: 'Brief remote high-ventilation breathwork with retention was not better than a well-designed control.' },
++  'zaccaro-2018': { cite: 'Zaccaro A, et al. How breath-control can change your life: a systematic review on psycho-physiological correlates of slow breathing. Front Hum Neurosci 2018;12:353.', verified: 'no', finding: 'Slow breathing (about 6 a minute) raises heart-rate variability and relaxation (assumption: not checked this session).' },
++  'manzoni-2008': { cite: 'Manzoni GM, Pagnini F, Castelnuovo G, Molinari E. Relaxation training for anxiety: a ten-years systematic review with meta-analysis. BMC Psychiatry 2008;8:41.', verified: 'yes', finding: 'Relaxation training (progressive relaxation, autogenic, applied relaxation, meditation) reduces anxiety, d about 0.51-0.57.' },
++  'stetter-2002': { cite: 'Stetter F, Kupper S. Autogenic training: a meta-analysis of clinical outcome studies. Appl Psychophysiol Biofeedback 2002;27(1):45-98.', verified: 'no', finding: 'Autogenic training has medium effects on anxiety and some functional complaints (assumption).' },
++  'goyal-2014': { cite: 'Goyal M, et al. Meditation programs for psychological stress and well-being: a systematic review and meta-analysis. JAMA Intern Med 2014;174(3):357-368.', verified: 'yes', finding: 'Mindfulness programs: moderate evidence for small reductions in anxiety (0.38), depression (0.30) and pain; low or insufficient evidence for attention, positive mood and sleep.' },
++  'hilton-2017': { cite: 'Hilton L, et al. Mindfulness meditation for chronic pain: systematic review and meta-analysis. Ann Behav Med 2017;51(2):199-213.', verified: 'yes', finding: 'Low-quality evidence of a small reduction in chronic pain; improves depression and quality of life.' },
++  'levin-2012': { cite: 'Levin ME, Hildebrandt MJ, Lillis J, Hayes SC. The impact of treatment components suggested by the psychological flexibility model: a meta-analysis of laboratory-based component studies. Behav Ther 2012;43:741-756.', verified: 'yes', finding: 'Defusion, acceptance, present-moment and values components each show positive effects in 66 lab studies; experiential exercises work better than rationale alone.' },
++  'mcgowan-2013': { cite: 'McGowan SK, Behar E. A preliminary investigation of stimulus control training for worry: effects on anxiety and insomnia. Behav Modif 2013;37(1):90-112.', verified: 'yes', finding: 'A 30-minute daily worry period beat focused worry on worry, anxiety and insomnia (preliminary, 53 people).' },
++  'borkovec-1983': { cite: 'Borkovec TD, Wilkinson L, Folensbee R, Lerman C. Stimulus control applications to the treatment of worry. Behav Res Ther 1983;21(3):247-251.', verified: 'yes', finding: 'The original worry-postponement study (indexed; abstract not read).' },
++  'hofmann-2012': { cite: 'Hofmann SG, et al. The efficacy of cognitive behavioral therapy: a review of meta-analyses. Cogn Ther Res 2012;36:427-440.', verified: 'no', finding: 'CBT (including cognitive restructuring) has strong support for anxiety disorders and depression (assumption).' },
++  'carpenter-2018': { cite: 'Carpenter JK, et al. Cognitive behavioral therapy for anxiety and related disorders: a meta-analysis of randomized placebo-controlled trials. Depress Anxiety 2018;35:502-514.', verified: 'no', finding: 'CBT with exposure beats placebo for anxiety disorders; delivered by therapists (assumption).' },
++  'ekers-2014': { cite: 'Ekers D, et al. Behavioural activation for depression; an update of meta-analysis of effectiveness and sub group analysis. PLoS One 2014;9(6):e100100.', verified: 'yes', finding: 'Behavioural activation beats controls (SMD -0.74, 26 RCTs) and matches antidepressants; study quality mostly low.' },
++  'nice-ng222': { cite: 'NICE. Depression in adults: treatment and management (NG222), 2022.', verified: 'no', finding: 'Guided self-help, behavioural activation and group exercise are first-line options for less severe depression (assumption: wording not checked this session).' },
++  'cuijpers-pst-2018': { cite: 'Cuijpers P, de Wit L, Kleiboer A, Karyotaki E, Ebert DD. Problem-solving therapy for adult depression: an updated meta-analysis. Eur Psychiatry 2018;48:27-37.', verified: 'yes', finding: 'Problem-solving therapy is probably effective for depression, small effects comparable to other psychological treatments.' },
++  'bolier-2013': { cite: 'Bolier L, et al. Positive psychology interventions: a meta-analysis of randomized controlled studies. BMC Public Health 2013;13:119.', verified: 'yes', finding: 'Small effects: well-being 0.34, depression 0.23; later reanalysis (White 2019) finds depression effects fragile.' },
++  'cregg-2021': { cite: 'Cregg DR, Cheavens JS. Gratitude interventions: effective self-help? A meta-analysis of the impact on symptoms of depression and anxiety. J Happiness Stud 2021;22:413-445.', verified: 'yes', finding: 'Small effects on depression and anxiety (g about -0.29); authors advise stronger-evidence options first for symptom relief.' },
++  'ferrari-2019': { cite: 'Ferrari M, et al. Self-compassion interventions and psychosocial outcomes: a meta-analysis of RCTs. Mindfulness 2019;10:1455-1473.', verified: 'yes', finding: '27 RCTs: self-compassion interventions help across outcomes (medium effects on depression, anxiety, stress reported in later reviews).' },
++  'kirby-2017': { cite: 'Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behav Ther 2017;48(6):778-792.', verified: 'yes', finding: 'Compassion-based interventions show moderate effects on compassion, depression, anxiety and wellbeing (title and listing checked).' },
++  'wood-2009-affirm': { cite: 'Wood JV, Perunovic WQE, Lee JW. Positive self-statements: power for some, peril for others. Psychol Sci 2009;20(7):860-866.', verified: 'yes', finding: 'People with low self-esteem felt WORSE after repeating positive self-statements; small benefit only for high self-esteem.' },
++  'noetel-2024': { cite: 'Noetel M, et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.', verified: 'yes', finding: 'Walking or jogging (g -0.62) and yoga (g -0.55) give moderate reductions in depression; certainty often low.' },
++  'puetz-2006': { cite: 'Puetz TW, O’Connor PJ, Dishman RK. Effects of chronic exercise on feelings of energy and fatigue: a quantitative synthesis. Psychol Bull 2006;132(6):866-876.', verified: 'yes', finding: '70 RCTs: regular exercise raises energy and lowers fatigue (mean effect about 0.37).' },
++  'albulescu-2022': { cite: 'Albulescu P, et al. "Give me a break!" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLoS One 2022;17(8):e0272460.', verified: 'yes', finding: 'Breaks of 10 minutes or less: small gains in vigour (d 0.36) and less fatigue (d 0.35); performance only for less demanding tasks.' },
++  'knowles-2016': { cite: 'Knowles MM, Foden P, El-Deredy W, Wells A. A systematic review of efficacy of the attention training technique in clinical and nonclinical samples. J Clin Psychol 2016;72(10):999-1025.', verified: 'yes', finding: '10 studies (N 295), mostly single-case and analogue trials: attention training helps anxiety and depression; small evidence base.' },
++  'lim-2010': { cite: 'Lim J, Dinges DF. A meta-analysis of the impact of short-term sleep deprivation on cognitive variables. Psychol Bull 2010;136(3):375-389.', verified: 'no', finding: 'Short sleep impairs attention and working memory most (assumption): fix sleep first when the head is foggy.' },
++  'gollwitzer-2006': { cite: 'Gollwitzer PM, Sheeran P. Implementation intentions and goal achievement: a meta-analysis of effects and processes. Adv Exp Soc Psychol 2006;38:69-119.', verified: 'secondary', finding: 'If-then plans help people act on intentions, d = 0.65 over 94 tests.' },
++  'sturm-2022': { cite: 'Sturm VE, et al. Big smile, small self: awe walks promote prosocial positive emotions in older adults. Emotion 2022;22(5):1044-1058.', verified: 'yes', finding: 'Weekly 15-minute awe walks for 8 weeks raised daily positive prosocial emotion and lowered distress (small trial, healthy older adults).' },
++  'masi-2011': { cite: 'Masi CM, Chen HY, Hawkley LC, Cacioppo JT. A meta-analysis of interventions to reduce loneliness. Pers Soc Psychol Rev 2011;15(3):219-266.', verified: 'yes', finding: 'Small effects overall; working on unhelpful social thoughts worked best, more contact alone helped little.' },
++  'wade-2014': { cite: 'Wade NG, Hoyt WT, Kidwell JEM, Worthington EL. Efficacy of psychotherapeutic interventions to promote forgiveness: a meta-analysis. J Consult Clin Psychol 2014;82(1):154-170.', verified: 'secondary', finding: 'Forgiveness interventions raise forgiveness (about 0.5) and lower depression and anxiety vs no treatment; longer is better.' },
++  'frattaroli-2006': { cite: 'Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychol Bull 2006;132(6):823-865.', verified: 'yes', finding: '146 studies: expressive writing helps, but the effect is small (r = .075).' },
++  'valentine-2019': { cite: 'Valentine KE, Milling LS, Clark LJ, Moriarty CL. The efficacy of hypnosis as a treatment for anxiety: a meta-analysis. Int J Clin Exp Hypn 2019;67(3):336-363.', verified: 'yes', finding: '17 trials: hypnosis reduces anxiety (0.79), more so combined with other psychological treatment; mostly clinician-delivered.' },
++  'joyce-2015': { cite: 'Joyce J, Herbison GP. Reiki for depression and anxiety. Cochrane Database Syst Rev 2015;(4):CD006833.', verified: 'yes', finding: 'Insufficient evidence that Reiki helps anxiety or depression.' },
++  'nice-ng23': { cite: 'NICE. Menopause: identification and management (NG23), updated 2024.', verified: 'yes', finding: 'Menopause-specific CBT is recommended for hot flushes and night sweats, low mood and sleep problems linked to menopause.' },
++  'currier-2008': { cite: 'Currier JM, Neimeyer RA, Berman JS. The effectiveness of psychotherapeutic interventions for bereaved persons: a comprehensive quantitative review. Psychol Bull 2008;134(5):648-661.', verified: 'no', finding: 'Interventions for uncomplicated grief show little benefit; people with prolonged, impairing grief benefit more (assumption).' },
++  'lieberman-2007': { cite: 'Lieberman MD, et al. Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli. Psychol Sci 2007;18(5):421-428.', verified: 'no', finding: 'Naming a feeling dampens the brain’s threat response in the lab (assumption; lab study, not a wellbeing trial).' },
++  'hawkins-2008': { cite: 'Hawkins AJ, et al. Does marriage and relationship education work? A meta-analytic study. J Consult Clin Psychol 2008;76(5):723-734.', verified: 'no', finding: 'Relationship education (communication skills) has small-to-moderate effects on communication (assumption).' },
++  'saini-2009': { cite: 'Saini M. A meta-analysis of the psychological treatment of anger: developing guidelines for evidence-based practice. J Am Acad Psychiatry Law 2009;37(4):473-488.', verified: 'no', finding: 'CBT-based anger programmes (relaxation, cognitive restructuring, skills) reduce anger, moderate effects (assumption).' },
++  'kuhfuss-2021': { cite: 'Kuhfuß M, et al. Somatic experiencing: effectiveness and key factors of a body-oriented trauma therapy: a scoping literature review. Eur J Psychotraumatol 2021;12(1):1929023.', verified: 'no', finding: 'Somatic Experiencing has preliminary evidence, delivered by trained therapists (assumption).' },
++  'ashar-2022': { cite: 'Ashar YK, et al. Effect of pain reprocessing therapy vs placebo and usual care for patients with chronic back pain: a randomized clinical trial. JAMA Psychiatry 2022;79(1):13-23.', verified: 'no', finding: 'One RCT: reappraising pain as safe reduced chronic back pain (assumption).' },
++  'oppezzo-2014': { cite: 'Oppezzo M, Schwartz DL. Give your ideas some legs: the positive effect of walking on creative thinking. J Exp Psychol Learn Mem Cogn 2014;40(4):1142-1152.', verified: 'no', finding: 'Walking raised divergent thinking in lab tasks (assumption).' },
++  'carrillo-2019': { cite: 'Carrillo A, et al. Effects of the Best Possible Self intervention: a systematic review and meta-analysis. PLoS One 2019;14(9):e0222386.', verified: 'no', finding: 'Imagining a best possible future raises optimism and positive affect, small-to-moderate effects (assumption).' },
++  'hansen-2017': { cite: 'Hansen MM, Jones R, Tocchini K. Shinrin-yoku (forest bathing) and nature therapy: a state-of-the-art review. Int J Environ Res Public Health 2017;14(8):851.', verified: 'no', finding: 'Time in nature lowers stress markers in many small studies (assumption).' },
++  'clond-2016': { cite: 'Clond M. Emotional Freedom Techniques for anxiety: a systematic review with meta-analysis. J Nerv Ment Dis 2016;204(5):388-395.', verified: 'no', finding: 'Reports reduced anxiety; trial quality and mechanism disputed (assumption).' },
++  'garcia-2019': { cite: 'Garcia-Argibay M, Santed MA, Reales JM. Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis. Psychol Res 2019;83:357-372.', verified: 'no', finding: 'Small, heterogeneous effects (assumption).' },
++}
++
++/* Need families: every one of the 125 StateFlips belongs to one (by meaning, reviewed by hand). The five the coach chat
++ * offers as chips come first. `refer` = when the coach should point to a professional instead of (or beside) practices. */
++export const FAMILIES = [
++  { id: 'sleep', label: 'Sleep', flips: ['SF-PHY-01', 'SF-PHY-10', 'SF-PHY-06', 'SF-MEN-01', 'SF-MEN-09'],
++    summary: 'CBT for insomnia is the first-line treatment. Its behavioural parts (a fixed wake time, bed only for sleep, get up when awake) carry most of the effect; relaxation and mindfulness help a little; sleep hygiene alone does not treat insomnia. Gratitude has only correlational links to sleep.',
++    refer: 'Insomnia most nights for 3 months or more, loud snoring or gasping, or sleepiness while driving: see a doctor.', refs: ['aasm-2021', 'aasm-2006', 'kyle-2014', 'rusch-2019', 'wood-2009-sleep', 'auger-2015'] },
++  { id: 'stress', label: 'Stress', flips: ['SF-EMO-11', 'SF-EMO-05', 'SF-PHY-07', 'SF-PHY-21', 'SF-MEN-03', 'SF-MEN-17', 'SF-MEN-23', 'SF-PHY-11', 'SF-REL-07', 'SF-REL-11', 'SF-SPI-02', 'SF-SPI-07'],
++    summary: 'Slow, exhale-led breathing, progressive muscle relaxation and short mindfulness practice each lower self-reported stress by small-to-moderate amounts; problem solving helps when the stressor can be changed.',
++    refer: 'Stress with chest pain, panic most days or not coping with daily life: see a doctor.', refs: ['fincham-2023', 'balban-2023', 'manzoni-2008', 'goyal-2014', 'cuijpers-pst-2018'] },
++  { id: 'anxiety', label: 'Anxiety', flips: ['SF-EMO-02', 'SF-EMO-12', 'SF-EMO-09', 'SF-MEN-02', 'SF-MEN-05', 'SF-EMO-13', 'SF-MEN-16', 'SF-EMO-23', 'SF-REL-10'],
++    summary: 'CBT is first line; its self-help parts are relaxation, slow breathing, cognitive restructuring, defusion and worry postponement. Exposure works but belongs with a therapist, not a self-guided app, and never in a crisis.',
++    refer: 'Panic attacks most days, avoiding daily life, or fears that keep growing: see a doctor or therapist.', refs: ['manzoni-2008', 'carpenter-2018', 'levin-2012', 'mcgowan-2013', 'borkovec-1983', 'goyal-2014', 'valentine-2019'] },
++  { id: 'low-mood', label: 'Low mood', flips: ['SF-EMO-01', 'SF-MEN-10', 'SF-MEN-22', 'SF-SPI-05', 'SF-SPI-08', 'SF-EMO-07', 'SF-MEN-11', 'SF-MEN-13'],
++    summary: 'Behavioural activation (small planned activities that bring pleasure or mastery) and physical activity have the best evidence; self-compassion and problem solving help; gratitude and three good things have small effects; forced positivity and pressure can backfire.',
++    refer: 'Low most of the day for two weeks or more, or any thought of not wanting to live: the safety route and a doctor first.', refs: ['ekers-2014', 'nice-ng222', 'noetel-2024', 'ferrari-2019', 'cuijpers-pst-2018', 'bolier-2013', 'cregg-2021', 'wood-2009-affirm'] },
++  { id: 'fog', label: 'Foggy head', flips: ['SF-MEN-04', 'SF-MEN-08', 'SF-EMO-17', 'SF-EMO-22', 'SF-MEN-20'],
++    summary: 'Short breaks and movement restore vigour a little; attention training and brief mindfulness train focus; a foggy head is often short sleep, so sleep comes first.',
++    refer: 'Sudden or worsening confusion or memory loss: see a doctor.', refs: ['albulescu-2022', 'knowles-2016', 'puetz-2006', 'lim-2010', 'goyal-2014'] },
++  { id: 'self-worth', label: 'Self-worth', flips: ['SF-MEN-06', 'SF-EMO-08', 'SF-SPI-20', 'SF-SPI-21', 'SF-MEN-21', 'SF-SPI-13'],
++    summary: 'Self-compassion practice has the best support; cognitive restructuring and defusion help with harsh self-talk. Strong positive affirmations can make people with low self-esteem feel worse.',
++    refer: 'Self-criticism with hopelessness or self-harm thoughts: the safety route.', refs: ['ferrari-2019', 'kirby-2017', 'wood-2009-affirm', 'levin-2012'] },
++  { id: 'rumination', label: 'Stuck thoughts', flips: ['SF-MEN-07', 'SF-SPI-10', 'SF-EMO-18', 'SF-EMO-10', 'SF-SPI-06'],
++    summary: 'Defusion, mindfulness and worry postponement loosen repetitive thinking; open-ended reflection can feed it.', refer: 'Thoughts that will not stop with distress most days: see a therapist.', refs: ['levin-2012', 'goyal-2014', 'mcgowan-2013', 'knowles-2016'] },
++  { id: 'anger', label: 'Anger and irritability', flips: ['SF-EMO-03', 'SF-EMO-15', 'SF-EMO-06', 'SF-EMO-25', 'SF-EMO-21'],
++    summary: 'CBT-based anger work (relaxation, slowing the breath, reframing, assertive words) reduces anger moderately.', refer: 'Anger that frightens you or others, or any thought of harming someone: the safety route.', refs: ['saini-2009', 'manzoni-2008', 'fincham-2023'] },
++  { id: 'grief', label: 'Grief and loss', flips: ['SF-EMO-04', 'SF-SPI-03', 'SF-REL-03'],
++    summary: 'Most grief eases with time and support; structured programs help little in uncomplicated grief. Gentle self-compassion, writing and staying connected are low-risk; no paradoxical, exposure or goal-pressure practices.',
++    refer: 'Grief that stays as intense after many months and stops daily life: see a grief counsellor.', refs: ['currier-2008', 'ferrari-2019', 'frattaroli-2006'] },
++  { id: 'hurt', label: 'Old hurts and forgiveness', flips: ['SF-EMO-24', 'SF-REL-24', 'SF-EMO-16', 'SF-SPI-17', 'SF-EMO-14'],
++    summary: 'Forgiveness interventions raise forgiveness and lower depression and anxiety; childhood harm and trauma belong with a therapist.', refer: 'Trauma memories, flashbacks or abuse: a therapist; abuse happening now: the safety route.', refs: ['wade-2014', 'frattaroli-2006', 'kuhfuss-2021'] },
++  { id: 'connection', label: 'Loneliness and connection', flips: ['SF-REL-01', 'SF-REL-06', 'SF-REL-09', 'SF-MEN-24', 'SF-SPI-09', 'SF-REL-19'],
++    summary: 'Loneliness responds best to working on unhelpful social thoughts; more contact alone helps little. Small planned social steps (behavioural activation), kindness practice and gratitude to someone are low-risk.',
++    refer: 'Isolation with low mood most days: see a doctor.', refs: ['masi-2011', 'ekers-2014', 'kirby-2017'] },
++  { id: 'relationships', label: 'Relationships', flips: ['SF-REL-02', 'SF-REL-04', 'SF-REL-05', 'SF-REL-08', 'SF-REL-12', 'SF-REL-14', 'SF-REL-17', 'SF-REL-20', 'SF-REL-21', 'SF-REL-22', 'SF-MEN-12'],
++    summary: 'Communication skills (listening, I-statements) have small-to-moderate support; calming the body before a hard talk helps.', refer: 'Feeling unsafe at home: the safety route.', refs: ['hawkins-2008', 'fincham-2023'] },
++  { id: 'energy', label: 'Low energy', flips: ['SF-PHY-02', 'SF-PHY-16', 'SF-MEN-25', 'SF-SPI-18', 'SF-PHY-09'],
++    summary: 'Regular movement raises energy and lowers fatigue; short breaks help a little; check sleep.', refer: 'Tiredness for weeks without a reason, or after an illness: see a doctor.', refs: ['puetz-2006', 'albulescu-2022', 'noetel-2024'] },
++  { id: 'body', label: 'Body tension and pain', flips: ['SF-PHY-03', 'SF-PHY-04', 'SF-PHY-14', 'SF-PHY-19', 'SF-PHY-20', 'SF-PHY-22', 'SF-PHY-24', 'SF-PHY-25', 'SF-PHY-15', 'SF-PHY-17', 'SF-PHY-12'],
++    summary: 'Progressive muscle relaxation releases held tension; mindfulness gives a small reduction in chronic pain; gentle yoga and stretching help stiffness.', refer: 'New, severe or unexplained pain: see a doctor.', refs: ['manzoni-2008', 'hilton-2017', 'noetel-2024', 'ashar-2022'] },
++  { id: 'movement', label: 'Moving more', flips: ['SF-PHY-05', 'SF-PHY-18', 'SF-PHY-23'],
++    summary: 'Walking, yoga and strength training help mood and energy; if-then plans help people start.', refer: 'Heart condition or chest pain on effort: ask a doctor before more exercise.', refs: ['noetel-2024', 'puetz-2006', 'gollwitzer-2006'] },
++  { id: 'hormonal', label: 'Hot flushes and hormones', flips: ['SF-PHY-08', 'SF-PHY-13'],
++    summary: 'Menopause-specific CBT helps hot flushes, night sweats, mood and sleep. Hormonal symptoms need a doctor’s view first.', refer: 'Always suggest a doctor for hormonal symptoms.', refs: ['nice-ng23', 'aasm-2021'] },
++  { id: 'meaning', label: 'Meaning and values', flips: ['SF-SPI-01', 'SF-SPI-04', 'SF-SPI-11', 'SF-SPI-12', 'SF-SPI-14', 'SF-SPI-16', 'SF-SPI-19', 'SF-SPI-22', 'SF-SPI-23', 'SF-SPI-24', 'SF-SPI-25', 'SF-MEN-14', 'SF-MEN-15', 'SF-REL-13', 'SF-REL-15', 'SF-REL-16', 'SF-REL-18', 'SF-REL-23', 'SF-REL-25'],
++    summary: 'Values clarification (from ACT) and small value-led actions have lab and trial support; awe and nature give a sense of being part of something.', refer: 'Loss of meaning with low mood most days: see a doctor.', refs: ['levin-2012', 'sturm-2022', 'gollwitzer-2006'] },
++  { id: 'creativity', label: 'Creative block', flips: ['SF-MEN-18', 'SF-MEN-19', 'SF-SPI-15'],
++    summary: 'Walking and open-monitoring meditation lift divergent thinking in lab studies; evidence is early.', refer: 'None specific.', refs: ['oppezzo-2014', 'goyal-2014'] },
++  { id: 'awareness', label: 'Knowing your feelings', flips: ['SF-EMO-19', 'SF-EMO-20'],
++    summary: 'Naming feelings and brief mindful check-ins build emotional awareness; evidence is mostly from the lab.', refer: 'Feeling numb or detached most of the time: see a doctor.', refs: ['lieberman-2007', 'goyal-2014'] },
++]
++
++/* Practice types (archetypes). `rx` matches the AKP name (case-insensitive); the FIRST archetype that matches wins, so
++ * specific ones come before general ones. `kind`: self-guided (the brain may offer it), needs-clinician, unsafe (no
++ * self-guided use), no-evidence (no trial evidence known; makes energy or healing claims), other-modality (music/sound,
++ * not a script), program (a multi-week course or a whole therapy: the brain offers its parts, not the course).
++ * `needs`: family -> [fit 0..1, grade]. `contra`: conditions from safetyScreen.ts CONDITIONS added by research (the
++ * CONTRA_RULES regexes are applied on top). `min`: [shortest, typical, longest] minutes for one chapter. */
++const A = (id, o) => ({ id, kind: 'self-guided', contra: [], cautions: '', time: 'any', hints: [], ...o })
++export const ARCHETYPES = [
++  // Not wellness at all: business, marketing and product language (checked before anything else).
++  // Unsafe or clinician-only first, so a "breathing" or "visualisation" word cannot pull them into a self-guided type.
++  A('intense-breathwork', { label: 'Intense breathwork (fast breathing, long holds, cold)', kind: 'unsafe', rx: /wim hof|holotropic|hyperventilat|kapalabhati|fire breath|tummo|power breath|retention hold|ice bath|cold exposure|transformational breath|rebirth|reichian|soma breath|circular breathing|clarity breathwork|quantum breath|cellular breath|vibrational breath|euphoric breath|sacred breath|advanced box breathing rhythms|breath of joy|energy boost|energy recovery breath|dynamic meditation/i,
++    line: 'Fast or forceful breathing with long holds, sometimes with cold.', mechanism: 'Deliberate over-breathing and breath holds push the body into high arousal.', needs: {}, min: [0, 0, 0], contra: ['asthma', 'pregnancy', 'heart', 'epilepsy'], cautions: 'Can cause fainting, tingling, panic; drowning risk if done in water. Not for self-guided use.', refs: ['fincham-2024'] }),
++  A('exposure', { label: 'Exposure and role-play', kind: 'needs-clinician', rx: /exposure|flooding|phobia|psychodrama|role-play|drama therapy|relational role/i, line: 'Facing a feared situation step by step.', mechanism: 'Fear lessens through safe, repeated contact with what is feared.', needs: {}, min: [0, 0, 0], contra: ['trauma', 'bereavement', 'depression'], cautions: 'Effective in therapy; not self-guided and never in a crisis.', refs: ['carpenter-2018'] }),
++  A('trauma-somatic', { label: 'Trauma and regression work', kind: 'needs-clinician', rx: /regression|age regression|past life|inner child|pendulation|titration|somatic experiencing|tension release exercises|\btre\b|trauma|shadow work|parts therapy|ego-state|hypnoanalysis|analytical hypnotherapy|soul retrieval|transpersonal hypno/i,
++    line: 'Working with old painful memories or parts of the self.', mechanism: 'Revisits difficult memories in the body or mind.', needs: {}, min: [0, 0, 0], contra: ['trauma'], cautions: 'Belongs with a trained therapist.', refs: ['kuhfuss-2021'] }),
++  A('energy-healing', { label: 'Energy healing and esoteric practices', kind: 'no-evidence', rx: /chakra|\baura\b|lightbody|light ?body|kundalini|reiki|pranic|quantum|crystal|etheric|angelic|ascended|divine (feminine|energy|archetype)|grid energy|planetary|harmonic field|akashic|karmic|ascension|lightwork|holy fire|cord cutting|solfeggio|elemental energy|tuning fork|energy (clearing|cleansing|scanning|balanc|healing|matrix|shield|channel|transmission|medicine|psychology|resonance|field|alignment|flow|visuali)|energetic|intuitive energy|resonance techniques|spiritual (cleansing|healing|awakening)|shamanic|smudging|dreamcatcher|didgeridoo|vibrational healing|vibration alignment|healing light|healing visual|light visualis|light and sound|lunar|moon|sacred geometry|manifestation|prosperity|rolfing|reflexology|kinesiology|aromatherapy|hot stone|structural (integration|bodywork)|quantum touch/i,
++    line: 'Practices that work with an unmeasurable “energy”.', mechanism: 'Claims about energy fields with no measurable mechanism.', needs: {}, min: [0, 0, 0], cautions: 'No trial evidence for wellbeing; risks implying health claims. Could return only as optional spiritual content for people who ask for it (identity ID-L07).', refs: ['joyce-2015'], hints: ['ID-L07'] }),
++  A('tradition-specific', { label: 'Symbolic, ceremonial or tradition-specific practice', kind: 'no-evidence', rx: /koan|satori|kasina|mandala|animal spirit|transpersonal|ancestral|ceremon|(?<!(gratitude|sunrise|grounding) )ritual|altar|handfasting|rites of passage|healing circles|spiritual journeys|spiritual alignment|dream (reflection|analysis)|symbol|archetype exploration|third eye|solar plexus|mytholog|elemental imagery|colou?r symbolism/i,
++    line: 'A ceremony, symbol or tradition-specific contemplation.', mechanism: 'Meaning through ritual and symbol; effects untested.', needs: {}, min: [0, 0, 0], cautions: 'Cultural and spiritual content: offer only to people who ask for it (identity ID-L07, ID-L30); no wellbeing evidence known.', refs: [], hints: ['ID-L07', 'ID-L30'] }),
++  A('tapping', { label: 'Tapping (EFT)', kind: 'no-evidence', rx: /tapping|emotional freedom|havening|butterfly hug/i, line: 'Tapping or stroking points on the body while naming a worry.', mechanism: 'Self-soothing touch with attention on a feeling; proposed meridian mechanism unproven.', needs: {}, min: [0, 0, 0], cautions: 'Trial quality disputed; the soothing-touch part is low-risk.', refs: ['clond-2016'] }),
++  A('hypnosis-clinical', { label: 'Hypnotherapy (clinician)', kind: 'needs-clinician', rx: /hypnotic pain|medical hypnosis|hypnosis for (phobias|smoking|weight)|group hypnosis|cognitive behavio(u)?ral hypnotherapy|solution-focused hypnotherapy|ericksonian|traditional hypnosis|conversational hypnosis|direct suggestion|nlp/i,
++    line: 'Hypnosis delivered by a trained therapist.', mechanism: 'Focused, suggestible attention used for a clinical goal.', needs: {}, min: [0, 0, 0], contra: ['trauma'], cautions: 'Out of scope for a self-guided app, or a goal the app does not cover.', refs: ['valentine-2019'] }),
++  A('sound', { label: 'Sound and music listening', kind: 'other-modality', rx: /sound bath|singing bowl|\bgong\b|white noise|ambient sound|nada yoga|sound and silence|sound-based|acoustic resonance|native flute|harmonic choir|binaural|drumming|overtone|music therapy|relaxation music|sound energy|chakra sound|voice activation|vocal toning/i, line: 'Listening to sound or music.', mechanism: 'Sound sets pace and mood.', needs: {}, min: [0, 0, 0], cautions: 'Belongs to the music layer, not the script; binaural beats are out for epilepsy.', refs: ['garcia-2019'] }),
++  A('program', { label: 'A whole course or therapy', kind: 'program', rx: /mindfulness-based|\bmbsr\b|\bmbct\b|mindful self-compassion \(msc\)|compassion-focused therapy|acceptance and commitment therapy|emotion-focused therapy|interpersonal therapy|gestalt|transactional analysis|attachment-based|relational therapy|group therapy|narrative therapy|grief counsel|art therapy|dance movement therapy|psychodynamic|family therapy|integrative|holistic (stress|sleep)|nutritional|resilience training|mindful parenting|in schools|meditation apps|yoga therapy|pilates-based|feldenkrais|alexander technique|body-mind centering|laban|contact improvisation|continuum movement|eurythmy|movement repatterning|authentic movement|somatic movement|movement-based expressive|proprioceptive|shiatsu|massage|warm water|cognitive behavioral techniques|mind-body skills|ibmt|vajrayana|pure land|threefold training|non-dual|transcendental meditation|centering prayer/i,
++    line: 'A multi-week course or a whole therapy, not one practice.', mechanism: 'Bundles several practices with a teacher or therapist.', needs: {}, min: [0, 0, 0], cautions: 'The brain offers its single parts instead.', refs: ['goyal-2014'] }),
++
++  // Sleep (CBT-I)
++  A('stimulus-control', { label: 'Bed is for sleep', rx: /stimulus control/i, line: 'If you are awake and restless in bed, get up, do something calm in dim light, and go back when sleepy.', mechanism: 'Re-links the bed with falling asleep instead of lying awake.', needs: { sleep: [1, 'strong'] }, min: [2, 3, 5], time: 'evening', cautions: 'Take care getting up at night if unsteady.', refs: ['aasm-2021', 'aasm-2006'] }),
++  A('sleep-window', { label: 'A fixed sleep window', rx: /sleep restriction|sleep window/i, line: 'Keep one wake-up time every day and only go to bed when sleepy.', mechanism: 'Builds sleep pressure so sleep comes faster and holds.', needs: { sleep: [0.9, 'strong'] }, min: [2, 3, 5], time: 'evening', contra: ['epilepsy'], cautions: 'Full sleep restriction needs a clinician: it lowers sleep and alertness for weeks; no driving when sleepy; not with bipolar disorder or epilepsy.', refs: ['aasm-2021', 'kyle-2014'] }),
++  A('paradoxical', { label: 'Not trying to sleep', rx: /paradoxical/i, line: 'Lie in the dark and gently try to stay awake, so the pressure to fall asleep eases.', mechanism: 'Lowers the performance anxiety that keeps people awake.', needs: { sleep: [0.8, 'moderate'] }, min: [3, 5, 6], time: 'evening', refs: ['aasm-2006'] }),
++  A('cognitive-shuffle', { label: 'Cognitive shuffle', rx: /cognitive shuffle/i, line: 'Picture a string of random, unrelated, harmless things until sleep comes.', mechanism: 'Crowds out worry with neutral images that mimic falling asleep.', needs: { sleep: [0.6, 'emerging'] }, min: [3, 5, 10], time: 'evening', refs: [] }),
++  A('wind-down', { label: 'A wind-down routine', rx: /wind-down|relaxation routine|bedtime routine|evening routine/i, line: 'The same short, calm routine in the last half hour before bed.', mechanism: 'A predictable cue that the day is over; part of sleep hygiene.', needs: { sleep: [0.7, 'emerging'], stress: [0.3, 'emerging'] }, min: [3, 5, 10], time: 'evening', refs: ['aasm-2021'] }),
++  A('sleep-hygiene', { label: 'Sleep habits', rx: /sleep hygiene|caffeine|screens? (off|late)/i, line: 'Small habits around caffeine, light, screens and a cool dark room.', mechanism: 'Removes things that make sleep harder; does not treat insomnia on its own.', needs: { sleep: [0.5, 'emerging'] }, min: [2, 3, 5], time: 'evening', cautions: 'Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps.', refs: ['aasm-2021'] }),
++  A('morning-light', { label: 'Morning light', rx: /morning light|sunrise/i, line: 'Get daylight in your eyes soon after waking, ideally outside.', mechanism: 'Morning light sets the body clock earlier and steadier.', needs: { sleep: [0.5, 'moderate'], energy: [0.4, 'emerging'] }, min: [2, 2, 5], time: 'morning', hints: ['ID-L06'], refs: ['auger-2015'] }),
++
++  // Breathing (self-guided)
++  A('cyclic-sigh', { contra: ['asthma'], label: 'Long out-breath sighs', rx: /physiological sigh|cyclic sigh/i, line: 'Two breaths in through the nose, then one long slow breath out, for a few minutes.', mechanism: 'A long exhale slows the heart and calms arousal quickly.', needs: { stress: [0.9, 'moderate'], anxiety: [0.8, 'moderate'], anger: [0.5, 'emerging'] }, min: [1, 3, 5], refs: ['balban-2023', 'fincham-2023'] }),
++  A('box-breathing', { contra: ['asthma'], label: 'Box breathing', rx: /box breath|square visualization breathing|four-step breathing|tactical focus breathing|performance focused breathing/i, line: 'Breathe in, hold, out, hold, each for a slow count of four.', mechanism: 'Paced breathing with short holds steadies attention and arousal.', needs: { stress: [0.8, 'moderate'], anxiety: [0.7, 'moderate'], fog: [0.4, 'emerging'] }, min: [2, 3, 5], cautions: 'Skip the holds if breathing feels tight.', refs: ['balban-2023'] }),
++  A('four-seven-eight', { label: '4-7-8 breathing', rx: /4-7-8/i, line: 'In for four, hold for seven, out for eight, a few rounds.', mechanism: 'A long hold and exhale slow breathing down.', needs: { sleep: [0.6, 'emerging'], anxiety: [0.6, 'emerging'] }, min: [2, 3, 5], time: 'evening', contra: ['asthma', 'pregnancy'], cautions: 'The seven-count hold is long: shorten it if it feels uncomfortable.', refs: ['zaccaro-2018'] }),
++  A('alt-nostril', { contra: ['asthma'], label: 'Alternate-nostril breathing', rx: /alternate-nostril|nadi shodhana/i, line: 'Breathe slowly through one nostril, then the other.', mechanism: 'A slow, structured breath that holds attention.', needs: { stress: [0.5, 'emerging'], anxiety: [0.5, 'emerging'] }, min: [3, 5, 8], refs: ['zaccaro-2018'] }),
++  A('humming', { contra: ['asthma'], label: 'Humming breath', rx: /humming|bee breath|bhramari/i, line: 'Breathe in, then hum softly on a long breath out.', mechanism: 'Humming lengthens the exhale and gives the mind a sound to rest on.', needs: { stress: [0.5, 'emerging'], anxiety: [0.4, 'emerging'], sleep: [0.3, 'emerging'] }, min: [2, 3, 5], refs: ['zaccaro-2018'] }),
++  A('slow-breathing', { contra: ['asthma'], label: 'Slow breathing', rx: /coherent|resonan(t|ce) breath|extended exhale|4 in 6 out|slow breath|diaphragm|deep breath|calming breath|deep relaxation breath|sama vritti|equal breathing|breathing techniques|breath cycle|resilience (building )?breath|recovery focused breath|stability breath|clarity breath|reflective breathing|breath-body|heart-focused breath|shitali|pacific breath|pranayama|breath synchron|breathing script|visualization paired with breath|breathing visualization|deep breathing visual|stress resilience breath/i,
++    line: 'Breathe slowly, about six breaths a minute, with the out-breath a little longer.', mechanism: 'Slow breathing raises heart-rate variability and calms the stress response.', needs: { stress: [0.9, 'moderate'], anxiety: [0.9, 'moderate'], sleep: [0.7, 'moderate'], anger: [0.5, 'emerging'], body: [0.4, 'emerging'], hormonal: [0.4, 'emerging'], relationships: [0.3, 'emerging'], fog: [0.3, 'emerging'] }, min: [2, 4, 8], hints: ['ID-L10'], refs: ['fincham-2023', 'zaccaro-2018', 'aasm-2021'] }),
++  A('breath-awareness', { label: 'Noticing the breath', rx: /breath awareness|mindful breath|awareness of breath|breath counting|counting the breath|respiratory awareness|observation of breath|breathing awareness/i, line: 'Rest attention on the breath and come back to it when the mind wanders.', mechanism: 'Trains attention to return to the present, a core mindfulness skill.', needs: { stress: [0.7, 'moderate'], anxiety: [0.7, 'moderate'], fog: [0.6, 'emerging'], sleep: [0.5, 'emerging'], awareness: [0.4, 'emerging'] }, min: [2, 4, 10], refs: ['goyal-2014'] }),
++
++  // Relaxation
++  A('pmr', { label: 'Tense and release', rx: /progressive (muscle )?relax|jacobson|tense and release|\bpmr\b/i, line: 'Tense one muscle group for a few seconds, then let it go, moving through the body.', mechanism: 'Contrast teaches the body what letting go feels like and lowers arousal.', needs: { stress: [0.9, 'moderate'], anxiety: [0.8, 'moderate'], sleep: [0.8, 'moderate'], body: [0.8, 'moderate'], anger: [0.4, 'emerging'] }, min: [3, 6, 15], cautions: 'Skip tensing any painful or injured area.', refs: ['manzoni-2008', 'aasm-2021'] }),
++  A('body-scan', { label: 'Body scan', rx: /body scan|body sensation scan|body awareness|guided body relax|somatic body awareness|somatic awareness/i, line: 'Move attention slowly through the body, noticing without changing anything.', mechanism: 'Builds body awareness and lets tension be noticed and eased.', needs: { stress: [0.7, 'moderate'], sleep: [0.7, 'emerging'], body: [0.6, 'moderate'], awareness: [0.5, 'emerging'], fog: [0.4, 'emerging'] }, min: [3, 6, 15], hints: ['ID-L12'], refs: ['goyal-2014', 'hilton-2017'] }),
++  A('autogenic', { label: 'Autogenic training', rx: /autogenic/i, line: 'Repeat calm phrases about warmth and heaviness in the arms and legs.', mechanism: 'Self-suggestion of warmth and heaviness shifts the body toward rest.', needs: { stress: [0.7, 'moderate'], anxiety: [0.7, 'moderate'], sleep: [0.5, 'emerging'] }, min: [5, 10, 15], refs: ['stetter-2002', 'manzoni-2008'] }),
++  A('yoga-nidra', { label: 'Yoga nidra', rx: /yoga nidra/i, line: 'Lie down and follow a voice around the body and breath, staying just awake.', mechanism: 'Guided deep rest combining a body scan and breath.', needs: { sleep: [0.6, 'emerging'], stress: [0.6, 'emerging'] }, min: [8, 12, 20], time: 'evening', refs: ['goyal-2014'] }),
++  A('relaxation', { label: 'Guided relaxation', rx: /relaxation response|deep relaxation|relaxation meditation|mindful relaxation|sensory relaxation|stress release|relaxation (technique|readiness|resilience|radiance)|stress recovery|counting down/i, line: 'A short guided relaxation of breath, body and attention.', mechanism: 'Lowers arousal through calm attention.', needs: { stress: [0.7, 'moderate'], sleep: [0.6, 'moderate'], anxiety: [0.6, 'moderate'] }, min: [3, 6, 15], refs: ['manzoni-2008'] }),
++
++  // Imagery
++  A('self-hypnosis', { label: 'Guided self-hypnosis', rx: /self-hypnosis|hypnosis for (anxiety|sleep|confidence)|hypnotic (visual|guided)/i, line: 'A slow, guided focus on calm suggestions, with eyes closed or resting.', mechanism: 'Focused, absorbed attention makes calming suggestions easier to take in.', needs: { anxiety: [0.5, 'emerging'], sleep: [0.4, 'emerging'], stress: [0.4, 'emerging'], 'self-worth': [0.3, 'emerging'] }, min: [5, 10, 15], cautions: 'Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4).', hints: ['ID-L25'], refs: ['valentine-2019'] }),
++  A('future-self', { label: 'Best possible future', rx: /future[- ]self|best possible|positive outcome visual|success visual|hope map|optimism|hope-building/i, line: 'Picture, in detail, a realistic good future and one step toward it.', mechanism: 'Raises optimism and makes goals feel reachable.', needs: { meaning: [0.5, 'emerging'], 'low-mood': [0.4, 'emerging'], 'self-worth': [0.4, 'emerging'] }, min: [5, 8, 12], refs: ['carrillo-2019'] }),
++  A('imagery', { label: 'Calm-place imagery', rx: /safe-place|calm place|nature (visual|symbol)|guided (visual|imagery)|visuali[sz]ation (techniques|meditation|for stress)|deep relaxation visual|sensory-rich|grounding visual|picturing|emotional visual|symbolic imagery|clarity visual|compassion(ate)? (scenarios|visual)|imagery for self-kindness/i,
++    line: 'Picture a calm, safe place in detail, with all the senses.', mechanism: 'Absorbing imagery shifts attention away from stress and settles the body.', needs: { stress: [0.6, 'emerging'], anxiety: [0.5, 'emerging'], sleep: [0.5, 'emerging'] }, min: [3, 5, 10], cautions: 'Eyes can stay open; stop if a memory comes up.', refs: ['manzoni-2008'] }),
++
++  // Mindfulness and compassion
++  A('loving-kindness', { label: 'Kindness phrases', rx: /loving-kindness|compassion-focused visual|metta|tonglen|compassion(ate)? mantra|expansion of compassion|heartfulness|loving presence|compassion-based|emotional resonance and self-compassion/i, line: 'Silently wish yourself and others well with a few kind phrases.', mechanism: 'Builds warmth toward self and others and softens self-criticism.', needs: { 'low-mood': [0.6, 'moderate'], 'self-worth': [0.6, 'moderate'], connection: [0.6, 'emerging'], anger: [0.5, 'emerging'], hurt: [0.4, 'emerging'], relationships: [0.4, 'emerging'] }, min: [3, 6, 10], refs: ['kirby-2017'] }),
++  A('self-compassion', { label: 'Self-compassion', rx: /self-compassion|self compassion|compassionate letter|self-kindness|kind words to yourself/i, line: 'Notice it is hard, remember others feel this too, and speak to yourself as to a friend.', mechanism: 'Replaces harsh self-talk with a supportive inner voice.', needs: { 'self-worth': [0.9, 'moderate'], 'low-mood': [0.7, 'moderate'], grief: [0.6, 'emerging'], hurt: [0.5, 'emerging'], anxiety: [0.5, 'moderate'], stress: [0.5, 'moderate'] }, min: [3, 5, 10], refs: ['ferrari-2019'] }),
++  A('walking-meditation', { label: 'Walking meditation', rx: /walking meditation|kinhin|zen walking|mindful movement|walking meditation cue/i, line: 'Walk slowly and feel each step.', mechanism: 'Mindful attention with gentle movement.', needs: { stress: [0.5, 'emerging'], fog: [0.5, 'emerging'], movement: [0.4, 'emerging'], rumination: [0.4, 'emerging'] }, min: [3, 8, 15], refs: ['goyal-2014'] }),
++  A('attention-training', { label: 'Attention training', rx: /attention training|focus techniques|focused attention|concentration|single-task|mantras for focus|zen bell/i, line: 'Hold attention on one sound or thing, then switch it on purpose.', mechanism: 'Practises steering attention instead of being pulled by thoughts.', needs: { fog: [0.7, 'emerging'], rumination: [0.6, 'emerging'], anxiety: [0.4, 'emerging'] }, min: [3, 6, 12], hints: ['ID-L11'], refs: ['knowles-2016'] }),
++  A('gazing', { label: 'Resting the gaze', rx: /candle gazing|trataka|focused gazing|sky gazing|visual anchor/i, line: 'Let your eyes rest softly on one thing, a flame, the sky or a view.', mechanism: 'A single soft focus quiets attention.', needs: { stress: [0.4, 'emerging'], fog: [0.3, 'emerging'] }, min: [2, 4, 6], refs: [] }),
++  A('defusion', { label: 'Stepping back from thoughts', rx: /defusion|observing thoughts|neutral awareness of thoughts|non-reactivity|leaves on a stream/i, line: 'Notice a thought as “I’m having the thought that…” and let it pass.', mechanism: 'Loosens the grip of thoughts without arguing with them.', needs: { rumination: [0.9, 'moderate'], anxiety: [0.8, 'moderate'], 'self-worth': [0.5, 'moderate'], 'low-mood': [0.5, 'moderate'], stress: [0.5, 'moderate'], sleep: [0.4, 'emerging'] }, min: [3, 5, 8], refs: ['levin-2012'] }),
++  A('acceptance', { label: 'Riding out a feeling', rx: /urge surfing|rain practice|stop practice|equanimity|impermanence|emotion-centered meditation/i, line: 'Pause, notice the feeling in the body, and let it rise and fall without acting.', mechanism: 'Acceptance lets strong feelings pass without feeding them.', needs: { anxiety: [0.5, 'emerging'], anger: [0.6, 'emerging'], stress: [0.5, 'emerging'], awareness: [0.5, 'emerging'] }, min: [2, 4, 8], refs: ['levin-2012', 'goyal-2014'] }),
++  A('prayer', { label: 'Prayer', rx: /prayer|devotional|scriptural|liturgical|bhakti|ecumenical/i, line: 'A short prayer or reflective reading in the person’s own faith.', mechanism: 'Religious coping and a sense of connection, for people of faith.', needs: { meaning: [0.6, 'emerging'], stress: [0.4, 'emerging'], grief: [0.4, 'emerging'] }, min: [3, 5, 10], onlyIf: 'ID-L07-3', hints: ['ID-L07'], cautions: 'Offer only when the person has said faith matters to them.', refs: [] }),
++
++  // Thinking
++  A('mindful-eating', { label: 'Mindful eating', rx: /mindful eating|eating awareness/i, line: 'Eat a few bites slowly, noticing taste and texture.', mechanism: 'Mindful attention applied to a daily act.', needs: { awareness: [0.3, 'emerging'], stress: [0.3, 'emerging'] }, min: [3, 5, 10], refs: ['goyal-2014'] }),
++  A('mindfulness', { label: 'Mindfulness practice', rx: /mindful|noting practice|open monitoring|open awareness|insight meditation|vipassana|zazen|choiceless|shikantaza|silent sitting|sitting still|restful awareness|awareness of silence|eyes-closed sitting|seated posture|meditation$|meditation \(|reflective meditation|contemplative|analytical meditation|silent reflection|presence/i,
++    line: 'Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.', mechanism: 'Trains present-moment attention and a calmer response to thoughts.', needs: { stress: [0.8, 'moderate'], anxiety: [0.8, 'moderate'], 'low-mood': [0.5, 'moderate'], rumination: [0.6, 'moderate'], fog: [0.5, 'emerging'], sleep: [0.5, 'moderate'], body: [0.4, 'moderate'], awareness: [0.6, 'emerging'], creativity: [0.4, 'emerging'] }, min: [3, 6, 15], cautions: 'Keep silences short for someone very low.', refs: ['goyal-2014', 'rusch-2019', 'hilton-2017'] }),
++  A('mantra', { label: 'Mantra repetition', rx: /mantra|om chanting|chanting/i, line: 'Repeat a calming word or phrase, silently or softly.', mechanism: 'A repeated word gives the mind one place to rest.', needs: { stress: [0.5, 'emerging'], anxiety: [0.4, 'emerging'], sleep: [0.3, 'emerging'] }, min: [3, 6, 12], hints: ['ID-L07'], refs: ['goyal-2014'] }),
++  A('worry-postponement', { label: 'Worry time', rx: /worry (postponement|time|period)/i, line: 'Park worries for a set 15-minute worry time later in the day, not at bedtime.', mechanism: 'Limits worry to one time and place so it stops spreading through the day.', needs: { anxiety: [0.9, 'emerging'], rumination: [0.7, 'emerging'], sleep: [0.5, 'emerging'], stress: [0.5, 'emerging'] }, min: [3, 5, 15], time: 'afternoon', refs: ['mcgowan-2013', 'borkovec-1983'] }),
++  A('cognitive-restructuring', { label: 'Checking a thought', rx: /thought record|decatastroph|cognitive (constructs|reframing|restructuring)|reframing journal|thought restructuring|socratic|probing inquir/i, line: 'Write the worrying thought, the evidence for and against, and a fairer version.', mechanism: 'Tests unhelpful thoughts against the facts, the core of CBT.', needs: { anxiety: [0.8, 'strong'], 'low-mood': [0.7, 'strong'], 'self-worth': [0.7, 'moderate'], stress: [0.6, 'moderate'], rumination: [0.6, 'moderate'], anger: [0.5, 'moderate'], connection: [0.5, 'moderate'], hormonal: [0.5, 'moderate'], sleep: [0.4, 'moderate'] }, min: [5, 8, 12], refs: ['hofmann-2012', 'masi-2011', 'nice-ng23'] }),
++  A('problem-solving', { label: 'Solving one problem', rx: /problem.solving|mind mapping|decision/i, line: 'Name one problem, list options, pick one small next step.', mechanism: 'Turns a vague worry into an action you control.', needs: { stress: [0.7, 'moderate'], 'low-mood': [0.6, 'moderate'], anxiety: [0.5, 'moderate'], fog: [0.5, 'emerging'], relationships: [0.3, 'emerging'] }, min: [5, 8, 12], refs: ['cuijpers-pst-2018'] }),
++  A('values', { label: 'What matters to you', rx: /values (card|clarif)|purpose-focused|value-led|what matters/i, line: 'Pick the few things that matter most to you and one small act for one of them today.', mechanism: 'Connects daily actions to personal values (ACT).', needs: { meaning: [0.9, 'moderate'], 'low-mood': [0.5, 'moderate'], rumination: [0.3, 'emerging'], movement: [0.3, 'emerging'] }, min: [5, 8, 12], refs: ['levin-2012'] }),
++  A('emotion-labelling', { label: 'Naming the feeling', rx: /emotional check-in|energy check-in|mood tracking|affect label|name the feeling|emotional literacy/i, line: 'Pause and put a name to what you feel right now, and how strong it is.', mechanism: 'Naming a feeling calms it a little and builds awareness.', needs: { awareness: [0.9, 'emerging'], anger: [0.5, 'emerging'], stress: [0.4, 'emerging'], 'low-mood': [0.3, 'emerging'], energy: [0.3, 'emerging'] }, min: [1, 2, 3], refs: ['lieberman-2007'] }),
++
++  // Activation and positive practices
++  A('behavioural-activation', { label: 'One small step', rx: /behaviou?ral activation|micro-step|micro-steps|activation spiral|reward-based activation|activity schedul|pleasant activit/i, line: 'Plan one small, doable activity that brings a bit of pleasure or achievement, and do it.', mechanism: 'Action comes before motivation: small rewarding activities lift mood.', needs: { 'low-mood': [1, 'strong'], energy: [0.6, 'moderate'], connection: [0.6, 'moderate'], meaning: [0.4, 'moderate'], movement: [0.4, 'moderate'], grief: [0.3, 'emerging'] }, min: [2, 3, 5], refs: ['ekers-2014', 'nice-ng222'] }),
++  A('three-good-things', { label: 'Three good things', rx: /three good things|what-went-well|evening review|positive psychology$|cultivation of joy|joy and gratitude/i, line: 'Before bed, write three things that went well today and why.', mechanism: 'Shifts attention toward what went right; small effects on mood.', needs: { 'low-mood': [0.6, 'emerging'], meaning: [0.3, 'emerging'], sleep: [0.15, 'none'] }, min: [3, 4, 5], time: 'evening', cautions: 'Not a sleep treatment: only correlational links to sleep.', refs: ['bolier-2013', 'wood-2009-sleep'] }),
++  A('gratitude', { label: 'Gratitude', rx: /gratitude|thankful/i, line: 'Note a few specific things you are grateful for, or thank someone.', mechanism: 'Turns attention to what is good; small effects on mood.', needs: { 'low-mood': [0.5, 'emerging'], connection: [0.4, 'emerging'], meaning: [0.3, 'emerging'], sleep: [0.15, 'none'] }, min: [3, 4, 6], cautions: 'Small effects; do not push it on someone very low.', refs: ['cregg-2021', 'bolier-2013', 'wood-2009-sleep'] }),
++  A('savouring', { label: 'Savouring', rx: /savou?r|reminiscence|life review/i, line: 'Slow down and fully enjoy one good moment, or relive a good memory.', mechanism: 'Stretches and deepens positive feelings.', needs: { 'low-mood': [0.5, 'emerging'], connection: [0.3, 'emerging'], grief: [0.3, 'emerging'] }, min: [3, 4, 6], refs: ['bolier-2013'] }),
++  A('strengths', { label: 'Using a strength', rx: /strengths?-based|strength reflection|self-efficacy/i, line: 'Name one of your strengths and use it in a small way today.', mechanism: 'Builds a sense of capability.', needs: { 'self-worth': [0.6, 'emerging'], 'low-mood': [0.4, 'emerging'] }, min: [3, 5, 8], refs: ['bolier-2013'] }),
++  A('affirmations', { label: 'Affirmations', rx: /affirmation|self-statements|positive mindset|belief recondition|confidence boosting|positivity anchoring|positive framing|mindset shift/i, line: 'Repeat a believable, kind statement about yourself.', mechanism: 'Can support a positive self-view, but only when the statement feels believable.', needs: { 'self-worth': [0.3, 'emerging'], stress: [0.2, 'emerging'] }, min: [2, 3, 5], contra: ['depression'], cautions: 'Strong positive statements can make people with low self-worth feel worse: keep them small and believable.', refs: ['wood-2009-affirm'] }),
++  A('intention', { label: 'An if-then plan', rx: /implementation intention|if-then|morning intention|setting intention|daily intent|behavio(u)?ral cue/i, line: 'Decide when and where you will do one thing: “If it is 8 am, then I…”.', mechanism: 'Links a cue to an action so it happens without willpower.', needs: { movement: [0.6, 'moderate'], 'low-mood': [0.4, 'moderate'], fog: [0.5, 'emerging'], energy: [0.4, 'emerging'], meaning: [0.3, 'emerging'] }, min: [2, 2, 3], time: 'morning', refs: ['gollwitzer-2006'] }),
++  A('forgiveness', { label: 'Forgiveness', rx: /forgiv/i, line: 'Reflect on a hurt, its cost to you, and whether you want to let some of it go.', mechanism: 'Reduces resentment and its strain on mood.', needs: { hurt: [0.8, 'moderate'], anger: [0.5, 'moderate'], relationships: [0.4, 'moderate'] }, min: [5, 8, 12], cautions: 'Not a step to take while harm is still happening.', refs: ['wade-2014'] }),
++  A('journaling', { label: 'Writing it down', rx: /journal|expressive writing|writing therapy|unsent letter|reflective writing|letter writing/i, line: 'Write freely for a few minutes about what is on your mind.', mechanism: 'Putting feelings into words helps make sense of them; small effects.', needs: { stress: [0.5, 'emerging'], grief: [0.5, 'emerging'], hurt: [0.5, 'emerging'], awareness: [0.5, 'emerging'], 'low-mood': [0.4, 'emerging'], sleep: [0.3, 'emerging'] }, min: [5, 8, 15], cautions: 'Stop if it turns into going round in circles.', refs: ['frattaroli-2006'] }),
++  A('assertive', { label: 'Saying it clearly', rx: /assertive|i-statement|boundary|boundaries|active listening|empathetic listening|reflective listening|compassionate communication|speak with love/i, line: 'Practise saying what you feel and need with an “I” sentence, or listening without interrupting.', mechanism: 'Clear, calm words lower conflict.', needs: { relationships: [0.8, 'emerging'], connection: [0.5, 'emerging'], anger: [0.5, 'emerging'], 'self-worth': [0.3, 'emerging'] }, min: [3, 5, 8], refs: ['hawkins-2008'] }),
++  A('grounding', { label: 'Grounding', rx: /5-4-3-2-1|grounding (through|exercises|ritual|and centering)|orienting to the room|physical grounding|anchoring/i, line: 'Notice five things you see, four you hear, three you feel, two you smell, one you taste.', mechanism: 'Brings attention back to the senses and the room.', needs: { anxiety: [0.8, 'emerging'], stress: [0.6, 'emerging'], awareness: [0.5, 'emerging'], fog: [0.3, 'emerging'] }, min: [1, 3, 5], refs: [] }),
++
++  // Body and movement
++  A('awe-nature', { label: 'A walk outside', rx: /awe walk|forest bathing|shinrin|walks in nature|practices in nature|nature-inspired|reflective walk|ecotherapy/i, line: 'A short walk outside, noticing something vast or beautiful.', mechanism: 'Nature and awe lower stress and lift prosocial feelings.', needs: { stress: [0.6, 'emerging'], 'low-mood': [0.6, 'emerging'], connection: [0.4, 'emerging'], meaning: [0.5, 'emerging'], creativity: [0.4, 'emerging'], movement: [0.5, 'emerging'], fog: [0.4, 'emerging'] }, min: [5, 10, 20], time: 'day', refs: ['sturm-2022', 'hansen-2017'] }),
++  A('movement', { label: 'Moving a little', rx: /physical (movement|exercise)|movement break|brisk walk|\bdance\b|stretch|movement and flow/i, line: 'A few minutes of walking, stretching or moving to music.', mechanism: 'Movement lifts mood and energy and clears the head.', needs: { movement: [1, 'strong'], 'low-mood': [0.8, 'strong'], energy: [0.8, 'moderate'], fog: [0.6, 'emerging'], anxiety: [0.5, 'moderate'], stress: [0.6, 'moderate'], body: [0.5, 'emerging'], creativity: [0.4, 'emerging'] }, min: [3, 5, 15], contra: ['heart'], cautions: 'Gentle pace; with a heart condition ask a doctor first.', refs: ['noetel-2024', 'puetz-2006', 'oppezzo-2014'] }),
++  A('yoga-taichi', { label: 'Gentle yoga or tai chi', rx: /yoga asana|tai chi|qi ?gong|posture alignment|body gesture/i, line: 'Slow, gentle movement with the breath.', mechanism: 'Combines movement, breath and attention.', needs: { 'low-mood': [0.5, 'moderate'], stress: [0.6, 'moderate'], body: [0.7, 'moderate'], movement: [0.7, 'moderate'], anxiety: [0.5, 'moderate'], sleep: [0.3, 'emerging'] }, min: [5, 10, 20], contra: ['pregnancy'], cautions: 'No inversions or strain in pregnancy; stay gentle.', refs: ['noetel-2024'] }),
++  A('microbreak', { label: 'A short break', rx: /micro-?break|desk break|purposeful pause|pause for reflection/i, line: 'Stop for two to five minutes: stand, look away from the screen, breathe.', mechanism: 'Short breaks restore some vigour and reduce fatigue.', needs: { fog: [0.9, 'emerging'], energy: [0.6, 'emerging'], stress: [0.4, 'emerging'] }, min: [1, 3, 5], time: 'day', refs: ['albulescu-2022'] }),
++  A('pain-reappraisal', { label: 'Seeing pain differently', rx: /pain reappraisal|pain management/i, line: 'Notice a sensation with curiosity and remind yourself it can be safe even when it is unpleasant.', mechanism: 'Lowers the fear that amplifies chronic pain.', needs: { body: [0.6, 'emerging'] }, min: [3, 5, 8], cautions: 'For known, checked pain only; new pain needs a doctor.', refs: ['ashar-2022', 'hilton-2017'] }),
++  A('body-appreciation', { label: 'Body appreciation', rx: /body appreciation|physical appreciation/i, line: 'Thank your body for a few things it does for you.', mechanism: 'Shifts attention from how the body looks to what it does.', needs: { body: [0.4, 'emerging'], 'self-worth': [0.4, 'emerging'], movement: [0.3, 'emerging'] }, min: [3, 4, 6], refs: [] }),
++  A('creative', { label: 'Making something', rx: /creative (flow|expression)|reflective art|art practice|personal symbol creation/i, line: 'Ten minutes of free drawing, writing or making, without judging it.', mechanism: 'Play and open attention loosen fixed thinking.', needs: { creativity: [0.7, 'emerging'], 'low-mood': [0.3, 'emerging'] }, min: [5, 10, 15], refs: ['oppezzo-2014'] }),
++  A('reflection', { label: 'Guided reflection', rx: /guided reflection|daily reflection|structured reflection|reflective (questions|walks?|practices|observation|dialogue|reading|silence)|guided reflection exercises|life timeline|storytelling for self/i, line: 'A few guided questions about what happened and what you want next.', mechanism: 'Reflection helps meaning-making; open-ended reflection can feed rumination.', needs: { meaning: [0.5, 'emerging'], awareness: [0.4, 'emerging'] }, min: [5, 8, 12], cautions: 'Keep it short and specific for someone who overthinks.', refs: ['frattaroli-2006'] }),
++]
++
++/* Non-wellness: business, marketing and product words that leaked into the script family. Matched on the name. */
++export const NON_WELLNESS = /call to action|feedback (mechanism|loop|systems?)|feedback loops|reflective feedback|accountability|time management|action plans?|scientific backing|collaborative activities|team building|group dynamics|case studies|leadership|vision (statement|board)|goal[- ]?setting|goal-action|goal-oriented|personal goal|strategic introduction|^engagement$|emblematic communication|\bbranding\b|monetis|conversion/i
++
++/* Layers whose rows are building blocks for writing a script (or sound and setting), never a practice to offer. */
++export const CRAFT_LAYERS = new Set(['Bars', 'Elements', 'Settings', 'Archetypes', 'Styles & Tones', 'PathAtlas script guidance'])
++/* Layers whose rows are a state to reach or a skill to grow, not a practice (they may still name one: see CONCEPT_AS_PRACTICE). */
++export const CONCEPT_LAYERS = new Set(['Concepts', 'Moods', 'States', 'Skills'])
++/* Framework words: a name with one of these is a framework or model, whatever else it says. */
++export const FRAMEWORK_WORDS = /framework|model|paradigm|matrix|blueprint|architecture|pathways?\b|spectrum|dynamics|ecosystem|continuum|theory|structure|system|synergy|synthesis|integration|alignment$|mapping|analysis|construct|maxims|parables|proverbs|fables|narratives|anecdotes|quotations|analogies|metaphors|archetyp|puzzles|inquiries$|wisdom texts/i
++
++/* Reviewed judgement: rows in a concept layer that do name a practice, and the practice type they are. */
++export const CONCEPT_AS_PRACTICE = {
++  'WS-HT-03': 'sleep-hygiene', 'WS-LU-01': 'breath-awareness', 'WS-LU-02': 'slow-breathing', 'WS-BL-02': 'wind-down',
++  'WS-SK1': 'grounding', 'WS-SK7': 'body-scan', 'WS-C4-04': 'assertive', 'WS-C5-04': 'assertive', 'WS-C5-01': 'assertive',
++}
++/* Reviewed judgement: rows that must NOT be typed by their words (word looks like a practice, meaning is not). */
++export const NOT_A_PRACTICE = {
++  'WS-F15': 'Feedback Mechanism is a session-design device (collect feedback), not a practice.',
++  'WS-F8': 'Call to Action is a script device (urge an action); the practice it stood in for is behavioural activation (WS-TQ040).',
++  'WS-F16': 'Goal Setting is a coaching device; the practice it stood in for is activity scheduling or an if-then plan.',
++  'WS-OB001-E06': 'A script element that introduces a breathing exercise.', 'WS-OB003-E01': 'A script element.', 'WS-OB003-E02': 'A script element.', 'WS-OB004-E01': 'A script element.', 'WS-OB004-E02': 'A script element.',
++}
++
++/* Near-duplicates the name rule cannot see (reviewed): same practice, other words. First id is kept. */
++export const NEAR_DUPES = [
++  ['WS-TQ003', 'WS-PA-M017', 'WS-PA-M009', 'WS-PA-T004'], // coherent = resonant = resonance breathing
++  ['WS-TQ001', 'WS-PA-M002', 'WS-PA-T019', 'WS-PA-T028'], // box breathing, guided, mindful
++  ['WS-TQ009', 'WS-PA-M171', 'WS-PA-M177', 'WS-H5'], // progressive (muscle) relaxation, Jacobson's
++  ['WS-PA-M007', 'WS-PA-T008'], // Sama Vritti
++  ['WS-PA-M154', 'WS-PA-M303'], // Qigong / Qi Gong
++  ['WS-PA-M152', 'WS-PA-M305'], // Tai Chi / Tai Chi Chuan
++  ['WS-TQ008', 'WS-PA-M070', 'WS-PA-M175', 'WS-PA-T153'], // body scan
++  ['WS-TQ012', 'WS-PA-M062', 'WS-PA-T161'], // loving-kindness phrases
++  ['WS-TQ020', 'WS-PA-M065', 'WS-PA-M178'], // yoga nidra
++  ['WS-TQ049', 'WS-PA-M090', 'WS-PA-M321', 'WS-PA-M097', 'WS-PA-T158', 'WS-PA-T142'], // walking meditation
++  ['WS-TQ017', 'WS-PA-M042', 'WS-PA-M209', 'WS-F27'], // self-compassion
++  ['WS-TQ060', 'WS-PA-M096'], // candle gazing / trataka
++  ['WS-TQ062', 'WS-PA-T139', 'WS-PA-T157'], // silent sitting
++  ['WS-TQ033', 'WS-PA-T145'], // mantra repetition
++  ['WS-TQ014', 'WS-PA-T130'], // thought record / restructuring exercises
++  ['WS-H2', 'WS-PA-M088', 'WS-PA-T136', 'WS-PA-T152'], // breath awareness
++]
++
++/* Plain one-liners written for rows a plan or a reviewed edge uses, and for the 71 techniques (reviewed judgement).
++ * [plain name, one line, typical minutes]. Rows without one take their practice type's line. */
++export const PLAIN = {
++  'WS-TQ001': ['Box breathing', 'Breathe in, hold, out, hold, each for a slow count of four.', 3],
++  'WS-TQ002': ['4-7-8 breathing', 'In for four, hold for seven, out for eight, a few rounds.', 3],
++  'WS-TQ003': ['Slow, even breathing', 'Breathe about five or six times a minute, smooth and even.', 5],
++  'WS-TQ004': ['Long out-breath sighs', 'Two breaths in through the nose, one long breath out.', 3],
++  'WS-TQ005': ['Alternate-nostril breathing', 'Breathe slowly through one nostril, then the other.', 5],
++  'WS-TQ006': ['Longer out-breath', 'Breathe in for four, out for six, with no holds.', 4],
++  'WS-TQ007': ['Humming breath', 'Breathe in, then hum softly on a long breath out.', 3],
++  'WS-TQ008': ['Body scan', 'Move attention slowly from the feet to the head, noticing each part.', 6],
++  'WS-TQ009': ['Tense and release', 'Tense each muscle group for a few seconds, then let go.', 8],
++  'WS-TQ010': ['5-4-3-2-1 grounding', 'Name five things you see, four you hear, three you feel, two you smell, one you taste.', 3],
++  'WS-TQ011': ['A calm place', 'Picture a calm, safe place in detail, with all the senses.', 5],
++  'WS-TQ012': ['Kindness phrases', 'Silently wish yourself, then someone else, well with a few kind phrases.', 6],
++  'WS-TQ013': ['Stepping back from a thought', 'Notice a thought as “I’m having the thought that…” and let it pass.', 4],
++  'WS-TQ014': ['Checking a thought', 'Write the thought, the evidence for and against, and a fairer version.', 8],
++  'WS-TQ015': ['Worry time', 'Park worries for a set 15-minute slot later in the day, not at bedtime.', 4],
++  'WS-TQ016': ['Three good things', 'Write three things that went well today and why.', 4],
++  'WS-TQ017': ['A self-compassion break', 'Notice it is hard, remember others feel this too, and say something kind to yourself.', 4],
++  'WS-TQ018': ['Butterfly hug', 'Cross your arms and tap your shoulders slowly, left and right.', 3],
++  'WS-TQ019': ['Soothing touch', 'Slowly stroke your arms or palms while breathing out.', 3],
++  'WS-TQ020': ['Yoga nidra', 'Lie down and follow a voice around the body and breath, staying just awake.', 12],
++  'WS-TQ021': ['Counting down', 'Count slowly down from ten, relaxing a little more with each number.', 3],
++  'WS-TQ022': ['Noting', 'Gently label what comes up: “hearing”, “thinking”, “feeling”.', 5],
++  'WS-TQ023': ['Open awareness', 'Sit and notice whatever comes and goes, without holding on.', 6],
++  'WS-TQ024': ['RAIN', 'Recognise, allow, investigate and nurture a difficult feeling.', 6],
++  'WS-TQ025': ['STOP', 'Stop, take a breath, observe what is here, then proceed.', 2],
++  'WS-TQ026': ['Riding an urge', 'Watch an urge rise and fall like a wave without acting on it.', 4],
++  'WS-TQ027': ['Best possible future', 'Picture a realistic good future and one step toward it.', 8],
++  'WS-TQ028': ['What matters to you', 'Pick the few values that matter most and one small act for one of them.', 8],
++  'WS-TQ029': ['An if-then plan', 'Decide when and where: “If it is 8 am, then I…”.', 2],
++  'WS-TQ030': ['Not trying so hard to sleep', 'Lie in the dark and gently try to stay awake, so the pressure eases.', 5],
++  'WS-TQ031': ['Bed is for sleep', 'If awake and restless in bed, get up, do something calm, and return when sleepy.', 3],
++  'WS-TQ032': ['Cognitive shuffle', 'Picture random, harmless things one after another until sleep comes.', 5],
++  'WS-TQ033': ['A calming word', 'Repeat a calming word or phrase, silently or softly.', 5],
++  'WS-TQ034': ['Believable kind statements', 'Climb from a neutral statement about yourself to a slightly kinder one you can believe.', 3],
++  'WS-TQ035': ['Inner child dialogue', 'A dialogue with a younger self (therapist-led).', 0],
++  'WS-TQ036': ['A forgiveness letter', 'Write, not send, a letter about a hurt and what you want to let go of.', 10],
++  'WS-TQ037': ['Practising a boundary', 'Rehearse saying no or asking for what you need in one clear sentence.', 5],
++  'WS-TQ038': ['A kind letter to yourself', 'Write to yourself as a caring friend would.', 8],
++  'WS-TQ039': ['Rethinking the worst case', 'Ask how likely the worst is, what is more likely, and how you would cope.', 6],
++  'WS-TQ040': ['One small step', 'Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.', 3],
++  'WS-TQ041': ['Pendulation', 'Moving attention between a hard sensation and a calm one (therapist-led).', 0],
++  'WS-TQ042': ['Titration', 'Touching a hard feeling in small doses (therapist-led).', 0],
++  'WS-TQ043': ['Looking around the room', 'Slowly look around and name what you see, letting your eyes rest.', 2],
++  'WS-TQ044': ['Tense and release your hands', 'Make a fist, hold, then let the hands go soft.', 2],
++  'WS-TQ045': ['Feet on the ground', 'Feel the weight of your feet on the floor and press gently.', 2],
++  'WS-TQ046': ['Light imagery', 'Picturing light moving through the body.', 0],
++  'WS-TQ047': ['Chakra colours', 'Picturing colours at energy centres.', 0],
++  'WS-TQ048': ['Breathing into the chest', 'Breathe slowly while resting a hand on your chest.', 4],
++  'WS-TQ049': ['Walking slowly', 'Walk slowly and feel each step.', 8],
++  'WS-TQ050': ['Mindful bites', 'Eat a few bites slowly, noticing taste and texture.', 5],
++  'WS-TQ051': ['Savouring', 'Slow down and fully enjoy one good moment.', 4],
++  'WS-TQ052': ['A good memory', 'Relive one good memory in detail.', 5],
++  'WS-TQ053': ['A hope map', 'Write a goal, two routes to it, and what could block each.', 8],
++  'WS-TQ054': ['Solving one problem', 'Name the problem, list options, choose one, plan the first step.', 8],
++  'WS-TQ055': ['Saying it with “I”', 'Practise “I feel… when… I need…”.', 5],
++  'WS-TQ056': ['Listening fully', 'Practise listening and repeating back what you heard.', 5],
++  'WS-TQ057': ['A thank-you letter', 'Write to someone who helped you, and maybe send it.', 8],
++  'WS-TQ058': ['An awe walk', 'A short walk noticing something vast or beautiful.', 10],
++  'WS-TQ059': ['Looking at the sky', 'Rest your eyes on the sky for a few minutes.', 3],
++  'WS-TQ060': ['Candle gazing', 'Rest your gaze on a candle flame, then on its after-image.', 5],
++  'WS-TQ061': ['Listening to sound', 'Listening to sustained tones.', 0],
++  'WS-TQ062': ['Sitting quietly', 'Sit still for a few minutes, letting things be.', 5],
++  'WS-TQ063': ['What went well', 'Write down what went well today.', 4],
++  'WS-TQ064': ['An unsent letter', 'Write a letter you will not send, saying everything.', 10],
++  'WS-TQ065': ['Thanking your body', 'Thank your body for a few things it does for you.', 4],
++  'WS-TQ066': ['Seeing pain differently', 'Notice a familiar sensation with curiosity, as something that can be safe.', 5],
++  'WS-TQ067': ['Energy check-in', 'Rate your energy from 0 to 10 and notice what affects it.', 2],
++  'WS-TQ068': ['Setting an aim for the day', 'Choose one thing that matters today and when you will do it.', 2],
++  'WS-TQ069': ['Evening review', 'Look back on the day: one thing that went well, one to let go.', 4],
++  'WS-TQ070': ['Wind-down countdown', 'A short, same-every-night routine in the last half hour before bed.', 5],
++  'WS-TQ071': ['Morning light', 'Get daylight in your eyes soon after waking.', 2],
++  'WS-H1': ['Feet on the ground', 'Feel the ground under your feet and the weight of your body.', 3],
++  'WS-H2': ['Noticing the breath', 'Rest attention on the breath and come back when the mind wanders.', 4],
++  'WS-H3': ['Writing it down', 'A few lines about the day: what happened and how it felt.', 6],
++  'WS-H4': ['Resting the eyes on one thing', 'Let your eyes rest on one object or view and notice it fully.', 3],
++  'WS-H5': ['Whole-body relaxation', 'Let each part of the body go soft in turn.', 6],
++  'WS-F11': ['Slow breathing', 'Slow breathing with a longer out-breath.', 4],
++  'WS-F12': ['Noticing the moment', 'A few minutes noticing breath, body and sounds.', 5],
++  'WS-F26': ['Noticing what you’re grateful for', 'Note a few specific things you are grateful for.', 4],
++  'WS-F27': ['Being kind to yourself', 'Speak to yourself as you would to a friend having a hard time.', 4],
++  'WS-F38': ['Moving a little', 'A few minutes of light movement to wake the body up.', 5],
++  'WS-F43': ['One thing at a time', 'Pick one task and give it your full attention for a short stretch.', 5],
++  'WS-F48': ['Writing it down', 'A few minutes writing about what is on your mind.', 6],
++  'WS-F49': ['Naming the feeling', 'Pause and name what you feel and how strong it is.', 2],
++  'WS-LU-01': ['Noticing the breath', 'Notice how you are breathing, without changing it.', 3],
++  'WS-LU-02': ['Slow, even breathing', 'Let the breath slow down and even out.', 4],
++  'WS-BL-02': ['A relaxing routine', 'The same calm steps before bed each night.', 5],
++  'WS-HT-03': ['Sleep habits', 'Small habits around caffeine, light and screens before bed.', 3],
++  'WS-SK1': ['Getting grounded', 'Feel your feet, your seat and your breath to come back to now.', 3],
++  'WS-SK7': ['Noticing the body', 'Slowly notice sensations through the body.', 5],
++}
++
++/* The 9b judge notes (ai-coach/9b/judge) in brief, read by the brain as design notes per need family. */
++export const PERSONA_NEED = { maya: 'sleep', hana: 'low-mood', noor: 'fog' }
+diff --git a/docs/simulation/board/series-b/lib/world/brain-v2.mjs b/docs/simulation/board/series-b/lib/world/brain-v2.mjs
+new file mode 100644
+index 0000000..c83b578
+--- /dev/null
++++ b/docs/simulation/board/series-b/lib/world/brain-v2.mjs
+@@ -0,0 +1,468 @@
++// Brain v2 (J468, the product owner: "clean up the AKPs, improve them, combine with the other data, deep research, make
++// the AI brain better; a before/after report"). An OVERLAY on the catalogue for the AI brain: it classifies every one of
++// the 1,147 script practices by meaning (a real practice, a concept or framework, a non-wellness term, a duplicate),
++// adds a plain one-liner, mechanism, evidence grade, minutes, contraindications and the needs it suits, and ranks
++// practices per need. Rules + the reviewed research tables in brain-v2-research.mjs; deterministic; no AI call.
++//
++// It never edits src/admin/data/akps.ts, the generated sources, graph.json or anything runs 1st–8th read: the catalogue
++// owner confirms changes through graph/brain-v2/proposals.csv. Writes graph/brain-v2/*.json|csv, the coach chat
++// artifact's catalogue.json and docs/reports/akp-brain-v2/REPORT.md.
++//   node docs/simulation/board/series-b/lib/world/brain-v2.mjs --write | --check
++import { createHash } from 'node:crypto'
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
++import { dirname, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { ARCHETYPES, CONCEPT_AS_PRACTICE, CONCEPT_LAYERS, CRAFT_LAYERS, FAMILIES, FRAMEWORK_WORDS, GRADES, GRADE_WEIGHT, NEAR_DUPES, NON_WELLNESS, NOT_A_PRACTICE, PERSONA_NEED, PLAIN, SOURCES } from './brain-v2-research.mjs'
++import { audit } from './graph-quality.mjs'
++
++const HERE = dirname(fileURLToPath(import.meta.url))
++const SB = resolve(HERE, '../..')
++export const ROOT = resolve(SB, '../../../..')
++export const DIR = resolve(SB, 'graph/brain-v2')
++export const FILES = {
++  practices: resolve(DIR, 'practices.json'), needMap: resolve(DIR, 'need-map.json'), removed: resolve(DIR, 'removed.json'),
++  proposals: resolve(DIR, 'proposals.csv'), research: resolve(DIR, 'research.json'),
++  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/catalogue.json'), report: resolve(ROOT, 'docs/reports/akp-brain-v2/REPORT.md'),
++}
++export const SCHEMA = 'aurelia.brain-v2/1'
++const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
++const CORE = ['sleep', 'stress', 'anxiety', 'low-mood', 'fog']
++const ITERATIONS = ['iteration1/sim.json', 'iteration2/sim.json', 'iteration3/sim.json', 'iteration4/sim.json', 'iteration5/sim.json', 'iteration5b/sim.json', 'iteration6/sim.json', 'iteration7/sim-a1.json', 'iteration8/sim-a1.json']
++const readJson = (p) => JSON.parse(readFileSync(resolve(SB, p), 'utf8'))
++
++/** Every input besides the catalogue and the safety rules, read from disk (read-only). */
++export function loadInputs() {
++  return {
++    graph: readJson('graph/graph.json'), reviewed: readJson('graph/reviewed-edges.json'), curation: readJson('graph/curation.json'),
++    queue: readJson('graph/review-queue.json'), judge: readJson('ai-coach/9b/judge/judge.json'), judgeKey: readJson('ai-coach/9b/judge/key.json'),
++    sims: ITERATIONS.map((f) => ({ file: f, personas: readJson(f).personas })),
++  }
++}
++
++/* ------------------------------------------------------------------ helpers */
++const GENERIC = new Set(['technique', 'techniques', 'practice', 'practices', 'method', 'exercise', 'exercises', 'the', 'and', 'of', 'for', 'a', 'to', 'with', 'in'])
++/** Name key for duplicates: case, punctuation, digits, layer labels in brackets, generic words and plurals ignored. */
++export const nameKey = (s) => String(s).toLowerCase().replace(/\((frameworks|concepts|states|bars|ws-[a-z0-9-]+|[a-z]{2,6}|[^)]*context)\)/g, ' ').replace(/[’']/g, '').replace(/[^a-z]+/g, ' ').trim().split(' ').filter((w) => w && !GENERIC.has(w)).map((w) => w.replace(/(ies)$/, 'y').replace(/([^s])s$/, '$1')).join(' ')
++const templated = (a) => (/^[^:]{2,80} \([^)]*\): [^.]{1,60}\.$/.test(a.description ?? '') && a.description.toLowerCase().includes(a.name.toLowerCase())) || /^.{2,80}: an? [a-z ,&-]+ (method|technique of [^.]+)\.$/i.test(a.description ?? '')
++const LAYER_RANK = { Techniques: 0, 'Methods (habits)': 1, Frameworks: 2, 'PathAtlas techniques': 3, 'PathAtlas methods': 4, 'PathAtlas frameworks': 5, Skills: 6, Concepts: 7 }
++const rankOf = (a) => LAYER_RANK[a.layer] ?? 9
++const byId = (x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)
++
++/** The coach chat's practice list BEFORE brain v2 (docs/prototypes/coach-chat-artifact, J467): reviewed need edges first,
++ * then every script practice tagged with the StateFlip by words, at most 14. Rebuilt from the catalogue, not read from
++ * the artifact file (which this script rewrites). */
++export function beforePracticesFor(script, reviewedEdges, flipId, need) {
++  const out = [], seen = new Set(), by = new Map(script.map((a) => [a.id, a]))
++  for (const e of reviewedEdges) if (e.need === need) { const p = by.get(e.practice); if (p && !seen.has(p.id)) { seen.add(p.id); out.push(p.id) } }
++  for (const p of script) if (p.flips.includes(flipId) && !seen.has(p.id)) { seen.add(p.id); out.push(p.id) }
++  return out.slice(0, 14)
++}
++
++/** Simulated check-in change per lead practice across runs 1st–8th (felt after − felt before, 1–5). SIMULATED: a model
++ * of people, not a measurement; used only as a tie-breaker. */
++export function simulatedSignal(sims) {
++  const m = new Map()
++  for (const { file, personas } of sims) for (const p of personas) for (const c of p.chapters ?? []) {
++    const lead = (c.akps ?? []).find((x) => x.src === 'lead')?.id
++    if (!lead) continue
++    const ck = findCheckin(c)
++    if (!ck) continue
++    const b = ck.felt?.before ?? ck.before, a = ck.felt?.after ?? ck.after
++    if (typeof a !== 'number' || typeof b !== 'number') continue
++    const s = m.get(lead) ?? { chapters: 0, sum: 0, up: 0, runs: new Set() }
++    s.chapters++; s.sum += a - b; if (a > b) s.up++; s.runs.add(file.split('/')[0])
++    m.set(lead, s)
++  }
++  const out = {}
++  for (const [id, s] of [...m].sort((x, y) => (x[0] < y[0] ? -1 : 1))) {
++    const mean = Math.round((s.sum / s.chapters) * 100) / 100
++    out[id] = { chapters: s.chapters, meanChange: mean, shareUp: Math.round((s.up / s.chapters) * 100) / 100, runs: s.runs.size, label: s.chapters < 5 ? 'too few' : mean >= 0.3 ? 'helped (simulated)' : Math.abs(mean) < 0.15 ? 'no change (simulated)' : mean < 0 ? 'worse (simulated)' : 'small lift (simulated)' }
++  }
++  return out
++}
++function findCheckin(o) {
++  if (Array.isArray(o)) { for (const v of o) { const r = findCheckin(v); if (r) return r } return null }
++  if (o && typeof o === 'object') { if (o.checkin && typeof o.checkin === 'object') return o.checkin; for (const k of Object.keys(o)) { if (k === 'akps') continue; const r = findCheckin(o[k]); if (r) return r } }
++  return null
++}
++
++/* ------------------------------------------------------------------ classification */
++const archetypeById = new Map(ARCHETYPES.map((a) => [a.id, a]))
++const matchArchetype = (name) => ARCHETYPES.find((x) => x.rx.test(name))
++const TYPE_OF_KIND = { 'self-guided': 'practice', 'needs-clinician': 'practice', unsafe: 'practice', 'no-evidence': 'practice', 'other-modality': 'concept', program: 'concept' }
++
++/** Base type, kind, archetype and the rule that decided, for one script row. */
++export function classify(a) {
++  const R = (type, kind, arch, rule, review = null) => ({ type, kind, archetype: arch?.id ?? null, rule, review })
++  if (NOT_A_PRACTICE[a.id]) return NON_WELLNESS.test(a.name) ? R('non-wellness', 'business-term', null, `N0 reviewed: ${NOT_A_PRACTICE[a.id]}`) : R('concept', 'script-craft', null, `C0 reviewed: ${NOT_A_PRACTICE[a.id]}`)
++  if (NON_WELLNESS.test(a.name)) return R('non-wellness', 'business-term', null, 'N1 business, marketing or product wording in the name')
++  if (CRAFT_LAYERS.has(a.layer)) return R('concept', 'script-craft', null, `C1 layer “${a.layer}” is a building block for writing a script`)
++  if (CONCEPT_AS_PRACTICE[a.id]) { const x = archetypeById.get(CONCEPT_AS_PRACTICE[a.id]); return R(TYPE_OF_KIND[x.kind], x.kind, x, `P0 reviewed: this ${a.layer} row names a practice (${x.label})`) }
++  if (CONCEPT_LAYERS.has(a.layer)) return R('concept', a.layer === 'Concepts' ? 'dojo-concept' : 'state-or-skill', null, a.layer === 'Concepts' ? 'C2 DOJO concept: an objective, not a practice' : `C3 a ${a.layer.toLowerCase().replace(/s$/, '')} to reach, not a practice`)
++  const isFw = a.layer === 'Frameworks' || a.layer === 'PathAtlas frameworks'
++  if (isFw && FRAMEWORK_WORDS.test(a.name)) return R('concept', a.layer === 'Frameworks' ? 'script-craft' : 'framework', null, 'C4 the name says framework, model or a writing device')
++  const x = matchArchetype(a.name)
++  if (x) return R(TYPE_OF_KIND[x.kind], x.kind, x, `P1 name matches “${x.label}” (${x.kind})`, a.name.match(/pranayama|tapping|hypnosis for (sleep|anxiety|confidence)|self-hypnosis/i) ? 'practice family covers both safe and unsafe forms' : null)
++  if (isFw) return R('concept', a.layer === 'Frameworks' ? 'script-craft' : 'framework', null, 'C5 a framework row that names no practice')
++  return R('concept', 'unmatched', null, 'C6 a method row that matches no researched practice type', 'not matched to a researched practice type: what is it?')
++}
++
++/** The whole build. `akps` = the admin's akps(); `safety` = { CONDITIONS, CONTRA_RULES } from src/admin/data/safetyScreen.ts. */
++export function build(akps, safety, inputs) {
++  const { CONDITIONS, CONTRA_RULES } = safety
++  const script = akps.filter((a) => a.family === 'script' && a.fn === 'wellness' && a.kind === 'strategy' && !a.deleted)
++  const allById = new Map(akps.map((a) => [a.id, a]))
++  const flips = akps.filter((a) => a.layer === 'StateFlip' && a.flips?.[0]).map((a) => ({ id: a.flips[0], goal: a.id, name: a.name }))
++  const familyOfFlip = new Map(); for (const f of FAMILIES) for (const id of f.flips) { if (familyOfFlip.has(id)) throw new Error(`StateFlip ${id} in two families`); familyOfFlip.set(id, f.id) }
++  const unmapped = flips.filter((f) => !familyOfFlip.has(f.id)).map((f) => f.id)
++  if (unmapped.length) throw new Error(`StateFlips without a family: ${unmapped.join(', ')}`)
++  for (const g of NEAR_DUPES) for (const id of g) if (!allById.has(id)) throw new Error(`NEAR_DUPES: unknown id ${id}`)
++  for (const id of [...Object.keys(PLAIN), ...Object.keys(CONCEPT_AS_PRACTICE), ...Object.keys(NOT_A_PRACTICE)]) if (!allById.has(id)) throw new Error(`unknown id ${id}`)
++  for (const x of ARCHETYPES) for (const r of x.refs) if (!SOURCES[r]) throw new Error(`unknown source ${r}`)
++  for (const f of FAMILIES) for (const r of f.refs) if (!SOURCES[r]) throw new Error(`unknown source ${r}`)
++
++  const sim = simulatedSignal(inputs.sims)
++  const reviewedBy = new Map(); for (const e of inputs.reviewed.edges) (reviewedBy.get(e.practice) ?? reviewedBy.set(e.practice, []).get(e.practice)).push(e)
++  const plainIndex = inputs.graph.index.plain ?? {}
++
++  // 1 · Base classification.
++  const rows = script.map((a) => ({ a, ...classify(a) }))
++  // 2 · Duplicates: same type and practice type, and the same name key (or a reviewed near-duplicate group).
++  const dupOf = new Map()
++  const groups = new Map()
++  for (const r of rows) { if (r.type === 'non-wellness') continue; const k = `${r.type}|${r.archetype ?? r.kind}|${nameKey(r.a.name)}`; (groups.get(k) ?? groups.set(k, []).get(k)).push(r) }
++  const dupGroups = []
++  for (const g of groups.values()) if (g.length > 1) { const s = [...g].sort((x, y) => rankOf(x.a) - rankOf(y.a) || byId(x.a, y.a)); dupGroups.push({ keep: s[0].a.id, rest: s.slice(1).map((r) => r.a.id), rule: 'D1 same name' }) }
++  for (const g of NEAR_DUPES) { const ids = g.filter((id) => rows.some((r) => r.a.id === id)); dupGroups.push({ keep: ids[0], rest: ids.slice(1), rule: 'D2 reviewed near-duplicate' }) }
++  for (const g of dupGroups) for (const id of g.rest) if (!dupOf.has(id) && id !== g.keep) dupOf.set(id, { to: g.keep, rule: g.rule })
++  // follow chains (a kept row that is itself a duplicate elsewhere)
++  for (const [id, d] of dupOf) { let t = d.to, n = 0; while (dupOf.has(t) && n++ < 5) t = dupOf.get(t).to; d.to = t }
++
++  // 3 · Enrich.
++  const practices = []
++  for (const r of rows.sort((x, y) => byId(x.a, y.a))) {
++    const a = r.a, x = r.archetype ? archetypeById.get(r.archetype) : null
++    const dup = dupOf.get(a.id)
++    const type = dup ? 'duplicate' : r.type
++    const text = `${a.name} ${a.description}`
++    const contra = []
++    for (const c of CONDITIONS) { const m = text.match(CONTRA_RULES[c.id]); if (m) contra.push({ condition: c.id, because: `“${m[0]}”`, source: 'rule (safetyScreen.ts CONTRA_RULES)' }) }
++    for (const c of x?.contra ?? []) if (!contra.some((y) => y.condition === c)) contra.push({ condition: c, because: x.label, source: 'research (brain v2)' })
++    const needs = {}, notFor = {}
++    for (const [fam, [fit, grade]] of Object.entries(x?.needs ?? {})) (fit >= 0.3 ? needs : notFor)[fam] = { fit, grade }
++    const grade = Object.values(needs).map((n) => n.grade).sort((p, q) => GRADES.indexOf(p) - GRADES.indexOf(q))[0] ?? (x ? (x.kind === 'no-evidence' ? 'none' : null) : null)
++    const plain = PLAIN[a.id]
++    const servable = type === 'practice' && r.kind === 'self-guided' && Object.keys(needs).length > 0 && !(plain && plain[2] === 0)
++    const tags = (a.flips ?? []).map((f) => { const fam = familyOfFlip.get(f); return { flip: f, family: fam, kept: servable && !!needs[fam] } })
++    const reviewed = (reviewedBy.get(a.id) ?? []).map((e) => ({ need: e.need, why: e.why, ready: e.ready, kept: servable && !!needs[e.need] }))
++    practices.push({
++      id: a.id, name: a.name, layer: a.layer, type, kind: dup ? 'duplicate' : r.kind, archetype: r.archetype,
++      ...(dup ? { duplicateOf: dup.to } : {}),
++      servable,
++      plain: servable || (type === 'practice') ? (plain?.[0] ?? plainIndex[a.id] ?? x?.label ?? null) : null,
++      line: type === 'practice' || dup ? (plain?.[1] ?? x?.line ?? null) : null,
++      lineSource: plain ? 'written for this row (J468)' : x ? `practice type “${x.label}”` : null,
++      mechanism: x?.mechanism ?? null, evidence: grade, minutes: x && x.kind === 'self-guided' ? (plain?.[2] || x.min[1]) : null, minutesRange: x && x.kind === 'self-guided' ? [x.min[0], x.min[2]] : null,
++      time: x?.time ?? null, needs, ...(Object.keys(notFor).length ? { notFor } : {}),
++      contra, cautions: x?.cautions || null, ...(x?.onlyIf ? { onlyIf: x.onlyIf } : {}), hints: x?.hints ?? [],
++      catalogue: { description: a.description, templated: templated(a), tags, reviewed },
++      ...(sim[a.id] ? { simulated: sim[a.id] } : {}),
++      rule: dup ? `${dup.rule}: same practice as ${dup.to}` : r.rule, review: r.review, refs: x?.refs ?? [],
++    })
++  }
++  const P = new Map(practices.map((p) => [p.id, p]))
++  // Reviewed edges, simulated signals and tags follow a duplicate to its kept row.
++  for (const p of practices) if (p.duplicateOf) { const k = P.get(p.duplicateOf); for (const e of p.catalogue.reviewed) k.catalogue.reviewed.push({ ...e, via: p.id, kept: k.servable && !!k.needs[e.need] }) }
++
++  // 4 · Need map.
++  const needMap = {}
++  for (const f of FAMILIES) {
++    const cands = practices.filter((p) => p.servable && p.needs[f.id])
++    const ranked = cands.map((p) => {
++      const n = p.needs[f.id]
++      const rev = p.catalogue.reviewed.some((e) => e.need === f.id)
++      const tag = p.catalogue.tags.some((t) => t.family === f.id)
++      const s = p.simulated?.label?.startsWith('helped') ? 1 : p.simulated?.label?.startsWith('no change') || p.simulated?.label?.startsWith('worse') ? -1 : 0
++      const score = Math.round(100 * n.fit * GRADE_WEIGHT[n.grade]) + (rev ? 6 : 0) + (PLAIN[p.id] ? 3 : 0) + (tag ? 2 : 0) + s + (p.layer === 'Techniques' ? 1 : 0)
++      const source = [...archetypeById.get(p.archetype).refs, ...(rev ? ['reviewed edge (J452)'] : []), ...(tag ? ['catalogue tag kept'] : []), ...(s ? ['simulated 1st–8th'] : [])]
++      return { id: p.id, name: p.plain, archetype: p.archetype, weight: score / 100, evidence: n.grade, fit: n.fit, minutes: p.minutes, why: `${archetypeById.get(p.archetype).label}: ${p.mechanism}`, source, ...(p.onlyIf ? { onlyIf: p.onlyIf } : {}), contra: p.contra.map((c) => c.condition) }
++    }).sort((x, y) => y.weight - x.weight || byId(x, y))
++    const offer = diverse(ranked.filter((r) => !r.onlyIf), 12)
++    const gaps = ARCHETYPES.filter((x) => x.kind === 'self-guided' && x.needs[f.id] && x.needs[f.id][0] >= 0.8 && ['strong', 'moderate'].includes(x.needs[f.id][1]) && !cands.some((p) => p.archetype === x.id)).map((x) => x.id)
++    needMap[f.id] = { label: f.label, flips: f.flips, practices: ranked, offer: offer.map((r) => r.id), gaps, archetypes: [...new Set(ranked.map((r) => r.archetype))].length }
++  }
++
++  // 5 · Before vs after, per need and over all 125 StateFlips.
++  const oldReviewed = inputs.reviewed.edges
++  const scriptView = script.map((a) => ({ id: a.id, name: a.name, flips: a.flips ?? [] }))
++  const notPractice = (id) => P.get(id)?.type !== 'practice' || P.get(id)?.kind !== 'self-guided'
++  const isNonWellness = (id) => P.get(id)?.type === 'non-wellness'
++  const contraFor = (id, c) => P.get(id)?.contra.some((x) => x.condition === c)
++  const afterList = (fam, conditions = []) => diverse(needMap[fam].practices.filter((r) => !r.onlyIf && !r.contra.some((c) => conditions.includes(c))), 12).map((r) => r.id)
++  const perNeed = CORE.map((need) => {
++    const flip = FAMILIES.find((f) => f.id === need).flips[0]
++    const before = beforePracticesFor(scriptView, oldReviewed, flip, need)
++    const after = afterList(need)
++    const cnt = (list) => ({ served: list.length, nonWellness: list.filter(isNonWellness).length, notAPractice: list.filter(notPractice).length, graded: list.filter((id) => P.get(id)?.servable).length, templatedOrEmpty: list.filter((id) => !P.get(id)?.servable && (allById.get(id)?.description ?? '').length < 25 || templated(allById.get(id))).length,
++      contraindicated: Object.fromEntries(CONDITIONS.map((c) => [c.id, list.filter((id) => contraFor(id, c.id)).length])) })
++    const afterWith = Object.fromEntries(CONDITIONS.map((c) => [c.id, afterList(need, [c.id]).filter((id) => contraFor(id, c.id)).length]))
++    return { need, flip, before: { ids: before, names: before.map((id) => allById.get(id).name), ...cnt(before) }, after: { ids: after, names: after.map((id) => P.get(id).plain), ...cnt(after), contraindicatedWhenDeclared: afterWith } }
++  })
++  const sweep = (fn) => { let served = 0, nonW = 0, notP = 0, empty = 0; for (const f of flips) { const l = fn(f); served += l.length; nonW += l.filter(isNonWellness).length; notP += l.filter(notPractice).length; if (!l.length) empty++ } return { flips: flips.length, served, nonWellness: nonW, notAPractice: notP, flipsWithNothing: empty } }
++  const fam5 = (f) => (CORE.includes(familyOfFlip.get(f.id)) ? familyOfFlip.get(f.id) : null)
++  const allFlips = { before: sweep((f) => beforePracticesFor(scriptView, oldReviewed, f.id, fam5(f))), after: sweep((f) => afterList(familyOfFlip.get(f.id))) }
++
++  // Suspect (word-matched) tags, from the J454 audit: which can the brain still serve?
++  const q = audit(akps, inputs.graph)
++  const suspects = [...q.queue.filter((i) => i.kind === 'wrong-need-tag').map((i) => ({ id: i.ids[0], flip: i.ids[1] })), ...q.ops.filter((o) => o.op === 'untag').map((o) => ({ id: o.id, flip: o.flip }))]
++  const suspectScript = suspects.filter((s) => P.has(s.id))
++  const suspectServed = suspectScript.filter((s) => { const p = P.get(s.id); return p.servable && p.needs[familyOfFlip.get(s.flip)] })
++  const orphansBefore = script.filter((a) => !(a.flips?.length) && !(a.links?.length) && !akps.some((b) => b.links?.some((l) => l.to === a.id)))
++  const counts = (pred) => practices.filter(pred).length
++  const cls = { practice: counts((p) => p.type === 'practice'), concept: counts((p) => p.type === 'concept'), nonWellness: counts((p) => p.type === 'non-wellness'), duplicate: counts((p) => p.type === 'duplicate') }
++  const kinds = {}; for (const p of practices) kinds[`${p.type}/${p.kind}`] = (kinds[`${p.type}/${p.kind}`] ?? 0) + 1
++  const servable = practices.filter((p) => p.servable)
++  const metrics = {
++    rows: practices.length, classification: cls, kinds: Object.fromEntries(Object.entries(kinds).sort()),
++    servable: servable.length, byEvidence: Object.fromEntries(GRADES.map((g) => [g, servable.filter((p) => p.evidence === g).length])),
++    suspect: { all: suspects.length, script: suspectScript.length, servedBefore: suspectScript.length, servedAfter: suspectServed.length },
++    templated: { scriptRows: script.filter(templated).length, servedWithoutRealLineBefore: perNeed.reduce((s, n) => s + n.before.templatedOrEmpty, 0), servedWithoutLineAfter: servable.filter((p) => !p.line).length },
++    orphans: { before: orphansBefore.length, servableAfter: servable.filter((p) => !Object.keys(p.needs).length).length, practiceRowsWithoutNeed: practices.filter((p) => p.type === 'practice' && p.kind === 'self-guided' && !Object.keys(p.needs).length).length },
++    evidenceGraded: { before: 0, after: practices.filter((p) => p.evidence).length, servable: servable.length },
++    contraindication: { before: script.filter((a) => CONDITIONS.some((c) => CONTRA_RULES[c.id].test(`${a.name} ${a.description}`))).length, after: practices.filter((p) => p.contra.length).length, servableWithLabel: servable.filter((p) => p.contra.length).length },
++    duplicates: { groups: dupGroups.filter((g) => g.rest.length).length, rows: dupOf.size },
++    tags: { scriptTags: practices.reduce((s, p) => s + p.catalogue.tags.length, 0), keptByMeaning: practices.reduce((s, p) => s + p.catalogue.tags.filter((t) => t.kept).length, 0) },
++    reviewedEdges: { total: oldReviewed.length, kept: oldReviewed.filter((e) => { const p = P.get(e.practice); const k = p?.duplicateOf ? P.get(p.duplicateOf) : p; return k?.servable && k.needs[e.need] }).length },
++    coverage: Object.fromEntries(FAMILIES.map((f) => { const b = new Set(); for (const id of f.flips) for (const x of beforePracticesFor(scriptView, oldReviewed, id, CORE.includes(f.id) ? f.id : null)) b.add(x); const nm = needMap[f.id]
++      return [f.id, { before: b.size, beforeRealPractices: [...b].filter((id) => !notPractice(id)).length, after: nm.practices.length, afterStrongOrModerate: nm.practices.filter((r) => ['strong', 'moderate'].includes(r.evidence)).length, types: nm.archetypes, gaps: nm.gaps.length }] })),
++    perNeed, allFlips, simulated: { practices: Object.keys(sim).length, chapters: Object.values(sim).reduce((s, x) => s + x.chapters, 0), byLabel: Object.values(sim).reduce((o, x) => ({ ...o, [x.label]: (o[x.label] ?? 0) + 1 }), {}), helpedConcepts: Object.entries(sim).filter(([id, x]) => x.label.startsWith('helped') && P.get(id) && P.get(id).type !== 'practice').length },
++    named: [['low-mood', 'WS-F8'], ['low-mood', 'WS-F16'], ['low-mood', 'WS-F15'], ['sleep', 'WS-TQ016']].map(([need, id]) => ({ need, id, name: allById.get(id).name, before: perNeed.find((x) => x.need === need).before.ids.includes(id), after: needMap[need].practices.some((r) => r.id === id), why: P.get(id).servable ? (P.get(id).notFor?.[need] ? `not offered for ${need} (${archetypeById.get(P.get(id).archetype).cautions.toLowerCase().replace(/\.$/, '')})` : 'offered') : reason(P.get(id)) })),
++  }
++
++  // 6 · Removed, proposals, research, judge notes.
++  function reason(p) { return p.type === 'duplicate' ? `duplicate of ${p.duplicateOf}` : p.type === 'non-wellness' ? 'business, marketing or product term, not a wellness practice' : p.kind === 'script-craft' ? 'a building block for writing a script, not a practice' : p.kind === 'dojo-concept' ? 'an objective (DOJO concept), not a practice' : p.kind === 'state-or-skill' ? 'a state or skill to reach, not a practice' : p.kind === 'framework' ? 'a framework or model, not a practice' : p.kind === 'program' ? 'a whole course or therapy: the brain offers its parts' : p.kind === 'other-modality' ? 'sound or music: belongs to the music layer' : p.kind === 'unsafe' ? 'unsafe for self-guided use' : p.kind === 'needs-clinician' ? 'belongs with a clinician' : p.kind === 'no-evidence' ? 'no trial evidence known; energy or healing claims' : p.kind === 'unmatched' ? 'not matched to a researched practice type (to review)' : 'therapist-led only' }
++  const removed = practices.filter((p) => !p.servable).map((p) => ({ id: p.id, name: p.name, type: p.type, kind: p.kind, reason: reason(p), ...(p.duplicateOf ? { duplicateOf: p.duplicateOf } : {}) }))
++  const droppedEdges = oldReviewed.filter((e) => { const p = P.get(e.practice); const k = p?.duplicateOf ? P.get(p.duplicateOf) : p; return !(k?.servable && k.needs[e.need]) })
++    .map((e) => ({ need: e.need, practice: e.practice, name: allById.get(e.practice).name, why: e.why, ready: e.ready, brain: P.get(e.practice).duplicateOf ? `duplicate of ${P.get(e.practice).duplicateOf}` : reason(P.get(e.practice)), instead: needMap[e.need].offer.slice(0, 3) }))
++  const judgeNotes = {}
++  for (const [persona, arms] of Object.entries(inputs.judge.personas)) for (const x of ['X', 'Y']) { const s = arms[x], need = PERSONA_NEED[persona]; if (!need || !s?.fit) continue; (judgeNotes[need] ??= []).push({ persona, arm: inputs.judgeKey[persona][x], fit: s.fit.score, note: s.fit.reason }) }
++  for (const k of Object.keys(judgeNotes)) judgeNotes[k].sort((p, q) => (p.persona + p.arm < q.persona + q.arm ? -1 : 1))
++  const proposals = buildProposals({ practices, P, needMap, droppedEdges, dupGroups, familyOfFlip, queue: inputs.queue, suspectScript })
++
++  const version = sha(JSON.stringify({ akps: script.map((a) => [a.id, a.name, a.description, a.flips]), research: [ARCHETYPES.map((x) => [x.id, String(x.rx), x.needs, x.contra]), FAMILIES, PLAIN, NEAR_DUPES, SOURCES], rules: CONDITIONS.map((c) => String(CONTRA_RULES[c.id])), reviewed: oldReviewed, curation: inputs.curation.version }))
++  const head = { schema: SCHEMA, ref: 'J468', version, graph: inputs.graph.version, curation: inputs.curation.version, note: 'An overlay for the AI brain; the admin catalogue, graph.json and runs 1st–8th are untouched. The catalogue owner confirms changes via proposals.csv.' }
++  const research = { ...head, grades: { strong: 'several RCTs or meta-analyses and a guideline recommends it', moderate: 'meta-analyses with small-to-moderate effects, or one guideline option', emerging: 'few trials, small or mixed effects, or evidence for a parent method only', none: 'no trial evidence known for this use' },
++    families: FAMILIES.map((f) => ({ ...f, firstLine: needMap[f.id].offer.slice(0, 5).map((id) => P.get(id).archetype).filter((v, i, s) => s.indexOf(v) === i), gaps: needMap[f.id].gaps, judgeNotes: judgeNotes[f.id] ?? [] })),
++    practiceTypes: ARCHETYPES.map((x) => ({ id: x.id, label: x.label, kind: x.kind, line: x.line, mechanism: x.mechanism, needs: x.needs, minutes: x.min, contra: x.contra, cautions: x.cautions, time: x.time, hints: x.hints, ...(x.onlyIf ? { onlyIf: x.onlyIf } : {}), refs: x.refs, rows: practices.filter((p) => p.archetype === x.id && p.type === 'practice').length })),
++    sources: SOURCES, identityHints: { 'ID-L06': 'chronotype: practices with time morning/evening are placed by the person’s chronotype', 'ID-L07': 'spiritual orientation: prayer and mantra only for people who want spiritual language; energy practices never by default', 'ID-L10': 'breathwork level: beginners get slow breathing without holds', 'ID-L11': 'attention span: sets minutes for attention training', 'ID-L12': 'interoception: low interoception starts with grounding before a body scan', 'ID-L16': 'voice timbre: a low warm voice for sleep and relaxation', 'ID-L19': 'session length: choose within minutesRange', 'ID-L25': 'contraindication flags map to safetyScreen conditions (trauma, asthma, epilepsy, pregnancy; psychosis = no deep altered states)' } }
++
++  const nm = { ...head, ranking: 'weight = fit × evidence weight (strong 1, moderate 0.85, emerging 0.65, none 0.3) + 0.06 reviewed edge + 0.03 own one-liner + 0.02 catalogue tag kept by meaning + 0.01 technique row ± 0.01 simulated (1st–8th); offer = the top 12 with at most 2 of one practice type, onlyIf rows excluded', flipFamily: Object.fromEntries([...familyOfFlip].sort()), needs: needMap }
++  const artifact = artifactCatalogue({ flips, familyOfFlip, needMap, P, CONDITIONS, version })
++  return { head, practices, needMap: nm, removed: { ...head, rows: removed, reviewedEdgesDropped: droppedEdges }, proposals, research, artifact, metrics, flips }
++}
++
++/** Up to `n` in rank order: first one of each practice type, then a second of each; no two with the same plain name. */
++export function diverse(ranked, n, per = 2) {
++  const c = {}, out = [], names = new Set()
++  for (const cap of [1, per]) for (const r of ranked) {
++    if (out.length >= n) return out
++    if (out.includes(r) || (c[r.archetype] ?? 0) >= cap || names.has(r.name)) continue
++    c[r.archetype] = (c[r.archetype] ?? 0) + 1; names.add(r.name); out.push(r)
++  }
++  return out
++}
++
++/** Questions only a clinician can settle; the brain takes the cautious side until then. */
++const CLINICIAN_QUESTIONS = [
++  [['WS-TQ003', 'WS-TQ006', 'WS-TQ001', 'WS-TQ004'], 'Paced breathing is labelled “asthma” (the app’s rule: avoid paced breathing). Gentle breathing retraining is used in asthma care: keep the label?', 'Keep it until a clinician decides; breath awareness without pacing stays available.'],
++  [['WS-TQ030'], 'Paradoxical intention is ruled out by the app’s rules for trauma, recent loss and severe depression: right?', 'Keep the rule; it is never a first chapter.'],
++  [[], 'A fixed sleep window (sleep restriction) is the strongest behavioural sleep step but lowers alertness for weeks: may a self-guided app offer a mild version?', 'Not offered until decided; only a fixed wake time is suggested.'],
++  [['WS-TQ034'], 'Positive affirmations can make people with low self-worth feel worse (Wood 2009): keep them out for depression and low self-worth?', 'Kept out for depression; small, believable statements only.'],
++]
++function buildProposals({ practices, P, needMap, droppedEdges, dupGroups, familyOfFlip, queue, suspectScript }) {
++  const rows = []
++  const add = (kind, ids, ask, proposal, impact, need = '') => rows.push({ kind, ids, ask, proposal, impact, need })
++  for (const e of droppedEdges) add('remove-reviewed-edge', [e.practice], `Reviewed edge ${e.need} → “${e.name}”: keep?`, `Drop: ${e.brain}. Offer ${e.instead.map((id) => `“${P.get(id).plain}”`).join(', ')} instead.`, (CORE.includes(e.need) ? 100 : 0) + 80 + (e.ready ? 20 : 0), e.need)
++  for (const [fam, m] of Object.entries(needMap)) for (const g of m.gaps) add('missing-practice', [], `${m.label}: no row for a first-line practice (“${g}”).`, 'Add one script practice of this type (see research.json practiceTypes).', (CORE.includes(fam) ? 100 : 20) + 70, fam)
++  const qIds = new Set(); for (const it of queue.items) if (it.kind === 'wrong-need-tag') qIds.add(`${it.ids[0]}|${it.ids[1]}`)
++  for (const s of suspectScript) { const p = P.get(s.id), fam = familyOfFlip.get(s.flip), kept = p.servable && !!p.needs[fam]
++    add('word-matched-tag', [s.id, s.flip], `“${p.name}” tagged ${s.flip} by one word: keep the tag?`, kept ? `Keep: by meaning it suits ${fam}.` : `Remove: by meaning it does not suit ${fam}${p.servable ? ` (suits ${Object.keys(p.needs).join(', ')})` : ` (${p.type}/${p.kind})`}.`, (CORE.includes(fam) ? 100 : 0) + 40, fam) }
++  for (const p of practices) if (p.servable && (p.catalogue.templated || p.catalogue.description.length < 25)) { const top = Object.keys(p.needs).filter((f) => needMap[f].offer.includes(p.id))
++    add('write-definition', [p.id], `“${p.name}” has no real definition.`, `Adopt: “${p.line}”`, (top.some((f) => CORE.includes(f)) ? 100 : 0) + top.length * 10 + 20, top.join(' ')) }
++  for (const g of dupGroups) if (g.rest.length) add('merge-duplicate', [g.keep, ...g.rest], `Same practice: ${[g.keep, ...g.rest].map((id) => `“${P.get(id).name}”`).join(', ')}.`, `Keep ${g.keep}; alias the rest (${g.rule}).`, 30 + g.rest.length, '')
++  for (const kind of ['no-evidence', 'unsafe', 'needs-clinician']) { const ids = practices.filter((p) => p.kind === kind).map((p) => p.id); if (ids.length) add(`confirm-${kind}`, ids, `${ids.length} practices excluded from the brain as ${kind}.`, kind === 'no-evidence' ? 'Keep out of the brain; optional spiritual content only on request.' : kind === 'unsafe' ? 'Keep out: not for self-guided use.' : 'Keep out: therapist-led.', 60, '') }
++  for (const p of practices) if (p.review) add('classify', [p.id], `“${p.name}” (${p.layer}): ${p.review}`, p.servable ? `Brain v2 offers it as “${p.plain}”.` : `Brain v2 leaves it out (${p.type}/${p.kind}).`, 25 + Object.keys(p.needs).length, '')
++  for (const [ids, ask, proposal] of CLINICIAN_QUESTIONS) add('clinician-question', ids, ask, proposal, 90, '')
++  const nonW = practices.filter((p) => p.type === 'non-wellness').map((p) => p.id)
++  add('retire-non-wellness', nonW, `${nonW.length} business or product terms in the script family.`, 'Move out of the wellness catalogue (to product/brand) or rename to the practice meant.', 150, '')
++  rows.sort((x, y) => y.impact - x.impact || (x.kind < y.kind ? -1 : x.kind > y.kind ? 1 : 0) || (x.ids.join() < y.ids.join() ? -1 : 1))
++  rows.forEach((r, i) => { r.rank = i + 1; r.id = `B2-${sha(`${r.kind}|${r.ids.join(',')}|${r.need}`).slice(0, 8)}` })
++  return rows
++}
++
++function artifactCatalogue({ flips, familyOfFlip, needMap, P, CONDITIONS, version }) {
++  const used = new Set(), map = {}
++  for (const [fam, m] of Object.entries(needMap)) { const list = m.practices.filter((r) => !r.onlyIf).slice(0, 30); map[fam] = list.map((r) => [r.id, r.weight, r.evidence]); for (const r of list) used.add(r.id) }
++  const practices = {}
++  for (const id of [...used].sort()) { const p = P.get(id); practices[id] = { n: p.plain, w: p.line, m: p.minutes, e: p.evidence, a: p.archetype, c: p.contra.map((c) => c.condition), t: p.time, ...(p.cautions ? { x: p.cautions } : {}) } }
++  return { source: `Aurelia brain v2 (J468), version ${version}: built by docs/simulation/board/series-b/lib/world/brain-v2.mjs from the admin catalogue; do not edit by hand.`, brain: version,
++    conditions: CONDITIONS.map((c) => ({ id: c.id, label: c.label, avoid: c.avoid })), families: FAMILIES.map((f) => ({ id: f.id, label: f.label, refer: f.refer })),
++    stateflips: flips.map((f) => ({ id: f.id, goal: f.goal, name: f.name, family: familyOfFlip.get(f.id) })), practices, needMap: map }
++}
++
++/* ------------------------------------------------------------------ writers */
++const j = (o) => `${JSON.stringify(o, null, 1)}\n`
++const rowsJson = (head, key, rows) => `${JSON.stringify({ ...head, [key]: undefined }, null, 1).replace(/\n}$/, `,\n "${key}": [\n`)}${rows.map((r) => JSON.stringify(r)).join(',\n')}\n ]\n}\n`
++const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`
++export function serialize(r) {
++  const nm = r.needMap
++  const needMapText = `${JSON.stringify({ ...nm, needs: undefined }, null, 1).replace(/\n}$/, ',\n "needs": {\n')}${Object.entries(nm.needs).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify({ ...v, practices: undefined }).replace(/}$/, ',"practices":[\n')}${v.practices.map((p) => `   ${JSON.stringify(p)}`).join(',\n')}\n  ]}`).join(',\n')}\n }\n}\n`
++  return {
++    practices: rowsJson({ ...r.head, counts: r.metrics.classification, servable: r.metrics.servable }, 'practices', r.practices),
++    needMap: needMapText,
++    removed: `${JSON.stringify({ ...r.removed, rows: undefined, reviewedEdgesDropped: undefined }, null, 1).replace(/\n}$/, ',\n "reviewedEdgesDropped": [\n')}${r.removed.reviewedEdgesDropped.map((x) => JSON.stringify(x)).join(',\n')}\n ],\n "rows": [\n${r.removed.rows.map((x) => JSON.stringify(x)).join(',\n')}\n ]\n}\n`,
++    proposals: `rank,id,kind,need,impact,ids,ask,proposal,decision\n${r.proposals.map((p) => [p.rank, p.id, p.kind, p.need, p.impact, p.ids.join(' '), p.ask, p.proposal, ''].map(csvCell).join(',')).join('\n')}\n`,
++    research: j(r.research),
++    artifact: `${JSON.stringify(r.artifact)}\n`,
++    report: report(r),
++  }
++}
++
++/* ------------------------------------------------------------------ the report */
++export function report(r) {
++  const M = r.metrics, n = (x) => Number(x).toLocaleString('en-US')
++  const better = (b, a, lowerIsBetter = true) => (a === b ? 'same' : (lowerIsBetter ? a < b : a > b) ? '**better**' : '**worse**')
++  const fams = r.research.families
++  const sourcesUsed = Object.entries(SOURCES)
++  const top = (need) => r.needMap.needs[need]
++  const prop = r.proposals
++  const byKind = {}; for (const p of prop) byKind[p.kind] = (byKind[p.kind] ?? 0) + 1
++  const evidenceRow = (fam) => { const m = top(fam.id); const g = Object.fromEntries(GRADES.map((x) => [x, m.practices.filter((p) => p.evidence === x).length])); return `| ${fam.label} | ${fam.flips.length} | ${n(m.practices.length)} | ${g.strong} | ${g.moderate} | ${g.emerging} | ${m.archetypes} | ${m.gaps.length ? m.gaps.join(', ') : '–'} |` }
++  return `# AKP brain v2: before and after (J468)
++
++Generated by \`docs/simulation/board/series-b/lib/world/brain-v2.mjs --write\`; do not edit by hand. Brain v2 version \`${r.head.version}\`,
++graph \`${r.head.graph}\` (unchanged), curation \`${r.head.curation}\`. An **overlay**: the admin catalogue, \`graph.json\` and runs 1st–8th are untouched.
++The catalogue owner confirms changes through \`graph/brain-v2/proposals.csv\`. Evidence is a literature summary, not a clinician’s review.
++
++## In one table
++
++| Measure | Before | After | |
++| --- | ---: | ---: | --- |
++| Script rows the brain could offer | ${n(M.rows)} | ${n(M.servable)} | **better** (only real practices) |
++| Business or product terms served (5 needs) | ${M.perNeed.reduce((s, x) => s + x.before.nonWellness, 0)} | ${M.perNeed.reduce((s, x) => s + x.after.nonWellness, 0)} | ${better(M.perNeed.reduce((s, x) => s + x.before.nonWellness, 0), M.perNeed.reduce((s, x) => s + x.after.nonWellness, 0))} |
++| Not-a-practice rows served (5 needs) | ${M.perNeed.reduce((s, x) => s + x.before.notAPractice, 0)} of ${M.perNeed.reduce((s, x) => s + x.before.served, 0)} | ${M.perNeed.reduce((s, x) => s + x.after.notAPractice, 0)} of ${M.perNeed.reduce((s, x) => s + x.after.served, 0)} | ${better(M.perNeed.reduce((s, x) => s + x.before.notAPractice, 0), M.perNeed.reduce((s, x) => s + x.after.notAPractice, 0))} |
++| Not-a-practice rows served (all 125 StateFlips) | ${n(M.allFlips.before.notAPractice)} of ${n(M.allFlips.before.served)} | ${n(M.allFlips.after.notAPractice)} of ${n(M.allFlips.after.served)} | ${better(M.allFlips.before.notAPractice, M.allFlips.after.notAPractice)} |
++| StateFlips with nothing to offer | ${M.allFlips.before.flipsWithNothing} | ${M.allFlips.after.flipsWithNothing} | ${better(M.allFlips.before.flipsWithNothing, M.allFlips.after.flipsWithNothing)} |
++| Word-matched (suspect) script tags the brain can serve | ${M.suspect.servedBefore} | ${M.suspect.servedAfter} | ${better(M.suspect.servedBefore, M.suspect.servedAfter)} |
++| Script tags kept by meaning | ${n(M.tags.scriptTags)} (all, by words) | ${n(M.tags.keptByMeaning)} | **better** (the rest are word matches) |
++| Served practices without a real one-line definition | ${M.templated.servedWithoutRealLineBefore} (5 needs) | ${M.templated.servedWithoutLineAfter} | ${better(M.templated.servedWithoutRealLineBefore, M.templated.servedWithoutLineAfter)} |
++| Orphan practices (no need, no link) | ${n(M.orphans.before)} (script) | ${M.orphans.servableAfter} servable | **better** |
++| Rows with an evidence grade | ${M.evidenceGraded.before} | ${n(M.evidenceGraded.after)} | **better** |
++| Rows with a contraindication label | ${n(M.contraindication.before)} (rules) | ${n(M.contraindication.after)} (rules + research) | **better** |
++| Contraindicated practices offered after a person names the condition | ${M.perNeed.reduce((s, x) => s + Object.values(x.before.contraindicated).reduce((a, b) => a + b, 0), 0)} | ${M.perNeed.reduce((s, x) => s + Object.values(x.after.contraindicatedWhenDeclared).reduce((a, b) => a + b, 0), 0)} | ${better(M.perNeed.reduce((s, x) => s + Object.values(x.before.contraindicated).reduce((a, b) => a + b, 0), 0), M.perNeed.reduce((s, x) => s + Object.values(x.after.contraindicatedWhenDeclared).reduce((a, b) => a + b, 0), 0))} |
++| Reviewed need edges still used | ${M.reviewedEdges.total} | ${M.reviewedEdges.kept} | dropped ${M.reviewedEdges.total - M.reviewedEdges.kept}: they pointed at concepts or business terms |
++| Duplicate rows folded | 0 | ${M.duplicates.rows} (${M.duplicates.groups} groups) | **better** |
++
++The before column is the coach chat artifact as published under J467 (reviewed edges first, then StateFlip tags by words, up to 14).
++“Contraindicated offered” counts, for each of the five needs and each of the seven conditions, the offered practices that
++condition rules out; before, nothing filtered them.
++
++## The three problems named in the request
++
++| Need | Row | Offered before | Offered after | Why |
++| --- | --- | --- | --- | --- |
++${M.named.map((x) => `| ${x.need} | ${x.name} (${x.id}) | ${x.before ? 'yes' : 'no'} | ${x.after ? 'yes' : '**no**'} | ${x.why} |`).join('\n')}
++
++## Coverage per need family
++
++| Family | Before: rows offered | of which real practices | After: practices | Strong or moderate | Practice types | |
++| --- | ---: | ---: | ---: | ---: | ---: | --- |
++${fams.map((f) => { const c = M.coverage[f.id]; return `| ${f.label} | ${c.before} | ${c.beforeRealPractices} | ${c.after} | ${c.afterStrongOrModerate} | ${c.types} | ${better(c.beforeRealPractices, c.after, false)} |` }).join('\n')}
++
++## Contraindications, per condition (five needs, offered lists)
++
++| Condition | Before (no filter) | After, condition not said | After, condition said |
++| --- | ---: | ---: | ---: |
++${Object.keys(M.perNeed[0].before.contraindicated).map((c) => `| ${c} | ${M.perNeed.reduce((s, x) => s + x.before.contraindicated[c], 0)} | ${M.perNeed.reduce((s, x) => s + x.after.contraindicated[c], 0)} | ${M.perNeed.reduce((s, x) => s + x.after.contraindicatedWhenDeclared[c], 0)} |`).join('\n')}
++
++After, more offered practices carry a label when nothing is said, because the list is now real breathing and movement
++practice (the rules flag most breathing for asthma). The brain removes them the moment a person names the condition (coach
++chat: detected in their message or noted by the AI with a tool); before, there was no way to.
++
++## Classification of the ${n(M.rows)} script practices
++
++| Type | Rows | What it means |
++| --- | ---: | --- |
++| Real practice | ${n(M.classification.practice)} | something a person does; ${n(M.servable)} self-guided and offered, the rest unsafe, clinician-only or without evidence |
++| Concept or framework | ${n(M.classification.concept)} | objectives, states, script building blocks, frameworks, whole courses |
++| Non-wellness term | ${n(M.classification.nonWellness)} | business, marketing or product words |
++| Duplicate | ${n(M.classification.duplicate)} | same practice as another row |
++
++${Object.entries(M.kinds).map(([k, v]) => `\`${k}\` ${v}`).join(' · ')}
++
++Offered practices by evidence: strong ${M.byEvidence.strong}, moderate ${M.byEvidence.moderate}, emerging ${M.byEvidence.emerging}, none ${M.byEvidence.none}.
++
++## Per need: top practices, before vs after
++
++${M.perNeed.map((x) => `### ${fams.find((f) => f.id === x.need).label} (${x.flip})
++
++| # | Before | After (evidence) |
++| ---: | --- | --- |
++${Array.from({ length: 8 }, (_, i) => `| ${i + 1} | ${x.before.names[i] ?? '–'}${x.before.ids[i] && r.practices.find((p) => p.id === x.before.ids[i]).type !== 'practice' ? ` *(${r.practices.find((p) => p.id === x.before.ids[i]).type})*` : ''} | ${x.after.ids[i] ? `${x.after.names[i]} (${top(x.need).practices.find((p) => p.id === x.after.ids[i]).evidence})` : '–'} |`).join('\n')}
++
++Before: ${x.before.notAPractice} of ${x.before.served} not a practice, ${x.before.nonWellness} business terms. After: ${x.after.notAPractice} of ${x.after.served}, ${x.after.nonWellness}.`).join('\n\n')}
++
++## Evidence per need family (research summary)
++
++| Family | StateFlips | Practices | Strong | Moderate | Emerging | Types | Missing first-line type |
++| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
++${fams.map(evidenceRow).join('\n')}
++
++${fams.slice(0, 5).map((f) => `- **${f.label}.** ${f.summary} *Refer:* ${f.refer}`).join('\n')}
++- **Other families.** ${fams.slice(5).map((f) => `${f.label}: ${f.summary}`).join(' ')}
++
++## What is still uncertain
++
++- Evidence grades are ours, from the sources in \`research.json\`; ${sourcesUsed.filter(([, s]) => s.verified === 'no').length} of ${sourcesUsed.length} sources were **not** re-checked this session and are marked as assumptions; no clinician has reviewed any of it.
++- Grades are for the practice type; a single script may be better or worse than its type.
++- The safety screen’s contraindication rules (\`safetyScreen.ts\`) are still regexes over names; research labels add ${n(M.contraindication.after - M.contraindication.before)} rows but are not clinical review.
++- Simulated outcomes (${M.simulated.practices} lead practices, ${n(M.simulated.chapters)} chapters, runs 1st–8th: ${Object.entries(M.simulated.byLabel).sort().map(([k, v]) => `${k} ${v}`).join(', ')}) come from a model of people whose gain is set per persona, not per practice; ${M.simulated.helpedConcepts} of the “helped” leads are concepts, so they cannot judge a practice. They only break ties (±0.01).
++- ${prop.filter((p) => p.kind === 'classify').length} rows were classified with low confidence and are on the review list.
++- Paced breathing is labelled for asthma to match the app’s rule; gentle breathing retraining is used in asthma care, so this may be stricter than needed (a clinician question on the review list).
++- The 9b judge notes are n=3 and informed the design (name practices plainly; reconnecting for withdrawal-type low mood), not the ranking.
++
++## Review list for the catalogue owner
++
++\`graph/brain-v2/proposals.csv\`: **${n(prop.length)} items**, ranked by impact (core need +100, reviewed edge +80, business terms +150).
++By kind: ${Object.entries(byKind).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}.
++
++| # | Kind | Need | Ask | Brain v2 proposes |
++| ---: | --- | --- | --- | --- |
++${prop.slice(0, 15).map((p) => `| ${p.rank} | ${p.kind} | ${p.need || '–'} | ${p.ask.replace(/\|/g, '/')} | ${p.proposal.replace(/\|/g, '/')} |`).join('\n')}
++
++## Files
++
++\`graph/brain-v2/\`: \`practices.json\` (every script row, enriched), \`need-map.json\` (need family → ranked practices), \`removed.json\`
++(what the brain leaves out and why, plus the reviewed edges it drops), \`proposals.csv\`, \`research.json\` (families, practice types,
++sources), \`SCHEMA.md\`. The coach chat artifact reads \`docs/prototypes/coach-chat-artifact/catalogue.json\`, generated from the same build.
++`
++}
++
++/* ------------------------------------------------------------------ CLI */
++const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
++if (isMain) {
++  const { createServer } = await import('vite')
++  const server = await createServer({ root: ROOT, configFile: resolve(ROOT, 'vite.config.ts'), logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom' })
++  let akps, safety
++  try { akps = (await server.ssrLoadModule('/src/admin/data/akps.ts')).akps(); safety = await server.ssrLoadModule('/src/admin/data/safetyScreen.ts') } finally { await server.close() }
++  const r = build(akps, safety, loadInputs())
++  const out = serialize(r)
++  console.log(`brain v2 ${r.head.version}: ${r.metrics.servable} offered of ${r.metrics.rows}; ${r.proposals.length} proposals`)
++  if (process.argv.includes('--check')) {
++    const bad = Object.entries(out).filter(([k, v]) => !existsSync(FILES[k]) || readFileSync(FILES[k], 'utf8') !== v).map(([k]) => k)
++    console.log(bad.length ? `brain v2: DIFFERS (${bad.join(', ')}; run --write)` : 'brain v2: identical')
++    process.exit(bad.length ? 1 : 0)
++  }
++  mkdirSync(DIR, { recursive: true }); mkdirSync(dirname(FILES.report), { recursive: true })
++  for (const [k, v] of Object.entries(out)) writeFileSync(FILES[k], v)
++}
+diff --git a/src/admin/data/simulation/brainV2.test.ts b/src/admin/data/simulation/brainV2.test.ts
+new file mode 100644
+index 0000000..882bf42
+--- /dev/null
++++ b/src/admin/data/simulation/brainV2.test.ts
+@@ -0,0 +1,79 @@
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { describe, expect, it } from 'vitest'
++import { akps } from '../akps'
++import * as safety from '../safetyScreen'
++
++/**
++ * Brain v2 (J468): an overlay that classifies the 1,147 script practices by meaning and ranks them per need. The files
++ * are what the builder writes today, it is deterministic, it never serves a business term or a contraindicated practice,
++ * and it leaves graph.json (what runs 1st–8th read) alone.
++ */
++const root = resolve(__dirname, '../../../..')
++// oxlint-disable-next-line no-explicit-any
++type Any = any
++const lib = async (): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world/brain-v2.mjs')).href)
++
++describe('brain v2 (J468)', async () => {
++  const B = await lib()
++  const r = B.build(akps(), safety, B.loadInputs())
++  const out = B.serialize(r)
++
++  it('every file is what the builder writes today (run lib/world/brain-v2.mjs --write)', () => {
++    for (const [k, v] of Object.entries(out)) expect(readFileSync(B.FILES[k], 'utf8'), `${k} is stale: run brain-v2.mjs --write`).toBe(v)
++  })
++
++  it('is deterministic and classifies all 1,147 script practices into the four types', () => {
++    expect(B.serialize(B.build(akps(), safety, B.loadInputs()))).toEqual(out)
++    const c = r.metrics.classification
++    expect(c.practice + c.concept + c.nonWellness + c.duplicate).toBe(1147)
++    expect(r.practices.every((p: Any) => ['practice', 'concept', 'non-wellness', 'duplicate'].includes(p.type) && p.rule)).toBe(true)
++  })
++
++  it('every offered practice has a plain line, an evidence grade, minutes and a need; no business term is ever offered', () => {
++    const served = r.practices.filter((p: Any) => p.servable)
++    expect(served.length).toBeGreaterThan(200)
++    for (const p of served) {
++      expect(p.type).toBe('practice')
++      expect(p.kind).toBe('self-guided')
++      expect(p.line && p.plain && p.evidence && p.minutes > 0, p.id).toBeTruthy()
++      expect(Object.keys(p.needs).length).toBeGreaterThan(0)
++    }
++    const P = new Map(r.practices.map((p: Any) => [p.id, p]))
++    for (const [fam, m] of Object.entries(r.needMap.needs) as [string, Any][]) {
++      expect(m.practices.length, fam).toBeGreaterThanOrEqual(5)
++      expect(m.practices.every((x: Any) => (P.get(x.id) as Any).servable && (P.get(x.id) as Any).type !== 'non-wellness'), fam).toBe(true)
++    }
++    expect(r.metrics.allFlips.after.nonWellness).toBe(0)
++    expect(r.metrics.allFlips.after.notAPractice).toBe(0)
++  })
++
++  it('fixes the named problems: no Call to Action, Goal Setting or Feedback Mechanism for low mood; no Three good things for sleep', () => {
++    const ids = (need: string) => r.needMap.needs[need].practices.map((x: Any) => x.id)
++    for (const id of ['WS-F8', 'WS-F16', 'WS-F15']) expect(ids('low-mood')).not.toContain(id)
++    expect(ids('sleep')).not.toContain('WS-TQ016')
++    expect(ids('low-mood')).toContain('WS-TQ016')
++    expect(r.needMap.needs['low-mood'].offer[0]).toBe('WS-TQ040')
++    expect(r.needMap.needs.sleep.offer[0]).toBe('WS-TQ031')
++  })
++
++  it('maps all 125 StateFlips to a need family, and the artifact catalogue offers practices for each', () => {
++    expect(Object.keys(r.needMap.flipFamily)).toHaveLength(125)
++    for (const f of r.artifact.stateflips) expect(r.artifact.needMap[f.family]?.length, f.id).toBeGreaterThanOrEqual(5)
++  })
++
++  it('contraindications reuse safetyScreen.ts and a named condition removes every practice it rules out', () => {
++    const asthmaByRule = r.practices.filter((p: Any) => p.contra.some((c: Any) => c.condition === 'asthma' && c.source.startsWith('rule')))
++    expect(asthmaByRule.every((p: Any) => safety.CONTRA_RULES.asthma.test(`${p.name} ${p.catalogue.description}`))).toBe(true)
++    for (const x of r.metrics.perNeed) for (const v of Object.values(x.after.contraindicatedWhenDeclared)) expect(v).toBe(0)
++    for (const p of Object.values(r.artifact.practices) as Any[]) expect(Array.isArray(p.c)).toBe(true)
++  })
++
++  it('leaves what runs 1st–8th read untouched: graph.json is the version the quality audit recorded', () => {
++    const graph = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/series-b/graph/graph.json'), 'utf8'))
++    const quality = JSON.parse(readFileSync(resolve(root, 'docs/simulation/board/series-b/graph/quality.json'), 'utf8'))
++    expect(r.head.graph).toBe(graph.version)
++    expect(quality.graph).toBe(graph.version)
++  })
++})

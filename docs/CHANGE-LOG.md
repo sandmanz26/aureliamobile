@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-22 — AKP brain v2: an overlay for the AI brain, before/after report (U358, J468)
+
+- U358 / J468: `docs/simulation/board/series-b/lib/world/brain-v2.mjs` and `brain-v2-research.mjs`, `series-b/graph/brain-v2/` (practices, need-map, removed, proposals.csv, research, SCHEMA), the coach chat artifact source on brain v2 (`docs/prototypes/coach-chat-artifact/`), `docs/reports/akp-brain-v2/` (REPORT.md, PDF), `src/admin/data/simulation/brainV2.test.ts`. An overlay: akps.ts, the generated sources, graph.json and runs 1st–8th unchanged; no app code, no flag. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-22 — Iteration 9b: the coach played by an LLM agent, exploratory (U357, J466)
 
 - U357 / J466: `docs/simulation/board/series-b/ai-coach/` (prompt-v1, saved AI replies, both arms, gate, cost, blind judge), pre-registration `series-b/prereg/J466-9b-ai-coach.md`, admin page `/admin/simulation/9b` behind `RELEASES.sim9b` (staging only) with a link in the Simulation Board header, `src/admin/data/simulation/iteration9b.*`, screenshots `docs/reports/9b/`. The 1st–9th and the consumer app unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
