@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J465 | 2026-12-22 | [AI gap audit: the product owner's P0 decisions, effort in agent time (no code)](J465-ai-gap-audit-p0-decisions.md) | The product owner | none |
 | J464 | 2026-12-22 | [AI gap audit: what is still missing for real users (no code)](J464-ai-gap-audit.md) | The product owner | none |
 | J463 | 2026-12-22 | [Iteration pipeline speed-ups: map-check skip, step cache and run logs, parallel checks, memory, drafted records, highlights](J463-iteration-pipeline-speed-ups.md) | The product owner | U356 |
 | J462 | 2026-12-22 | [Personas: a simpler directory and a layered persona detail](J462-persona-directory-simplified.md) | The product owner | U355 |

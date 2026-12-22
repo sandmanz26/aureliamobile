@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-22 — AI gap audit: P0 decisions, effort in agent time (J465)
+
+- J465: `docs/reports/ai-gap-audit-2026-12-22.md` updated (Decisions section and column, agent-time effort with people and calendar dependencies apart, Indonesian items out of scope, a Backlog list, critical path revised) and the records. Docs only, no code; no flag changed. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-22 — AI gap audit (J464)
 
 - J464: `docs/reports/ai-gap-audit-2026-12-22.md` (new) and the records. Docs only, no code; no flag changed. Branches: `web_app`, `admin_cms`; not `web_prod`.
