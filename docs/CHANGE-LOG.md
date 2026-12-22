@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-22 — Persona app behaviour toward human: banners, re-finding, slow network, text size, thumb zones (U354, J461)
+
+- U354 (J461): simulation model, skill, tests and generated reports only, `web_app` and `admin_cms`; not `web_prod`. Behaviours from traits, age and the map's new geometry (`map.mjs` keeps element positions and sizes), U14–U20, ten app metrics, 17 attribute rows per persona; the app dry run re-run (not the 9th), U5 2 → 3 and not decided. Consumer app and mobile layout untouched.
+
 ### 2026-12-22 — Persona character sheet on the Simulation Board (U353, J460)
 
 - U353 (J460): admin Simulation Board only, `web_app` and `admin_cms`; not `web_prod` (staging only behind `RELEASES.personaSheet`). A Character sheet per persona: portrait, Big Five bars and radar, Personality, AI interaction, App use, Texting style, Life and routine, Status in a chosen iteration, compare two; each stat with meaning and source. Read by `personaSheet.ts` from the persona files; no simulation number changed. Consumer app and mobile layout untouched.

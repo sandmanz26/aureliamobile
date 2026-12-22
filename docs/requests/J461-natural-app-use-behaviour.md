@@ -78,7 +78,7 @@ naturalness gate 0, panel targets met, `map.mjs --check` matches, `npm run check
 
 See `docs/reports/app-explore/app-dry/README.md` (J461 section) for the metrics before → after. Gates A1–A7 0; U1–U4,
 U6–U20 0 on every seed; **U5 3** (was 2: Arjun devapp1 10 of 12, Sofia devapp1 10 of 11, Tomás devapp2 10 of 12).
-Identical with 0 and 2 workers. RESULTS_PART2
+Identical with 0 and 2 workers. `map.mjs --check` matched on the first read (53 screens, 30 routes, 768 elements, 455 edges). Naturalness gate 9 runs, 0 findings, `seeds.json` identical; report identical; audit 279/279 identical (1st to 8th untouched); page probe 597/597; real-app panel route agreement **1.00** (≥ 0.90), taps found by name **0.902** (≥ 0.80; was 0.986), screens per person-day Δ **0.00** (±1); board screenshots at 1440 and 375 taken after any loading skeleton and a blank lazy screen. `npm run typecheck`, `npm run lint`, the vitest suite and the build pass.
 
 **U5, reported, not decided.** Perfect sessions fell from 60.1% to 57.1% (slips, re-taps and re-find guesses add
 detours where there is a cause), but the peek at Progress adds short perfect sessions (Home, Progress, leave), and
@@ -88,7 +88,7 @@ and how U5 should judge habit users, are the product owner's decisions; nothing 
 
 ## Commits
 
-See `docs/UPDATE-LOG.md` U354.
+`61b0c55` (code, data, skill, tests, request file); the records commit after it. See `docs/UPDATE-LOG.md` U354.
 
 ## Open questions
 
