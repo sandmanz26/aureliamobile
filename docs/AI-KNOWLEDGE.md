@@ -1,6 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J458** · updated 21 Dec 2026
+**Covers up to J459** · updated 22 Dec 2026
+
+- **J459 / U352:** Simulation Board → persona → Character sheet (staging, `RELEASES.personaSheet`), built from the persona files by `src/admin/data/simulation/personaSheet.ts`; natural-use fields render generically, so a new field needs no code (add a GLOSSARY meaning if wanted).
 
 The short, current working knowledge for any AI (or developer) picking this up.
 Read this, then `docs/HANDOFF.md` ("Start here for a new agent", then §4 for
