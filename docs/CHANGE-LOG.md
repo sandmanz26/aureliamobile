@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-22 — Personas: a directory and a layered persona detail (U355, J462)
+
+- U355 (J462): admin only, staging only (`RELEASES.personaSheet`), `web_app` and `admin_cms`; not `web_prod`. New page `/admin/simulation/personas` (menu entry and a link on the Simulation Board) replaces the character-sheet dialog: directory with search, filters and sort; detail with a summary, groups collapsed by default and Expert view; plain source words. No data or number changed; consumer app and mobile layout untouched.
+
 ### 2026-12-22 — Persona app behaviour toward human: banners, re-finding, slow network, text size, thumb zones (U354, J461)
 
 - U354 (J461): simulation model, skill, tests and generated reports only, `web_app` and `admin_cms`; not `web_prod`. Behaviours from traits, age and the map's new geometry (`map.mjs` keeps element positions and sizes), U14–U20, ten app metrics, 17 attribute rows per persona; the app dry run re-run (not the 9th), U5 2 → 3 and not decided. Consumer app and mobile layout untouched.

@@ -1,0 +1,1011 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 1b888cb..ee26856 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -100,6 +100,7 @@ const AdminPilotPage = lazy(() => import('./admin/pages/PilotPage').then((m) =>
+ const PilotPage = lazy(() => import('./pilot/PilotPage'))
+ const PilotCheckInPage = lazy(() => import('./pilot/PilotCheckInPage'))
+ const AppExplorationPage = lazy(() => import('./admin/pages/AppExplorationPage').then((m) => ({ default: m.AppExplorationPage })))
++const SimulationPersonasPage = lazy(() => import('./admin/pages/SimulationPersonasPage').then((m) => ({ default: m.SimulationPersonasPage })))
+ const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
+ const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
+ const PredictionsPage = lazy(() => import('./admin/pages/brain/PredictionsPage').then((m) => ({ default: m.PredictionsPage })))
+@@ -350,6 +351,8 @@ export default function App() {
+             {RELEASES.wellnessSim && <Route path="wellness-simulator" element={<WellnessSimPage />} />}
+             {/* U292 (J398): staging only (RELEASES). */}
+             {RELEASES.simulationBoard && <Route path="simulation" element={<SimulationBoardPage />} />}
++            {/* U355 (J462): the persona directory and layered detail; staging only. */}
++            {RELEASES.simulationBoard && RELEASES.personaSheet && <Route path="simulation/personas" element={<SimulationPersonasPage />} />}
+             {/* U344 (J451): app exploration preparation, its own page; same staging-only gate. */}
+             {RELEASES.simulationBoard && <Route path="app-exploration" element={<AppExplorationPage />} />}
+             {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
+diff --git a/src/admin/AdminLayout.tsx b/src/admin/AdminLayout.tsx
+index 293b876..221d905 100644
+--- a/src/admin/AdminLayout.tsx
++++ b/src/admin/AdminLayout.tsx
+@@ -407,6 +407,7 @@ const NAV2: NavGroup[] = [
+     items: [
+       ...(RELEASES.stateFlips ? [{ to: '/admin/stateflips', label: 'StateFlips', flag: 'adminStateFlips', hint: 'The product: a bad state turned into a good one. Sleep in full and all 125 StateFlips' }] : []),
+       ...(RELEASES.simulationBoard ? [{ to: '/admin/simulation', label: 'Simulation Board', flag: 'admin', hint: 'Iteration 1st: 10 simulated people through every chapter, with the chat replayed per chapter and what the AI brain did behind it' }] : []),
++      ...(RELEASES.simulationBoard && RELEASES.personaSheet ? [{ to: '/admin/simulation/personas', label: 'Personas', flag: 'admin', hint: 'The made-up people of the Simulation Board: search, filter, a plain summary of each and every attribute one tap deeper' }] : []),
+       ...(RELEASES.simulationBoard ? [{ to: '/admin/app-exploration', label: 'App exploration · prep', flag: 'admin', hint: 'Preparation, not an iteration: the real app replaying a dry run, the app map and the readiness list' }] : []),
+       ...(RELEASES.checkinPilot ? [{ to: '/admin/pilot', label: 'Real check-in pilot', flag: 'admin', hint: 'The invite-only pilot on staging: invite codes, real check-ins (pseudonymous), the learning loop on real data, the pre-registered plan. Needs the pilot admin token' }] : []),
+       ...(RELEASES.causalAiDoc ? [{ to: '/admin/causal-ai', label: 'Causal AI & AKPs', flag: 'admin', hint: 'How the AI brain learns which AKPs help: the causal chain, the loop, lead-only credit, what we can and cannot say, live numbers' }] : []),
+diff --git a/src/admin/data/simulation/personaDirectory.test.ts b/src/admin/data/simulation/personaDirectory.test.ts
+new file mode 100644
+index 0000000..a9443de
+--- /dev/null
++++ b/src/admin/data/simulation/personaDirectory.test.ts
+@@ -0,0 +1,62 @@
++import { describe, expect, it } from 'vitest'
++import { buildPersonaSheet, type PersonaSheet } from './personaSheet'
++import { ageBand, compareByGroup, directoryRow, filterRows, groupsOf, sourceKind, summaryOf } from './personaDirectory'
++import type { SimData } from './simulation'
++import RAW from './seriesB-iteration8a1.json'
++
++const d = RAW as unknown as SimData
++const IT = { id: 'series-b-iteration-8a1', label: 'Iteration 8th, attempt 1' }
++const sheets = d.personas.map((p) => buildPersonaSheet(p, IT))
++const keysOf = (s: PersonaSheet) => s.panels.flatMap((p) => p.stats.map((x) => `${p.id}:${x.key}`)).sort()
++
++describe('persona directory and layered detail (J462)', () => {
++  it('drops no attribute: every stat of the sheet sits in exactly one group', () => {
++    for (const s of sheets) {
++      const groups = groupsOf(s)
++      const grouped = groups.flatMap((g) => g.parts.flatMap((p) => p.stats.map((x) => `${p.id}:${x.key}`))).sort()
++      expect(grouped).toEqual(keysOf(s))
++      expect(groups.reduce((n, g) => n + g.count, 0)).toBe(grouped.length)
++      for (const g of groups) expect(g.summary.length).toBeGreaterThan(0)
++    }
++  })
++
++  it('stays generic: a new panel or a new attribute row still appears, in a group', () => {
++    const s = sheets[0]
++    const extra: PersonaSheet = {
++      ...s,
++      panels: [...s.panels, { id: 'use-newgroup', title: 'New group', stats: [{ key: 'newgroup.knob', label: 'Knob', value: '3', source: 'A-use' }] }, { id: 'later', title: 'Later', stats: [{ key: 'x', label: 'X', value: '1', source: 'A-x' }] }],
++    }
++    const g = groupsOf(extra)
++    expect(g.find((x) => x.id === 'app')!.parts.some((p) => p.id === 'use-newgroup')).toBe(true)
++    expect(g.find((x) => x.id === 'later')!.count).toBe(1)
++  })
++
++  it('names sources in plain words', () => {
++    expect(sourceKind('measured · Iteration 8th')).toBe('measured')
++    expect(sourceKind('seriesB-report')).toBe('measured')
++    expect(sourceKind('Brysbaert 2019')).toBe('research')
++    expect(sourceKind('WCAG 2.1 1.4.4 (share assumed)')).toBe('research')
++    expect(sourceKind('A-psych')).toBe('assumption')
++    expect(sourceKind('J448 persona-psychology.json')).toBe('assumption')
++  })
++
++  it('summarises in plain words and big numbers, copied from the sheet', () => {
++    const maya = d.personas.find((p) => p.id === 'maya')!
++    const s = buildPersonaSheet(maya, IT)
++    const sm = summaryOf(s, maya.start)
++    expect(sm.who).toContain(String(maya.age))
++    expect(sm.tiles.find((t) => t.label === 'Reached')!.value).toBe(`${maya.end.ch} of ${maya.plan.flipChapter}`)
++    expect(sm.now).toContain(s.status.label)
++  })
++
++  it('filters, sorts and compares', () => {
++    const rows = d.personas.map((p, i) => directoryRow(p, sheets[i]))
++    expect(filterRows(rows, { q: '', need: '', status: '', band: '' }, 'age').map((r) => r.age)).toEqual([...rows.map((r) => r.age)].sort((a, b) => a - b))
++    expect(filterRows(rows, { q: 'maya', need: '', status: '', band: '' }, 'name').map((r) => r.id)).toEqual(['maya'])
++    expect(filterRows(rows, { q: '', need: '', status: '', band: '45+' }, 'name').every((r) => r.age >= 45)).toBe(true)
++    expect(ageBand(29)).toBe('under 30')
++    const cmp = compareByGroup(sheets[0], sheets[1])
++    expect(cmp.some((r) => !r.same)).toBe(true)
++    expect(cmp.find((r) => r.label === 'Openness')).toBeTruthy()
++  })
++})
+diff --git a/src/admin/data/simulation/personaDirectory.ts b/src/admin/data/simulation/personaDirectory.ts
+new file mode 100644
+index 0000000..420bbc1
+--- /dev/null
++++ b/src/admin/data/simulation/personaDirectory.ts
+@@ -0,0 +1,187 @@
++/**
++ * J462 / U355: the persona directory and the layered persona detail (Admin → Simulation → Personas, staging only).
++ *
++ * Pure view model on top of personaSheet.ts. It copies no number and changes none: every Stat the sheet builds lands in
++ * exactly one group here (tested in personaDirectory.test.ts), so a new attribute row in a natural-use file still
++ * appears without code, in its group's expert layer. What this file adds is words: plain group names, a one-line
++ * summary per group, a five-line summary on top and plain source words ("assumption" / "measured" / "research").
++ */
++import type { Persona } from './simulation'
++import type { Panel, PersonaSheet, Stat, StatusKind } from './personaSheet'
++
++/* ---------------------------------------------------------------- source in plain words */
++
++export type SourceKind = 'measured' | 'research' | 'assumption'
++export const SOURCE_WORD: Record<SourceKind, string> = { measured: 'measured', research: 'research', assumption: 'assumption' }
++export const SOURCE_HELP: Record<SourceKind, string> = {
++  measured: 'Counted in the simulated run of the chosen iteration',
++  research: 'Taken from published research or a standard',
++  assumption: 'Chosen by the team, not measured',
++}
++
++/** "measured · …" and the report are measured; a citation with a year (not a J-number) is research; the rest assumed. */
++export function sourceKind(code: string): SourceKind {
++  if (code.startsWith('measured') || code === 'seriesB-report') return 'measured'
++  const noJ = code.replace(/\bJ\d{3,}\b/g, '')
++  if (/\b(1[89]|20)\d{2}\b/.test(noJ) || /\bWCAG\b/.test(noJ)) return 'research'
++  return 'assumption'
++}
++
++/* ---------------------------------------------------------------- groups */
++
++export interface Group { id: string; title: string; summary: string; parts: Panel[]; count: number }
++
++/** Plain names and order. A panel id not listed becomes its own group (so a new panel is never lost). */
++const GROUP_OF: Record<string, string> = { status: 'now', personality: 'personality', ai: 'ai', use: 'app', texting: 'texting', life: 'life' }
++const GROUP_TITLE: Record<string, string> = {
++  now: 'How they are doing now',
++  personality: 'Personality',
++  ai: 'With the AI coach',
++  app: 'How they use the app',
++  texting: 'How they text',
++  life: 'Daily life',
++}
++const ORDER = ['now', 'personality', 'ai', 'app', 'texting', 'life']
++
++const findStat = (s: PersonaSheet, key: string): Stat | undefined => {
++  for (const p of s.panels) for (const x of p.stats) if (x.key === key || x.key.endsWith(`.${key}`)) return x
++  return undefined
++}
++const val = (s: PersonaSheet, key: string) => findStat(s, key)?.value
++
++const TRAIT_WORD: Record<string, [string, string]> = {
++  O: ['curious', 'prefers the familiar'],
++  C: ['organised', 'easy-going about routine'],
++  E: ['outgoing', 'quiet'],
++  A: ['agreeable', 'pushes back'],
++  N: ['worries easily', 'calm under stress'],
++}
++/** The two traits furthest from average, in words. */
++export function traitWords(s: PersonaSheet): string {
++  const far = [...s.bigFive].sort((a, b) => Math.abs(b.v - 50) - Math.abs(a.v - 50)).slice(0, 2)
++  return far.map((t) => TRAIT_WORD[t.k]?.[t.v >= 50 ? 0 : 1] ?? t.label).join(', ')
++}
++
++function groupSummary(id: string, s: PersonaSheet, parts: Panel[]): string {
++  const join = (xs: (string | undefined | false)[]) => xs.filter(Boolean).join(' · ')
++  switch (id) {
++    case 'now': return join([s.status.label, val(s, 'reached') && `chapter ${val(s, 'reached')}`, val(s, 'mood') && `mood ${val(s, 'mood')}`])
++    case 'personality': return join([s.mbti ?? undefined, traitWords(s)])
++    case 'ai': return join([val(s, 'aiTrust') && `trusts AI ${val(s, 'aiTrust')}`, val(s, 'triggers') && `stops on ${val(s, 'triggers')}`])
++    case 'app': return join([val(s, 'readShare') && `reads ${val(s, 'readShare')} of a screen`, val(s, 'waitBudgetS') && `waits ${val(s, 'waitBudgetS')}`, val(s, 'abandonPerFlowStep') && `leaves half-way ${val(s, 'abandonPerFlowStep')}`])
++    case 'texting': return join([val(s, 'voice.line'), val(s, 'wordsMedian') && `${val(s, 'wordsMedian')} a message`])
++    case 'life': return join([val(s, 'routine')])
++    default: return parts.flatMap((p) => p.stats).slice(0, 2).map((x) => `${x.label} ${x.value}`).join(' · ')
++  }
++}
++
++/** Every panel of the sheet, in one of the plain groups. Nothing is dropped: `count` adds up to every stat. */
++export function groupsOf(s: PersonaSheet): Group[] {
++  const by = new Map<string, Panel[]>()
++  for (const p of s.panels) {
++    const g = GROUP_OF[p.id] ?? (p.id.startsWith('use-') ? 'app' : p.id)
++    by.set(g, [...(by.get(g) ?? []), p])
++  }
++  const ids = [...ORDER.filter((g) => by.has(g)), ...[...by.keys()].filter((g) => !ORDER.includes(g))]
++  return ids.map((id) => {
++    const parts = by.get(id)!
++    return { id, title: GROUP_TITLE[id] ?? parts[0].title, summary: groupSummary(id, s, parts) || `${parts.length} part${parts.length > 1 ? 's' : ''}`, parts, count: parts.reduce((n, p) => n + p.stats.length, 0) }
++  })
++}
++
++/* ---------------------------------------------------------------- summary on top */
++
++export interface Tile { label: string; value: string; help: string }
++export interface Summary { who: string; app: string; talk: string; now: string; tiles: Tile[] }
++
++export function summaryOf(s: PersonaSheet, start: string): Summary {
++  const now = [s.status.label, val(s, 'reached') && `reached chapter ${val(s, 'reached')}`, val(s, 'played') && `${val(s, 'played')} played`].filter(Boolean).join(', ')
++  const app = [
++    val(s, 'readShare') && `Reads ${val(s, 'readShare')} of the words on a screen`,
++    val(s, 'tap') && `taps a suggested reply ${val(s, 'tap')} of the time`,
++    val(s, 'waitBudgetS') && `waits ${val(s, 'waitBudgetS')} for a slow screen`,
++  ].filter(Boolean).join(', ')
++  const talk = [val(s, 'voice.line'), val(s, 'wordsMedian') && `About ${val(s, 'wordsMedian')} a message`, val(s, 'note')].filter(Boolean).join('. ')
++  const mood = s.mood.length ? `${s.mood[0]} → ${s.mood[s.mood.length - 1]}` : '–'
++  return {
++    who: `${s.age}, ${s.job.toLowerCase()}. ${start}`,
++    app: app ? `${app}.` : 'No app-use file for this persona.',
++    talk,
++    now: `${now}.`,
++    tiles: [
++      { label: 'Reached', value: val(s, 'reached') ?? '–', help: 'Chapter reached of the plan, in this iteration' },
++      { label: 'Mood', value: mood, help: 'After-chapter check-in, first → last, 0–10' },
++      { label: 'Trust in AI', value: val(s, 'aiTrust') ?? val(s, 'trust') ?? '–', help: 'How much they believe the coach' },
++      { label: 'Patience', value: val(s, 'waitBudgetS') ?? '–', help: 'Waits this long for a slow screen before leaving' },
++    ],
++  }
++}
++
++/* ---------------------------------------------------------------- directory */
++
++export type AgeBand = 'under 30' | '30–44' | '45+'
++export const ageBand = (age: number): AgeBand => (age < 30 ? 'under 30' : age < 45 ? '30–44' : '45+')
++
++export interface DirectoryRow {
++  id: string
++  name: string
++  age: number
++  band: AgeBand
++  who: string
++  need: string
++  status: StatusKind
++  statusLabel: string
++  reached: number
++  of: number
++  moodChange: number | null
++  stats: { label: string; value: string }[]
++}
++
++export function directoryRow(p: Persona, s: PersonaSheet): DirectoryRow {
++  const sm = summaryOf(s, p.start)
++  return {
++    id: p.id,
++    name: p.name,
++    age: p.age,
++    band: ageBand(p.age),
++    who: `${p.job} · ${traitWords(s)}`,
++    need: s.need,
++    status: s.status.kind,
++    statusLabel: s.status.label,
++    reached: p.end.ch,
++    of: p.plan.flipChapter,
++    moodChange: s.mood.length > 1 ? s.mood[s.mood.length - 1] - s.mood[0] : null,
++    stats: sm.tiles.map((t) => ({ label: t.label, value: t.value })),
++  }
++}
++
++export type SortKey = 'name' | 'age' | 'progress' | 'mood'
++export interface Filter { q: string; need: string; status: string; band: string }
++
++export function filterRows(rows: DirectoryRow[], f: Filter, sort: SortKey): DirectoryRow[] {
++  const q = f.q.trim().toLowerCase()
++  const out = rows.filter((r) =>
++    (!q || `${r.name} ${r.who} ${r.need}`.toLowerCase().includes(q)) &&
++    (!f.need || r.need === f.need) &&
++    (!f.status || r.status === f.status) &&
++    (!f.band || r.band === f.band))
++  const cmp: Record<SortKey, (a: DirectoryRow, b: DirectoryRow) => number> = {
++    name: (a, b) => a.name.localeCompare(b.name),
++    age: (a, b) => a.age - b.age,
++    progress: (a, b) => b.reached / Math.max(1, b.of) - a.reached / Math.max(1, a.of),
++    mood: (a, b) => (b.moodChange ?? -99) - (a.moodChange ?? -99),
++  }
++  return [...out].sort(cmp[sort])
++}
++
++/* ---------------------------------------------------------------- compare */
++
++export interface CompareRow { group: string; label: string; a: string; b: string; same: boolean }
++/** Every stat key both sheets carry, under its plain group; `same` lets the view show differences first. */
++export function compareByGroup(a: PersonaSheet, b: PersonaSheet): CompareRow[] {
++  const bMap = new Map(b.panels.flatMap((p) => p.stats.map((s) => [`${p.id}:${s.key}`, s] as const)))
++  return groupsOf(a).flatMap((g) => g.parts.flatMap((p) => p.stats.flatMap((s) => {
++    const o = bMap.get(`${p.id}:${s.key}`)
++    return o ? [{ group: g.title, label: s.label, a: s.value, b: o.value, same: s.value === o.value }] : []
++  })))
++}
+diff --git a/src/admin/pages/SimulationBoardPage.tsx b/src/admin/pages/SimulationBoardPage.tsx
+index 48a6fbc..d680151 100644
+--- a/src/admin/pages/SimulationBoardPage.tsx
++++ b/src/admin/pages/SimulationBoardPage.tsx
+@@ -55,7 +55,7 @@ import {
+ } from 'lucide-react'
+ import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { PageHeader } from '../components/ui'
+-import { useSearchParams } from 'react-router-dom'
++import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+ import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
+ import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
+ import { OwnerMetrics } from './SimulationOwnerMetrics'
+@@ -561,7 +561,7 @@ function PersonaHeader({ p, onSheet }: { p: Persona; onSheet?: () => void }) {
+         <span className="text-adm-ink-2"><b className="text-adm-ink tabular-nums">{akpsReceived(p)}</b> AKPs received</span>
+         {onSheet && (
+           <button type="button" onClick={onSheet} className="mt-4 inline-flex items-center gap-4 rounded-full border border-adm-line px-10 py-4 text-12 font-semibold text-adm-ink hover:bg-adm-hover" data-sim-sheet-open={p.id}>
+-            <IdCard size={14} aria-hidden="true" /> Character sheet
++            <IdCard size={14} aria-hidden="true" /> Persona details
+           </button>
+         )}
+       </div>
+@@ -1073,8 +1073,7 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
+ 
+ /** One persona: header, timeline, and the replay (per chapter, autoplaying) or the whole history. */
+ function PersonaDetail({ d, it, p, startCh, view, setView }: { d: SimData; it: IterationEntry; p: Persona; startCh: number; view: 'one' | 'all'; setView: (v: 'one' | 'all') => void }) {
+-  const [sheet, setSheet] = useState(false)
+-  const closeSheet = useCallback(() => setSheet(false), [])
++  const navigate = useNavigate()
+   const stages = useMemo(() => stagesFor(d, p), [d, p])
+   const chapters = useMemo(() => p.chapters.map((c) => stepsOf(p, c)), [p])
+   const startIdx = Math.max(0, p.chapters.findIndex((c) => c.n === startCh))
+@@ -1103,12 +1102,7 @@ function PersonaDetail({ d, it, p, startCh, view, setView }: { d: SimData; it: I
+ 
+   return (
+     <>
+-      <PersonaHeader p={p} onSheet={RELEASES.personaSheet ? () => setSheet(true) : undefined} />
+-      {sheet && (
+-        <Suspense fallback={null}>
+-          <PersonaSheetDialog d={d} it={it} personaId={p.id} onClose={closeSheet} />
+-        </Suspense>
+-      )}
++      <PersonaHeader p={p} onSheet={RELEASES.personaSheet ? () => navigate(`/admin/simulation/personas?it=${it.id}&p=${p.id}`) : undefined} />
+       <Timeline p={p} stages={stages} current={view === 'one' ? c.n : 0} onPick={openChapter} />
+       <div className="flex flex-wrap items-center justify-between gap-8 border-t border-adm-line pt-10">
+         <Seg
+@@ -1174,7 +1168,6 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
+ const APP_RUNS: Record<string, () => Promise<AppRunSample>> = {
+   'app-dry': () => import('../../sim/app/samples/app-dry.json').then((m) => m.default as unknown as AppRunSample),
+ }
+-const PersonaSheetDialog = lazy(() => import('./SimulationPersonaSheet'))
+ const MergedReplay = lazy(() => import('./SimulationMergedReplay').then((m) => ({ default: m.MergedReplay })))
+ 
+ /** One person's chat steps on the board's own clock, for the merged timeline. */
+@@ -1398,6 +1391,11 @@ export function SimulationBoardPage() {
+               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
+             </span>
+             <SummaryButton open={summary} onOpen={() => setSummary(true)} />
++            {RELEASES.personaSheet && (
++              <Link to={`/admin/simulation/personas?it=${it.id}`} data-personas-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
++                <Users size={13} aria-hidden="true" /> Personas
++              </Link>
++            )}
+           </div>
+         }
+       />
+diff --git a/src/admin/pages/SimulationPersonaSheet.tsx b/src/admin/pages/SimulationPersonaSheet.tsx
+deleted file mode 100644
+index b94d577..0000000
+--- a/src/admin/pages/SimulationPersonaSheet.tsx
++++ /dev/null
+@@ -1,250 +0,0 @@
+-import { useEffect, useRef, useState } from 'react'
+-import { createPortal } from 'react-dom'
+-import { X } from 'lucide-react'
+-import { ITERATIONS, type IterationEntry, type SimData } from '../data/simulation/simulation'
+-import { buildPersonaSheet, compareRows, type Panel, type PersonaSheet, type Stat, type StatusKind } from '../data/simulation/personaSheet'
+-
+-/**
+- * J459 / U352: the persona character sheet, like a character in a game: portrait, traits, grouped stats and the status
+- * in the chosen iteration. Admin only, staging only (RELEASES.personaSheet). Light only, Figma tokens, Mulish; the gold
+- * gradient is the one accent. Data: personaSheet.ts (reads the files, copies nothing).
+- */
+-const GOLD = 'linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%)'
+-const STATUS_TONE: Record<StatusKind, string> = {
+-  active: 'bg-feedback-info/15 text-text-strong',
+-  flipped: 'bg-feedback-success/15 text-text-strong',
+-  paused: 'bg-feedback-warning/20 text-text-strong',
+-  dropped: 'bg-feedback-error/15 text-text-strong',
+-}
+-
+-function Bar({ v }: { v: number }) {
+-  return (
+-    <span className="mt-4 block h-6 w-full overflow-hidden rounded-full bg-surface-sunken" aria-hidden="true">
+-      <span className="block h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, v * 100))}%`, background: GOLD }} />
+-    </span>
+-  )
+-}
+-
+-function SourceChip({ s }: { s: string }) {
+-  const measured = s.startsWith('measured')
+-  return (
+-    <span className={`shrink-0 rounded-full px-6 py-1 text-[10px] leading-[14px] font-semibold ${measured ? 'bg-text-strong text-text-inverse' : 'border border-border-default text-text-secondary'}`} title={measured ? s : `Assumption ${s}: chosen, not measured`}>
+-      {measured ? 'measured' : s}
+-    </span>
+-  )
+-}
+-
+-function StatRow({ s }: { s: Stat }) {
+-  return (
+-    <li className="border-b border-border-subtle py-8 last:border-b-0" data-stat={s.key}>
+-      <div className="flex items-start justify-between gap-8">
+-        <span className="min-w-0 text-style-caption text-text-secondary">{s.label}</span>
+-        <SourceChip s={s.source} />
+-      </div>
+-      <p className={`mt-2 text-style-body-small font-semibold break-words ${s.out ? 'text-feedback-error' : 'text-text-strong'}`}>
+-        {s.value}
+-        {s.norm && <span className="ml-6 font-normal text-text-secondary">({s.norm})</span>}
+-      </p>
+-      {s.bar !== undefined && <Bar v={s.bar} />}
+-      {s.meaning && <p className="mt-2 text-style-caption-light text-text-secondary">{s.meaning}</p>}
+-    </li>
+-  )
+-}
+-
+-function PanelCard({ p, wide }: { p: Panel; wide?: boolean }) {
+-  return (
+-    <section className={`min-w-0 rounded-16 border border-border-subtle bg-surface-default p-16 ${wide ? 'lg:col-span-2' : ''}`} data-sheet-panel={p.id}>
+-      <h3 className="text-style-label text-text-strong">{p.title}</h3>
+-      {p.note && <p className="mt-4 text-style-caption-light text-text-secondary">{p.note}</p>}
+-      <ul className={`mt-8 ${wide ? 'lg:grid lg:grid-cols-3 lg:gap-x-24' : ''}`}>
+-        {p.stats.map((s) => <StatRow key={s.key} s={s} />)}
+-      </ul>
+-    </section>
+-  )
+-}
+-
+-/** The Big Five as a pentagon: 0 at the centre, 100 at the rim. */
+-function Radar({ sheet }: { sheet: PersonaSheet }) {
+-  const R = 80
+-  const pt = (i: number, r: number) => {
+-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5
+-    return [100 + r * Math.cos(a), 100 + r * Math.sin(a)] as const
+-  }
+-  const poly = (f: (i: number) => number) => sheet.bigFive.map((_, i) => pt(i, f(i)).join(',')).join(' ')
+-  return (
+-    <svg viewBox="0 0 200 200" className="mx-auto h-auto w-full max-w-[220px]" role="img" aria-label={`Big Five radar: ${sheet.bigFive.map((t) => `${t.label} ${t.v}`).join(', ')}`}>
+-      <defs>
+-        <linearGradient id="sheet-gold" x1="0" x2="1" y1="0" y2="1">
+-          <stop offset="0" stopColor="#FFE682" /><stop offset="0.55" stopColor="#F2B705" /><stop offset="1" stopColor="#FF881B" />
+-        </linearGradient>
+-      </defs>
+-      {[0.25, 0.5, 0.75, 1].map((f) => <polygon key={f} points={poly(() => R * f)} fill="none" stroke="var(--color-border-default)" strokeWidth="1" />)}
+-      {sheet.bigFive.map((_, i) => <line key={i} x1="100" y1="100" x2={pt(i, R)[0]} y2={pt(i, R)[1]} stroke="var(--color-border-subtle)" />)}
+-      <polygon points={poly((i) => (R * sheet.bigFive[i].v) / 100)} fill="url(#sheet-gold)" fillOpacity="0.55" stroke="#F2B705" strokeWidth="2" />
+-      {sheet.bigFive.map((t, i) => {
+-        const [x, y] = pt(i, R + 12)
+-        return <text key={t.k} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="var(--color-text-strong)">{t.k}</text>
+-      })}
+-    </svg>
+-  )
+-}
+-
+-function Mood({ path }: { path: number[] }) {
+-  if (path.length < 2) return null
+-  const w = 240
+-  const h = 48
+-  const pts = path.map((v, i) => `${(i / (path.length - 1)) * w},${h - (v / 10) * h}`).join(' ')
+-  return (
+-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="mt-8 h-48 w-full" role="img" aria-label={`Mood after each chapter: ${path.join(', ')}`}>
+-      <polyline points={pts} fill="none" stroke="#F2B705" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+-    </svg>
+-  )
+-}
+-
+-function Header({ s }: { s: PersonaSheet }) {
+-  const initials = s.name.slice(0, 2).toUpperCase()
+-  return (
+-    <div className="flex min-w-0 flex-1 items-center gap-16">
+-      <span className="flex size-64 shrink-0 items-center justify-center rounded-full text-style-title font-bold text-text-strong lg:size-80" style={{ background: GOLD }} aria-hidden="true">{initials}</span>
+-      <div className="min-w-0">
+-        <h2 className="text-style-title-large text-text-strong">{s.name}</h2>
+-        <p className="text-style-body-small text-text-secondary">{s.age} · {s.job}</p>
+-        <p className="mt-6 flex flex-wrap gap-4">
+-          {s.mbti && <span className="rounded-4 bg-text-strong px-6 py-1 text-[11px] font-bold tracking-wide text-text-inverse">{s.mbti}</span>}
+-          <span className="rounded-full border border-border-default px-8 py-1 text-[11px] font-semibold text-text-primary">{s.need}</span>
+-          <span className={`rounded-full px-8 py-1 text-[11px] font-bold ${STATUS_TONE[s.status.kind]}`} data-sheet-status={s.status.kind}>{s.status.label}</span>
+-        </p>
+-      </div>
+-    </div>
+-  )
+-}
+-
+-export function PersonaSheetDialog({ d, it, personaId, onClose }: { d: SimData; it: IterationEntry; personaId: string; onClose: () => void }) {
+-  const [itId, setItId] = useState(it.id)
+-  const [data, setData] = useState<{ id: string; d: SimData }>({ id: it.id, d })
+-  const [pid, setPid] = useState(personaId)
+-  const [vs, setVs] = useState('')
+-  const closeRef = useRef<HTMLButtonElement>(null)
+-
+-  useEffect(() => {
+-    if (itId === data.id) return
+-    let live = true
+-    ITERATIONS.find((x) => x.id === itId)?.load().then((nd) => { if (live) setData({ id: itId, d: nd }) })
+-    return () => { live = false }
+-  }, [itId, data.id])
+-
+-  useEffect(() => {
+-    closeRef.current?.focus()
+-    const prev = document.body.style.overflow
+-    document.body.style.overflow = 'hidden'
+-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+-    window.addEventListener('keydown', onKey)
+-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+-  }, [onClose])
+-
+-  const entry = ITERATIONS.find((x) => x.id === data.id) ?? it
+-  const sheetFor = (id: string) => {
+-    const p = data.d.personas.find((x) => x.id === id)
+-    return p ? buildPersonaSheet(p, entry) : null
+-  }
+-  const s = sheetFor(pid)
+-  const other = vs ? sheetFor(vs) : null
+-  const rows = s && other ? compareRows(s, other) : []
+-
+-  const status = s?.panels.find((p) => p.id === 'status')
+-  const rest = s?.panels.filter((p) => p.id !== 'status') ?? []
+-  const select = 'min-w-0 rounded-8 border border-border-default bg-surface-default px-8 py-6 text-style-caption text-text-primary'
+-
+-  return createPortal(
+-    <div className="fixed inset-0 z-[80] pt-[var(--staging-bar,0px)] overflow-y-auto overflow-x-hidden bg-[rgba(28,26,23,0.45)] font-[Mulish,sans-serif]" role="dialog" aria-modal="true" aria-label={s ? `${s.name}: character sheet` : 'Character sheet'} onClick={(e) => { if (e.target === e.currentTarget) onClose() }} data-persona-sheet>
+-      <div className="mx-auto min-h-full w-full max-w-[1120px] bg-background-default lg:my-24 lg:min-h-0 lg:rounded-24 lg:shadow-xl">
+-        <div className="h-6 w-full lg:rounded-t-24" style={{ background: GOLD }} />
+-        <div className="p-16 lg:p-32">
+-          <div className="flex items-start justify-between gap-12">
+-            {s ? <Header s={s} /> : <p className="text-style-body text-text-secondary">This persona is not in this iteration.</p>}
+-            <button ref={closeRef} type="button" onClick={onClose} className="u-tap rounded-full p-8 text-icon-strong hover:bg-surface-sunken" aria-label="Close character sheet"><X size={20} /></button>
+-          </div>
+-
+-          <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-3">
+-            <label className="flex min-w-0 flex-col gap-2 text-style-caption text-text-secondary">Persona
+-              <select className={select} value={pid} onChange={(e) => setPid(e.target.value)}>
+-                {data.d.personas.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+-              </select>
+-            </label>
+-            <label className="flex min-w-0 flex-col gap-2 text-style-caption text-text-secondary">Iteration (status)
+-              <select className={select} value={itId} onChange={(e) => setItId(e.target.value)} data-sheet-iteration>
+-                {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+-              </select>
+-            </label>
+-            <label className="flex min-w-0 flex-col gap-2 text-style-caption text-text-secondary">Compare with
+-              <select className={select} value={vs} onChange={(e) => setVs(e.target.value)} data-sheet-compare>
+-                <option value="">No one</option>
+-                {data.d.personas.filter((p) => p.id !== pid).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+-              </select>
+-            </label>
+-          </div>
+-          {itId !== data.id && <p className="mt-8 text-style-caption text-text-secondary">Loading the iteration…</p>}
+-
+-          {s && (
+-            <>
+-              <div className="mt-16 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+-                <section className="min-w-0 rounded-16 border border-border-subtle bg-surface-default p-16" data-sheet-panel="traits">
+-                  <h3 className="text-style-label text-text-strong">Traits <span className="font-normal text-text-secondary">· Big Five, 0–100, 50 = average adult</span></h3>
+-                  {s.why && <p className="mt-4 text-style-caption-light text-text-secondary">{s.why}</p>}
+-                  <div className="mt-8 grid grid-cols-1 items-center gap-12 sm:grid-cols-[minmax(0,1fr)_200px]">
+-                    <ul>
+-                      {s.bigFive.map((t) => (
+-                        <li key={t.k} className="py-4">
+-                          <div className="flex justify-between text-style-caption"><span className="font-semibold text-text-strong">{t.label}</span><span className="tabular-nums text-text-primary">{t.v}</span></div>
+-                          <Bar v={t.v / 100} />
+-                          <p className="mt-2 text-style-caption-light text-text-secondary">{t.meaning}</p>
+-                        </li>
+-                      ))}
+-                    </ul>
+-                    {s.bigFive.length > 0 && <Radar sheet={s} />}
+-                  </div>
+-                </section>
+-                {status && (
+-                  <section className="min-w-0 rounded-16 border border-border-subtle bg-surface-default p-16" data-sheet-panel="status">
+-                    <h3 className="text-style-label text-text-strong">{status.title}</h3>
+-                    <Mood path={s.mood} />
+-                    <ul className="mt-4 sm:grid sm:grid-cols-2 sm:gap-x-16">{status.stats.map((x) => <StatRow key={x.key} s={x} />)}</ul>
+-                  </section>
+-                )}
+-              </div>
+-
+-              <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2">
+-                {rest.map((p) => <PanelCard key={p.id} p={p} />)}
+-              </div>
+-
+-              {other && (
+-                <section className="mt-12 min-w-0 rounded-16 border border-border-subtle bg-surface-default p-16" data-sheet-panel="compare">
+-                  <h3 className="text-style-label text-text-strong">{s.name} and {other.name}</h3>
+-                  <div className="mt-8 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-8 border-b border-border-default pb-4 text-style-caption font-bold text-text-strong">
+-                    <span>Stat</span><span>{s.name}</span><span>{other.name}</span>
+-                  </div>
+-                  <ul>
+-                    {rows.map((r, i) => (
+-                      <li key={i} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-8 border-b border-border-subtle py-6 text-style-caption">
+-                        <span className="min-w-0 break-words text-text-secondary">{r.panel} · {r.label}</span>
+-                        <span className={`min-w-0 break-words ${r.a !== r.b ? 'font-semibold text-text-strong' : 'text-text-primary'}`}>{r.a}{r.aBar !== undefined && <Bar v={r.aBar} />}</span>
+-                        <span className={`min-w-0 break-words ${r.a !== r.b ? 'font-semibold text-text-strong' : 'text-text-primary'}`}>{r.b}{r.bBar !== undefined && <Bar v={r.bBar} />}</span>
+-                      </li>
+-                    ))}
+-                  </ul>
+-                </section>
+-              )}
+-
+-              <p className="mt-16 text-style-caption-light text-text-secondary">
+-                Every persona is fictional. Sources: A-psych persona-psychology.json · A-use natural-use/{s.id}.json · A-voice voices · A-routine timeline.ts · A-persona and measured: the iteration file · texting-norms.json · seriesB-report.json. Assumptions are chosen, not measured.
+-              </p>
+-            </>
+-          )}
+-        </div>
+-      </div>
+-    </div>,
+-    document.body,
+-  )
+-}
+-
+-export default PersonaSheetDialog
+diff --git a/src/admin/pages/SimulationPersonasPage.test.tsx b/src/admin/pages/SimulationPersonasPage.test.tsx
+new file mode 100644
+index 0000000..2cd2b22
+--- /dev/null
++++ b/src/admin/pages/SimulationPersonasPage.test.tsx
+@@ -0,0 +1,27 @@
++import { describe, expect, it } from 'vitest'
++import { render } from '@testing-library/react'
++import { PersonaDetail } from './SimulationPersonasPage'
++import { buildPersonaSheet } from '../data/simulation/personaSheet'
++import type { SimData } from '../data/simulation/simulation'
++import RAW from '../data/simulation/seriesB-iteration8a1.json'
++
++const d = RAW as unknown as SimData
++const IT = { id: 'series-b-iteration-8a1', label: 'Iteration 8th, attempt 1' }
++
++describe('persona detail layers (J462)', () => {
++  it('collapsed by default; Expert view renders every attribute the data holds, none dropped', () => {
++    for (const p of d.personas) {
++      const s = buildPersonaSheet(p, IT)
++      const total = s.panels.reduce((n, x) => n + x.stats.length, 0)
++      const closed = render(<PersonaDetail sheet={s} start={p.start} expert={false} setExpert={() => {}} />)
++      expect(closed.container.querySelectorAll('[data-stat]')).toHaveLength(0)
++      closed.unmount()
++      const { container, unmount } = render(<PersonaDetail sheet={s} start={p.start} expert setExpert={() => {}} />)
++      const keys = [...container.querySelectorAll('[data-stat]')].map((e) => e.getAttribute('data-stat'))
++      expect(keys).toHaveLength(total)
++      expect(new Set(keys)).toEqual(new Set(s.panels.flatMap((x) => x.stats.map((st) => st.key))))
++      expect(container.querySelectorAll('[data-expert]')).toHaveLength(total)
++      unmount()
++    }
++  })
++})
+diff --git a/src/admin/pages/SimulationPersonasPage.tsx b/src/admin/pages/SimulationPersonasPage.tsx
+new file mode 100644
+index 0000000..1bb8aab
+--- /dev/null
++++ b/src/admin/pages/SimulationPersonasPage.tsx
+@@ -0,0 +1,356 @@
++import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
++import { createPortal } from 'react-dom'
++import { Link, useSearchParams } from 'react-router-dom'
++import { ArrowLeft, ChevronDown, Search, X } from 'lucide-react'
++import { PageHeader } from '../components/ui'
++import { DEFAULT_ITERATION, ITERATIONS, resolveIterationId, type SimData } from '../data/simulation/simulation'
++import { buildPersonaSheet, type PersonaSheet, type Stat, type StatusKind } from '../data/simulation/personaSheet'
++import {
++  SOURCE_HELP, SOURCE_WORD, compareByGroup, directoryRow, filterRows, groupsOf, sourceKind, summaryOf,
++  type DirectoryRow, type Group, type SortKey,
++} from '../data/simulation/personaDirectory'
++
++/**
++ * J462 / U355: Personas (Admin → Wellness model → Personas, staging only, RELEASES.personaSheet). Replaces the J460
++ * character-sheet dialog with a directory and a layered detail: a five-line summary, groups collapsed with a one-line
++ * summary and a count, and every attribute with its meaning, key and source code in Expert view. Nothing is removed:
++ * the layers only reorganise what personaSheet.ts builds. Light only, Figma tokens, Mulish; the gold is the one accent.
++ */
++const GOLD = 'linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%)'
++const STATUS_TONE: Record<StatusKind, string> = {
++  active: 'bg-feedback-info/15 text-text-strong',
++  flipped: 'bg-feedback-success/15 text-text-strong',
++  paused: 'bg-feedback-warning/20 text-text-strong',
++  dropped: 'bg-feedback-error/15 text-text-strong',
++}
++const STATUS_WORD: Record<StatusKind, string> = { active: 'Active', flipped: 'Flipped', paused: 'Paused for safety', dropped: 'Dropped' }
++const field = 'h-36 min-w-0 rounded-8 border border-border-default bg-surface-default px-8 text-style-caption text-text-primary'
++
++function Bar({ v }: { v: number }) {
++  return (
++    <span className="mt-4 block h-6 w-full overflow-hidden rounded-full bg-surface-sunken" aria-hidden="true">
++      <span className="block h-full rounded-full" style={{ width: `${Math.max(2, Math.min(100, v * 100))}%`, background: GOLD }} />
++    </span>
++  )
++}
++
++function StatusChip({ kind, label }: { kind: StatusKind; label: string }) {
++  return <span className={`rounded-full px-8 py-1 text-[11px] font-bold ${STATUS_TONE[kind]}`} data-sheet-status={kind}>{label}</span>
++}
++
++/** Plain word first; the code it came from is in the tooltip (and written out in Expert view). */
++function SourceChip({ code }: { code: string }) {
++  const k = sourceKind(code)
++  return (
++    <span data-source={k} title={`${SOURCE_HELP[k]} · ${code}`} className={`shrink-0 rounded-full px-6 py-1 text-[10px] leading-[14px] font-semibold ${k === 'measured' ? 'bg-text-strong text-text-inverse' : k === 'research' ? 'bg-surface-sunken text-text-strong' : 'border border-border-default text-text-secondary'}`}>
++      {SOURCE_WORD[k]}
++    </span>
++  )
++}
++
++function StatRow({ s, expert }: { s: Stat; expert: boolean }) {
++  return (
++    <li className="border-b border-border-subtle py-8 last:border-b-0" data-stat={s.key}>
++      <div className="flex items-start justify-between gap-8">
++        <span className="min-w-0 text-style-caption text-text-secondary">{s.label}</span>
++        <SourceChip code={s.source} />
++      </div>
++      <p className={`mt-2 text-style-body-small font-semibold break-words ${s.out ? 'text-feedback-error' : 'text-text-strong'}`}>
++        {s.value}
++        {s.norm && <span className="ml-6 font-normal text-text-secondary">({s.norm})</span>}
++      </p>
++      {s.bar !== undefined && <Bar v={s.bar} />}
++      {expert && (
++        <div className="mt-2 text-style-caption-light text-text-secondary" data-expert>
++          {s.meaning && <p>{s.meaning}</p>}
++          <p className="break-words"><code className="text-[11px] text-text-primary">{s.key}</code> · source: {s.source}</p>
++        </div>
++      )}
++    </li>
++  )
++}
++
++function Radar({ sheet }: { sheet: PersonaSheet }) {
++  const R = 80
++  const pt = (i: number, r: number) => {
++    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5
++    return [100 + r * Math.cos(a), 100 + r * Math.sin(a)] as const
++  }
++  const poly = (f: (i: number) => number) => sheet.bigFive.map((_, i) => pt(i, f(i)).join(',')).join(' ')
++  return (
++    <svg viewBox="0 0 200 200" className="mx-auto h-auto w-full max-w-[200px]" role="img" aria-label={`Big Five radar: ${sheet.bigFive.map((t) => `${t.label} ${t.v}`).join(', ')}`}>
++      {[0.25, 0.5, 0.75, 1].map((f) => <polygon key={f} points={poly(() => R * f)} fill="none" stroke="var(--color-border-default)" strokeWidth="1" />)}
++      {sheet.bigFive.map((_, i) => <line key={i} x1="100" y1="100" x2={pt(i, R)[0]} y2={pt(i, R)[1]} stroke="var(--color-border-subtle)" />)}
++      <polygon points={poly((i) => (R * sheet.bigFive[i].v) / 100)} fill="#F2B705" fillOpacity="0.4" stroke="#F2B705" strokeWidth="2" />
++      {sheet.bigFive.map((t, i) => {
++        const [x, y] = pt(i, R + 12)
++        return <text key={t.k} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill="var(--color-text-strong)">{t.k}</text>
++      })}
++    </svg>
++  )
++}
++
++function Mood({ path }: { path: number[] }) {
++  if (path.length < 2) return null
++  const w = 240
++  const h = 48
++  const pts = path.map((v, i) => `${(i / (path.length - 1)) * w},${h - (v / 10) * h}`).join(' ')
++  return (
++    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="mt-8 h-48 w-full" role="img" aria-label={`Mood after each chapter: ${path.join(', ')}`}>
++      <polyline points={pts} fill="none" stroke="#F2B705" strokeWidth="2" vectorEffect="non-scaling-stroke" />
++    </svg>
++  )
++}
++
++/** One group: collapsed by default with a one-line summary and the number of attributes inside. */
++function GroupSection({ g, s, open, onToggle, expert }: { g: Group; s: PersonaSheet; open: boolean; onToggle: () => void; expert: boolean }) {
++  return (
++    <section className="min-w-0 rounded-16 border border-border-subtle bg-surface-default" data-group={g.id}>
++      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-12 rounded-16 p-16 text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-border-strong">
++        <span className="min-w-0 flex-1">
++          <span className="block text-style-label text-text-strong">{g.title} <span className="font-normal text-text-secondary">· {g.count}</span></span>
++          <span className="mt-2 block text-style-caption text-text-secondary break-words">{g.summary}</span>
++        </span>
++        <ChevronDown size={18} aria-hidden="true" className={`mt-2 shrink-0 text-icon-strong transition-transform ${open ? 'rotate-180' : ''}`} />
++      </button>
++      {open && (
++        <div className="px-16 pb-16">
++          {g.id === 'now' && <Mood path={s.mood} />}
++          {g.id === 'personality' && s.bigFive.length > 0 && <Radar sheet={s} />}
++          {g.parts.map((p) => (
++            <div key={p.id} className="mt-8" data-sheet-panel={p.id}>
++              {g.parts.length > 1 && <h4 className="text-style-caption font-bold text-text-strong">{p.title}</h4>}
++              {p.note && (expert || p.stats.length === 0) && <p className="mt-2 text-style-caption-light text-text-secondary">{p.note}</p>}
++              <ul className="lg:grid lg:grid-cols-2 lg:gap-x-24">{p.stats.map((x) => <StatRow key={x.key} s={x} expert={expert} />)}</ul>
++            </div>
++          ))}
++        </div>
++      )}
++    </section>
++  )
++}
++
++/** The layered detail: summary, then groups, then (Expert view) every attribute's meaning, key and source. */
++export function PersonaDetail({ sheet, start, expert, setExpert, compare }: { sheet: PersonaSheet; start: string; expert: boolean; setExpert: (v: boolean) => void; compare?: ReactNode }) {
++  const groups = useMemo(() => groupsOf(sheet), [sheet])
++  const sm = useMemo(() => summaryOf(sheet, start), [sheet, start])
++  const [open, setOpen] = useState<Record<string, boolean>>({})
++  const isOpen = (id: string) => expert || !!open[id]
++  return (
++    <div data-persona-detail={sheet.id}>
++      <div className="flex min-w-0 items-center gap-12">
++        <span className="flex size-56 shrink-0 items-center justify-center rounded-full text-style-title font-bold text-text-strong" style={{ background: GOLD }} aria-hidden="true">{sheet.name.slice(0, 2).toUpperCase()}</span>
++        <div className="min-w-0">
++          <h2 className="text-style-title-large text-text-strong">{sheet.name}</h2>
++          <p className="mt-2 flex flex-wrap gap-4">
++            <span className="rounded-full border border-border-default px-8 py-1 text-[11px] font-semibold text-text-primary">{sheet.need}</span>
++            <StatusChip kind={sheet.status.kind} label={sheet.status.label} />
++          </p>
++        </div>
++      </div>
++
++      <dl className="mt-16 grid grid-cols-2 gap-8 lg:grid-cols-4" data-summary-tiles>
++        {sm.tiles.map((t) => (
++          <div key={t.label} className="min-w-0 rounded-12 bg-surface-sunken p-12" title={t.help}>
++            <dt className="text-style-caption text-text-secondary">{t.label}</dt>
++            <dd className="mt-2 text-[24px] leading-[30px] font-bold tabular-nums text-text-strong break-words">{t.value}</dd>
++          </div>
++        ))}
++      </dl>
++
++      <ul className="mt-16 space-y-6 text-style-body-small text-text-primary" data-summary>
++        <li><b className="font-semibold text-text-strong">Who</b> · {sm.who}</li>
++        <li><b className="font-semibold text-text-strong">Using the app</b> · {sm.app}</li>
++        {sm.talk && <li><b className="font-semibold text-text-strong">How they talk</b> · {sm.talk}</li>}
++        <li><b className="font-semibold text-text-strong">Now</b> · {sm.now}</li>
++      </ul>
++
++      <div className="mt-24 flex flex-wrap items-center justify-between gap-8">
++        <h3 className="text-style-label text-text-strong">All attributes <span className="font-normal text-text-secondary">· {groups.reduce((n, g) => n + g.count, 0)} in {groups.length} groups</span></h3>
++        <label className="inline-flex items-center gap-6 text-style-caption text-text-primary">
++          <input type="checkbox" checked={expert} onChange={(e) => setExpert(e.target.checked)} data-expert-toggle /> Expert view
++        </label>
++      </div>
++      {expert && <p className="mt-4 text-style-caption-light text-text-secondary">Expert view opens every group and shows each attribute's meaning, key and the exact source. Sources: measured = counted in the run; research = a published study or standard; assumption = chosen by the team.</p>}
++      <div className="mt-8 flex flex-col gap-8">
++        {groups.map((g) => <GroupSection key={g.id} g={g} s={sheet} expert={expert} open={isOpen(g.id)} onToggle={() => setOpen((o) => ({ ...o, [g.id]: !isOpen(g.id) }))} />)}
++      </div>
++      {compare}
++    </div>
++  )
++}
++
++function Compare({ a, b }: { a: PersonaSheet; b: PersonaSheet }) {
++  const [all, setAll] = useState(false)
++  const rows = useMemo(() => compareByGroup(a, b), [a, b])
++  const shown = all ? rows : rows.filter((r) => !r.same)
++  return (
++    <section className="mt-16 min-w-0 rounded-16 border border-border-subtle bg-surface-default p-16" data-sheet-panel="compare">
++      <div className="flex flex-wrap items-center justify-between gap-8">
++        <h3 className="text-style-label text-text-strong">{a.name} and {b.name} <span className="font-normal text-text-secondary">· {rows.length - rows.filter((r) => r.same).length} differ of {rows.length}</span></h3>
++        <label className="inline-flex items-center gap-6 text-style-caption text-text-primary"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show the same too</label>
++      </div>
++      <div className="mt-8 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-8 border-b border-border-default pb-4 text-style-caption font-bold text-text-strong"><span>Attribute</span><span>{a.name}</span><span>{b.name}</span></div>
++      <ul>
++        {shown.map((r, i) => (
++          <li key={i} className="border-b border-border-subtle py-6 text-style-caption">
++            {(i === 0 || shown[i - 1].group !== r.group) && <b className="mb-4 mt-8 block font-bold text-text-strong">{r.group}</b>}
++            <span className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-8">
++              <span className="min-w-0 break-words text-text-secondary">{r.label}</span>
++              <span className={`min-w-0 break-words ${r.same ? 'text-text-primary' : 'font-semibold text-text-strong'}`}>{r.a}</span>
++              <span className={`min-w-0 break-words ${r.same ? 'text-text-primary' : 'font-semibold text-text-strong'}`}>{r.b}</span>
++            </span>
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
++
++function Card({ r, onOpen }: { r: DirectoryRow; onOpen: () => void }) {
++  return (
++    <li>
++      <button type="button" onClick={onOpen} className="flex h-full w-full min-w-0 flex-col rounded-16 border border-border-subtle bg-surface-default p-16 text-left hover:border-border-strong focus-visible:outline-2 focus-visible:outline-border-strong" data-persona-card={r.id}>
++        <span className="flex items-start justify-between gap-8">
++          <span className="min-w-0">
++            <span className="block text-style-title text-text-strong">{r.name} <span className="text-style-body-small font-normal text-text-secondary">{r.age}</span></span>
++            <span className="mt-2 block text-style-caption text-text-secondary">{r.who}</span>
++          </span>
++          <StatusChip kind={r.status} label={r.statusLabel} />
++        </span>
++        <span className="mt-8 block text-style-caption font-semibold text-text-primary">{r.need}</span>
++        <span className="mt-12 grid grid-cols-2 gap-8">
++          {r.stats.map((x) => (
++            <span key={x.label} className="min-w-0 rounded-8 bg-surface-sunken px-8 py-6">
++              <span className="block text-[11px] leading-[14px] text-text-secondary">{x.label}</span>
++              <span className="block text-style-body-small font-bold tabular-nums text-text-strong break-words">{x.value}</span>
++            </span>
++          ))}
++        </span>
++      </button>
++    </li>
++  )
++}
++
++/** The detail as a sheet over the directory: portalled (a transformed page would otherwise pin it to the page box). */
++function DetailSheet({ children, label, onClose }: { children: ReactNode; label: string; onClose: () => void }) {
++  const closeRef = useRef<HTMLButtonElement>(null)
++  useEffect(() => {
++    closeRef.current?.focus()
++    const prev = document.body.style.overflow
++    document.body.style.overflow = 'hidden'
++    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
++    window.addEventListener('keydown', onKey)
++    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
++  }, [onClose])
++  return createPortal(
++    <div className="fixed inset-0 z-[80] flex justify-end overflow-hidden bg-[rgba(28,26,23,0.45)] pt-[var(--staging-bar,0px)] font-[Mulish,sans-serif]" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => { if (e.target === e.currentTarget) onClose() }} data-persona-sheet>
++      <div className="h-full w-full max-w-[760px] overflow-y-auto overflow-x-hidden bg-background-default lg:rounded-l-24 lg:shadow-xl">
++        <div className="h-6 w-full" style={{ background: GOLD }} />
++        <div className="p-16 lg:p-32">
++          <div className="flex justify-end">
++            <button ref={closeRef} type="button" onClick={onClose} className="u-tap inline-flex items-center gap-4 rounded-full px-8 py-6 text-style-caption text-icon-strong hover:bg-surface-sunken" aria-label="Back to all personas"><X size={18} aria-hidden="true" /> Close</button>
++          </div>
++          {children}
++          <p className="mt-16 text-style-caption-light text-text-secondary">Every persona is fictional. Nothing here is copied: the numbers are read from persona-psychology.json, natural-use/*.json, the voices, timeline.ts, the iteration file, texting-norms.json and seriesB-report.json.</p>
++        </div>
++      </div>
++    </div>,
++    document.body,
++  )
++}
++
++export function SimulationPersonasPage() {
++  const [params, setParams] = useSearchParams()
++  const set = (k: string, v: string) => setParams((q) => { const n = new URLSearchParams(q); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
++  const itId = resolveIterationId(params.get('it') ?? DEFAULT_ITERATION.id)
++  const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
++  const pid = params.get('p') ?? ''
++  const vs = params.get('vs') ?? ''
++  const expert = params.get('expert') === '1'
++  const [data, setData] = useState<{ id: string; d: SimData } | null>(null)
++  const [q, setQ] = useState('')
++  const [need, setNeed] = useState('')
++  const [status, setStatus] = useState('')
++  const [band, setBand] = useState('')
++  const [sort, setSort] = useState<SortKey>('name')
++
++  useEffect(() => {
++    let live = true
++    it.load().then((d) => { if (live) setData({ id: it.id, d }) })
++    return () => { live = false }
++  }, [it])
++
++  const d = data && data.id === it.id ? data.d : null
++  const sheets = useMemo(() => (d ? d.personas.map((p) => ({ p, s: buildPersonaSheet(p, it) })) : []), [d, it])
++  const rows = useMemo(() => sheets.map(({ p, s }) => directoryRow(p, s)), [sheets])
++  const shown = filterRows(rows, { q, need, status, band }, sort)
++  const needs = [...new Set(rows.map((r) => r.need))].sort()
++  const cur = sheets.find((x) => x.p.id === pid)
++  const other = sheets.find((x) => x.p.id === vs)
++
++  return (
++    <div className="font-[Mulish,sans-serif]">
++      <PageHeader
++        title="Personas"
++        eyebrow="Simulation"
++        description="The made-up people the Simulation Board runs. Find one, read the summary, open a group for the detail."
++        actions={
++          <Link to={`/admin/simulation?it=${it.id}`} className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
++            <ArrowLeft size={13} aria-hidden="true" /> Simulation Board
++          </Link>
++        }
++      />
++      <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_minmax(0,1fr)]">
++        <label className="relative flex min-w-0 items-center">
++          <span className="sr-only">Search personas</span>
++          <Search size={14} aria-hidden="true" className="absolute left-8 text-icon-secondary" />
++          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, work, need" className={`${field} w-full pl-28`} data-persona-search />
++        </label>
++        <label className="flex min-w-0 flex-col"><span className="sr-only">Iteration</span>
++          <select className={field} value={it.id} onChange={(e) => set('it', e.target.value)} aria-label="Iteration (status)">{ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select>
++        </label>
++        <select className={field} value={need} onChange={(e) => setNeed(e.target.value)} aria-label="Need"><option value="">Any need</option>{needs.map((n) => <option key={n}>{n}</option>)}</select>
++        <select className={field} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option>{(Object.keys(STATUS_WORD) as StatusKind[]).map((k) => <option key={k} value={k}>{STATUS_WORD[k]}</option>)}</select>
++        <select className={field} value={band} onChange={(e) => setBand(e.target.value)} aria-label="Age"><option value="">Any age</option>{['under 30', '30–44', '45+'].map((b) => <option key={b}>{b}</option>)}</select>
++        <select className={field} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort"><option value="name">Sort: name</option><option value="age">Sort: age</option><option value="progress">Sort: furthest</option><option value="mood">Sort: mood gained</option></select>
++      </div>
++
++      {!d ? (
++        <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>
++      ) : (
++        <>
++          <p className="mt-12 text-style-caption text-text-secondary">{shown.length} of {rows.length} personas · status in {it.label}</p>
++          <ul className="mt-8 grid grid-cols-1 gap-12 sm:grid-cols-2 xl:grid-cols-3" data-persona-directory>
++            {shown.map((r) => <Card key={r.id} r={r} onOpen={() => set('p', r.id)} />)}
++          </ul>
++        </>
++      )}
++
++      {cur && (
++        <DetailSheet label={`${cur.s.name}: persona`} onClose={() => setParams((q2) => { const n = new URLSearchParams(q2); n.delete('p'); n.delete('vs'); return n }, { replace: true })}>
++          <PersonaDetail
++            key={cur.p.id}
++            sheet={cur.s}
++            start={cur.p.start}
++            expert={expert}
++            setExpert={(v) => set('expert', v ? '1' : '')}
++            compare={
++              <div className="mt-24">
++                <label className="flex min-w-0 flex-col gap-2 text-style-caption text-text-secondary sm:max-w-[280px]">Compare with
++                  <select className={field} value={vs} onChange={(e) => set('vs', e.target.value)} data-sheet-compare>
++                    <option value="">No one</option>
++                    {sheets.filter((x) => x.p.id !== cur.p.id).map((x) => <option key={x.p.id} value={x.p.id}>{x.p.name}</option>)}
++                  </select>
++                </label>
++                {other && <Compare a={cur.s} b={other.s} />}
++              </div>
++            }
++          />
++        </DetailSheet>
++      )}
++    </div>
++  )
++}
++
++export default SimulationPersonasPage

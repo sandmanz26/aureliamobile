@@ -55,7 +55,7 @@ import {
 } from 'lucide-react'
 import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PageHeader } from '../components/ui'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AgentGraph, DataUsed, GoalsVsRun, InfoTip, Predictions, RealtimeLog } from './SimulationTabs'
 import { AiIdeas, NextIteration, ScoreAndCost, SessionWellnessMap } from './SimulationScore'
 import { OwnerMetrics } from './SimulationOwnerMetrics'
@@ -561,7 +561,7 @@ function PersonaHeader({ p, onSheet }: { p: Persona; onSheet?: () => void }) {
         <span className="text-adm-ink-2"><b className="text-adm-ink tabular-nums">{akpsReceived(p)}</b> AKPs received</span>
         {onSheet && (
           <button type="button" onClick={onSheet} className="mt-4 inline-flex items-center gap-4 rounded-full border border-adm-line px-10 py-4 text-12 font-semibold text-adm-ink hover:bg-adm-hover" data-sim-sheet-open={p.id}>
-            <IdCard size={14} aria-hidden="true" /> Character sheet
+            <IdCard size={14} aria-hidden="true" /> Persona details
           </button>
         )}
       </div>
@@ -1073,8 +1073,7 @@ function HowBuilt({ d, p }: { d: SimData; p: Persona }) {
 
 /** One persona: header, timeline, and the replay (per chapter, autoplaying) or the whole history. */
 function PersonaDetail({ d, it, p, startCh, view, setView }: { d: SimData; it: IterationEntry; p: Persona; startCh: number; view: 'one' | 'all'; setView: (v: 'one' | 'all') => void }) {
-  const [sheet, setSheet] = useState(false)
-  const closeSheet = useCallback(() => setSheet(false), [])
+  const navigate = useNavigate()
   const stages = useMemo(() => stagesFor(d, p), [d, p])
   const chapters = useMemo(() => p.chapters.map((c) => stepsOf(p, c)), [p])
   const startIdx = Math.max(0, p.chapters.findIndex((c) => c.n === startCh))
@@ -1103,12 +1102,7 @@ function PersonaDetail({ d, it, p, startCh, view, setView }: { d: SimData; it: I
 
   return (
     <>
-      <PersonaHeader p={p} onSheet={RELEASES.personaSheet ? () => setSheet(true) : undefined} />
-      {sheet && (
-        <Suspense fallback={null}>
-          <PersonaSheetDialog d={d} it={it} personaId={p.id} onClose={closeSheet} />
-        </Suspense>
-      )}
+      <PersonaHeader p={p} onSheet={RELEASES.personaSheet ? () => navigate(`/admin/simulation/personas?it=${it.id}&p=${p.id}`) : undefined} />
       <Timeline p={p} stages={stages} current={view === 'one' ? c.n : 0} onPick={openChapter} />
       <div className="flex flex-wrap items-center justify-between gap-8 border-t border-adm-line pt-10">
         <Seg
@@ -1174,7 +1168,6 @@ function TabBar({ tab, setTab }: { tab: SimTab; setTab: (t: SimTab) => void }) {
 const APP_RUNS: Record<string, () => Promise<AppRunSample>> = {
   'app-dry': () => import('../../sim/app/samples/app-dry.json').then((m) => m.default as unknown as AppRunSample),
 }
-const PersonaSheetDialog = lazy(() => import('./SimulationPersonaSheet'))
 const MergedReplay = lazy(() => import('./SimulationMergedReplay').then((m) => ({ default: m.MergedReplay })))
 
 /** One person's chat steps on the board's own clock, for the merged timeline. */
@@ -1398,6 +1391,11 @@ export function SimulationBoardPage() {
               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
             </span>
             <SummaryButton open={summary} onOpen={() => setSummary(true)} />
+            {RELEASES.personaSheet && (
+              <Link to={`/admin/simulation/personas?it=${it.id}`} data-personas-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
+                <Users size={13} aria-hidden="true" /> Personas
+              </Link>
+            )}
           </div>
         }
       />
