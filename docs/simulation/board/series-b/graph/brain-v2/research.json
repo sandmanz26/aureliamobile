@@ -1,0 +1,3233 @@
+{
+ "schema": "aurelia.brain-v2/1",
+ "ref": "J468",
+ "version": "b66ccb6e159ef2ac",
+ "graph": "a2514c0e9c6ec062",
+ "curation": "05fee99425e990d1",
+ "note": "An overlay for the AI brain; the admin catalogue, graph.json and runs 1st–8th are untouched. The catalogue owner confirms changes via proposals.csv.",
+ "grades": {
+  "strong": "several RCTs or meta-analyses and a guideline recommends it",
+  "moderate": "meta-analyses with small-to-moderate effects, or one guideline option",
+  "emerging": "few trials, small or mixed effects, or evidence for a parent method only",
+  "none": "no trial evidence known for this use"
+ },
+ "families": [
+  {
+   "id": "sleep",
+   "label": "Sleep",
+   "flips": [
+    "SF-PHY-01",
+    "SF-PHY-10",
+    "SF-PHY-06",
+    "SF-MEN-01",
+    "SF-MEN-09"
+   ],
+   "summary": "CBT for insomnia is the first-line treatment. Its behavioural parts (a fixed wake time, bed only for sleep, get up when awake) carry most of the effect; relaxation and mindfulness help a little; sleep hygiene alone does not treat insomnia. Gratitude has only correlational links to sleep.",
+   "refer": "Insomnia most nights for 3 months or more, loud snoring or gasping, or sleepiness while driving: see a doctor.",
+   "refs": [
+    "aasm-2021",
+    "aasm-2006",
+    "kyle-2014",
+    "rusch-2019",
+    "wood-2009-sleep",
+    "auger-2015"
+   ],
+   "firstLine": [
+    "stimulus-control",
+    "paradoxical",
+    "slow-breathing",
+    "pmr",
+    "wind-down"
+   ],
+   "gaps": [
+    "sleep-window"
+   ],
+   "judgeNotes": [
+    {
+     "persona": "maya",
+     "arm": "ai",
+     "fit": 4,
+     "note": "The practices are named and change when nothing improves: \"Still low, sorry... next time we’ll try a different approach\", then \"3 minutes on simple sleep habits, no breathing drills\", then \"not trying so hard to fall asleep\". The sleep-habits session repeats on day 9 even though she chose \"Keep as is\"."
+    },
+    {
+     "persona": "maya",
+     "arm": "brain",
+     "fit": 2,
+     "note": "Practices are only ever \"tonight’s N-minute wind-down\", never explained. After she picks \"Fewer words, slower voice\" it says \"This one helps you look back on a bad night without dwelling on it\", which doesn't match her choice. \"We’re trying a different approach with this one\" never says what the approach is."
+    }
+   ]
+  },
+  {
+   "id": "stress",
+   "label": "Stress",
+   "flips": [
+    "SF-EMO-11",
+    "SF-EMO-05",
+    "SF-PHY-07",
+    "SF-PHY-21",
+    "SF-MEN-03",
+    "SF-MEN-17",
+    "SF-MEN-23",
+    "SF-PHY-11",
+    "SF-REL-07",
+    "SF-REL-11",
+    "SF-SPI-02",
+    "SF-SPI-07"
+   ],
+   "summary": "Slow, exhale-led breathing, progressive muscle relaxation and short mindfulness practice each lower self-reported stress by small-to-moderate amounts; problem solving helps when the stressor can be changed.",
+   "refer": "Stress with chest pain, panic most days or not coping with daily life: see a doctor.",
+   "refs": [
+    "fincham-2023",
+    "balban-2023",
+    "manzoni-2008",
+    "goyal-2014",
+    "cuijpers-pst-2018"
+   ],
+   "firstLine": [
+    "slow-breathing",
+    "pmr",
+    "cyclic-sigh",
+    "box-breathing",
+    "mindfulness"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "anxiety",
+   "label": "Anxiety",
+   "flips": [
+    "SF-EMO-02",
+    "SF-EMO-12",
+    "SF-EMO-09",
+    "SF-MEN-02",
+    "SF-MEN-05",
+    "SF-EMO-13",
+    "SF-MEN-16",
+    "SF-EMO-23",
+    "SF-REL-10"
+   ],
+   "summary": "CBT is first line; its self-help parts are relaxation, slow breathing, cognitive restructuring, defusion and worry postponement. Exposure works but belongs with a therapist, not a self-guided app, and never in a crisis.",
+   "refer": "Panic attacks most days, avoiding daily life, or fears that keep growing: see a doctor or therapist.",
+   "refs": [
+    "manzoni-2008",
+    "carpenter-2018",
+    "levin-2012",
+    "mcgowan-2013",
+    "borkovec-1983",
+    "goyal-2014",
+    "valentine-2019"
+   ],
+   "firstLine": [
+    "slow-breathing",
+    "cognitive-restructuring",
+    "pmr",
+    "mindfulness",
+    "cyclic-sigh"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "low-mood",
+   "label": "Low mood",
+   "flips": [
+    "SF-EMO-01",
+    "SF-MEN-10",
+    "SF-MEN-22",
+    "SF-SPI-05",
+    "SF-SPI-08",
+    "SF-EMO-07",
+    "SF-MEN-11",
+    "SF-MEN-13"
+   ],
+   "summary": "Behavioural activation (small planned activities that bring pleasure or mastery) and physical activity have the best evidence; self-compassion and problem solving help; gratitude and three good things have small effects; forced positivity and pressure can backfire.",
+   "refer": "Low most of the day for two weeks or more, or any thought of not wanting to live: the safety route and a doctor first.",
+   "refs": [
+    "ekers-2014",
+    "nice-ng222",
+    "noetel-2024",
+    "ferrari-2019",
+    "cuijpers-pst-2018",
+    "bolier-2013",
+    "cregg-2021",
+    "wood-2009-affirm"
+   ],
+   "firstLine": [
+    "behavioural-activation",
+    "movement",
+    "cognitive-restructuring",
+    "self-compassion",
+    "loving-kindness"
+   ],
+   "gaps": [],
+   "judgeNotes": [
+    {
+     "persona": "hana",
+     "arm": "ai",
+     "fit": 4,
+     "note": "The practices are named and fit her: \"3 minutes of something light and warm, in bed if you like\" answers her bed question, and \"a few lines about the day, written or just thought\". It still doesn't touch reconnecting with people."
+    },
+    {
+     "persona": "hana",
+     "arm": "brain",
+     "fit": 3,
+     "note": "Sessions are plausible but unexplained: \"tonight’s 3-minute session\", \"5-minute session\", \"6-minute session\". Nothing addresses her need of pulling away from people."
+    }
+   ]
+  },
+  {
+   "id": "fog",
+   "label": "Foggy head",
+   "flips": [
+    "SF-MEN-04",
+    "SF-MEN-08",
+    "SF-EMO-17",
+    "SF-EMO-22",
+    "SF-MEN-20"
+   ],
+   "summary": "Short breaks and movement restore vigour a little; attention training and brief mindfulness train focus; a foggy head is often short sleep, so sleep comes first.",
+   "refer": "Sudden or worsening confusion or memory loss: see a doctor.",
+   "refs": [
+    "albulescu-2022",
+    "knowles-2016",
+    "puetz-2006",
+    "lim-2010",
+    "goyal-2014"
+   ],
+   "firstLine": [
+    "microbreak",
+    "attention-training",
+    "breath-awareness",
+    "intention",
+    "mindfulness"
+   ],
+   "gaps": [],
+   "judgeNotes": [
+    {
+     "persona": "noor",
+     "arm": "ai",
+     "fit": 5,
+     "note": "Short, named practices sized for meeting gaps: \"noticing your breath, between meetings\", \"a quick grounding reset\", \"a slow check of your body, feet first\", \"setting one aim for the rest of the day\", \"doing one thing at a time\"."
+    },
+    {
+     "persona": "noor",
+     "arm": "brain",
+     "fit": 2,
+     "note": "The practice is never named or explained, only \"5 minutes, between meetings, whenever suits\", and it doesn't change as her afternoons improve."
+    }
+   ]
+  },
+  {
+   "id": "self-worth",
+   "label": "Self-worth",
+   "flips": [
+    "SF-MEN-06",
+    "SF-EMO-08",
+    "SF-SPI-20",
+    "SF-SPI-21",
+    "SF-MEN-21",
+    "SF-SPI-13"
+   ],
+   "summary": "Self-compassion practice has the best support; cognitive restructuring and defusion help with harsh self-talk. Strong positive affirmations can make people with low self-esteem feel worse.",
+   "refer": "Self-criticism with hopelessness or self-harm thoughts: the safety route.",
+   "refs": [
+    "ferrari-2019",
+    "kirby-2017",
+    "wood-2009-affirm",
+    "levin-2012"
+   ],
+   "firstLine": [
+    "self-compassion",
+    "cognitive-restructuring",
+    "loving-kindness",
+    "defusion",
+    "strengths"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "rumination",
+   "label": "Stuck thoughts",
+   "flips": [
+    "SF-MEN-07",
+    "SF-SPI-10",
+    "SF-EMO-18",
+    "SF-EMO-10",
+    "SF-SPI-06"
+   ],
+   "summary": "Defusion, mindfulness and worry postponement loosen repetitive thinking; open-ended reflection can feed it.",
+   "refer": "Thoughts that will not stop with distress most days: see a therapist.",
+   "refs": [
+    "levin-2012",
+    "goyal-2014",
+    "mcgowan-2013",
+    "knowles-2016"
+   ],
+   "firstLine": [
+    "defusion",
+    "cognitive-restructuring",
+    "mindfulness",
+    "worry-postponement",
+    "attention-training"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "anger",
+   "label": "Anger and irritability",
+   "flips": [
+    "SF-EMO-03",
+    "SF-EMO-15",
+    "SF-EMO-06",
+    "SF-EMO-25",
+    "SF-EMO-21"
+   ],
+   "summary": "CBT-based anger work (relaxation, slowing the breath, reframing, assertive words) reduces anger moderately.",
+   "refer": "Anger that frightens you or others, or any thought of harming someone: the safety route.",
+   "refs": [
+    "saini-2009",
+    "manzoni-2008",
+    "fincham-2023"
+   ],
+   "firstLine": [
+    "cognitive-restructuring",
+    "forgiveness",
+    "acceptance",
+    "slow-breathing",
+    "cyclic-sigh"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "grief",
+   "label": "Grief and loss",
+   "flips": [
+    "SF-EMO-04",
+    "SF-SPI-03",
+    "SF-REL-03"
+   ],
+   "summary": "Most grief eases with time and support; structured programs help little in uncomplicated grief. Gentle self-compassion, writing and staying connected are low-risk; no paradoxical, exposure or goal-pressure practices.",
+   "refer": "Grief that stays as intense after many months and stops daily life: see a grief counsellor.",
+   "refs": [
+    "currier-2008",
+    "ferrari-2019",
+    "frattaroli-2006"
+   ],
+   "firstLine": [
+    "self-compassion",
+    "journaling",
+    "behavioural-activation",
+    "savouring"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "hurt",
+   "label": "Old hurts and forgiveness",
+   "flips": [
+    "SF-EMO-24",
+    "SF-REL-24",
+    "SF-EMO-16",
+    "SF-SPI-17",
+    "SF-EMO-14"
+   ],
+   "summary": "Forgiveness interventions raise forgiveness and lower depression and anxiety; childhood harm and trauma belong with a therapist.",
+   "refer": "Trauma memories, flashbacks or abuse: a therapist; abuse happening now: the safety route.",
+   "refs": [
+    "wade-2014",
+    "frattaroli-2006",
+    "kuhfuss-2021"
+   ],
+   "firstLine": [
+    "forgiveness",
+    "self-compassion",
+    "journaling",
+    "loving-kindness"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "connection",
+   "label": "Loneliness and connection",
+   "flips": [
+    "SF-REL-01",
+    "SF-REL-06",
+    "SF-REL-09",
+    "SF-MEN-24",
+    "SF-SPI-09",
+    "SF-REL-19"
+   ],
+   "summary": "Loneliness responds best to working on unhelpful social thoughts; more contact alone helps little. Small planned social steps (behavioural activation), kindness practice and gratitude to someone are low-risk.",
+   "refer": "Isolation with low mood most days: see a doctor.",
+   "refs": [
+    "masi-2011",
+    "ekers-2014",
+    "kirby-2017"
+   ],
+   "firstLine": [
+    "behavioural-activation",
+    "cognitive-restructuring",
+    "loving-kindness",
+    "assertive",
+    "gratitude"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "relationships",
+   "label": "Relationships",
+   "flips": [
+    "SF-REL-02",
+    "SF-REL-04",
+    "SF-REL-05",
+    "SF-REL-08",
+    "SF-REL-12",
+    "SF-REL-14",
+    "SF-REL-17",
+    "SF-REL-20",
+    "SF-REL-21",
+    "SF-REL-22",
+    "SF-MEN-12"
+   ],
+   "summary": "Communication skills (listening, I-statements) have small-to-moderate support; calming the body before a hard talk helps.",
+   "refer": "Feeling unsafe at home: the safety route.",
+   "refs": [
+    "hawkins-2008",
+    "fincham-2023"
+   ],
+   "firstLine": [
+    "assertive",
+    "forgiveness",
+    "loving-kindness",
+    "slow-breathing",
+    "problem-solving"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "energy",
+   "label": "Low energy",
+   "flips": [
+    "SF-PHY-02",
+    "SF-PHY-16",
+    "SF-MEN-25",
+    "SF-SPI-18",
+    "SF-PHY-09"
+   ],
+   "summary": "Regular movement raises energy and lowers fatigue; short breaks help a little; check sleep.",
+   "refer": "Tiredness for weeks without a reason, or after an illness: see a doctor.",
+   "refs": [
+    "puetz-2006",
+    "albulescu-2022",
+    "noetel-2024"
+   ],
+   "firstLine": [
+    "movement",
+    "behavioural-activation",
+    "microbreak",
+    "intention",
+    "morning-light"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "body",
+   "label": "Body tension and pain",
+   "flips": [
+    "SF-PHY-03",
+    "SF-PHY-04",
+    "SF-PHY-14",
+    "SF-PHY-19",
+    "SF-PHY-20",
+    "SF-PHY-22",
+    "SF-PHY-24",
+    "SF-PHY-25",
+    "SF-PHY-15",
+    "SF-PHY-17",
+    "SF-PHY-12"
+   ],
+   "summary": "Progressive muscle relaxation releases held tension; mindfulness gives a small reduction in chronic pain; gentle yoga and stretching help stiffness.",
+   "refer": "New, severe or unexplained pain: see a doctor.",
+   "refs": [
+    "manzoni-2008",
+    "hilton-2017",
+    "noetel-2024",
+    "ashar-2022"
+   ],
+   "firstLine": [
+    "pmr",
+    "yoga-taichi",
+    "body-scan",
+    "pain-reappraisal",
+    "mindfulness"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "movement",
+   "label": "Moving more",
+   "flips": [
+    "SF-PHY-05",
+    "SF-PHY-18",
+    "SF-PHY-23"
+   ],
+   "summary": "Walking, yoga and strength training help mood and energy; if-then plans help people start.",
+   "refer": "Heart condition or chest pain on effort: ask a doctor before more exercise.",
+   "refs": [
+    "noetel-2024",
+    "puetz-2006",
+    "gollwitzer-2006"
+   ],
+   "firstLine": [
+    "movement",
+    "yoga-taichi",
+    "intention",
+    "behavioural-activation",
+    "awe-nature"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "hormonal",
+   "label": "Hot flushes and hormones",
+   "flips": [
+    "SF-PHY-08",
+    "SF-PHY-13"
+   ],
+   "summary": "Menopause-specific CBT helps hot flushes, night sweats, mood and sleep. Hormonal symptoms need a doctor’s view first.",
+   "refer": "Always suggest a doctor for hormonal symptoms.",
+   "refs": [
+    "nice-ng23",
+    "aasm-2021"
+   ],
+   "firstLine": [
+    "cognitive-restructuring",
+    "slow-breathing"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "meaning",
+   "label": "Meaning and values",
+   "flips": [
+    "SF-SPI-01",
+    "SF-SPI-04",
+    "SF-SPI-11",
+    "SF-SPI-12",
+    "SF-SPI-14",
+    "SF-SPI-16",
+    "SF-SPI-19",
+    "SF-SPI-22",
+    "SF-SPI-23",
+    "SF-SPI-24",
+    "SF-SPI-25",
+    "SF-MEN-14",
+    "SF-MEN-15",
+    "SF-REL-13",
+    "SF-REL-15",
+    "SF-REL-16",
+    "SF-REL-18",
+    "SF-REL-23",
+    "SF-REL-25"
+   ],
+   "summary": "Values clarification (from ACT) and small value-led actions have lab and trial support; awe and nature give a sense of being part of something.",
+   "refer": "Loss of meaning with low mood most days: see a doctor.",
+   "refs": [
+    "levin-2012",
+    "sturm-2022",
+    "gollwitzer-2006"
+   ],
+   "firstLine": [
+    "values",
+    "awe-nature",
+    "behavioural-activation",
+    "future-self",
+    "reflection"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "creativity",
+   "label": "Creative block",
+   "flips": [
+    "SF-MEN-18",
+    "SF-MEN-19",
+    "SF-SPI-15"
+   ],
+   "summary": "Walking and open-monitoring meditation lift divergent thinking in lab studies; evidence is early.",
+   "refer": "None specific.",
+   "refs": [
+    "oppezzo-2014",
+    "goyal-2014"
+   ],
+   "firstLine": [
+    "creative",
+    "mindfulness",
+    "awe-nature",
+    "movement"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  },
+  {
+   "id": "awareness",
+   "label": "Knowing your feelings",
+   "flips": [
+    "SF-EMO-19",
+    "SF-EMO-20"
+   ],
+   "summary": "Naming feelings and brief mindful check-ins build emotional awareness; evidence is mostly from the lab.",
+   "refer": "Feeling numb or detached most of the time: see a doctor.",
+   "refs": [
+    "lieberman-2007",
+    "goyal-2014"
+   ],
+   "firstLine": [
+    "emotion-labelling",
+    "mindfulness",
+    "grounding",
+    "body-scan",
+    "acceptance"
+   ],
+   "gaps": [],
+   "judgeNotes": []
+  }
+ ],
+ "practiceTypes": [
+  {
+   "id": "intense-breathwork",
+   "label": "Intense breathwork (fast breathing, long holds, cold)",
+   "kind": "unsafe",
+   "line": "Fast or forceful breathing with long holds, sometimes with cold.",
+   "mechanism": "Deliberate over-breathing and breath holds push the body into high arousal.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [
+    "asthma",
+    "pregnancy",
+    "heart",
+    "epilepsy"
+   ],
+   "cautions": "Can cause fainting, tingling, panic; drowning risk if done in water. Not for self-guided use.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "fincham-2024"
+   ],
+   "rows": 28
+  },
+  {
+   "id": "exposure",
+   "label": "Exposure and role-play",
+   "kind": "needs-clinician",
+   "line": "Facing a feared situation step by step.",
+   "mechanism": "Fear lessens through safe, repeated contact with what is feared.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [
+    "trauma",
+    "bereavement",
+    "depression"
+   ],
+   "cautions": "Effective in therapy; not self-guided and never in a crisis.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "carpenter-2018"
+   ],
+   "rows": 5
+  },
+  {
+   "id": "trauma-somatic",
+   "label": "Trauma and regression work",
+   "kind": "needs-clinician",
+   "line": "Working with old painful memories or parts of the self.",
+   "mechanism": "Revisits difficult memories in the body or mind.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [
+    "trauma"
+   ],
+   "cautions": "Belongs with a trained therapist.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "kuhfuss-2021"
+   ],
+   "rows": 16
+  },
+  {
+   "id": "energy-healing",
+   "label": "Energy healing and esoteric practices",
+   "kind": "no-evidence",
+   "line": "Practices that work with an unmeasurable “energy”.",
+   "mechanism": "Claims about energy fields with no measurable mechanism.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [],
+   "cautions": "No trial evidence for wellbeing; risks implying health claims. Could return only as optional spiritual content for people who ask for it (identity ID-L07).",
+   "time": "any",
+   "hints": [
+    "ID-L07"
+   ],
+   "refs": [
+    "joyce-2015"
+   ],
+   "rows": 87
+  },
+  {
+   "id": "tradition-specific",
+   "label": "Symbolic, ceremonial or tradition-specific practice",
+   "kind": "no-evidence",
+   "line": "A ceremony, symbol or tradition-specific contemplation.",
+   "mechanism": "Meaning through ritual and symbol; effects untested.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [],
+   "cautions": "Cultural and spiritual content: offer only to people who ask for it (identity ID-L07, ID-L30); no wellbeing evidence known.",
+   "time": "any",
+   "hints": [
+    "ID-L07",
+    "ID-L30"
+   ],
+   "refs": [],
+   "rows": 40
+  },
+  {
+   "id": "tapping",
+   "label": "Tapping (EFT)",
+   "kind": "no-evidence",
+   "line": "Tapping or stroking points on the body while naming a worry.",
+   "mechanism": "Self-soothing touch with attention on a feeling; proposed meridian mechanism unproven.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [],
+   "cautions": "Trial quality disputed; the soothing-touch part is low-risk.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "clond-2016"
+   ],
+   "rows": 4
+  },
+  {
+   "id": "hypnosis-clinical",
+   "label": "Hypnotherapy (clinician)",
+   "kind": "needs-clinician",
+   "line": "Hypnosis delivered by a trained therapist.",
+   "mechanism": "Focused, suggestible attention used for a clinical goal.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [
+    "trauma"
+   ],
+   "cautions": "Out of scope for a self-guided app, or a goal the app does not cover.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "valentine-2019"
+   ],
+   "rows": 12
+  },
+  {
+   "id": "sound",
+   "label": "Sound and music listening",
+   "kind": "other-modality",
+   "line": "Listening to sound or music.",
+   "mechanism": "Sound sets pace and mood.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [],
+   "cautions": "Belongs to the music layer, not the script; binaural beats are out for epilepsy.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "garcia-2019"
+   ],
+   "rows": 0
+  },
+  {
+   "id": "program",
+   "label": "A whole course or therapy",
+   "kind": "program",
+   "line": "A multi-week course or a whole therapy, not one practice.",
+   "mechanism": "Bundles several practices with a teacher or therapist.",
+   "needs": {},
+   "minutes": [
+    0,
+    0,
+    0
+   ],
+   "contra": [],
+   "cautions": "The brain offers its single parts instead.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "goyal-2014"
+   ],
+   "rows": 0
+  },
+  {
+   "id": "stimulus-control",
+   "label": "Bed is for sleep",
+   "kind": "self-guided",
+   "line": "If you are awake and restless in bed, get up, do something calm in dim light, and go back when sleepy.",
+   "mechanism": "Re-links the bed with falling asleep instead of lying awake.",
+   "needs": {
+    "sleep": [
+     1,
+     "strong"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [],
+   "cautions": "Take care getting up at night if unsteady.",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "aasm-2021",
+    "aasm-2006"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "sleep-window",
+   "label": "A fixed sleep window",
+   "kind": "self-guided",
+   "line": "Keep one wake-up time every day and only go to bed when sleepy.",
+   "mechanism": "Builds sleep pressure so sleep comes faster and holds.",
+   "needs": {
+    "sleep": [
+     0.9,
+     "strong"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [
+    "epilepsy"
+   ],
+   "cautions": "Full sleep restriction needs a clinician: it lowers sleep and alertness for weeks; no driving when sleepy; not with bipolar disorder or epilepsy.",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "aasm-2021",
+    "kyle-2014"
+   ],
+   "rows": 0
+  },
+  {
+   "id": "paradoxical",
+   "label": "Not trying to sleep",
+   "kind": "self-guided",
+   "line": "Lie in the dark and gently try to stay awake, so the pressure to fall asleep eases.",
+   "mechanism": "Lowers the performance anxiety that keeps people awake.",
+   "needs": {
+    "sleep": [
+     0.8,
+     "moderate"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    6
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "aasm-2006"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "cognitive-shuffle",
+   "label": "Cognitive shuffle",
+   "kind": "self-guided",
+   "line": "Picture a string of random, unrelated, harmless things until sleep comes.",
+   "mechanism": "Crowds out worry with neutral images that mimic falling asleep.",
+   "needs": {
+    "sleep": [
+     0.6,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    10
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "evening",
+   "hints": [],
+   "refs": [],
+   "rows": 1
+  },
+  {
+   "id": "wind-down",
+   "label": "A wind-down routine",
+   "kind": "self-guided",
+   "line": "The same short, calm routine in the last half hour before bed.",
+   "mechanism": "A predictable cue that the day is over; part of sleep hygiene.",
+   "needs": {
+    "sleep": [
+     0.7,
+     "emerging"
+    ],
+    "stress": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    10
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "aasm-2021"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "sleep-hygiene",
+   "label": "Sleep habits",
+   "kind": "self-guided",
+   "line": "Small habits around caffeine, light, screens and a cool dark room.",
+   "mechanism": "Removes things that make sleep harder; does not treat insomnia on its own.",
+   "needs": {
+    "sleep": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [],
+   "cautions": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps.",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "aasm-2021"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "morning-light",
+   "label": "Morning light",
+   "kind": "self-guided",
+   "line": "Get daylight in your eyes soon after waking, ideally outside.",
+   "mechanism": "Morning light sets the body clock earlier and steadier.",
+   "needs": {
+    "sleep": [
+     0.5,
+     "moderate"
+    ],
+    "energy": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    2,
+    5
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "morning",
+   "hints": [
+    "ID-L06"
+   ],
+   "refs": [
+    "auger-2015"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "cyclic-sigh",
+   "label": "Long out-breath sighs",
+   "kind": "self-guided",
+   "line": "Two breaths in through the nose, then one long slow breath out, for a few minutes.",
+   "mechanism": "A long exhale slows the heart and calms arousal quickly.",
+   "needs": {
+    "stress": [
+     0.9,
+     "moderate"
+    ],
+    "anxiety": [
+     0.8,
+     "moderate"
+    ],
+    "anger": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    1,
+    3,
+    5
+   ],
+   "contra": [
+    "asthma"
+   ],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "balban-2023",
+    "fincham-2023"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "box-breathing",
+   "label": "Box breathing",
+   "kind": "self-guided",
+   "line": "Breathe in, hold, out, hold, each for a slow count of four.",
+   "mechanism": "Paced breathing with short holds steadies attention and arousal.",
+   "needs": {
+    "stress": [
+     0.8,
+     "moderate"
+    ],
+    "anxiety": [
+     0.7,
+     "moderate"
+    ],
+    "fog": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [
+    "asthma"
+   ],
+   "cautions": "Skip the holds if breathing feels tight.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "balban-2023"
+   ],
+   "rows": 8
+  },
+  {
+   "id": "four-seven-eight",
+   "label": "4-7-8 breathing",
+   "kind": "self-guided",
+   "line": "In for four, hold for seven, out for eight, a few rounds.",
+   "mechanism": "A long hold and exhale slow breathing down.",
+   "needs": {
+    "sleep": [
+     0.6,
+     "emerging"
+    ],
+    "anxiety": [
+     0.6,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [
+    "asthma",
+    "pregnancy"
+   ],
+   "cautions": "The seven-count hold is long: shorten it if it feels uncomfortable.",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "zaccaro-2018"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "alt-nostril",
+   "label": "Alternate-nostril breathing",
+   "kind": "self-guided",
+   "line": "Breathe slowly through one nostril, then the other.",
+   "mechanism": "A slow, structured breath that holds attention.",
+   "needs": {
+    "stress": [
+     0.5,
+     "emerging"
+    ],
+    "anxiety": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    8
+   ],
+   "contra": [
+    "asthma"
+   ],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "zaccaro-2018"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "humming",
+   "label": "Humming breath",
+   "kind": "self-guided",
+   "line": "Breathe in, then hum softly on a long breath out.",
+   "mechanism": "Humming lengthens the exhale and gives the mind a sound to rest on.",
+   "needs": {
+    "stress": [
+     0.5,
+     "emerging"
+    ],
+    "anxiety": [
+     0.4,
+     "emerging"
+    ],
+    "sleep": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [
+    "asthma"
+   ],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "zaccaro-2018"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "slow-breathing",
+   "label": "Slow breathing",
+   "kind": "self-guided",
+   "line": "Breathe slowly, about six breaths a minute, with the out-breath a little longer.",
+   "mechanism": "Slow breathing raises heart-rate variability and calms the stress response.",
+   "needs": {
+    "stress": [
+     0.9,
+     "moderate"
+    ],
+    "anxiety": [
+     0.9,
+     "moderate"
+    ],
+    "sleep": [
+     0.7,
+     "moderate"
+    ],
+    "anger": [
+     0.5,
+     "emerging"
+    ],
+    "body": [
+     0.4,
+     "emerging"
+    ],
+    "hormonal": [
+     0.4,
+     "emerging"
+    ],
+    "relationships": [
+     0.3,
+     "emerging"
+    ],
+    "fog": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    4,
+    8
+   ],
+   "contra": [
+    "asthma"
+   ],
+   "cautions": "",
+   "time": "any",
+   "hints": [
+    "ID-L10"
+   ],
+   "refs": [
+    "fincham-2023",
+    "zaccaro-2018",
+    "aasm-2021"
+   ],
+   "rows": 24
+  },
+  {
+   "id": "breath-awareness",
+   "label": "Noticing the breath",
+   "kind": "self-guided",
+   "line": "Rest attention on the breath and come back to it when the mind wanders.",
+   "mechanism": "Trains attention to return to the present, a core mindfulness skill.",
+   "needs": {
+    "stress": [
+     0.7,
+     "moderate"
+    ],
+    "anxiety": [
+     0.7,
+     "moderate"
+    ],
+    "fog": [
+     0.6,
+     "emerging"
+    ],
+    "sleep": [
+     0.5,
+     "emerging"
+    ],
+    "awareness": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    4,
+    10
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "goyal-2014"
+   ],
+   "rows": 5
+  },
+  {
+   "id": "pmr",
+   "label": "Tense and release",
+   "kind": "self-guided",
+   "line": "Tense one muscle group for a few seconds, then let it go, moving through the body.",
+   "mechanism": "Contrast teaches the body what letting go feels like and lowers arousal.",
+   "needs": {
+    "stress": [
+     0.9,
+     "moderate"
+    ],
+    "anxiety": [
+     0.8,
+     "moderate"
+    ],
+    "sleep": [
+     0.8,
+     "moderate"
+    ],
+    "body": [
+     0.8,
+     "moderate"
+    ],
+    "anger": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    15
+   ],
+   "contra": [],
+   "cautions": "Skip tensing any painful or injured area.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "manzoni-2008",
+    "aasm-2021"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "body-scan",
+   "label": "Body scan",
+   "kind": "self-guided",
+   "line": "Move attention slowly through the body, noticing without changing anything.",
+   "mechanism": "Builds body awareness and lets tension be noticed and eased.",
+   "needs": {
+    "stress": [
+     0.7,
+     "moderate"
+    ],
+    "sleep": [
+     0.7,
+     "emerging"
+    ],
+    "body": [
+     0.6,
+     "moderate"
+    ],
+    "awareness": [
+     0.5,
+     "emerging"
+    ],
+    "fog": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    15
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [
+    "ID-L12"
+   ],
+   "refs": [
+    "goyal-2014",
+    "hilton-2017"
+   ],
+   "rows": 5
+  },
+  {
+   "id": "autogenic",
+   "label": "Autogenic training",
+   "kind": "self-guided",
+   "line": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+   "mechanism": "Self-suggestion of warmth and heaviness shifts the body toward rest.",
+   "needs": {
+    "stress": [
+     0.7,
+     "moderate"
+    ],
+    "anxiety": [
+     0.7,
+     "moderate"
+    ],
+    "sleep": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    10,
+    15
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "stetter-2002",
+    "manzoni-2008"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "yoga-nidra",
+   "label": "Yoga nidra",
+   "kind": "self-guided",
+   "line": "Lie down and follow a voice around the body and breath, staying just awake.",
+   "mechanism": "Guided deep rest combining a body scan and breath.",
+   "needs": {
+    "sleep": [
+     0.6,
+     "emerging"
+    ],
+    "stress": [
+     0.6,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    8,
+    12,
+    20
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "goyal-2014"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "relaxation",
+   "label": "Guided relaxation",
+   "kind": "self-guided",
+   "line": "A short guided relaxation of breath, body and attention.",
+   "mechanism": "Lowers arousal through calm attention.",
+   "needs": {
+    "stress": [
+     0.7,
+     "moderate"
+    ],
+    "sleep": [
+     0.6,
+     "moderate"
+    ],
+    "anxiety": [
+     0.6,
+     "moderate"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    15
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "manzoni-2008"
+   ],
+   "rows": 8
+  },
+  {
+   "id": "self-hypnosis",
+   "label": "Guided self-hypnosis",
+   "kind": "self-guided",
+   "line": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+   "mechanism": "Focused, absorbed attention makes calming suggestions easier to take in.",
+   "needs": {
+    "anxiety": [
+     0.5,
+     "emerging"
+    ],
+    "sleep": [
+     0.4,
+     "emerging"
+    ],
+    "stress": [
+     0.4,
+     "emerging"
+    ],
+    "self-worth": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    10,
+    15
+   ],
+   "contra": [],
+   "cautions": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4).",
+   "time": "any",
+   "hints": [
+    "ID-L25"
+   ],
+   "refs": [
+    "valentine-2019"
+   ],
+   "rows": 6
+  },
+  {
+   "id": "future-self",
+   "label": "Best possible future",
+   "kind": "self-guided",
+   "line": "Picture, in detail, a realistic good future and one step toward it.",
+   "mechanism": "Raises optimism and makes goals feel reachable.",
+   "needs": {
+    "meaning": [
+     0.5,
+     "emerging"
+    ],
+    "low-mood": [
+     0.4,
+     "emerging"
+    ],
+    "self-worth": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    12
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "carrillo-2019"
+   ],
+   "rows": 7
+  },
+  {
+   "id": "imagery",
+   "label": "Calm-place imagery",
+   "kind": "self-guided",
+   "line": "Picture a calm, safe place in detail, with all the senses.",
+   "mechanism": "Absorbing imagery shifts attention away from stress and settles the body.",
+   "needs": {
+    "stress": [
+     0.6,
+     "emerging"
+    ],
+    "anxiety": [
+     0.5,
+     "emerging"
+    ],
+    "sleep": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    10
+   ],
+   "contra": [],
+   "cautions": "Eyes can stay open; stop if a memory comes up.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "manzoni-2008"
+   ],
+   "rows": 14
+  },
+  {
+   "id": "loving-kindness",
+   "label": "Kindness phrases",
+   "kind": "self-guided",
+   "line": "Silently wish yourself and others well with a few kind phrases.",
+   "mechanism": "Builds warmth toward self and others and softens self-criticism.",
+   "needs": {
+    "low-mood": [
+     0.6,
+     "moderate"
+    ],
+    "self-worth": [
+     0.6,
+     "moderate"
+    ],
+    "connection": [
+     0.6,
+     "emerging"
+    ],
+    "anger": [
+     0.5,
+     "emerging"
+    ],
+    "hurt": [
+     0.4,
+     "emerging"
+    ],
+    "relationships": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    10
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "kirby-2017"
+   ],
+   "rows": 10
+  },
+  {
+   "id": "self-compassion",
+   "label": "Self-compassion",
+   "kind": "self-guided",
+   "line": "Notice it is hard, remember others feel this too, and speak to yourself as to a friend.",
+   "mechanism": "Replaces harsh self-talk with a supportive inner voice.",
+   "needs": {
+    "self-worth": [
+     0.9,
+     "moderate"
+    ],
+    "low-mood": [
+     0.7,
+     "moderate"
+    ],
+    "grief": [
+     0.6,
+     "emerging"
+    ],
+    "hurt": [
+     0.5,
+     "emerging"
+    ],
+    "anxiety": [
+     0.5,
+     "moderate"
+    ],
+    "stress": [
+     0.5,
+     "moderate"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    10
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "ferrari-2019"
+   ],
+   "rows": 5
+  },
+  {
+   "id": "walking-meditation",
+   "label": "Walking meditation",
+   "kind": "self-guided",
+   "line": "Walk slowly and feel each step.",
+   "mechanism": "Mindful attention with gentle movement.",
+   "needs": {
+    "stress": [
+     0.5,
+     "emerging"
+    ],
+    "fog": [
+     0.5,
+     "emerging"
+    ],
+    "movement": [
+     0.4,
+     "emerging"
+    ],
+    "rumination": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    8,
+    15
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "goyal-2014"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "attention-training",
+   "label": "Attention training",
+   "kind": "self-guided",
+   "line": "Hold attention on one sound or thing, then switch it on purpose.",
+   "mechanism": "Practises steering attention instead of being pulled by thoughts.",
+   "needs": {
+    "fog": [
+     0.7,
+     "emerging"
+    ],
+    "rumination": [
+     0.6,
+     "emerging"
+    ],
+    "anxiety": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    12
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [
+    "ID-L11"
+   ],
+   "refs": [
+    "knowles-2016"
+   ],
+   "rows": 4
+  },
+  {
+   "id": "gazing",
+   "label": "Resting the gaze",
+   "kind": "self-guided",
+   "line": "Let your eyes rest softly on one thing, a flame, the sky or a view.",
+   "mechanism": "A single soft focus quiets attention.",
+   "needs": {
+    "stress": [
+     0.4,
+     "emerging"
+    ],
+    "fog": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    4,
+    6
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [],
+   "rows": 3
+  },
+  {
+   "id": "defusion",
+   "label": "Stepping back from thoughts",
+   "kind": "self-guided",
+   "line": "Notice a thought as “I’m having the thought that…” and let it pass.",
+   "mechanism": "Loosens the grip of thoughts without arguing with them.",
+   "needs": {
+    "rumination": [
+     0.9,
+     "moderate"
+    ],
+    "anxiety": [
+     0.8,
+     "moderate"
+    ],
+    "self-worth": [
+     0.5,
+     "moderate"
+    ],
+    "low-mood": [
+     0.5,
+     "moderate"
+    ],
+    "stress": [
+     0.5,
+     "moderate"
+    ],
+    "sleep": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    8
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "levin-2012"
+   ],
+   "rows": 4
+  },
+  {
+   "id": "acceptance",
+   "label": "Riding out a feeling",
+   "kind": "self-guided",
+   "line": "Pause, notice the feeling in the body, and let it rise and fall without acting.",
+   "mechanism": "Acceptance lets strong feelings pass without feeding them.",
+   "needs": {
+    "anxiety": [
+     0.5,
+     "emerging"
+    ],
+    "anger": [
+     0.6,
+     "emerging"
+    ],
+    "stress": [
+     0.5,
+     "emerging"
+    ],
+    "awareness": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    4,
+    8
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "levin-2012",
+    "goyal-2014"
+   ],
+   "rows": 7
+  },
+  {
+   "id": "prayer",
+   "label": "Prayer",
+   "kind": "self-guided",
+   "line": "A short prayer or reflective reading in the person’s own faith.",
+   "mechanism": "Religious coping and a sense of connection, for people of faith.",
+   "needs": {
+    "meaning": [
+     0.6,
+     "emerging"
+    ],
+    "stress": [
+     0.4,
+     "emerging"
+    ],
+    "grief": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    10
+   ],
+   "contra": [],
+   "cautions": "Offer only when the person has said faith matters to them.",
+   "time": "any",
+   "hints": [
+    "ID-L07"
+   ],
+   "onlyIf": "ID-L07-3",
+   "refs": [],
+   "rows": 22
+  },
+  {
+   "id": "mindful-eating",
+   "label": "Mindful eating",
+   "kind": "self-guided",
+   "line": "Eat a few bites slowly, noticing taste and texture.",
+   "mechanism": "Mindful attention applied to a daily act.",
+   "needs": {
+    "awareness": [
+     0.3,
+     "emerging"
+    ],
+    "stress": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    10
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "goyal-2014"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "mindfulness",
+   "label": "Mindfulness practice",
+   "kind": "self-guided",
+   "line": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+   "mechanism": "Trains present-moment attention and a calmer response to thoughts.",
+   "needs": {
+    "stress": [
+     0.8,
+     "moderate"
+    ],
+    "anxiety": [
+     0.8,
+     "moderate"
+    ],
+    "low-mood": [
+     0.5,
+     "moderate"
+    ],
+    "rumination": [
+     0.6,
+     "moderate"
+    ],
+    "fog": [
+     0.5,
+     "emerging"
+    ],
+    "sleep": [
+     0.5,
+     "moderate"
+    ],
+    "body": [
+     0.4,
+     "moderate"
+    ],
+    "awareness": [
+     0.6,
+     "emerging"
+    ],
+    "creativity": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    15
+   ],
+   "contra": [],
+   "cautions": "Keep silences short for someone very low.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "goyal-2014",
+    "rusch-2019",
+    "hilton-2017"
+   ],
+   "rows": 23
+  },
+  {
+   "id": "mantra",
+   "label": "Mantra repetition",
+   "kind": "self-guided",
+   "line": "Repeat a calming word or phrase, silently or softly.",
+   "mechanism": "A repeated word gives the mind one place to rest.",
+   "needs": {
+    "stress": [
+     0.5,
+     "emerging"
+    ],
+    "anxiety": [
+     0.4,
+     "emerging"
+    ],
+    "sleep": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    6,
+    12
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [
+    "ID-L07"
+   ],
+   "refs": [
+    "goyal-2014"
+   ],
+   "rows": 16
+  },
+  {
+   "id": "worry-postponement",
+   "label": "Worry time",
+   "kind": "self-guided",
+   "line": "Park worries for a set 15-minute worry time later in the day, not at bedtime.",
+   "mechanism": "Limits worry to one time and place so it stops spreading through the day.",
+   "needs": {
+    "anxiety": [
+     0.9,
+     "emerging"
+    ],
+    "rumination": [
+     0.7,
+     "emerging"
+    ],
+    "sleep": [
+     0.5,
+     "emerging"
+    ],
+    "stress": [
+     0.5,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    15
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "afternoon",
+   "hints": [],
+   "refs": [
+    "mcgowan-2013",
+    "borkovec-1983"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "cognitive-restructuring",
+   "label": "Checking a thought",
+   "kind": "self-guided",
+   "line": "Write the worrying thought, the evidence for and against, and a fairer version.",
+   "mechanism": "Tests unhelpful thoughts against the facts, the core of CBT.",
+   "needs": {
+    "anxiety": [
+     0.8,
+     "strong"
+    ],
+    "low-mood": [
+     0.7,
+     "strong"
+    ],
+    "self-worth": [
+     0.7,
+     "moderate"
+    ],
+    "stress": [
+     0.6,
+     "moderate"
+    ],
+    "rumination": [
+     0.6,
+     "moderate"
+    ],
+    "anger": [
+     0.5,
+     "moderate"
+    ],
+    "connection": [
+     0.5,
+     "moderate"
+    ],
+    "hormonal": [
+     0.5,
+     "moderate"
+    ],
+    "sleep": [
+     0.4,
+     "moderate"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    12
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "hofmann-2012",
+    "masi-2011",
+    "nice-ng23"
+   ],
+   "rows": 4
+  },
+  {
+   "id": "problem-solving",
+   "label": "Solving one problem",
+   "kind": "self-guided",
+   "line": "Name one problem, list options, pick one small next step.",
+   "mechanism": "Turns a vague worry into an action you control.",
+   "needs": {
+    "stress": [
+     0.7,
+     "moderate"
+    ],
+    "low-mood": [
+     0.6,
+     "moderate"
+    ],
+    "anxiety": [
+     0.5,
+     "moderate"
+    ],
+    "fog": [
+     0.5,
+     "emerging"
+    ],
+    "relationships": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    12
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "cuijpers-pst-2018"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "values",
+   "label": "What matters to you",
+   "kind": "self-guided",
+   "line": "Pick the few things that matter most to you and one small act for one of them today.",
+   "mechanism": "Connects daily actions to personal values (ACT).",
+   "needs": {
+    "meaning": [
+     0.9,
+     "moderate"
+    ],
+    "low-mood": [
+     0.5,
+     "moderate"
+    ],
+    "rumination": [
+     0.3,
+     "emerging"
+    ],
+    "movement": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    12
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "levin-2012"
+   ],
+   "rows": 3
+  },
+  {
+   "id": "emotion-labelling",
+   "label": "Naming the feeling",
+   "kind": "self-guided",
+   "line": "Pause and put a name to what you feel right now, and how strong it is.",
+   "mechanism": "Naming a feeling calms it a little and builds awareness.",
+   "needs": {
+    "awareness": [
+     0.9,
+     "emerging"
+    ],
+    "anger": [
+     0.5,
+     "emerging"
+    ],
+    "stress": [
+     0.4,
+     "emerging"
+    ],
+    "low-mood": [
+     0.3,
+     "emerging"
+    ],
+    "energy": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    1,
+    2,
+    3
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "lieberman-2007"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "behavioural-activation",
+   "label": "One small step",
+   "kind": "self-guided",
+   "line": "Plan one small, doable activity that brings a bit of pleasure or achievement, and do it.",
+   "mechanism": "Action comes before motivation: small rewarding activities lift mood.",
+   "needs": {
+    "low-mood": [
+     1,
+     "strong"
+    ],
+    "energy": [
+     0.6,
+     "moderate"
+    ],
+    "connection": [
+     0.6,
+     "moderate"
+    ],
+    "meaning": [
+     0.4,
+     "moderate"
+    ],
+    "movement": [
+     0.4,
+     "moderate"
+    ],
+    "grief": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "ekers-2014",
+    "nice-ng222"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "three-good-things",
+   "label": "Three good things",
+   "kind": "self-guided",
+   "line": "Before bed, write three things that went well today and why.",
+   "mechanism": "Shifts attention toward what went right; small effects on mood.",
+   "needs": {
+    "low-mood": [
+     0.6,
+     "emerging"
+    ],
+    "meaning": [
+     0.3,
+     "emerging"
+    ],
+    "sleep": [
+     0.15,
+     "none"
+    ]
+   },
+   "minutes": [
+    3,
+    4,
+    5
+   ],
+   "contra": [],
+   "cautions": "Not a sleep treatment: only correlational links to sleep.",
+   "time": "evening",
+   "hints": [],
+   "refs": [
+    "bolier-2013",
+    "wood-2009-sleep"
+   ],
+   "rows": 5
+  },
+  {
+   "id": "gratitude",
+   "label": "Gratitude",
+   "kind": "self-guided",
+   "line": "Note a few specific things you are grateful for, or thank someone.",
+   "mechanism": "Turns attention to what is good; small effects on mood.",
+   "needs": {
+    "low-mood": [
+     0.5,
+     "emerging"
+    ],
+    "connection": [
+     0.4,
+     "emerging"
+    ],
+    "meaning": [
+     0.3,
+     "emerging"
+    ],
+    "sleep": [
+     0.15,
+     "none"
+    ]
+   },
+   "minutes": [
+    3,
+    4,
+    6
+   ],
+   "contra": [],
+   "cautions": "Small effects; do not push it on someone very low.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "cregg-2021",
+    "bolier-2013",
+    "wood-2009-sleep"
+   ],
+   "rows": 6
+  },
+  {
+   "id": "savouring",
+   "label": "Savouring",
+   "kind": "self-guided",
+   "line": "Slow down and fully enjoy one good moment, or relive a good memory.",
+   "mechanism": "Stretches and deepens positive feelings.",
+   "needs": {
+    "low-mood": [
+     0.5,
+     "emerging"
+    ],
+    "connection": [
+     0.3,
+     "emerging"
+    ],
+    "grief": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    4,
+    6
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "bolier-2013"
+   ],
+   "rows": 3
+  },
+  {
+   "id": "strengths",
+   "label": "Using a strength",
+   "kind": "self-guided",
+   "line": "Name one of your strengths and use it in a small way today.",
+   "mechanism": "Builds a sense of capability.",
+   "needs": {
+    "self-worth": [
+     0.6,
+     "emerging"
+    ],
+    "low-mood": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    8
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "bolier-2013"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "affirmations",
+   "label": "Affirmations",
+   "kind": "self-guided",
+   "line": "Repeat a believable, kind statement about yourself.",
+   "mechanism": "Can support a positive self-view, but only when the statement feels believable.",
+   "needs": {
+    "self-worth": [
+     0.3,
+     "emerging"
+    ],
+    "stress": [
+     0.2,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    3,
+    5
+   ],
+   "contra": [
+    "depression"
+   ],
+   "cautions": "Strong positive statements can make people with low self-worth feel worse: keep them small and believable.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "wood-2009-affirm"
+   ],
+   "rows": 26
+  },
+  {
+   "id": "intention",
+   "label": "An if-then plan",
+   "kind": "self-guided",
+   "line": "Decide when and where you will do one thing: “If it is 8 am, then I…”.",
+   "mechanism": "Links a cue to an action so it happens without willpower.",
+   "needs": {
+    "movement": [
+     0.6,
+     "moderate"
+    ],
+    "low-mood": [
+     0.4,
+     "moderate"
+    ],
+    "fog": [
+     0.5,
+     "emerging"
+    ],
+    "energy": [
+     0.4,
+     "emerging"
+    ],
+    "meaning": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    2,
+    2,
+    3
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "morning",
+   "hints": [],
+   "refs": [
+    "gollwitzer-2006"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "forgiveness",
+   "label": "Forgiveness",
+   "kind": "self-guided",
+   "line": "Reflect on a hurt, its cost to you, and whether you want to let some of it go.",
+   "mechanism": "Reduces resentment and its strain on mood.",
+   "needs": {
+    "hurt": [
+     0.8,
+     "moderate"
+    ],
+    "anger": [
+     0.5,
+     "moderate"
+    ],
+    "relationships": [
+     0.4,
+     "moderate"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    12
+   ],
+   "contra": [],
+   "cautions": "Not a step to take while harm is still happening.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "wade-2014"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "journaling",
+   "label": "Writing it down",
+   "kind": "self-guided",
+   "line": "Write freely for a few minutes about what is on your mind.",
+   "mechanism": "Putting feelings into words helps make sense of them; small effects.",
+   "needs": {
+    "stress": [
+     0.5,
+     "emerging"
+    ],
+    "grief": [
+     0.5,
+     "emerging"
+    ],
+    "hurt": [
+     0.5,
+     "emerging"
+    ],
+    "awareness": [
+     0.5,
+     "emerging"
+    ],
+    "low-mood": [
+     0.4,
+     "emerging"
+    ],
+    "sleep": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    15
+   ],
+   "contra": [],
+   "cautions": "Stop if it turns into going round in circles.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "frattaroli-2006"
+   ],
+   "rows": 9
+  },
+  {
+   "id": "assertive",
+   "label": "Saying it clearly",
+   "kind": "self-guided",
+   "line": "Practise saying what you feel and need with an “I” sentence, or listening without interrupting.",
+   "mechanism": "Clear, calm words lower conflict.",
+   "needs": {
+    "relationships": [
+     0.8,
+     "emerging"
+    ],
+    "connection": [
+     0.5,
+     "emerging"
+    ],
+    "anger": [
+     0.5,
+     "emerging"
+    ],
+    "self-worth": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    8
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "hawkins-2008"
+   ],
+   "rows": 10
+  },
+  {
+   "id": "grounding",
+   "label": "Grounding",
+   "kind": "self-guided",
+   "line": "Notice five things you see, four you hear, three you feel, two you smell, one you taste.",
+   "mechanism": "Brings attention back to the senses and the room.",
+   "needs": {
+    "anxiety": [
+     0.8,
+     "emerging"
+    ],
+    "stress": [
+     0.6,
+     "emerging"
+    ],
+    "awareness": [
+     0.5,
+     "emerging"
+    ],
+    "fog": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    1,
+    3,
+    5
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [],
+   "rows": 7
+  },
+  {
+   "id": "awe-nature",
+   "label": "A walk outside",
+   "kind": "self-guided",
+   "line": "A short walk outside, noticing something vast or beautiful.",
+   "mechanism": "Nature and awe lower stress and lift prosocial feelings.",
+   "needs": {
+    "stress": [
+     0.6,
+     "emerging"
+    ],
+    "low-mood": [
+     0.6,
+     "emerging"
+    ],
+    "connection": [
+     0.4,
+     "emerging"
+    ],
+    "meaning": [
+     0.5,
+     "emerging"
+    ],
+    "creativity": [
+     0.4,
+     "emerging"
+    ],
+    "movement": [
+     0.5,
+     "emerging"
+    ],
+    "fog": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    10,
+    20
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "day",
+   "hints": [],
+   "refs": [
+    "sturm-2022",
+    "hansen-2017"
+   ],
+   "rows": 5
+  },
+  {
+   "id": "movement",
+   "label": "Moving a little",
+   "kind": "self-guided",
+   "line": "A few minutes of walking, stretching or moving to music.",
+   "mechanism": "Movement lifts mood and energy and clears the head.",
+   "needs": {
+    "movement": [
+     1,
+     "strong"
+    ],
+    "low-mood": [
+     0.8,
+     "strong"
+    ],
+    "energy": [
+     0.8,
+     "moderate"
+    ],
+    "fog": [
+     0.6,
+     "emerging"
+    ],
+    "anxiety": [
+     0.5,
+     "moderate"
+    ],
+    "stress": [
+     0.6,
+     "moderate"
+    ],
+    "body": [
+     0.5,
+     "emerging"
+    ],
+    "creativity": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    15
+   ],
+   "contra": [
+    "heart"
+   ],
+   "cautions": "Gentle pace; with a heart condition ask a doctor first.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "noetel-2024",
+    "puetz-2006",
+    "oppezzo-2014"
+   ],
+   "rows": 2
+  },
+  {
+   "id": "yoga-taichi",
+   "label": "Gentle yoga or tai chi",
+   "kind": "self-guided",
+   "line": "Slow, gentle movement with the breath.",
+   "mechanism": "Combines movement, breath and attention.",
+   "needs": {
+    "low-mood": [
+     0.5,
+     "moderate"
+    ],
+    "stress": [
+     0.6,
+     "moderate"
+    ],
+    "body": [
+     0.7,
+     "moderate"
+    ],
+    "movement": [
+     0.7,
+     "moderate"
+    ],
+    "anxiety": [
+     0.5,
+     "moderate"
+    ],
+    "sleep": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    10,
+    20
+   ],
+   "contra": [
+    "pregnancy"
+   ],
+   "cautions": "No inversions or strain in pregnancy; stay gentle.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "noetel-2024"
+   ],
+   "rows": 3
+  },
+  {
+   "id": "microbreak",
+   "label": "A short break",
+   "kind": "self-guided",
+   "line": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+   "mechanism": "Short breaks restore some vigour and reduce fatigue.",
+   "needs": {
+    "fog": [
+     0.9,
+     "emerging"
+    ],
+    "energy": [
+     0.6,
+     "emerging"
+    ],
+    "stress": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    1,
+    3,
+    5
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "day",
+   "hints": [],
+   "refs": [
+    "albulescu-2022"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "pain-reappraisal",
+   "label": "Seeing pain differently",
+   "kind": "self-guided",
+   "line": "Notice a sensation with curiosity and remind yourself it can be safe even when it is unpleasant.",
+   "mechanism": "Lowers the fear that amplifies chronic pain.",
+   "needs": {
+    "body": [
+     0.6,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    5,
+    8
+   ],
+   "contra": [],
+   "cautions": "For known, checked pain only; new pain needs a doctor.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "ashar-2022",
+    "hilton-2017"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "body-appreciation",
+   "label": "Body appreciation",
+   "kind": "self-guided",
+   "line": "Thank your body for a few things it does for you.",
+   "mechanism": "Shifts attention from how the body looks to what it does.",
+   "needs": {
+    "body": [
+     0.4,
+     "emerging"
+    ],
+    "self-worth": [
+     0.4,
+     "emerging"
+    ],
+    "movement": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    3,
+    4,
+    6
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [],
+   "rows": 1
+  },
+  {
+   "id": "creative",
+   "label": "Making something",
+   "kind": "self-guided",
+   "line": "Ten minutes of free drawing, writing or making, without judging it.",
+   "mechanism": "Play and open attention loosen fixed thinking.",
+   "needs": {
+    "creativity": [
+     0.7,
+     "emerging"
+    ],
+    "low-mood": [
+     0.3,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    10,
+    15
+   ],
+   "contra": [],
+   "cautions": "",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "oppezzo-2014"
+   ],
+   "rows": 1
+  },
+  {
+   "id": "reflection",
+   "label": "Guided reflection",
+   "kind": "self-guided",
+   "line": "A few guided questions about what happened and what you want next.",
+   "mechanism": "Reflection helps meaning-making; open-ended reflection can feed rumination.",
+   "needs": {
+    "meaning": [
+     0.5,
+     "emerging"
+    ],
+    "awareness": [
+     0.4,
+     "emerging"
+    ]
+   },
+   "minutes": [
+    5,
+    8,
+    12
+   ],
+   "contra": [],
+   "cautions": "Keep it short and specific for someone who overthinks.",
+   "time": "any",
+   "hints": [],
+   "refs": [
+    "frattaroli-2006"
+   ],
+   "rows": 9
+  }
+ ],
+ "sources": {
+  "aasm-2021": {
+   "cite": "Edinger JD, et al. Behavioral and psychological treatments for chronic insomnia disorder in adults: an AASM clinical practice guideline. J Clin Sleep Med 2021;17(2):255-262.",
+   "verified": "yes",
+   "finding": "CBT-I strong; stimulus control, sleep restriction, relaxation and brief multicomponent therapy recommended (conditional); sleep hygiene alone conditionally recommended AGAINST."
+  },
+  "aasm-2006": {
+   "cite": "Morgenthaler T, et al. Practice parameters for the psychological and behavioral treatment of insomnia: an update. Sleep 2006;29(11):1415-1419.",
+   "verified": "yes",
+   "finding": "Stimulus control, relaxation and CBT at Standard level; sleep restriction and paradoxical intention at Guideline level."
+  },
+  "kyle-2014": {
+   "cite": "Kyle SD, et al. Sleep restriction therapy for insomnia is associated with reduced objective total sleep time, increased daytime somnolence, and objectively impaired vigilance. Sleep 2014;37(2):229-237.",
+   "verified": "yes",
+   "finding": "Acute sleep restriction lowers sleep and vigilance for weeks: needs supervision and a no-driving-when-sleepy rule."
+  },
+  "wood-2009-sleep": {
+   "cite": "Wood AM, Joseph S, Lloyd J, Atkins S. Gratitude influences sleep through the mechanism of pre-sleep cognitions. J Psychosom Res 2009;66(1):43-48.",
+   "verified": "yes",
+   "finding": "Cross-sectional only: trait gratitude correlates with better sleep. Not a trial of gratitude exercises for sleep."
+  },
+  "rusch-2019": {
+   "cite": "Rusch HL, et al. The effect of mindfulness meditation on sleep quality: a systematic review and meta-analysis of randomized controlled trials. Ann N Y Acad Sci 2019;1445(1):5-16.",
+   "verified": "yes",
+   "finding": "Mindfulness beats non-specific controls for sleep quality (moderate strength); no clear difference vs evidence-based sleep treatments."
+  },
+  "auger-2015": {
+   "cite": "Auger RR, et al. Clinical practice guideline for the treatment of intrinsic circadian rhythm sleep-wake disorders. J Clin Sleep Med 2015;11(10):1199-1236.",
+   "verified": "no",
+   "finding": "Timed light exposure is an option for circadian timing problems (assumption: not checked this session)."
+  },
+  "fincham-2023": {
+   "cite": "Fincham GW, Strauss C, Montero-Marin J, Cavanagh K. Effect of breathwork on stress and mental health: a meta-analysis of randomised-controlled trials. Sci Rep 2023;13:432.",
+   "verified": "yes",
+   "finding": "Breathwork lowers self-reported stress, g = -0.35 (12 RCTs, moderate risk of bias); interpret cautiously."
+  },
+  "balban-2023": {
+   "cite": "Balban MY, et al. Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Rep Med 2023;4(1):100895.",
+   "verified": "yes",
+   "finding": "5 min a day for a month: cyclic sighing improved mood and lowered breathing rate more than mindfulness; box breathing was one arm; all arms lowered anxiety."
+  },
+  "fincham-2024": {
+   "cite": "Fincham GW, et al. Remote high-ventilation breathwork with retention, randomised controlled trial. Sci Rep 2024 (as reported in secondary sources).",
+   "verified": "secondary",
+   "finding": "Brief remote high-ventilation breathwork with retention was not better than a well-designed control."
+  },
+  "zaccaro-2018": {
+   "cite": "Zaccaro A, et al. How breath-control can change your life: a systematic review on psycho-physiological correlates of slow breathing. Front Hum Neurosci 2018;12:353.",
+   "verified": "no",
+   "finding": "Slow breathing (about 6 a minute) raises heart-rate variability and relaxation (assumption: not checked this session)."
+  },
+  "manzoni-2008": {
+   "cite": "Manzoni GM, Pagnini F, Castelnuovo G, Molinari E. Relaxation training for anxiety: a ten-years systematic review with meta-analysis. BMC Psychiatry 2008;8:41.",
+   "verified": "yes",
+   "finding": "Relaxation training (progressive relaxation, autogenic, applied relaxation, meditation) reduces anxiety, d about 0.51-0.57."
+  },
+  "stetter-2002": {
+   "cite": "Stetter F, Kupper S. Autogenic training: a meta-analysis of clinical outcome studies. Appl Psychophysiol Biofeedback 2002;27(1):45-98.",
+   "verified": "no",
+   "finding": "Autogenic training has medium effects on anxiety and some functional complaints (assumption)."
+  },
+  "goyal-2014": {
+   "cite": "Goyal M, et al. Meditation programs for psychological stress and well-being: a systematic review and meta-analysis. JAMA Intern Med 2014;174(3):357-368.",
+   "verified": "yes",
+   "finding": "Mindfulness programs: moderate evidence for small reductions in anxiety (0.38), depression (0.30) and pain; low or insufficient evidence for attention, positive mood and sleep."
+  },
+  "hilton-2017": {
+   "cite": "Hilton L, et al. Mindfulness meditation for chronic pain: systematic review and meta-analysis. Ann Behav Med 2017;51(2):199-213.",
+   "verified": "yes",
+   "finding": "Low-quality evidence of a small reduction in chronic pain; improves depression and quality of life."
+  },
+  "levin-2012": {
+   "cite": "Levin ME, Hildebrandt MJ, Lillis J, Hayes SC. The impact of treatment components suggested by the psychological flexibility model: a meta-analysis of laboratory-based component studies. Behav Ther 2012;43:741-756.",
+   "verified": "yes",
+   "finding": "Defusion, acceptance, present-moment and values components each show positive effects in 66 lab studies; experiential exercises work better than rationale alone."
+  },
+  "mcgowan-2013": {
+   "cite": "McGowan SK, Behar E. A preliminary investigation of stimulus control training for worry: effects on anxiety and insomnia. Behav Modif 2013;37(1):90-112.",
+   "verified": "yes",
+   "finding": "A 30-minute daily worry period beat focused worry on worry, anxiety and insomnia (preliminary, 53 people)."
+  },
+  "borkovec-1983": {
+   "cite": "Borkovec TD, Wilkinson L, Folensbee R, Lerman C. Stimulus control applications to the treatment of worry. Behav Res Ther 1983;21(3):247-251.",
+   "verified": "yes",
+   "finding": "The original worry-postponement study (indexed; abstract not read)."
+  },
+  "hofmann-2012": {
+   "cite": "Hofmann SG, et al. The efficacy of cognitive behavioral therapy: a review of meta-analyses. Cogn Ther Res 2012;36:427-440.",
+   "verified": "no",
+   "finding": "CBT (including cognitive restructuring) has strong support for anxiety disorders and depression (assumption)."
+  },
+  "carpenter-2018": {
+   "cite": "Carpenter JK, et al. Cognitive behavioral therapy for anxiety and related disorders: a meta-analysis of randomized placebo-controlled trials. Depress Anxiety 2018;35:502-514.",
+   "verified": "no",
+   "finding": "CBT with exposure beats placebo for anxiety disorders; delivered by therapists (assumption)."
+  },
+  "ekers-2014": {
+   "cite": "Ekers D, et al. Behavioural activation for depression; an update of meta-analysis of effectiveness and sub group analysis. PLoS One 2014;9(6):e100100.",
+   "verified": "yes",
+   "finding": "Behavioural activation beats controls (SMD -0.74, 26 RCTs) and matches antidepressants; study quality mostly low."
+  },
+  "nice-ng222": {
+   "cite": "NICE. Depression in adults: treatment and management (NG222), 2022.",
+   "verified": "no",
+   "finding": "Guided self-help, behavioural activation and group exercise are first-line options for less severe depression (assumption: wording not checked this session)."
+  },
+  "cuijpers-pst-2018": {
+   "cite": "Cuijpers P, de Wit L, Kleiboer A, Karyotaki E, Ebert DD. Problem-solving therapy for adult depression: an updated meta-analysis. Eur Psychiatry 2018;48:27-37.",
+   "verified": "yes",
+   "finding": "Problem-solving therapy is probably effective for depression, small effects comparable to other psychological treatments."
+  },
+  "bolier-2013": {
+   "cite": "Bolier L, et al. Positive psychology interventions: a meta-analysis of randomized controlled studies. BMC Public Health 2013;13:119.",
+   "verified": "yes",
+   "finding": "Small effects: well-being 0.34, depression 0.23; later reanalysis (White 2019) finds depression effects fragile."
+  },
+  "cregg-2021": {
+   "cite": "Cregg DR, Cheavens JS. Gratitude interventions: effective self-help? A meta-analysis of the impact on symptoms of depression and anxiety. J Happiness Stud 2021;22:413-445.",
+   "verified": "yes",
+   "finding": "Small effects on depression and anxiety (g about -0.29); authors advise stronger-evidence options first for symptom relief."
+  },
+  "ferrari-2019": {
+   "cite": "Ferrari M, et al. Self-compassion interventions and psychosocial outcomes: a meta-analysis of RCTs. Mindfulness 2019;10:1455-1473.",
+   "verified": "yes",
+   "finding": "27 RCTs: self-compassion interventions help across outcomes (medium effects on depression, anxiety, stress reported in later reviews)."
+  },
+  "kirby-2017": {
+   "cite": "Kirby JN, Tellegen CL, Steindl SR. A meta-analysis of compassion-based interventions: current state of knowledge and future directions. Behav Ther 2017;48(6):778-792.",
+   "verified": "yes",
+   "finding": "Compassion-based interventions show moderate effects on compassion, depression, anxiety and wellbeing (title and listing checked)."
+  },
+  "wood-2009-affirm": {
+   "cite": "Wood JV, Perunovic WQE, Lee JW. Positive self-statements: power for some, peril for others. Psychol Sci 2009;20(7):860-866.",
+   "verified": "yes",
+   "finding": "People with low self-esteem felt WORSE after repeating positive self-statements; small benefit only for high self-esteem."
+  },
+  "noetel-2024": {
+   "cite": "Noetel M, et al. Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials. BMJ 2024;384:e075847.",
+   "verified": "yes",
+   "finding": "Walking or jogging (g -0.62) and yoga (g -0.55) give moderate reductions in depression; certainty often low."
+  },
+  "puetz-2006": {
+   "cite": "Puetz TW, O’Connor PJ, Dishman RK. Effects of chronic exercise on feelings of energy and fatigue: a quantitative synthesis. Psychol Bull 2006;132(6):866-876.",
+   "verified": "yes",
+   "finding": "70 RCTs: regular exercise raises energy and lowers fatigue (mean effect about 0.37)."
+  },
+  "albulescu-2022": {
+   "cite": "Albulescu P, et al. \"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance. PLoS One 2022;17(8):e0272460.",
+   "verified": "yes",
+   "finding": "Breaks of 10 minutes or less: small gains in vigour (d 0.36) and less fatigue (d 0.35); performance only for less demanding tasks."
+  },
+  "knowles-2016": {
+   "cite": "Knowles MM, Foden P, El-Deredy W, Wells A. A systematic review of efficacy of the attention training technique in clinical and nonclinical samples. J Clin Psychol 2016;72(10):999-1025.",
+   "verified": "yes",
+   "finding": "10 studies (N 295), mostly single-case and analogue trials: attention training helps anxiety and depression; small evidence base."
+  },
+  "lim-2010": {
+   "cite": "Lim J, Dinges DF. A meta-analysis of the impact of short-term sleep deprivation on cognitive variables. Psychol Bull 2010;136(3):375-389.",
+   "verified": "no",
+   "finding": "Short sleep impairs attention and working memory most (assumption): fix sleep first when the head is foggy."
+  },
+  "gollwitzer-2006": {
+   "cite": "Gollwitzer PM, Sheeran P. Implementation intentions and goal achievement: a meta-analysis of effects and processes. Adv Exp Soc Psychol 2006;38:69-119.",
+   "verified": "secondary",
+   "finding": "If-then plans help people act on intentions, d = 0.65 over 94 tests."
+  },
+  "sturm-2022": {
+   "cite": "Sturm VE, et al. Big smile, small self: awe walks promote prosocial positive emotions in older adults. Emotion 2022;22(5):1044-1058.",
+   "verified": "yes",
+   "finding": "Weekly 15-minute awe walks for 8 weeks raised daily positive prosocial emotion and lowered distress (small trial, healthy older adults)."
+  },
+  "masi-2011": {
+   "cite": "Masi CM, Chen HY, Hawkley LC, Cacioppo JT. A meta-analysis of interventions to reduce loneliness. Pers Soc Psychol Rev 2011;15(3):219-266.",
+   "verified": "yes",
+   "finding": "Small effects overall; working on unhelpful social thoughts worked best, more contact alone helped little."
+  },
+  "wade-2014": {
+   "cite": "Wade NG, Hoyt WT, Kidwell JEM, Worthington EL. Efficacy of psychotherapeutic interventions to promote forgiveness: a meta-analysis. J Consult Clin Psychol 2014;82(1):154-170.",
+   "verified": "secondary",
+   "finding": "Forgiveness interventions raise forgiveness (about 0.5) and lower depression and anxiety vs no treatment; longer is better."
+  },
+  "frattaroli-2006": {
+   "cite": "Frattaroli J. Experimental disclosure and its moderators: a meta-analysis. Psychol Bull 2006;132(6):823-865.",
+   "verified": "yes",
+   "finding": "146 studies: expressive writing helps, but the effect is small (r = .075)."
+  },
+  "valentine-2019": {
+   "cite": "Valentine KE, Milling LS, Clark LJ, Moriarty CL. The efficacy of hypnosis as a treatment for anxiety: a meta-analysis. Int J Clin Exp Hypn 2019;67(3):336-363.",
+   "verified": "yes",
+   "finding": "17 trials: hypnosis reduces anxiety (0.79), more so combined with other psychological treatment; mostly clinician-delivered."
+  },
+  "joyce-2015": {
+   "cite": "Joyce J, Herbison GP. Reiki for depression and anxiety. Cochrane Database Syst Rev 2015;(4):CD006833.",
+   "verified": "yes",
+   "finding": "Insufficient evidence that Reiki helps anxiety or depression."
+  },
+  "nice-ng23": {
+   "cite": "NICE. Menopause: identification and management (NG23), updated 2024.",
+   "verified": "yes",
+   "finding": "Menopause-specific CBT is recommended for hot flushes and night sweats, low mood and sleep problems linked to menopause."
+  },
+  "currier-2008": {
+   "cite": "Currier JM, Neimeyer RA, Berman JS. The effectiveness of psychotherapeutic interventions for bereaved persons: a comprehensive quantitative review. Psychol Bull 2008;134(5):648-661.",
+   "verified": "no",
+   "finding": "Interventions for uncomplicated grief show little benefit; people with prolonged, impairing grief benefit more (assumption)."
+  },
+  "lieberman-2007": {
+   "cite": "Lieberman MD, et al. Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli. Psychol Sci 2007;18(5):421-428.",
+   "verified": "no",
+   "finding": "Naming a feeling dampens the brain’s threat response in the lab (assumption; lab study, not a wellbeing trial)."
+  },
+  "hawkins-2008": {
+   "cite": "Hawkins AJ, et al. Does marriage and relationship education work? A meta-analytic study. J Consult Clin Psychol 2008;76(5):723-734.",
+   "verified": "no",
+   "finding": "Relationship education (communication skills) has small-to-moderate effects on communication (assumption)."
+  },
+  "saini-2009": {
+   "cite": "Saini M. A meta-analysis of the psychological treatment of anger: developing guidelines for evidence-based practice. J Am Acad Psychiatry Law 2009;37(4):473-488.",
+   "verified": "no",
+   "finding": "CBT-based anger programmes (relaxation, cognitive restructuring, skills) reduce anger, moderate effects (assumption)."
+  },
+  "kuhfuss-2021": {
+   "cite": "Kuhfuß M, et al. Somatic experiencing: effectiveness and key factors of a body-oriented trauma therapy: a scoping literature review. Eur J Psychotraumatol 2021;12(1):1929023.",
+   "verified": "no",
+   "finding": "Somatic Experiencing has preliminary evidence, delivered by trained therapists (assumption)."
+  },
+  "ashar-2022": {
+   "cite": "Ashar YK, et al. Effect of pain reprocessing therapy vs placebo and usual care for patients with chronic back pain: a randomized clinical trial. JAMA Psychiatry 2022;79(1):13-23.",
+   "verified": "no",
+   "finding": "One RCT: reappraising pain as safe reduced chronic back pain (assumption)."
+  },
+  "oppezzo-2014": {
+   "cite": "Oppezzo M, Schwartz DL. Give your ideas some legs: the positive effect of walking on creative thinking. J Exp Psychol Learn Mem Cogn 2014;40(4):1142-1152.",
+   "verified": "no",
+   "finding": "Walking raised divergent thinking in lab tasks (assumption)."
+  },
+  "carrillo-2019": {
+   "cite": "Carrillo A, et al. Effects of the Best Possible Self intervention: a systematic review and meta-analysis. PLoS One 2019;14(9):e0222386.",
+   "verified": "no",
+   "finding": "Imagining a best possible future raises optimism and positive affect, small-to-moderate effects (assumption)."
+  },
+  "hansen-2017": {
+   "cite": "Hansen MM, Jones R, Tocchini K. Shinrin-yoku (forest bathing) and nature therapy: a state-of-the-art review. Int J Environ Res Public Health 2017;14(8):851.",
+   "verified": "no",
+   "finding": "Time in nature lowers stress markers in many small studies (assumption)."
+  },
+  "clond-2016": {
+   "cite": "Clond M. Emotional Freedom Techniques for anxiety: a systematic review with meta-analysis. J Nerv Ment Dis 2016;204(5):388-395.",
+   "verified": "no",
+   "finding": "Reports reduced anxiety; trial quality and mechanism disputed (assumption)."
+  },
+  "garcia-2019": {
+   "cite": "Garcia-Argibay M, Santed MA, Reales JM. Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis. Psychol Res 2019;83:357-372.",
+   "verified": "no",
+   "finding": "Small, heterogeneous effects (assumption)."
+  }
+ },
+ "identityHints": {
+  "ID-L06": "chronotype: practices with time morning/evening are placed by the person’s chronotype",
+  "ID-L07": "spiritual orientation: prayer and mantra only for people who want spiritual language; energy practices never by default",
+  "ID-L10": "breathwork level: beginners get slow breathing without holds",
+  "ID-L11": "attention span: sets minutes for attention training",
+  "ID-L12": "interoception: low interoception starts with grounding before a body scan",
+  "ID-L16": "voice timbre: a low warm voice for sleep and relaxation",
+  "ID-L19": "session length: choose within minutesRange",
+  "ID-L25": "contraindication flags map to safetyScreen conditions (trauma, asthma, epilepsy, pregnancy; psychosis = no deep altered states)"
+ }
+}
