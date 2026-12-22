@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-22 — Personas use and test the app like a human: the natural-app-use skill (U352, J459)
+
+- U352 (J459): simulation library, skills and docs, `web_app` and `admin_cms`; not `web_prod`. New mandatory skill `.claude/skills/natural-app-use/`; the app model records expectation vs result per tap and adds learning over days, label confusion, interruptions, frustration and night stress (U9–U13, eight app metrics); natural-use files carry machine-readable `attributes`; app dry run regenerated. No consumer UI change; `mobile_app` unaffected (simulation only).
+
 ### 2026-12-21 — App readiness closed: U5 at the model, the map's real state, held notes on the board (U351, J458)
 
 - U351 (J458): simulation library, admin Simulation Board and App exploration page, `web_app` and `admin_cms`; not `web_prod`. The app model rolls J456's back rate on every screen; `map.mjs` reads the real state (`/home#new`, /start's two questions, the next evening's coach card and chat); the panel replays a person's days on one page; the board shows the run's held notes under its label. Dry run again (not the 9th); READINESS 10/10; U5 2 findings left as a product-owner decision. No consumer screen changed (the replay driver runs only in the board's frame); `mobile_app` not affected.

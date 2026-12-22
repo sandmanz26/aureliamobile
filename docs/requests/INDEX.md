@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J459 | 2026-12-22 | [Personas test the app like a human: the natural-app-use skill, the human model, research pass, persona attributes](J459-natural-app-use-skill.md) | The product owner | U352 |
 | J458 | 2026-12-21 | [App readiness closed (10 of 10): U5 at the model, the map's real state, held notes on the board, the dry run again](J458-close-app-readiness.md) | The product owner | U351 |
 | J457 | 2026-12-21 | [App layer readiness for the 9th: model runner, policies, multi-day, merged timeline, app metrics, calibration, board app ↔ chat, and a dry run](J457-app-layer-readiness.md) | The product owner | U350 |
 | J456 | 2026-12-21 | [Naturalness again: texting norms for the chat (N60, N61) and natural use for the app simulation](J456-texting-norms-and-natural-app-use.md) | The product owner | U349 |
