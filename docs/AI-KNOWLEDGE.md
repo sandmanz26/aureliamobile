@@ -1,6 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J461** · updated 22 Dec 2026
+**Covers up to J462** · updated 22 Dec 2026
+
+- **J462 / U355:** personas live at `/admin/simulation/personas` (staging, `RELEASES.personaSheet`): directory → summary → groups → Expert view. `personaDirectory.ts` maps every sheet panel into a plain group (unknown `use-*` panels go to "How they use the app", any other new panel becomes its own group), so new attribute rows still appear with no code, in Expert view; `personaDirectory.test.ts` and `SimulationPersonasPage.test.tsx` fail if one is dropped. The J460 dialog (`SimulationPersonaSheet.tsx`) is gone; the board's Persona details button opens the page.
 
 - **J461 / U354:** the app model adds banner blindness, re-finding, slow network (latency an assumption), 1.3× text and thumb zones from the map's element geometry (`map.mjs` keeps x, y, w, h; `--check` still compares keys only), slips from measured sizes and a reading pass (skill §3.7–3.12); rolls on a third stream `seedOf(seed, person, day, 'j461')`; gate U1–U20; 27 app metrics. U5 is 3 (was 2) and **still the product owner's decision**: do not change U5 or count loads as waits without being asked.
 
