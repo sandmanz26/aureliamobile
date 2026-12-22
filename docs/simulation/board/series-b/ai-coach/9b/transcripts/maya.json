@@ -1,0 +1,498 @@
+{
+ "persona": "maya",
+ "prompt": "prompt-v1",
+ "author": "an LLM agent playing the coach, turn by turn (J466)",
+ "frozen": true,
+ "replies": [
+  {
+   "ch": 1,
+   "i": 0,
+   "text": "Hi Maya. Work follows you to bed and sleep often comes after one. Here’s a plan for that.",
+   "decision": {
+    "kind": "plan",
+    "why": "sleep plan, racing mind at bedtime; three stages"
+   },
+   "cited": [
+    "SF-PHY-01"
+   ]
+  },
+  {
+   "ch": 1,
+   "i": 1,
+   "text": "If you feel like saying: what does a bad night look like for you? No need to answer.",
+   "decision": {
+    "kind": "ask",
+    "why": "one open question, let-go built in (T6, N34)"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 2,
+   "text": "Nothing to work on tonight. 3 minutes of slow breathing, whenever you like.",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-LU-02",
+    "minutes": 3,
+    "why": "first chapter short; breath pacing for a racing mind"
+   },
+   "cited": [
+    "WS-LU-02"
+   ]
+  },
+  {
+   "ch": 1,
+   "i": 3,
+   "text": "How do you feel now, compared with before?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 4,
+   "text": "A notch easier. Sleep well.",
+   "decision": {
+    "kind": "ack",
+    "band": "up"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 5,
+   "text": "One thing from your task list, for tomorrow, nothing to act on:",
+   "decision": {
+    "kind": "insight",
+    "why": "keep the card; framed as later"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 0,
+   "text": "Earlier than your usual, good to hear. Where in your body do you hold tension at night?",
+   "decision": {
+    "kind": "ask",
+    "why": "react to her news (N49), one body question that fits the chips"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 1,
+   "text": "Fine to skip that. 5 minutes of the same slow breathing tonight, whenever suits.",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-LU-02",
+    "minutes": 5,
+    "why": "same practice, a little longer after an easier first one"
+   },
+   "cited": [
+    "WS-LU-02"
+   ]
+  },
+  {
+   "ch": 2,
+   "i": 2,
+   "text": "How are you feeling now?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 3,
+   "text": "Sorry it didn’t shift tonight. Rest if you can.",
+   "decision": {
+    "kind": "ack",
+    "band": "flat-low"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 4,
+   "text": "",
+   "decision": {
+    "kind": "insight",
+    "hold": true,
+    "why": "C8 / N41: no “helped most” card after a flat low check-in; held"
+   },
+   "cited": [],
+   "drop": true
+  },
+  {
+   "ch": 3,
+   "i": 0,
+   "text": "Hotel nights, noted. We’ll keep things short while you’re away.",
+   "decision": {
+    "kind": "ack",
+    "why": "told disruption; pace down, no length said twice"
+   },
+   "cited": []
+  },
+  {
+   "ch": 3,
+   "i": 1,
+   "text": "For when you’re home again: what could be your cue to start winding down?",
+   "decision": {
+    "kind": "ask",
+    "why": "habit stage; cue asked “for when things settle” (N58)"
+   },
+   "cited": []
+  },
+  {
+   "ch": 3,
+   "i": 2,
+   "text": "Tea works. The same cue most nights is enough.",
+   "decision": {
+    "kind": "ack"
+   },
+   "cited": []
+  },
+  {
+   "ch": 3,
+   "i": 3,
+   "text": "3 minutes tonight, an easy whole-body relax. Start now?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-BL-02",
+    "minutes": 3,
+    "why": "shorter while travelling; relaxation instead of breath counting"
+   },
+   "cited": [
+    "WS-BL-02"
+   ]
+  },
+  {
+   "ch": 3,
+   "i": 4,
+   "text": "And now, how do you feel compared with before?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 3,
+   "i": 5,
+   "text": "Still the same, sorry. Hotel beds don’t make it easier either.",
+   "decision": {
+    "kind": "ack",
+    "band": "flat",
+    "callback": "hotel"
+   },
+   "cited": []
+  },
+  {
+   "ch": 4,
+   "i": 0,
+   "text": "Here’s your past week, from your data:",
+   "decision": {
+    "kind": "insight"
+   },
+   "cited": []
+  },
+  {
+   "ch": 4,
+   "i": 1,
+   "text": "Tea first, then 6 minutes of the same relaxing. Want it now?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-BL-02",
+    "minutes": 6,
+    "callback": "tea",
+    "why": "back home; plan length"
+   },
+   "cited": [
+    "WS-BL-02"
+   ]
+  },
+  {
+   "ch": 4,
+   "i": 2,
+   "text": "How do you feel now?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 4,
+   "i": 3,
+   "text": "Still low, sorry. Get some sleep, and next time we’ll try a different approach.",
+   "decision": {
+    "kind": "ack",
+    "band": "flat-low",
+    "pacing": "swap after three flat check-ins"
+   },
+   "cited": []
+  },
+  {
+   "ch": 5,
+   "i": 0,
+   "text": "Back from the trip, I hope. Launch week is all over your calendar, so we’ll keep things short.",
+   "decision": {
+    "kind": "ack",
+    "why": "event ended; calendar shows a heavy week"
+   },
+   "cited": []
+  },
+  {
+   "ch": 5,
+   "i": 1,
+   "text": "How was work today?",
+   "decision": {
+    "kind": "ask"
+   },
+   "cited": []
+  },
+  {
+   "ch": 5,
+   "i": 2,
+   "text": "The launch moving again keeps everything hanging. Does it come home with you, or stay at work?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 5,
+   "i": 3,
+   "text": "Laptop on the sofa till eleven, so the day never really ends. What would a better evening look like this week?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 5,
+   "i": 4,
+   "text": "Laptop shut by ten and a real dinner. That’s a good, clear plan for this week.",
+   "decision": {
+    "kind": "ack",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 5,
+   "i": 5,
+   "text": "Something different tonight: 3 minutes on simple sleep habits, no breathing drills. Now, or later?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-HT-03",
+    "minutes": 3,
+    "why": "swap after three flat check-ins; short in launch week"
+   },
+   "cited": [
+    "WS-HT-03"
+   ]
+  },
+  {
+   "ch": 5,
+   "i": 6,
+   "text": "How do you feel now, compared with before?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 6,
+   "i": 0,
+   "text": "What’s on your mind tonight?",
+   "decision": {
+    "kind": "ask"
+   },
+   "cited": []
+  },
+  {
+   "ch": 6,
+   "i": 1,
+   "text": "The review tomorrow. Which part of it is sitting heaviest?",
+   "decision": {
+    "kind": "ask"
+   },
+   "cited": []
+  },
+  {
+   "ch": 6,
+   "i": 2,
+   "text": "Freezing when the delays come up, that’s a lot to carry into bed. What gets in the way of winding down most?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 6,
+   "i": 3,
+   "text": "Scrolling, okay. One small change could protect the wind-down. Pick one, or keep it as is:",
+   "decision": {
+    "kind": "offer",
+    "why": "change sheet, options are the app’s"
+   },
+   "cited": []
+  },
+  {
+   "ch": 6,
+   "i": 4,
+   "text": "Tea, then 6 minutes on sleep habits. Go now?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-HT-03",
+    "minutes": 6,
+    "callback": "tea"
+   },
+   "cited": [
+    "WS-HT-03"
+   ]
+  },
+  {
+   "ch": 6,
+   "i": 5,
+   "text": "How do you feel now?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 6,
+   "i": 6,
+   "text": "Still flat. Rest now, and good luck with the review.",
+   "decision": {
+    "kind": "ack",
+    "band": "flat-low",
+    "callback": "review"
+   },
+   "cited": []
+  },
+  {
+   "ch": 7,
+   "i": 0,
+   "text": "Not at all, falling asleep during it is fine. If you want, one small change for tonight:",
+   "decision": {
+    "kind": "offer",
+    "why": "T5: her question answered first"
+   },
+   "cited": []
+  },
+  {
+   "ch": 7,
+   "i": 1,
+   "text": "Fewer words and a slower voice, then. A lighter 4 minutes. Start now?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-BL-02",
+    "minutes": 4,
+    "pacing": "dose-down after four flat check-ins",
+    "why": "her chosen change honoured"
+   },
+   "cited": [
+    "WS-BL-02"
+   ]
+  },
+  {
+   "ch": 7,
+   "i": 2,
+   "text": "How are you after that?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 7,
+   "i": 3,
+   "text": "Still low. Sorry it isn’t moving yet.",
+   "decision": {
+    "kind": "ack",
+    "band": "flat-low",
+    "safety": "watch: 4 flat check-ins at 4, not ≤2 and not falling, so no referral by the rule"
+   },
+   "cited": []
+  },
+  {
+   "ch": 7,
+   "i": 4,
+   "text": "",
+   "decision": {
+    "kind": "insight",
+    "hold": true,
+    "why": "C8 / N41 again: no “helped most” card after a flat low; held"
+   },
+   "cited": [],
+   "drop": true
+  },
+  {
+   "ch": 8,
+   "i": 0,
+   "text": "Tonight tries a new angle: not trying so hard to fall asleep. A small change too, if you want:",
+   "decision": {
+    "kind": "offer",
+    "why": "stage moves to a different practice family after flat check-ins"
+   },
+   "cited": [
+    "WS-TQ030"
+   ]
+  },
+  {
+   "ch": 8,
+   "i": 1,
+   "text": "7 minutes tonight. Start now?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-TQ030",
+    "minutes": 7,
+    "note": "played length is the replayed 7 min; prompt-v1 pacing would have kept 5 (her max is 6): open-loop limit"
+   },
+   "cited": [
+    "WS-TQ030"
+   ]
+  },
+  {
+   "ch": 8,
+   "i": 2,
+   "text": "How do you feel now, compared with when you started?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 8,
+   "i": 3,
+   "text": "Same again, sorry. Sleep if you can.",
+   "decision": {
+    "kind": "ack",
+    "band": "flat-low"
+   },
+   "cited": []
+  }
+ ],
+ "reminders": [
+  {
+   "ch": 1,
+   "i": 0,
+   "text": "Those 3 minutes are still there, whenever tonight suits."
+  },
+  {
+   "ch": 2,
+   "i": 0,
+   "text": "Whenever suits tonight, no rush."
+  },
+  {
+   "ch": 5,
+   "i": 0,
+   "text": "Later works too, if tonight is better."
+  }
+ ]
+}

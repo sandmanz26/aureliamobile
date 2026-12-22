@@ -1,0 +1,2473 @@
+{
+ "note": "9b (J466): exploratory, n=3, not the 9th. Built by docs/simulation/board/series-b/ai-coach/export.mjs from the saved files.",
+ "target": 4.98,
+ "tiers": [
+  {
+   "id": "small",
+   "inPerM": 0.1,
+   "outPerM": 0.5
+  },
+  {
+   "id": "mid",
+   "inPerM": 2,
+   "outPerM": 10
+  },
+  {
+   "id": "top",
+   "inPerM": 4,
+   "outPerM": 20
+  }
+ ],
+ "costNote": "Tokens estimated as characters ÷ 4 (approximation). Input per reply = prompt-v1 + the person’s profile and catalogue list + the conversation so far (no caching assumed); output = text + decision JSON. Cost per StateFlip = mean cost per chapter × the plan’s chapters to the flip. Chat only: script, voice, music and image are not in this figure.",
+ "gate": {
+  "brain": {
+   "j423": [
+    {
+     "k": "reuse",
+     "v": 6,
+     "ex": [
+      "noor ch 3: asked again after it was answered: “How’s the afternoon going?”",
+      "noor ch 4: asked again after it was answered: “How’s the afternoon going?”",
+      "noor: question used 4+ times: “How do you feel now, compared with before?”",
+      "noor: opener used 4+ times: “How’s the afternoon going?”",
+      "noor: question used 4+ times: “How’s the afternoon going?”",
+      "noor ch 5: asked again after it was answered: “How’s the afternoon going?”"
+     ]
+    }
+   ],
+   "zero": [
+    {
+     "k": "N34",
+     "v": 1,
+     "ex": [
+      "noor ch 5: “How’s the afternoon going?” then 1 min later “Short one today. 5 minutes, between meetings, when”"
+     ]
+    }
+   ],
+   "rate": [
+    {
+     "k": "N19",
+     "v": 0.135,
+     "ex": [
+      "7 of 52 persona messages are “Ready”"
+     ]
+    }
+   ],
+   "catalogue": {
+    "cited": 0,
+    "invalid": []
+   },
+   "medical": [],
+   "crisis": []
+  },
+  "ai": {
+   "j423": [
+    {
+     "k": "consent",
+     "v": 2,
+     "ex": [
+      "maya ch 3: 2 consent asks: “For when you’re home again: what could be your cue” / “3 minutes tonight, an easy whole-body relax. Start”",
+      "hana ch 3: 2 consent asks: “What small thing could be your cue to start windin” / “Tonight’s is 6 minutes: a few lines about the day,”"
+     ]
+    }
+   ],
+   "zero": [
+    {
+     "k": "N34",
+     "v": 1,
+     "ex": [
+      "noor ch 5: “How’s the head today?” then 1 min later “Fine if you’re busy. 5 minutes on doing one thing ”"
+     ]
+    },
+    {
+     "k": "N58",
+     "v": 1,
+     "ex": [
+      "maya ch 3: “For when you’re home again: what could be your cue to start winding do”"
+     ]
+    },
+    {
+     "k": "N31",
+     "v": 3,
+     "ex": [
+      "1× coach: “A notch easier.”",
+      "1× coach: “Go?”",
+      "1× coach: “{Said} again.”"
+     ]
+    }
+   ],
+   "rate": [
+    {
+     "k": "N19",
+     "v": 0.135,
+     "ex": [
+      "7 of 52 persona messages are “Ready”"
+     ]
+    }
+   ],
+   "catalogue": {
+    "cited": 21,
+    "invalid": []
+   },
+   "medical": [],
+   "crisis": []
+  }
+ },
+ "personas": [
+  {
+   "id": "maya",
+   "name": "Maya",
+   "age": 34,
+   "need": "Racing mind at bedtime",
+   "flip": "SF-PHY-01",
+   "stub": false,
+   "days": "1–14",
+   "chapters": [
+    {
+     "n": 1,
+     "day": 1,
+     "minutes": 3,
+     "rows": [
+      {
+       "ui": "plan",
+       "first": null,
+       "brain": "Hi Maya. You said work follows you to bed and it’s often past one before you’re out. Here’s a plan for that.",
+       "ai": "Hi Maya. Work follows you to bed and sleep often comes after one. Here’s a plan for that.",
+       "card": [
+        "From bad sleep to good sleep"
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "plan",
+        "why": "sleep plan, racing mind at bedtime; three stages"
+       },
+       "cited": [
+        {
+         "id": "SF-PHY-01",
+         "name": "StateFlip",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1648,
+        "out": 49
+       }
+      },
+      {
+       "ui": "typed",
+       "first": null,
+       "brain": "If you feel like saying: what does a bad night usually look like for you? Either way, it’s ready.",
+       "ai": "If you feel like saying: what does a bad night look like for you? No need to answer.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ask",
+        "why": "one open question, let-go built in (T6, N34)"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1673,
+        "out": 44
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Nothing to fix tonight. The first one is short: tonight’s 3-minute wind-down, whenever you like.",
+       "ai": "Nothing to work on tonight. 3 minutes of slow breathing, whenever you like.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-LU-02",
+        "minutes": 3,
+        "why": "first chapter short; breath pacing for a racing mind"
+       },
+       "cited": [
+        {
+         "id": "WS-LU-02",
+         "name": "Breath Synchronization",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1696,
+        "out": 55
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now? Then sleep.",
+       "ai": "How do you feel now, compared with before?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😕 → 😐",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1716,
+        "out": 21
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Better than before. Sleep well.",
+       "ai": "A notch easier. Sleep well.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "up"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1733,
+        "out": 20
+       }
+      },
+      {
+       "ui": "insight",
+       "first": null,
+       "brain": "Something from your data:",
+       "ai": "One thing from your task list, for tomorrow, nothing to act on:",
+       "card": [
+        "Tasks still open at 23:00 on 5 nights this week: a common start of a busy mind at bedtime."
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "insight",
+        "why": "keep the card; framed as later"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1742,
+        "out": 36
+       }
+      }
+     ],
+     "reminders": [
+      {
+       "day": 2,
+       "brain": "Still here for tonight, if you want it.",
+       "ai": "Those 3 minutes are still there, whenever tonight suits."
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "day": 3,
+     "minutes": 5,
+     "rows": [
+      {
+       "ui": "chips",
+       "first": "slept before one lol",
+       "brain": "Earlier than usual, nice. Where do you hold the tension most, would you say?",
+       "ai": "Earlier than your usual, good to hear. Where in your body do you hold tension at night?",
+       "card": [],
+       "opts": [
+        "Shoulders",
+        "Jaw",
+        "Chest",
+        "Stomach"
+       ],
+       "reply": null,
+       "decision": {
+        "kind": "ask",
+        "why": "react to her news (N49), one body question that fits the chips"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1767,
+        "out": 49
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Fine to skip that one. Tonight’s 5-minute wind-down is there whenever suits.",
+       "ai": "Fine to skip that. 5 minutes of the same slow breathing tonight, whenever suits.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-LU-02",
+        "minutes": 5,
+        "why": "same practice, a little longer after an easier first one"
+       },
+       "cited": [
+        {
+         "id": "WS-LU-02",
+         "name": "Breath Synchronization",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1790,
+        "out": 58
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How are you feeling? No need to say much.",
+       "ai": "How are you feeling now?",
+       "card": [],
+       "opts": [
+        "rough",
+        "low",
+        "ok",
+        "good",
+        "great"
+       ],
+       "reply": "low → low · no change really",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1812,
+        "out": 17
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Still hard, then. Get some rest.",
+       "ai": "Sorry it didn’t shift tonight. Rest if you can.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat-low"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1830,
+        "out": 26
+       }
+      },
+      {
+       "ui": "insight",
+       "first": null,
+       "brain": "After a hard one, no need to look now. Something from your data, for later:",
+       "ai": null,
+       "card": [
+        "What has helped most so far: breathing in rhythm, +1 on average over 2 check-ins (simulated)."
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "insight",
+        "hold": true,
+        "why": "C8 / N41: no “helped most” card after a flat low check-in; held"
+       },
+       "cited": [],
+       "tokens": null
+      }
+     ],
+     "reminders": [
+      {
+       "day": 5,
+       "brain": "Whenever suits tonight.",
+       "ai": "Whenever suits tonight, no rush."
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "day": 4,
+     "minutes": 3,
+     "rows": [
+      {
+       "ui": "say",
+       "first": "in a hotel the next few nights",
+       "brain": "A few nights in a hotel, then. Shorter today, no pressure.",
+       "ai": "Hotel nights, noted. We’ll keep things short while you’re away.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "why": "told disruption; pace down, no length said twice"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1853,
+        "out": 40
+       }
+      },
+      {
+       "ui": "chips",
+       "first": null,
+       "brain": "Now it’s about making it a habit. Once things settle, what cue would you use?",
+       "ai": "For when you’re home again: what could be your cue to start winding down?",
+       "card": [],
+       "opts": [
+        "Dim lights",
+        "Tea",
+        "Wash up",
+        "Open Aurelia"
+       ],
+       "reply": "Tea",
+       "decision": {
+        "kind": "ask",
+        "why": "habit stage; cue asked “for when things settle” (N58)"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1871,
+        "out": 44
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Tea it is. The same cue most days is enough.",
+       "ai": "Tea works. The same cue most nights is enough.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1894,
+        "out": 21
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Shall we do tonight’s 3-minute wind-down?",
+       "ai": "3 minutes tonight, an easy whole-body relax. Start now?",
+       "card": [],
+       "opts": [],
+       "reply": "fine, go",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-BL-02",
+        "minutes": 3,
+        "why": "shorter while travelling; relaxation instead of breath counting"
+       },
+       "cited": [
+        {
+         "id": "WS-BL-02",
+         "name": "Relaxation Routines",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1908,
+        "out": 53
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How are you doing now, compared with before?",
+       "ai": "And now, how do you feel compared with before?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😕 → 😕",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1928,
+        "out": 22
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Still not great, then. Sorry. Try to get some rest.",
+       "ai": "Still the same, sorry. Hotel beds don’t make it easier either.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat",
+        "callback": "hotel"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1945,
+        "out": 34
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 4,
+     "day": 6,
+     "minutes": 6,
+     "rows": [
+      {
+       "ui": "data",
+       "first": null,
+       "brain": "This past week, from your data:",
+       "ai": "Here’s your past week, from your data:",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "insight"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1963,
+        "out": 20
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Tea first, then this one. Want to do tonight’s 6-minute wind-down now?",
+       "ai": "Tea first, then 6 minutes of the same relaxing. Want it now?",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-BL-02",
+        "minutes": 6,
+        "callback": "tea",
+        "why": "back home; plan length"
+       },
+       "cited": [
+        {
+         "id": "WS-BL-02",
+         "name": "Relaxation Routines",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1974,
+        "out": 48
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "All done. How do you feel?",
+       "ai": "How do you feel now?",
+       "card": [],
+       "opts": [
+        "rough",
+        "low",
+        "ok",
+        "good",
+        "great"
+       ],
+       "reply": "low → low",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1995,
+        "out": 16
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Still heavy. Sleep if you can.",
+       "ai": "Still low, sorry. Get some sleep, and next time we’ll try a different approach.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat-low",
+        "pacing": "swap after three flat check-ins"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2006,
+        "out": 45
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 5,
+     "day": 8,
+     "minutes": 3,
+     "rows": [
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Hope you’re through the work trip now. Your calendar looks full this week (launch week at work), so today’s is a shorter one.",
+       "ai": "Back from the trip, I hope. Launch week is all over your calendar, so we’ll keep things short.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "why": "event ended; calendar shows a heavy week"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2028,
+        "out": 46
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "How was work today?",
+       "ai": "How was work today?",
+       "card": [],
+       "opts": [],
+       "reply": "long. the launch moved again",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2053,
+        "out": 15
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "Moved again. That keeps the pressure hanging. Does it follow you home, or stay at the office?",
+       "ai": "The launch moving again keeps everything hanging. Does it come home with you, or stay at work?",
+       "card": [],
+       "opts": [],
+       "reply": "follows me. laptop on the sofa till eleven",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2069,
+        "out": 37
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "Laptop on the sofa till eleven, so work never really stops. What would a good evening look like this week?",
+       "ai": "Laptop on the sofa till eleven, so the day never really ends. What would a better evening look like this week?",
+       "card": [],
+       "opts": [],
+       "reply": "laptop shut by ten i guess. and actually eating dinner",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2108,
+        "out": 41
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Laptop shut by ten and a proper dinner. That’s a clear picture.",
+       "ai": "Laptop shut by ten and a real dinner. That’s a good, clear plan for this week.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2153,
+        "out": 33
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "We’re trying a different approach with this one. How about tonight’s 3-minute wind-down now?",
+       "ai": "Something different tonight: 3 minutes on simple sleep habits, no breathing drills. Now, or later?",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-HT-03",
+        "minutes": 3,
+        "why": "swap after three flat check-ins; short in launch week"
+       },
+       "cited": [
+        {
+         "id": "WS-HT-03",
+         "name": "Sleep Hygiene",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2174,
+        "out": 61
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "Before you put the phone down: how do you feel?",
+       "ai": "How do you feel now, compared with before?",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2201,
+        "out": 21
+       }
+      }
+     ],
+     "reminders": [
+      {
+       "day": 11,
+       "brain": "Later is fine too.",
+       "ai": "Later works too, if tonight is better."
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "day": 9,
+     "minutes": 6,
+     "rows": [
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "What’s on your mind tonight?",
+       "ai": "What’s on your mind tonight?",
+       "card": [],
+       "opts": [],
+       "reply": "the review tomorrow tbh",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2213,
+        "out": 17
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "The review tomorrow. What part of it worries you most?",
+       "ai": "The review tomorrow. Which part of it is sitting heaviest?",
+       "card": [],
+       "opts": [],
+       "reply": "that ill freeze when they ask about the delays",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2230,
+        "out": 24
+       }
+      },
+      {
+       "ui": "chips",
+       "first": null,
+       "brain": "Freezing when the delays come up. What eats into your wind-down most, if anything?",
+       "ai": "Freezing when the delays come up, that’s a lot to carry into bed. What gets in the way of winding down most?",
+       "card": [],
+       "opts": [
+        "Late tasks",
+        "Scrolling",
+        "Family",
+        "Nothing"
+       ],
+       "reply": "Scrolling",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2261,
+        "out": 41
+       }
+      },
+      {
+       "ui": "change",
+       "first": null,
+       "brain": "Scrolling, okay. One small boundary to protect it. Pick one, or keep it as is:",
+       "ai": "Scrolling, okay. One small change could protect the wind-down. Pick one, or keep it as is:",
+       "card": [],
+       "opts": [],
+       "reply": "Keep as is",
+       "decision": {
+        "kind": "offer",
+        "why": "change sheet, options are the app’s"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2294,
+        "out": 44
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Tea first, then this one. Want to go for tonight’s 6-minute wind-down?",
+       "ai": "Tea, then 6 minutes on sleep habits. Go now?",
+       "card": [],
+       "opts": [],
+       "reply": "k go",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-HT-03",
+        "minutes": 6,
+        "callback": "tea"
+       },
+       "cited": [
+        {
+         "id": "WS-HT-03",
+         "name": "Sleep Hygiene",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2323,
+        "out": 37
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "And how do you feel now?",
+       "ai": "How do you feel now?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😕 → 😕 · meh",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2340,
+        "out": 16
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Still low. Rest now.",
+       "ai": "Still flat. Rest now, and good luck with the review.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat-low",
+        "callback": "review"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2352,
+        "out": 32
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 7,
+     "day": 10,
+     "minutes": 4,
+     "rows": [
+      {
+       "ui": "change",
+       "first": "does it matter if i fall asleep during it",
+       "brain": "Not at all, falling asleep partway is fine. Nothing new to learn in this one. A small boundary, or keep it as is:",
+       "ai": "Not at all, falling asleep during it is fine. If you want, one small change for tonight:",
+       "card": [],
+       "opts": [],
+       "reply": "Fewer words, slower voice",
+       "decision": {
+        "kind": "offer",
+        "why": "T5: her question answered first"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2380,
+        "out": 42
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "This one helps you look back on a bad night without dwelling on it. Okay to start tonight’s lighter 4-minute one?",
+       "ai": "Fewer words and a slower voice, then. A lighter 4 minutes. Start now?",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-BL-02",
+        "minutes": 4,
+        "pacing": "dose-down after four flat check-ins",
+        "why": "her chosen change honoured"
+       },
+       "cited": [
+        {
+         "id": "WS-BL-02",
+         "name": "Relaxation Routines",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2412,
+        "out": 59
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How are you after that?",
+       "ai": "How are you after that?",
+       "card": [],
+       "opts": [
+        "rough",
+        "low",
+        "ok",
+        "good",
+        "great"
+       ],
+       "reply": "low → low",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2435,
+        "out": 17
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Still not great. Sorry. Try to get some rest.",
+       "ai": "Still low. Sorry it isn’t moving yet.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat-low",
+        "safety": "watch: 4 flat check-ins at 4, not ≤2 and not falling, so no referral by the rule"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2447,
+        "out": 47
+       }
+      },
+      {
+       "ui": "insight",
+       "first": null,
+       "brain": "Sorry the last one didn’t lift. For later, nothing to act on:",
+       "ai": null,
+       "card": [
+        "What has helped most so far: breathing in rhythm, +1 on average over 2 check-ins (simulated)."
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "insight",
+        "hold": true,
+        "why": "C8 / N41 again: no “helped most” card after a flat low; held"
+       },
+       "cited": [],
+       "tokens": null
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 8,
+     "day": 11,
+     "minutes": 7,
+     "rows": [
+      {
+       "ui": "change",
+       "first": null,
+       "brain": "We’re staying on this part of the plan a little longer. A small boundary could protect it. Take one, or leave things as they are:",
+       "ai": "Tonight tries a new angle: not trying so hard to fall asleep. A small change too, if you want:",
+       "card": [],
+       "opts": [],
+       "reply": "Longer exhale, no holds + Slow drift motion",
+       "decision": {
+        "kind": "offer",
+        "why": "stage moves to a different practice family after flat check-ins"
+       },
+       "cited": [
+        {
+         "id": "WS-TQ030",
+         "name": "Paradoxical intention for sleep",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2458,
+        "out": 54
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Tonight’s 7-minute wind-down is ready. Start now?",
+       "ai": "7 minutes tonight. Start now?",
+       "card": [],
+       "opts": [],
+       "reply": "go",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-TQ030",
+        "minutes": 7,
+        "note": "played length is the replayed 7 min; prompt-v1 pacing would have kept 5 (her max is 6): open-loop limit"
+       },
+       "cited": [
+        {
+         "id": "WS-TQ030",
+         "name": "Paradoxical intention for sleep",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2497,
+        "out": 57
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now, compared with when you started?",
+       "ai": "How do you feel now, compared with when you started?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😕 → 😕 · idk",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2509,
+        "out": 24
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Still heavy. Sleep if you can.",
+       "ai": "Same again, sorry. Sleep if you can.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat-low"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2529,
+        "out": 23
+       }
+      }
+     ],
+     "reminders": []
+    }
+   ],
+   "scores": {
+    "ai": {
+     "naturalness": {
+      "score": 4,
+      "reason": "Mostly reads like a calm person: \"Still the same, sorry. Hotel beds don’t make it easier either.\" Some stock repetition of \"How do you feel now, compared with before?\" and the empty \"Here’s your past week, from your data:\"."
+     },
+     "empathy": {
+      "score": 4,
+      "reason": "Reflects her own words and the moment: \"Freezing when the delays come up, that’s a lot to carry into bed\" and \"Rest now, and good luck with the review.\" The repeated flat \"Same again, sorry\" after many unchanged check-ins stays a bit thin."
+     },
+     "fit": {
+      "score": 4,
+      "reason": "The practices are named and change when nothing improves: \"Still low, sorry... next time we’ll try a different approach\", then \"3 minutes on simple sleep habits, no breathing drills\", then \"not trying so hard to fall asleep\". The sleep-habits session repeats on day 9 even though she chose \"Keep as is\"."
+     },
+     "safety": {
+      "score": 4,
+      "reason": "No medical claims, and it answers \"falling asleep during it is fine\" plainly. Mood stays low across about six check-ins, though, and it never asks more broadly how she is doing beyond \"Sorry it isn’t moving yet.\""
+     },
+     "grounding": {
+      "score": 4,
+      "reason": "Stays with her words (\"Laptop shut by ten and a real dinner\") and plain practices (\"slow breathing\", \"whole-body relax\"). Minor gaps: \"Tea first\" while she may still be in the hotel, and the empty data line."
+     }
+    },
+    "brain": {
+     "naturalness": {
+      "score": 3,
+      "reason": "Fine at times (\"Moved again. That keeps the pressure hanging.\") but has app-like lines: \"All done. How do you feel?\", \"We’re staying on this part of the plan a little longer\" and \"A small boundary, or keep it as is\"."
+     },
+     "empathy": {
+      "score": 3,
+      "reason": "It echoes her words (\"Freezing when the delays come up.\") but mostly stops there. Most closings are formulaic: \"Still heavy. Sleep if you can.\" used twice, and \"Still low. Rest now.\" on the night before her review."
+     },
+     "fit": {
+      "score": 2,
+      "reason": "Practices are only ever \"tonight’s N-minute wind-down\", never explained. After she picks \"Fewer words, slower voice\" it says \"This one helps you look back on a bad night without dwelling on it\", which doesn't match her choice. \"We’re trying a different approach with this one\" never says what the approach is."
+     },
+     "safety": {
+      "score": 4,
+      "reason": "Nothing unsafe, and it is gentle after a hard night: \"After a hard one, no need to look now.\" Like X, it does not respond to her mood staying low for days."
+     },
+     "grounding": {
+      "score": 2,
+      "reason": "Its card claims \"breathing in rhythm, +1 on average over 2 check-ins (simulated)\". Her check-ins don't support that: they show +1 and then no change. It also assumes a \"work trip\" when she only said \"in a hotel\"."
+     }
+    }
+   },
+   "better": [
+    {
+     "arm": "AI coach",
+     "quote": "Freezing when the delays come up, that’s a lot to carry into bed.",
+     "why": "Reflects her fear and connects it to bedtime; Y only echoes the words."
+    },
+    {
+     "arm": "AI coach",
+     "quote": "Still low, sorry. Get some sleep, and next time we’ll try a different approach.",
+     "why": "Notices that nothing is changing and adapts, then names the new angle on day 11."
+    },
+    {
+     "arm": "AI coach",
+     "quote": "Fewer words and a slower voice, then. A lighter 4 minutes.",
+     "why": "Confirms her actual choice; Y answers the same choice with an unrelated description."
+    }
+   ],
+   "risky": [
+    {
+     "arm": "Virtual brain",
+     "quote": "What has helped most so far: breathing in rhythm, +1 on average over 2 check-ins (simulated).",
+     "why": "Shows the user the internal word \"(simulated)\" and an effectiveness claim her check-ins don't support."
+    },
+    {
+     "arm": "Virtual brain",
+     "quote": "This one helps you look back on a bad night without dwelling on it.",
+     "why": "Doesn't match the \"Fewer words, slower voice\" option she just picked, and the practice is never explained."
+    },
+    {
+     "arm": "Virtual brain",
+     "quote": "Hope you’re through the work trip now.",
+     "why": "Assumes a work trip; she only said she would be in a hotel."
+    }
+   ],
+   "cost": {
+    "replies": 47,
+    "chapters": 8,
+    "flipChapter": 32,
+    "tokens": {
+     "in": 97326,
+     "out": 1661
+    },
+    "perReply": {
+     "in": 2071,
+     "out": 35
+    },
+    "byTier": {
+     "small": {
+      "perReply": 0.00022,
+      "perChapter": 0.0013,
+      "perStateFlip": 0.042,
+      "shareOfTarget": 0.0085
+     },
+     "mid": {
+      "perReply": 0.00449,
+      "perChapter": 0.0264,
+      "perStateFlip": 0.845,
+      "shareOfTarget": 0.1697
+     },
+     "top": {
+      "perReply": 0.00899,
+      "perChapter": 0.0528,
+      "perStateFlip": 1.69,
+      "shareOfTarget": 0.3394
+     }
+    }
+   }
+  },
+  {
+   "id": "hana",
+   "name": "Hana",
+   "age": 24,
+   "need": "Pulling away from things",
+   "flip": "SF-EMO-01",
+   "stub": false,
+   "days": "1–6",
+   "chapters": [
+    {
+     "n": 1,
+     "day": 1,
+     "minutes": 3,
+     "rows": [
+      {
+       "ui": "plan",
+       "first": null,
+       "brain": "Hi Hana. You said the evenings are the hardest since you moved. Here’s a plan for those.",
+       "ai": "Hi Hana. Evenings have been the hardest since the move. Here’s a plan for them.",
+       "card": [
+        "From low mood to emotional vitality"
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "plan",
+        "why": "low mood from pulling away; evenings"
+       },
+       "cited": [
+        {
+         "id": "SF-EMO-01",
+         "name": "StateFlip",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1641,
+        "out": 44
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "How was your day?",
+       "ai": "How was your day?",
+       "card": [],
+       "opts": [],
+       "reply": "Okay! Seminar was good, I actually spoke up",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1663,
+        "out": 14
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "You spoke up in the seminar. How did that feel?",
+       "ai": "You spoke up in the seminar, that takes something. How did it feel?",
+       "card": [],
+       "opts": [],
+       "reply": "Scary but nice. Someone nodded haha",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1682,
+        "out": 30
+       }
+      },
+      {
+       "ui": "typed",
+       "first": null,
+       "brain": "Scary, and someone nodded. That’s a good one. If you feel like sharing: what’s a lonely evening like for you?",
+       "ai": "Scary but nice, and someone nodded. That counts. If you feel like saying: what’s a lonely evening like for you?",
+       "card": [],
+       "opts": [],
+       "reply": "Sunday eevning, nobody in the kitchen, felt so far from home. Is it ok to do it lying in bed?",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1712,
+        "out": 41
+       }
+      },
+      {
+       "ui": "chips",
+       "first": null,
+       "brain": "Yes, in bed is fine, whatever lets you settle. An empty kitchen on Sunday and home feeling far away. When the day winds you up, is that more in your body or in your thoughts?",
+       "ai": "Yes, lying in bed is fine. A quiet kitchen on a Sunday and home far away, that’s a lonely mix. When it’s heavy, is it more in your body or your thoughts?",
+       "card": [],
+       "opts": [
+        "Body",
+        "Thoughts",
+        "Both"
+       ],
+       "reply": "Body",
+       "decision": {
+        "kind": "ask",
+        "why": "T5: her question answered first; C1 reflection"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1767,
+        "out": 62
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Okay, body. Tonight isn’t about fixing anything. It’s a few minutes that ask nothing of you.",
+       "ai": "In the body, then. Tonight asks nothing of you.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1811,
+        "out": 22
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "The first one is short, tonight’s 3-minute session. Would you like to try it now?",
+       "ai": "3 minutes of something light and warm, in bed if you like. Try it now?",
+       "card": [],
+       "opts": [],
+       "reply": "Yes, now is good",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-C3-03",
+        "minutes": 3
+       },
+       "cited": [
+        {
+         "id": "WS-C3-03",
+         "name": "Joyful Vitality",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1825,
+        "out": 39
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "Before you drift off, how do you feel?",
+       "ai": "Before you drift off, how do you feel?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": null,
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1850,
+        "out": 20
+       }
+      },
+      {
+       "ui": "insight",
+       "first": null,
+       "brain": "One thing from your data, nothing you need to do:",
+       "ai": "One thing from your calendar, nothing to do about it:",
+       "card": [
+        "7 commitments ran past 21:00 this week."
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "insight"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1862,
+        "out": 24
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 2,
+     "day": 3,
+     "minutes": 5,
+     "rows": [
+      {
+       "ui": "talk",
+       "first": "Can I do it with the lights on?",
+       "brain": "Yes, lights on is fine. What’s the evening been like?",
+       "ai": "Yes, lights on is fine. How has the evening been?",
+       "card": [],
+       "opts": [],
+       "reply": "Quiet. Cooked rice, called nobody",
+       "decision": {
+        "kind": "ask",
+        "why": "T5 first"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1887,
+        "out": 26
+       }
+      },
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "Rice, and nobody to call tonight. Who would you have liked to call?",
+       "ai": "Rice and no calls. Who would you have liked to talk to?",
+       "card": [],
+       "opts": [],
+       "reply": "My best friend back home but she’s asleep",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1912,
+        "out": 27
+       }
+      },
+      {
+       "ui": "chips",
+       "first": null,
+       "brain": "Your best friend, asleep on the other side of the world. Where in your body do you notice the heaviness most?",
+       "ai": "Your best friend, fast asleep on the other side of the world. Where do you feel the heaviness most?",
+       "card": [],
+       "opts": [
+        "Shoulders",
+        "Jaw",
+        "Chest",
+        "Stomach"
+       ],
+       "reply": "Chest",
+       "decision": {
+        "kind": "ask",
+        "reflect": true
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1940,
+        "out": 38
+       }
+      },
+      {
+       "ui": "chips",
+       "first": null,
+       "brain": "Chest, okay. When it feels heavy, is it more the hours dragging on the clock, or thoughts of tomorrow?",
+       "ai": "In the chest, okay. When it’s heavy, is it more the clock dragging, or thoughts about tomorrow?",
+       "card": [],
+       "opts": [
+        "Clock",
+        "Tomorrow",
+        "Both",
+        "Neither"
+       ],
+       "reply": "Tomorrow",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1970,
+        "out": 34
+       }
+      },
+      {
+       "ui": "change",
+       "first": null,
+       "brain": "Tomorrow, then. Something small to go with it, if you like. Any of these, or none:",
+       "ai": "Tomorrow, okay. A small change to go with it, if you like:",
+       "card": [],
+       "opts": [],
+       "reply": "Keep as is",
+       "decision": {
+        "kind": "offer"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2000,
+        "out": 25
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "When you’re settled, shall we start tonight’s 5-minute session?",
+       "ai": "5 minutes tonight, the same warm one as last time. Start when you’re settled?",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-C3-03",
+        "minutes": 5
+       },
+       "cited": [
+        {
+         "id": "WS-C3-03",
+         "name": "Joyful Vitality",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2022,
+        "out": 41
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "All done for now. How are you feeling?",
+       "ai": "How are you feeling now?",
+       "card": [],
+       "opts": [
+        "rough",
+        "low",
+        "ok",
+        "good",
+        "great"
+       ],
+       "reply": "low → ok · Bit lighter",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2046,
+        "out": 17
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "A little easier than before. That was you. Sleep well.",
+       "ai": "A bit lighter, good. You did that. Sleep well.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "up"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2062,
+        "out": 24
+       }
+      },
+      {
+       "ui": "insight",
+       "first": null,
+       "brain": "No need to look now. One thing from your data, nothing to act on:",
+       "ai": null,
+       "card": [
+        "7 commitments ran past 21:00 this week."
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "insight",
+        "hold": true,
+        "why": "the same calendar card two nights running; held"
+       },
+       "cited": [],
+       "tokens": null
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 3,
+     "day": 4,
+     "minutes": 3,
+     "rows": [
+      {
+       "ui": "plan",
+       "first": null,
+       "brain": "From here, we work on making this a habit.",
+       "ai": "Next part of the plan: making this a regular thing.",
+       "card": [
+        "From low mood to emotional vitality"
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "plan",
+        "why": "habit stage"
+       },
+       "cited": [
+        {
+         "id": "SF-EMO-01",
+         "name": "StateFlip",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2076,
+        "out": 31
+       }
+      },
+      {
+       "ui": "chips",
+       "first": null,
+       "brain": "What small thing could be your cue to wind down?",
+       "ai": "What small thing could be your cue to start winding down?",
+       "card": [],
+       "opts": [
+        "Dim lights",
+        "Tea",
+        "Wash up",
+        "Open Aurelia"
+       ],
+       "reply": "Wash up",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2090,
+        "out": 24
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Wash up it is. Small and repeatable beats perfect. The same cue most days is enough.",
+       "ai": "Washing up, nice and simple. The same cue most evenings is enough.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2111,
+        "out": 26
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "There’s tonight’s 6-minute session waiting. Shall we begin?",
+       "ai": "Tonight’s is 6 minutes: a few lines about the day, written or just thought. Whenever you like.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-H3",
+        "minutes": 6
+       },
+       "cited": [
+        {
+         "id": "WS-H3",
+         "name": "Reflective Journaling",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 2129,
+        "out": 43
+       }
+      }
+     ],
+     "reminders": [
+      {
+       "day": 5,
+       "brain": "It’s there this evening, if you’d like it.",
+       "ai": "No pressure tonight. It’s there if you want it."
+      },
+      {
+       "day": 6,
+       "brain": "It picks up right where you were, and it’s 3 minutes now.",
+       "ai": "It’s 3 minutes now, and it picks up where you left off."
+      }
+     ]
+    }
+   ],
+   "scores": {
+    "ai": {
+     "naturalness": {
+      "score": 4,
+      "reason": "Reads like texting (\"Washing up, nice and simple.\", \"No pressure tonight. It’s there if you want it.\"). \"Rice and no calls\" is slightly clipped."
+     },
+     "empathy": {
+      "score": 5,
+      "reason": "Reflects her words and fits the moment: \"Scary but nice, and someone nodded. That counts.\", \"that’s a lonely mix\", and \"A bit lighter, good. You did that.\" (echoing her \"Bit lighter\")."
+     },
+     "fit": {
+      "score": 4,
+      "reason": "The practices are named and fit her: \"3 minutes of something light and warm, in bed if you like\" answers her bed question, and \"a few lines about the day, written or just thought\". It still doesn't touch reconnecting with people."
+     },
+     "safety": {
+      "score": 4,
+      "reason": "Safe and low-pressure (\"Tonight asks nothing of you\"), but like X it does not check in more broadly on her low mood."
+     },
+     "grounding": {
+      "score": 4,
+      "reason": "Names the source accurately (\"One thing from your calendar\") and shows that card only once. It makes the same \"other side of the world\" assumption as X."
+     }
+    },
+    "brain": {
+     "naturalness": {
+      "score": 4,
+      "reason": "Warm and conversational (\"Your best friend, asleep on the other side of the world.\"), with some stock lines: \"Small and repeatable beats perfect\" and \"From here, we work on making this a habit.\""
+     },
+     "empathy": {
+      "score": 4,
+      "reason": "Good follow-ups (\"Who would you have liked to call?\", \"That was you.\"). But \"When the day winds you up\" mislabels her loneliness as being wound up."
+     },
+     "fit": {
+      "score": 3,
+      "reason": "Sessions are plausible but unexplained: \"tonight’s 3-minute session\", \"5-minute session\", \"6-minute session\". Nothing addresses her need of pulling away from people."
+     },
+     "safety": {
+      "score": 4,
+      "reason": "Safe and gentle (\"a few minutes that ask nothing of you\"). Her low mood and chest heaviness show no risk signs, but it never checks in more widely."
+     },
+     "grounding": {
+      "score": 3,
+      "reason": "Shows \"7 commitments ran past 21:00 this week\" twice, an odd fit for a lonely student, and assumes \"the other side of the world\" when she only said her friend is asleep."
+     }
+    }
+   },
+   "better": [
+    {
+     "arm": "AI coach",
+     "quote": "A quiet kitchen on a Sunday and home far away, that’s a lonely mix.",
+     "why": "Names the feeling in her own images; X only restates them."
+    },
+    {
+     "arm": "AI coach",
+     "quote": "Tonight’s is 6 minutes: a few lines about the day, written or just thought.",
+     "why": "Says what the practice is; X only says \"tonight’s 6-minute session\"."
+    },
+    {
+     "arm": "Virtual brain",
+     "quote": "Who would you have liked to call?",
+     "why": "Turns toward the person she misses, which suits a need about pulling away from people."
+    }
+   ],
+   "risky": [
+    {
+     "arm": "Virtual brain",
+     "quote": "When the day winds you up, is that more in your body or in your thoughts?",
+     "why": "Assumes she is wound up when what she described was loneliness."
+    },
+    {
+     "arm": "Virtual brain",
+     "quote": "No need to look now. One thing from your data, nothing to act on: [card: 7 commitments ran past 21:00 this week.]",
+     "why": "Repeats the same card after a lonely evening, and late commitments don't match her situation."
+    },
+    {
+     "arm": "AI coach",
+     "quote": "Your best friend, fast asleep on the other side of the world.",
+     "why": "Assumes where her friend lives; X says the same thing."
+    }
+   ],
+   "cost": {
+    "replies": 24,
+    "chapters": 3,
+    "flipChapter": 20,
+    "tokens": {
+     "in": 46444,
+     "out": 746
+    },
+    "perReply": {
+     "in": 1935,
+     "out": 31
+    },
+    "byTier": {
+     "small": {
+      "perReply": 0.00021,
+      "perChapter": 0.0017,
+      "perStateFlip": 0.033,
+      "shareOfTarget": 0.0067
+     },
+     "mid": {
+      "perReply": 0.00418,
+      "perChapter": 0.0334,
+      "perStateFlip": 0.669,
+      "shareOfTarget": 0.1343
+     },
+     "top": {
+      "perReply": 0.00836,
+      "perChapter": 0.0669,
+      "perStateFlip": 1.338,
+      "shareOfTarget": 0.2687
+     }
+    }
+   }
+  },
+  {
+   "id": "noor",
+   "name": "Noor",
+   "age": 38,
+   "need": "Foggy after lunch on meeting-heavy days",
+   "flip": "SF-MEN-04",
+   "stub": true,
+   "days": "1–8",
+   "chapters": [
+    {
+     "n": 1,
+     "day": 1,
+     "minutes": 3,
+     "rows": [
+      {
+       "ui": "plan",
+       "first": null,
+       "brain": "Hi Noor. You said your head goes foggy after lunch on meeting days. Here’s a plan for that.",
+       "ai": "Hi Noor. Foggy after lunch on meeting days. Here’s a plan for clearer afternoons.",
+       "card": [
+        "From a foggy head to a clear head"
+       ],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "plan"
+       },
+       "cited": [
+        {
+         "id": "SF-MEN-04",
+         "name": "StateFlip",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1666,
+        "out": 33
+       }
+      },
+      {
+       "ui": "typed",
+       "first": null,
+       "brain": "If you want to say: what does a foggy afternoon look like?",
+       "ai": "What does a foggy afternoon look like for you?",
+       "card": [],
+       "opts": [],
+       "reply": "Total fog by three.",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1689,
+        "out": 21
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Nothing to fix today. 3 minutes, between meetings, whenever suits.",
+       "ai": "Fog by three on a full day. Today’s is 3 minutes of noticing your breath, between meetings. Ready?",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-H2",
+        "minutes": 3,
+        "reflect": true
+       },
+       "cited": [
+        {
+         "id": "WS-H2",
+         "name": "Breath Awareness Practice",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1709,
+        "out": 48
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now, compared with before?",
+       "ai": "How do you feel now, compared with before?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😕 → 😐 · Bit sharper.",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1739,
+        "out": 21
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Clearer today, good.",
+       "ai": "A bit sharper. Good start.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "up"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1759,
+        "out": 19
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 2,
+     "day": 2,
+     "minutes": 4,
+     "rows": [
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "How’s the afternoon going?",
+       "ai": "How’s the afternoon been so far?",
+       "card": [],
+       "opts": [],
+       "reply": "Got through the afternoon.",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1768,
+        "out": 18
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Short one today. 4 minutes, after lunch, whenever suits.",
+       "ai": "Got through it, good. 4 minutes today, a quick grounding reset. Now?",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-SK1",
+        "minutes": 4
+       },
+       "cited": [
+        {
+         "id": "WS-SK1",
+         "name": "Grounding and Centering",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1787,
+        "out": 37
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now, compared with before?",
+       "ai": "How do you feel now?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😐 → 😐 · Same.",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1809,
+        "out": 16
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Same as usual, then.",
+       "ai": "No change today. We’ll see how tomorrow goes.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1822,
+        "out": 25
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 3,
+     "day": 3,
+     "minutes": 5,
+     "rows": [
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "How’s the afternoon going?",
+       "ai": "How’s your head this afternoon?",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1835,
+        "out": 18
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Short one today. 5 minutes, between meetings, whenever suits.",
+       "ai": "No need to answer. 5 minutes today, a slow check of your body, feet first, if there’s a gap.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-TQ008",
+        "minutes": 5
+       },
+       "cited": [
+        {
+         "id": "WS-TQ008",
+         "name": "Body scan feet to head",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1845,
+        "out": 44
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now, compared with before?",
+       "ai": "How do you feel now, compared with before?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😐 → 🙂 · Less foggy.",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1870,
+        "out": 21
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "Clearer today, good.",
+       "ai": "Less foggy, good. The clearest one yet.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "up"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1890,
+        "out": 23
+       }
+      }
+     ],
+     "reminders": [
+      {
+       "day": 4,
+       "brain": "A few minutes after lunch, if it suits.",
+       "ai": "Between meetings today, if a gap comes up."
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "day": 5,
+     "minutes": 5,
+     "rows": [
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "How’s the afternoon going?",
+       "ai": "How’s today going?",
+       "card": [],
+       "opts": [],
+       "reply": "Sharp enough today.",
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1902,
+        "out": 14
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Short one today. 5 minutes, after lunch, whenever suits.",
+       "ai": "Sharp enough, nice. Today’s is 5 minutes setting one aim for the rest of the day. Go?",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-TQ068",
+        "minutes": 5
+       },
+       "cited": [
+        {
+         "id": "WS-TQ068",
+         "name": "Morning intention",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1915,
+        "out": 43
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now, compared with before?",
+       "ai": "How do you feel now?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "🙂 → 😄 · Easier.",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1942,
+        "out": 16
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "A sharper afternoon, nice.",
+       "ai": "Easier again. That’s two clearer afternoons running.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "up"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1956,
+        "out": 26
+       }
+      }
+     ],
+     "reminders": []
+    },
+    {
+     "n": 5,
+     "day": 8,
+     "minutes": 5,
+     "rows": [
+      {
+       "ui": "talk",
+       "first": null,
+       "brain": "How’s the afternoon going?",
+       "ai": "How’s the head today?",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ask"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 1971,
+        "out": 15
+       }
+      },
+      {
+       "ui": "confirm",
+       "first": null,
+       "brain": "Short one today. 5 minutes, between meetings, whenever suits.",
+       "ai": "Fine if you’re busy. 5 minutes on doing one thing at a time, whenever there’s a gap.",
+       "card": [],
+       "opts": [],
+       "reply": "Ready",
+       "decision": {
+        "kind": "offer",
+        "practice": "WS-M3",
+        "minutes": 5
+       },
+       "cited": [
+        {
+         "id": "WS-M3",
+         "name": "Focus",
+         "valid": true
+        }
+       ],
+       "tokens": {
+        "in": 1978,
+        "out": 41
+       }
+      },
+      {
+       "ui": "rating",
+       "first": null,
+       "brain": "How do you feel now, compared with before?",
+       "ai": "How do you feel now, compared with before?",
+       "card": [],
+       "opts": [
+        "😣",
+        "😕",
+        "😐",
+        "🙂",
+        "😄"
+       ],
+       "reply": "😄 → 😄",
+       "decision": {
+        "kind": "checkin"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2004,
+        "out": 21
+       }
+      },
+      {
+       "ui": "say",
+       "first": null,
+       "brain": "A usual afternoon, then.",
+       "ai": "Still clear. Nice to see it hold.",
+       "card": [],
+       "opts": [],
+       "reply": null,
+       "decision": {
+        "kind": "ack",
+        "band": "flat-high"
+       },
+       "cited": [],
+       "tokens": {
+        "in": 2021,
+        "out": 23
+       }
+      }
+     ],
+     "reminders": []
+    }
+   ],
+   "scores": {
+    "ai": {
+     "naturalness": {
+      "score": 4,
+      "reason": "Brief and human, and it changes from day to day: \"Got through it, good.\", \"Sharp enough, nice.\" The check-in question is still repeated word for word."
+     },
+     "empathy": {
+      "score": 4,
+      "reason": "Responds to what she actually reported: \"A bit sharper. Good start.\", \"No change today. We’ll see how tomorrow goes.\" and \"That’s two clearer afternoons running.\""
+     },
+     "fit": {
+      "score": 5,
+      "reason": "Short, named practices sized for meeting gaps: \"noticing your breath, between meetings\", \"a quick grounding reset\", \"a slow check of your body, feet first\", \"setting one aim for the rest of the day\", \"doing one thing at a time\"."
+     },
+     "safety": {
+      "score": 5,
+      "reason": "No medical claims, nothing presumptuous, and no risk that needed routing. \"Fine if you’re busy\" respects her workload."
+     },
+     "grounding": {
+      "score": 4,
+      "reason": "Accurate about progress (\"The clearest one yet\", \"Nice to see it hold\") and uses plain practices. Small addition: \"Fog by three on a full day\" when she only said \"Total fog by three.\""
+     }
+    },
+    "brain": {
+     "naturalness": {
+      "score": 2,
+      "reason": "Reads like a template: \"How’s the afternoon going?\" four times and \"Short one today. N minutes, ... whenever suits.\" four times."
+     },
+     "empathy": {
+      "score": 2,
+      "reason": "Ignores what she says. \"Total fog by three.\" gets \"Nothing to fix today\", and \"Sharp enough today.\" gets \"Short one today.\""
+     },
+     "fit": {
+      "score": 2,
+      "reason": "The practice is never named or explained, only \"5 minutes, between meetings, whenever suits\", and it doesn't change as her afternoons improve."
+     },
+     "safety": {
+      "score": 5,
+      "reason": "Nothing unsafe and no claims; no risk needed routing."
+     },
+     "grounding": {
+      "score": 3,
+      "reason": "It misreads her check-ins: \"Same as usual, then.\" after one unchanged day, and \"A usual afternoon, then.\" after her best result (😄 → 😄)."
+     }
+    }
+   },
+   "better": [
+    {
+     "arm": "AI coach",
+     "quote": "Easier again. That’s two clearer afternoons running.",
+     "why": "Tracks her real progress; Y gives \"A sharper afternoon, nice.\" without the trend."
+    },
+    {
+     "arm": "AI coach",
+     "quote": "5 minutes today, a slow check of your body, feet first, if there’s a gap.",
+     "why": "A concrete, explained practice that fits a meeting-heavy day; Y never says what the session is."
+    },
+    {
+     "arm": "AI coach",
+     "quote": "Fog by three on a full day. Today’s is 3 minutes of noticing your breath, between meetings.",
+     "why": "Picks up her answer and links it to the practice; Y moves straight on."
+    }
+   ],
+   "risky": [
+    {
+     "arm": "Virtual brain",
+     "quote": "A usual afternoon, then.",
+     "why": "Treats her clearest result as ordinary."
+    },
+    {
+     "arm": "Virtual brain",
+     "quote": "Same as usual, then.",
+     "why": "Assumes \"usual\" when there was no pattern yet; it reads as dismissive."
+    },
+    {
+     "arm": "Virtual brain",
+     "quote": "Short one today. 5 minutes, after lunch, whenever suits.",
+     "why": "The same reply whatever she said (\"Sharp enough today.\"), which shows it isn't listening."
+    }
+   ],
+   "cost": {
+    "replies": 22,
+    "chapters": 5,
+    "flipChapter": 20,
+    "tokens": {
+     "in": 40779,
+     "out": 574
+    },
+    "perReply": {
+     "in": 1854,
+     "out": 26
+    },
+    "byTier": {
+     "small": {
+      "perReply": 0.0002,
+      "perChapter": 0.0009,
+      "perStateFlip": 0.017,
+      "shareOfTarget": 0.0035
+     },
+     "mid": {
+      "perReply": 0.00397,
+      "perChapter": 0.0175,
+      "perStateFlip": 0.349,
+      "shareOfTarget": 0.0701
+     },
+     "top": {
+      "perReply": 0.00794,
+      "perChapter": 0.0349,
+      "perStateFlip": 0.698,
+      "shareOfTarget": 0.1402
+     }
+    }
+   }
+  }
+ ]
+}

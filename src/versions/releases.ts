@@ -178,4 +178,6 @@ export const RELEASES = {
   checkinPilot: BUILD.environment !== 'production',
   /** Admin → Simulation Board → a persona's Character sheet (U352, J459): every attribute and status of a persona, like a character in a game (Big Five, AI interaction, app use, texting, life, status in the chosen iteration, compare two). Data read from the persona files by src/admin/data/simulation/personaSheet.ts. Staging only until asked. */
   personaSheet: BUILD.environment !== 'production',
+  /** Admin → Simulation Board → Iteration 9b (U357, J466): an exploratory benchmark, n = 3, not the 9th: the 8th's virtual brain beside a coach played by an LLM agent, side by side, with the blind judge, the gate and the token cost. Data in src/admin/data/simulation/iteration9b.json. Staging only. */
+  sim9b: BUILD.environment !== 'production',
 } as const

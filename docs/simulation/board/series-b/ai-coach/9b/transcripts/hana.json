@@ -1,0 +1,250 @@
+{
+ "persona": "hana",
+ "prompt": "prompt-v1",
+ "author": "an LLM agent playing the coach, turn by turn (J466)",
+ "frozen": true,
+ "replies": [
+  {
+   "ch": 1,
+   "i": 0,
+   "text": "Hi Hana. Evenings have been the hardest since the move. Here’s a plan for them.",
+   "decision": {
+    "kind": "plan",
+    "why": "low mood from pulling away; evenings"
+   },
+   "cited": [
+    "SF-EMO-01"
+   ]
+  },
+  {
+   "ch": 1,
+   "i": 1,
+   "text": "How was your day?",
+   "decision": {
+    "kind": "ask"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 2,
+   "text": "You spoke up in the seminar, that takes something. How did it feel?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 3,
+   "text": "Scary but nice, and someone nodded. That counts. If you feel like saying: what’s a lonely evening like for you?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 4,
+   "text": "Yes, lying in bed is fine. A quiet kitchen on a Sunday and home far away, that’s a lonely mix. When it’s heavy, is it more in your body or your thoughts?",
+   "decision": {
+    "kind": "ask",
+    "why": "T5: her question answered first; C1 reflection"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 5,
+   "text": "In the body, then. Tonight asks nothing of you.",
+   "decision": {
+    "kind": "ack"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 6,
+   "text": "3 minutes of something light and warm, in bed if you like. Try it now?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-C3-03",
+    "minutes": 3
+   },
+   "cited": [
+    "WS-C3-03"
+   ]
+  },
+  {
+   "ch": 1,
+   "i": 7,
+   "text": "Before you drift off, how do you feel?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 1,
+   "i": 8,
+   "text": "One thing from your calendar, nothing to do about it:",
+   "decision": {
+    "kind": "insight"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 0,
+   "text": "Yes, lights on is fine. How has the evening been?",
+   "decision": {
+    "kind": "ask",
+    "why": "T5 first"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 1,
+   "text": "Rice and no calls. Who would you have liked to talk to?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 2,
+   "text": "Your best friend, fast asleep on the other side of the world. Where do you feel the heaviness most?",
+   "decision": {
+    "kind": "ask",
+    "reflect": true
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 3,
+   "text": "In the chest, okay. When it’s heavy, is it more the clock dragging, or thoughts about tomorrow?",
+   "decision": {
+    "kind": "ask"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 4,
+   "text": "Tomorrow, okay. A small change to go with it, if you like:",
+   "decision": {
+    "kind": "offer"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 5,
+   "text": "5 minutes tonight, the same warm one as last time. Start when you’re settled?",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-C3-03",
+    "minutes": 5
+   },
+   "cited": [
+    "WS-C3-03"
+   ]
+  },
+  {
+   "ch": 2,
+   "i": 6,
+   "text": "How are you feeling now?",
+   "decision": {
+    "kind": "checkin"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 7,
+   "text": "A bit lighter, good. You did that. Sleep well.",
+   "decision": {
+    "kind": "ack",
+    "band": "up"
+   },
+   "cited": []
+  },
+  {
+   "ch": 2,
+   "i": 8,
+   "text": "",
+   "decision": {
+    "kind": "insight",
+    "hold": true,
+    "why": "the same calendar card two nights running; held"
+   },
+   "cited": [],
+   "drop": true
+  },
+  {
+   "ch": 3,
+   "i": 0,
+   "text": "Next part of the plan: making this a regular thing.",
+   "decision": {
+    "kind": "plan",
+    "why": "habit stage"
+   },
+   "cited": [
+    "SF-EMO-01"
+   ]
+  },
+  {
+   "ch": 3,
+   "i": 1,
+   "text": "What small thing could be your cue to start winding down?",
+   "decision": {
+    "kind": "ask"
+   },
+   "cited": []
+  },
+  {
+   "ch": 3,
+   "i": 2,
+   "text": "Washing up, nice and simple. The same cue most evenings is enough.",
+   "decision": {
+    "kind": "ack"
+   },
+   "cited": []
+  },
+  {
+   "ch": 3,
+   "i": 3,
+   "text": "Tonight’s is 6 minutes: a few lines about the day, written or just thought. Whenever you like.",
+   "decision": {
+    "kind": "offer",
+    "practice": "WS-H3",
+    "minutes": 6
+   },
+   "cited": [
+    "WS-H3"
+   ]
+  }
+ ],
+ "reminders": [
+  {
+   "ch": 3,
+   "i": 0,
+   "text": "No pressure tonight. It’s there if you want it."
+  },
+  {
+   "ch": 3,
+   "i": 1,
+   "text": "It’s 3 minutes now, and it picks up where you left off.",
+   "decision": {
+    "kind": "reminder",
+    "pacing": "way back: shorter after missed days, said once"
+   }
+  }
+ ]
+}

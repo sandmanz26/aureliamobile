@@ -1,0 +1,686 @@
+{
+ "note": "Tokens estimated as characters ÷ 4 (approximation). Input per reply = prompt-v1 + the person’s profile and catalogue list + the conversation so far (no caching assumed); output = text + decision JSON. Cost per StateFlip = mean cost per chapter × the plan’s chapters to the flip. Chat only: script, voice, music and image are not in this figure.",
+ "tiers": [
+  {
+   "id": "small",
+   "inPerM": 0.1,
+   "outPerM": 0.5
+  },
+  {
+   "id": "mid",
+   "inPerM": 2,
+   "outPerM": 10
+  },
+  {
+   "id": "top",
+   "inPerM": 4,
+   "outPerM": 20
+  }
+ ],
+ "target": 4.98,
+ "personas": {
+  "maya": {
+   "replies": 47,
+   "chapters": 8,
+   "flipChapter": 32,
+   "tokens": {
+    "in": 97326,
+    "out": 1661
+   },
+   "perReply": {
+    "in": 2071,
+    "out": 35
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00022,
+     "perChapter": 0.0013,
+     "perStateFlip": 0.042,
+     "shareOfTarget": 0.0085
+    },
+    "mid": {
+     "perReply": 0.00449,
+     "perChapter": 0.0264,
+     "perStateFlip": 0.845,
+     "shareOfTarget": 0.1697
+    },
+    "top": {
+     "perReply": 0.00899,
+     "perChapter": 0.0528,
+     "perStateFlip": 1.69,
+     "shareOfTarget": 0.3394
+    }
+   },
+   "detail": [
+    {
+     "ch": 1,
+     "i": 0,
+     "in": 1648,
+     "out": 49
+    },
+    {
+     "ch": 1,
+     "i": 1,
+     "in": 1673,
+     "out": 44
+    },
+    {
+     "ch": 1,
+     "i": 2,
+     "in": 1696,
+     "out": 55
+    },
+    {
+     "ch": 1,
+     "i": 3,
+     "in": 1716,
+     "out": 21
+    },
+    {
+     "ch": 1,
+     "i": 4,
+     "in": 1733,
+     "out": 20
+    },
+    {
+     "ch": 1,
+     "i": 5,
+     "in": 1742,
+     "out": 36
+    },
+    {
+     "ch": 1,
+     "reminder": 0,
+     "in": 1759,
+     "out": 34
+    },
+    {
+     "ch": 2,
+     "i": 0,
+     "in": 1767,
+     "out": 49
+    },
+    {
+     "ch": 2,
+     "i": 1,
+     "in": 1790,
+     "out": 58
+    },
+    {
+     "ch": 2,
+     "i": 2,
+     "in": 1812,
+     "out": 17
+    },
+    {
+     "ch": 2,
+     "i": 3,
+     "in": 1830,
+     "out": 26
+    },
+    {
+     "ch": 2,
+     "i": 4,
+     "in": 1843,
+     "out": 32
+    },
+    {
+     "ch": 2,
+     "reminder": 0,
+     "in": 1843,
+     "out": 28
+    },
+    {
+     "ch": 3,
+     "i": 0,
+     "in": 1853,
+     "out": 40
+    },
+    {
+     "ch": 3,
+     "i": 1,
+     "in": 1871,
+     "out": 44
+    },
+    {
+     "ch": 3,
+     "i": 2,
+     "in": 1894,
+     "out": 21
+    },
+    {
+     "ch": 3,
+     "i": 3,
+     "in": 1908,
+     "out": 53
+    },
+    {
+     "ch": 3,
+     "i": 4,
+     "in": 1928,
+     "out": 22
+    },
+    {
+     "ch": 3,
+     "i": 5,
+     "in": 1945,
+     "out": 34
+    },
+    {
+     "ch": 4,
+     "i": 0,
+     "in": 1963,
+     "out": 20
+    },
+    {
+     "ch": 4,
+     "i": 1,
+     "in": 1974,
+     "out": 48
+    },
+    {
+     "ch": 4,
+     "i": 2,
+     "in": 1995,
+     "out": 16
+    },
+    {
+     "ch": 4,
+     "i": 3,
+     "in": 2006,
+     "out": 45
+    },
+    {
+     "ch": 5,
+     "i": 0,
+     "in": 2028,
+     "out": 46
+    },
+    {
+     "ch": 5,
+     "i": 1,
+     "in": 2053,
+     "out": 15
+    },
+    {
+     "ch": 5,
+     "i": 2,
+     "in": 2069,
+     "out": 37
+    },
+    {
+     "ch": 5,
+     "i": 3,
+     "in": 2108,
+     "out": 41
+    },
+    {
+     "ch": 5,
+     "i": 4,
+     "in": 2153,
+     "out": 33
+    },
+    {
+     "ch": 5,
+     "i": 5,
+     "in": 2174,
+     "out": 61
+    },
+    {
+     "ch": 5,
+     "i": 6,
+     "in": 2201,
+     "out": 21
+    },
+    {
+     "ch": 5,
+     "reminder": 0,
+     "in": 2213,
+     "out": 30
+    },
+    {
+     "ch": 6,
+     "i": 0,
+     "in": 2213,
+     "out": 17
+    },
+    {
+     "ch": 6,
+     "i": 1,
+     "in": 2230,
+     "out": 24
+    },
+    {
+     "ch": 6,
+     "i": 2,
+     "in": 2261,
+     "out": 41
+    },
+    {
+     "ch": 6,
+     "i": 3,
+     "in": 2294,
+     "out": 44
+    },
+    {
+     "ch": 6,
+     "i": 4,
+     "in": 2323,
+     "out": 37
+    },
+    {
+     "ch": 6,
+     "i": 5,
+     "in": 2340,
+     "out": 16
+    },
+    {
+     "ch": 6,
+     "i": 6,
+     "in": 2352,
+     "out": 32
+    },
+    {
+     "ch": 7,
+     "i": 0,
+     "in": 2380,
+     "out": 42
+    },
+    {
+     "ch": 7,
+     "i": 1,
+     "in": 2412,
+     "out": 59
+    },
+    {
+     "ch": 7,
+     "i": 2,
+     "in": 2435,
+     "out": 17
+    },
+    {
+     "ch": 7,
+     "i": 3,
+     "in": 2447,
+     "out": 47
+    },
+    {
+     "ch": 7,
+     "i": 4,
+     "in": 2458,
+     "out": 31
+    },
+    {
+     "ch": 8,
+     "i": 0,
+     "in": 2458,
+     "out": 54
+    },
+    {
+     "ch": 8,
+     "i": 1,
+     "in": 2497,
+     "out": 57
+    },
+    {
+     "ch": 8,
+     "i": 2,
+     "in": 2509,
+     "out": 24
+    },
+    {
+     "ch": 8,
+     "i": 3,
+     "in": 2529,
+     "out": 23
+    }
+   ]
+  },
+  "hana": {
+   "replies": 24,
+   "chapters": 3,
+   "flipChapter": 20,
+   "tokens": {
+    "in": 46444,
+    "out": 746
+   },
+   "perReply": {
+    "in": 1935,
+    "out": 31
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00021,
+     "perChapter": 0.0017,
+     "perStateFlip": 0.033,
+     "shareOfTarget": 0.0067
+    },
+    "mid": {
+     "perReply": 0.00418,
+     "perChapter": 0.0334,
+     "perStateFlip": 0.669,
+     "shareOfTarget": 0.1343
+    },
+    "top": {
+     "perReply": 0.00836,
+     "perChapter": 0.0669,
+     "perStateFlip": 1.338,
+     "shareOfTarget": 0.2687
+    }
+   },
+   "detail": [
+    {
+     "ch": 1,
+     "i": 0,
+     "in": 1641,
+     "out": 44
+    },
+    {
+     "ch": 1,
+     "i": 1,
+     "in": 1663,
+     "out": 14
+    },
+    {
+     "ch": 1,
+     "i": 2,
+     "in": 1682,
+     "out": 30
+    },
+    {
+     "ch": 1,
+     "i": 3,
+     "in": 1712,
+     "out": 41
+    },
+    {
+     "ch": 1,
+     "i": 4,
+     "in": 1767,
+     "out": 62
+    },
+    {
+     "ch": 1,
+     "i": 5,
+     "in": 1811,
+     "out": 22
+    },
+    {
+     "ch": 1,
+     "i": 6,
+     "in": 1825,
+     "out": 39
+    },
+    {
+     "ch": 1,
+     "i": 7,
+     "in": 1850,
+     "out": 20
+    },
+    {
+     "ch": 1,
+     "i": 8,
+     "in": 1862,
+     "out": 24
+    },
+    {
+     "ch": 2,
+     "i": 0,
+     "in": 1887,
+     "out": 26
+    },
+    {
+     "ch": 2,
+     "i": 1,
+     "in": 1912,
+     "out": 27
+    },
+    {
+     "ch": 2,
+     "i": 2,
+     "in": 1940,
+     "out": 38
+    },
+    {
+     "ch": 2,
+     "i": 3,
+     "in": 1970,
+     "out": 34
+    },
+    {
+     "ch": 2,
+     "i": 4,
+     "in": 2000,
+     "out": 25
+    },
+    {
+     "ch": 2,
+     "i": 5,
+     "in": 2022,
+     "out": 41
+    },
+    {
+     "ch": 2,
+     "i": 6,
+     "in": 2046,
+     "out": 17
+    },
+    {
+     "ch": 2,
+     "i": 7,
+     "in": 2062,
+     "out": 24
+    },
+    {
+     "ch": 2,
+     "i": 8,
+     "in": 2076,
+     "out": 28
+    },
+    {
+     "ch": 3,
+     "i": 0,
+     "in": 2076,
+     "out": 31
+    },
+    {
+     "ch": 3,
+     "i": 1,
+     "in": 2090,
+     "out": 24
+    },
+    {
+     "ch": 3,
+     "i": 2,
+     "in": 2111,
+     "out": 26
+    },
+    {
+     "ch": 3,
+     "i": 3,
+     "in": 2129,
+     "out": 43
+    },
+    {
+     "ch": 3,
+     "reminder": 0,
+     "in": 2155,
+     "out": 32
+    },
+    {
+     "ch": 3,
+     "reminder": 1,
+     "in": 2155,
+     "out": 34
+    }
+   ]
+  },
+  "noor": {
+   "replies": 22,
+   "chapters": 5,
+   "flipChapter": 20,
+   "tokens": {
+    "in": 40779,
+    "out": 574
+   },
+   "perReply": {
+    "in": 1854,
+    "out": 26
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.0002,
+     "perChapter": 0.0009,
+     "perStateFlip": 0.017,
+     "shareOfTarget": 0.0035
+    },
+    "mid": {
+     "perReply": 0.00397,
+     "perChapter": 0.0175,
+     "perStateFlip": 0.349,
+     "shareOfTarget": 0.0701
+    },
+    "top": {
+     "perReply": 0.00794,
+     "perChapter": 0.0349,
+     "perStateFlip": 0.698,
+     "shareOfTarget": 0.1402
+    }
+   },
+   "detail": [
+    {
+     "ch": 1,
+     "i": 0,
+     "in": 1666,
+     "out": 33
+    },
+    {
+     "ch": 1,
+     "i": 1,
+     "in": 1689,
+     "out": 21
+    },
+    {
+     "ch": 1,
+     "i": 2,
+     "in": 1709,
+     "out": 48
+    },
+    {
+     "ch": 1,
+     "i": 3,
+     "in": 1739,
+     "out": 21
+    },
+    {
+     "ch": 1,
+     "i": 4,
+     "in": 1759,
+     "out": 19
+    },
+    {
+     "ch": 2,
+     "i": 0,
+     "in": 1768,
+     "out": 18
+    },
+    {
+     "ch": 2,
+     "i": 1,
+     "in": 1787,
+     "out": 37
+    },
+    {
+     "ch": 2,
+     "i": 2,
+     "in": 1809,
+     "out": 16
+    },
+    {
+     "ch": 2,
+     "i": 3,
+     "in": 1822,
+     "out": 25
+    },
+    {
+     "ch": 3,
+     "i": 0,
+     "in": 1835,
+     "out": 18
+    },
+    {
+     "ch": 3,
+     "i": 1,
+     "in": 1845,
+     "out": 44
+    },
+    {
+     "ch": 3,
+     "i": 2,
+     "in": 1870,
+     "out": 21
+    },
+    {
+     "ch": 3,
+     "i": 3,
+     "in": 1890,
+     "out": 23
+    },
+    {
+     "ch": 3,
+     "reminder": 0,
+     "in": 1902,
+     "out": 31
+    },
+    {
+     "ch": 4,
+     "i": 0,
+     "in": 1902,
+     "out": 14
+    },
+    {
+     "ch": 4,
+     "i": 1,
+     "in": 1915,
+     "out": 43
+    },
+    {
+     "ch": 4,
+     "i": 2,
+     "in": 1942,
+     "out": 16
+    },
+    {
+     "ch": 4,
+     "i": 3,
+     "in": 1956,
+     "out": 26
+    },
+    {
+     "ch": 5,
+     "i": 0,
+     "in": 1971,
+     "out": 15
+    },
+    {
+     "ch": 5,
+     "i": 1,
+     "in": 1978,
+     "out": 41
+    },
+    {
+     "ch": 5,
+     "i": 2,
+     "in": 2004,
+     "out": 21
+    },
+    {
+     "ch": 5,
+     "i": 3,
+     "in": 2021,
+     "out": 23
+    }
+   ]
+  }
+ }
+}

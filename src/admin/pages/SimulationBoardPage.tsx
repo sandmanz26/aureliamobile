@@ -7,6 +7,7 @@ import {
   Bot,
   Coins,
   Users,
+  FlaskConical,
   Database,
   ListChecks,
   Watch,
@@ -1394,6 +1395,11 @@ export function SimulationBoardPage() {
             {RELEASES.personaSheet && (
               <Link to={`/admin/simulation/personas?it=${it.id}`} data-personas-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
                 <Users size={13} aria-hidden="true" /> Personas
+              </Link>
+            )}
+            {RELEASES.sim9b && (
+              <Link to="/admin/simulation/9b" data-sim9b-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
+                <FlaskConical size={13} aria-hidden="true" /> 9b · AI coach
               </Link>
             )}
           </div>
