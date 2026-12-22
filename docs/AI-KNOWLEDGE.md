@@ -1,6 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J463** · updated 22 Dec 2026
+**Covers up to J464** · updated 22 Dec 2026
+
+- **J464 (no code):** AI gap audit, `docs/reports/ai-gap-audit-2026-12-22.md`. The product has **no LLM at all**: the coach is deterministic TypeScript, with no model client, key or `api/coach.ts`; do not describe it as AI-generated. The simulation is internally rigorous but **externally unvalidated**: present it only as a relative ranking under stated assumptions, never as a forecast. Crisis screening (`safetyScreen.ts`) is English regex on the brief, first chapter and pilot check-in only, not on chat turns, unreviewed by a clinician. 12 P0 / 16 P1 / 10 P2; awaiting the product owner's prioritisation (O86).
 
 - **J463 / U356:** `series-b/run.mjs` is faster with identical results: the app-map check runs only when the consumer UI hash changed (`lib/uihash.mjs`, `app-explore/app-map.uihash.json`; `--mapcheck` forces); a step with byte-identical inputs is reused (`lib/cache.mjs`, `series-b/cache/index.json` in git, blobs ignored; `--no-cache` forces); every run writes `series-b/runlogs/<run>-<timestamp>.{json,md}` (read the `.md` first); oracle → report → (audit, probe → shots) and gate run as separate processes at once, the panel after the gate; `--serial` = old order. Editing any file under `docs/simulation` (not `.md`), `src/admin/data`, `src/brain`, `src/sim` invalidates the cache, by design. Workers: `autoWorkers()` picks 4 on 16 GB; GC in workers (`lib/gc.mjs`). The `records` step drafts every record and `highlights.md` into `lib/drafts/<key>/`: finish the TODOs, never copy a TODO into a ledger; highlights order the reading, the 30 turns and 10 sessions stay. The panel's agreement varies with machine load (pre-existing). Not built (not approved): confirmation seeds in the background.
 
