@@ -14,6 +14,46 @@ the person's own chat), people answer /start from their own need and length and 
 or "Play tonight", J456's back rate is rolled on every screen, and the panel replays each person's days on one page.
 J457's numbers are kept in git history (`git show c5354bd:docs/reports/app-explore/app-dry/README.md`).
 
+## J461 re-run: the gaps closed and a second reading pass (dry run, not the 9th)
+
+The product owner: "the U5 decision can wait; first perfect the behaviour." The model now also follows
+`.claude/skills/natural-app-use/` §3.7–3.12: banner blindness from the map's look, going back for something seen on an
+earlier day (a forgetting curve), slow network (lognormal latency, an assumption; re-tap, give up), text size (the map
+now keeps every element's position and size; 1.3× text stretches the page), thumb zones and slips from the measured
+size, and the reading pass's fixes (no scroll-and-tap on one millisecond, no fixed gaps, an opening load, idle glances,
+accidental touches, a pause before a commit, a peek at Progress, weekend and habit-time rhythm, fatigue, reading what
+is on the glass). New rolls come from a third seeded stream. `app-map.json` regenerated with geometry (keys, edges and
+counts unchanged: 53 screens, 30 routes, 768 elements, 455 edges); `map.mjs --check` matched on the first read. Logs:
+`run-mjs.j461.log` (part 1, with the map check; stops at `app` on U5 as it must), `run-mjs.j461.part2.log`.
+
+| Metric (mean of 4 seeds) | J459 | J461 |
+| --- | --- | --- |
+| Screens per session | 4.27 | 3.97 |
+| Dead taps per 100 taps | 4.65 | 9.97 (impatient re-taps during a load and slips onto nothing are taps that change nothing) |
+| Rage taps per person | 0.20 | 0.23 |
+| Feature discovery | 0.573 | 0.595 |
+| Return days | 0.477 | 0.523 (peeks at Progress, returns after a slow load) |
+| Time to first play (median min) | 1,125 | 1,089 |
+| Chapter reach, retention (chat → merged) | 1.00, 0.80 → 0.80 | unchanged |
+| Expectation met | 0.916 | 0.867 |
+| Findability, taps ÷ shortest way | 0.890, 1.081 | 0.872, 1.085 |
+| Learning: day-5+ reading ÷ first visit | 0.253 | 0.321 (first visits are shorter now: the glass, not the whole page) |
+| Frustrated leaves per 100 sessions | 2.15 | 4.76 |
+| Banner skip rate (new) | — | 0.262 |
+| Re-find time, median s; recalled (new) | — | 11.7; 0.50 |
+| Network abandon per 100 sessions; impatient re-taps per 100 loads (new) | — | 3.93; 2.49 |
+| Reach difficulty (one-handed taps outside the natural zone) (new) | — | 0.656 |
+| Slips per 100 taps (new) | — | 2.55 |
+| Scrolls to a target, 55+ ÷ under 55 (new) | — | 2.10 |
+| Progress peek the day after a played chapter (new) | — | 0.236 |
+| Pacing spread (CV of reading times) | 1.24 (computed on J459's events) | 0.62 (the 50–75 s whole-page reads are gone) |
+| Most common gap over 1 s | 20,000 ms, 224 of 1,761 (12.7%; U19 would fail) | a recording's length, 68 of 2,478 (2.7%) |
+| A scroll and a tap on the same millisecond | 447 | 0 |
+
+Gates: A1–A7 0; U1–U4, U6–U20 0 on every seed; **U5 3** (was 2): Arjun devapp1 10 of 12, Sofia devapp1 10 of 11, Tomás
+devapp2 10 of 12. Perfect sessions 60.1% → 57.1% of all sessions. Not decided here; see the skill §9 and the request
+file J461 for why it moved and what each reading of U5 would give.
+
 ## J459 re-run: the human model (dry run, not the 9th)
 
 The product owner: personas must test the app like a human. The model now follows `.claude/skills/natural-app-use/`:

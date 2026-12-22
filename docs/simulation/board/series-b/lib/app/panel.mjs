@@ -32,6 +32,24 @@ const unlock = async (page) => page.addInitScript((pw) => {
   try { if (pw) localStorage.setItem('aurelia.site.unlocked', pw); localStorage.setItem('aurelia.demo.flags', JSON.stringify({ siteLock: false, clickInsights: false, annotations: false })) } catch { /* sandbox */ }
 }, password)
 
+// J461: a screenshot waits past any loading skeleton (`.u-shimmer`, a "Loading" status), in the page and in its frames,
+// so a lazy chunk or the board's data is never caught half-drawn.
+const settled = async (page) => {
+  const busy = (f) => f.evaluate(() => Boolean(document.querySelector('.u-shimmer, [role="status"][aria-label="Loading"]'))).catch(() => false)
+  // …and until every frame shows text that has stopped changing (a lazy screen renders nothing while it loads).
+  const text = (f) => f.evaluate(() => (document.querySelector('#root')?.innerText ?? '').trim().length).catch(() => -1)
+  let last = ''
+  for (let i = 0, still = 0; i < 80 && still < 3; i++) {
+    let any = false
+    for (const f of page.frames()) if (await busy(f)) any = true
+    const now = (await Promise.all(page.frames().map(text))).join(',')
+    const empty = now.split(',').some((n) => n === '0')
+    still = !any && !empty && now === last ? still + 1 : 0
+    last = now
+    await page.waitForTimeout(250)
+  }
+  await page.waitForTimeout(300)
+}
 const rows = []
 // J458 (READINESS item 8): one page per person for all their days, so the app's own state (the plan begun on day 1,
 // the chapters played) carries from day to day as it does for the model; the page's clock is set to each day's first
@@ -66,7 +84,7 @@ for (const pid of who) {
       }
       return out
     }, { events, day, signIn })
-    if (pid === who[0] && signIn) await page.screenshot({ path: resolve(OUT, 'shots', `panel-${pid}-day${day}.png`) })
+    if (pid === who[0] && signIn) { await settled(page); await page.screenshot({ path: resolve(OUT, 'shots', `panel-${pid}-day${day}.png`) }) }
     const real = r.slice(signIn ? 2 : 0) // after the replay's own sign-in
     const screens = real.filter((s) => s.kind === 'screen' || s.kind === 'open')
     const tapsR = real.filter((s) => s.kind === 'tap')
@@ -114,10 +132,12 @@ for (const width of [1440, 375]) {
   await go(Math.max(firstApp, entries.indexOf('app', 4)))
   ok(`board ${width}: phone on the real app`, (await page.getAttribute('[data-merged-replay]', 'data-surface')) === 'app' && Boolean(await page.$('[data-sim-app-frame]')))
   await page.$eval('[data-merged-replay]', (x) => x.scrollIntoView())
+  await settled(page)
   await page.screenshot({ path: resolve(ROOT, `docs/reports/app-explore/board-${width}-app.png`) })
   await go(firstChat)
   ok(`board ${width}: phone switched to the chat`, (await page.getAttribute('[data-merged-replay]', 'data-surface')) === 'chat' && Boolean(await page.$('[data-sim-frame]')))
   await page.$eval('[data-merged-replay]', (x) => x.scrollIntoView())
+  await settled(page)
   await page.screenshot({ path: resolve(ROOT, `docs/reports/app-explore/board-${width}-chat.png`) })
   await page.close()
   // Chat-only runs look exactly as before: no merged replay without ?app=.

@@ -65,7 +65,7 @@ const lost = { ...hb, id: 'app-lostness', title: 'Taps per goal over the shortes
 const learn = { ...hb, id: 'app-learning', title: 'Learning: reading time on a screen seen on 4+ earlier days ÷ the first visit', up: false, digits: 3,
   formula: 'Per person and screen (not the player), the mean time from the screen opening to the very next action on it, on views after 4+ earlier days, over the same on first-day views; the mean over screens and people that have both.',
   expr: 'learn = mean_{p, s} mean(dwell | fam ≥ 4) / mean(dwell | fam = 0)',
-  compute: (P) => { const rs = []; for (const p of P) { const d = {}; const ev = p.events; for (let i = 0; i < ev.length; i++) { const e = ev[i]; if (e.type !== 'view') continue; const nx = ev[i + 1]; if (!nx || nx.sid !== e.sid || e.page === '/play/:slug' || !['tap', 'back', 'interrupt', 'leave', 'scroll'].includes(nx.type) || nx.ms <= e.ms) continue; const k = (d[e.page] ??= { f: [], l: [] }); if (!e.fam) k.f.push(nx.ms - e.ms); else if (e.fam >= 4) k.l.push(nx.ms - e.ms) } for (const k of Object.values(d)) if (k.f.length && k.l.length) rs.push(mean(k.l) / mean(k.f)) } return mean(rs) } }
+  compute: (P) => { const rs = []; for (const p of P) { const d = {}; const ev = p.events; for (let i = 0; i < ev.length; i++) { const e = ev[i]; if (e.type !== 'view') continue; const nx = ev[i + 1]; if (!nx || nx.sid !== e.sid || e.page === '/play/:slug' || !['tap', 'back', 'interrupt', 'leave', 'scroll', 'idle', 'skip'].includes(nx.type) || nx.ms <= e.ms) continue; const k = (d[e.page] ??= { f: [], l: [] }); if (!e.fam) k.f.push(nx.ms - e.ms); else if (e.fam >= 4) k.l.push(nx.ms - e.ms) } for (const k of Object.values(d)) if (k.f.length && k.l.length) rs.push(mean(k.l) / mean(k.f)) } return mean(rs) } }
 const intr = { ...hb, id: 'app-interruptions', title: 'Interruptions per session (a notification, an app switch, a call)', up: null, digits: 3,
   formula: 'Interruptions while on a screen (not the player), per session; the share that ended the session is in run.json.',
   expr: 'intr = Σ interrupted / Σ sessions', compute: (P) => mean(P.flatMap((p) => p.sessions.map((s) => s.interrupted ?? 0))) }
@@ -73,4 +73,39 @@ const frus = { ...hb, id: 'app-frustrated-leaves', title: 'Sessions left in frus
   formula: 'Sessions whose last event is a leave for frustration (frustration reached the person’s tolerance, or raised the chance of leaving after a friction).',
   expr: 'frus = 100 · #{session: leave why = frustrated} / #{session}', compute: (P) => { const n = P.reduce((a, p) => a + p.sessions.length, 0); const k = P.reduce((a, p) => a + p.events.filter((e) => e.type === 'leave' && e.why === 'frustrated').length, 0); return n ? (100 * k) / n : null } }
 
-export const APP_METRICS = registry('metrics', [ttfp, sps, dead, rage, drop, disc, ret, merged, reach, match, conf, confScreen, find, lost, learn, intr, frus])
+// J461: the behaviours J459 left open and the second research pass (.claude/skills/natural-app-use/ §3.7–3.12, §6).
+const jb = { ...base, since: '9th (dry run, J461)', request: 'J461' }
+const sum = (P, f) => P.reduce((a, p) => a + p.sessions.reduce((b, s) => b + (f(s) ?? 0), 0), 0)
+const banner = { ...jb, id: 'app-banner-skip-rate', title: 'Banner skip rate: share of ad-like elements not looked at on a screen visit', up: null, digits: 3,
+  formula: 'Per screen visit every element the map makes ad-like (a card spanning the frame, promotional words, a floating ask bar) is skipped with adLike × bannerBlind; skipped ÷ seen over every visit.',
+  expr: 'banner = Σ skipped / Σ ad-like elements on visited screens', compute: (P) => { const n = sum(P, (s) => s.banners?.seen); return n ? sum(P, (s) => s.banners?.skipped) / n : null } }
+const refinds = (P) => P.flatMap((p) => p.sessions.flatMap((s) => (s.goals ?? []).filter((g) => g.refind)))
+const refindT = { ...jb, id: 'app-refind-time', title: 'Re-find time: seconds to get back to something seen on an earlier day (median)', up: false, digits: 1,
+  formula: 'Goals that go back for a screen seen on an earlier day (refindPerSession), reached: seconds from setting off to arriving; the median.',
+  expr: 'refind = median_{goal: refind ∧ reached} ms / 1000', compute: (P) => median(refinds(P).filter((g) => g.reached && g.ms != null).map((g) => g.ms / 1000)) }
+const refindR = { ...jb, id: 'app-refind-recall', title: 'Re-find recall: share of re-finds where the person remembered the way', up: true, digits: 3,
+  formula: 'p(recall) = exp(−days since ÷ recallTauDays); the share of re-find goals recalled (the rest guess by label first).',
+  expr: 'recall = #{refind: recalled} / #{refind}', compute: (P) => { const g = refinds(P); return g.length ? g.filter((x) => x.recalled).length / g.length : null } }
+const netAb = { ...jb, id: 'app-network-abandon', title: 'Sessions abandoned on a slow load (per 100 sessions)', up: false, digits: 2,
+  formula: 'Sessions that ended because a screen took longer to load than the person’s patience (waitBudgetS); latency lognormal, an assumption.',
+  expr: 'netAb = 100 · #{session: ended slow network} / #{session}', compute: (P) => { const n = P.reduce((a, p) => a + p.sessions.length, 0); return n ? (100 * P.reduce((a, p) => a + p.sessions.filter((s) => s.ended === 'slow network').length, 0)) / n : null } }
+const retap = { ...jb, id: 'app-impatient-retaps', title: 'Impatient re-taps per 100 seen loads', up: false, digits: 2,
+  formula: 'A load over retapAfterS with a fragile person: they tap the same thing again; per 100 loads long enough to be seen (≥ 150 ms).',
+  expr: 'retap = 100 · Σ retaps / Σ loads', compute: (P) => { const n = sum(P, (s) => s.loads); return n ? (100 * sum(P, (s) => s.retaps)) / n : null } }
+const reachD = { ...jb, id: 'app-reach-difficulty', title: 'Reach difficulty: share of one-handed taps in the stretch or hard zone', up: false, digits: 3,
+  formula: 'One-handed taps whose target (its map position, after any scroll) sits outside the thumb’s natural zone; over one-handed taps.',
+  expr: 'reach = #{tap: zone ∈ {stretch, hard}} / #{tap: zone ≠ two hands}', compute: (P) => { const t = allTaps(P).filter((e) => e.zone && e.zone !== 'two hands'); return t.length ? t.filter((e) => e.zone !== 'natural').length / t.length : null } }
+const slipR = { ...jb, id: 'app-slips', title: 'Slips per 100 taps (a small target or a hard reach)', up: false, digits: 2,
+  formula: 'Taps where the finger landed beside the target (the nearest element within 48 px, or nothing), from the measured size and the thumb zone; per 100 taps.',
+  expr: 'slips = 100 · #{tap: why ∈ slip} / #{tap}', compute: (P) => { const t = allTaps(P); return t.length ? (100 * t.filter((e) => /^slip/.test(e.why ?? '')).length) / t.length : null } }
+const scrollAge = { ...jb, id: 'app-scrolls-text-size', title: 'Scrolls to reach a target per tap: 55+ (1.3× text) ÷ under 55', up: null, digits: 3,
+  formula: 'Scrolls made to reach the tapped element (“scrolls to it”) per tap, for people at 1.3× text over people at 1×.',
+  expr: 'ratio = (Σ scrolls / Σ taps | 55+) / (Σ scrolls / Σ taps | < 55)', compute: (P) => { const g = (old) => { const ps = P.filter((p) => (p.policy.use.scrollStretch > 1) === old); const tp = ps.reduce((a, p) => a + p.events.filter((e) => e.type === 'tap').length, 0); const sc = ps.reduce((a, p) => a + p.events.filter((e) => e.type === 'scroll' && e.why === 'scrolls to it').length, 0); return tp ? sc / tp : null }; const o = g(true), y = g(false); return o != null && y ? o / y : null } }
+const peek = { ...jb, id: 'app-progress-peek', title: 'Progress peeks: share of days after a played chapter with a look at Progress', up: null, digits: 3,
+  formula: 'Days whose day before had a played chapter (the chat’s record) with a view of /wellness.',
+  expr: 'peek = #{(p, d): played(d − 1) ∧ view /wellness on d} / #{(p, d): played(d − 1)}', compute: (P, { days }) => { let n = 0, k = 0; for (const p of P) for (const d of p.chat.playedDays) { if (d + 1 > days) continue; n++; if (p.events.some((e) => e.day === d + 1 && e.type === 'view' && e.page === '/wellness')) k++ } return n ? k / n : null } }
+const pace = { ...jb, id: 'app-pacing-spread', title: 'Pacing spread: coefficient of variation of reading times per person (0 = a metronome)', up: null, digits: 3,
+  formula: 'Per person, the time from a screen opening to the next action on it (not the player); standard deviation ÷ mean; the mean over people.',
+  expr: 'cv = mean_p sd(dwell_p) / mean(dwell_p)', compute: (P) => mean(P.map((p) => { const ds = []; const ev = p.events; for (let i = 0; i < ev.length - 1; i++) { const e = ev[i], nx = ev[i + 1]; if (e.type === 'view' && nx.sid === e.sid && e.page !== '/play/:slug' && nx.ms > e.ms && nx.type !== 'view') ds.push(nx.ms - e.ms) } if (ds.length < 3) return null; const m = mean(ds); return Math.sqrt(mean(ds.map((d) => (d - m) ** 2))) / m }).filter((v) => v != null)) }
+
+export const APP_METRICS = registry('metrics', [ttfp, sps, dead, rage, drop, disc, ret, merged, reach, match, conf, confScreen, find, lost, learn, intr, frus, banner, refindT, refindR, netAb, retap, reachD, slipR, scrollAge, peek, pace])

@@ -49,10 +49,24 @@ export const FORMULAS = {
   frustration: 'J459: F per session starts at 0.25 × the last session’s F; + 0.25 a dead tap, + 0.2 a result that did not match, + 0.15 a confusion, + 0.1 a rage burst; × 0.6 when a goal is reached; p(leave after a step) = min(0.6, abandon × (1 + 4·F ÷ tolerance)); F ≥ tolerance after a friction: leaves, why “frustrated”; tolerance = clamp(0.6 + 0.25·z_C − 0.3·z_N + 0.1·z_A, 0.2, 1)',
   nightStress: 'J459 (research pass): at night, nightStressMul = 1 + 0.3·max(0, z_N) multiplies decide time and the chance of confusion (anxiety narrows attention)',
   feel: 'J459: feel = calm (F < 0.15), unsure (< 0.4), annoyed (< 0.7), frustrated (≥ 0.7) × tolerance',
+  // J461 (natural-app-use skill §3.7–3.12): the gaps J459 left open and the second research pass. Their rolls come from
+  // a third stream (seedOf(seed, person, day, 'j461')), so the J456/J457 and J459 rolls keep their order.
+  banner: 'J461: adLike(element) = 0.5 a card spanning the frame (w ≥ 0.8 × 402, h ≥ 72 px) + 0.3 promotional words + 0.2 a floating ask bar or “more” block (0 for tabs, conventions, /welcome, /start, the player); per screen visit each ad-like element is skipped with adLike × bannerBlind, bannerBlind = clamp(0.65 + 0.1·z_C − 0.15·z_O, 0.3, 0.9); a skipped one is not read, not browsed, not glanced at; a goal on it is overlooked with 0.5 × fam(k), found on a second look',
+  refind: 'J461: an optional session goes back for a screen seen on an earlier day (chosen with weight 1 ÷ days since it was last seen) with refindPerSession = clamp(0.12 + 0.08·z_O + 0.04·z_C, 0.03, 0.3); p(recalls the way) = exp(−(day − last day seen) ÷ τ), τ = clamp(4 × (1 + 0.2·z_C + 0.1·z_O) × (0.8 at 55+), 2, 8) days; not recalled: half the time the first step is a wrong tab by label, then back',
+  network: 'J461: per session slow with 0.15; latency per navigation lognormal, good median 350 ms σ 0.6, slow median 2,500 ms σ 0.8, × 1.5 on opening, × 2 for the player, cap 45 s (assumption); loads under 150 ms are not seen; over retapAfterS = clamp(0.3 × waitBudgetS, 1, 5) a fragile person re-taps (chance fragile); over waitBudgetS they leave (“slow network”)',
+  textSize: 'J461: 55+ read at 1.3× text: page height × (1 + 0.7 × 0.3), reading × 1.1; a target whose stretched y is below the fold (874 − 90 px) is scrolled to, one swipe per 0.75 × 874 px (500–1,200 ms each), then aimed (minActionMs + up to 400 ms)',
+  thumbZone: 'J461: one-handed sessions with oneHanded (0.49), right-handed 0.9; zone = distance from the thumb base (0.95 W, 1.05 H) ÷ H: natural ≤ 0.6, stretch ≤ 0.8 or < 0.08, hard beyond; extra time 0 / 150 / 350 ms',
+  slip: 'J461: p(slip) = (slipOnSmall × ((44 − size) ÷ 44)^1.5 × zoneMul + reach) × fatigue × (1.5 at night); slipOnSmall = 0.2 × (1.5 at 55+) × (1 + 0.3·z_N); zoneMul 1 / 1.3 / 2; reach 0 / 0.005 / 0.02 (natural / stretch / hard); the finger lands on the nearest element within 48 px (else nothing), and they come back',
+  rhythm: 'J461: habit opens jitter by a normal spread openJitterMin = clamp(15 × (1 − 0.4·z_C), 5, 25) min and come weekendShiftMin = clamp(50 × (1 − 0.3·z_C), 20, 80) min later on Saturday and Sunday (day 1 is a Monday), never after 00:25 unless the usual time is',
+  idle: 'J461: per screen idlePerScreen = clamp(0.1 + 0.05·z_E + 0.05·z_N − 0.03·z_C, 0.03, 0.2): looks away 2–9 s, then 0.4–0.9 s to find the place again; one-handed, a thumb brushes the screen with 0.04 (an accidental scroll and back)',
+  commit: 'J461: before Begin, Send, Save, Done, Confirm or Continue, a pause commitPauseS = 0.5 + 0.4·max(0, z_N) + (0.2 at 55+) s × (0.7–1.3)',
+  peek: 'J461: the day after a played chapter, a look at Progress with progressPeek = clamp(0.25 + 0.15·z_C + 0.1·z_O − 0.1·z_N, 0.05, 0.5) (added to that day’s session, or its own short session)',
+  fatigue: 'J461: reading and slips × min(1.4, 1 + fatiguePerScreen × max(0, screens this session − 4)) × (1.1 within an hour of bedtime); fatiguePerScreen = 0.04 × (1 − 0.3·z_C)',
+  pacing: 'J461 (reading pass): no fixed gaps: after a scroll the finger aims again (minActionMs + up to 400 ms); the check-in after the chapter comes 8–38 s after it ends (was 20 s flat); the opening load replaces the instant first screen',
 }
 
 /** What J456's natural-use file is expected to carry per persona (the interface). */
-export const NATURAL_USE_FIELDS = ['openFromReminder', 'habitOpen', 'misTap', 'patience', 'typesFirst', 'readsWhy', 'wpm', 'sessionsCap', 'readShare', 'back', 'scrollFirst', 'abandon', 'returnSameDay', 'minActionMs', 'decideMul', 'nightUse', 'playAt', 'chatAt', 'learnAlpha', 'learnFloor', 'confuseK', 'interrupt', 'leaveAfterInterrupt', 'tolerance', 'nightStress']
+export const NATURAL_USE_FIELDS = ['openFromReminder', 'habitOpen', 'misTap', 'patience', 'typesFirst', 'readsWhy', 'wpm', 'sessionsCap', 'readShare', 'back', 'scrollFirst', 'abandon', 'returnSameDay', 'minActionMs', 'decideMul', 'nightUse', 'playAt', 'chatAt', 'learnAlpha', 'learnFloor', 'confuseK', 'interrupt', 'leaveAfterInterrupt', 'tolerance', 'nightStress', 'bannerBlind', 'idle', 'recallTau', 'refind', 'slowShare', 'retapAfterS', 'waitBudgetS', 'scrollStretch', 'readMulVision', 'oneHanded', 'rightHanded', 'slipOnSmall', 'weekendShiftMin', 'openJitterMin', 'progressPeek', 'commitPauseS', 'fatiguePerScreen', 'accidentalScroll', 'bedAt']
 
 let PSYCH = null
 export function psych() {
@@ -76,6 +90,7 @@ function fromJ456(f, zN) {
     abandon: f.leaving.abandonPerFlowStep, patience: Math.min(0.9, f.leaving.waitBudgetS / 30), returnSameDay: f.leaving.returnLaterSameDay,
     openFromReminder: f.opening.notificationOpen, typesFirst: f.answering.typesInFreeText, minActionMs: f.deciding.minActionMs,
     decideMul: (1 + 0.2 * zN) * (older ? 1.3 : 1), nightUse: f.opening.nightUse ? 1 : 0, playAt: f.opening.usualWindow.play, chatAt: f.opening.usualWindow.chat,
+    ...(f.attention ? { bannerBlind: f.attention.bannerBlind, idle: f.attention.idlePerScreen, recallTau: f.memory.recallTauDays, refind: f.memory.refindPerSession, slowShare: f.network.slowSessionShare, retapAfterS: f.network.retapAfterS, waitBudgetS: f.network.abandonAfterS, scrollStretch: f.vision.scrollStretch, readMulVision: f.vision.readMul, oneHanded: f.device.oneHanded, rightHanded: f.reach.rightHanded, slipOnSmall: f.reach.slipOnSmall, weekendShiftMin: f.rhythm.weekendShiftMin, openJitterMin: f.rhythm.openJitterMin, progressPeek: f.rhythm.progressPeek, commitPauseS: f.rhythm.commitPauseS, fatiguePerScreen: f.rhythm.fatiguePerScreen, accidentalScroll: f.rhythm.accidentalScroll, bedAt: f.opening.usualWindow.bed } : {}),
     ...(f.human ? { learnAlpha: f.human.learnAlpha, learnFloor: f.human.learnFloor, confuseK: f.human.confuseK, interrupt: f.human.interruptPerScreen, leaveAfterInterrupt: f.human.leaveAfterInterrupt, tolerance: f.human.frustrationTolerance, nightStress: f.human.nightStressMul ?? 1 } : {}),
   }
 }
@@ -99,6 +114,7 @@ export function policyOf(pid) {
     sessionsCap: 3,
     readShare: 0.28, back: 0.06, scrollFirst: 0.35, abandon: 0.04, returnSameDay: 0.2, minActionMs: 300, decideMul: 1, nightUse: 0, playAt: 1230, chatAt: 1230,
     learnAlpha: 0.3, learnFloor: 0.45, confuseK: 0.5, interrupt: 0.03, leaveAfterInterrupt: 0.25, tolerance: 0.6, nightStress: 1,
+    bannerBlind: 0.65, idle: 0.1, recallTau: 4, refind: 0.12, slowShare: 0.15, retapAfterS: 3, waitBudgetS: 10, scrollStretch: 1, readMulVision: 1, oneHanded: 0.49, rightHanded: 0.9, slipOnSmall: 0.2, weekendShiftMin: 50, openJitterMin: 15, progressPeek: 0.25, commitPauseS: 0.5, fatiguePerScreen: 0.04, accidentalScroll: 0.04, bedAt: 1380,
   }
   const file = fromJ456(naturalUseFile(pid), zN)
   const use = {}

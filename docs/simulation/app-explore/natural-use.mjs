@@ -45,6 +45,20 @@ export const A_USE = {
   tolerance: { base: 0.6, C: 0.25, N: -0.3, A: 0.1, lo: 0.2, hi: 1 },
   nightStress: { N: 0.3 }, // J459 research pass: anxious people at night decide slower and misread more (skill §3.6)
   frustration: { dead: 0.25, mismatch: 0.2, confused: 0.15, rage: 0.1, goalReached: 0.6, carryOver: 0.25 },
+  // J461 (natural-app-use skill §3.7–3.12): the gaps J459 left open, and the second research pass. A-use, grounded in
+  // .claude/skills/natural-app-use/reference/gaps.md §S. Every value is read from traits, age and the map's geometry.
+  banner: { base: 0.65, C: 0.1, O: -0.15, lo: 0.3, hi: 0.9, overlookGoal: 0.5 },
+  recall: { tauDays: 4, C: 0.2, O: 0.1, olderMul: 0.8, lo: 2, hi: 8 },
+  refind: { base: 0.12, O: 0.08, C: 0.04, lo: 0.03, hi: 0.3, wrongGuess: 0.5 },
+  network: { slowShare: 0.15, good: { medianMs: 350, sigma: 0.6 }, slow: { medianMs: 2500, sigma: 0.8 }, openMul: 1.5, playerMul: 2, capMs: 45000, retapShare: 0.3, retapLo: 1, retapHi: 5 },
+  vision: { textShareOfHeight: 0.7, lowVisionReadMul: 1.1 },
+  reach: { rightHanded: 0.9, smallPx: 44, slipBase: 0.2, slipExp: 1.5, olderMul: 1.5, pivot: [0.95, 1.05], natural: 0.6, stretch: 0.8, awkward: 0.08, zoneMul: { natural: 1, stretch: 1.3, hard: 2 }, zoneMs: { natural: 0, stretch: 150, hard: 350 } },
+  rhythm: { weekendShiftMin: 50, C: -0.3, lo: 20, hi: 80, jitterMin: 15, jitterC: -0.4, jLo: 5, jHi: 25, latestStartMin: 1465 },
+  idle: { base: 0.1, E: 0.05, N: 0.05, C: -0.03, lo: 0.03, hi: 0.2, minS: 2, maxS: 9 },
+  accidentalScroll: 0.04,
+  commit: { baseS: 0.5, N: 0.4, older: 0.2 },
+  peek: { base: 0.25, C: 0.15, O: 0.1, N: -0.1, lo: 0.05, hi: 0.5 },
+  fatigue: { perScreen: 0.04, after: 4, C: -0.3, cap: 1.4, lateMul: 1.1, lateMin: 60 },
 }
 
 /** J459: every per-persona attribute as a machine-readable row (key, group, label, value, unit, description, source),
@@ -79,6 +93,24 @@ export function attributesOf(o) {
     row('human', 'leaveAfterInterrupt', 'Does not come back after an interruption', o.human.leaveAfterInterrupt, 'chance', 'After an app switch or a call.', 'Leiva et al. 2012'),
     row('human', 'frustrationTolerance', 'Frustration tolerance', o.human.frustrationTolerance, 'F units', 'Frustration builds from frictions; at this level they leave.', 'Ceaparu et al. 2004'),
     row('human', 'nightStressMul', 'Night-time stress', o.human.nightStressMul, '× decide time and confusion', 'Anxious people using the app late decide slower and misread more.', 'Eysenck et al. 2007 (attentional control); A-use'),
+    // J461: the behaviours J459 left open and the second research pass (skill §3.7–3.12).
+    row('attention', 'bannerBlind', 'Ignores banners', o.attention.bannerBlind, 'chance × how ad-like', 'A card that looks like an ad or a promotion is skipped at this rate times how ad-like it looks on the map.', 'Benway & Lane 1998; Pagendarm & Schaumburg 2001; NN/g 2018'),
+    row('attention', 'idlePerScreen', 'Looks away for a moment', o.attention.idlePerScreen, 'chance per screen', 'A glance away from the phone (2–9 s) without leaving the app.', 'Oulasvirta et al. 2005'),
+    row('memory', 'recallTauDays', 'Remembers where things were', o.memory.recallTauDays, 'days (forgetting time constant)', 'p(recalls the way back to something seen earlier) = exp(−days since ÷ this).', 'Ebbinghaus 1885; Murre & Dros 2015; Scarr et al. 2013'),
+    row('memory', 'refindPerSession', 'Goes back for something seen earlier', o.memory.refindPerSession, 'chance per optional session', 'Re-finding is a large share of what people do on screens.', 'Tauscher & Greenberg 1997; Teevan et al. 2007'),
+    row('network', 'retapAfterS', 'Re-taps a slow screen after', o.network.retapAfterS, 's', 'While a screen loads, an impatient person taps again after this long.', 'Nielsen 1993 (1 s and 10 s limits); A-use'),
+    row('network', 'abandonAfterS', 'Gives up on loading after', o.network.abandonAfterS, 's', 'The same patience as a slow screen (waitBudgetS); a load longer than this ends the session.', 'Nielsen 1993; Google 2016 (mobile speed)'),
+    row('network', 'slowSessionShare', 'Sessions on a slow connection', o.network.slowSessionShare, 'share of sessions', 'Latency is lognormal: median 0.35 s on a good connection, 2.5 s on a slow one (an assumption, not a measurement).', 'Dean & Barroso 2013 (heavy tails); A-use'),
+    row('vision', 'scrollStretch', 'Page length at their text size', o.vision.scrollStretch, '× page height', 'Larger text makes pages longer: 1 + 0.7 × (text scale − 1); more scrolling to reach the same thing.', 'WCAG 2.1 1.4.4; A-use (text share of height)'),
+    row('vision', 'readMul', 'Reading at their text size', o.vision.readMul, '× reading time', 'Larger print with low vision is read a little slower.', 'Legge 2007; Bernard et al. 2001'),
+    row('reach', 'slipOnSmall', 'Slips on a tiny target', o.reach.slipOnSmall, 'chance at 0 px', 'p(slip) = this × ((44 − size) ÷ 44)^1.5 × the zone factor; size measured on the map.', 'Parhi et al. 2006; Hourcade & Berkel 2008'),
+    row('reach', 'rightHanded', 'Right-handed', o.reach.rightHanded, 'share', 'Which thumb holds the phone in one-handed use; the zones mirror for the left.', 'A-use'),
+    row('reach', 'hardZoneMs', 'Reaching the far corner', o.reach.hardZoneMs, 'ms extra', 'One-handed, a target in the hard-to-reach zone takes longer (a grip shift) and slips twice as often.', 'Hoober 2013; Bergstrom-Lehtovirta & Oulasvirta 2014'),
+    row('rhythm', 'weekendShiftMin', 'Later at the weekend', o.rhythm.weekendShiftMin, 'min', 'Habit opens on Saturday and Sunday come later (social jetlag).', 'Roenneberg et al. 2003; Böhmer et al. 2011'),
+    row('rhythm', 'openJitterMin', 'How exact their habit time is', o.rhythm.openJitterMin, 'min (spread)', 'A habit open lands around the usual time, never on the minute.', 'Lally et al. 2010; A-use'),
+    row('rhythm', 'progressPeek', 'Peeks at Progress after a played night', o.rhythm.progressPeek, 'chance', 'The day after a chapter, a look at Progress (a checking habit).', 'Oulasvirta et al. 2012; Michie et al. 2009 (self-monitoring)'),
+    row('rhythm', 'commitPauseS', 'Pauses before committing', o.rhythm.commitPauseS, 's', 'A pause before Begin, Send, Save or Done (a choice that commits).', 'Tversky & Shafir 1992 (decisional conflict); A-use'),
+    row('rhythm', 'fatiguePerScreen', 'Tires within a session', o.rhythm.fatiguePerScreen, '× per screen after 4', 'Reading slows and slips rise as a session goes on, more late in the evening.', 'Boksem & Tops 2008; Warm et al. 2008'),
   ]
 }
 
@@ -145,6 +177,44 @@ export function naturalUseOf(id, { age, psych, fp, routine }) {
       oneHanded: A.oneHanded,
       textScale: older ? 1.3 : 1,
       darkRoom: nightUse,
+    },
+    // J461 (skill §3.7–3.12): banners, re-finding, slow network, text size, thumb zones, rhythm. A-use.
+    attention: {
+      bannerBlind: r2(clamp(A.banner.base + A.banner.C * z.C + A.banner.O * z.O, A.banner.lo, A.banner.hi)),
+      adLike: 'adLike(element) from the map: 0.5 card-shaped (width ≥ 80% of the frame and height ≥ 72 px) + 0.3 promotional words + 0.2 an image-led card with no verb; 0 for tabs, conventions and the step screens',
+      bannerSkip: 'p(skip) = adLike × bannerBlind per screen visit; a goal on an ad-like card is overlooked with adLike × bannerBlind × 0.5 × fam(k), then found on a second look',
+      idlePerScreen: r3(clamp(A.idle.base + A.idle.E * z.E + A.idle.N * z.N + A.idle.C * z.C, A.idle.lo, A.idle.hi)),
+    },
+    memory: {
+      recallTauDays: r2(clamp(A.recall.tauDays * (1 + A.recall.C * z.C + A.recall.O * z.O) * (older ? A.recall.olderMul : 1), A.recall.lo, A.recall.hi)),
+      refindPerSession: r3(clamp(A.refind.base + A.refind.O * z.O + A.refind.C * z.C, A.refind.lo, A.refind.hi)),
+      refind: 'p(recalls the way) = exp(−(day − last day seen) ÷ recallTauDays); not recalled: the first step is a guess by label (half the time a wrong tab, then back)',
+    },
+    network: {
+      slowSessionShare: A.network.slowShare,
+      latency: `lognormal per screen: good median ${A.network.good.medianMs} ms σ ${A.network.good.sigma}, slow median ${A.network.slow.medianMs} ms σ ${A.network.slow.sigma}; × ${A.network.openMul} on opening, × ${A.network.playerMul} for the player; cap ${A.network.capMs} ms (assumption)`,
+      retapAfterS: r2(clamp(A.network.retapShare * Math.round(clamp(A.waitS.base * (1 + A.waitS.N * z.N + A.waitS.C * z.C), A.waitS.lo, A.waitS.hi)), A.network.retapLo, A.network.retapHi)),
+      abandonAfterS: Math.round(clamp(A.waitS.base * (1 + A.waitS.N * z.N + A.waitS.C * z.C), A.waitS.lo, A.waitS.hi)),
+    },
+    vision: {
+      scrollStretch: r2(1 + A.vision.textShareOfHeight * ((older ? 1.3 : 1) - 1)),
+      readMul: older ? A.vision.lowVisionReadMul : 1,
+    },
+    reach: {
+      rightHanded: A.reach.rightHanded,
+      slipOnSmall: r3(A.reach.slipBase * (older ? A.reach.olderMul : 1) * (1 + A.misTap.N * z.N)),
+      zones: `d = distance from the thumb's base (${A.reach.pivot[0]} W, ${A.reach.pivot[1]} H) ÷ H on the 402 × 874 frame: natural ≤ ${A.reach.natural}, stretch ≤ ${A.reach.stretch} (or < ${A.reach.awkward}, too close), hard beyond; one-handed sessions only`,
+      zoneMul: A.reach.zoneMul,
+      hardZoneMs: A.reach.zoneMs.hard,
+      stretchZoneMs: A.reach.zoneMs.stretch,
+    },
+    rhythm: {
+      weekendShiftMin: Math.round(clamp(A.rhythm.weekendShiftMin * (1 + A.rhythm.C * z.C), A.rhythm.lo, A.rhythm.hi)),
+      openJitterMin: Math.round(clamp(A.rhythm.jitterMin * (1 + A.rhythm.jitterC * z.C), A.rhythm.jLo, A.rhythm.jHi)),
+      progressPeek: r2(clamp(A.peek.base + A.peek.C * z.C + A.peek.O * z.O + A.peek.N * z.N, A.peek.lo, A.peek.hi)),
+      commitPauseS: r2(A.commit.baseS + A.commit.N * Math.max(0, z.N) + (older ? A.commit.older : 0)),
+      fatiguePerScreen: r3(A.fatigue.perScreen * (1 + A.fatigue.C * z.C)),
+      accidentalScroll: A.accidentalScroll,
     },
   }
 }

@@ -15,7 +15,7 @@ the reading process, the held-notes rule). This file keeps the formulas and the 
 | `NATURAL-USE.md` | this document: the rules, the formulas, the gate |
 | `natural-use.mjs` | the formulas (pure). Writes `natural-use/<persona>.json`. `--check` reports a stale file |
 | `natural-use/*.json` | one parameter file per persona (ten), derived from J448's traits. Assumption **A-use** |
-| `use-gate.mjs` | the naturalness gate for app event logs (U1–U8; U9–U13 since J459 on logs of the human model) |
+| `use-gate.mjs` | the naturalness gate for app event logs (U1–U8; U9–U13 since J459 on logs of the human model; U14–U20 since J461) |
 | `src/admin/data/appExplore/naturalUse.test.ts` | the fast test: formulas in range, files current, the gate passes the dry run and fails made-up bad logs |
 
 Every persona is fictional. Every number below is an assumption (A-use), chosen from the sources cited and from each
@@ -162,3 +162,30 @@ every app manifest. Reasons and sources: `.claude/skills/natural-app-use/` §3 a
 | Hana | 0.34 | 0.57 | 0.040 | 0.31 | 0.51 |
 
 The gate's new checks U9–U13 are in the skill's §6 (and `use-gate.mjs` `UCHECKS`).
+
+## 8 · J461 (A-use): banners, re-finding, slow network, text size, thumb zones, rhythm
+
+The product owner (translated): "the U5 decision can wait; first perfect the behaviour." The gaps J459 left open, and
+a second reading pass, as formulas from traits, age and the map's geometry. The rules, formulas and sources are in the
+skill (`.claude/skills/natural-app-use/` §3.7–3.12) and `reference/gaps.md` §S; the coefficients in `A_USE`
+(`banner`, `recall`, `refind`, `network`, `vision`, `reach`, `rhythm`, `idle`, `accidentalScroll`, `commit`,
+`peek`, `fatigue`). Each persona file gains the groups `attention`, `memory`, `network`, `vision`, `reach` and
+`rhythm`, and an `attributes` row for each value (group, key, label, value, unit, description, source), which the
+persona character sheet shows without a code change. `map.mjs` now keeps each element's position and size.
+
+| Persona | bannerBlind | idle / screen | recall τ (days) | re-find / session | re-tap after (s) | give up after (s) | page × (text) | slip at 0 px | weekend + (min) | open spread (min) | peek | commit pause (s) | fatigue / screen |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Maya | 0.57 | 0.103 | 4.12 | 0.156 | 2.7 | 9 | 1 | 0.224 | 52 | 16 | 0.24 | 0.66 | 0.041 |
+| Tomás | 0.75 | 0.103 | 4.16 | 0.104 | 3.3 | 11 | 1 | 0.206 | 44 | 13 | 0.26 | 0.54 | 0.035 |
+| Siti | 0.71 | 0.113 | 4.28 | 0.128 | 3 | 10 | 1 | 0.224 | 44 | 13 | 0.26 | 0.66 | 0.035 |
+| Ken | 0.65 | 0.086 | 3.46 | 0.148 | 3 | 10 | 1.21 | 0.309 | 46 | 13 | 0.31 | 0.74 | 0.036 |
+| Lina | 0.69 | 0.082 | 4 | 0.108 | 3 | 10 | 1 | 0.2 | 49 | 14 | 0.25 | 0.5 | 0.039 |
+| Arjun | 0.65 | 0.067 | 4.64 | 0.176 | 3.3 | 11 | 1 | 0.2 | 41 | 11 | 0.38 | 0.5 | 0.033 |
+| Sofia | 0.75 | 0.065 | 4.28 | 0.116 | 3.3 | 11 | 1 | 0.206 | 43 | 12 | 0.29 | 0.54 | 0.034 |
+| Budi | 0.52 | 0.144 | 4.04 | 0.164 | 2.7 | 9 | 1 | 0.212 | 55 | 17 | 0.26 | 0.58 | 0.044 |
+| Grace | 0.67 | 0.105 | 3.17 | 0.112 | 2.4 | 8 | 1.21 | 0.363 | 50 | 15 | 0.17 | 0.98 | 0.04 |
+| Hana | 0.57 | 0.138 | 4.12 | 0.156 | 2.7 | 9 | 1 | 0.224 | 52 | 16 | 0.24 | 0.66 | 0.041 |
+
+Shared (assumptions): 15% of sessions on a slow connection; latency lognormal, median 350 ms (σ 0.6) or 2,500 ms
+(σ 0.8), × 1.5 opening, × 2 the player, cap 45 s; one-handed 0.49, right-handed 0.9; accidental scroll 0.04 a screen
+one-handed. The gate adds U14–U20 (§4's table in the skill).

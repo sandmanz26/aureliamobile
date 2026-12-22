@@ -27,10 +27,13 @@ const addEdge = (from, to, via, kind, auth) => {
 function record(auth, shot, as) {
   const pattern = as ?? toPattern(shot.path)
   const key = `${auth}:${pattern}`
-  const els = shot.elements.map((e) => ({ role: e.role, name: normName(e.name), href: e.href && e.href !== 'external' ? toPattern(e.href.split('?')[0]) : e.href, section: e.section }))
+  // J461: each element keeps its centre (x, y on the document) and size (w, h) at the 402 px frame, for target sizes,
+  // thumb zones and scrolling (natural-app-use skill §3.7–3.11). `--check` compares role, name and link only, so a
+  // layout shift of a few pixels is not drift.
+  const els = shot.elements.map((e) => ({ role: e.role, name: normName(e.name), href: e.href && e.href !== 'external' ? toPattern(e.href.split('?')[0]) : e.href, section: e.section, x: e.x, y: e.y, w: e.w, h: e.h }))
   const prev = screens.get(key)
   // A signed-out visitor typing a signed-in address gets the 404 page (U049): kept, flagged.
-  if (!prev) screens.set(key, { id: key, auth, pattern, title: shot.title, notFound: /not found/i.test(shot.title) || undefined, elements: dedupe(els) })
+  if (!prev) screens.set(key, { id: key, auth, pattern, title: shot.title, notFound: /not found/i.test(shot.title) || undefined, docH: shot.docH, elements: dedupe(els) })
   for (const e of els) if (e.role === 'link' && e.href && e.href !== 'external' && ROUTES.some((r) => r.pattern === e.href)) addEdge(pattern, e.href, `${e.role}:${e.name}`, 'link', auth)
   return pattern
 }

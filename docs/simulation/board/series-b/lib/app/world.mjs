@@ -54,6 +54,7 @@ export function loadAppWorld(file = MAP_FILE) {
     dist.set(t, d)
   }
   const sheets = new Set(map.edges.filter((e) => e.auth === 'in' && e.to.endsWith('#sheet')).map((e) => `${e.from}|${e.via}`))
+  setAdScreens(screens)
   return { map, version, screens, edges, dist, sheets, patterns, counts: map.counts, uiVersion: map.uiVersion }
 }
 
@@ -84,4 +85,66 @@ export function ambiguityOf(W, page, el) {
 export function screenAmbiguity(W, page) {
   const els = (W.screens.get(page)?.elements ?? []).filter((e) => e.role !== 'textbox')
   return els.length ? els.reduce((a, e) => a + ambiguityOf(W, page, e), 0) / els.length : 0
+}
+
+// J461 (natural-app-use skill §3.7–3.11): what the map's geometry says about an element. The map keeps each element's
+// centre (x, y on the document) and size (w, h) at the 402 × 874 frame since J461; an element without them (an
+// `edgeOnly` one, or a map read before J461) is treated as a normal 44 px target in the natural zone, so nothing is
+// invented from a missing number.
+export const FRAME = { W: 402, H: 874, tabBar: 90 }
+const TABS = new Set(['create', 'discover', 'progress', 'me'])
+export const isTab = (el) => el.role === 'tab' || TABS.has(normName(el.name))
+/** Smallest side of the target in px (null when the map has no size). */
+export const sizeOf = (el) => (typeof el.w === 'number' && typeof el.h === 'number' ? Math.min(el.w, el.h) : null)
+/** Banner blindness: how ad-like an element looks, 0–1, from the map alone. A card spanning the frame (≥ 80% wide and
+ * ≥ 72 px tall) 0.5; promotional words 0.3; a floating ask bar or "more" block 0.2. Tabs, the app's conventions and
+ * the step screens (/welcome, /start, the player) are never ad-like. */
+export const PROMO = /\b(invite|credits|plan\b|upgrade|premium|free|offer|new|try|join|challenge|see your impact|explore other|ask aurelia|discover more)\b/i
+const AD = new Map()
+let W_SCREENS = new Map()
+/** Gives adLikeOf the screens it compares an element with (loadAppWorld calls it). */
+export const setAdScreens = (screens) => { W_SCREENS = screens; AD.clear() }
+export function adLikeOf(page, el) {
+  const key = `${page}|${el.role}:${el.name}`
+  if (AD.has(key)) return AD.get(key)
+  let a = 0
+  if (!(isTab(el) || CONVENTIONS.has(normName(el.name)) || /^\/(welcome|start|play)/.test(page))) {
+    // A card spanning the frame looks like a banner only when it is the one such card on its screen; a list of
+    // same-shaped cards (questions, help lines) is the screen's content, not an advert.
+    const card = (e) => typeof e.w === 'number' && e.w >= 0.8 * FRAME.W && e.h >= 72
+    if (card(el) && (W_SCREENS.get(page)?.elements ?? []).filter(card).length === 1) a += 0.5
+    if (PROMO.test(el.name ?? '')) a += 0.3
+    if (/askfab|\.more$|banner|promo/.test(el.section ?? '')) a += 0.2
+  }
+  a = Math.min(1, Math.round(a * 100) / 100)
+  AD.set(key, a)
+  return a
+}
+/** Where the element sits on the glass when tapped: a fixed tab stays at the bottom; anything else at its document y,
+ * stretched by the text size; below the fold it is scrolled up to about 0.6 of the height first (assumption). Returns
+ * { y (on the glass), scrolls (swipes needed), below }. */
+export function placeOf(el, stretch = 1) {
+  if (typeof el.y !== 'number') return { y: 0.6 * FRAME.H, scrolls: 0, below: false }
+  if (isTab(el) && el.y > FRAME.H - FRAME.tabBar - 20) return { y: el.y, scrolls: 0, below: false }
+  const y = el.y * stretch, fold = FRAME.H - FRAME.tabBar
+  if (y <= fold) return { y, scrolls: 0, below: false }
+  return { y: 0.6 * FRAME.H, scrolls: Math.ceil((y - fold) / (0.75 * FRAME.H)), below: true }
+}
+/** The thumb zone of a point for one-handed use (Hoober 2013; Bergstrom-Lehtovirta & Oulasvirta 2014): the distance
+ * from the thumb's base at (0.95 W, 1.05 H), mirrored for the left hand, over the frame's height. */
+export function zoneOf(x, y, right = true, R = { pivot: [0.95, 1.05], natural: 0.6, stretch: 0.8, awkward: 0.08 }) {
+  const px = (right ? R.pivot[0] : 1 - R.pivot[0]) * FRAME.W, py = R.pivot[1] * FRAME.H
+  const d = Math.hypot((x ?? FRAME.W / 2) - px, y - py) / FRAME.H
+  return d < R.awkward ? 'stretch' : d <= R.natural ? 'natural' : d <= R.stretch ? 'stretch' : 'hard'
+}
+/** The element a slipping finger lands on: the nearest other element whose centre is within 48 px, else nothing. */
+export function neighbourOf(W, page, el) {
+  if (typeof el.x !== 'number') return null
+  let best = null, bd = 48
+  for (const e of W.screens.get(page)?.elements ?? []) {
+    if (e === el || e.role === 'textbox' || e.state === 'disabled' || typeof e.x !== 'number') continue
+    const d = Math.hypot(e.x - el.x, e.y - el.y)
+    if (d < bd) { bd = d; best = e }
+  }
+  return best
 }

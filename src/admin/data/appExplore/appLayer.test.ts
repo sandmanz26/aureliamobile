@@ -50,7 +50,7 @@ describe('the app layer (J457)', () => {
   })
   it('the app metrics are registered with formulas', () => {
     for (const m of Object.values(M.APP_METRICS) as Any[]) { expect(m.formula).toBeTruthy(); expect(m.expr).toBeTruthy(); expect(typeof m.compute).toBe('function') }
-    expect(Object.keys(M.APP_METRICS)).toHaveLength(17)
+    expect(Object.keys(M.APP_METRICS)).toHaveLength(27)
   })
   it('the committed dry-run metrics and board sample are what the code writes (one data source)', () => {
     const P = (seed: string) => PEOPLE.map((id) => R.runPerson(seed, id, cfg.app.days))

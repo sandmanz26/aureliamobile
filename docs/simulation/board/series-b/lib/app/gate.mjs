@@ -79,14 +79,18 @@ const DAY1 = Date.UTC(2026, 0, 5)
 export function toUseLog(p, W = null) {
   const events = []
   const human = p.events.some((e) => 'expect' in e)
+  const j461 = p.sessions?.some((s) => 'oneHand' in s) ?? false
   for (const e of p.events) {
     const t = new Date(DAY1 + (e.day - 1) * 86400000 + e.ms).toISOString()
     if (e.type === 'view' || e.type === 'open') { if (e.type === 'view') events.push({ type: 'view', t, sid: e.sid, page: e.path ?? e.page, ...(e.fam ? { fam: e.fam } : {}) }) }
     else if (e.type === 'tap') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: e.label, ...(e.fx === 'nothing' ? { dead: true } : {}), ...(e.why === 'mis-tap' ? { misTap: true } : {}),
-      ...(human ? { why: e.why, expect: e.expect, got: e.got, match: e.match, feel: e.feel, ...(e.confused ? { confused: true, amb: W ? ambiguityOf(W, e.page, { role: e.role, name: e.label }) : 0 } : {}) } : {}) })
+      ...(human ? { why: e.why, expect: e.expect, got: e.got, match: e.match, feel: e.feel, ...(e.confused ? { confused: true, amb: W ? ambiguityOf(W, e.page, { role: e.role, name: e.label }) : 0 } : {}) } : {}),
+      ...(j461 ? { ...(e.zone ? { zone: e.zone } : {}), ...(e.size != null ? { size: e.size } : {}), ...(e.below ? { below: true } : {}), ...(e.commit ? { commit: true } : {}), ...(/^slip/.test(e.why ?? '') ? { misTap: true } : {}) } : {}) })
     else if (e.type === 'back') events.push({ type: 'click', t, sid: e.sid, page: e.path ?? e.page, label: 'Back' })
     else if (human && ['interrupt', 'resume', 'leave'].includes(e.type)) events.push({ type: e.type, t, sid: e.sid, page: e.path ?? e.page, ...(e.why ? { why: e.why } : {}), ...(e.gap ? { gap: e.gap } : {}) })
+    // J461: the new behaviours' events, so U14–U20 (and U2 after a scroll) can read them; `day` for U15, `ad` for U14.
+    else if (j461 && ['scroll', 'idle', 'load', 'skip', 'refind'].includes(e.type)) events.push({ type: e.type, t, sid: e.sid, day: e.day, page: e.path ?? e.page, ...(e.why ? { why: e.why } : {}), ...(e.gap ? { gap: e.gap } : {}), ...(e.lat ? { lat: e.lat } : {}), ...(e.label ? { label: e.label } : {}), ...(e.ad != null ? { ad: e.ad } : {}), ...(e.target ? { target: e.target, seenDay: e.seenDay } : {}) })
   }
   const taps = p.events.filter((e) => e.type === 'tap' && e.why).length + p.events.filter((e) => e.type === 'back').length
-  return { events, decisions: [{ taps }], typed: [], ...(human ? { human: true } : {}) }
+  return { events, decisions: [{ taps }], typed: [], ...(human ? { human: true } : {}), ...(j461 ? { j461: true } : {}) }
 }

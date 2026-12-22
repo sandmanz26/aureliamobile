@@ -1,6 +1,6 @@
 ---
 name: natural-app-use
-description: Mandatory standard for every simulated persona that explores, uses or tests the Aurelia app, so an app run reads like a real person with a phone in one hand, not a script. Use it whenever you plan, pre-register, run or review an app-exploration run or a Simulation Board iteration with an app layer; edit the app model (series-b/lib/app/runner.mjs, policy.mjs, world.mjs, gate.mjs, run.mjs, panel.mjs), the natural-use parameters (docs/simulation/app-explore/natural-use.mjs and natural-use/*.json), the use gate (use-gate.mjs, U1-U13) or the app metrics (series-b/lib/metrics/app/); or judge whether a persona's taps, pauses, detours and leaving look human. Holds the non-negotiables, the human behaviour model (traits to parameters, with formulas), the tester behaviours, the per-action record (intent, expectation, what happened, feeling, confusion), the gate table, the reading process and the held-notes rule. Product owner, 2026-12-22 (J459).
+description: Mandatory standard for every simulated persona that explores, uses or tests the Aurelia app, so an app run reads like a real person with a phone in one hand, not a script. Use it whenever you plan, pre-register, run or review an app-exploration run or a Simulation Board iteration with an app layer; edit the app model (series-b/lib/app/runner.mjs, policy.mjs, world.mjs, gate.mjs, run.mjs, panel.mjs), the natural-use parameters (docs/simulation/app-explore/natural-use.mjs and natural-use/*.json), the use gate (use-gate.mjs, U1-U20) or the app metrics (series-b/lib/metrics/app/); or judge whether a persona's taps, pauses, detours and leaving look human. Holds the non-negotiables, the human behaviour model (traits to parameters, with formulas), the tester behaviours, the per-action record (intent, expectation, what happened, feeling, confusion), the gate table, the reading process and the held-notes rule. Product owner, 2026-12-22 (J459).
 ---
 
 # Natural app use: the standard for personas who use and test the app
@@ -58,8 +58,9 @@ What existed before J459 and what J459 added is in `reference/gaps.md` (the gap 
 | Learning over days, remembering where things are | `seen` (explore bonus), `tried` | familiarity `fam(k)` on dwell, wrong turns, confusion (U10) |
 | Interruptions (notification, app switch, call), resuming | none | per screen, from traits; resumption re-read (U13) |
 | Frustration building into abandonment | `fragile` rage taps, ×3 abandon after a dead tap | a frustration level F per session against a tolerance (U11) |
-| Ignoring banners, going back to search, slow network, text size / low vision, thumb zones | partly (readShare; textScale in the file, unused) | **open** (§9) |
+| Ignoring banners, going back to search, slow network, text size / low vision, thumb zones | partly (readShare; textScale in the file, unused) | **J461:** §3.7–3.11 (U14–U18) |
 | Night-time stress (emotional state) | none | `nightStressMul` (§3.6) |
+| Scripted pacing, no idle glances, no accidental touches, no pause before a commit, no peek at Progress, weekday rhythm, fatigue | (found in the J461 reading) | **J461:** §3.12 (U19, U20) |
 
 ## 2 · Non-negotiables
 
@@ -147,6 +148,80 @@ Each finding becomes a rule; what is in the model says so, what is not is §9. S
 | Emotional state | Anxious or low mood use at night is slower and more error-prone; rumination narrows attention (Eysenck et al. 2007) | `nightStressMul` for night users with high neuroticism | yes |
 | Test participants | Think aloud, say what they expect, satisfice and guess rather than search for the optimal way; different people find different problems (Ericsson & Simon 1993; Krug 2014; Hertzum & Jacobsen 2001) | §5 tester behaviours; the per-action record §4 | yes |
 
+### 3.7 Banner blindness (J461)
+
+`adLikeOf` in `world.mjs` reads how ad-like an element looks from the map alone: **0.5** a card spanning the frame
+(≥ 80% of 402 px wide, ≥ 72 px tall) when it is the only such card on its screen, **+ 0.3** promotional words (invite,
+credits, plan, upgrade, new, try, join, challenge, see your impact, explore other, ask Aurelia, …), **+ 0.2** a floating
+ask bar or a "more" block; tabs, the app's conventions and the step screens (/welcome, /start, the player) are 0.
+On every screen visit each ad-like element is skipped with `adLike × bannerBlind`,
+`bannerBlind = clamp(0.65 + 0.1·z_C − 0.15·z_O, 0.3, 0.9)` (goal-directed people are blinder, curious ones look). A
+skipped element is not read, not browsed and not glanced at; a goal sitting on one is overlooked with `0.5 × fam(k)`
+and found on a second look (`skip` event, `why: goal, found on a second look`). Sources: Benway & Lane 1998;
+Pagendarm & Schaumburg 2001; Owens et al. 2011; NN/g 2018.
+
+### 3.8 Going back for something seen earlier (J461)
+
+An optional session (no chapter) goes back for a screen seen on an earlier day with
+`refindPerSession = clamp(0.12 + 0.08·z_O + 0.04·z_C, 0.03, 0.3)`; the target is chosen with weight 1 ÷ days since it
+was last seen (most revisits are recent). `p(recalls the way) = exp(−(day − last day seen) ÷ recallTauDays)`,
+`recallTauDays = clamp(4 × (1 + 0.2·z_C + 0.1·z_O) × (0.8 at 55+), 2, 8)`. Recalled: the remembered way (§3.2).
+Not recalled: half the time the first step is a guess by label (a tab that does not lead there, `why: guess, not sure
+where`), then back. Event `refind` (target, seenDay, recalled); the goal records the time it took. Typing into the
+ask bar is still the chat's (NA1). Sources: Tauscher & Greenberg 1997; Teevan et al. 2007; Ebbinghaus 1885, Murre &
+Dros 2015; Scarr et al. 2013.
+
+### 3.9 Slow network (J461)
+
+Per session the connection is slow with 0.15. Each navigation, the opening (× 1.5) and the player (× 2) wait a
+**lognormal latency**: median 350 ms σ 0.6 on a good connection, 2,500 ms σ 0.8 on a slow one, capped at 45 s
+(**assumption**, about a future backend; today's app is bundled and would load faster). A load under 150 ms is not
+seen; a seen one is a `load` event (waited, lat, budget). Over `retapAfterS = clamp(0.3 × waitBudgetS, 1, 5)` a fragile
+person taps the same thing again (chance `fragile`; `why: impatient re-tap`, a friction); over `waitBudgetS` they
+leave (`slow network`), and the same-day return rules apply. A Back is from memory (no load). Sources: Nielsen 1993;
+Google 2016 (mobile speed); Dean & Barroso 2013 (heavy tails).
+
+### 3.10 Text size and low vision (J461)
+
+`map.mjs` keeps every element's centre and size at the 402 × 874 frame (`x, y, w, h`, and the page's `docH`). At 55+
+the text is 1.3×: the page is longer by `scrollStretch = 1 + 0.7 × (textScale − 1)` (the share of a page's height that
+is text, an assumption), reading × `readMul` 1.1. A target whose stretched position is below the fold (874 − 90 px for
+the tab bar) is scrolled to, one swipe per 0.75 × 874 px (500–1,200 ms each), then aimed (minActionMs + up to 400 ms);
+a fixed tab never moves. Reading counts what is on the glass: the first screenful, and the next only when they scroll
+to look. Small targets slip (§3.11). Sources: WCAG 2.1 1.4.4; Legge 2007; Bernard et al. 2001; Parhi et al. 2006.
+
+### 3.11 Thumb zones and slips (J461)
+
+A session is one-handed with `oneHanded` 0.49, right-handed 0.9. The zone is the distance from the thumb's base at
+(0.95 W, 1.05 H), mirrored for the left hand, over the height: natural ≤ 0.6, stretch ≤ 0.8 (or < 0.08, too close),
+hard beyond; after a scroll the target sits at about 0.6 of the height. Extra time 0 / 150 / 350 ms.
+`p(slip) = (slipOnSmall × ((44 − size) ÷ 44)^1.5 × zoneMul + reach) × fatigue × (1.5 at night)`,
+`slipOnSmall = 0.2 × (1.5 at 55+) × (1 + 0.3·z_N)`, zoneMul 1 / 1.3 / 2, reach 0 / 0.005 / 0.02. The finger lands on the
+nearest element within 48 px (they come back: `not what they meant to tap`) or on nothing, and then re-aims (no rage
+taps: the element works). J456's per-tap mis-tap rate stays as it was, on its own stream. Sources: Hoober 2013;
+Bergstrom-Lehtovirta & Oulasvirta 2014; Parhi et al. 2006; Hourcade & Berkel 2008.
+
+### 3.12 The J461 reading pass: rhythm, pacing, idle, commit, peek, fatigue
+
+Read in 10 sessions (one per persona) before J461; each pattern below looked scripted and is now a formula
+(`reference/gaps.md` §S has the evidence and sources).
+
+| Pattern found | Rule now |
+| --- | --- |
+| a scroll and the next tap on the same millisecond | after a scroll the finger aims again: minActionMs + up to 400 ms (U2 reads scrolls) |
+| fixed gaps: 20 s to every check-in, 1.2 s every scroll | the check-in 8–38 s after the chapter; scrolls from geometry; U19 fails one exact gap over 10% of a person's gaps |
+| the first screen 0 ms after opening | the opening load |
+| no glance away | `idlePerScreen = clamp(0.1 + 0.05·z_E + 0.05·z_N − 0.03·z_C, 0.03, 0.2)`, 2–9 s, then 0.4–0.9 s to find the place |
+| no accidental touch | one-handed, 0.04 per screen: a scroll and back |
+| no pause before a commit | `commitPauseS = 0.5 + 0.4·max(0, z_N) + (0.2 at 55+)` × 0.7–1.3 before Begin, Send, Save, Done, Confirm, Continue (U20) |
+| no look at Progress after playing | `progressPeek = clamp(0.25 + 0.15·z_C + 0.1·z_O − 0.1·z_N, 0.05, 0.5)` the day after a played chapter |
+| habit opens on the minute, weekdays and weekends alike | a normal spread `openJitterMin = clamp(15 × (1 − 0.4·z_C), 5, 25)`; Saturday and Sunday `weekendShiftMin = clamp(50 × (1 − 0.3·z_C), 20, 80)` later (day 1 is a Monday); never after 00:25 unless the usual time is |
+| screen 10 read as fast as screen 1 | reading and slips × `min(1.4, 1 + fatiguePerScreen × max(0, screens − 4))` × 1.1 within an hour of bed; `fatiguePerScreen = 0.04 × (1 − 0.3·z_C)` |
+| reading the whole page, below the fold too | the first screenful, the next one only after a look-scroll |
+
+The J461 rolls come from a third stream, `seedOf(seed, person, day, 'j461')`, drawn in a fixed order, so the J456/J457
+and J459 rolls keep theirs (NA4).
+
 Every per-persona attribute is also a machine-readable row in `natural-use/<id>.json` → `attributes` (group, key,
 label, value, unit, description, source), for the admin persona character sheet. `persona-psychology.json` is left
 byte-identical (the 1st to the 8th read it); its traits appear in the rows with their source.
@@ -183,8 +258,8 @@ A persona testing the app behaves like a participant in a moderated think-aloud 
 
 ## 6 · The gate (zero tolerance) and the metrics
 
-Run on every seed by `lib/app/gate.mjs` (A1–A7) and `use-gate.mjs` `lintUse` (U1–U13). U9–U13 are judged on logs of the
-human model (`log.human`); a log written before it (the J449 dry run) says so in `info`.
+Run on every seed by `lib/app/gate.mjs` (A1–A7) and `use-gate.mjs` `lintUse` (U1–U20). U9–U13 are judged on logs of the
+human model (`log.human`), U14–U20 on logs with the J461 behaviours (`log.j461`); a log written before says so in `info`.
 
 | Id | Fails when | Status |
 | --- | --- | --- |
@@ -201,19 +276,28 @@ human model (`log.human`); a log written before it (the J449 dry run) says so in
 | U11 | a leave for frustration with no friction earlier in that session | Enforced (J459) |
 | U12 | a confusion on a label the map does not make ambiguous | Enforced (J459) |
 | U13 | back to tapping less than 800 ms after resuming, or away over 10 minutes inside a session | Enforced (J459) |
+| U14 | a banner skip on an element the map does not make ad-like | Enforced (J461) |
+| U15 | a re-find of something never seen on an earlier day | Enforced (J461) |
+| U16 | a slow-network exit or an impatient re-tap with no load to wait for, or a load beyond 45 s | Enforced (J461) |
+| U17 | a tap on a target below the fold with no scroll to it on that screen visit | Enforced (J461) |
+| U18 | a slip with no cause (44 px or more, natural zone or two hands) | Enforced (J461) |
+| U19 | one exact gap over 1 s making more than 10% of a person's gaps (at least 5 times) | Enforced (J461) |
+| U20 | a commit tap less than 1 s after its screen opened | Enforced (J461) |
 
 A1–A7 (`lib/app/gate.mjs`): invented labels, typed text, a hand-off off the chat, time or sessions overlapping, a
 chapter against the chat, a session at night (00:30–05:30), two check-ins a day. All enforced, zero tolerance.
 
 App metrics (`series-b/lib/metrics/app/`, diagnostics, formulas in each run's manifest): the nine of J457 plus
 `app-expectation-match`, `app-confusion-rate`, `app-confusion-by-screen`, `app-findability`, `app-lostness`,
-`app-learning`, `app-interruptions`, `app-frustrated-leaves` (J459).
+`app-learning`, `app-interruptions`, `app-frustrated-leaves` (J459), and `app-banner-skip-rate`, `app-refind-time`,
+`app-refind-recall`, `app-network-abandon`, `app-impatient-retaps`, `app-reach-difficulty`, `app-slips`,
+`app-scrolls-text-size`, `app-progress-peek`, `app-pacing-spread` (J461).
 
 ## 7 · The reading process (before anything is shown)
 
 Numbers pass; people still read like robots. Before a run's app layer is shown to the product owner:
 
-1. Run the gate: A1–A7 and U1–U13 at 0 (U5 as decided by the product owner).
+1. Run the gate: A1–A7 and U1–U20 at 0 (U5 as decided by the product owner).
 2. **Read 10 sessions like a human, one per persona**, from the board seed (`src/sim/app/samples/<key>.json`): at least
    one with an interruption, one with a confusion or wrong turn, one frustrated or abandoned exit, and one on day 5 or
    later. Read each tap's `why`, `expect`, `got`, `feel` in order and ask: would a person with this persona's traits do
@@ -233,13 +317,14 @@ as its own request.
 
 ## 9 · Open
 
-- **U5** (a perfect path in more than 80% of a person's sessions) has 2 findings in the dry run: people whose own
-  rates make a habit session perfect most of the time (Sofia, Tomás). The J459 behaviours do not decide it: they add
-  detours only where there is friction or an ambiguous label, and the habit path (Home, "Play tonight", listen) has
-  neither. How U5 should judge such a person is the product owner's decision.
-- Not modelled yet: ignoring banners (needs banner elements marked on the map), going back to search (the app has no
-  search screen; the ask bar is typing, which is the chat's), slow network (the model has no latency; `waitBudgetS`
-  waits for it), text size and low vision (`textScale` 1.3 for 55+ is in the files but the map is read at 1.0).
+- **U5** (a perfect path in more than 80% of a person's sessions): J459 left 2 findings (Sofia, Tomás); after J461
+  there are **3** (Arjun devapp1 10 of 12, Sofia devapp1 10 of 11, Tomás devapp2 10 of 12). J461's slips, re-taps and
+  re-find guesses add detours where there is a cause, but the peek at Progress adds short perfect sessions (Home,
+  Progress, leave), and seen loads are not counted as detours although U5's own text lists "a wait". Neither is
+  changed here: how U5 should judge these people (and whether a seen load is a wait) is the product owner's decision.
+- Positions are read at 1.0 text and stretched for 1.3×, not read at 1.3 (a map read at 1.3 would measure reflow).
+- The latency distribution is an assumption about a future backend; calibrate it against real sessions.
+- Banner ad-likeness reads shape, words and section, not colour or imagery (the map has neither).
 - The back rate is not reduced by familiarity: J456 defines it per screen and U5 already sits on it.
 
 ## 10 · Changelog (append-only, newest last)
@@ -250,3 +335,9 @@ as its own request.
   labels, confused taps and unmet expectations; the app dry run re-run (dry run, not the 9th). Scope addition the same
   day: the research pass §3.6 (twelve areas), `nightStressMul`, remembered ways, and `attributes` rows in every
   natural-use file for the persona character sheet.
+- **2026-12-22 · J461 / U354** · The product owner: "the U5 decision can wait; first perfect the behaviour". The gaps
+  J459 left open modelled with formulas from traits, age and the map's new geometry (§3.7 banners, §3.8 re-finding,
+  §3.9 slow network, §3.10 text size, §3.11 thumb zones and slips); a second reading pass (§3.12: scroll-then-tap on
+  one millisecond, fixed gaps, an instant first screen, no idle glance, no accidental touch, no pause before a commit,
+  no peek at Progress, habit opens on the minute, no fatigue, reading below the fold); U14–U20; ten app metrics; a third
+  seeded stream; `attributes` rows in groups attention, memory, network, vision, reach, rhythm. U5 not decided.

@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 import { mapSeeds, defaultWorkers } from '../parallel.mjs'
 import { APP_METRICS } from '../metrics/app/index.mjs'
 import { FORMULAS, NATURAL_USE_DIR, NATURAL_USE_FIELDS, PSYCH_FILE, naturalUseFile } from './policy.mjs'
-import { loadAppWorld, FEATURES, ambiguityOf } from './world.mjs'
+import { loadAppWorld, FEATURES, ambiguityOf, adLikeOf, sizeOf } from './world.mjs'
 import { appGate } from './gate.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -43,8 +43,12 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
   const gate = Object.fromEntries(Object.entries(bySeed).map(([seed, P]) => [seed, appGate(P, W, JSON.parse(readFileSync(exportFile, 'utf8')))]))
   const gateBad = Object.values(gate).reduce((a, g) => a + g.findings, 0)
   // Held notes: UI findings from the model (never app changes).
-  const dead = {}, edgeOnly = {}, reached = new Set(), confusedBy = {}, unmetBy = {}
+  const dead = {}, edgeOnly = {}, reached = new Set(), confusedBy = {}, unmetBy = {}, slipBy = {}, hardBy = {}, overlooked = {}
   for (const r of rows) for (const e of r.events) {
+    // J461: slips by screen, targets tapped in the hard zone one-handed, goals overlooked as banners (held notes).
+    if (e.type === 'tap' && /^slip/.test(e.why ?? '')) slipBy[e.page] = (slipBy[e.page] ?? 0) + 1
+    if (e.type === 'tap' && e.zone === 'hard') hardBy[`${e.page} · ${e.label}`] = (hardBy[`${e.page} · ${e.label}`] ?? 0) + 1
+    if (e.type === 'skip') overlooked[`${e.page} · ${e.label}`] = (overlooked[`${e.page} · ${e.label}`] ?? 0) + 1
     if (e.type === 'view') reached.add(e.page)
     if (e.type === 'tap' && e.fx === 'nothing' && e.why !== 'rage') dead[e.page] = (dead[e.page] ?? 0) + 1
     if (e.type === 'tap' && e.confused) confusedBy[e.page] = (confusedBy[e.page] ?? 0) + 1
@@ -60,6 +64,12 @@ export async function runApp(cfg, { check = false, workers = defaultWorkers(), l
     ambiguousLabels: { about: 'Labels the map makes ambiguous (an unnamed control, one name for two places on a screen, or one word without its object): where a person may hesitate or tap a lookalike. Read from app-map.json.', screens: Object.fromEntries(W.patterns.map((p) => [p, (W.screens.get(p)?.elements ?? []).filter((e) => e.role !== 'textbox' && ambiguityOf(W, p, e) > 0).map((e) => `${e.role}:${e.name || '(no name)'}`)]).filter(([, xs]) => xs.length)) },
     confusedTapsByScreen: confusedBy,
     unmetExpectationsByScreen: unmetBy,
+    // J461 (natural-app-use skill §3.7–3.11, §8): notes, never changes.
+    adLikeElements: { about: 'Elements the map makes ad-like (a lone card spanning the frame, promotional words, a floating ask bar): people skip them at adLike × bannerBlind. Read from app-map.json.', screens: Object.fromEntries(W.patterns.map((p) => [p, (W.screens.get(p)?.elements ?? []).filter((e) => adLikeOf(p, e) > 0).map((e) => `${e.role}:${e.name} (${adLikeOf(p, e)})`)]).filter(([, xs]) => xs.length)) },
+    goalsOverlookedAsBanners: overlooked,
+    smallTargets: { about: 'Tappable elements under 44 px on their smaller side, measured on the map at 402 px (slips rise as they shrink).', screens: Object.fromEntries(W.patterns.map((p) => [p, (W.screens.get(p)?.elements ?? []).filter((e) => e.role !== 'textbox' && sizeOf(e) != null && sizeOf(e) < 44).length]).filter(([, n]) => n)) },
+    slipsByScreen: slipBy,
+    hardToReachTaps: { about: 'One-handed taps on targets in the hard zone (top and far side for the thumb).', taps: hardBy },
   }
   const board = Object.fromEntries(bySeed[A.boardSeed].map((r) => [r.pid, { policy: r.policy, sessions: r.sessions, events: r.events }]))
   const nuFiles = A.personas.filter((p) => naturalUseFile(p))
