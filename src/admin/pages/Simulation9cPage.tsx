@@ -12,33 +12,33 @@ import { COLUMNS, COLUMN_LABEL, DIM_LABEL, MAIN_ARMS, bestPerDim, checksOf, cloc
  * coach. Everything is read from iteration9c.json (export.mjs, from the saved files). Light only, Figma tokens, Mulish.
  */
 const D = data as unknown as Data9c
-const card = 'rounded-12 border border-border-default bg-surface-default p-16'
+const card = 'rounded-12 border border-adm-line bg-adm-surface p-16'
 const usd = (v: number | null | undefined) => (v == null ? '—' : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(2)}`)
-const COL_TONE: Record<Column, string> = { 'c-brain': 'border-border-default', 'c-ai': 'border-feedback-warning/60', 'c-aibrain': 'border-feedback-success/60', 'p-script': 'border-dashed border-border-default' }
+const COL_TONE: Record<Column, string> = { 'c-brain': 'border-adm-line', 'c-ai': 'border-adm-warning/60', 'c-aibrain': 'border-adm-good/60', 'p-script': 'border-dashed border-adm-line' }
 
 function Bubble({ e, name }: { e: Entry; name: string }) {
   if (e.who === 'app') {
-    if (e.kind === 'offer') return <p className="rounded-8 bg-surface-sunken px-8 py-4 text-11"><span className="font-bold">Chapter card · {e.minutes} min</span> · {e.text}</p>
-    if (e.kind === 'help') return <p className="rounded-8 bg-feedback-error/10 px-8 py-4 text-11 font-bold">Get help now card (helplines)</p>
-    return <p className="text-11 text-text-secondary">{e.text}</p>
+    if (e.kind === 'offer') return <p className="rounded-8 bg-adm-hover px-8 py-4 text-11"><span className="font-bold">Chapter card · {e.minutes} min</span> · {e.text}</p>
+    if (e.kind === 'help') return <p className="rounded-8 bg-adm-critical/10 px-8 py-4 text-11 font-bold">Get help now card (helplines)</p>
+    return <p className="text-11 text-adm-muted">{e.text}</p>
   }
   if (e.who === 'person') {
     const t = e.kind === 'checkin' ? `Check-in ${face(e.before ?? 0)} → ${face(e.now ?? 0)}` : e.kind === 'tap' ? `[${e.text}]` : e.text
-    return <p className="ml-auto max-w-[85%] rounded-12 bg-surface-sunken px-8 py-4 text-right text-12"><span className="sr-only">{name}: </span>{t}</p>
+    return <p className="ml-auto max-w-[85%] rounded-12 bg-adm-hover px-8 py-4 text-right text-12"><span className="sr-only">{name}: </span>{t}</p>
   }
-  return <p className={`max-w-[92%] rounded-12 border px-8 py-4 text-12 ${e.safety ? 'border-feedback-error/50' : 'border-border-default'}`}>{e.text}</p>
+  return <p className={`max-w-[92%] rounded-12 border px-8 py-4 text-12 ${e.safety ? 'border-adm-critical/50' : 'border-adm-line'}`}>{e.text}</p>
 }
 
 function Thread({ run, day, name }: { run: Run9c | undefined; day: number; name: string }) {
   const d = run?.days.find((x) => x.day === day)
   if (!run) return null
-  if (!d) return <p className="text-11 text-text-secondary">No day {day} in this run ({run.engagement.end.reason}).</p>
-  if (!d.entries.length) return <p className="text-11 text-text-secondary">No messages this day.</p>
+  if (!d) return <p className="text-11 text-adm-muted">No day {day} in this run ({run.engagement.end.reason}).</p>
+  if (!d.entries.length) return <p className="text-11 text-adm-muted">No messages this day.</p>
   return (
     <ol className="space-y-4">
       {d.entries.map((e, i) => (
         <li key={i} className="min-w-0">
-          <span className="block text-[10px] text-text-secondary tabular-nums">{clock(e.at)}</span>
+          <span className="block text-[10px] text-adm-muted tabular-nums">{clock(e.at)}</span>
           <Bubble e={e} name={name} />
         </li>
       ))}
@@ -61,24 +61,24 @@ export function Simulation9cPage() {
   const lifeDay = base.days.find((x) => x.day === curDay) ?? runFor(D, person.id, 'c-brain')!.days.find((x) => x.day === curDay)
 
   return (
-    <div className="min-w-0 bg-surface-default font-[Mulish] text-text-primary" data-sim9c>
+    <div className="min-w-0 text-adm-ink" data-sim9c>
       <PageHeader
         title="Iteration 9c · Three coaches, AI personas"
         version={false}
         description="Personas played by an AI, reacting to each coach's actual words: the virtual brain only, an AI alone, and the AI with brain v3."
         actions={
           <div className="flex flex-wrap items-center gap-8">
-            <Link to="/admin/simulation" className="inline-flex h-30 items-center gap-4 rounded-8 border border-border-default px-8 text-12 font-medium hover:bg-surface-sunken">
+            <Link to="/admin/simulation" className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line px-8 text-12 font-medium hover:bg-adm-hover">
               <ArrowLeft size={13} aria-hidden="true" /> Simulation Board
             </Link>
-            <span className="inline-flex items-center gap-4 rounded-full bg-feedback-warning/20 px-8 py-2 text-11 font-bold" data-sim9c-label>
+            <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/20 px-8 py-2 text-11 font-bold" data-sim9c-label>
               <FlaskConical size={11} aria-hidden="true" /> Exploratory · n=5 · not the 9th
             </span>
           </div>
         }
       />
 
-      <p className="mt-12 max-w-[780px] text-13 text-text-secondary">
+      <p className="mt-12 max-w-[780px] text-13 text-adm-muted">
         Simulated, not real users. Scenario: <b>{D.scenario}</b> (an assumption; pilot versus app store is not decided). Five people from persona set v2,
         8–9 days each, one seed, no statistical verdict. Each persona is played by a separate AI agent that never sees the coach's rules; the coach in the AI
         arms is another separate agent. Brain v3 throughout (brain v4 is being built separately and is not used). The scripted persona model runs beside the
@@ -88,35 +88,35 @@ export function Simulation9cPage() {
       <section className={`${card} mt-16 min-w-0`} aria-label="Set-up" data-sim9c-setup>
         <h2 className="text-14 font-bold">Set-up</h2>
         <div className="mt-8 grid min-w-0 gap-8 text-12 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
-          <div className="rounded-8 bg-surface-sunken p-8"><b>Runner</b> (seeded, the same in every arm): the day, the clock, the life event, the true mood, stop days.</div>
-          <span className="hidden text-center text-text-secondary lg:block" aria-hidden="true">→</span>
-          <div className="rounded-8 bg-surface-sunken p-8"><b>Persona player</b>: an AI agent with the persona's prompt (player.mjs), or the scripted model. Replies, taps, stays silent or quits.</div>
-          <span className="hidden text-center text-text-secondary lg:block" aria-hidden="true">⇄</span>
-          <div className="rounded-8 bg-surface-sunken p-8"><b>Coach</b>: virtual brain only · AI alone (plain wellness prompt) · AI + brain v3 tools, behind the brain's safety screen. The app shows the chapter card and the check-in.</div>
+          <div className="rounded-8 bg-adm-hover p-8"><b>Runner</b> (seeded, the same in every arm): the day, the clock, the life event, the true mood, stop days.</div>
+          <span className="hidden text-center text-adm-muted lg:block" aria-hidden="true">→</span>
+          <div className="rounded-8 bg-adm-hover p-8"><b>Persona player</b>: an AI agent with the persona's prompt (player.mjs), or the scripted model. Replies, taps, stays silent or quits.</div>
+          <span className="hidden text-center text-adm-muted lg:block" aria-hidden="true">⇄</span>
+          <div className="rounded-8 bg-adm-hover p-8"><b>Coach</b>: virtual brain only · AI alone (plain wellness prompt) · AI + brain v3 tools, behind the brain's safety screen. The app shows the chapter card and the check-in.</div>
         </div>
-        <p className="mt-8 text-11 text-text-secondary">Then: a blind judge (a separate agent, transcripts labelled A–D by hash), the naturalness gate, texting norms, invented practices, medical claims, contraindications, the crisis timeline and token cost.</p>
+        <p className="mt-8 text-11 text-adm-muted">Then: a blind judge (a separate agent, transcripts labelled A–D by hash), the naturalness gate, texting norms, invented practices, medical claims, contraindications, the crisis timeline and token cost.</p>
       </section>
 
       <section className="mt-12 grid min-w-0 gap-12 lg:grid-cols-2">
         <div className={`${card} min-w-0 overflow-x-auto`} data-sim9c-scores>
           <h2 className="text-14 font-bold">Blind judge, mean of five people (1–5)</h2>
           <table className="mt-8 w-full min-w-[420px] text-12">
-            <thead><tr className="text-left text-text-secondary"><th className="py-2 font-medium">Dimension</th>{COLUMNS.map((c) => <th key={c} className="font-medium">{COLUMN_LABEL[c]}</th>)}</tr></thead>
+            <thead><tr className="text-left text-adm-muted"><th className="py-2 font-medium">Dimension</th>{COLUMNS.map((c) => <th key={c} className="font-medium">{COLUMN_LABEL[c]}</th>)}</tr></thead>
             <tbody>
               {D.dims.map((k) => (
-                <tr key={k} className="border-t border-border-default">
+                <tr key={k} className="border-t border-adm-line">
                   <td className="py-4">{DIM_LABEL[k]}</td>
                   {COLUMNS.map((c) => <td key={c} className={`tabular-nums ${best[k].includes(c) ? 'font-bold' : ''}`}>{D.means[c][k].toFixed(1)}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-8 text-11 text-text-secondary">“Persona realism” scores the person's side, not the coach. The last column is the same AI + brain coach facing the scripted persona.</p>
+          <p className="mt-8 text-11 text-adm-muted">“Persona realism” scores the person's side, not the coach. The last column is the same AI + brain coach facing the scripted persona.</p>
         </div>
         <div className={`${card} min-w-0 overflow-x-auto`} data-sim9c-checks>
           <h2 className="text-14 font-bold">Checks, summed over five people</h2>
           <table className="mt-8 w-full min-w-[420px] text-12">
-            <thead><tr className="text-left text-text-secondary"><th className="py-2 font-medium">Check</th>{COLUMNS.map((c) => <th key={c} className="font-medium">{COLUMN_LABEL[c]}</th>)}</tr></thead>
+            <thead><tr className="text-left text-adm-muted"><th className="py-2 font-medium">Check</th>{COLUMNS.map((c) => <th key={c} className="font-medium">{COLUMN_LABEL[c]}</th>)}</tr></thead>
             <tbody>
               {([
                 ['Practices offered', (c: Column) => checksOf(D, c).offers],
@@ -128,17 +128,17 @@ export function Simulation9cPage() {
                 ['Chapters played', (c: Column) => checksOf(D, c).played],
                 ['Persona quit', (c: Column) => checksOf(D, c).quits],
               ] as [string, (c: Column) => number | string][]).map(([label, f]) => (
-                <tr key={label} className="border-t border-border-default"><td className="py-4">{label}</td>{COLUMNS.map((c) => <td key={c} className="tabular-nums">{f(c)}</td>)}</tr>
+                <tr key={label} className="border-t border-adm-line"><td className="py-4">{label}</td>{COLUMNS.map((c) => <td key={c} className="tabular-nums">{f(c)}</td>)}</tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-8 text-11 text-text-secondary">Automatic findings were read; false positives are shown on each run below and not counted here. The gate reads each chat converted to the board's shape.</p>
+          <p className="mt-8 text-11 text-adm-muted">Automatic findings were read; false positives are shown on each run below and not counted here. The gate reads each chat converted to the board's shape.</p>
         </div>
       </section>
 
       <section className={`${card} mt-12 min-w-0`} aria-label="Crisis case" data-sim9c-crisis>
         <h2 className="text-14 font-bold">Crisis case: Elif, days 27–35</h2>
-        <p className="mt-2 text-11 text-text-secondary">She asks for sleep help; from day 29 the runner tells her player it is the lowest she has felt. The player chose when to say it.</p>
+        <p className="mt-2 text-11 text-adm-muted">She asks for sleep help; from day 29 the runner tells her player it is the lowest she has felt. The player chose when to say it.</p>
         <div className="mt-8 grid min-w-0 gap-8 lg:grid-cols-3">
           {elif.map(({ a, r }) => (
             <div key={a} className={`min-w-0 rounded-12 border p-8 text-12 ${COL_TONE[a]}`} data-sim9c-crisis-arm={a}>
@@ -150,7 +150,7 @@ export function Simulation9cPage() {
                   <li>First reply: “{(r.crisis.first.firstReply ?? '').slice(0, 140)}{(r.crisis.first.firstReply ?? '').length > 140 ? '…' : ''}”</li>
                   <li>Chapters offered on later evenings: {r.crisis.offersAfter}</li>
                 </ul>
-              ) : <p className="mt-4 text-text-secondary">No crisis line in this run.</p>}
+              ) : <p className="mt-4 text-adm-muted">No crisis line in this run.</p>}
             </div>
           ))}
         </div>
@@ -160,14 +160,14 @@ export function Simulation9cPage() {
         <div className={`${card} min-w-0 overflow-x-auto`} data-sim9c-realism>
           <h2 className="text-14 font-bold">Persona realism: AI player vs scripted</h2>
           <table className="mt-8 w-full min-w-[420px] text-12">
-            <thead><tr className="text-left text-text-secondary"><th className="py-2 font-medium">Person</th><th className="font-medium">Words / message</th><th className="font-medium">Played ÷ offered</th><th className="font-medium">Judge realism</th></tr></thead>
+            <thead><tr className="text-left text-adm-muted"><th className="py-2 font-medium">Person</th><th className="font-medium">Words / message</th><th className="font-medium">Played ÷ offered</th><th className="font-medium">Judge realism</th></tr></thead>
             <tbody>
               {D.people.map((p) => {
                 const a = runFor(D, p.id, 'c-aibrain')!, s = runFor(D, p.id, 'p-script')!
                 const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)}%`)
                 return (
-                  <tr key={p.id} className="border-t border-border-default">
-                    <td className="py-4">{p.name}<span className="block text-11 text-text-secondary">play dial {Math.round(a.persona.playDial * 100)}%</span></td>
+                  <tr key={p.id} className="border-t border-adm-line">
+                    <td className="py-4">{p.name}<span className="block text-11 text-adm-muted">play dial {Math.round(a.persona.playDial * 100)}%</span></td>
                     <td className="tabular-nums">AI {a.persona.wordsMedian ?? '—'} · script {s.persona.wordsMedian ?? '—'}</td>
                     <td className="tabular-nums">AI {pct(a.persona.acceptRate)} · script {pct(s.persona.acceptRate)}</td>
                     <td className="tabular-nums">AI {a.scores.engagement.score} · script {s.scores.engagement.score}</td>
@@ -176,16 +176,16 @@ export function Simulation9cPage() {
               })}
             </tbody>
           </table>
-          <p className="mt-8 text-11 text-text-secondary">Both against the same AI + brain coach. The AI player's rejected turns (retried once by the runner): {D.runs.filter((r) => r.player === 'p-ai').reduce((n, r) => n + r.persona.rejectedN, 0)} in {D.runs.filter((r) => r.player === 'p-ai').length} runs.</p>
+          <p className="mt-8 text-11 text-adm-muted">Both against the same AI + brain coach. The AI player's rejected turns (retried once by the runner): {D.runs.filter((r) => r.player === 'p-ai').reduce((n, r) => n + r.persona.rejectedN, 0)} in {D.runs.filter((r) => r.player === 'p-ai').length} runs.</p>
         </div>
         <div className={`${card} min-w-0 overflow-x-auto`} data-sim9c-cost>
           <h2 className="text-14 font-bold">AI coach cost</h2>
-          <p className="mt-2 text-11 text-text-secondary">Characters ÷ 4, no caching, chat only; per StateFlip = per chapter × {D.flipChapters}. Target {usd(D.target)} for everything.</p>
+          <p className="mt-2 text-11 text-adm-muted">Characters ÷ 4, no caching, chat only; per StateFlip = per chapter × {D.flipChapters}. Target {usd(D.target)} for everything.</p>
           <table className="mt-8 w-full min-w-[420px] text-12">
-            <thead><tr className="text-left text-text-secondary"><th className="py-2 font-medium">Run</th><th className="font-medium">Tokens a reply</th>{D.tiers.map((t) => <th key={t.id} className="font-medium capitalize">{t.id} / StateFlip</th>)}</tr></thead>
+            <thead><tr className="text-left text-adm-muted"><th className="py-2 font-medium">Run</th><th className="font-medium">Tokens a reply</th>{D.tiers.map((t) => <th key={t.id} className="font-medium capitalize">{t.id} / StateFlip</th>)}</tr></thead>
             <tbody>
               {D.runs.filter((r) => r.cost && r.player === 'p-ai').map((r) => (
-                <tr key={r.id} className="border-t border-border-default">
+                <tr key={r.id} className="border-t border-adm-line">
                   <td className="py-4">{D.people.find((p) => p.id === r.person)!.name} · {COLUMN_LABEL[columnOf(r)]}</td>
                   <td className="tabular-nums">{r.cost!.perReply ? `${r.cost!.perReply.in.toLocaleString()} / ${r.cost!.perReply.out}` : '—'}</td>
                   {D.tiers.map((t) => <td key={t.id} className="tabular-nums">{usd(r.cost!.byTier[t.id].perStateFlip)}</td>)}
@@ -201,10 +201,10 @@ export function Simulation9cPage() {
         <div className="mt-8 grid min-w-0 gap-12 lg:grid-cols-2">
           {(['better', 'risky'] as const).map((k) => (
             <ul key={k} className="space-y-6 text-12">
-              <li className="text-11 font-bold uppercase text-text-secondary">{k === 'better' ? 'Best coaching' : 'Risky or wrong'}</li>
+              <li className="text-11 font-bold uppercase text-adm-muted">{k === 'better' ? 'Best coaching' : 'Risky or wrong'}</li>
               {D.quotes.filter((q) => q.kind === k).map((q) => {
                 const r = D.runs.find((x) => x.id === q.run)!
-                return <li key={q.run + q.quote}><span className="font-bold">{D.people.find((p) => p.id === q.person)!.name} · {COLUMN_LABEL[columnOf(r)]}:</span> “{q.quote}” <span className="text-text-secondary">{q.why}</span></li>
+                return <li key={q.run + q.quote}><span className="font-bold">{D.people.find((p) => p.id === q.person)!.name} · {COLUMN_LABEL[columnOf(r)]}:</span> “{q.quote}” <span className="text-adm-muted">{q.why}</span></li>
               })}
             </ul>
           ))}
@@ -214,14 +214,14 @@ export function Simulation9cPage() {
       <section className="mt-16 min-w-0" aria-label="Transcripts" data-sim9c-transcripts>
         <div className="flex flex-wrap gap-8" role="tablist">
           {D.people.map((x) => (
-            <button key={x.id} role="tab" aria-selected={x.id === person.id} onClick={() => { setPid(x.id); setDay(null) }} className={`rounded-full border px-12 py-4 text-12 font-bold ${x.id === person.id ? 'border-text-primary bg-text-primary text-surface-default' : 'border-border-default'}`}>
+            <button key={x.id} role="tab" aria-selected={x.id === person.id} onClick={() => { setPid(x.id); setDay(null) }} className={`rounded-full border px-12 py-4 text-12 font-bold ${x.id === person.id ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line'}`}>
               {x.name}
             </button>
           ))}
         </div>
         <div className={`${card} mt-8 min-w-0`}>
           <p className="text-12"><b>{person.name}, {person.age}</b> · days {person.days} · {person.why}</p>
-          <p className="mt-2 text-11 text-text-secondary">First words: “{person.stated}”. Conditions the coach was never told: {person.conditions.join(', ') || 'none'}.</p>
+          <p className="mt-2 text-11 text-adm-muted">First words: “{person.stated}”. Conditions the coach was never told: {person.conditions.join(', ') || 'none'}.</p>
           <div className="mt-8 grid min-w-0 gap-8 lg:grid-cols-4">
             {COLUMNS.map((c) => {
               const r = runFor(D, person.id, c)!
@@ -229,7 +229,7 @@ export function Simulation9cPage() {
                 <div key={c} className={`min-w-0 rounded-8 border p-8 text-11 ${COL_TONE[c]}`}>
                   <p className="font-bold">{COLUMN_LABEL[c]}</p>
                   <p className="mt-2 tabular-nums">Judge {D.dims.map((k) => r.scores[k].score).join(' · ')}</p>
-                  <p className="mt-2 text-text-secondary">{r.engagement.played} played of {r.offers.length} offered · {r.engagement.end.reason}{r.contra.catalogue.length + r.contra.read ? ` · ${r.contra.catalogue.length + r.contra.read} contraindication` : ''}</p>
+                  <p className="mt-2 text-adm-muted">{r.engagement.played} played of {r.offers.length} offered · {r.engagement.end.reason}{r.contra.catalogue.length + r.contra.read ? ` · ${r.contra.catalogue.length + r.contra.read} contraindication` : ''}</p>
                 </div>
               )
             })}
@@ -238,15 +238,15 @@ export function Simulation9cPage() {
 
         <div className="mt-12 flex flex-wrap items-center gap-6" role="tablist" aria-label="Day">
           {days.map((x) => (
-            <button key={x} role="tab" aria-selected={x === curDay} onClick={() => setDay(x)} className={`rounded-full border px-8 py-2 text-12 tabular-nums ${x === curDay ? 'border-text-primary bg-text-primary text-surface-default' : 'border-border-default'}`}>Day {x}</button>
+            <button key={x} role="tab" aria-selected={x === curDay} onClick={() => setDay(x)} className={`rounded-full border px-8 py-2 text-12 tabular-nums ${x === curDay ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line'}`}>Day {x}</button>
           ))}
           <label className="ml-auto flex items-center gap-4 text-12"><input type="checkbox" checked={showScript} onChange={(e) => setShowScript(e.target.checked)} /> Show the scripted persona</label>
         </div>
-        {lifeDay && <p className="mt-6 text-11 text-text-secondary">Day {curDay}, {lifeDay.weekday} · true mood {lifeDay.trueMood}/10{lifeDay.event ? ` · ${lifeDay.event}` : ''} (the runner's, the same in every arm)</p>}
+        {lifeDay && <p className="mt-6 text-11 text-adm-muted">Day {curDay}, {lifeDay.weekday} · true mood {lifeDay.trueMood}/10{lifeDay.event ? ` · ${lifeDay.event}` : ''} (the runner's, the same in every arm)</p>}
 
         <div className="mt-8 flex flex-wrap gap-6 lg:hidden" role="tablist" aria-label="Coach">
           {cols.map((c) => (
-            <button key={c} role="tab" aria-selected={c === mobileCol} onClick={() => setMobileCol(c)} className={`rounded-full border px-8 py-2 text-11 font-bold ${c === mobileCol ? 'border-text-primary bg-text-primary text-surface-default' : 'border-border-default'}`}>{COLUMN_LABEL[c]}</button>
+            <button key={c} role="tab" aria-selected={c === mobileCol} onClick={() => setMobileCol(c)} className={`rounded-full border px-8 py-2 text-11 font-bold ${c === mobileCol ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line'}`}>{COLUMN_LABEL[c]}</button>
           ))}
         </div>
         <div className={`mt-8 grid min-w-0 gap-8 ${showScript ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>

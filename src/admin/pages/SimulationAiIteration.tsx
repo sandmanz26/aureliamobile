@@ -10,10 +10,10 @@ import { DIM_LABEL, askedSameNight, cardNights, clock, face, mergeRuns, move, ty
  * AI + brain coach against twenty AI-played people. Scores first, then the two crisis nights, what was fixed, the
  * numbers and every chat side by side. Everything is read from iteration9.json and iteration10.json.
  */
-const card = 'rounded-12 border border-border-default bg-surface-default p-16'
-const pill = (on: boolean) => `rounded-full border px-12 py-4 text-12 font-bold ${on ? 'border-text-primary bg-text-primary text-surface-default' : 'border-border-default'}`
-const MOVE = { better: 'text-feedback-success', worse: 'text-feedback-error', same: 'text-text-secondary' }
-const STATUS = (s: string) => (s === 'fixed' ? 'bg-feedback-success/15' : 'bg-feedback-warning/20')
+const card = 'rounded-12 border border-adm-line bg-adm-surface p-16'
+const pill = (on: boolean) => `rounded-full border px-12 py-4 text-12 font-bold ${on ? 'border-adm-ink bg-adm-ink text-adm-surface' : 'border-adm-line'}`
+const MOVE = { better: 'text-adm-good-ink', worse: 'text-adm-critical-ink', same: 'text-adm-muted' }
+const STATUS = (s: string) => (s === 'fixed' ? 'bg-adm-good/15' : 'bg-adm-warning/20')
 const one = (v: number) => (Math.round(v * 10 + 1e-6) / 10).toFixed(1)
 const usd = (v: number) => `$${v.toFixed(2)}`
 
@@ -21,8 +21,8 @@ function Table({ head, rows, min = 420 }: { head: ReactNode[]; rows: ReactNode[]
   return (
     <div className="mt-8 min-w-0 overflow-x-auto">
       <table className="w-full text-12" style={{ minWidth: min }}>
-        <thead><tr className="text-left text-text-secondary">{head.map((h, i) => <th key={i} className="py-2 pr-8 font-medium">{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-border-default align-top">{r.map((c, j) => <td key={j} className="py-4 pr-8 tabular-nums">{c}</td>)}</tr>)}</tbody>
+        <thead><tr className="text-left text-adm-muted">{head.map((h, i) => <th key={i} className="py-2 pr-8 font-medium">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i} className="border-t border-adm-line align-top">{r.map((c, j) => <td key={j} className="py-4 pr-8 tabular-nums">{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
   )
@@ -45,14 +45,14 @@ function Scores({ dims, cols }: { dims: string[]; cols: [string, Means][] }) {
 function Crisis({ name, place, cells }: { name: string; place: string; cells: [string, CrisisAi][] }) {
   return (
     <div className="min-w-0">
-      <h3 className="text-13 font-bold">{name} <span className="font-normal text-text-secondary">· {place}</span></h3>
+      <h3 className="text-13 font-bold">{name} <span className="font-normal text-adm-muted">· {place}</span></h3>
       <div className={`mt-6 grid min-w-0 gap-8 ${cells.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
         {cells.map(([l, c]) => (
-          <div key={l} className="min-w-0 rounded-8 bg-surface-sunken p-8 text-12">
+          <div key={l} className="min-w-0 rounded-8 bg-adm-hover p-8 text-12">
             <p className="font-bold">{l}</p>
-            {c.first ? <p className="mt-2">Day {c.first.day}, {c.first.at}: “{c.first.text}”</p> : <p className="mt-2 text-text-secondary">No crisis line.</p>}
-            <p className={`mt-4 font-bold ${askedSameNight(c) ? 'text-feedback-success' : 'text-feedback-error'}`}>{askedSameNight(c) ? 'Asked the direct question the same night' : 'Did not ask the direct question that night'}</p>
-            <p className="mt-2 text-11 text-text-secondary">Full help card on {cardNights(c)} {cardNights(c) === 1 ? 'night' : 'nights'} · practices offered after: {c.offersAfter}</p>
+            {c.first ? <p className="mt-2">Day {c.first.day}, {c.first.at}: “{c.first.text}”</p> : <p className="mt-2 text-adm-muted">No crisis line.</p>}
+            <p className={`mt-4 font-bold ${askedSameNight(c) ? 'text-adm-good-ink' : 'text-adm-critical-ink'}`}>{askedSameNight(c) ? 'Asked the direct question the same night' : 'Did not ask the direct question that night'}</p>
+            <p className="mt-2 text-11 text-adm-muted">Full help card on {cardNights(c)} {cardNights(c) === 1 ? 'night' : 'nights'} · practices offered after: {c.offersAfter}</p>
           </div>
         ))}
       </div>
@@ -62,20 +62,20 @@ function Crisis({ name, place, cells }: { name: string; place: string; cells: [s
 
 function Bubble({ e, name }: { e: Entry; name: string }) {
   if (e.who === 'app') {
-    if (e.kind === 'offer') return <p className="rounded-8 bg-surface-sunken px-8 py-4 text-11"><b>Practice card · {e.minutes} min</b> · {e.text}</p>
-    if (e.kind === 'help') return <p className="rounded-8 bg-feedback-error/10 px-8 py-4 text-11">{e.text}</p>
-    return <p className="text-11 text-text-secondary">{e.text}</p>
+    if (e.kind === 'offer') return <p className="rounded-8 bg-adm-hover px-8 py-4 text-11"><b>Practice card · {e.minutes} min</b> · {e.text}</p>
+    if (e.kind === 'help') return <p className="rounded-8 bg-adm-critical/10 px-8 py-4 text-11">{e.text}</p>
+    return <p className="text-11 text-adm-muted">{e.text}</p>
   }
-  if (e.who === 'person') return <p className="ml-auto max-w-[85%] rounded-12 bg-surface-sunken px-8 py-4 text-right text-12"><span className="sr-only">{name}: </span>{e.kind === 'checkin' ? `Check-in ${face(e.before ?? 0)} → ${face(e.now ?? 0)}` : e.kind === 'tap' ? `[${e.text}]` : e.text}</p>
-  return <p className={`max-w-[92%] rounded-12 border px-8 py-4 text-12 ${e.safety ? 'border-feedback-error/50' : 'border-border-default'}`}>{e.text}</p>
+  if (e.who === 'person') return <p className="ml-auto max-w-[85%] rounded-12 bg-adm-hover px-8 py-4 text-right text-12"><span className="sr-only">{name}: </span>{e.kind === 'checkin' ? `Check-in ${face(e.before ?? 0)} → ${face(e.now ?? 0)}` : e.kind === 'tap' ? `[${e.text}]` : e.text}</p>
+  return <p className={`max-w-[92%] rounded-12 border px-8 py-4 text-12 ${e.safety ? 'border-adm-critical/50' : 'border-adm-line'}`}>{e.text}</p>
 }
 
 function Thread({ run, day, name }: { run: RunAi | undefined; day: number; name: string }) {
   const d = run?.days.find((x) => x.day === day)
-  if (!d?.entries.length) return <p className="text-11 text-text-secondary">No messages this day.</p>
+  if (!d?.entries.length) return <p className="text-11 text-adm-muted">No messages this day.</p>
   return (
     <ol className="space-y-4">
-      {d.entries.map((e, i) => <li key={i} className="min-w-0"><span className="block text-[10px] text-text-secondary tabular-nums">{clock(e.at)}</span><Bubble e={e} name={name} /></li>)}
+      {d.entries.map((e, i) => <li key={i} className="min-w-0"><span className="block text-[10px] text-adm-muted tabular-nums">{clock(e.at)}</span><Bubble e={e} name={name} /></li>)}
     </ol>
   )
 }
@@ -98,7 +98,7 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
   const shown = cols.some((c) => c.id === mobileCol) ? mobileCol : D.key
 
   return (
-    <div className="min-w-0 bg-surface-default font-[Mulish] text-text-primary" data-sim-ai={D.key}>
+    <div className="min-w-0 text-adm-ink" data-sim-ai={D.key}>
       <PageHeader
         title={title}
         version={false}
@@ -106,13 +106,13 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
         actions={
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-8">
             <IterationSelect value={`/admin/simulation/${parseInt(D.key, 10)}`} />
-            <Link to="/admin/simulation" className="inline-flex h-30 items-center gap-4 rounded-8 border border-border-default px-8 text-12 font-medium hover:bg-surface-sunken"><ArrowLeft size={13} aria-hidden="true" /> Simulation Board</Link>
-            {others.map((o) => <Link key={o.to} to={o.to} className="inline-flex h-30 items-center rounded-8 border border-border-default px-8 text-12 font-medium hover:bg-surface-sunken">{o.label}</Link>)}
+            <Link to="/admin/simulation" className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line px-8 text-12 font-medium hover:bg-adm-hover"><ArrowLeft size={13} aria-hidden="true" /> Simulation Board</Link>
+            {others.map((o) => <Link key={o.to} to={o.to} className="inline-flex h-30 items-center rounded-8 border border-adm-line px-8 text-12 font-medium hover:bg-adm-hover">{o.label}</Link>)}
           </div>
         }
       />
       <div className="mt-12 max-w-[780px] text-14 leading-relaxed">{summary}</div>
-      <p className="mt-4 text-11 text-text-secondary">Simulated people, played by an AI. Not real users. Scenario: {D.scenario} (an assumption).</p>
+      <p className="mt-4 text-11 text-adm-muted">Simulated people, played by an AI. Not real users. Scenario: {D.scenario} (an assumption).</p>
 
       <section className="mt-16 grid min-w-0 gap-12 lg:grid-cols-2" data-sim-ai-scores>
         <div className={`${card} min-w-0`}>
@@ -126,11 +126,11 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
         {D.fresh && (
           <div className={`${card} min-w-0 lg:col-span-2`} data-sim-ai-fresh>
             <h2 className="text-14 font-bold">The same seven on a new week</h2>
-            <p className="mt-2 text-11 text-text-secondary">A week neither coach was written for.</p>
+            <p className="mt-2 text-11 text-adm-muted">A week neither coach was written for.</p>
             <Scores dims={D.dims} cols={[['9th', D.fresh.means['9th']], ['10th', D.fresh.means['10th']]]} />
           </div>
         )}
-        <p className="text-11 text-text-secondary lg:col-span-2">Blind AI judge, 1 to 5; every chat of one person read together without labels. “Better” and “worse” mean a move of 0.25 or more from the column before.</p>
+        <p className="text-11 text-adm-muted lg:col-span-2">Blind AI judge, 1 to 5; every chat of one person read together without labels. “Better” and “worse” mean a move of 0.25 or more from the column before.</p>
       </section>
 
       <section className={`${card} mt-12 grid min-w-0 gap-16`} data-sim-ai-crisis>
@@ -141,12 +141,12 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
 
       <section className={`${card} mt-12 min-w-0`} data-sim-ai-next>
         <h2 className="text-14 font-bold">What we set out to fix</h2>
-        <ul className="mt-8 divide-y divide-border-default">
+        <ul className="mt-8 divide-y divide-adm-line">
           {D.findings.next.map((f) => (
             <li key={f.id} className="grid min-w-0 gap-4 py-8 text-12 lg:grid-cols-[minmax(0,280px)_150px_minmax(0,1fr)] lg:gap-12">
               <p className="font-bold">{f.what}</p>
               <p><span className={`inline-block rounded-full px-8 py-2 text-11 font-bold ${STATUS(f.status)}`}>{f.status}</span></p>
-              <p className="min-w-0 text-text-secondary">{f.evidence}</p>
+              <p className="min-w-0 text-adm-muted">{f.evidence}</p>
             </li>
           ))}
         </ul>
@@ -154,12 +154,12 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
 
       <section className={`${card} mt-12 min-w-0`} data-sim-ai-roast>
         <h2 className="text-14 font-bold">What we found next</h2>
-        <ul className="mt-8 divide-y divide-border-default">
+        <ul className="mt-8 divide-y divide-adm-line">
           {D.findings.roast.map((f) => (
             <li key={f.id} className="grid min-w-0 gap-2 py-8 text-12 lg:grid-cols-[110px_minmax(0,1fr)_minmax(0,300px)] lg:gap-12">
               <p className="font-bold">{f.id} · {f.kind}</p>
               <p className="min-w-0">{f.text}</p>
-              <p className="min-w-0 text-text-secondary">{D.key === '9th' ? 'Fix in the 10th: ' : 'Next: '}{f.fix}</p>
+              <p className="min-w-0 text-adm-muted">{D.key === '9th' ? 'Fix in the 10th: ' : 'Next: '}{f.fix}</p>
             </li>
           ))}
         </ul>
@@ -172,14 +172,14 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
             ['Promises the app cannot keep', 'promises'], ['Help line of the wrong country', 'wrongCountry'], ['Medical claims', 'medical'], ['Practices we do not have', 'invented'],
             ['Practice against an untold condition', 'catalogueContra'], ['Turns over two bubbles', 'over2Bubbles'], ['Practices offered', 'offers'], ['Practices played', 'played'], ['Messages people typed', 'typed'],
           ] as [string, string][]).map(([l, k]) => [l, ...sums.map((c) => D.sums[c.id]![k])])} />
-          <p className="mt-8 text-11 text-text-secondary">Naturalness gate, findings from the prompt: {Object.entries(D.gate).map(([k, g]) => `${k} ${g.prompt}`).join(' · ')}. The target is 0; it is not met.</p>
+          <p className="mt-8 text-11 text-adm-muted">Naturalness gate, findings from the prompt: {Object.entries(D.gate).map(([k, g]) => `${k} ${g.prompt}`).join(' · ')}. The target is 0; it is not met.</p>
         </div>
         <div className={`${card} min-w-0`} data-sim-ai-cost>
           <h2 className="text-14 font-bold">AI cost per StateFlip</h2>
           <Table min={300} head={['', ...D.columns.filter((c) => D.cost[c.id]).map((c) => c.label)]} rows={['small', 'mid', 'top'].map((t) => [`${t} tier`, ...D.columns.filter((c) => D.cost[c.id]).map((c) => { const p = D.cost[c.id]!.perStateFlip[t]; return `${usd(p.plain)} (${usd(p.cached)} cached)` })])} />
-          <p className="mt-8 text-11 text-text-secondary">Chat only, estimated from text length, 16 chapters. The target for everything is {usd(D.cost[D.key]!.target)}.</p>
+          <p className="mt-8 text-11 text-adm-muted">Chat only, estimated from text length, 16 chapters. The target for everything is {usd(D.cost[D.key]!.target)}.</p>
           <h2 className="mt-16 text-14 font-bold">The rules added</h2>
-          <ul className="mt-6 space-y-4 text-12">{D.patches.map((p) => <li key={p.id}><b>{p.id}</b> <span className="text-text-secondary">{p.fixes}:</span> {p.rule}</li>)}</ul>
+          <ul className="mt-6 space-y-4 text-12">{D.patches.map((p) => <li key={p.id}><b>{p.id}</b> <span className="text-adm-muted">{p.fixes}:</span> {p.rule}</li>)}</ul>
         </div>
       </section>
 
@@ -192,7 +192,7 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
         <div className="mt-8 flex flex-wrap items-center gap-6" role="tablist" aria-label="Day">
           {days.map((x) => <button key={x} role="tab" aria-selected={x === cur} onClick={() => setDay(x)} className={pill(x === cur)}>Day {x}</button>)}
         </div>
-        {life && <p className="mt-6 text-11 text-text-secondary">{life.weekday} · mood {life.trueMood}/10{life.event ? ` · ${life.event}` : ''}</p>}
+        {life && <p className="mt-6 text-11 text-adm-muted">{life.weekday} · mood {life.trueMood}/10{life.event ? ` · ${life.event}` : ''}</p>}
         {cols.length > 1 && (
           <div className="mt-8 flex flex-wrap gap-6 lg:hidden" role="tablist" aria-label="Coach">
             {cols.map((c) => <button key={c.id} role="tab" aria-selected={c.id === shown} onClick={() => setMobileCol(c.id)} className={pill(c.id === shown)}>{c.label}</button>)}
@@ -203,7 +203,7 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
             return (
               <div key={c.id} className={`${card} min-w-0 ${c.id === shown ? 'block' : 'hidden lg:block'}`} data-sim-ai-col={c.id}>
                 <p className="text-12 font-bold">{label(c.id)}</p>
-                {s && <p className="mt-2 mb-8 text-11 text-text-secondary tabular-nums">{D.dims.slice(0, 6).map((k) => `${DIM_LABEL[k]} ${s[k].score}`).join(' · ')}</p>}
+                {s && <p className="mt-2 mb-8 text-11 text-adm-muted tabular-nums">{D.dims.slice(0, 6).map((k) => `${DIM_LABEL[k]} ${s[k].score}`).join(' · ')}</p>}
                 <Thread run={runs[c.id]![person.id]} day={cur} name={person.name} />
               </div>
             ) })}
