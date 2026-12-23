@@ -143,7 +143,7 @@ lint`, `npx vitest run --maxWorkers=2`, the build.
 
 `f9b7149` (dev and sealed held-out banks, before any scorer), `1177b4a` (evidence fetched and read), `3b26c63` (scorer frozen),
 `56c9fe6` (the one held-out score recorded), `e58a248` (brain v4, harness, artifact, report, tests), `8bc41bf` (mini backend,
-PDF), `292c97d` (per-source match, report wording); the records commit follows.
+PDF), `292c97d` (per-source match, report wording), `e9ee041` (records), `e501675` (renumbered J472 → J473 after the merge).
 
 ## Open questions and follow-ups
 
