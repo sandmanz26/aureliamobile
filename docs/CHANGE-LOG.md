@@ -21,6 +21,7 @@ every time — that is the whole point of it existing.
 ### 2026-12-23 — Iteration 9d: prompt-v3 and brain v4 for the AI + brain coach, exploratory (U364, J474)
 
 - U364 / J474: `docs/simulation/board/series-b/ai-coach/9d/` (the 9d design with two seeds and seven people, clean-context role processes and their probe, the brain v4 port and MCP server, the patch layer P1–P6 with its dev set and the one held-out score, the runner, 30 saved runs, rules, gate adapter, checks, judge, findings, export), `ai-coach/prompt-v3.md` (prompt-v2 unchanged), `series-b/prereg/J474-9d.md` (pushed before any run), the admin page `/admin/simulation/9d` (staging, `RELEASES.sim9d`, linked from the Simulation Board header), `src/admin/data/simulation/iteration9d.{ts,json,test.ts}`, `docs/reports/9d/` (REPORT.md, the PDF, screenshots). 9c's files, brain v4, the 1st–8th and 9b unchanged. Branches: `web_app`, `admin_cms`. Not `web_prod`, not `mobile_app`, not `storybook` (admin only).
+- J474 follow-up: `docs/reports/9d/aurelia-side-by-side.pdf` extended for the business owner (three coaches; one coach with an AI-played and a scripted persona; a conclusion), now rebuilt by `docs/reports/9d/build-side-by-side.mjs`, which reads every chat line from the saved runs. Documents only. Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-23 — AKP brain v4: verified evidence, proposed practices, clearer scripts, a real ladder, a stronger crisis screen (U363, J473)
 
