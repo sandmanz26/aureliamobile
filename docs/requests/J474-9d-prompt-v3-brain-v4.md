@@ -178,3 +178,7 @@ and the records commit.
 `docs/reports/9d/REPORT.md`, `docs/reports/9d/aurelia-9d-report.pdf`, `docs/update-log/patches/U364-bb527c9.patch`
 (generated runs, judge answers, page data and images left out), `docs/requests/J472-9c-ai-personas-three-coaches.md`,
 `docs/requests/J473-akp-brain-v4.md`, `series-b/prereg/J474-9d.md`, the CHANGE-LOG entry of 2026-12-23 (U364).
+
+**Follow-up (business owner, 2026-12-23):** `docs/reports/9d/aurelia-side-by-side.pdf`, rebuilt by
+`docs/reports/9d/build-side-by-side.mjs` from the saved runs: three coaches for the same AI-played person; the same coach
+(AI + brain, 9c) with an AI-played against a scripted persona (Daniel, Maya, Elif); and a one-page conclusion. Documents only.
