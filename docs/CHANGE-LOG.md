@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Persona set v2: roast, research, 20 personas, the AI persona player, a quality gate (U359, J469)
+
+- U359 / J469: `docs/simulation/personas/v2/` (personas.mjs, lib.mjs, build.mjs, gate.mjs, player.mjs, PLAYER.md, ROAST.md, research.md, README.md, generated/), `docs/reports/personas-v2/` (REPORT.md, PDF, screenshots), `src/admin/data/simulation/personasV2.ts` and `personasV2.test.ts`, `personaDirectory.ts` (v2 groups and tiles, v1 unchanged), `src/admin/pages/SimulationPersonasPage.tsx` (Set v1 · Set v2 switcher, staging only behind `RELEASES.personaSheet`). Set v1 and runs 1st–8th and 9b unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-22 — AKP brain v2: an overlay for the AI brain, before/after report (U358, J468)
 
 - U358 / J468: `docs/simulation/board/series-b/lib/world/brain-v2.mjs` and `brain-v2-research.mjs`, `series-b/graph/brain-v2/` (practices, need-map, removed, proposals.csv, research, SCHEMA), the coach chat artifact source on brain v2 (`docs/prototypes/coach-chat-artifact/`), `docs/reports/akp-brain-v2/` (REPORT.md, PDF), `src/admin/data/simulation/brainV2.test.ts`. An overlay: akps.ts, the generated sources, graph.json and runs 1st–8th unchanged; no app code, no flag. Branches: `web_app`, `admin_cms`; not `web_prod`.

@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J469 | 2026-12-23 | [Persona set v2: roast, research, 20 personas, the AI persona player and a quality gate](J469-persona-set-v2.md) | The product owner | U359 |
 | J468 | 2026-12-22 | [AKP brain v2: script practices cleaned by meaning, evidence-ranked per need, before/after report](J468-akp-brain-v2.md) | The product owner | U358 |
 | J467 | 2026-12-22 | [Coach chat artifact: an AI plus the brain, source kept in the repo (docs only)](J467-coach-chat-artifact.md) | The product owner | none |
 | J466 | 2026-12-22 | [Iteration 9b: the coach played by an LLM agent, beside the virtual brain (exploratory, n=3)](J466-9b-ai-coach.md) | The product owner | U357 |
