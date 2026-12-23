@@ -2,8 +2,8 @@
 //
 // Three versions, each a generated file this module never edits:
 //   v2 (J468)  docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json  (the kept copy; the shape the tools read)
-//   v3 (J471)  docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json  (the kept copy, since J472)
-//   v4 (J472)  docs/prototypes/coach-chat-artifact/catalogue.json           (the live artifact)
+//   v3 (J471)  docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json  (the kept copy, since J473)
+//   v4 (J473)  docs/prototypes/coach-chat-artifact/catalogue.json           (the live artifact)
 // v3 and v4 share a richer shape (needMap rows with a ladder rung, minute ranges, a practice-type table with plain,
 // literal and adapted lines, 15 conditions, the safety screen's data; v4 adds the fit, builds-on, the day-one flag, the
 // proposed practices and the crisis scorer). `loadBrain` validates that shape; `toToolsCatalogue` turns it into the v2

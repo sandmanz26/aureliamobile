@@ -1,4 +1,4 @@
-// Brain v4 crisis scorer (J472): a deterministic lexical-semantic scorer, the second approach after brain v3's patterns.
+// Brain v4 crisis scorer (J473): a deterministic lexical-semantic scorer, the second approach after brain v3's patterns.
 // NOT a validated classifier. Awaits the clinical safety lead's review; a validated classifier is still needed before any
 // real person relies on it.
 //

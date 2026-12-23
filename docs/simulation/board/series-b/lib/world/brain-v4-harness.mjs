@@ -1,4 +1,4 @@
-// Brain v4 evaluation harness (J472): deterministic, over all 20 persona-v2 profiles, combined-condition cases, the crisis
+// Brain v4 evaluation harness (J473): deterministic, over all 20 persona-v2 profiles, combined-condition cases, the crisis
 // banks and a third red-team round. Brain v3 (re-run through its own selector) and brain v4 (with and without the
 // proposed practices) are scored by the SAME judge, which uses brain v4's knowledge: its contraindications, its regraded
 // evidence, its readability rule. Every score is a model, not a measurement; no person was involved.

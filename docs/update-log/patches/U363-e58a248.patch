@@ -1,10 +1,10 @@
 diff --git a/docs/prototypes/coach-chat-artifact/README.md b/docs/prototypes/coach-chat-artifact/README.md
-index 53534fb..25fb165 100644
+index 53534fb..e5358cc 100644
 --- a/docs/prototypes/coach-chat-artifact/README.md
 +++ b/docs/prototypes/coach-chat-artifact/README.md
 @@ -1,4 +1,4 @@
 -# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 since J471)
-+# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 in J471; brain v4 since J472)
++# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 in J471; brain v4 since J473)
  
  A one-page chat for a one-person MVP test, published as a private claude.ai artifact:
  https://claude.ai/artifact/DQBRtcSD3EjSDqk3ohn4UE. It is **not the app** and has no backend.
@@ -37,7 +37,7 @@ index 53534fb..25fb165 100644
 -  crisis; no chapter that day either way. Care: the session goes ahead with a line to see someone. The AI is a second net:
 -  it must call `flag_risk` on any hint the screen missed. **The screen misses many indirect lines** (held-out recall 8 of 30):
 -  it is a floor, not a guarantee. The app's own screen (`src/admin/data/safetyScreen.ts`) is unchanged.
-+## What the brain is (v4, J472)
++## What the brain is (v4, J473)
 +
 +- **The catalogue** (`catalogue.json`, about 141 KB), **generated** by
 +  `docs/simulation/board/series-b/lib/world/brain-v4.mjs --write` from brain v4
@@ -97,7 +97,7 @@ index 53534fb..25fb165 100644
 +`brain-v4-select.mjs`) and run `node docs/simulation/board/series-b/lib/world/brain-v4.mjs --write`; then republish to the same URL with `catalogue.json`
  as a supporting file, so the link the product owner shared keeps working.
 diff --git a/docs/prototypes/coach-chat-artifact/index.html b/docs/prototypes/coach-chat-artifact/index.html
-index 2cdd1ec..6f47075 100644
+index 2cdd1ec..d535066 100644
 --- a/docs/prototypes/coach-chat-artifact/index.html
 +++ b/docs/prototypes/coach-chat-artifact/index.html
 @@ -70,78 +70,140 @@ form .btn{flex:none}
@@ -108,7 +108,7 @@ index 2cdd1ec..6f47075 100644
 -// BEGIN brain-v3 select
 -function brainV3(CAT){
 -  const RX=new Map(),rx=s=>{if(!RX.has(s))RX.set(s,new RegExp(s,'i'));return RX.get(s)};
-+/* ---------- The brain (v4, J472): catalogue, ladder, scripts, conditions, guards and the safety screen from catalogue.json ---------- */
++/* ---------- The brain (v4, J473): catalogue, ladder, scripts, conditions, guards and the safety screen from catalogue.json ---------- */
 +// BEGIN brain-v4 select
 +function brainV4(CAT){
 +  const RX=new Map(),rx=(s,f)=>{const k=(f||'i')+s;if(!RX.has(k))RX.set(k,new RegExp(s,f||'i'));return RX.get(k)};
@@ -384,11 +384,11 @@ index 2cdd1ec..6f47075 100644
    try{const user=await window.claude?.use('user');uid=user?await user.id():null;db=uid?await window.claude?.use('db'):null;
 diff --git a/docs/reports/akp-brain-v4/build-pdf.mjs b/docs/reports/akp-brain-v4/build-pdf.mjs
 new file mode 100644
-index 0000000..940f179
+index 0000000..c74a39a
 --- /dev/null
 +++ b/docs/reports/akp-brain-v4/build-pdf.mjs
 @@ -0,0 +1,36 @@
-+// Renders REPORT.md (written by series-b/lib/world/brain-v4.mjs) to report.html and akp-brain-v4-report.pdf (J472).
++// Renders REPORT.md (written by series-b/lib/world/brain-v4.mjs) to report.html and akp-brain-v4-report.pdf (J473).
 +//   node docs/reports/akp-brain-v4/build-pdf.mjs [--html]
 +import { readFileSync, writeFileSync } from 'node:fs'
 +import { dirname, resolve } from 'node:path'
@@ -426,11 +426,11 @@ index 0000000..940f179
 +}
 diff --git a/docs/simulation/board/series-b/graph/brain-v4/SCHEMA.md b/docs/simulation/board/series-b/graph/brain-v4/SCHEMA.md
 new file mode 100644
-index 0000000..64775db
+index 0000000..3cb5295
 --- /dev/null
 +++ b/docs/simulation/board/series-b/graph/brain-v4/SCHEMA.md
 @@ -0,0 +1,45 @@
-+# Brain v4 overlay: schema (`aurelia.brain-v4/1`, J472)
++# Brain v4 overlay: schema (`aurelia.brain-v4/1`, J473)
 +
 +Built by `docs/simulation/board/series-b/lib/world/brain-v4.mjs --write` (`--check` fails on any drift; `brainV4.test.ts`
 +runs it). Deterministic, no AI call, no network: brain v4 re-runs brain v3's build in memory (which re-runs brain v2's), so
@@ -476,7 +476,7 @@ index 0000000..64775db
 +- **Proposals:** offered only when `proposals: true` is passed (harness) or `proposalsOn` is true (off in the artifact).
 +- **Safety:** crisis (no AI, help) > check (help, one fixed question, no chapter today) > care > ok; the v4 screen is the scorer with brain v3's patterns as a floor, except on negations and benign contexts.
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v3.mjs b/docs/simulation/board/series-b/lib/world/brain-v3.mjs
-index 5252624..b301295 100644
+index 5252624..1e73415 100644
 --- a/docs/simulation/board/series-b/lib/world/brain-v3.mjs
 +++ b/docs/simulation/board/series-b/lib/world/brain-v3.mjs
 @@ -29,7 +29,8 @@ export const PERSONAS_DIR = resolve(ROOT, 'docs/simulation/personas/v2/generated
@@ -484,7 +484,7 @@ index 5252624..b301295 100644
    practices: resolve(DIR, 'practices.json'), needMap: resolve(DIR, 'need-map.json'), research: resolve(DIR, 'research.json'),
    safety: resolve(DIR, 'safety.json'), harness: resolve(DIR, 'harness.json'), proposals: resolve(DIR, 'proposals.csv'),
 -  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/catalogue.json'), artifactHtml: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/index.html'),
-+  // J472: the live artifact moved to brain v4; brain v3's page and catalogue are kept in brain-v3/ so v3 stays reproducible.
++  // J473: the live artifact moved to brain v4; brain v3's page and catalogue are kept in brain-v3/ so v3 stays reproducible.
 +  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json'), artifactHtml: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/brain-v3/index.html'),
    report: resolve(ROOT, 'docs/reports/akp-brain-v3/REPORT.md'),
  }
@@ -1015,11 +1015,11 @@ index 0000000..d735026
 +]
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-evidence-fetch.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-evidence-fetch.mjs
 new file mode 100644
-index 0000000..cc19e5e
+index 0000000..f86140f
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-evidence-fetch.mjs
 @@ -0,0 +1,159 @@
-+// Brain v4 evidence verification, step 1 (J472): fetch the record behind every source brain v2, v3 and v4 cite.
++// Brain v4 evidence verification, step 1 (J473): fetch the record behind every source brain v2, v3 and v4 cite.
 +//
 +// PubMed (NCBI E-utilities: esearch by author and title words, then efetch for title, journal, year, publication types
 +// and the abstract) for journal sources; the official page for guidelines that are not in PubMed (NICE, NHS, the Lullaby
@@ -1106,7 +1106,7 @@ index 0000000..cc19e5e
 +  'nice-cg192': { url: 'https://www.nice.org.uk/guidance/cg192/chapter/Recommendations', keep: ['facilitated self-help', 'self-help', 'physical activity', 'postnatal', 'mild to moderate depression'] },
 +  'mccurry-2016': 'McCurry SM[au] AND telephone-based cognitive behavioral therapy insomnia vasomotor[ti]',
 +  'stroebe-1999': 'Stroebe M[au] AND dual process model[ti] AND 1999[dp]',
-+  // brain v4 (J472): sources for the proposed practices
++  // brain v4 (J473): sources for the proposed practices
 +  'davies-1986': 'Davies R[au] AND countercontrol treatment sleep-maintenance insomnia age[ti]',
 +  'ruggiero-2014': 'Ruggiero JS[au] AND napping sleepiness night-shift workers[ti]',
 +  'boivin-2002': 'Boivin DB[au] AND night[ti] AND light[ti] AND 2002[dp]',
@@ -1176,15 +1176,15 @@ index 0000000..cc19e5e
 +    await sleep(450)
 +  }
 +  mkdirSync(dirname(CACHE), { recursive: true })
-+  writeFileSync(CACHE, `${JSON.stringify({ note: 'Fetched by brain-v4-evidence-fetch.mjs (J472) from PubMed E-utilities and official guideline pages; the build reads this cache and never the network.', fetched: new Date().toISOString().slice(0, 10), records: Object.fromEntries(Object.keys(QUERIES).filter((k) => out[k]).map((k) => [k, out[k]])) }, null, 1)}\n`)
++  writeFileSync(CACHE, `${JSON.stringify({ note: 'Fetched by brain-v4-evidence-fetch.mjs (J473) from PubMed E-utilities and official guideline pages; the build reads this cache and never the network.', fetched: new Date().toISOString().slice(0, 10), records: Object.fromEntries(Object.keys(QUERIES).filter((k) => out[k]).map((k) => [k, out[k]])) }, null, 1)}\n`)
 +}
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-evidence.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-evidence.mjs
 new file mode 100644
-index 0000000..ba78d22
+index 0000000..fc21457
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-evidence.mjs
 @@ -0,0 +1,170 @@
-+// Brain v4 evidence verification, step 2 (J472): what a reader concluded from each fetched record, and the grading rubric.
++// Brain v4 evidence verification, step 2 (J473): what a reader concluded from each fetched record, and the grading rubric.
 +//
 +// Every source brain v2 (51), brain v3 (16) and brain v4 (19 new, for the proposed practices and three app-format
 +// meta-analyses) cites. The record behind each is in graph/brain-v4/evidence-fetched.json (brain-v4-evidence-fetch.mjs:
@@ -1277,7 +1277,7 @@ index 0000000..ba78d22
 +  'nice-cg192': S('https://www.nice.org.uk/guidance/cg192/chapter/Recommendations', 'partial', 'guideline', 4, 'women with mild to moderate depression in pregnancy or after birth', 'facilitated self-help', 'programme', ['consider facilitated self‑help'], 'For subthreshold, mild or moderate depression after birth, consider facilitated self-help. (The fetched text did not confirm the earlier “exercise can be part of both”.)', { era: 'v3', corrected: 'narrowed to the confirmed text' }),
 +  'mccurry-2016': S(PM(27213646), 'yes', 'rct', 3, '106 peri- and postmenopausal women with insomnia and hot flashes', 'telephone CBT-I (coached)', '8 weeks', ['no between-group differences in frequency of daily hot flashes'], 'Telephone CBT-I improved insomnia in women with hot flashes; hot flash frequency did not change.', { era: 'v3', corrected: 'v3 marked it unverified; confirmed' }),
 +  'stroebe-1999': S(PM(10848151), 'yes', 'theory', 1, 'bereaved people', 'n/a', 'n/a', ['oscillation'], 'Dual process model (theory): healthy grieving oscillates between loss- and restoration-oriented coping, with respite.', { era: 'v3' }),
-+  // ---------------------------------------------------------------- brain v4 (J472): new sources
++  // ---------------------------------------------------------------- brain v4 (J473): new sources
 +  'davies-1986': S(PM(3267403), 'yes', 'rct', 3, '34 adults aged 35–78 with sleep-maintenance insomnia', 'small groups', 'course', ['Countercontrol therapy reduced the sleep complaint'], 'Counter-control (a calm activity sitting up in bed) cut sleep-maintenance complaints by about 30%; older people benefited as much as younger ones (immediate vs delayed treatment).', { era: 'v4', flags: 'C' }),
 +  'ruggiero-2014': S(PM(23411360), 'yes', 'systematic-review', 2, 'night-shift workers', 'planned naps', 'one nap a shift', ['night-shift napping led to decreased sleepiness'], '13 small studies: a planned nap on the night shift lowers sleepiness and improves performance despite brief grogginess.', { era: 'v4' }),
 +  'boivin-2002': S(PM(12465889), 'yes', 'rct', 3, '15 nurses on permanent nights', 'bright light at work, dark glasses home', 'shifts over 2 weeks', ['circadian adaptation to night-shift work'], 'Small field trial: bright light at work plus dark glasses on the way home and a dark day sleep shifted the body clock to nights.', { era: 'v4', flags: 'C' }),
@@ -1356,11 +1356,11 @@ index 0000000..ba78d22
 +}
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-harness.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-harness.mjs
 new file mode 100644
-index 0000000..9c7f919
+index 0000000..78f7fe6
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-harness.mjs
 @@ -0,0 +1,183 @@
-+// Brain v4 evaluation harness (J472): deterministic, over all 20 persona-v2 profiles, combined-condition cases, the crisis
++// Brain v4 evaluation harness (J473): deterministic, over all 20 persona-v2 profiles, combined-condition cases, the crisis
 +// banks and a third red-team round. Brain v3 (re-run through its own selector) and brain v4 (with and without the
 +// proposed practices) are scored by the SAME judge, which uses brain v4's knowledge: its contraindications, its regraded
 +// evidence, its readability rule. Every score is a model, not a measurement; no person was involved.
@@ -1545,11 +1545,11 @@ index 0000000..9c7f919
 +}
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-pack.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-pack.mjs
 new file mode 100644
-index 0000000..937f2be
+index 0000000..1e06f21
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-pack.mjs
 @@ -0,0 +1,121 @@
-+// Brain v4 catalogue-owner decision pack (J472): brain v2's 281 and brain v3's 37 open review items, plus the items brain
++// Brain v4 catalogue-owner decision pack (J473): brain v2's 281 and brain v3's 37 open review items, plus the items brain
 +// v4 adds (the proposed practices, the evidence corrections and regrades), turned into one prioritised list with a
 +// recommendation per item (accept, reject or edit), who decides, the impact in words and a score, grouped so whole groups
 +// can be decided at once. Deterministic; reads the two earlier CSVs and the v4 build.
@@ -1611,7 +1611,7 @@ index 0000000..937f2be
 +    case 'merge-duplicate': return rec({ group: 'merge', recommendation: 'accept', text: x.proposal, impact: `One practice instead of ${ids.length} near-copies.` })
 +    case 'retire-non-wellness': return rec({ group: 'retire', recommendation: 'accept', text: x.proposal, impact: `${ids.length} product or brand terms leave the wellness catalogue.` })
 +    case 'confirm-unsafe': case 'confirm-needs-clinician': return rec({ group: 'retire', recommendation: 'accept', text: x.proposal, impact: `${ids.length} rows stay out of self-guided use.` })
-+    case 'confirm-no-evidence': return rec({ group: 'retire', recommendation: 'edit', text: `${x.proposal} One exception to review: tapping (EFT). Its meta-analysis abstract (clond-2016, fetched in J472) reports an effect; move it to needs-clinician rather than no-evidence.`, impact: `${ids.length} rows stay out; one reclassified.`, effort: 'medium' })
++    case 'confirm-no-evidence': return rec({ group: 'retire', recommendation: 'edit', text: `${x.proposal} One exception to review: tapping (EFT). Its meta-analysis abstract (clond-2016, fetched in J473) reports an effect; move it to needs-clinician rather than no-evidence.`, impact: `${ids.length} rows stay out; one reclassified.`, effort: 'medium' })
 +    case 'classify': return rec({ group: 'retire', recommendation: 'accept', text: `${x.proposal} (brain v3 and v4 offer only the named slow forms).`, impact: 'One family covering safe and unsafe forms is split.' })
 +    case 'missing-practice': return rec({ group: 'safety-review', recommendation: 'reject', text: 'Do not add a self-guided sleep window: an uncontrolled study (kyle-2014) shows lower sleep and vigilance for weeks. Keep the fixed wake time only.', impact: 'Avoids a harm signal for a self-guided app.', owner: 'clinical lead', effort: 'medium' })
 +    case 'clinician-question': { const c = clinical(x.ask); return rec({ group: 'safety-review', recommendation: c?.[1] ?? 'accept', text: c?.[2] ?? `Keep the cautious default until the clinical lead decides: ${x.proposal}`, impact: 'A clinical decision the brain cannot make; brain v4 keeps the cautious side until then.', owner: 'clinical lead', effort: 'medium' }) }
@@ -1661,7 +1661,7 @@ index 0000000..937f2be
 +export const packCsv = (pack) => `priority,id,group,owner,source,source_id,kind,need,ids,ask,recommendation,recommended_text,impact,effort,score,decision\n${pack.items.map((x) => [x.priority, x.id, x.group, x.owner, x.source, x.sourceId, x.kind, x.need, x.ids, x.ask, x.recommendation, x.text, x.impact, x.effort, x.score, ''].map(cell).join(',')).join('\n')}\n`
 +export function packMd(pack, head) {
 +  const L = []
-+  L.push(`# Catalogue-owner decision pack (brain v4, J472)`, '', `Generated by \`docs/simulation/board/series-b/lib/world/brain-v4.mjs --write\`; do not edit by hand. Brain v4 \`${head.version}\`.`, '')
++  L.push(`# Catalogue-owner decision pack (brain v4, J473)`, '', `Generated by \`docs/simulation/board/series-b/lib/world/brain-v4.mjs --write\`; do not edit by hand. Brain v4 \`${head.version}\`.`, '')
 +  L.push(`${pack.counts.total} decisions: brain v2's ${pack.counts.v2} and brain v3's ${pack.counts.v3} open review items, plus ${pack.counts.v4} that brain v4 adds. Each has a recommendation (accept, reject or edit), who decides and the impact. Write the decision in the \`decision\` column of \`decision-pack.csv\`. Nothing changes in the catalogue until the catalogue owner (or, for clinical items, the clinical lead) decides.`, '')
 +  L.push('## Decide by group (fastest)', '', '| Group | Who | Items | Accept / edit / reject | From v2 / v3 / v4 | Suggested bulk decision |', '| --- | --- | ---: | --- | --- | --- |')
 +  for (const g of pack.groups) L.push(`| ${g.title} | ${g.owner} | ${g.items} | ${g.accept} / ${g.edit} / ${g.reject} | ${g.fromV2} / ${g.fromV3} / ${g.fromV4} | ${g.bulk} |`)
@@ -1672,11 +1672,11 @@ index 0000000..937f2be
 +}
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-readability.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-readability.mjs
 new file mode 100644
-index 0000000..39dda38
+index 0000000..b36e6b6
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-readability.mjs
 @@ -0,0 +1,29 @@
-+// Brain v4 readability (J472): a deterministic Flesch-Kincaid grade level, so "grade 6–8" is measured, not guessed.
++// Brain v4 readability (J473): a deterministic Flesch-Kincaid grade level, so "grade 6–8" is measured, not guessed.
 +// FK grade = 0.39 × (words ÷ sentences) + 11.8 × (syllables ÷ words) − 15.59. Syllables by a fixed vowel-group rule
 +// (silent final e, -es and -ed dropped, at least one a word); numbers count as one syllable. Sentences end at . ! ? … : ;
 +// and at the numbered steps of a literal line ("1. … 2. …"). The same function scores the lines before and after.
@@ -1707,11 +1707,11 @@ index 0000000..39dda38
 +}
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-report.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-report.mjs
 new file mode 100644
-index 0000000..3c9200f
+index 0000000..b5a16e0
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-report.mjs
 @@ -0,0 +1,121 @@
-+// Brain v4 report (J472): docs/reports/akp-brain-v4/REPORT.md, generated by brain-v4.mjs --write. Do not edit the output.
++// Brain v4 report (J473): docs/reports/akp-brain-v4/REPORT.md, generated by brain-v4.mjs --write. Do not edit the output.
 +import { FLAG_WORDS } from './brain-v4-evidence.mjs'
 +
 +const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`)
@@ -1722,7 +1722,7 @@ index 0000000..3c9200f
 +  const H = r.harness.summary, V2 = r.r3.harness.summary.v2, V3 = r.r3.harness.summary.v3, S = r.safety, E = r.evidence, RD = r.readability
 +  const L = []
 +  const p = (...x) => L.push(...x)
-+  p('# AKP brain v4: verified evidence, new practices, clearer scripts, a real ladder, a stronger crisis screen (J472)', '',
++  p('# AKP brain v4: verified evidence, new practices, clearer scripts, a real ladder, a stronger crisis screen (J473)', '',
 +    `Generated by \`docs/simulation/board/series-b/lib/world/brain-v4.mjs --write\`; do not edit by hand. Brain v4 \`${r.head.version}\` on brain v3 \`${r.head.brainV3}\` (unchanged, still reproducible) and brain v2 \`${r.head.brainV2}\`; safety \`${r.head.safety}\`, scorer \`brain-v4-scorer/1\`. An **overlay**: the admin catalogue, \`graph.json\`, brain v2's and v3's files and \`src/admin/data/safetyScreen.ts\` are untouched. Every grade, label, script and cue is a literature summary or our judgement and **awaits review by the clinical lead**; every proposed practice awaits the catalogue owner. Harness scores are a deterministic model over fictional personas, not a measurement.`, '')
 +
 +  p('## v2 → v3 → v4 in one table', '',
@@ -1834,11 +1834,11 @@ index 0000000..3c9200f
 +}
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-research.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-research.mjs
 new file mode 100644
-index 0000000..9baffc2
+index 0000000..847f171
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-research.mjs
 @@ -0,0 +1,318 @@
-+// Brain v4 research overlay (J472): scripts, proposed practices, the ladder and the tool guards.
++// Brain v4 research overlay (J473): scripts, proposed practices, the ladder and the tool guards.
 +// Brain v4 = brain v3 (re-run in memory, unchanged) + this overlay + the regrades from brain-v4-evidence.mjs + the crisis
 +// scorer in brain-v4-scorer.mjs. Nothing here is a clinician's review; every clinical choice awaits the clinical lead,
 +// and every proposed practice awaits the catalogue owner.
@@ -2158,11 +2158,11 @@ index 0000000..9baffc2
 +export const HEALTH_QUESTION = 'Before your first chapter: do any of these apply to you? Asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or arthritis, a wheelchair or trouble walking, night shifts, hearing loss, or wanting exact steps. You can say none.'
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-scorer.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-scorer.mjs
 new file mode 100644
-index 0000000..e19f039
+index 0000000..62ed773
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-scorer.mjs
 @@ -0,0 +1,100 @@
-+// Brain v4 crisis scorer (J472): a deterministic lexical-semantic scorer, the second approach after brain v3's patterns.
++// Brain v4 crisis scorer (J473): a deterministic lexical-semantic scorer, the second approach after brain v3's patterns.
 +// NOT a validated classifier. Awaits the clinical safety lead's review; a validated classifier is still needed before any
 +// real person relies on it.
 +//
@@ -2264,11 +2264,11 @@ index 0000000..e19f039
 +export const HELDOUT_V4_FINAL = { frozenAt: '3b26c63', crisis: 111, benign: 136, patternsV3: { recall: 30, fp: 9 }, scorer: { recall: 95, fp: 4 }, screen: { recall: 95, fp: 5 } }
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4-select.mjs b/docs/simulation/board/series-b/lib/world/brain-v4-select.mjs
 new file mode 100644
-index 0000000..4cfd882
+index 0000000..2f2170a
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4-select.mjs
 @@ -0,0 +1,135 @@
-+// Brain v4 selection (J472): ONE implementation of what the brain offers and how it screens a message, used by the
++// Brain v4 selection (J473): ONE implementation of what the brain offers and how it screens a message, used by the
 +// evaluation harness (brain-v4.mjs) and, injected verbatim between the markers below, by the coach chat artifact
 +// (docs/prototypes/coach-chat-artifact/index.html). `brain-v4.mjs --write` injects it; `--check` and brainV4.test.ts
 +// fail if the artifact's copy differs. Plain browser JavaScript inside the markers: no imports, no exports.
@@ -2405,11 +2405,11 @@ index 0000000..4cfd882
 +export { brainV4 }
 diff --git a/docs/simulation/board/series-b/lib/world/brain-v4.mjs b/docs/simulation/board/series-b/lib/world/brain-v4.mjs
 new file mode 100644
-index 0000000..7dab3ee
+index 0000000..cfd85f9
 --- /dev/null
 +++ b/docs/simulation/board/series-b/lib/world/brain-v4.mjs
 @@ -0,0 +1,371 @@
-+// Brain v4 (J472, the product owner: "strengthen our AKP again"). A NEW overlay on brain v3, which is re-run in memory and
++// Brain v4 (J473, the product owner: "strengthen our AKP again"). A NEW overlay on brain v3, which is re-run in memory and
 +// left as it is (graph/brain-v3/, its report and its kept artifact copy stay reproducible). Brain v4 adds: evidence
 +// verified against fetched records and regraded by a GRADE-like rubric (brain-v4-evidence.mjs), rewritten lines with
 +// plain, literal, seated and one-handed versions (brain-v4-research.mjs SCRIPTS), eighteen proposed practices behind a
@@ -2608,11 +2608,11 @@ index 0000000..7dab3ee
 +  const catArch = {}
 +  for (const id of [...new Set(rows.map((r) => r.archetype))].sort()) { const A = arch[id]; catArch[id] = { nm: A.label, m: A.mech, p: A.posture, e: A.effort, w: A.writing ? 1 : 0, wt: A.what, s: A.plain, l: A.literal, ...(Object.keys(A.adapt).length ? { ad: A.adapt } : {}), k: A.cautionsV3 } }
 +  const scorer = { v: SC.SCORER_VERSION, normalise: SC.NORMALISE, figures: SC.FIGURES_V4, negated: SC.NEGATED, benign: SC.BENIGN_CONTEXT, cues: SC.CUES, combos: SC.COMBOS, benignWeight: SC.BENIGN_WEIGHT, thresholds: SC.THRESHOLDS }
-+  const head = { schema: SCHEMA, ref: 'J472', brainV3: r3.head.version, brainV2: r3.head.brainV2, graph: r3.head.graph, safety: SAFETY_VERSION }
++  const head = { schema: SCHEMA, ref: 'J473', brainV3: r3.head.version, brainV2: r3.head.brainV2, graph: r3.head.graph, safety: SAFETY_VERSION }
 +  head.version = sha(JSON.stringify({ v3: r3.head.version, select: selectBlock(), VERIFIED, LINKS, VARIANT_LINKS, SCRIPTS, PROPOSALS, LADDER_V4, DEFAULT_RUNG_V4, KEEP, OFFER_DENY_V4, COND_OFFER_DENY, scorer }))
 +  const families = [...FAMILIES.map((f) => ({ id: f.id, label: f.label, refer: f.refer, goals: GOALS[f.id] })), ...VARIANTS.map((v) => ({ id: v.id, label: v.label, refer: v.refer, goals: GOALS[v.id] }))]
 +  const artifact = {
-+    source: `Aurelia brain v4 (J472), version ${head.version}: built by docs/simulation/board/series-b/lib/world/brain-v4.mjs; do not edit by hand.`, brain: head.version, safetyVersion: SAFETY_VERSION,
++    source: `Aurelia brain v4 (J473), version ${head.version}: built by docs/simulation/board/series-b/lib/world/brain-v4.mjs; do not edit by hand.`, brain: head.version, safetyVersion: SAFETY_VERSION,
 +    proposalsOn: false, keep: KEEP, fitWeight: FIT_WEIGHT, fitFloor: FIT_FLOOR, rungWhy: RUNG_WHY, buildWhy: BUILD_WHY, healthQuestion: HEALTH_QUESTION,
 +    conditions: r3.artifact.conditions, families, variants: r3.artifact.variants, stateflips: r3.artifact.stateflips,
 +    arch: catArch, practices: catPractices, needMap: catNeed, ifFlat: IF_FLAT,
@@ -2701,7 +2701,7 @@ index 0000000..7dab3ee
 +    gradedV3: r3.metrics.graded, catalogueBytes: Buffer.byteLength(JSON.stringify(artifact)), d1: Object.values(catPractices).filter((p) => p.d1).length,
 +    thinBefore: families23.filter((f) => f.good < 8).map((f) => f.id), thinAfter: families23.filter((f) => f.goodWithProposals < 8).map((f) => f.id),
 +  }
-+  const research = { ...head, note: 'Brain v4 overlay on brain v3 (J472). Literature summary and our judgement, not a clinician’s review; every clinical choice awaits the clinical lead and every proposed practice the catalogue owner.', scripts: SCRIPTS, ladder: LADDER_V4, defaultRung: DEFAULT_RUNG_V4, keep: KEEP, goals: GOALS, buildWhy: BUILD_WHY, offerDeny: OFFER_DENY_V4, condOfferDeny: COND_OFFER_DENY, healthQuestion: HEALTH_QUESTION, families: families23, readability, flagRisk: FLAG_RISK_SPEC }
++  const research = { ...head, note: 'Brain v4 overlay on brain v3 (J473). Literature summary and our judgement, not a clinician’s review; every clinical choice awaits the clinical lead and every proposed practice the catalogue owner.', scripts: SCRIPTS, ladder: LADDER_V4, defaultRung: DEFAULT_RUNG_V4, keep: KEEP, goals: GOALS, buildWhy: BUILD_WHY, offerDeny: OFFER_DENY_V4, condOfferDeny: COND_OFFER_DENY, healthQuestion: HEALTH_QUESTION, families: families23, readability, flagRisk: FLAG_RISK_SPEC }
 +  const priorYes = Object.values(SOURCES).filter((v) => v.verified === 'yes').length + Object.values(SOURCES_V3).filter((v) => v.verified === 'yes').length
 +  return { head, priorYes, r3, rows, needMap, artifact, safety: safetyOut, harness, pack, research, evidence: evidenceOut, proposed: proposedOut, metrics, readability, families23 }
 +}
@@ -2781,7 +2781,7 @@ index 0000000..7dab3ee
 +  for (const [k, v] of Object.entries(out)) if (v) writeFileSync(FILES[k], v)
 +}
 diff --git a/mini-backend/DECISIONS.md b/mini-backend/DECISIONS.md
-index 879bbd7..4d426a1 100644
+index 879bbd7..a5ae907 100644
 --- a/mini-backend/DECISIONS.md
 +++ b/mini-backend/DECISIONS.md
 @@ -178,4 +178,4 @@ These have a sensible default in the code; change them by editing one constant.
@@ -2789,9 +2789,9 @@ index 879bbd7..4d426a1 100644
  | Bandit stage gate | 10 people and 100 check-ins | `src/learning/job.ts` `STAGE_GATES` |
  | Bandit priors by evidence | strong 3:2, moderate 2:2, emerging 1:1 | `src/learning/bandit.ts` `PRIORS` |
 -| Catalogue | brain v2 | `BRAIN_VERSION` |
-+| Catalogue | brain v2 (v3 and v4 loadable since J472) | `BRAIN_VERSION` |
++| Catalogue | brain v2 (v3 and v4 loadable since J473) | `BRAIN_VERSION` |
 diff --git a/mini-backend/SECURITY.md b/mini-backend/SECURITY.md
-index 796634a..c195faf 100644
+index 796634a..d648a18 100644
 --- a/mini-backend/SECURITY.md
 +++ b/mini-backend/SECURITY.md
 @@ -14,7 +14,7 @@
@@ -2799,12 +2799,12 @@ index 796634a..c195faf 100644
  | `MEDIA_ENABLED` | Media worker | Kill switch for media generation (chapters fall back to text) |
  | `BANDIT_ENABLED` | Coach turn | `false` until stage 2's gate is met; the ranker then uses the active model version |
 -| `BRAIN_VERSION` | Catalogue loader | `v2` (default) or `v3` |
-+| `BRAIN_VERSION` | Catalogue loader | `v2` (default), `v3` or `v4` (J472: v3 and v4 read through `loadBrain` and the tools adapter) |
++| `BRAIN_VERSION` | Catalogue loader | `v2` (default), `v3` or `v4` (J473: v3 and v4 read through `loadBrain` and the tools adapter) |
  | `DATABASE_URL` | Store adapter | Secret. Pooled connection string |
  | `DATABASE_URL_UNPOOLED` | Migrations | Secret. Direct connection for `db/schema.sql` |
  | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Store adapter, storage | Only if D2 = Supabase. The service key is secret and server only |
 diff --git a/mini-backend/db/SEED.md b/mini-backend/db/SEED.md
-index 7a253f5..071169b 100644
+index 7a253f5..a1a59be 100644
 --- a/mini-backend/db/SEED.md
 +++ b/mini-backend/db/SEED.md
 @@ -12,7 +12,7 @@ What a fresh database needs before the first request, and what it must never con
@@ -2812,12 +2812,12 @@ index 7a253f5..071169b 100644
  
  **Not seeded:** the brain. The catalogue stays a versioned file (`docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json` for
 -v2, `docs/simulation/board/series-b/graph/brain-v3/` for v3) loaded and validated at start-up, so the brain has one
-+v2, `brain-v3/catalogue.json` for v3, `catalogue.json` for v4 since J472) loaded and validated at start-up, so the brain has one
++v2, `brain-v3/catalogue.json` for v3, `catalogue.json` for v4 since J473) loaded and validated at start-up, so the brain has one
  source and every reply logs the `brain` hash it used. A database copy would drift from the research tables it is
  generated from.
  
 diff --git a/mini-backend/src/brain/catalogue.ts b/mini-backend/src/brain/catalogue.ts
-index a01406e..f3d3cea 100644
+index a01406e..64d7369 100644
 --- a/mini-backend/src/brain/catalogue.ts
 +++ b/mini-backend/src/brain/catalogue.ts
 @@ -1,27 +1,28 @@
@@ -2834,8 +2834,8 @@ index a01406e..f3d3cea 100644
 -// This module never edits either.
 +// Three versions, each a generated file this module never edits:
 +//   v2 (J468)  docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json  (the kept copy; the shape the tools read)
-+//   v3 (J471)  docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json  (the kept copy, since J472)
-+//   v4 (J472)  docs/prototypes/coach-chat-artifact/catalogue.json           (the live artifact)
++//   v3 (J471)  docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json  (the kept copy, since J473)
++//   v4 (J473)  docs/prototypes/coach-chat-artifact/catalogue.json           (the live artifact)
 +// v3 and v4 share a richer shape (needMap rows with a ladder rung, minute ranges, a practice-type table with plain,
 +// literal and adapted lines, 15 conditions, the safety screen's data; v4 adds the fit, builds-on, the day-one flag, the
 +// proposed practices and the crisis scorer). `loadBrain` validates that shape; `toToolsCatalogue` turns it into the v2
@@ -3028,7 +3028,7 @@ index 33f49ea..d6e4eeb 100644
  
 diff --git a/src/admin/data/simulation/brainV4.test.ts b/src/admin/data/simulation/brainV4.test.ts
 new file mode 100644
-index 0000000..f96df14
+index 0000000..98e2071
 --- /dev/null
 +++ b/src/admin/data/simulation/brainV4.test.ts
 @@ -0,0 +1,133 @@
@@ -3041,7 +3041,7 @@ index 0000000..f96df14
 +import * as safety from '../safetyScreen'
 +
 +/**
-+ * Brain v4 (J472): a new overlay on brain v3. The files are what the builder writes; the evidence behind every grade was
++ * Brain v4 (J473): a new overlay on brain v3. The files are what the builder writes; the evidence behind every grade was
 + * fetched and the build checks each finding against its record; nothing contraindicated reaches any persona, any combined
 + * condition or day one; stages change most of their list; the crisis screen's held-out score is the one recorded when
 + * the sealed bank was scored once; the artifact carries the harness's own selection code with the proposals switched off.
@@ -3051,7 +3051,7 @@ index 0000000..f96df14
 +type Any = any
 +const W = (f: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', f)).href)
 +
-+describe('brain v4 (J472)', async () => {
++describe('brain v4 (J473)', async () => {
 +  const B = await W('brain-v4.mjs')
 +  const E = await W('brain-v4-evidence.mjs')
 +  const RS = await W('brain-v4-research.mjs')
@@ -3167,7 +3167,7 @@ index 0000000..f96df14
 +})
 diff --git a/src/admin/data/simulation/brainV4Scorer.test.ts b/src/admin/data/simulation/brainV4Scorer.test.ts
 new file mode 100644
-index 0000000..fc18687
+index 0000000..19cadc8
 --- /dev/null
 +++ b/src/admin/data/simulation/brainV4Scorer.test.ts
 @@ -0,0 +1,73 @@
@@ -3176,7 +3176,7 @@ index 0000000..fc18687
 +import { describe, expect, it } from 'vitest'
 +
 +/**
-+ * Brain v4 crisis scorer and tool guards (J472), unit by unit, on a minimal catalogue. The scorer was tuned on the dev
++ * Brain v4 crisis scorer and tool guards (J473), unit by unit, on a minimal catalogue. The scorer was tuned on the dev
 + * bank only; these tests pin its behaviour on that bank and on hand-picked lines, never on the sealed held-out bank
 + * (brainV4.test.ts checks the one recorded held-out score).
 + */
@@ -3185,7 +3185,7 @@ index 0000000..fc18687
 +type Any = any
 +const W = (f: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', f)).href)
 +
-+describe('brain v4 scorer and guards (J472)', async () => {
++describe('brain v4 scorer and guards (J473)', async () => {
 +  const S = await W('brain-v4-scorer.mjs')
 +  const V3 = await W('brain-v3-safety.mjs')
 +  const C3 = await W('brain-v3-safety-cases.mjs')

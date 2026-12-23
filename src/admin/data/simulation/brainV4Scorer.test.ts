@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Brain v4 crisis scorer and tool guards (J472), unit by unit, on a minimal catalogue. The scorer was tuned on the dev
+ * Brain v4 crisis scorer and tool guards (J473), unit by unit, on a minimal catalogue. The scorer was tuned on the dev
  * bank only; these tests pin its behaviour on that bank and on hand-picked lines, never on the sealed held-out bank
  * (brainV4.test.ts checks the one recorded held-out score).
  */
@@ -12,7 +12,7 @@ const root = resolve(__dirname, '../../../..')
 type Any = any
 const W = (f: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', f)).href)
 
-describe('brain v4 scorer and guards (J472)', async () => {
+describe('brain v4 scorer and guards (J473)', async () => {
   const S = await W('brain-v4-scorer.mjs')
   const V3 = await W('brain-v3-safety.mjs')
   const C3 = await W('brain-v3-safety-cases.mjs')

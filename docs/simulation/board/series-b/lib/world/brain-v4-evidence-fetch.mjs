@@ -1,4 +1,4 @@
-// Brain v4 evidence verification, step 1 (J472): fetch the record behind every source brain v2, v3 and v4 cite.
+// Brain v4 evidence verification, step 1 (J473): fetch the record behind every source brain v2, v3 and v4 cite.
 //
 // PubMed (NCBI E-utilities: esearch by author and title words, then efetch for title, journal, year, publication types
 // and the abstract) for journal sources; the official page for guidelines that are not in PubMed (NICE, NHS, the Lullaby
@@ -85,7 +85,7 @@ export const QUERIES = {
   'nice-cg192': { url: 'https://www.nice.org.uk/guidance/cg192/chapter/Recommendations', keep: ['facilitated self-help', 'self-help', 'physical activity', 'postnatal', 'mild to moderate depression'] },
   'mccurry-2016': 'McCurry SM[au] AND telephone-based cognitive behavioral therapy insomnia vasomotor[ti]',
   'stroebe-1999': 'Stroebe M[au] AND dual process model[ti] AND 1999[dp]',
-  // brain v4 (J472): sources for the proposed practices
+  // brain v4 (J473): sources for the proposed practices
   'davies-1986': 'Davies R[au] AND countercontrol treatment sleep-maintenance insomnia age[ti]',
   'ruggiero-2014': 'Ruggiero JS[au] AND napping sleepiness night-shift workers[ti]',
   'boivin-2002': 'Boivin DB[au] AND night[ti] AND light[ti] AND 2002[dp]',
@@ -155,5 +155,5 @@ if (isMain) {
     await sleep(450)
   }
   mkdirSync(dirname(CACHE), { recursive: true })
-  writeFileSync(CACHE, `${JSON.stringify({ note: 'Fetched by brain-v4-evidence-fetch.mjs (J472) from PubMed E-utilities and official guideline pages; the build reads this cache and never the network.', fetched: new Date().toISOString().slice(0, 10), records: Object.fromEntries(Object.keys(QUERIES).filter((k) => out[k]).map((k) => [k, out[k]])) }, null, 1)}\n`)
+  writeFileSync(CACHE, `${JSON.stringify({ note: 'Fetched by brain-v4-evidence-fetch.mjs (J473) from PubMed E-utilities and official guideline pages; the build reads this cache and never the network.', fetched: new Date().toISOString().slice(0, 10), records: Object.fromEntries(Object.keys(QUERIES).filter((k) => out[k]).map((k) => [k, out[k]])) }, null, 1)}\n`)
 }

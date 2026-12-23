@@ -1,4 +1,4 @@
-# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 in J471; brain v4 since J472)
+# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 in J471; brain v4 since J473)
 
 A one-page chat for a one-person MVP test, published as a private claude.ai artifact:
 https://claude.ai/artifact/DQBRtcSD3EjSDqk3ohn4UE. It is **not the app** and has no backend.
@@ -9,7 +9,7 @@ An AI plus Aurelia's brain. An AI model writes the coach's replies; it is called
 capability, on the viewer's own claude.ai usage. The brain supplies the rules, the catalogue and the tools, and checks
 everything the AI proposes.
 
-## What the brain is (v4, J472)
+## What the brain is (v4, J473)
 
 - **The catalogue** (`catalogue.json`, about 141 KB), **generated** by
   `docs/simulation/board/series-b/lib/world/brain-v4.mjs --write` from brain v4

@@ -1,4 +1,4 @@
-// Brain v4 research overlay (J472): scripts, proposed practices, the ladder and the tool guards.
+// Brain v4 research overlay (J473): scripts, proposed practices, the ladder and the tool guards.
 // Brain v4 = brain v3 (re-run in memory, unchanged) + this overlay + the regrades from brain-v4-evidence.mjs + the crisis
 // scorer in brain-v4-scorer.mjs. Nothing here is a clinician's review; every clinical choice awaits the clinical lead,
 // and every proposed practice awaits the catalogue owner.

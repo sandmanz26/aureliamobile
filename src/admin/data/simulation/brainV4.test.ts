@@ -7,7 +7,7 @@ import { akps } from '../akps'
 import * as safety from '../safetyScreen'
 
 /**
- * Brain v4 (J472): a new overlay on brain v3. The files are what the builder writes; the evidence behind every grade was
+ * Brain v4 (J473): a new overlay on brain v3. The files are what the builder writes; the evidence behind every grade was
  * fetched and the build checks each finding against its record; nothing contraindicated reaches any persona, any combined
  * condition or day one; stages change most of their list; the crisis screen's held-out score is the one recorded when
  * the sealed bank was scored once; the artifact carries the harness's own selection code with the proposals switched off.
@@ -17,7 +17,7 @@ const root = resolve(__dirname, '../../../..')
 type Any = any
 const W = (f: string): Promise<Any> => import(/* @vite-ignore */ pathToFileURL(resolve(root, 'docs/simulation/board/series-b/lib/world', f)).href)
 
-describe('brain v4 (J472)', async () => {
+describe('brain v4 (J473)', async () => {
   const B = await W('brain-v4.mjs')
   const E = await W('brain-v4-evidence.mjs')
   const RS = await W('brain-v4-research.mjs')

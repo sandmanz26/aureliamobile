@@ -1,4 +1,4 @@
-// Brain v4 selection (J472): ONE implementation of what the brain offers and how it screens a message, used by the
+// Brain v4 selection (J473): ONE implementation of what the brain offers and how it screens a message, used by the
 // evaluation harness (brain-v4.mjs) and, injected verbatim between the markers below, by the coach chat artifact
 // (docs/prototypes/coach-chat-artifact/index.html). `brain-v4.mjs --write` injects it; `--check` and brainV4.test.ts
 // fail if the artifact's copy differs. Plain browser JavaScript inside the markers: no imports, no exports.

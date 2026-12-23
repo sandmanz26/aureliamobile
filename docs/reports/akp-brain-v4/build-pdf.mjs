@@ -1,4 +1,4 @@
-// Renders REPORT.md (written by series-b/lib/world/brain-v4.mjs) to report.html and akp-brain-v4-report.pdf (J472).
+// Renders REPORT.md (written by series-b/lib/world/brain-v4.mjs) to report.html and akp-brain-v4-report.pdf (J473).
 //   node docs/reports/akp-brain-v4/build-pdf.mjs [--html]
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

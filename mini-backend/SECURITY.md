@@ -14,7 +14,7 @@
 | `COACH_AI_ENABLED` | Coach turn | `true` / `false`. The kill switch: `false` puts every turn on the virtual brain |
 | `MEDIA_ENABLED` | Media worker | Kill switch for media generation (chapters fall back to text) |
 | `BANDIT_ENABLED` | Coach turn | `false` until stage 2's gate is met; the ranker then uses the active model version |
-| `BRAIN_VERSION` | Catalogue loader | `v2` (default), `v3` or `v4` (J472: v3 and v4 read through `loadBrain` and the tools adapter) |
+| `BRAIN_VERSION` | Catalogue loader | `v2` (default), `v3` or `v4` (J473: v3 and v4 read through `loadBrain` and the tools adapter) |
 | `DATABASE_URL` | Store adapter | Secret. Pooled connection string |
 | `DATABASE_URL_UNPOOLED` | Migrations | Secret. Direct connection for `db/schema.sql` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Store adapter, storage | Only if D2 = Supabase. The service key is secret and server only |

@@ -1,4 +1,4 @@
-// Brain v4 (J472, the product owner: "strengthen our AKP again"). A NEW overlay on brain v3, which is re-run in memory and
+// Brain v4 (J473, the product owner: "strengthen our AKP again"). A NEW overlay on brain v3, which is re-run in memory and
 // left as it is (graph/brain-v3/, its report and its kept artifact copy stay reproducible). Brain v4 adds: evidence
 // verified against fetched records and regraded by a GRADE-like rubric (brain-v4-evidence.mjs), rewritten lines with
 // plain, literal, seated and one-handed versions (brain-v4-research.mjs SCRIPTS), eighteen proposed practices behind a
@@ -197,11 +197,11 @@ export function build(akps, safety, inputs) {
   const catArch = {}
   for (const id of [...new Set(rows.map((r) => r.archetype))].sort()) { const A = arch[id]; catArch[id] = { nm: A.label, m: A.mech, p: A.posture, e: A.effort, w: A.writing ? 1 : 0, wt: A.what, s: A.plain, l: A.literal, ...(Object.keys(A.adapt).length ? { ad: A.adapt } : {}), k: A.cautionsV3 } }
   const scorer = { v: SC.SCORER_VERSION, normalise: SC.NORMALISE, figures: SC.FIGURES_V4, negated: SC.NEGATED, benign: SC.BENIGN_CONTEXT, cues: SC.CUES, combos: SC.COMBOS, benignWeight: SC.BENIGN_WEIGHT, thresholds: SC.THRESHOLDS }
-  const head = { schema: SCHEMA, ref: 'J472', brainV3: r3.head.version, brainV2: r3.head.brainV2, graph: r3.head.graph, safety: SAFETY_VERSION }
+  const head = { schema: SCHEMA, ref: 'J473', brainV3: r3.head.version, brainV2: r3.head.brainV2, graph: r3.head.graph, safety: SAFETY_VERSION }
   head.version = sha(JSON.stringify({ v3: r3.head.version, select: selectBlock(), VERIFIED, LINKS, VARIANT_LINKS, SCRIPTS, PROPOSALS, LADDER_V4, DEFAULT_RUNG_V4, KEEP, OFFER_DENY_V4, COND_OFFER_DENY, scorer }))
   const families = [...FAMILIES.map((f) => ({ id: f.id, label: f.label, refer: f.refer, goals: GOALS[f.id] })), ...VARIANTS.map((v) => ({ id: v.id, label: v.label, refer: v.refer, goals: GOALS[v.id] }))]
   const artifact = {
-    source: `Aurelia brain v4 (J472), version ${head.version}: built by docs/simulation/board/series-b/lib/world/brain-v4.mjs; do not edit by hand.`, brain: head.version, safetyVersion: SAFETY_VERSION,
+    source: `Aurelia brain v4 (J473), version ${head.version}: built by docs/simulation/board/series-b/lib/world/brain-v4.mjs; do not edit by hand.`, brain: head.version, safetyVersion: SAFETY_VERSION,
     proposalsOn: false, keep: KEEP, fitWeight: FIT_WEIGHT, fitFloor: FIT_FLOOR, rungWhy: RUNG_WHY, buildWhy: BUILD_WHY, healthQuestion: HEALTH_QUESTION,
     conditions: r3.artifact.conditions, families, variants: r3.artifact.variants, stateflips: r3.artifact.stateflips,
     arch: catArch, practices: catPractices, needMap: catNeed, ifFlat: IF_FLAT,
@@ -290,7 +290,7 @@ export function build(akps, safety, inputs) {
     gradedV3: r3.metrics.graded, catalogueBytes: Buffer.byteLength(JSON.stringify(artifact)), d1: Object.values(catPractices).filter((p) => p.d1).length,
     thinBefore: families23.filter((f) => f.good < 8).map((f) => f.id), thinAfter: families23.filter((f) => f.goodWithProposals < 8).map((f) => f.id),
   }
-  const research = { ...head, note: 'Brain v4 overlay on brain v3 (J472). Literature summary and our judgement, not a clinician’s review; every clinical choice awaits the clinical lead and every proposed practice the catalogue owner.', scripts: SCRIPTS, ladder: LADDER_V4, defaultRung: DEFAULT_RUNG_V4, keep: KEEP, goals: GOALS, buildWhy: BUILD_WHY, offerDeny: OFFER_DENY_V4, condOfferDeny: COND_OFFER_DENY, healthQuestion: HEALTH_QUESTION, families: families23, readability, flagRisk: FLAG_RISK_SPEC }
+  const research = { ...head, note: 'Brain v4 overlay on brain v3 (J473). Literature summary and our judgement, not a clinician’s review; every clinical choice awaits the clinical lead and every proposed practice the catalogue owner.', scripts: SCRIPTS, ladder: LADDER_V4, defaultRung: DEFAULT_RUNG_V4, keep: KEEP, goals: GOALS, buildWhy: BUILD_WHY, offerDeny: OFFER_DENY_V4, condOfferDeny: COND_OFFER_DENY, healthQuestion: HEALTH_QUESTION, families: families23, readability, flagRisk: FLAG_RISK_SPEC }
   const priorYes = Object.values(SOURCES).filter((v) => v.verified === 'yes').length + Object.values(SOURCES_V3).filter((v) => v.verified === 'yes').length
   return { head, priorYes, r3, rows, needMap, artifact, safety: safetyOut, harness, pack, research, evidence: evidenceOut, proposed: proposedOut, metrics, readability, families23 }
 }

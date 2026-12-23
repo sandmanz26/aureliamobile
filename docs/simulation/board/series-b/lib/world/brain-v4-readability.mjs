@@ -1,4 +1,4 @@
-// Brain v4 readability (J472): a deterministic Flesch-Kincaid grade level, so "grade 6–8" is measured, not guessed.
+// Brain v4 readability (J473): a deterministic Flesch-Kincaid grade level, so "grade 6–8" is measured, not guessed.
 // FK grade = 0.39 × (words ÷ sentences) + 11.8 × (syllables ÷ words) − 15.59. Syllables by a fixed vowel-group rule
 // (silent final e, -es and -ed dropped, at least one a word); numbers count as one syllable. Sentences end at . ! ? … : ;
 // and at the numbered steps of a literal line ("1. … 2. …"). The same function scores the lines before and after.

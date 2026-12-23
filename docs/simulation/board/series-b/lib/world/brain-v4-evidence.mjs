@@ -1,4 +1,4 @@
-// Brain v4 evidence verification, step 2 (J472): what a reader concluded from each fetched record, and the grading rubric.
+// Brain v4 evidence verification, step 2 (J473): what a reader concluded from each fetched record, and the grading rubric.
 //
 // Every source brain v2 (51), brain v3 (16) and brain v4 (19 new, for the proposed practices and three app-format
 // meta-analyses) cites. The record behind each is in graph/brain-v4/evidence-fetched.json (brain-v4-evidence-fetch.mjs:
@@ -91,7 +91,7 @@ export const VERIFIED = {
   'nice-cg192': S('https://www.nice.org.uk/guidance/cg192/chapter/Recommendations', 'partial', 'guideline', 4, 'women with mild to moderate depression in pregnancy or after birth', 'facilitated self-help', 'programme', ['consider facilitated self‑help'], 'For subthreshold, mild or moderate depression after birth, consider facilitated self-help. (The fetched text did not confirm the earlier “exercise can be part of both”.)', { era: 'v3', corrected: 'narrowed to the confirmed text' }),
   'mccurry-2016': S(PM(27213646), 'yes', 'rct', 3, '106 peri- and postmenopausal women with insomnia and hot flashes', 'telephone CBT-I (coached)', '8 weeks', ['no between-group differences in frequency of daily hot flashes'], 'Telephone CBT-I improved insomnia in women with hot flashes; hot flash frequency did not change.', { era: 'v3', corrected: 'v3 marked it unverified; confirmed' }),
   'stroebe-1999': S(PM(10848151), 'yes', 'theory', 1, 'bereaved people', 'n/a', 'n/a', ['oscillation'], 'Dual process model (theory): healthy grieving oscillates between loss- and restoration-oriented coping, with respite.', { era: 'v3' }),
-  // ---------------------------------------------------------------- brain v4 (J472): new sources
+  // ---------------------------------------------------------------- brain v4 (J473): new sources
   'davies-1986': S(PM(3267403), 'yes', 'rct', 3, '34 adults aged 35–78 with sleep-maintenance insomnia', 'small groups', 'course', ['Countercontrol therapy reduced the sleep complaint'], 'Counter-control (a calm activity sitting up in bed) cut sleep-maintenance complaints by about 30%; older people benefited as much as younger ones (immediate vs delayed treatment).', { era: 'v4', flags: 'C' }),
   'ruggiero-2014': S(PM(23411360), 'yes', 'systematic-review', 2, 'night-shift workers', 'planned naps', 'one nap a shift', ['night-shift napping led to decreased sleepiness'], '13 small studies: a planned nap on the night shift lowers sleepiness and improves performance despite brief grogginess.', { era: 'v4' }),
   'boivin-2002': S(PM(12465889), 'yes', 'rct', 3, '15 nurses on permanent nights', 'bright light at work, dark glasses home', 'shifts over 2 weeks', ['circadian adaptation to night-shift work'], 'Small field trial: bright light at work plus dark glasses on the way home and a dark day sleep shifted the body clock to nights.', { era: 'v4', flags: 'C' }),

@@ -1,12 +1,12 @@
-# J472 · AKP brain v4: verified evidence, new practices, clearer scripts, a real ladder, a stronger crisis screen
+# J473 · AKP brain v4: verified evidence, new practices, clearer scripts, a real ladder, a stronger crisis screen
 
 | | |
 | --- | --- |
 | **Date** | 2026-12-23 |
 | **Requested by** | The product owner |
 | **Kind** | Research and data (a new overlay for the AI brain), evaluation harness, crisis scorer, prototype source, mini backend loader, report |
-| **Journal** | J472 in `docs/WORK-JOURNAL.md` |
-| **Update** | U362 (`e58a248`) in `docs/UPDATE-LOG.md` |
+| **Journal** | J473 in `docs/WORK-JOURNAL.md` |
+| **Update** | U363 (`e58a248`) in `docs/UPDATE-LOG.md` |
 
 ## Original request
 
@@ -16,6 +16,7 @@ checked through search summaries or not at all, nine missing practice rows, abou
 
 ## Interpretation and assumptions
 
+- **Numbering:** worked under the provisional id J472 (the commits and the two crisis-bank files, which are sealed, say J472); renumbered J473 / U363 on merging `origin/web_app`, because the 9c pre-registration took J472.
 - **A new overlay, brain v4** (`series-b/graph/brain-v4/`), on brain v3 re-run in memory. Brain v2 and v3 stay reproducible:
   brain v3's artifact page and catalogue are kept in `docs/prototypes/coach-chat-artifact/brain-v3/` (one path in
   `brain-v3.mjs` changed; `brain-v3.mjs --check` and `brain-v2.mjs --check` identical, their reports unchanged). akps.ts, the
@@ -157,5 +158,5 @@ PDF), `292c97d` (per-source match, report wording); the records commit follows.
 ## Related research, reports and patches
 
 `docs/reports/akp-brain-v4/REPORT.md`, `akp-brain-v4-report.pdf`; `graph/brain-v4/DECISION-PACK.md`; `docs/requests/J471-akp-brain-v3.md`,
-`J468-akp-brain-v2.md`, `J469-persona-set-v2.md`, `J470-mini-backend-prep.md`; `docs/update-log/patches/U362-e58a248.patch`
-(generated data, the kept v3 copies and the PDF left out); CHANGE-LOG entry of 2026-12-23 (J472).
+`J468-akp-brain-v2.md`, `J469-persona-set-v2.md`, `J470-mini-backend-prep.md`; `docs/update-log/patches/U363-e58a248.patch`
+(generated data, the kept v3 copies and the PDF left out); CHANGE-LOG entry of 2026-12-23 (J473).

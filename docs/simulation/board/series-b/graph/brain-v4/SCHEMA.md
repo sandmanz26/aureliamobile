@@ -1,4 +1,4 @@
-# Brain v4 overlay: schema (`aurelia.brain-v4/1`, J472)
+# Brain v4 overlay: schema (`aurelia.brain-v4/1`, J473)
 
 Built by `docs/simulation/board/series-b/lib/world/brain-v4.mjs --write` (`--check` fails on any drift; `brainV4.test.ts`
 runs it). Deterministic, no AI call, no network: brain v4 re-runs brain v3's build in memory (which re-runs brain v2's), so
