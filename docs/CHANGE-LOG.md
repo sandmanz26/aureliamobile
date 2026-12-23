@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Mini backend prepared, not deployed: a new `mini-backend/` folder (U360, J470)
+
+- U360 / J470: `mini-backend/` (README, ARCHITECTURE, DECISIONS, SAFETY-PRIVACY, SECURITY, COSTS, LEARNING-LOOP, ROLLOUT, CHECKLIST, `api/openapi.yaml` with a Zod mirror in `src/contracts/`, `db/schema.sql` with seed notes and the localStorage migration plan, and a tested skeleton: coach turn, brain tools, virtual brain fallback, provider-agnostic AI client with mocks, output validator, budget caps, learning job, retention planner; 84 tests). `tsconfig.json` gains a project reference and `vitest.config.ts` an include so the folder is typechecked and tested; `docs/FOR-BACKEND.md` links it. Nothing deploys or routes; the app, `api/`, `vercel.json` and the build output are unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-23 — Persona set v2: roast, research, 20 personas, the AI persona player, a quality gate (U359, J469)
 
 - U359 / J469: `docs/simulation/personas/v2/` (personas.mjs, lib.mjs, build.mjs, gate.mjs, player.mjs, PLAYER.md, ROAST.md, research.md, README.md, generated/), `docs/reports/personas-v2/` (REPORT.md, PDF, screenshots), `src/admin/data/simulation/personasV2.ts` and `personasV2.test.ts`, `personaDirectory.ts` (v2 groups and tiles, v1 unchanged), `src/admin/pages/SimulationPersonasPage.tsx` (Set v1 · Set v2 switcher, staging only behind `RELEASES.personaSheet`). Set v1 and runs 1st–8th and 9b unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.

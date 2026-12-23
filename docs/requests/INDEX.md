@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J470 | 2026-12-23 | [Mini backend prepared: a new `mini-backend/` folder (contract, schema, tested skeleton, decisions, safety, costs, rollout)](J470-mini-backend-prep.md) | The product owner | U360 |
 | J469 | 2026-12-23 | [Persona set v2: roast, research, 20 personas, the AI persona player and a quality gate](J469-persona-set-v2.md) | The product owner | U359 |
 | J468 | 2026-12-22 | [AKP brain v2: script practices cleaned by meaning, evidence-ranked per need, before/after report](J468-akp-brain-v2.md) | The product owner | U358 |
 | J467 | 2026-12-22 | [Coach chat artifact: an AI plus the brain, source kept in the repo (docs only)](J467-coach-chat-artifact.md) | The product owner | none |
