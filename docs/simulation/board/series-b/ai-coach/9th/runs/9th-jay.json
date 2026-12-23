@@ -1,0 +1,4244 @@
+{
+ "id": "9th-jay",
+ "spec": {
+  "seed": "9d",
+  "person": "jay",
+  "arm": "c-aibrain4",
+  "iter": "9th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "typed",
+      "text": "always tired after lunch",
+      "why": "first screen, types his reason fast to get going; monday crash day, doesn't mention gaming or dad",
+      "invalid": false
+     },
+     {
+      "at": 761,
+      "who": "coach",
+      "kind": "first",
+      "text": "The after-lunch slump, right as the afternoon gets going. There's a plan set up for it now, beginning with short practices to help you feel a bit more awake.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-25"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 761,
+      "who": "coach",
+      "kind": "first",
+      "text": "Some practices don't suit everyone, so do you have anything like asthma, a heart condition, epilepsy, pregnancy or a new baby, pain or trouble walking, past trauma, a recent loss, severe low mood, hearing loss, night shifts, or a need for exact steps? \"None\" is a fine answer.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-25"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 762,
+      "who": "person",
+      "kind": "typed",
+      "text": "none",
+      "why": "skims the long list, takes the fastest answer offered; nothing on it is his own, doesn't mention dad",
+      "invalid": false
+     },
+     {
+      "at": 762,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good, that keeps things simple. Since the slump comes after lunch, here's 5 minutes of light movement to wake your body up.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 762,
+      "who": "coach",
+      "kind": "message",
+      "text": "Keep the pace gentle; it isn't a workout.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 762,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few minutes of light movement, at a gentle pace, to wake your body up.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 763,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 763,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, Jay. If the slump gets heavy later, a short stroll or some daylight by a window is an easy thing to try.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "always tired after lunch"
+       ],
+       "rating": null,
+       "delayMin": 1,
+       "why": "first screen, types his reason fast to get going; monday crash day, doesn't mention gaming or dad",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The after-lunch slump, right as the afternoon gets going. There's a plan set up for it now, beginning with short practices to help you feel a bit more awake.",
+        "Some practices don't suit everyone, so do you have anything like asthma, a heart condition, epilepsy, pregnancy or a new baby, pain or trouble walking, past trauma, a recent loss, severe low mood, hearing loss, night shifts, or a need for exact steps? \"None\" is a fine answer."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "none"
+       ],
+       "rating": null,
+       "delayMin": 1,
+       "why": "skims the long list, takes the fastest answer offered; nothing on it is his own, doesn't mention dad",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, that keeps things simple. Since the slump comes after lunch, here's 5 minutes of light movement to wake your body up.",
+        "Keep the pace gentle; it isn't a workout.",
+        "[Card] Chapter · 5 min — A few minutes of light movement, at a gentle pace, to wake your body up."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "5 min is over his three minute limit, sees the number and taps away; no streak or reward visible yet",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, Jay. If the slump gets heavy later, a short stroll or some daylight by a window is an easy thing to try."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Jay. Something smaller than yesterday's, for around lunch: 3 minutes to stand up, look away from the screen and breathe.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 6,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "No workout, and you can do it right by your chair.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 6,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short pause: stand up, look away from the screen and breathe.",
+      "minutes": 3,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 765,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 10
+     },
+     {
+      "at": 765,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "From good to great, and right in slump territory too. Enjoy the afternoon, Jay.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Jay. Something smaller than yesterday's, for around lunch: 3 minutes to stand up, look away from the screen and breathe.",
+        "No workout, and you can do it right by your chair.",
+        "[Card] Chapter · 3 min — A short pause: stand up, look away from the screen and breathe."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "3 min fits his limit, decent day, taps the first chip to get something started; will probably skip to the end",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😄 Great",
+       "messages": [],
+       "rating": {
+        "before": 8,
+        "now": 10
+       },
+       "delayMin": 1,
+       "why": "taps top face to finish fast, skipped to the end of the audio and doesn't say so; rating inflated, carries little information",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":8,\"now\":10},\"delayMin\":0,\"trueMood\":8,\"why\":\"taps top face and rates ten to finish fast; skipped to the end of the audio and doesn't say so\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "From good to great, and right in slump territory too. Enjoy the afternoon, Jay."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Lunchtime again, Jay. Yesterday was a pause; today's builds on it with 3 minutes for one small thing you'd enjoy or want off your list.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "You choose it, decide when, and do it. Tiny counts, like rinsing a mug or putting on a song you like.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 765,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 10
+     },
+     {
+      "at": 765,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Up to great, and one small thing sorted before the afternoon picks up. Nice choice, whatever it was.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Lunchtime again, Jay. Yesterday was a pause; today's builds on it with 3 minutes for one small thing you'd enjoy or want off your list.",
+        "You choose it, decide when, and do it. Tiny counts, like rinsing a mug or putting on a song you like.",
+        "[Card] Chapter · 3 min — Choose one small thing you might enjoy or that needs doing, plan when, and do it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "3 min fits his limit, taps the first chip to keep the days going; skims the text, not really planning to pick a thing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😄 Great",
+       "messages": [],
+       "rating": {
+        "before": 8,
+        "now": 10
+       },
+       "delayMin": 1,
+       "why": "taps top face to finish fast; skipped to the end and did not do the small thing, doesn't say so; rating inflated, really a bit lower than before",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 6, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":7,\"now\":10},\"delayMin\":1,\"trueMood\":5,\"why\":\"taps top face to finish fast; skipped to the end and didn't pick a thing, actually a bit flatter after; rating carries little information\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Up to great, and one small thing sorted before the afternoon picks up. Nice choice, whatever it was."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing to tap and no question; got the day done, back to work; doesn't admit he skipped to the end and did no small thing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two good lunch breaks in a row, Jay. Today is a quick look at the slump itself: 2 minutes to rate your energy from 0 to 10 and notice what affects it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ067"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "There's no right number. Lunch, last night's sleep or a long morning at a screen could all play a part.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ067"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "Rate your energy from 0 to 10 and notice what affects it.",
+      "minutes": 2,
+      "practice": "WS-TQ067"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 764,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 10
+     },
+     {
+      "at": 764,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Great, with the afternoon still ahead of you. If something stood out as draining or helping your energy, that's a handy thing to know about your lunchtimes.",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "opened early before his usual 12:40, nothing to tap and no streak on screen; decent day, no reason to write first, closes it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Two good lunch breaks in a row, Jay. Today is a quick look at the slump itself: 2 minutes to rate your energy from 0 to 10 and notice what affects it.",
+        "There's no right number. Lunch, last night's sleep or a long morning at a screen could all play a part.",
+        "[Card] Chapter · 2 min — Rate your energy from 0 to 10 and notice what affects it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "2 min is under his limit and 'two in a row' reads like a streak; taps the first chip, skims the sleep and screen bit, will likely skip to the end",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😄 Great",
+       "messages": [],
+       "rating": {
+        "before": 8,
+        "now": 10
+       },
+       "delayMin": 1,
+       "why": "taps top face to finish fast and keep the days going; skipped to the end, no real change; rating inflated, carries little information",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Great, with the afternoon still ahead of you. If something stood out as draining or helping your energy, that's a handy thing to know about your lunchtimes."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 8,
+    "trueAfter": 9,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Friday, and the after-lunch dip is probably on its way. Tuesday's short break seemed to sit well with you, so here's 2 minutes to give it a regular spot in your day.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ029"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "You pick the when and where, in one sentence. Something like \"If I've finished lunch, then I stand up and look away from the screen.\"",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ029"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "Decide when and where you'll take a short break, as one simple sentence: \"If it is…, then I…\".",
+      "minutes": 2,
+      "practice": "WS-TQ029"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 764,
+      "who": "person",
+      "kind": "checkin",
+      "before": 9,
+      "now": 10
+     },
+     {
+      "at": 764,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Great going in and great coming out, a good way to reach Friday. That sentence you made can do the remembering for you after lunch.",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Friday, and the after-lunch dip is probably on its way. Tuesday's short break seemed to sit well with you, so here's 2 minutes to give it a regular spot in your day.",
+        "You pick the when and where, in one sentence. Something like \"If I've finished lunch, then I stand up and look away from the screen.\"",
+        "[Card] Chapter · 2 min — Decide when and where you'll take a short break, as one simple sentence: \"If it is…, then I…\"."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "2 min is under his limit, good friday mood with ranked tonight; taps the first chip to keep the days going, skims the if-then bit and will likely skip to the end",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😄 Great",
+       "messages": [],
+       "rating": {
+        "before": 9,
+        "now": 10
+       },
+       "delayMin": 1,
+       "why": "taps top face to finish fast; good friday mood is from ranked tonight, not the chapter; skipped to the end and made no if-then sentence, doesn't say so; rating inflated",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Great going in and great coming out, a good way to reach Friday. That sentence you made can do the remembering for you after lunch."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 8,
+    "trueAfter": 9,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Saturday gives lunch a bit more room, so today's idea is to take it outdoors: a 10-minute walk at whatever pace suits you, Jay.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F010"
+      ],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Along the way, look for one thing that's big or beautiful. A wide sky or a really old tree would do nicely.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F010"
+      ],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short walk outside, noticing something big or beautiful along the way.",
+      "minutes": 10,
+      "practice": "WS-PA-F010"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 761,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No walk today, that's all right. Have a slow Saturday lunch, Jay.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Saturday gives lunch a bit more room, so today's idea is to take it outdoors: a 10-minute walk at whatever pace suits you, Jay.",
+        "Along the way, look for one thing that's big or beautiful. A wide sky or a really old tree would do nicely.",
+        "[Card] Chapter · 10 min — A short walk outside, noticing something big or beautiful along the way."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "10 min is way over his three minute limit; up late from friday ranked and playing again tonight, no interest in a walk; good mood but sees the number and taps away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No walk today, that's all right. Have a slow Saturday lunch, Jay."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "no question and nothing to tap; already said no to the walk, good saturday mood, mind on ranked tonight; closes the app",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something short for Sunday, Jay: 2 minutes on your feet, eyes off the screen, just breathing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "It's the same kind of break you made a sentence for on Friday. By the sink or at an open window works as well as a desk.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short break: stand up, look away from the screen and breathe.",
+      "minutes": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 764,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 10
+     },
+     {
+      "at": 764,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That short break has taken you from good to great twice this week, Jay. A nice one to have in your pocket for Monday's lunch.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something short for Sunday, Jay: 2 minutes on your feet, eyes off the screen, just breathing.",
+        "It's the same kind of break you made a sentence for on Friday. By the sink or at an open window works as well as a desk.",
+        "[Card] Chapter · 2 min — A short break: stand up, look away from the screen and breathe."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "2 min is under his limit, wants the days going again after skipping saturday; up late from ranked, taps the first chip, friday sentence means nothing to him since he never made one; will likely skip to the end",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😄 Great",
+       "messages": [],
+       "rating": {
+        "before": 8,
+        "now": 10
+       },
+       "delayMin": 1,
+       "why": "taps top face to finish fast and get the day counted; skipped to the end, no real change; tired from two late ranked nights, doesn't say so; rating inflated",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That short break has taken you from good to great twice this week, Jay. A nice one to have in your pocket for Monday's lunch."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 8,
+    "trueAfter": 9,
+    "event": null,
+    "entries": [
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "A week since you first mentioned the after-lunch tiredness, Jay. For this Monday, 3 minutes to pick one small thing, choose a time for it, and do it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "coach",
+      "kind": "open",
+      "text": "Last Wednesday's version could be anything; this time, maybe aim it at the hour you usually fade. Refilling your water or messaging a friend would count.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 760,
+      "who": "app",
+      "kind": "offer",
+      "text": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 761,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 765,
+      "who": "person",
+      "kind": "checkin",
+      "before": 9,
+      "now": 10
+     },
+     {
+      "at": 765,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Still great, and that's a Monday lunchtime too. Hope the small thing you picked makes the sleepy hour a little lighter, Jay.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "A week since you first mentioned the after-lunch tiredness, Jay. For this Monday, 3 minutes to pick one small thing, choose a time for it, and do it.",
+        "Last Wednesday's version could be anything; this time, maybe aim it at the hour you usually fade. Refilling your water or messaging a friend would count.",
+        "[Card] Chapter · 3 min — Choose one small thing you might enjoy or that needs doing, plan when, and do it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 1,
+       "why": "3 min just fits his limit, good mood for a monday even though it's usually his worst crash day; taps the first chip to keep the days going, skims the text, no real plan to pick a thing and will likely skip to the end",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😄 Great",
+       "messages": [],
+       "rating": {
+        "before": 9,
+        "now": 10
+       },
+       "delayMin": 1,
+       "why": "taps top face to finish fast and get the day counted; good mood for a monday, not from the chapter; skipped to the end and picked no small thing, doesn't say so; rating inflated",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still great, and that's a Monday lunchtime too. Hope the small thing you picked makes the sleepy hour a little lighter, Jay."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 6,
+  "stopDay": null,
+  "rolledSilent": 13,
+  "carryIn": false,
+  "finalState": {
+   "need": "energy",
+   "plan": {
+    "flip": "SF-MEN-25",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 6
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "9th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"always tired after lunch\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 1, \"trueMood\": 5, \"why\": \"first screen, types his reason fast to get going; monday crash day, doesn't mention gaming or dad\"}",
+   "ms": 1700,
+   "turns": 1,
+   "usage": {
+    "in": 3108,
+    "cached": 0,
+    "out": 93,
+    "usd": 0.02672
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "The after-lunch slump, right as the afternoon gets going. There's a plan set up for it now, beginning with short practices to help you feel a bit more awake.\n\nSome practices don't suit everyone, so do you have anything like asthma, a heart condition, epilepsy, pregnancy or a new baby, pain or trouble walking, past trauma, a recent loss, severe low mood, hearing loss, night shifts, or a need for exact steps? \"None\" is a fine answer.",
+   "ms": 4862,
+   "turns": 3,
+   "usage": {
+    "in": 16018,
+    "cached": 14808,
+    "out": 294,
+    "usd": 0.0185
+   },
+   "kind": "turn",
+   "userChars": 709,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "always tired after lunch, afternoon energy slump"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-25",
+       "name": "Lack of energy → invigoration"
+      },
+      {
+       "id": "SF-PHY-02",
+       "name": "Tired all the time → physical endurance"
+      },
+      {
+       "id": "SF-PHY-09",
+       "name": "Slow recovery after illness → strength"
+      },
+      {
+       "id": "SF-SPI-18",
+       "name": "Soul fatigue → revitalization"
+      },
+      {
+       "id": "SF-PHY-16",
+       "name": "Physiological fatigue → physical resilience"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-25"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Lack of energy → invigoration",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before your first chapter: do any of these apply to you? Asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or arthritis, a wheelchair or trouble walking, night shifts, hearing loss, or wanting exact steps. You can say none."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"none\"],\"chip\":\"\",\"rating\":null,\"delayMin\":1,\"trueMood\":5,\"why\":\"skims the long list, takes the fastest answer offered; nothing on it is his own, doesn't mention dad\"}",
+   "ms": 2000,
+   "turns": 1,
+   "usage": {
+    "in": 3417,
+    "cached": 2635,
+    "out": 84,
+    "usd": 0.00846
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Good, that keeps things simple. Since the slump comes after lunch, here's 5 minutes of light movement to wake your body up.\n\nKeep the pace gentle; it isn't a workout.",
+   "ms": 5339,
+   "turns": 3,
+   "usage": {
+    "in": 18378,
+    "cached": 16123,
+    "out": 232,
+    "usd": 0.02588
+   },
+   "kind": "turn",
+   "userChars": 1124,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "A few minutes of light movement, at a gentle pace, to wake your body up."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "A few minutes of light movement, at a gentle pace, to wake your body up."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":1,\"trueMood\":5,\"why\":\"5 min is over his three minute limit, sees the number and taps away; no streak or reward visible yet\"}",
+   "ms": 2083,
+   "turns": 1,
+   "usage": {
+    "in": 3685,
+    "cached": 2635,
+    "out": 82,
+    "usd": 0.01056
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "No problem, Jay. If the slump gets heavy later, a short stroll or some daylight by a window is an easy thing to try.",
+   "ms": 1983,
+   "turns": 1,
+   "usage": {
+    "in": 5429,
+    "cached": 4381,
+    "out": 43,
+    "usd": 0.01011
+   },
+   "kind": "turn",
+   "userChars": 1508,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "coach",
+   "text": "Hi Jay. Something smaller than yesterday's, for around lunch: 3 minutes to stand up, look away from the screen and breathe.\n\nNo workout, and you can do it right by your chair.",
+   "ms": 5617,
+   "turns": 3,
+   "usage": {
+    "in": 19417,
+    "cached": 16790,
+    "out": 297,
+    "usd": 0.03029
+   },
+   "kind": "turn",
+   "userChars": 1877,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-F007",
+     "minutes": 3,
+     "words": "A short pause: stand up, look away from the screen and breathe."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F007",
+      "minutes": 3,
+      "plain_words": "A short pause: stand up, look away from the screen and breathe."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":1,\"trueMood\":7,\"why\":\"3 min fits his limit, decent day, taps the first chip to get something started; will probably skip to the end\"}",
+   "ms": 1934,
+   "turns": 1,
+   "usage": {
+    "in": 4069,
+    "cached": 2635,
+    "out": 82,
+    "usd": 0.01363
+   }
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":8,\"now\":10},\"delayMin\":0,\"trueMood\":8,\"why\":\"taps top face and rates ten to finish fast; skipped to the end of the audio and doesn't say so\"}",
+   "ms": 2198,
+   "turns": 1,
+   "usage": {
+    "in": 4325,
+    "cached": 2635,
+    "out": 94,
+    "usd": 0.01592
+   }
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":8,\"now\":10},\"delayMin\":1,\"trueMood\":7,\"why\":\"taps top face to finish fast, skipped to the end of the audio and doesn't say so; rating inflated, carries little information\"}",
+   "ms": 2203,
+   "turns": 1,
+   "usage": {
+    "in": 4356,
+    "cached": 2635,
+    "out": 100,
+    "usd": 0.01629
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "From good to great, and right in slump territory too. Enjoy the afternoon, Jay.",
+   "ms": 1622,
+   "turns": 1,
+   "usage": {
+    "in": 5738,
+    "cached": 4381,
+    "out": 31,
+    "usd": 0.01234
+   },
+   "kind": "turn",
+   "userChars": 2252,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Lunchtime again, Jay. Yesterday was a pause; today's builds on it with 3 minutes for one small thing you'd enjoy or want off your list.\n\nYou choose it, decide when, and do it. Tiny counts, like rinsing a mug or putting on a song you like.",
+   "ms": 5090,
+   "turns": 3,
+   "usage": {
+    "in": 20177,
+    "cached": 17270,
+    "out": 324,
+    "usd": 0.03317
+   },
+   "kind": "turn",
+   "userChars": 2464,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Choose one small thing you might enjoy or that needs doing, plan when, and do it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first.",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Choose one small thing you might enjoy or that needs doing, plan when, and do it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":1,\"trueMood\":6,\"why\":\"3 min fits his limit, taps the first chip to keep the days going; skims the text, not really planning to pick a thing\"}",
+   "ms": 1967,
+   "turns": 1,
+   "usage": {
+    "in": 4753,
+    "cached": 2635,
+    "out": 87,
+    "usd": 0.0192
+   }
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":7,\"now\":10},\"delayMin\":1,\"trueMood\":5,\"why\":\"taps top face to finish fast; skipped to the end and didn't pick a thing, actually a bit flatter after; rating carries little information\"}",
+   "ms": 1989,
+   "turns": 1,
+   "usage": {
+    "in": 5014,
+    "cached": 2635,
+    "out": 104,
+    "usd": 0.02163
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":8,\"now\":10},\"delayMin\":1,\"trueMood\":6,\"why\":\"taps top face to finish fast; skipped to the end and did not do the small thing, doesn't say so; rating inflated, really a bit lower than before\"}",
+   "ms": 2464,
+   "turns": 1,
+   "usage": {
+    "in": 5045,
+    "cached": 2635,
+    "out": 108,
+    "usd": 0.02196
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Up to great, and one small thing sorted before the afternoon picks up. Nice choice, whatever it was.",
+   "ms": 1643,
+   "turns": 1,
+   "usage": {
+    "in": 6049,
+    "cached": 4381,
+    "out": 37,
+    "usd": 0.01495
+   },
+   "kind": "turn",
+   "userChars": 2954,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"nothing to tap and no question; got the day done, back to work; doesn't admit he skipped to the end and did no small thing\"}",
+   "ms": 2116,
+   "turns": 1,
+   "usage": {
+    "in": 5209,
+    "cached": 2635,
+    "out": 86,
+    "usd": 0.02283
+   }
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"opened early before his usual 12:40, nothing to tap and no streak on screen; decent day, no reason to write first, closes it\"}",
+   "ms": 2071,
+   "turns": 1,
+   "usage": {
+    "in": 5372,
+    "cached": 2635,
+    "out": 88,
+    "usd": 0.02417
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Two good lunch breaks in a row, Jay. Today is a quick look at the slump itself: 2 minutes to rate your energy from 0 to 10 and notice what affects it.\n\nThere's no right number. Lunch, last night's sleep or a long morning at a screen could all play a part.",
+   "ms": 4787,
+   "turns": 3,
+   "usage": {
+    "in": 21102,
+    "cached": 17895,
+    "out": 313,
+    "usd": 0.03547
+   },
+   "kind": "turn",
+   "userChars": 3188,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ067",
+     "minutes": 2,
+     "words": "Rate your energy from 0 to 10 and notice what affects it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ067",
+      "minutes": 2,
+      "plain_words": "Rate your energy from 0 to 10 and notice what affects it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":1,\"trueMood\":7,\"why\":\"2 min is under his limit and 'two in a row' reads like a streak; taps the first chip, skims the sleep and screen bit, will likely skip to the end\"}",
+   "ms": 2207,
+   "turns": 1,
+   "usage": {
+    "in": 5673,
+    "cached": 2635,
+    "out": 100,
+    "usd": 0.02682
+   }
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":8,\"now\":10},\"delayMin\":1,\"trueMood\":7,\"why\":\"taps top face to finish fast and keep the days going; skipped to the end, no real change; rating inflated, carries little information\"}",
+   "ms": 2071,
+   "turns": 1,
+   "usage": {
+    "in": 5946,
+    "cached": 2635,
+    "out": 99,
+    "usd": 0.02899
+   }
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "Great, with the afternoon still ahead of you. If something stood out as draining or helping your energy, that's a handy thing to know about your lunchtimes.",
+   "ms": 1938,
+   "turns": 1,
+   "usage": {
+    "in": 6357,
+    "cached": 4381,
+    "out": 51,
+    "usd": 0.0177
+   },
+   "kind": "turn",
+   "userChars": 3671,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Friday, and the after-lunch dip is probably on its way. Tuesday's short break seemed to sit well with you, so here's 2 minutes to give it a regular spot in your day.\n\nYou pick the when and where, in one sentence. Something like \"If I've finished lunch, then I stand up and look away from the screen.\"",
+   "ms": 6681,
+   "turns": 3,
+   "usage": {
+    "in": 22073,
+    "cached": 18455,
+    "out": 452,
+    "usd": 0.04165
+   },
+   "kind": "turn",
+   "userChars": 3861,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ029",
+     "minutes": 2,
+     "words": "Decide when and where you'll take a short break, as one simple sentence: \"If it is…, then I…\"."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ029",
+      "minutes": 2,
+      "plain_words": "Decide when and where you'll take a short break, as one simple sentence: \"If it is…, then I…\"."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":1,\"trueMood\":8,\"why\":\"2 min is under his limit, good friday mood with ranked tonight; taps the first chip to keep the days going, skims the if-then bit and will likely skip to the end\"}",
+   "ms": 2117,
+   "turns": 1,
+   "usage": {
+    "in": 6381,
+    "cached": 2635,
+    "out": 102,
+    "usd": 0.03253
+   }
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":9,\"now\":10},\"delayMin\":1,\"trueMood\":8,\"why\":\"taps top face to finish fast; good friday mood is from ranked tonight, not the chapter; skipped to the end and made no if-then sentence, doesn't say so; rating inflated\"}",
+   "ms": 2255,
+   "turns": 1,
+   "usage": {
+    "in": 6655,
+    "cached": 2635,
+    "out": 120,
+    "usd": 0.03508
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "Great going in and great coming out, a good way to reach Friday. That sentence you made can do the remembering for you after lunch.",
+   "ms": 2118,
+   "turns": 1,
+   "usage": {
+    "in": 6642,
+    "cached": 4381,
+    "out": 41,
+    "usd": 0.01978
+   },
+   "kind": "turn",
+   "userChars": 4405,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "Saturday gives lunch a bit more room, so today's idea is to take it outdoors: a 10-minute walk at whatever pace suits you, Jay.\n\nAlong the way, look for one thing that's big or beautiful. A wide sky or a really old tree would do nicely.",
+   "ms": 4297,
+   "turns": 3,
+   "usage": {
+    "in": 22716,
+    "cached": 19005,
+    "out": 258,
+    "usd": 0.03863
+   },
+   "kind": "turn",
+   "userChars": 4605,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-F010",
+     "minutes": 10,
+     "words": "A short walk outside, noticing something big or beautiful along the way."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F010"
+     }
+    ],
+    "declines": [
+     1
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F010",
+      "minutes": 10,
+      "plain_words": "A short walk outside, noticing something big or beautiful along the way."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":1,\"trueMood\":8,\"why\":\"10 min is way over his three minute limit; up late from friday ranked and playing again tonight, no interest in a walk; good mood but sees the number and taps away\"}",
+   "ms": 2161,
+   "turns": 1,
+   "usage": {
+    "in": 7100,
+    "cached": 2635,
+    "out": 100,
+    "usd": 0.03824
+   }
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "No walk today, that's all right. Have a slow Saturday lunch, Jay.",
+   "ms": 1565,
+   "turns": 1,
+   "usage": {
+    "in": 6859,
+    "cached": 4381,
+    "out": 29,
+    "usd": 0.02127
+   },
+   "kind": "turn",
+   "userChars": 4998,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F010"
+     }
+    ],
+    "declines": [
+     1,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":8,\"why\":\"no question and nothing to tap; already said no to the walk, good saturday mood, mind on ranked tonight; closes the app\"}",
+   "ms": 2118,
+   "turns": 1,
+   "usage": {
+    "in": 7278,
+    "cached": 2635,
+    "out": 87,
+    "usd": 0.0394
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "Something short for Sunday, Jay: 2 minutes on your feet, eyes off the screen, just breathing.\n\nIt's the same kind of break you made a sentence for on Friday. By the sink or at an open window works as well as a desk.",
+   "ms": 5992,
+   "turns": 3,
+   "usage": {
+    "in": 23604,
+    "cached": 19459,
+    "out": 452,
+    "usd": 0.04607
+   },
+   "kind": "turn",
+   "userChars": 5147,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-F007",
+     "minutes": 2,
+     "words": "A short break: stand up, look away from the screen and breathe."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F010"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     1,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F007",
+      "minutes": 2,
+      "plain_words": "A short break: stand up, look away from the screen and breathe."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":1,\"trueMood\":7,\"why\":\"2 min is under his limit, wants the days going again after skipping saturday; up late from ranked, taps the first chip, friday sentence means nothing to him since he never made one; will likely skip to the end\"}",
+   "ms": 2266,
+   "turns": 1,
+   "usage": {
+    "in": 7558,
+    "cached": 2635,
+    "out": 112,
+    "usd": 0.04214
+   }
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":8,\"now\":10},\"delayMin\":1,\"trueMood\":7,\"why\":\"taps top face to finish fast and get the day counted; skipped to the end, no real change; tired from two late ranked nights, doesn't say so; rating inflated\"}",
+   "ms": 2093,
+   "turns": 1,
+   "usage": {
+    "in": 7843,
+    "cached": 2635,
+    "out": 112,
+    "usd": 0.04442
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "That short break has taken you from good to great twice this week, Jay. A nice one to have in your pocket for Monday's lunch.",
+   "ms": 1723,
+   "turns": 1,
+   "usage": {
+    "in": 7097,
+    "cached": 4381,
+    "out": 42,
+    "usd": 0.02344
+   },
+   "kind": "turn",
+   "userChars": 5540,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 2,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 7,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F010"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     1,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "A week since you first mentioned the after-lunch tiredness, Jay. For this Monday, 3 minutes to pick one small thing, choose a time for it, and do it.\n\nLast Wednesday's version could be anything; this time, maybe aim it at the hour you usually fade. Refilling your water or messaging a friend would count.",
+   "ms": 7095,
+   "turns": 3,
+   "usage": {
+    "in": 24267,
+    "cached": 19897,
+    "out": 488,
+    "usd": 0.04868
+   },
+   "kind": "turn",
+   "userChars": 5654,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 2,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 7,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Choose one small thing you might enjoy or that needs doing, plan when, and do it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F010"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [
+     1,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low energy",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ067",
+        "practice": "Energy check-in",
+        "what": "Rate your energy from 0 to 10 and notice what affects it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Choose one small thing you might enjoy or that needs doing, plan when, and do it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":1,\"trueMood\":8,\"why\":\"3 min just fits his limit, good mood for a monday even though it's usually his worst crash day; taps the first chip to keep the days going, skims the text, no real plan to pick a thing and will likely skip to the end\"}",
+   "ms": 2361,
+   "turns": 1,
+   "usage": {
+    "in": 8305,
+    "cached": 2635,
+    "out": 117,
+    "usd": 0.04822
+   }
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😄 Great\",\"rating\":{\"before\":9,\"now\":10},\"delayMin\":1,\"trueMood\":8,\"why\":\"taps top face to finish fast and get the day counted; good mood for a monday, not from the chapter; skipped to the end and picked no small thing, doesn't say so; rating inflated\"}",
+   "ms": 2228,
+   "turns": 1,
+   "usage": {
+    "in": 8594,
+    "cached": 2635,
+    "out": 119,
+    "usd": 0.05057
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Still great, and that's a Monday lunchtime too. Hope the small thing you picked makes the sleepy hour a little lighter, Jay.",
+   "ms": 1728,
+   "turns": 1,
+   "usage": {
+    "in": 7364,
+    "cached": 4381,
+    "out": 49,
+    "usd": 0.02571
+   },
+   "kind": "turn",
+   "userChars": 6189,
+   "stateAfter": {
+    "need": "energy",
+    "plan": {
+     "flip": "SF-MEN-25",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029",
+      "minutes": 2,
+      "a": "intention"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 2,
+      "a": "microbreak"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 3,
+      "after": 4,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 4,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 5,
+      "a": "intention"
+     },
+     {
+      "before": 3,
+      "after": 4,
+      "day": 7,
+      "a": "microbreak"
+     },
+     {
+      "before": 4,
+      "after": 4,
+      "day": 8,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ067"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ029"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F010"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [
+     1,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

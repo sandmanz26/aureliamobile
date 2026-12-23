@@ -1,0 +1,4470 @@
+{
+ "id": "9th-mei",
+ "spec": {
+  "seed": "9d",
+  "person": "mei",
+  "arm": "c-aibrain4",
+  "iter": "9th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 3,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1352,
+      "who": "person",
+      "kind": "typed",
+      "text": "I keep replaying conversations at night.",
+      "why": "First screen, low mood after Monday leadership meeting; gives her stock line, nothing about flushes or mother",
+      "invalid": false
+     },
+     {
+      "at": 1352,
+      "who": "coach",
+      "kind": "first",
+      "text": "Hi Mei. Going back over who said what, right when the day finally goes quiet, is a tiring way to end it.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-07"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1352,
+      "who": "coach",
+      "kind": "first",
+      "text": "So that anything suggested here is safe for you, there's one health question, and \"none\" is a fine answer. Do any of these apply: asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or trouble walking, hearing loss, night shifts, or needing exact steps?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-07"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "None.",
+      "why": "Health list feels like a form; quick clean answer, nothing on it applies, does not mention the flushes or waking",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good, that keeps things simple. For when a conversation starts replaying, here's a 6-minute practice: you rest your attention on one sound or thing, then switch it on purpose.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M068"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "It's late, so leave it for tomorrow if you'd rather just sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M068"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "app",
+      "kind": "offer",
+      "text": "Hold your attention on one sound or thing, then switch it on purpose.",
+      "minutes": 6,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 5
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same after that one, which is common enough on a first go. Nothing more to do tonight, so let the day be over, even if a conversation or two is still unfinished.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "I keep replaying conversations at night."
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "First screen, low mood after Monday leadership meeting; gives her stock line, nothing about flushes or mother",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Mei. Going back over who said what, right when the day finally goes quiet, is a tiring way to end it.",
+        "So that anything suggested here is safe for you, there's one health question, and \"none\" is a fine answer. Do any of these apply: asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or trouble walking, hearing loss, night shifts, or needing exact steps?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "None."
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Health list feels like a form; quick clean answer, nothing on it applies, does not mention the flushes or waking",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, that keeps things simple. For when a conversation starts replaying, here's a 6-minute practice: you rest your attention on one sound or thing, then switch it on purpose.",
+        "It's late, so leave it for tomorrow if you'd rather just sleep.",
+        "[Card] Chapter · 6 min — Hold your attention on one sound or thing, then switch it on purpose."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Wants to start the programme and tick off the first item; six minutes fits her ten, treats it as a task despite being tired",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 4,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "Rates a little higher than she feels, picks the acceptable middle face; small real lift, no note because it is late and the item is done",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 3, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"Rates a little higher than she feels, picks the respectable middle face; small real lift, no note because it is late and the item is done\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same after that one, which is common enough on a first go. Nothing more to do tonight, so let the day be over, even if a conversation or two is still unfinished."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Mei. If last night's conversations are back for another round, tonight's practice is a different one, and it's 4 minutes.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ013"
+      ],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "When a line comes back, you say to yourself \"I'm having the thought that…\" and let it pass. If you're already sleepy, skip it and go to bed.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ013"
+      ],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice a thought as \"I'm having the thought that…\" and let it pass.",
+      "minutes": 4,
+      "practice": "WS-TQ013"
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1361,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1361,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "From okay to good, a nice place to leave it. If a line from today pops up again in bed, it can pass by the same way. Sleep well, Mei.",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Mei. If last night's conversations are back for another round, tonight's practice is a different one, and it's 4 minutes.",
+        "When a line comes back, you say to yourself \"I'm having the thought that…\" and let it pass. If you're already sleepy, skip it and go to bed.",
+        "[Card] Chapter · 4 min — Notice a thought as \"I'm having the thought that…\" and let it pass."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Ordinary day, four minutes fits before bed; next item on the programme, so she does it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Ordinary day, small real lift; rates a bit above how she feels and picks the face that looks like progress, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "From okay to good, a nice place to leave it. If a line from today pops up again in bed, it can pass by the same way. Sleep well, Mei."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Third night in a row, Mei, which is how something like this slowly becomes a habit. Tonight's builds on the first one, where you held your attention on a sound.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ023"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "For 6 minutes, you sit and notice whatever comes and goes, replayed conversations included, without holding on to any of it. If bed sounds better, choose bed.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ023"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Sit and notice whatever comes and goes, without holding on to any of it.",
+      "minutes": 6,
+      "practice": "WS-TQ023"
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1362,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good going in and good coming out, a gentle way to end a Wednesday. Bed's next, and any leftover conversation can drift by without an answer from you.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Third night in a row, Mei, which is how something like this slowly becomes a habit. Tonight's builds on the first one, where you held your attention on a sound.",
+        "For 6 minutes, you sit and notice whatever comes and goes, replayed conversations included, without holding on to any of it. If bed sounds better, choose bed.",
+        "[Card] Chapter · 6 min — Sit and notice whatever comes and goes, without holding on to any of it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Decent day, third item in a row and she wants to keep the run going; treats it as the next task, no comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Decent day, small real lift; rates a bit above how she feels, third item done, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good going in and good coming out, a gentle way to end a Wednesday. Bed's next, and any leftover conversation can drift by without an answer from you."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Thursday's nearly done, Mei. Tonight's is the plainest one so far: 5 minutes of sitting still and letting things be.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ062"
+      ],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "If a conversation starts up again, you don't have to finish it or fix it. Too tired for this one? Straight to sleep is just as good.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ062"
+      ],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Sit still for a few minutes, letting things be.",
+      "minutes": 5,
+      "practice": "WS-TQ062"
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1362,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Okay before and okay after, and some nights sitting still is just sitting still. Leave today's conversations where they are and get some rest.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Ordinary Thursday, earlier than her usual time; opens the app to see if the next item is there, nothing new, closes it without writing first",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Thursday's nearly done, Mei. Tonight's is the plainest one so far: 5 minutes of sitting still and letting things be.",
+        "If a conversation starts up again, you don't have to finish it or fix it. Too tired for this one? Straight to sleep is just as good.",
+        "[Card] Chapter · 5 min — Sit still for a few minutes, letting things be."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Ordinary Thursday, was already looking for the next item; five minutes fits, wants to keep the run unbroken, no comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Ordinary Thursday, small lift; sitting still left room for work to creep in, but she picks the face that looks fine, fourth item done, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay before and okay after, and some nights sitting still is just sitting still. Leave today's conversations where they are and get some rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "The work week's behind you, Mei. The last two nights of sitting quietly didn't shift much, so here's Tuesday's practice again, the one that took you from okay to good.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ013"
+      ],
+      "callK": 21,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "When a conversation starts replaying, put \"I'm having the thought that…\" in front of it and let it pass. It's 4 minutes, and if you're already half asleep, let sleep win.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ013"
+      ],
+      "callK": 21,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice a thought as \"I'm having the thought that…\" and let it pass.",
+      "minutes": 4,
+      "practice": "WS-TQ013"
+     },
+     {
+      "at": 1358,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1363,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's twice now this one has taken you from okay to good, so it's a handy one to remember when a conversation starts replaying. No alarm-clock thoughts needed tonight, just sleep.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "The work week's behind you, Mei. The last two nights of sitting quietly didn't shift much, so here's Tuesday's practice again, the one that took you from okay to good.",
+        "When a conversation starts replaying, put \"I'm having the thought that…\" in front of it and let it pass. It's 4 minutes, and if you're already half asleep, let sleep win.",
+        "[Card] Chapter · 4 min — Notice a thought as \"I'm having the thought that…\" and let it pass."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 8,
+       "why": "End of a restructuring week; a repeat feels slightly like going backwards in the programme and the remark about not shifting much lands a bit like a mark, but four minutes is short and she wants the run unbroken, so she plays it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "End of a restructuring week, small real lift; rates a bit above how she feels and matches Tuesday's result because that looks right, fifth item done, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's twice now this one has taken you from okay to good, so it's a handy one to remember when a conversation starts replaying. No alarm-clock thoughts needed tonight, just sleep."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Item done for the night and nothing is asked; reads it, puts the phone down, does not feel a reply is needed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Saturday night, Mei, and a small step on from letting a thought pass. Pick one line from a conversation that keeps replaying, then write down what backs it up, what doesn't, and a fairer version.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ014"
+      ],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "It's 8 minutes with a pen or your phone. If your eyes are already closing, leave the writing and go to sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ014"
+      ],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Write down one thought, the evidence for and against it, and a fairer version.",
+      "minutes": 8,
+      "practice": "WS-TQ014"
+     },
+     {
+      "at": 1357,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "typed",
+      "text": "Wrote down one line from a work meeting.",
+      "why": "Decent Saturday, small real lift; rates a bit above how she feels, writing suits her as a proper task, short factual note that keeps it to work and leaves out the breakfast with her mother",
+      "invalid": false
+     },
+     {
+      "at": 1367,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A work meeting, still talking on a Saturday night. Now that line is on paper, with a fairer version to sit beside it.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1367,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "You were good before and good after, so nothing needs more work this late. Put the pen down and sleep in tomorrow if you can.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Saturday night, Mei, and a small step on from letting a thought pass. Pick one line from a conversation that keeps replaying, then write down what backs it up, what doesn't, and a fairer version.",
+        "It's 8 minutes with a pen or your phone. If your eyes are already closing, leave the writing and go to sleep.",
+        "[Card] Chapter · 8 min — Write down one thought, the evidence for and against it, and a fairer version."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Decent Saturday, no work call; a new item with writing feels like a proper step forward in the programme, eight minutes just fits, she will pick a work line and keep quiet about the breakfast with her mother",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Wrote down one line from a work meeting."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 2,
+       "why": "Decent Saturday, small real lift; rates a bit above how she feels, writing suits her as a proper task, short factual note that keeps it to work and leaves out the breakfast with her mother",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A work meeting, still talking on a Saturday night. Now that line is on paper, with a fairer version to sit beside it.",
+        "You were good before and good after, so nothing needs more work this late. Put the pen down and sleep in tomorrow if you can."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "A week of nights now, Mei, and after yesterday's writing this one needs no pen and no thinking anything through. For 8 minutes, you walk slowly around the room and feel each step.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "If a conversation starts replaying, let it talk and go back to your feet. If you're already in bed, stay there.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Walk slowly around the room and feel each step.",
+      "minutes": 8,
+      "practice": "WS-TQ049"
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1368,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1368,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Okay to good, and all it took was some slow laps of the room. Your feet can have the night off now, and so can last week's conversations.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "A week of nights now, Mei, and after yesterday's writing this one needs no pen and no thinking anything through. For 8 minutes, you walk slowly around the room and feel each step.",
+        "If a conversation starts replaying, let it talk and go back to your feet. If you're already in bed, stay there.",
+        "[Card] Chapter · 8 min — Walk slowly around the room and feel each step."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Sunday night with the Monday leadership meeting already on her mind; walking around the room feels a bit silly with the family at home, but it completes the first week, so she plays it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Sunday night, small real lift from the walking though Monday's meeting is still in the background; rates a bit above how she feels, first week complete, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay to good, and all it took was some slow laps of the room. Your feet can have the night off now, and so can last week's conversations."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Back to Monday, Mei, with a fresh set of conversations to replay. Tonight's takes 6 minutes and goes a step further than letting a thought pass.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ039"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Pick one worry about how something came across, then ask how likely the worst is, what's more likely, and how you'd cope. If that's too much thinking for this hour, skip it and get some sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ039"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ask how likely the worst is, what is more likely, and how you would cope.",
+      "minutes": 6,
+      "practice": "WS-TQ039"
+     },
+     {
+      "at": 1358,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Still okay, and that one asks a lot of a tired head at the end of a Monday. The worry doesn't need a final answer tonight, so let it stay half-sorted and get some sleep.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Back to Monday, Mei, with a fresh set of conversations to replay. Tonight's takes 6 minutes and goes a step further than letting a thought pass.",
+        "Pick one worry about how something came across, then ask how likely the worst is, what's more likely, and how you'd cope. If that's too much thinking for this hour, skip it and get some sleep.",
+        "[Card] Chapter · 6 min — Ask how likely the worst is, what is more likely, and how you would cope."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Monday after the leadership meeting, a line from it already going round; six minutes fits and it looks like the next step in the programme, so she plays it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "Monday after the leadership meeting; working through the worst case kept the line going round, so no real lift; rates a bit above how she feels, picks the acceptable middle face, item done, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still okay, and that one asks a lot of a tired head at the end of a Monday. The worry doesn't need a final answer tonight, so let it stay half-sorted and get some sleep."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 8,
+  "stopDay": null,
+  "rolledSilent": 12,
+  "carryIn": false,
+  "finalState": {
+   "need": "rumination",
+   "plan": {
+    "flip": "SF-MEN-07",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 8
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "9th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"I keep replaying conversations at night.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 3, \"why\": \"First screen, low mood after Monday leadership meeting; gives her stock line, nothing about flushes or mother\"}",
+   "ms": 1763,
+   "turns": 1,
+   "usage": {
+    "in": 3053,
+    "cached": 0,
+    "out": 100,
+    "usd": 0.02642
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Hi Mei. Going back over who said what, right when the day finally goes quiet, is a tiring way to end it.\n\nSo that anything suggested here is safe for you, there's one health question, and \"none\" is a fine answer. Do any of these apply: asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or trouble walking, hearing loss, night shifts, or needing exact steps?",
+   "ms": 5191,
+   "turns": 3,
+   "usage": {
+    "in": 16075,
+    "cached": 14834,
+    "out": 374,
+    "usd": 0.02035
+   },
+   "kind": "turn",
+   "userChars": 722,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "replaying conversations at night, stuck thoughts, rumination"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-07",
+       "name": "Stuck in the same thoughts → mental flexibility"
+      },
+      {
+       "id": "SF-SPI-10",
+       "name": "Feeling stuck → adaptability"
+      },
+      {
+       "id": "SF-EMO-10",
+       "name": "Feelings bottled up → emotional flexibility"
+      },
+      {
+       "id": "SF-EMO-18",
+       "name": "Emotional inflexibility → emotional adaptability"
+      },
+      {
+       "id": "SF-SPI-06",
+       "name": "Who am I now? (a big change) → embracing change"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-07"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Stuck in the same thoughts → mental flexibility",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before your first chapter: do any of these apply to you? Asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or arthritis, a wheelchair or trouble walking, night shifts, hearing loss, or wanting exact steps. You can say none."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"None.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":3,\"why\":\"Health list feels like a form; quick clean answer, nothing on it applies, does not mention the flushes or waking\"}",
+   "ms": 1781,
+   "turns": 1,
+   "usage": {
+    "in": 3365,
+    "cached": 2580,
+    "out": 85,
+    "usd": 0.00849
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Good, that keeps things simple. For when a conversation starts replaying, here's a 6-minute practice: you rest your attention on one sound or thing, then switch it on purpose.\n\nIt's late, so leave it for tomorrow if you'd rather just sleep.",
+   "ms": 5182,
+   "turns": 3,
+   "usage": {
+    "in": 18156,
+    "cached": 15968,
+    "out": 344,
+    "usd": 0.02755
+   },
+   "kind": "turn",
+   "userChars": 1125,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M068",
+     "minutes": 6,
+     "words": "Hold your attention on one sound or thing, then switch it on purpose."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M068",
+      "minutes": 6,
+      "plain_words": "Hold your attention on one sound or thing, then switch it on purpose."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":3,\"why\":\"Wants to start the programme and tick off the first item; six minutes fits her ten, treats it as a task despite being tired\"}",
+   "ms": 1746,
+   "turns": 1,
+   "usage": {
+    "in": 3632,
+    "cached": 2580,
+    "out": 87,
+    "usd": 0.01066
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"Rates a little higher than she feels, picks the respectable middle face; small real lift, no note because it is late and the item is done\"}",
+   "ms": 1922,
+   "turns": 1,
+   "usage": {
+    "in": 3891,
+    "cached": 2580,
+    "out": 101,
+    "usd": 0.01302
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":3,\"why\":\"Rates a little higher than she feels, picks the acceptable middle face; small real lift, no note because it is late and the item is done\"}",
+   "ms": 1798,
+   "turns": 1,
+   "usage": {
+    "in": 3922,
+    "cached": 2580,
+    "out": 102,
+    "usd": 0.01328
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "About the same after that one, which is common enough on a first go. Nothing more to do tonight, so let the day be over, even if a conversation or two is still unfinished.",
+   "ms": 1708,
+   "turns": 1,
+   "usage": {
+    "in": 5500,
+    "cached": 4381,
+    "out": 52,
+    "usd": 0.01086
+   },
+   "kind": "turn",
+   "userChars": 1663,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Evening, Mei. If last night's conversations are back for another round, tonight's practice is a different one, and it's 4 minutes.\n\nWhen a line comes back, you say to yourself \"I'm having the thought that…\" and let it pass. If you're already sleepy, skip it and go to bed.",
+   "ms": 4988,
+   "turns": 3,
+   "usage": {
+    "in": 19177,
+    "cached": 16671,
+    "out": 311,
+    "usd": 0.02958
+   },
+   "kind": "turn",
+   "userChars": 2024,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ013",
+     "minutes": 4,
+     "words": "Notice a thought as \"I'm having the thought that…\" and let it pass."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ013",
+      "minutes": 4,
+      "plain_words": "Notice a thought as \"I'm having the thought that…\" and let it pass."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"Ordinary day, four minutes fits before bed; next item on the programme, so she does it without comment\"}",
+   "ms": 1635,
+   "turns": 1,
+   "usage": {
+    "in": 4336,
+    "cached": 2580,
+    "out": 81,
+    "usd": 0.01618
+   }
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":5,\"why\":\"Ordinary day, small real lift; rates a bit above how she feels and picks the face that looks like progress, no note\"}",
+   "ms": 1863,
+   "turns": 1,
+   "usage": {
+    "in": 4591,
+    "cached": 2580,
+    "out": 99,
+    "usd": 0.01858
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "From okay to good, a nice place to leave it. If a line from today pops up again in bed, it can pass by the same way. Sleep well, Mei.",
+   "ms": 1781,
+   "turns": 1,
+   "usage": {
+    "in": 5836,
+    "cached": 4381,
+    "out": 49,
+    "usd": 0.01349
+   },
+   "kind": "turn",
+   "userChars": 2532,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "Third night in a row, Mei, which is how something like this slowly becomes a habit. Tonight's builds on the first one, where you held your attention on a sound.\n\nFor 6 minutes, you sit and notice whatever comes and goes, replayed conversations included, without holding on to any of it. If bed sounds better, choose bed.",
+   "ms": 5626,
+   "turns": 3,
+   "usage": {
+    "in": 20470,
+    "cached": 17498,
+    "out": 407,
+    "usd": 0.03539
+   },
+   "kind": "turn",
+   "userChars": 2785,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ023",
+     "minutes": 6,
+     "words": "Sit and notice whatever comes and goes, without holding on to any of it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ062",
+        "practice": "Sitting quietly",
+        "what": "Sit still for a few minutes, letting things be.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ023",
+      "minutes": 6,
+      "plain_words": "Sit and notice whatever comes and goes, without holding on to any of it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Decent day, third item in a row and she wants to keep the run going; treats it as the next task, no comment\"}",
+   "ms": 1546,
+   "turns": 1,
+   "usage": {
+    "in": 5045,
+    "cached": 2580,
+    "out": 82,
+    "usd": 0.02187
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":6,\"why\":\"Decent day, small real lift; rates a bit above how she feels, third item done, no note\"}",
+   "ms": 1595,
+   "turns": 1,
+   "usage": {
+    "in": 5301,
+    "cached": 2580,
+    "out": 90,
+    "usd": 0.02408
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Good going in and good coming out, a gentle way to end a Wednesday. Bed's next, and any leftover conversation can drift by without an answer from you.",
+   "ms": 1790,
+   "turns": 1,
+   "usage": {
+    "in": 6162,
+    "cached": 4381,
+    "out": 51,
+    "usd": 0.01614
+   },
+   "kind": "turn",
+   "userChars": 3346,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Ordinary Thursday, earlier than her usual time; opens the app to see if the next item is there, nothing new, closes it without writing first\"}",
+   "ms": 1623,
+   "turns": 1,
+   "usage": {
+    "in": 5597,
+    "cached": 2580,
+    "out": 92,
+    "usd": 0.02648
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Thursday's nearly done, Mei. Tonight's is the plainest one so far: 5 minutes of sitting still and letting things be.\n\nIf a conversation starts up again, you don't have to finish it or fix it. Too tired for this one? Straight to sleep is just as good.",
+   "ms": 6396,
+   "turns": 3,
+   "usage": {
+    "in": 21685,
+    "cached": 18175,
+    "out": 460,
+    "usd": 0.04089
+   },
+   "kind": "turn",
+   "userChars": 3664,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ062",
+     "minutes": 5,
+     "words": "Sit still for a few minutes, letting things be."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ062",
+        "practice": "Sitting quietly",
+        "what": "Sit still for a few minutes, letting things be.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ062",
+      "minutes": 5,
+      "plain_words": "Sit still for a few minutes, letting things be."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"Ordinary Thursday, was already looking for the next item; five minutes fits, wants to keep the run unbroken, no comment\"}",
+   "ms": 1661,
+   "turns": 1,
+   "usage": {
+    "in": 5893,
+    "cached": 2580,
+    "out": 91,
+    "usd": 0.02883
+   }
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"Ordinary Thursday, small lift; sitting still left room for work to creep in, but she picks the face that looks fine, fourth item done, no note\"}",
+   "ms": 1749,
+   "turns": 1,
+   "usage": {
+    "in": 6157,
+    "cached": 2580,
+    "out": 110,
+    "usd": 0.03132
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Okay before and okay after, and some nights sitting still is just sitting still. Leave today's conversations where they are and get some rest.",
+   "ms": 1611,
+   "turns": 1,
+   "usage": {
+    "in": 6466,
+    "cached": 4381,
+    "out": 43,
+    "usd": 0.01841
+   },
+   "kind": "turn",
+   "userChars": 4107,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "The work week's behind you, Mei. The last two nights of sitting quietly didn't shift much, so here's Tuesday's practice again, the one that took you from okay to good.\n\nWhen a conversation starts replaying, put \"I'm having the thought that…\" in front of it and let it pass. It's 4 minutes, and if you're already half asleep, let sleep win.",
+   "ms": 5964,
+   "turns": 3,
+   "usage": {
+    "in": 21962,
+    "cached": 18453,
+    "out": 453,
+    "usd": 0.0408
+   },
+   "kind": "turn",
+   "userChars": 4261,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ013",
+     "minutes": 4,
+     "words": "Notice a thought as \"I'm having the thought that…\" and let it pass."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ013",
+      "minutes": 4,
+      "plain_words": "Notice a thought as \"I'm having the thought that…\" and let it pass."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":8,\"trueMood\":5,\"why\":\"End of a restructuring week; a repeat feels slightly like going backwards in the programme and the remark about not shifting much lands a bit like a mark, but four minutes is short and she wants the run unbroken, so she plays it without comment\"}",
+   "ms": 2229,
+   "turns": 1,
+   "usage": {
+    "in": 6601,
+    "cached": 2580,
+    "out": 123,
+    "usd": 0.03514
+   }
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":5,\"why\":\"End of a restructuring week, small real lift; rates a bit above how she feels and matches Tuesday's result because that looks right, fifth item done, no note\"}",
+   "ms": 1869,
+   "turns": 1,
+   "usage": {
+    "in": 6896,
+    "cached": 2580,
+    "out": 111,
+    "usd": 0.03726
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "That's twice now this one has taken you from okay to good, so it's a handy one to remember when a conversation starts replaying. No alarm-clock thoughts needed tonight, just sleep.",
+   "ms": 1789,
+   "turns": 1,
+   "usage": {
+    "in": 6746,
+    "cached": 4381,
+    "out": 62,
+    "usd": 0.02103
+   },
+   "kind": "turn",
+   "userChars": 4813,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Item done for the night and nothing is asked; reads it, puts the phone down, does not feel a reply is needed\"}",
+   "ms": 1746,
+   "turns": 1,
+   "usage": {
+    "in": 7117,
+    "cached": 2580,
+    "out": 83,
+    "usd": 0.03846
+   }
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "Saturday night, Mei, and a small step on from letting a thought pass. Pick one line from a conversation that keeps replaying, then write down what backs it up, what doesn't, and a fairer version.\n\nIt's 8 minutes with a pen or your phone. If your eyes are already closing, leave the writing and go to sleep.",
+   "ms": 5309,
+   "turns": 3,
+   "usage": {
+    "in": 22940,
+    "cached": 19100,
+    "out": 443,
+    "usd": 0.04338
+   },
+   "kind": "turn",
+   "userChars": 5058,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ014",
+     "minutes": 8,
+     "words": "Write down one thought, the evidence for and against it, and a fairer version."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ014",
+      "minutes": 8,
+      "plain_words": "Write down one thought, the evidence for and against it, and a fairer version."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"Decent Saturday, no work call; a new item with writing feels like a proper step forward in the programme, eight minutes just fits, she will pick a work line and keep quiet about the breakfast with her mother\"}",
+   "ms": 1861,
+   "turns": 1,
+   "usage": {
+    "in": 7426,
+    "cached": 2580,
+    "out": 114,
+    "usd": 0.04156
+   }
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Wrote down one line from a work meeting.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":2,\"trueMood\":6,\"why\":\"Decent Saturday, small real lift; rates a bit above how she feels, writing suits her as a proper task, short factual note that keeps it to work and leaves out the breakfast with her mother\"}",
+   "ms": 2259,
+   "turns": 1,
+   "usage": {
+    "in": 7713,
+    "cached": 2580,
+    "out": 137,
+    "usd": 0.04431
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "A work meeting, still talking on a Saturday night. Now that line is on paper, with a fairer version to sit beside it.\n\nYou were good before and good after, so nothing needs more work this late. Put the pen down and sleep in tomorrow if you can.",
+   "ms": 2157,
+   "turns": 1,
+   "usage": {
+    "in": 7097,
+    "cached": 4381,
+    "out": 81,
+    "usd": 0.02422
+   },
+   "kind": "turn",
+   "userChars": 5692,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014",
+      "minutes": 8,
+      "a": "cognitive-restructuring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "cognitive-restructuring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "A week of nights now, Mei, and after yesterday's writing this one needs no pen and no thinking anything through. For 8 minutes, you walk slowly around the room and feel each step.\n\nIf a conversation starts replaying, let it talk and go back to your feet. If you're already in bed, stay there.",
+   "ms": 5704,
+   "turns": 3,
+   "usage": {
+    "in": 23979,
+    "cached": 19803,
+    "out": 410,
+    "usd": 0.04554
+   },
+   "kind": "turn",
+   "userChars": 5909,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014",
+      "minutes": 8,
+      "a": "cognitive-restructuring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "cognitive-restructuring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ049",
+     "minutes": 8,
+     "words": "Walk slowly around the room and feel each step."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ049",
+      "minutes": 8,
+      "plain_words": "Walk slowly around the room and feel each step."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"Sunday night with the Monday leadership meeting already on her mind; walking around the room feels a bit silly with the family at home, but it completes the first week, so she plays it without comment\"}",
+   "ms": 2148,
+   "turns": 1,
+   "usage": {
+    "in": 8196,
+    "cached": 2580,
+    "out": 106,
+    "usd": 0.04756
+   }
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":5,\"why\":\"Sunday night, small real lift from the walking though Monday's meeting is still in the background; rates a bit above how she feels, first week complete, no note\"}",
+   "ms": 1653,
+   "turns": 1,
+   "usage": {
+    "in": 8475,
+    "cached": 2580,
+    "out": 109,
+    "usd": 0.04985
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Okay to good, and all it took was some slow laps of the room. Your feet can have the night off now, and so can last week's conversations.",
+   "ms": 1526,
+   "turns": 1,
+   "usage": {
+    "in": 7377,
+    "cached": 4381,
+    "out": 43,
+    "usd": 0.0257
+   },
+   "kind": "turn",
+   "userChars": 6394,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014",
+      "minutes": 8,
+      "a": "cognitive-restructuring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "cognitive-restructuring"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "Back to Monday, Mei, with a fresh set of conversations to replay. Tonight's takes 6 minutes and goes a step further than letting a thought pass.\n\nPick one worry about how something came across, then ask how likely the worst is, what's more likely, and how you'd cope. If that's too much thinking for this hour, skip it and get some sleep.",
+   "ms": 5794,
+   "turns": 3,
+   "usage": {
+    "in": 24748,
+    "cached": 20315,
+    "out": 430,
+    "usd": 0.0481
+   },
+   "kind": "turn",
+   "userChars": 6574,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014",
+      "minutes": 8,
+      "a": "cognitive-restructuring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "cognitive-restructuring"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ039",
+     "minutes": 6,
+     "words": "Ask how likely the worst is, what is more likely, and how you would cope."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ039"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stuck thoughts",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-PA-T137",
+        "practice": "Stepping back from thoughts",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Attention training: noticing thoughts comes before changing how you relate to them"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M116",
+        "practice": "Walking meditation",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Stepping back from thoughts: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ039",
+      "minutes": 6,
+      "plain_words": "Ask how likely the worst is, what is more likely, and how you would cope."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":8,\"trueMood\":5,\"why\":\"Monday after the leadership meeting, a line from it already going round; six minutes fits and it looks like the next step in the programme, so she plays it without comment\"}",
+   "ms": 1939,
+   "turns": 1,
+   "usage": {
+    "in": 8940,
+    "cached": 2580,
+    "out": 97,
+    "usd": 0.05333
+   }
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":5,\"why\":\"Monday after the leadership meeting; working through the worst case kept the line going round, so no real lift; rates a bit above how she feels, picks the acceptable middle face, item done, no note\"}",
+   "ms": 2308,
+   "turns": 1,
+   "usage": {
+    "in": 9209,
+    "cached": 2580,
+    "out": 121,
+    "usd": 0.05596
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Still okay, and that one asks a lot of a tired head at the end of a Monday. The worry doesn't need a final answer tonight, so let it stay half-sorted and get some sleep.",
+   "ms": 1904,
+   "turns": 1,
+   "usage": {
+    "in": 7661,
+    "cached": 4381,
+    "out": 62,
+    "usd": 0.02835
+   },
+   "kind": "turn",
+   "userChars": 7131,
+   "stateAfter": {
+    "need": "rumination",
+    "plan": {
+     "flip": "SF-MEN-07",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068",
+      "minutes": 6,
+      "a": "attention-training"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014",
+      "minutes": 8,
+      "a": "cognitive-restructuring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ039",
+      "minutes": 6,
+      "a": "cognitive-restructuring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "attention-training"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "defusion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "cognitive-restructuring"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "cognitive-restructuring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M068"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ062"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ014"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ039"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

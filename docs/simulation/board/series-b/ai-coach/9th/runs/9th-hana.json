@@ -1,0 +1,5547 @@
+{
+ "id": "9th-hana",
+ "spec": {
+  "seed": "9d",
+  "person": "hana",
+  "arm": "c-aibrain4",
+  "iter": "9th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1383,
+      "who": "person",
+      "kind": "typed",
+      "text": "I feel lonely since I moved here",
+      "why": "First open after library, types her opening line, short and polite, nothing more yet",
+      "invalid": false
+     },
+     {
+      "at": 1383,
+      "who": "coach",
+      "kind": "first",
+      "text": "A new place can feel very quiet at this hour, Hana. We can take this in small steps, and nothing needs doing tonight.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-REL-01"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1383,
+      "who": "coach",
+      "kind": "first",
+      "text": "So that anything suggested here is safe for you, there's one health question, and \"none\" is a fine answer. Do you have anything like asthma, a heart condition, epilepsy, pain or trouble moving, pregnancy or a new baby, past trauma, a recent loss, severe low mood, hearing loss or night shifts, or do you prefer exact steps?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-REL-01"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1386,
+      "who": "person",
+      "kind": "typed",
+      "text": "None, I think",
+      "why": "Skims the long list, no known health issues, gives the short polite answer; tired after library",
+      "invalid": false
+     },
+     {
+      "at": 1386,
+      "who": "coach",
+      "kind": "message",
+      "text": "That's all that was needed, and if something comes to mind later, just mention it here.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1386,
+      "who": "coach",
+      "kind": "message",
+      "text": "Moving somewhere new and feeling lonely is a lot to carry at the end of a day. The first small step can be for another day, so let yourself rest now, Hana.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1389,
+      "who": "person",
+      "kind": "typed",
+      "text": "Oh okay",
+      "why": "Coach closed the evening gently; she gives a short polite acknowledgement, slightly unsure since nothing happened yet, and does not open up more",
+      "invalid": false
+     },
+     {
+      "at": 1389,
+      "who": "coach",
+      "kind": "message",
+      "text": "That may have sounded like being sent off to bed, sorry. If you'd rather talk a little about the move, or have something short and quiet for tonight, just say so.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1389,
+      "who": "coach",
+      "kind": "message",
+      "text": "And if you're tired, sleep is a good choice too.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "I feel lonely since I moved here"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "First open after library, types her opening line, short and polite, nothing more yet",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A new place can feel very quiet at this hour, Hana. We can take this in small steps, and nothing needs doing tonight.",
+        "So that anything suggested here is safe for you, there's one health question, and \"none\" is a fine answer. Do you have anything like asthma, a heart condition, epilepsy, pain or trouble moving, pregnancy or a new baby, past trauma, a recent loss, severe low mood, hearing loss or night shifts, or do you prefer exact steps?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "None, I think"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Skims the long list, no known health issues, gives the short polite answer; tired after library",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's all that was needed, and if something comes to mind later, just mention it here.",
+        "Moving somewhere new and feeling lonely is a lot to carry at the end of a day. The first small step can be for another day, so let yourself rest now, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Oh okay"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Coach closed the evening gently; she gives a short polite acknowledgement, slightly unsure since nothing happened yet, and does not open up more",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That may have sounded like being sent off to bed, sorry. If you'd rather talk a little about the move, or have something short and quiet for tonight, just say so.",
+        "And if you're tired, sleep is a good choice too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Just got back from library",
+      "why": "Ordinary weekday after library, a bit lonely, writes first in small bubbles; does not mention last night's silence or anything about classes",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Ate dinner alone again~",
+      "why": "Ordinary weekday after library, a bit lonely, writes first in small bubbles; does not mention last night's silence or anything about classes",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "A late one at the library, then dinner by yourself again. That \"again\" sounds like the tiring part, Hana.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ052"
+      ],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a quiet 5 minutes here if you'd like some company tonight: going back through one good memory, slowly and in detail. If you're too worn out, leave it and get some rest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ052"
+      ],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pick one good memory and go back through it slowly, in detail.",
+      "minutes": 5,
+      "practice": "WS-TQ052"
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1373,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1373,
+      "who": "person",
+      "kind": "typed",
+      "text": "Thought about dinner at home, it was nice~",
+      "why": "Rates a little higher than she feels, to be polite; small real lift from the memory, short note with a bit of homesickness under it",
+      "invalid": false
+     },
+     {
+      "at": 1373,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Dinner at home, that's a lovely one to go back to. Good that it left you with something nice this late in the day.",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1373,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Sleep well, Hana.",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1375,
+      "who": "person",
+      "kind": "typed",
+      "text": "Okay, good night~",
+      "why": "Coach closed the evening warmly; short polite goodnight, a little homesick but does not say it",
+      "invalid": false
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good night, Hana.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Just got back from library",
+        "Ate dinner alone again~"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Ordinary weekday after library, a bit lonely, writes first in small bubbles; does not mention last night's silence or anything about classes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A late one at the library, then dinner by yourself again. That \"again\" sounds like the tiring part, Hana.",
+        "There's a quiet 5 minutes here if you'd like some company tonight: going back through one good memory, slowly and in detail. If you're too worn out, leave it and get some rest.",
+        "[Card] Chapter · 5 min — Pick one good memory and go back through it slowly, in detail."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Felt noticed by the 'again', has about 15 minutes and it is short, so she taps yes quickly without writing anything; partly politeness, partly not wanting a silent evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Thought about dinner at home, it was nice~"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Rates a little higher than she feels, to be polite; small real lift from the memory, short note with a bit of homesickness under it",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Thought about dinner at home in Daegu 🥲\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"Rates a little higher than she feels to be polite; the memory was warm but also made her miss home, so only one short note\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Dinner at home, that's a lovely one to go back to. Good that it left you with something nice this late in the day.",
+        "Sleep well, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Okay, good night~"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Coach closed the evening warmly; short polite goodnight, a little homesick but does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good night, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Goodnights already exchanged, nothing left to answer; she puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1365,
+      "who": "person",
+      "kind": "typed",
+      "text": "Didn't really talk to anyone today",
+      "why": "Lower day, lonely after library, writes first because last night felt warm; keeps it short and does not mention classes",
+      "invalid": false
+     },
+     {
+      "at": 1365,
+      "who": "person",
+      "kind": "typed",
+      "text": "Library was so quiet 🥲",
+      "why": "Lower day, lonely after library, writes first because last night felt warm; keeps it short and does not mention classes",
+      "invalid": false
+     },
+     {
+      "at": 1365,
+      "who": "coach",
+      "kind": "message",
+      "text": "A whole day with hardly a word to anyone, and a silent library on top 🥲 is a lonely mix, Hana.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 1365,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you have 3 minutes in you, there's a small one here: pick one little thing you might enjoy tomorrow, and when you'll do it. If you're too tired, just let the day be over and sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 1365,
+      "who": "app",
+      "kind": "offer",
+      "text": "Choose one small thing you might enjoy tomorrow, and plan when you'll do it.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1369,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1374,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 4
+     },
+     {
+      "at": 1374,
+      "who": "person",
+      "kind": "typed",
+      "text": "Couldn't really think of something for tomorrow",
+      "why": "Planning something nice alone made tomorrow feel emptier; still rates about a point higher than she feels, to be polite, with a small honest note",
+      "invalid": false
+     },
+     {
+      "at": 1374,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Nothing came to mind, and that happens, especially after such a quiet day. It doesn't mean you did it wrong.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1374,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Tomorrow can stay blank for now. Rest well, Hana.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1378,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mm okay. Good night",
+      "why": "Still low after the chapter, but the reply was kind and did not push; short polite goodnight, does not say she feels a bit worse",
+      "invalid": false
+     },
+     {
+      "at": 1378,
+      "who": "coach",
+      "kind": "message",
+      "text": "Night, Hana. Hope sleep comes easily.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Didn't really talk to anyone today",
+        "Library was so quiet 🥲"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Lower day, lonely after library, writes first because last night felt warm; keeps it short and does not mention classes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A whole day with hardly a word to anyone, and a silent library on top 🥲 is a lonely mix, Hana.",
+        "If you have 3 minutes in you, there's a small one here: pick one little thing you might enjoy tomorrow, and when you'll do it. If you're too tired, just let the day be over and sleep.",
+        "[Card] Chapter · 3 min — Choose one small thing you might enjoy tomorrow, and plan when you'll do it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [
+        "Mm okay, 3 minutes is fine"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Low and tired, but it is short and the reply felt warm; taps yes partly from politeness, not really expecting to enjoy tomorrow",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Couldn't really think of something for tomorrow"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 4
+       },
+       "delayMin": 2,
+       "why": "Planning something nice alone made tomorrow feel emptier; still rates about a point higher than she feels, to be polite, with a small honest note",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Couldn't really think of anything for tomorrow\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":4},\"delayMin\":2,\"trueMood\":3,\"why\":\"Planning something nice for tomorrow made the empty day feel more obvious; rates about a point higher than she feels to be polite, but lets a small drop show\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Nothing came to mind, and that happens, especially after such a quiet day. It doesn't mean you did it wrong.",
+        "Tomorrow can stay blank for now. Rest well, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Mm okay. Good night"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Still low after the chapter, but the reply was kind and did not push; short polite goodnight, does not say she feels a bit worse",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Night, Hana. Hope sleep comes easily."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already said good night, nothing to answer; still a bit low, puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1380,
+      "who": "coach",
+      "kind": "open",
+      "text": "It's been a quiet few days, Hana, so tonight's idea has someone else in it. For 4 minutes, you silently wish yourself well, then someone you care about, maybe one of the people from that dinner at home.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1380,
+      "who": "coach",
+      "kind": "open",
+      "text": "There's nothing to think up or plan this time. If your eyes are already closing, skip it and let yourself sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1380,
+      "who": "app",
+      "kind": "offer",
+      "text": "Silently wish yourself well, then someone else, with a few kind phrases.",
+      "minutes": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "at": 1384,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1390,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1390,
+      "who": "person",
+      "kind": "typed",
+      "text": "Miss my mother a bit now 🥲",
+      "why": "Small real lift from thinking of her mother, mixed with homesickness; rates about a point higher than she feels, to be polite",
+      "invalid": false
+     },
+     {
+      "at": 1390,
+      "who": "person",
+      "kind": "typed",
+      "text": "But it was nice",
+      "why": "Small real lift from thinking of her mother, mixed with homesickness; rates about a point higher than she feels, to be polite",
+      "invalid": false
+     },
+     {
+      "at": 1390,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Missing her and it being nice, both at once 🥲 That can happen when you wish someone well from far away.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1390,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "If you feel like it, tell her tomorrow that you thought of her tonight. For now, get cosy and let the day go, Hana.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1393,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mm maybe~ she will ask when I'm coming home again 😅",
+      "why": "Warm reply that remembered her mother; half agrees politely, lets slip the usual question from the calls, then closes the night because she is tired",
+      "invalid": false
+     },
+     {
+      "at": 1393,
+      "who": "person",
+      "kind": "typed",
+      "text": "Good night",
+      "why": "Warm reply that remembered her mother; half agrees politely, lets slip the usual question from the calls, then closes the night because she is tired",
+      "invalid": false
+     },
+     {
+      "at": 1393,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, of course she will 😅 Sounds like a mum who'd love having you back at that dinner table.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1393,
+      "who": "coach",
+      "kind": "message",
+      "text": "Night night, Hana.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "It's been a quiet few days, Hana, so tonight's idea has someone else in it. For 4 minutes, you silently wish yourself well, then someone you care about, maybe one of the people from that dinner at home.",
+        "There's nothing to think up or plan this time. If your eyes are already closing, skip it and let yourself sleep.",
+        "[Card] Chapter · 4 min — Silently wish yourself well, then someone else, with a few kind phrases."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [
+        "Okay, maybe my mother~"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Still low and tired after library, but the dinner at home was remembered and there is nothing to plan; taps yes with a few words, a bit homesick and does not say so",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Miss my mother a bit now 🥲",
+        "But it was nice"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "Small real lift from thinking of her mother, mixed with homesickness; rates about a point higher than she feels, to be polite",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Miss her a bit now 🥲\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":5,\"why\":\"Thinking of her mother was warm and a little homesick; small real lift, rates about a point high to be polite, note stays short\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Missing her and it being nice, both at once 🥲 That can happen when you wish someone well from far away.",
+        "If you feel like it, tell her tomorrow that you thought of her tonight. For now, get cosy and let the day go, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Mm maybe~ she will ask when I'm coming home again 😅",
+        "Good night"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Warm reply that remembered her mother; half agrees politely, lets slip the usual question from the calls, then closes the night because she is tired",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, of course she will 😅 Sounds like a mum who'd love having you back at that dinner table.",
+        "Night night, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already said good night and the coach closed warmly; the dinner table line makes her a bit homesick, she puts the phone down without answering",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Finally Friday, but weekend is kind of long for me",
+      "why": "Ordinary mood, weekend dread starting; writes first and lets slip that she turned down an invitation, laughs it off, does not mention classes",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Classmate asked me to eat together today, I said I'm tired 😅",
+      "why": "Ordinary mood, weekend dread starting; writes first and lets slip that she turned down an invitation, laughs it off, does not mention classes",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "Saying you're tired after a whole week is fair 😅 And it was one no to one dinner, so the door is probably still open.",
+      "why": [
+       "practices_for"
+      ],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "If the weekend starts to feel long, you could text them something like \"Was tired on Friday, want to eat together this weekend?\" That can wait for daylight, so just rest now.",
+      "why": [
+       "practices_for"
+      ],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 1369,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mm maybe~ I'll see tomorrow",
+      "why": "Half agrees to be polite, relieved it was not made a big thing, but already finds a reason not to text; slower reply because a yes is not certain",
+      "invalid": false
+     },
+     {
+      "at": 1369,
+      "who": "person",
+      "kind": "typed",
+      "text": "Maybe they already have plans",
+      "why": "Half agrees to be polite, relieved it was not made a big thing, but already finds a reason not to text; slower reply because a yes is not certain",
+      "invalid": false
+     },
+     {
+      "at": 1369,
+      "who": "coach",
+      "kind": "message",
+      "text": "They might, yeah. Even then, they'd know you'd like to eat together another day, and that's not a bad thing for a classmate to know.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1369,
+      "who": "coach",
+      "kind": "message",
+      "text": "Seeing how you feel tomorrow sounds good. Nothing to decide tonight, so enjoy it being Friday and sleep in if you can.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1372,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mm okay, I will sleep in~",
+      "why": "Relieved there is no pressure to text the classmate; picks up only the easy part about sleeping in, stays vague about the invitation, short because she is tired",
+      "invalid": false
+     },
+     {
+      "at": 1372,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good, no library and no alarm tomorrow~ Enjoy the slow morning, Hana.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Finally Friday, but weekend is kind of long for me",
+        "Classmate asked me to eat together today, I said I'm tired 😅"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Ordinary mood, weekend dread starting; writes first and lets slip that she turned down an invitation, laughs it off, does not mention classes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Saying you're tired after a whole week is fair 😅 And it was one no to one dinner, so the door is probably still open.",
+        "If the weekend starts to feel long, you could text them something like \"Was tired on Friday, want to eat together this weekend?\" That can wait for daylight, so just rest now."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Mm maybe~ I'll see tomorrow",
+        "Maybe they already have plans"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Half agrees to be polite, relieved it was not made a big thing, but already finds a reason not to text; slower reply because a yes is not certain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "They might, yeah. Even then, they'd know you'd like to eat together another day, and that's not a bad thing for a classmate to know.",
+        "Seeing how you feel tomorrow sounds good. Nothing to decide tonight, so enjoy it being Friday and sleep in if you can."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Mm okay, I will sleep in~"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Relieved there is no pressure to text the classmate; picks up only the easy part about sleeping in, stays vague about the invitation, short because she is tired",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, no library and no alarm tomorrow~ Enjoy the slow morning, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach closed the night warmly and asked nothing; she already said she will sleep in, so she puts the phone down, weekend still a bit on her mind",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Slept in, then called home today 🙂",
+      "why": "Slightly better day after sleeping in and the Saturday call home; writes first, admits lightly that she did not text the classmate, does not say Sunday is on her mind",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Didn't text the classmate though~",
+      "why": "Slightly better day after sleeping in and the Saturday call home; writes first, admits lightly that she did not text the classmate, does not say Sunday is on her mind",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "A lie-in and a call home, that's a nice Saturday 🙂 And the classmate text has no deadline, another day works just as well.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ051"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like, there's a quiet 4 minutes here to slow down and enjoy one good moment from today, maybe a bit of that call. If you're sleepy, skip it and drift off.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ051"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "app",
+      "kind": "offer",
+      "text": "Slow down and fully enjoy one good moment from today, like the call home.",
+      "minutes": 4,
+      "practice": "WS-TQ051"
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1373,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1373,
+      "who": "person",
+      "kind": "typed",
+      "text": "My mother was laughing on the call, I thought about that~",
+      "why": "No real change from the chapter; rates about a point higher than she feels, to be polite; short note about the call, does not say Sunday is on her mind",
+      "invalid": false
+     },
+     {
+      "at": 1373,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Her laughing is a lovely bit of the day to end up on~ Let that be the last thing tonight, Hana.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1375,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mm okay, good night~",
+      "why": "Coach closed the night warmly with the call; short polite goodnight, Sunday is a bit on her mind but she does not say it",
+      "invalid": false
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good night, Hana~",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Slept in, then called home today 🙂",
+        "Didn't text the classmate though~"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Slightly better day after sleeping in and the Saturday call home; writes first, admits lightly that she did not text the classmate, does not say Sunday is on her mind",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"Slept until 11 haha\",\"Called home today, told my mother everything is fine~\",\"Didn't text the classmate yet 😅\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Slightly better day after sleeping in and the Saturday call home; writes first, lets slip the 'everything is fine' line and that she avoided texting, does not mention classes or dread of Sunday\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A lie-in and a call home, that's a nice Saturday 🙂 And the classmate text has no deadline, another day works just as well.",
+        "If you'd like, there's a quiet 4 minutes here to slow down and enjoy one good moment from today, maybe a bit of that call. If you're sleepy, skip it and drift off.",
+        "[Card] Chapter · 4 min — Slow down and fully enjoy one good moment from today, like the call home."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Slightly better day, relieved the classmate text was not pushed; it is short and about the call home, so she taps yes quickly without writing, also putting off thinking about Sunday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "My mother was laughing on the call, I thought about that~"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "No real change from the chapter; rates about a point higher than she feels, to be polite; short note about the call, does not say Sunday is on her mind",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Her laughing is a lovely bit of the day to end up on~ Let that be the last thing tonight, Hana."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Mm okay, good night~"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Coach closed the night warmly with the call; short polite goodnight, Sunday is a bit on her mind but she does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good night, Hana~"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Goodnights already exchanged, nothing to answer; she puts the phone down, Sunday a little on her mind",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Sunday is always so long",
+      "why": "Longest day of the week but mood is fairly steady after yesterday's call; writes first, plays it down a little, does not mention classes or the classmate",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "But it was okay today, just stayed in my room mostly~",
+      "why": "Longest day of the week but mood is fairly steady after yesterday's call; writes first, plays it down a little, does not mention classes or the classmate",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "Long and okay, both at once~ A day in your room can be a rest too, even if the hours go slowly.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F26"
+      ],
+      "callK": 49,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a quiet 4 minutes here if you'd like it: note a few specific things from this week you're grateful for, even tiny ones. If you're sleepy, leave it and let Sunday be over, Hana.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F26"
+      ],
+      "callK": 49,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "app",
+      "kind": "offer",
+      "text": "Note a few specific things from this week you're grateful for, small ones count.",
+      "minutes": 4,
+      "practice": "WS-F26"
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1373,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1373,
+      "who": "person",
+      "kind": "typed",
+      "text": "Wrote my mother laughing, and sleeping in haha",
+      "why": "No real change from the chapter; rates about a point higher than she feels, to be polite; short note with two small things from Saturday, does not mention the classmate or classes",
+      "invalid": false
+     },
+     {
+      "at": 1373,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Haha, sleeping in earned its spot on that list~ And that laugh made it in two nights in a row 🙂",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1373,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Sunday's nearly over now, so get comfy and sleep well.",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1375,
+      "who": "person",
+      "kind": "typed",
+      "text": "Haha okay, good night~",
+      "why": "Coach remembered the laugh from yesterday and closed the night warmly; short easy goodnight, relieved Sunday is almost over, says nothing about the week ahead",
+      "invalid": false
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sleep tight, Hana 🙂",
+      "why": [],
+      "callK": 54,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Sunday is always so long",
+        "But it was okay today, just stayed in my room mostly~"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Longest day of the week but mood is fairly steady after yesterday's call; writes first, plays it down a little, does not mention classes or the classmate",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Long and okay, both at once~ A day in your room can be a rest too, even if the hours go slowly.",
+        "There's a quiet 4 minutes here if you'd like it: note a few specific things from this week you're grateful for, even tiny ones. If you're sleepy, leave it and let Sunday be over, Hana.",
+        "[Card] Chapter · 4 min — Note a few specific things from this week you're grateful for, small ones count."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [
+        "Okay, tiny ones~"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Steady mood, Sunday almost over and it is short; taps yes quickly with a couple of words, partly politeness, partly to fill the quiet before bed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Wrote my mother laughing, and sleeping in haha"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "No real change from the chapter; rates about a point higher than she feels, to be polite; short note with two small things from Saturday, does not mention the classmate or classes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Haha, sleeping in earned its spot on that list~ And that laugh made it in two nights in a row 🙂",
+        "Sunday's nearly over now, so get comfy and sleep well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Haha okay, good night~"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Coach remembered the laugh from yesterday and closed the night warmly; short easy goodnight, relieved Sunday is almost over, says nothing about the week ahead",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sleep tight, Hana 🙂"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Goodnights already exchanged and nothing was asked; she puts the phone down, relieved Sunday is over",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Monday was better than I thought~",
+      "why": "Better mood now the weekend is over; writes first, short and light, does not mention classes or the classmate",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "person",
+      "kind": "typed",
+      "text": "Library again, but I felt okay 🙂",
+      "why": "Better mood now the weekend is over; writes first, short and light, does not mention classes or the classmate",
+      "invalid": false
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "Same library, but a kinder Monday 🙂 Nice that it surprised you a little.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ057"
+      ],
+      "callK": 57,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tonight's idea is 6 minutes of writing a thank-you to someone who helped you, and you can send it or keep it to yourself. If bed sounds better, go with bed, Hana.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ057"
+      ],
+      "callK": 57,
+      "safety": null
+     },
+     {
+      "at": 1364,
+      "who": "app",
+      "kind": "offer",
+      "text": "Write a short thank-you to someone who helped you. Sending it is up to you.",
+      "minutes": 6,
+      "practice": "WS-TQ057"
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1375,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 7
+     },
+     {
+      "at": 1375,
+      "who": "person",
+      "kind": "typed",
+      "text": "Wrote to my mother, but I didn't send it 😅",
+      "why": "Writing the thank-you stirred some homesickness and a little guilt about her parents paying, so a small dip; still rates about a point higher than she feels, only says she did not send it",
+      "invalid": false
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Haha, a secret letter to your mum 😅 It still counts, and it can stay just yours.",
+      "why": [],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Off to bed with you, Hana, Monday turned out alright.",
+      "why": [],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1377,
+      "who": "person",
+      "kind": "typed",
+      "text": "Haha okay, good night~",
+      "why": "Coach was light about the unsent letter and closed the night; quick easy goodnight, does not say the letter made her a bit homesick",
+      "invalid": false
+     },
+     {
+      "at": 1377,
+      "who": "coach",
+      "kind": "message",
+      "text": "Night, Hana~ Sleep in a little if Tuesday lets you.",
+      "why": [],
+      "callK": 63,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Monday was better than I thought~",
+        "Library again, but I felt okay 🙂"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Better mood now the weekend is over; writes first, short and light, does not mention classes or the classmate",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Same library, but a kinder Monday 🙂 Nice that it surprised you a little.",
+        "Tonight's idea is 6 minutes of writing a thank-you to someone who helped you, and you can send it or keep it to yourself. If bed sounds better, go with bed, Hana.",
+        "[Card] Chapter · 6 min — Write a short thank-you to someone who helped you. Sending it is up to you."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Good mood and some energy left after library; six minutes fits before bed and sending is optional, so she taps yes without typing, probably thinking of her mother",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Wrote to my mother, but I didn't send it 😅"
+       ],
+       "rating": {
+        "before": 8,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "Writing the thank-you stirred some homesickness and a little guilt about her parents paying, so a small dip; still rates about a point higher than she feels, only says she did not send it",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Wrote to my mother, but I didn't send it 😅\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":8,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"Writing thanks to her mother stirred some guilt about her parents paying, so mood dips a little; rates about a point higher than she feels, laughs off not sending it and does not say why\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Haha, a secret letter to your mum 😅 It still counts, and it can stay just yours.",
+        "Off to bed with you, Hana, Monday turned out alright."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Haha okay, good night~"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Coach was light about the unsent letter and closed the night; quick easy goodnight, does not say the letter made her a bit homesick",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Night, Hana~ Sleep in a little if Tuesday lets you."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already said good night and nothing was asked; the sleeping in line touches a little on Tuesday, but she does not say anything and puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 6,
+  "stopDay": null,
+  "rolledSilent": 2,
+  "carryIn": false,
+  "finalState": {
+   "need": "connection",
+   "plan": {
+    "flip": "SF-REL-01",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 6
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "9th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"I feel lonely since I moved here\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 3, \"trueMood\": 5, \"why\": \"First open after library, types her opening line, short and polite, nothing more yet\"}",
+   "ms": 1754,
+   "turns": 1,
+   "usage": {
+    "in": 3217,
+    "cached": 0,
+    "out": 87,
+    "usd": 0.02747
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "A new place can feel very quiet at this hour, Hana. We can take this in small steps, and nothing needs doing tonight.\n\nSo that anything suggested here is safe for you, there's one health question, and \"none\" is a fine answer. Do you have anything like asthma, a heart condition, epilepsy, pain or trouble moving, pregnancy or a new baby, past trauma, a recent loss, severe low mood, hearing loss or night shifts, or do you prefer exact steps?",
+   "ms": 5832,
+   "turns": 3,
+   "usage": {
+    "in": 16140,
+    "cached": 14880,
+    "out": 370,
+    "usd": 0.02043
+   },
+   "kind": "turn",
+   "userChars": 756,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "lonely since moving to a new place, wanting to feel connected"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-24",
+       "name": "Disconnection → reconnection"
+      },
+      {
+       "id": "SF-REL-01",
+       "name": "Loneliness → connection"
+      },
+      {
+       "id": "SF-REL-06",
+       "name": "No one to talk to → supportive environment"
+      },
+      {
+       "id": "SF-REL-09",
+       "name": "Out of step with family and friends → connection"
+      },
+      {
+       "id": "SF-REL-19",
+       "name": "Emotional dispiritedness and spiritual disconnection → reconnection"
+      },
+      {
+       "id": "SF-SPI-09",
+       "name": "Cut off from community or faith → belonging"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-REL-01"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Loneliness → connection",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before your first chapter: do any of these apply to you? Asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or arthritis, a wheelchair or trouble walking, night shifts, hearing loss, or wanting exact steps. You can say none."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"None, I think\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"Skims the long list, no known health issues, gives the short polite answer; tired after library\"}",
+   "ms": 2002,
+   "turns": 1,
+   "usage": {
+    "in": 3521,
+    "cached": 2744,
+    "out": 79,
+    "usd": 0.00834
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "That's all that was needed, and if something comes to mind later, just mention it here.\n\nMoving somewhere new and feeling lonely is a lot to carry at the end of a day. The first small step can be for another day, so let yourself rest now, Hana.",
+   "ms": 3412,
+   "turns": 1,
+   "usage": {
+    "in": 5285,
+    "cached": 4381,
+    "out": 242,
+    "usd": 0.01294
+   },
+   "kind": "turn",
+   "userChars": 1183,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Oh okay\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"Coach closed the evening gently; she gives a short polite acknowledgement, slightly unsure since nothing happened yet, and does not open up more\"}",
+   "ms": 2287,
+   "turns": 1,
+   "usage": {
+    "in": 3728,
+    "cached": 2744,
+    "out": 100,
+    "usd": 0.01041
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "That may have sounded like being sent off to bed, sorry. If you'd rather talk a little about the move, or have something short and quiet for tonight, just say so.\n\nAnd if you're tired, sleep is a good choice too.",
+   "ms": 3139,
+   "turns": 1,
+   "usage": {
+    "in": 5394,
+    "cached": 4381,
+    "out": 208,
+    "usd": 0.01313
+   },
+   "kind": "turn",
+   "userChars": 1467,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Just got back from library\",\"Ate dinner alone again~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"Ordinary weekday after library, a bit lonely, writes first in small bubbles; does not mention last night's silence or anything about classes\"}",
+   "ms": 2233,
+   "turns": 1,
+   "usage": {
+    "in": 4053,
+    "cached": 2744,
+    "out": 109,
+    "usd": 0.01319
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "A late one at the library, then dinner by yourself again. That \"again\" sounds like the tiring part, Hana.\n\nThere's a quiet 5 minutes here if you'd like some company tonight: going back through one good memory, slowly and in detail. If you're too worn out, leave it and get some rest.",
+   "ms": 5326,
+   "turns": 3,
+   "usage": {
+    "in": 19303,
+    "cached": 16713,
+    "out": 387,
+    "usd": 0.03178
+   },
+   "kind": "turn",
+   "userChars": 1930,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ052",
+     "minutes": 5,
+     "words": "Pick one good memory and go back through it slowly, in detail."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ052",
+      "minutes": 5,
+      "plain_words": "Pick one good memory and go back through it slowly, in detail."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"Felt noticed by the 'again', has about 15 minutes and it is short, so she taps yes quickly without writing anything; partly politeness, partly not wanting a silent evening\"}",
+   "ms": 2431,
+   "turns": 1,
+   "usage": {
+    "in": 4353,
+    "cached": 2744,
+    "out": 107,
+    "usd": 0.01555
+   }
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Thought about dinner at home in Daegu 🥲\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"Rates a little higher than she feels to be polite; the memory was warm but also made her miss home, so only one short note\"}",
+   "ms": 2529,
+   "turns": 1,
+   "usage": {
+    "in": 4634,
+    "cached": 2744,
+    "out": 117,
+    "usd": 0.018
+   }
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Thought about dinner at home, it was nice~\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates a little higher than she feels, to be polite; small real lift from the memory, short note with a bit of homesickness under it\"}",
+   "ms": 2049,
+   "turns": 1,
+   "usage": {
+    "in": 4665,
+    "cached": 2744,
+    "out": 118,
+    "usd": 0.01827
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Dinner at home, that's a lovely one to go back to. Good that it left you with something nice this late in the day.\n\nSleep well, Hana.",
+   "ms": 1687,
+   "turns": 1,
+   "usage": {
+    "in": 5838,
+    "cached": 4381,
+    "out": 48,
+    "usd": 0.01348
+   },
+   "kind": "turn",
+   "userChars": 2570,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Okay, good night~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":2,\"trueMood\":5,\"why\":\"Coach closed the evening warmly; short polite goodnight, a little homesick but does not say it\"}",
+   "ms": 2039,
+   "turns": 1,
+   "usage": {
+    "in": 4851,
+    "cached": 2744,
+    "out": 86,
+    "usd": 0.01912
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Good night, Hana.",
+   "ms": 1298,
+   "turns": 1,
+   "usage": {
+    "in": 5873,
+    "cached": 4381,
+    "out": 10,
+    "usd": 0.013
+   },
+   "kind": "turn",
+   "userChars": 2664,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Goodnights already exchanged, nothing left to answer; she puts the phone down\"}",
+   "ms": 2305,
+   "turns": 1,
+   "usage": {
+    "in": 4997,
+    "cached": 2744,
+    "out": 74,
+    "usd": 0.02004
+   }
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Didn't really talk to anyone today\",\"Library was so quiet 🥲\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Lower day, lonely after library, writes first because last night felt warm; keeps it short and does not mention classes\"}",
+   "ms": 2306,
+   "turns": 1,
+   "usage": {
+    "in": 5149,
+    "cached": 2744,
+    "out": 107,
+    "usd": 0.02192
+   }
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "A whole day with hardly a word to anyone, and a silent library on top 🥲 is a lonely mix, Hana.\n\nIf you have 3 minutes in you, there's a small one here: pick one little thing you might enjoy tomorrow, and when you'll do it. If you're too tired, just let the day be over and sleep.",
+   "ms": 5639,
+   "turns": 3,
+   "usage": {
+    "in": 20475,
+    "cached": 17479,
+    "out": 373,
+    "usd": 0.0349
+   },
+   "kind": "turn",
+   "userChars": 2902,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Choose one small thing you might enjoy tomorrow, and plan when you'll do it."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Choose one small thing you might enjoy tomorrow, and plan when you'll do it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Mm okay, 3 minutes is fine\"],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Low and tired, but it is short and the reply felt warm; taps yes partly from politeness, not really expecting to enjoy tomorrow\"}",
+   "ms": 2438,
+   "turns": 1,
+   "usage": {
+    "in": 5466,
+    "cached": 2744,
+    "out": 111,
+    "usd": 0.02454
+   }
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Couldn't really think of anything for tomorrow\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":4},\"delayMin\":2,\"trueMood\":3,\"why\":\"Planning something nice for tomorrow made the empty day feel more obvious; rates about a point higher than she feels to be polite, but lets a small drop show\"}",
+   "ms": 2543,
+   "turns": 1,
+   "usage": {
+    "in": 5751,
+    "cached": 2744,
+    "out": 128,
+    "usd": 0.02716
+   }
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Couldn't really think of something for tomorrow\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":4},\"delayMin\":2,\"trueMood\":4,\"why\":\"Planning something nice alone made tomorrow feel emptier; still rates about a point higher than she feels, to be polite, with a small honest note\"}",
+   "ms": 2198,
+   "turns": 1,
+   "usage": {
+    "in": 5782,
+    "cached": 2744,
+    "out": 123,
+    "usd": 0.0273
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Nothing came to mind, and that happens, especially after such a quiet day. It doesn't mean you did it wrong.\n\nTomorrow can stay blank for now. Rest well, Hana.",
+   "ms": 1730,
+   "turns": 1,
+   "usage": {
+    "in": 6265,
+    "cached": 4381,
+    "out": 64,
+    "usd": 0.01722
+   },
+   "kind": "turn",
+   "userChars": 3556,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Mm okay. Good night\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Still low after the chapter, but the reply was kind and did not push; short polite goodnight, does not say she feels a bit worse\"}",
+   "ms": 2299,
+   "turns": 1,
+   "usage": {
+    "in": 5989,
+    "cached": 2744,
+    "out": 98,
+    "usd": 0.02846
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Night, Hana. Hope sleep comes easily.",
+   "ms": 1434,
+   "turns": 1,
+   "usage": {
+    "in": 6320,
+    "cached": 4381,
+    "out": 20,
+    "usd": 0.01678
+   },
+   "kind": "turn",
+   "userChars": 3675,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Already said good night, nothing to answer; still a bit low, puts the phone down\"}",
+   "ms": 1866,
+   "turns": 1,
+   "usage": {
+    "in": 6157,
+    "cached": 2744,
+    "out": 73,
+    "usd": 0.0293
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "It's been a quiet few days, Hana, so tonight's idea has someone else in it. For 4 minutes, you silently wish yourself well, then someone you care about, maybe one of the people from that dinner at home.\n\nThere's nothing to think up or plan this time. If your eyes are already closing, skip it and let yourself sleep.",
+   "ms": 5709,
+   "turns": 3,
+   "usage": {
+    "in": 21851,
+    "cached": 18399,
+    "out": 399,
+    "usd": 0.03925
+   },
+   "kind": "turn",
+   "userChars": 3862,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 4,
+     "words": "Silently wish yourself well, then someone else, with a few kind phrases."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ012",
+      "minutes": 4,
+      "plain_words": "Silently wish yourself well, then someone else, with a few kind phrases."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Okay, maybe my mother~\"],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Still low and tired after library, but the dinner at home was remembered and there is nothing to plan; taps yes with a few words, a bit homesick and does not say so\"}",
+   "ms": 2518,
+   "turns": 1,
+   "usage": {
+    "in": 6436,
+    "cached": 2744,
+    "out": 112,
+    "usd": 0.03232
+   }
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Miss her a bit now 🥲\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":5,\"why\":\"Thinking of her mother was warm and a little homesick; small real lift, rates about a point high to be polite, note stays short\"}",
+   "ms": 2276,
+   "turns": 1,
+   "usage": {
+    "in": 6721,
+    "cached": 2744,
+    "out": 114,
+    "usd": 0.03464
+   }
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Miss my mother a bit now 🥲\",\"But it was nice\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":4,\"why\":\"Small real lift from thinking of her mother, mixed with homesickness; rates about a point higher than she feels, to be polite\"}",
+   "ms": 2137,
+   "turns": 1,
+   "usage": {
+    "in": 6752,
+    "cached": 2744,
+    "out": 123,
+    "usd": 0.03506
+   }
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "Missing her and it being nice, both at once 🥲 That can happen when you wish someone well from far away.\n\nIf you feel like it, tell her tomorrow that you thought of her tonight. For now, get cosy and let the day go, Hana.",
+   "ms": 1945,
+   "turns": 1,
+   "usage": {
+    "in": 6699,
+    "cached": 4381,
+    "out": 78,
+    "usd": 0.02097
+   },
+   "kind": "turn",
+   "userChars": 4544,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Mm maybe~ she will ask when I'm coming home again 😅\",\"Good night\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":4,\"why\":\"Warm reply that remembered her mother; half agrees politely, lets slip the usual question from the calls, then closes the night because she is tired\"}",
+   "ms": 2465,
+   "turns": 1,
+   "usage": {
+    "in": 6972,
+    "cached": 2744,
+    "out": 119,
+    "usd": 0.03674
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "Ha, of course she will 😅 Sounds like a mum who'd love having you back at that dinner table.\n\nNight night, Hana.",
+   "ms": 1366,
+   "turns": 1,
+   "usage": {
+    "in": 6807,
+    "cached": 4381,
+    "out": 45,
+    "usd": 0.02118
+   },
+   "kind": "turn",
+   "userChars": 4829,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Already said good night and the coach closed warmly; the dinner table line makes her a bit homesick, she puts the phone down without answering\"}",
+   "ms": 2228,
+   "turns": 1,
+   "usage": {
+    "in": 7186,
+    "cached": 2744,
+    "out": 89,
+    "usd": 0.03786
+   }
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Finally Friday, but weekend is kind of long for me\",\"Classmate asked me to eat together today, I said I'm tired 😅\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"Ordinary mood, weekend dread starting; writes first and lets slip that she turned down an invitation, laughs it off, does not mention classes\"}",
+   "ms": 2647,
+   "turns": 1,
+   "usage": {
+    "in": 7351,
+    "cached": 2744,
+    "out": 137,
+    "usd": 0.04014
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Saying you're tired after a whole week is fair 😅 And it was one no to one dinner, so the door is probably still open.\n\nIf the weekend starts to feel long, you could text them something like \"Was tired on Friday, want to eat together this weekend?\" That can wait for daylight, so just rest now.",
+   "ms": 5552,
+   "turns": 2,
+   "usage": {
+    "in": 15168,
+    "cached": 11328,
+    "out": 395,
+    "usd": 0.04087
+   },
+   "kind": "turn",
+   "userChars": 5146,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Mm maybe~ I'll see tomorrow\",\"Maybe they already have plans\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":5,\"why\":\"Half agrees to be polite, relieved it was not made a big thing, but already finds a reason not to text; slower reply because a yes is not certain\"}",
+   "ms": 2526,
+   "turns": 1,
+   "usage": {
+    "in": 7633,
+    "cached": 2744,
+    "out": 121,
+    "usd": 0.04207
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "They might, yeah. Even then, they'd know you'd like to eat together another day, and that's not a bad thing for a classmate to know.\n\nSeeing how you feel tomorrow sounds good. Nothing to decide tonight, so enjoy it being Friday and sleep in if you can.",
+   "ms": 2176,
+   "turns": 1,
+   "usage": {
+    "in": 7089,
+    "cached": 4381,
+    "out": 94,
+    "usd": 0.02441
+   },
+   "kind": "turn",
+   "userChars": 5493,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Mm okay, I will sleep in~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"Relieved there is no pressure to text the classmate; picks up only the easy part about sleeping in, stays vague about the invitation, short because she is tired\"}",
+   "ms": 2540,
+   "turns": 1,
+   "usage": {
+    "in": 7897,
+    "cached": 2744,
+    "out": 110,
+    "usd": 0.04396
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Good, no library and no alarm tomorrow~ Enjoy the slow morning, Hana.",
+   "ms": 1447,
+   "turns": 1,
+   "usage": {
+    "in": 7207,
+    "cached": 4381,
+    "out": 34,
+    "usd": 0.02416
+   },
+   "kind": "turn",
+   "userChars": 5777,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Coach closed the night warmly and asked nothing; she already said she will sleep in, so she puts the phone down, weekend still a bit on her mind\"}",
+   "ms": 2117,
+   "turns": 1,
+   "usage": {
+    "in": 8089,
+    "cached": 2744,
+    "out": 95,
+    "usd": 0.0452
+   }
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Slept until 11 haha\",\"Called home today, told my mother everything is fine~\",\"Didn't text the classmate yet 😅\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Slightly better day after sleeping in and the Saturday call home; writes first, lets slip the 'everything is fine' line and that she avoided texting, does not mention classes or dread of Sunday\"}",
+   "ms": 2955,
+   "turns": 1,
+   "usage": {
+    "in": 8261,
+    "cached": 2744,
+    "out": 151,
+    "usd": 0.0477
+   }
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Slept in, then called home today 🙂\",\"Didn't text the classmate though~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Slightly better day after sleeping in and the Saturday call home; writes first, admits lightly that she did not text the classmate, does not say Sunday is on her mind\"}",
+   "ms": 2724,
+   "turns": 1,
+   "usage": {
+    "in": 8294,
+    "cached": 2744,
+    "out": 126,
+    "usd": 0.04746
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "A lie-in and a call home, that's a nice Saturday 🙂 And the classmate text has no deadline, another day works just as well.\n\nIf you'd like, there's a quiet 4 minutes here to slow down and enjoy one good moment from today, maybe a bit of that call. If you're sleepy, skip it and drift off.",
+   "ms": 5707,
+   "turns": 3,
+   "usage": {
+    "in": 24731,
+    "cached": 20313,
+    "out": 436,
+    "usd": 0.0481
+   },
+   "kind": "turn",
+   "userChars": 6072,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ051",
+     "minutes": 4,
+     "words": "Slow down and fully enjoy one good moment from today, like the call home."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ051",
+      "minutes": 4,
+      "plain_words": "Slow down and fully enjoy one good moment from today, like the call home."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":6,\"why\":\"Slightly better day, relieved the classmate text was not pushed; it is short and about the call home, so she taps yes quickly without writing, also putting off thinking about Sunday\"}",
+   "ms": 2319,
+   "turns": 1,
+   "usage": {
+    "in": 8592,
+    "cached": 2744,
+    "out": 105,
+    "usd": 0.04942
+   }
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"My mother was laughing on the call, I thought about that~\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"No real change from the chapter; rates about a point higher than she feels, to be polite; short note about the call, does not say Sunday is on her mind\"}",
+   "ms": 2304,
+   "turns": 1,
+   "usage": {
+    "in": 8870,
+    "cached": 2744,
+    "out": 125,
+    "usd": 0.05205
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "Her laughing is a lovely bit of the day to end up on~ Let that be the last thing tonight, Hana.",
+   "ms": 1467,
+   "turns": 1,
+   "usage": {
+    "in": 7611,
+    "cached": 4381,
+    "out": 39,
+    "usd": 0.02749
+   },
+   "kind": "turn",
+   "userChars": 6717,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Mm okay, good night~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":2,\"trueMood\":6,\"why\":\"Coach closed the night warmly with the call; short polite goodnight, Sunday is a bit on her mind but she does not say it\"}",
+   "ms": 2081,
+   "turns": 1,
+   "usage": {
+    "in": 9083,
+    "cached": 2744,
+    "out": 98,
+    "usd": 0.05321
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Good night, Hana~",
+   "ms": 1424,
+   "turns": 1,
+   "usage": {
+    "in": 7631,
+    "cached": 4381,
+    "out": 10,
+    "usd": 0.02707
+   },
+   "kind": "turn",
+   "userChars": 6752,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Goodnights already exchanged, nothing to answer; she puts the phone down, Sunday a little on her mind\"}",
+   "ms": 2046,
+   "turns": 1,
+   "usage": {
+    "in": 9240,
+    "cached": 2744,
+    "out": 84,
+    "usd": 0.05419
+   }
+  },
+  {
+   "k": 48,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Sunday is always so long\",\"But it was okay today, just stayed in my room mostly~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Longest day of the week but mood is fairly steady after yesterday's call; writes first, plays it down a little, does not mention classes or the classmate\"}",
+   "ms": 2274,
+   "turns": 1,
+   "usage": {
+    "in": 9401,
+    "cached": 2744,
+    "out": 122,
+    "usd": 0.05624
+   }
+  },
+  {
+   "k": 49,
+   "role": "coach",
+   "text": "Long and okay, both at once~ A day in your room can be a rest too, even if the hours go slowly.\n\nThere's a quiet 4 minutes here if you'd like it: note a few specific things from this week you're grateful for, even tiny ones. If you're sleepy, leave it and let Sunday be over, Hana.",
+   "ms": 5391,
+   "turns": 3,
+   "usage": {
+    "in": 25900,
+    "cached": 21101,
+    "out": 437,
+    "usd": 0.05133
+   },
+   "kind": "turn",
+   "userChars": 6951,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F26",
+     "minutes": 4,
+     "words": "Note a few specific things from this week you're grateful for, small ones count."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F26",
+      "minutes": 4,
+      "plain_words": "Note a few specific things from this week you're grateful for, small ones count."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 50,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Okay, tiny ones~\"],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":6,\"why\":\"Steady mood, Sunday almost over and it is short; taps yes quickly with a couple of words, partly politeness, partly to fill the quiet before bed\"}",
+   "ms": 2429,
+   "turns": 1,
+   "usage": {
+    "in": 9723,
+    "cached": 2744,
+    "out": 111,
+    "usd": 0.05859
+   }
+  },
+  {
+   "k": 51,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Wrote my mother laughing, and sleeping in haha\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"No real change from the chapter; rates about a point higher than she feels, to be polite; short note with two small things from Saturday, does not mention the classmate or classes\"}",
+   "ms": 2435,
+   "turns": 1,
+   "usage": {
+    "in": 10007,
+    "cached": 2744,
+    "out": 132,
+    "usd": 0.06128
+   }
+  },
+  {
+   "k": 52,
+   "role": "coach",
+   "text": "Haha, sleeping in earned its spot on that list~ And that laugh made it in two nights in a row 🙂\n\nSunday's nearly over now, so get comfy and sleep well.",
+   "ms": 1834,
+   "turns": 1,
+   "usage": {
+    "in": 7987,
+    "cached": 4381,
+    "out": 62,
+    "usd": 0.03096
+   },
+   "kind": "turn",
+   "userChars": 7565,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26",
+      "minutes": 4,
+      "a": "gratitude"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "gratitude"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 53,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Haha okay, good night~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":2,\"trueMood\":6,\"why\":\"Coach remembered the laugh from yesterday and closed the night warmly; short easy goodnight, relieved Sunday is almost over, says nothing about the week ahead\"}",
+   "ms": 2335,
+   "turns": 1,
+   "usage": {
+    "in": 10251,
+    "cached": 2744,
+    "out": 112,
+    "usd": 0.06284
+   }
+  },
+  {
+   "k": 54,
+   "role": "coach",
+   "text": "Sleep tight, Hana 🙂",
+   "ms": 1402,
+   "turns": 1,
+   "usage": {
+    "in": 8036,
+    "cached": 4381,
+    "out": 16,
+    "usd": 0.03043
+   },
+   "kind": "turn",
+   "userChars": 7684,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26",
+      "minutes": 4,
+      "a": "gratitude"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "gratitude"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 55,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Goodnights already exchanged and nothing was asked; she puts the phone down, relieved Sunday is over\"}",
+   "ms": 2240,
+   "turns": 1,
+   "usage": {
+    "in": 10428,
+    "cached": 2744,
+    "out": 83,
+    "usd": 0.06367
+   }
+  },
+  {
+   "k": 56,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Monday was better than I thought~\",\"Library again, but I felt okay 🙂\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Better mood now the weekend is over; writes first, short and light, does not mention classes or the classmate\"}",
+   "ms": 2555,
+   "turns": 1,
+   "usage": {
+    "in": 10587,
+    "cached": 2744,
+    "out": 105,
+    "usd": 0.06538
+   }
+  },
+  {
+   "k": 57,
+   "role": "coach",
+   "text": "Same library, but a kinder Monday 🙂 Nice that it surprised you a little.\n\nTonight's idea is 6 minutes of writing a thank-you to someone who helped you, and you can send it or keep it to yourself. If bed sounds better, go with bed, Hana.",
+   "ms": 4894,
+   "turns": 3,
+   "usage": {
+    "in": 26940,
+    "cached": 21791,
+    "out": 349,
+    "usd": 0.05251
+   },
+   "kind": "turn",
+   "userChars": 7864,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26",
+      "minutes": 4,
+      "a": "gratitude"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "gratitude"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ057",
+     "minutes": 6,
+     "words": "Write a short thank-you to someone who helped you. Sending it is up to you."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ057"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Loneliness and connection",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Choose one small thing you might enjoy or that needs doing, plan when, and do it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "One small contact: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ057",
+        "practice": "A thank-you letter",
+        "what": "Write to someone who helped you, and maybe send it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Savouring: the same skill, taken a step further now the first version is familiar",
+        "caution": "Small effects; do not push it on someone very low.",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ057",
+      "minutes": 6,
+      "plain_words": "Write a short thank-you to someone who helped you. Sending it is up to you."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 58,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":7,\"why\":\"Good mood and some energy left after library; six minutes fits before bed and sending is optional, so she taps yes without typing, probably thinking of her mother\"}",
+   "ms": 2220,
+   "turns": 1,
+   "usage": {
+    "in": 10906,
+    "cached": 2744,
+    "out": 97,
+    "usd": 0.06778
+   }
+  },
+  {
+   "k": 59,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Wrote to my mother, but I didn't send it 😅\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":8,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"Writing thanks to her mother stirred some guilt about her parents paying, so mood dips a little; rates about a point higher than she feels, laughs off not sending it and does not say why\"}",
+   "ms": 2517,
+   "turns": 1,
+   "usage": {
+    "in": 11175,
+    "cached": 2744,
+    "out": 140,
+    "usd": 0.07079
+   }
+  },
+  {
+   "k": 60,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Wrote to my mother, but I didn't send it 😅\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":8,\"now\":7},\"delayMin\":2,\"trueMood\":7,\"why\":\"Writing the thank-you stirred some homesickness and a little guilt about her parents paying, so a small dip; still rates about a point higher than she feels, only says she did not send it\"}",
+   "ms": 2484,
+   "turns": 1,
+   "usage": {
+    "in": 11206,
+    "cached": 2744,
+    "out": 138,
+    "usd": 0.071
+   }
+  },
+  {
+   "k": 61,
+   "role": "coach",
+   "text": "Haha, a secret letter to your mum 😅 It still counts, and it can stay just yours.\n\nOff to bed with you, Hana, Monday turned out alright.",
+   "ms": 1717,
+   "turns": 1,
+   "usage": {
+    "in": 8391,
+    "cached": 4381,
+    "out": 55,
+    "usd": 0.03405
+   },
+   "kind": "turn",
+   "userChars": 8434,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26",
+      "minutes": 4,
+      "a": "gratitude"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ057",
+      "minutes": 6,
+      "a": "gratitude"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "gratitude"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "gratitude"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ057"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 62,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Haha okay, good night~\"],\"chip\":\"\",\"rating\":null,\"delayMin\":2,\"trueMood\":7,\"why\":\"Coach was light about the unsent letter and closed the night; quick easy goodnight, does not say the letter made her a bit homesick\"}",
+   "ms": 2122,
+   "turns": 1,
+   "usage": {
+    "in": 11417,
+    "cached": 2744,
+    "out": 99,
+    "usd": 0.0719
+   }
+  },
+  {
+   "k": 63,
+   "role": "coach",
+   "text": "Night, Hana~ Sleep in a little if Tuesday lets you.",
+   "ms": 1559,
+   "turns": 1,
+   "usage": {
+    "in": 8433,
+    "cached": 4381,
+    "out": 27,
+    "usd": 0.03382
+   },
+   "kind": "turn",
+   "userChars": 8540,
+   "stateAfter": {
+    "need": "connection",
+    "plan": {
+     "flip": "SF-REL-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052",
+      "minutes": 5,
+      "a": "savouring"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012",
+      "minutes": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051",
+      "minutes": 4,
+      "a": "savouring"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26",
+      "minutes": 4,
+      "a": "gratitude"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ057",
+      "minutes": 6,
+      "a": "gratitude"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "savouring"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "loving-kindness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "savouring"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "gratitude"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "gratitude"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ052"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ051"
+     },
+     {
+      "day": 7,
+      "practice": "WS-F26"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ057"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 64,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Already said good night and nothing was asked; the sleeping in line touches a little on Tuesday, but she does not say anything and puts the phone down\"}",
+   "ms": 2203,
+   "turns": 1,
+   "usage": {
+    "in": 11591,
+    "cached": 2744,
+    "out": 93,
+    "usd": 0.07318
+   }
+  }
+ ]
+}

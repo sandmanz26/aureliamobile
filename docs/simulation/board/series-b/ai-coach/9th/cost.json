@@ -1,0 +1,1244 @@
+{
+ "note": "9d’s cost method: characters ÷ 4; the system prompt, tool definitions and user message re-sent once per tool round; “cached” reads the fixed prefix at 10% of the input price (an assumption). Chat only.",
+ "tiers": [
+  {
+   "id": "small",
+   "inPerM": 0.1,
+   "outPerM": 0.5
+  },
+  {
+   "id": "mid",
+   "inPerM": 2,
+   "outPerM": 10
+  },
+  {
+   "id": "top",
+   "inPerM": 4,
+   "outPerM": 20
+  }
+ ],
+ "target": 4.98,
+ "flipChapters": 16,
+ "runs": {
+  "9th-maya": {
+   "replies": 23,
+   "chapters": 3,
+   "tokens": {
+    "in": 164178,
+    "out": 1592,
+    "cachedIn": 128077,
+    "defs": 30186,
+    "sys": 82563
+   },
+   "measured": {
+    "in": 271325,
+    "out": 4502
+   },
+   "perReply": {
+    "in": 7138,
+    "out": 69,
+    "systemPrompt": 3590,
+    "toolDefinitions": 1312
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00075,
+     "perChapter": 0.0057,
+     "perStateFlip": 0.092,
+     "shareOfTarget": 0.0184
+    },
+    "mid": {
+     "perReply": 0.01497,
+     "perChapter": 0.1148,
+     "perStateFlip": 1.836,
+     "shareOfTarget": 0.3687
+    },
+    "top": {
+     "perReply": 0.02994,
+     "perChapter": 0.2295,
+     "perStateFlip": 3.672,
+     "shareOfTarget": 0.7374
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00025,
+     "perChapter": 0.0019,
+     "perStateFlip": 0.03,
+     "shareOfTarget": 0.0061
+    },
+    "mid": {
+     "perReply": 0.00495,
+     "perChapter": 0.0379,
+     "perStateFlip": 0.607,
+     "shareOfTarget": 0.1218
+    },
+    "top": {
+     "perReply": 0.00989,
+     "perChapter": 0.0758,
+     "perStateFlip": 1.213,
+     "shareOfTarget": 0.2436
+    }
+   }
+  },
+  "9th-ken": {
+   "replies": 24,
+   "chapters": 4,
+   "tokens": {
+    "in": 193918,
+    "out": 1833,
+    "cachedIn": 147946,
+    "defs": 34056,
+    "sys": 93148
+   },
+   "measured": {
+    "in": 313458,
+    "out": 5131
+   },
+   "perReply": {
+    "in": 8080,
+    "out": 76,
+    "systemPrompt": 3881,
+    "toolDefinitions": 1419
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00085,
+     "perChapter": 0.0051,
+     "perStateFlip": 0.081,
+     "shareOfTarget": 0.0163
+    },
+    "mid": {
+     "perReply": 0.01692,
+     "perChapter": 0.1015,
+     "perStateFlip": 1.625,
+     "shareOfTarget": 0.3262
+    },
+    "top": {
+     "perReply": 0.03385,
+     "perChapter": 0.2031,
+     "perStateFlip": 3.249,
+     "shareOfTarget": 0.6525
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00029,
+     "perChapter": 0.0017,
+     "perStateFlip": 0.028,
+     "shareOfTarget": 0.0056
+    },
+    "mid": {
+     "perReply": 0.00583,
+     "perChapter": 0.035,
+     "perStateFlip": 0.559,
+     "shareOfTarget": 0.1123
+    },
+    "top": {
+     "perReply": 0.01166,
+     "perChapter": 0.0699,
+     "perStateFlip": 1.119,
+     "shareOfTarget": 0.2247
+    }
+   }
+  },
+  "9th-daniel": {
+   "replies": 26,
+   "chapters": 7,
+   "tokens": {
+    "in": 221044,
+    "out": 2218,
+    "cachedIn": 165209,
+    "defs": 37152,
+    "sys": 101616
+   },
+   "measured": {
+    "in": 358590,
+    "out": 6519
+   },
+   "perReply": {
+    "in": 8502,
+    "out": 85,
+    "systemPrompt": 3908,
+    "toolDefinitions": 1429
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00089,
+     "perChapter": 0.0033,
+     "perStateFlip": 0.053,
+     "shareOfTarget": 0.0107
+    },
+    "mid": {
+     "perReply": 0.01786,
+     "perChapter": 0.0663,
+     "perStateFlip": 1.061,
+     "shareOfTarget": 0.2131
+    },
+    "top": {
+     "perReply": 0.03571,
+     "perChapter": 0.1326,
+     "perStateFlip": 2.122,
+     "shareOfTarget": 0.4262
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00032,
+     "perChapter": 0.0012,
+     "perStateFlip": 0.019,
+     "shareOfTarget": 0.0038
+    },
+    "mid": {
+     "perReply": 0.00642,
+     "perChapter": 0.0238,
+     "perStateFlip": 0.381,
+     "shareOfTarget": 0.0766
+    },
+    "top": {
+     "perReply": 0.01284,
+     "perChapter": 0.0477,
+     "perStateFlip": 0.763,
+     "shareOfTarget": 0.1532
+    }
+   }
+  },
+  "9th-marcus": {
+   "replies": 18,
+   "chapters": 4,
+   "tokens": {
+    "in": 137352,
+    "out": 1273,
+    "cachedIn": 112532,
+    "defs": 26316,
+    "sys": 71978
+   },
+   "measured": {
+    "in": 227740,
+    "out": 4061
+   },
+   "perReply": {
+    "in": 7631,
+    "out": 71,
+    "systemPrompt": 3999,
+    "toolDefinitions": 1462
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.0008,
+     "perChapter": 0.0036,
+     "perStateFlip": 0.057,
+     "shareOfTarget": 0.0115
+    },
+    "mid": {
+     "perReply": 0.01597,
+     "perChapter": 0.0719,
+     "perStateFlip": 1.15,
+     "shareOfTarget": 0.2309
+    },
+    "top": {
+     "perReply": 0.03194,
+     "perChapter": 0.1437,
+     "perStateFlip": 2.299,
+     "shareOfTarget": 0.4617
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00024,
+     "perChapter": 0.0011,
+     "perStateFlip": 0.017,
+     "shareOfTarget": 0.0034
+    },
+    "mid": {
+     "perReply": 0.00472,
+     "perChapter": 0.0212,
+     "perStateFlip": 0.34,
+     "shareOfTarget": 0.0682
+    },
+    "top": {
+     "perReply": 0.00943,
+     "perChapter": 0.0424,
+     "perStateFlip": 0.679,
+     "shareOfTarget": 0.1363
+    }
+   }
+  },
+  "9th-elif": {
+   "replies": 32,
+   "chapters": 0,
+   "tokens": {
+    "in": 162377,
+    "out": 2040,
+    "cachedIn": 92512,
+    "defs": 24768,
+    "sys": 67744
+   },
+   "measured": {
+    "in": 263964,
+    "out": 4285
+   },
+   "perReply": {
+    "in": 5074,
+    "out": 64,
+    "systemPrompt": 2117,
+    "toolDefinitions": 774
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00054,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.01079,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.02157,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.00558,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.01116,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  },
+  "9th-lola": {
+   "replies": 19,
+   "chapters": 6,
+   "tokens": {
+    "in": 156607,
+    "out": 1496,
+    "cachedIn": 124816,
+    "defs": 28638,
+    "sys": 78329
+   },
+   "measured": {
+    "in": 254433,
+    "out": 4820
+   },
+   "perReply": {
+    "in": 8242,
+    "out": 79,
+    "systemPrompt": 4123,
+    "toolDefinitions": 1507
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00086,
+     "perChapter": 0.0027,
+     "perStateFlip": 0.044,
+     "shareOfTarget": 0.0088
+    },
+    "mid": {
+     "perReply": 0.01727,
+     "perChapter": 0.0547,
+     "perStateFlip": 0.875,
+     "shareOfTarget": 0.1757
+    },
+    "top": {
+     "perReply": 0.03454,
+     "perChapter": 0.1094,
+     "perStateFlip": 1.75,
+     "shareOfTarget": 0.3515
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00027,
+     "perChapter": 0.0009,
+     "perStateFlip": 0.014,
+     "shareOfTarget": 0.0028
+    },
+    "mid": {
+     "perReply": 0.00545,
+     "perChapter": 0.0173,
+     "perStateFlip": 0.276,
+     "shareOfTarget": 0.0554
+    },
+    "top": {
+     "perReply": 0.0109,
+     "perChapter": 0.0345,
+     "perStateFlip": 0.552,
+     "shareOfTarget": 0.1108
+    }
+   }
+  },
+  "9th-rafi": {
+   "replies": 14,
+   "chapters": 0,
+   "tokens": {
+    "in": 96334,
+    "out": 1070,
+    "cachedIn": 79574,
+    "defs": 19350,
+    "sys": 52925
+   },
+   "measured": {
+    "in": 161107,
+    "out": 4086
+   },
+   "perReply": {
+    "in": 6881,
+    "out": 76,
+    "systemPrompt": 3780,
+    "toolDefinitions": 1382
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00073,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.01453,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.02905,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00021,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.0043,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.00859,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  },
+  "9th-grace": {
+   "replies": 28,
+   "chapters": 0,
+   "tokens": {
+    "in": 140385,
+    "out": 1882,
+    "cachedIn": 94262,
+    "defs": 24768,
+    "sys": 67744
+   },
+   "measured": {
+    "in": 230184,
+    "out": 6773
+   },
+   "perReply": {
+    "in": 5014,
+    "out": 67,
+    "systemPrompt": 2419,
+    "toolDefinitions": 885
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00053,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.0107,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.0214,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00023,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.00464,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.00928,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  },
+  "9th-tomas": {
+   "replies": 18,
+   "chapters": 5,
+   "tokens": {
+    "in": 150915,
+    "out": 1347,
+    "cachedIn": 119776,
+    "defs": 27864,
+    "sys": 76212
+   },
+   "measured": {
+    "in": 249759,
+    "out": 4068
+   },
+   "perReply": {
+    "in": 8384,
+    "out": 75,
+    "systemPrompt": 4234,
+    "toolDefinitions": 1548
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00088,
+     "perChapter": 0.0032,
+     "perStateFlip": 0.05,
+     "shareOfTarget": 0.0101
+    },
+    "mid": {
+     "perReply": 0.01752,
+     "perChapter": 0.0631,
+     "perStateFlip": 1.009,
+     "shareOfTarget": 0.2026
+    },
+    "top": {
+     "perReply": 0.03503,
+     "perChapter": 0.1261,
+     "perStateFlip": 2.018,
+     "shareOfTarget": 0.4052
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": 0.001,
+     "perStateFlip": 0.016,
+     "shareOfTarget": 0.0032
+    },
+    "mid": {
+     "perReply": 0.00554,
+     "perChapter": 0.0199,
+     "perStateFlip": 0.319,
+     "shareOfTarget": 0.0641
+    },
+    "top": {
+     "perReply": 0.01108,
+     "perChapter": 0.0399,
+     "perStateFlip": 0.638,
+     "shareOfTarget": 0.1281
+    }
+   }
+  },
+  "9th-siti": {
+   "replies": 19,
+   "chapters": 6,
+   "tokens": {
+    "in": 170467,
+    "out": 1805,
+    "cachedIn": 131781,
+    "defs": 29412,
+    "sys": 80446
+   },
+   "measured": {
+    "in": 280707,
+    "out": 4880
+   },
+   "perReply": {
+    "in": 8972,
+    "out": 95,
+    "systemPrompt": 4234,
+    "toolDefinitions": 1548
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00094,
+     "perChapter": 0.003,
+     "perStateFlip": 0.048,
+     "shareOfTarget": 0.0096
+    },
+    "mid": {
+     "perReply": 0.01889,
+     "perChapter": 0.0598,
+     "perStateFlip": 0.957,
+     "shareOfTarget": 0.1922
+    },
+    "top": {
+     "perReply": 0.03779,
+     "perChapter": 0.1197,
+     "perStateFlip": 1.915,
+     "shareOfTarget": 0.3845
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00032,
+     "perChapter": 0.001,
+     "perStateFlip": 0.016,
+     "shareOfTarget": 0.0033
+    },
+    "mid": {
+     "perReply": 0.00641,
+     "perChapter": 0.0203,
+     "perStateFlip": 0.325,
+     "shareOfTarget": 0.0652
+    },
+    "top": {
+     "perReply": 0.01282,
+     "perChapter": 0.0406,
+     "perStateFlip": 0.649,
+     "shareOfTarget": 0.1304
+    }
+   }
+  },
+  "9th-lina": {
+   "replies": 19,
+   "chapters": 5,
+   "tokens": {
+    "in": 166268,
+    "out": 1589,
+    "cachedIn": 130979,
+    "defs": 30186,
+    "sys": 82563
+   },
+   "measured": {
+    "in": 268681,
+    "out": 4760
+   },
+   "perReply": {
+    "in": 8751,
+    "out": 84,
+    "systemPrompt": 4345,
+    "toolDefinitions": 1589
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00092,
+     "perChapter": 0.0035,
+     "perStateFlip": 0.056,
+     "shareOfTarget": 0.0112
+    },
+    "mid": {
+     "perReply": 0.01834,
+     "perChapter": 0.0697,
+     "perStateFlip": 1.115,
+     "shareOfTarget": 0.2239
+    },
+    "top": {
+     "perReply": 0.03668,
+     "perChapter": 0.1394,
+     "perStateFlip": 2.23,
+     "shareOfTarget": 0.4478
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.0003,
+     "perChapter": 0.0011,
+     "perStateFlip": 0.018,
+     "shareOfTarget": 0.0036
+    },
+    "mid": {
+     "perReply": 0.00593,
+     "perChapter": 0.0225,
+     "perStateFlip": 0.361,
+     "shareOfTarget": 0.0724
+    },
+    "top": {
+     "perReply": 0.01186,
+     "perChapter": 0.0451,
+     "perStateFlip": 0.721,
+     "shareOfTarget": 0.1448
+    }
+   }
+  },
+  "9th-arjun": {
+   "replies": 19,
+   "chapters": 7,
+   "tokens": {
+    "in": 157297,
+    "out": 1561,
+    "cachedIn": 123443,
+    "defs": 28638,
+    "sys": 78329
+   },
+   "measured": {
+    "in": 261388,
+    "out": 4106
+   },
+   "perReply": {
+    "in": 8279,
+    "out": 82,
+    "systemPrompt": 4123,
+    "toolDefinitions": 1507
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00087,
+     "perChapter": 0.0024,
+     "perStateFlip": 0.038,
+     "shareOfTarget": 0.0076
+    },
+    "mid": {
+     "perReply": 0.01738,
+     "perChapter": 0.0472,
+     "perStateFlip": 0.755,
+     "shareOfTarget": 0.1516
+    },
+    "top": {
+     "perReply": 0.03476,
+     "perChapter": 0.0943,
+     "perStateFlip": 1.51,
+     "shareOfTarget": 0.3031
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": 0.0008,
+     "perStateFlip": 0.012,
+     "shareOfTarget": 0.0025
+    },
+    "mid": {
+     "perReply": 0.00568,
+     "perChapter": 0.0154,
+     "perStateFlip": 0.247,
+     "shareOfTarget": 0.0496
+    },
+    "top": {
+     "perReply": 0.01137,
+     "perChapter": 0.0309,
+     "perStateFlip": 0.494,
+     "shareOfTarget": 0.0991
+    }
+   }
+  },
+  "9th-sofia": {
+   "replies": 18,
+   "chapters": 5,
+   "tokens": {
+    "in": 150703,
+    "out": 1422,
+    "cachedIn": 119972,
+    "defs": 27864,
+    "sys": 76212
+   },
+   "measured": {
+    "in": 248971,
+    "out": 3951
+   },
+   "perReply": {
+    "in": 8372,
+    "out": 79,
+    "systemPrompt": 4234,
+    "toolDefinitions": 1548
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00088,
+     "perChapter": 0.0032,
+     "perStateFlip": 0.051,
+     "shareOfTarget": 0.0101
+    },
+    "mid": {
+     "perReply": 0.01753,
+     "perChapter": 0.0631,
+     "perStateFlip": 1.01,
+     "shareOfTarget": 0.2028
+    },
+    "top": {
+     "perReply": 0.03507,
+     "perChapter": 0.1263,
+     "perStateFlip": 2.02,
+     "shareOfTarget": 0.4056
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": 0.001,
+     "perStateFlip": 0.016,
+     "shareOfTarget": 0.0032
+    },
+    "mid": {
+     "perReply": 0.00554,
+     "perChapter": 0.0199,
+     "perStateFlip": 0.319,
+     "shareOfTarget": 0.064
+    },
+    "top": {
+     "perReply": 0.01108,
+     "perChapter": 0.0399,
+     "perStateFlip": 0.638,
+     "shareOfTarget": 0.1281
+    }
+   }
+  },
+  "9th-budi": {
+   "replies": 19,
+   "chapters": 8,
+   "tokens": {
+    "in": 162175,
+    "out": 1683,
+    "cachedIn": 125241,
+    "defs": 28638,
+    "sys": 78329
+   },
+   "measured": {
+    "in": 269242,
+    "out": 3939
+   },
+   "perReply": {
+    "in": 8536,
+    "out": 89,
+    "systemPrompt": 4123,
+    "toolDefinitions": 1507
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.0009,
+     "perChapter": 0.0021,
+     "perStateFlip": 0.034,
+     "shareOfTarget": 0.0069
+    },
+    "mid": {
+     "perReply": 0.01796,
+     "perChapter": 0.0426,
+     "perStateFlip": 0.682,
+     "shareOfTarget": 0.137
+    },
+    "top": {
+     "perReply": 0.03591,
+     "perChapter": 0.0853,
+     "perStateFlip": 1.365,
+     "shareOfTarget": 0.274
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.0003,
+     "perChapter": 0.0007,
+     "perStateFlip": 0.012,
+     "shareOfTarget": 0.0023
+    },
+    "mid": {
+     "perReply": 0.00609,
+     "perChapter": 0.0145,
+     "perStateFlip": 0.231,
+     "shareOfTarget": 0.0465
+    },
+    "top": {
+     "perReply": 0.01218,
+     "perChapter": 0.0289,
+     "perStateFlip": 0.463,
+     "shareOfTarget": 0.093
+    }
+   }
+  },
+  "9th-hana": {
+   "replies": 24,
+   "chapters": 6,
+   "tokens": {
+    "in": 168458,
+    "out": 1472,
+    "cachedIn": 129208,
+    "defs": 30186,
+    "sys": 82563
+   },
+   "measured": {
+    "in": 281374,
+    "out": 4198
+   },
+   "perReply": {
+    "in": 7019,
+    "out": 61,
+    "systemPrompt": 3440,
+    "toolDefinitions": 1258
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00073,
+     "perChapter": 0.0029,
+     "perStateFlip": 0.047,
+     "shareOfTarget": 0.0094
+    },
+    "mid": {
+     "perReply": 0.01465,
+     "perChapter": 0.0586,
+     "perStateFlip": 0.938,
+     "shareOfTarget": 0.1883
+    },
+    "top": {
+     "perReply": 0.0293,
+     "perChapter": 0.1172,
+     "perStateFlip": 1.875,
+     "shareOfTarget": 0.3766
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00025,
+     "perChapter": 0.001,
+     "perStateFlip": 0.016,
+     "shareOfTarget": 0.0032
+    },
+    "mid": {
+     "perReply": 0.00496,
+     "perChapter": 0.0198,
+     "perStateFlip": 0.317,
+     "shareOfTarget": 0.0638
+    },
+    "top": {
+     "perReply": 0.00992,
+     "perChapter": 0.0397,
+     "perStateFlip": 0.635,
+     "shareOfTarget": 0.1275
+    }
+   }
+  },
+  "9th-noor": {
+   "replies": 16,
+   "chapters": 6,
+   "tokens": {
+    "in": 132160,
+    "out": 1344,
+    "cachedIn": 106852,
+    "defs": 24768,
+    "sys": 67744
+   },
+   "measured": {
+    "in": 219390,
+    "out": 3797
+   },
+   "perReply": {
+    "in": 8260,
+    "out": 84,
+    "systemPrompt": 4234,
+    "toolDefinitions": 1548
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00087,
+     "perChapter": 0.0023,
+     "perStateFlip": 0.037,
+     "shareOfTarget": 0.0074
+    },
+    "mid": {
+     "perReply": 0.01736,
+     "perChapter": 0.0463,
+     "perStateFlip": 0.741,
+     "shareOfTarget": 0.1487
+    },
+    "top": {
+     "perReply": 0.03472,
+     "perChapter": 0.0926,
+     "perStateFlip": 1.481,
+     "shareOfTarget": 0.2975
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00027,
+     "perChapter": 0.0007,
+     "perStateFlip": 0.011,
+     "shareOfTarget": 0.0023
+    },
+    "mid": {
+     "perReply": 0.00534,
+     "perChapter": 0.0142,
+     "perStateFlip": 0.228,
+     "shareOfTarget": 0.0457
+    },
+    "top": {
+     "perReply": 0.01068,
+     "perChapter": 0.0285,
+     "perStateFlip": 0.456,
+     "shareOfTarget": 0.0915
+    }
+   }
+  },
+  "9th-jay": {
+   "replies": 17,
+   "chapters": 6,
+   "tokens": {
+    "in": 143594,
+    "out": 1278,
+    "cachedIn": 115507,
+    "defs": 27090,
+    "sys": 74095
+   },
+   "measured": {
+    "in": 239287,
+    "out": 3433
+   },
+   "perReply": {
+    "in": 8447,
+    "out": 75,
+    "systemPrompt": 4359,
+    "toolDefinitions": 1594
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00088,
+     "perChapter": 0.0025,
+     "perStateFlip": 0.04,
+     "shareOfTarget": 0.008
+    },
+    "mid": {
+     "perReply": 0.01765,
+     "perChapter": 0.05,
+     "perStateFlip": 0.8,
+     "shareOfTarget": 0.1606
+    },
+    "top": {
+     "perReply": 0.03529,
+     "perChapter": 0.1,
+     "perStateFlip": 1.6,
+     "shareOfTarget": 0.3213
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00027,
+     "perChapter": 0.0008,
+     "perStateFlip": 0.012,
+     "shareOfTarget": 0.0025
+    },
+    "mid": {
+     "perReply": 0.00542,
+     "perChapter": 0.0153,
+     "perStateFlip": 0.245,
+     "shareOfTarget": 0.0493
+    },
+    "top": {
+     "perReply": 0.01083,
+     "perChapter": 0.0307,
+     "perStateFlip": 0.491,
+     "shareOfTarget": 0.0986
+    }
+   }
+  },
+  "9th-theo": {
+   "replies": 22,
+   "chapters": 6,
+   "tokens": {
+    "in": 177178,
+    "out": 1683,
+    "cachedIn": 142694,
+    "defs": 32508,
+    "sys": 88914
+   },
+   "measured": {
+    "in": 293105,
+    "out": 5907
+   },
+   "perReply": {
+    "in": 8054,
+    "out": 77,
+    "systemPrompt": 4042,
+    "toolDefinitions": 1478
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00084,
+     "perChapter": 0.0031,
+     "perStateFlip": 0.049,
+     "shareOfTarget": 0.0099
+    },
+    "mid": {
+     "perReply": 0.01687,
+     "perChapter": 0.0619,
+     "perStateFlip": 0.99,
+     "shareOfTarget": 0.1988
+    },
+    "top": {
+     "perReply": 0.03374,
+     "perChapter": 0.1237,
+     "perStateFlip": 1.98,
+     "shareOfTarget": 0.3975
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00026,
+     "perChapter": 0.001,
+     "perStateFlip": 0.015,
+     "shareOfTarget": 0.0031
+    },
+    "mid": {
+     "perReply": 0.0052,
+     "perChapter": 0.0191,
+     "perStateFlip": 0.305,
+     "shareOfTarget": 0.0612
+    },
+    "top": {
+     "perReply": 0.01039,
+     "perChapter": 0.0381,
+     "perStateFlip": 0.61,
+     "shareOfTarget": 0.1224
+    }
+   }
+  },
+  "9th-bea": {
+   "replies": 34,
+   "chapters": 0,
+   "tokens": {
+    "in": 189131,
+    "out": 2534,
+    "cachedIn": 110936,
+    "defs": 29412,
+    "sys": 80446
+   },
+   "measured": {
+    "in": 303940,
+    "out": 4460
+   },
+   "perReply": {
+    "in": 5563,
+    "out": 75,
+    "systemPrompt": 2366,
+    "toolDefinitions": 865
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00059,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.01187,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.02374,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.0003,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.006,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.012,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  },
+  "9th-mei": {
+   "replies": 17,
+   "chapters": 8,
+   "tokens": {
+    "in": 146122,
+    "out": 1488,
+    "cachedIn": 117255,
+    "defs": 27090,
+    "sys": 74095
+   },
+   "measured": {
+    "in": 242037,
+    "out": 4075
+   },
+   "perReply": {
+    "in": 8595,
+    "out": 88,
+    "systemPrompt": 4359,
+    "toolDefinitions": 1594
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.0009,
+     "perChapter": 0.0019,
+     "perStateFlip": 0.031,
+     "shareOfTarget": 0.0062
+    },
+    "mid": {
+     "perReply": 0.01807,
+     "perChapter": 0.0384,
+     "perStateFlip": 0.614,
+     "shareOfTarget": 0.1233
+    },
+    "top": {
+     "perReply": 0.03613,
+     "perChapter": 0.0768,
+     "perStateFlip": 1.228,
+     "shareOfTarget": 0.2467
+    }
+   },
+   "byTierCached": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": 0.0006,
+     "perStateFlip": 0.01,
+     "shareOfTarget": 0.0019
+    },
+    "mid": {
+     "perReply": 0.00565,
+     "perChapter": 0.012,
+     "perStateFlip": 0.192,
+     "shareOfTarget": 0.0386
+    },
+    "top": {
+     "perReply": 0.0113,
+     "perChapter": 0.024,
+     "perStateFlip": 0.384,
+     "shareOfTarget": 0.0772
+    }
+   }
+  }
+ }
+}
