@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J472 | 2026-12-23 | [AKP brain v4: verified evidence, new practices, clearer scripts, a real ladder, a stronger crisis screen](J472-akp-brain-v4.md) | The product owner | U362 |
 | J471 | 2026-12-23 | [AKP brain v3: two roasts, two rounds of fixes, a persona harness, a versioned safety screen](J471-akp-brain-v3.md) | The product owner | U361 |
 | J470 | 2026-12-23 | [Mini backend prepared: a new `mini-backend/` folder (contract, schema, tested skeleton, decisions, safety, costs, rollout)](J470-mini-backend-prep.md) | The product owner | U360 |
 | J469 | 2026-12-23 | [Persona set v2: roast, research, 20 personas, the AI persona player and a quality gate](J469-persona-set-v2.md) | The product owner | U359 |
