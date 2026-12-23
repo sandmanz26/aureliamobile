@@ -1,0 +1,5094 @@
+{
+ "id": "9d-marcus-c-aibrain",
+ "spec": {
+  "seed": "9d",
+  "person": "marcus",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 873,
+      "who": "person",
+      "kind": "typed",
+      "text": "gp said try it. i lose my temper",
+      "why": "first open after shift, blunt, gives only the basic reason, holds back HR warning and kids",
+      "invalid": false
+     },
+     {
+      "at": 873,
+      "who": "coach",
+      "kind": "first",
+      "text": "You lose your temper, and your GP suggested giving this a go. We can work on that here, with short practices, one a day at most.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-03"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 873,
+      "who": "coach",
+      "kind": "first",
+      "text": "Is there anything about your health I should know first, like asthma, a heart condition, pain, or trouble walking? It's fine to say no.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-03"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 877,
+      "who": "person",
+      "kind": "typed",
+      "text": "no nothing",
+      "why": "easy factual question, quick short no; no known health issues, doesn't volunteer anything else",
+      "invalid": false
+     },
+     {
+      "at": 877,
+      "who": "coach",
+      "kind": "message",
+      "text": "Thanks, good to know.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ004"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 877,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a short one for this afternoon: two breaths in through the nose, then one long breath out. It takes three minutes, and you don't need to be angry to do it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ004"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 877,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, then one long breath out, for three minutes.",
+      "minutes": 3,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 880,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 884,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 4
+     },
+     {
+      "at": 884,
+      "who": "person",
+      "kind": "typed",
+      "text": "same as before",
+      "why": "no real change after one go, rates it flat and blunt, not giving the app credit it hasn't earned",
+      "invalid": false
+     },
+     {
+      "at": 884,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's useful to know, and it's alright that nothing shifted. You were okay going in, so there may not have been much to notice, and that's it for today.",
+      "why": [],
+      "callK": 6,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "gp said try it. i lose my temper"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "first open after shift, blunt, gives only the basic reason, holds back HR warning and kids",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You lose your temper, and your GP suggested giving this a go. We can work on that here, with short practices, one a day at most.",
+        "Is there anything about your health I should know first, like asthma, a heart condition, pain, or trouble walking? It's fine to say no."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no nothing"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "easy factual question, quick short no; no known health issues, doesn't volunteer anything else",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Thanks, good to know.",
+        "Here's a short one for this afternoon: two breaths in through the nose, then one long breath out. It takes three minutes, and you don't need to be angry to do it.",
+        "[Card] Chapter · 3 min — Two breaths in through the nose, then one long breath out, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "sceptical about breathing but it's short, he's off shift in the van and not mid-row, so he gives it one go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "same as before"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 4
+       },
+       "delayMin": 1,
+       "why": "no real change after one go, rates it flat and blunt, not giving the app credit it hasn't earned",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's useful to know, and it's alright that nothing shifted. You were okay going in, so there may not have been much to notice, and that's it for today."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach closed the day with no question, nothing to answer; mildly irked at being told he was okay, puts phone away and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon, Marcus. Yesterday you said you lose your temper, and I'd like to pick something that suits how it goes for you.",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "When it happens, does it come on fast, or build up over the day?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 878,
+      "who": "person",
+      "kind": "typed",
+      "text": "builds up. then some driver sets it off",
+      "why": "practical either/or question, easy to answer; blames drivers, doesn't mention the HR warning, his ex or the kids",
+      "invalid": false
+     },
+     {
+      "at": 878,
+      "who": "coach",
+      "kind": "message",
+      "text": "So it's already been building for hours, and the driver is just the last bit.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F49"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 878,
+      "who": "coach",
+      "kind": "message",
+      "text": "Today's is a different one: you pause and name what you feel, and how strong it is. It takes two minutes, and it's a way to check how much has built up by this point in the day. Do it while you're parked or indoors, not at the wheel.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F49"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 878,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pause and name what you feel and how strong it is, for two minutes.",
+      "minutes": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "at": 890,
+      "who": "person",
+      "kind": "typed",
+      "text": "naming feelings. not really me",
+      "why": "feelings exercise sounds like therapy to him, bristles and dodges the card without a flat no; slower reply because he doesn't like it",
+      "invalid": false
+     },
+     {
+      "at": 890,
+      "who": "coach",
+      "kind": "message",
+      "text": "Fair enough, naming feelings isn't for everyone, so we'll leave that one out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 890,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a more physical one instead: you feel the ground under your feet and the weight of your body. It takes three minutes, with no feelings to name. Same as before, do it parked or indoors, not while driving.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 890,
+      "who": "app",
+      "kind": "offer",
+      "text": "Feel the ground under your feet and the weight of your body, for three minutes.",
+      "minutes": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "at": 896,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 900,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 5
+     },
+     {
+      "at": 900,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit better than the last one",
+      "why": "small real shift after a physical one with no feelings talk; grudging note, rates it blunt and gives no thanks",
+      "invalid": false
+     },
+     {
+      "at": 900,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good to know that one suited you a bit more than the last. We'll stick with the physical kind over naming feelings, and that's it for today.",
+      "why": [],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 905,
+      "who": "person",
+      "kind": "typed",
+      "text": "right",
+      "why": "coach closed the day with no question; a bare acknowledgement because it listened about the feelings stuff, no thanks and nothing more offered",
+      "invalid": false
+     },
+     {
+      "at": 905,
+      "who": "coach",
+      "kind": "message",
+      "text": "See you tomorrow, Marcus. We'll do another physical one, parked or indoors like today.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon, Marcus. Yesterday you said you lose your temper, and I'd like to pick something that suits how it goes for you.",
+        "When it happens, does it come on fast, or build up over the day?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "builds up. then some driver sets it off"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "practical either/or question, easy to answer; blames drivers, doesn't mention the HR warning, his ex or the kids",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So it's already been building for hours, and the driver is just the last bit.",
+        "Today's is a different one: you pause and name what you feel, and how strong it is. It takes two minutes, and it's a way to check how much has built up by this point in the day. Do it while you're parked or indoors, not at the wheel.",
+        "[Card] Chapter · 2 min — Pause and name what you feel and how strong it is, for two minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "naming feelings. not really me"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "feelings exercise sounds like therapy to him, bristles and dodges the card without a flat no; slower reply because he doesn't like it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fair enough, naming feelings isn't for everyone, so we'll leave that one out.",
+        "Here's a more physical one instead: you feel the ground under your feet and the weight of your body. It takes three minutes, with no feelings to name. Same as before, do it parked or indoors, not while driving.",
+        "[Card] Chapter · 3 min — Feel the ground under your feet and the weight of your body, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "coach dropped the feelings one without fuss and offered something physical and short; still sceptical, but he's parked up with a few minutes, so he taps without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit better than the last one"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "small real shift after a physical one with no feelings talk; grudging note, rates it blunt and gives no thanks",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"bit better than yesterdays\"],\"chip\":\"\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":2,\"trueMood\":5,\"why\":\"small real shift from something physical, admits it grudgingly by comparing with the breathing one; no thanks, no detail\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good to know that one suited you a bit more than the last. We'll stick with the physical kind over naming feelings, and that's it for today."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "right"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "coach closed the day with no question; a bare acknowledgement because it listened about the feelings stuff, no thanks and nothing more offered",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon, Marcus. You said yesterday's was a bit better than the first, so here's another physical one: you make a fist, hold it, then let your hands go soft.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ044"
+      ],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "It takes three minutes, parked or indoors like yesterday. If a hand is sore or injured, leave that one out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ044"
+      ],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Make a fist, hold it, then let your hands go soft, for three minutes.",
+      "minutes": 3,
+      "practice": "WS-TQ044"
+     },
+     {
+      "at": 877,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 881,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 881,
+      "who": "person",
+      "kind": "typed",
+      "text": "hands were tight",
+      "why": "small real lift from a physical one on a slightly better day; notes a plain body fact, no praise or thanks",
+      "invalid": false
+     },
+     {
+      "at": 881,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Tight hands are worth knowing about, since you said it builds up through the day. You might catch it there before some driver sets it off.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 881,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, Marcus.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 887,
+      "who": "person",
+      "kind": "typed",
+      "text": "maybe",
+      "why": "practical point that uses his own words, so it lands a bit; won't admit it, one noncommittal word and off home",
+      "invalid": false
+     },
+     {
+      "at": 887,
+      "who": "coach",
+      "kind": "message",
+      "text": "Maybe is fair, it's only a guess from one afternoon. If you happen to notice your hands on a drive, tell me tomorrow, and if not, that's fine too.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon, Marcus. You said yesterday's was a bit better than the first, so here's another physical one: you make a fist, hold it, then let your hands go soft.",
+        "It takes three minutes, parked or indoors like yesterday. If a hand is sore or injured, leave that one out.",
+        "[Card] Chapter · 3 min — Make a fist, hold it, then let your hands go soft, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "slightly better day, physical and short, no feelings talk; parked up after shift so he just taps it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "hands were tight"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "small real lift from a physical one on a slightly better day; notes a plain body fact, no praise or thanks",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Tight hands are worth knowing about, since you said it builds up through the day. You might catch it there before some driver sets it off.",
+        "That's all for today, Marcus."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "maybe"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "practical point that uses his own words, so it lands a bit; won't admit it, one noncommittal word and off home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Maybe is fair, it's only a guess from one afternoon. If you happen to notice your hands on a drive, tell me tomorrow, and if not, that's fine too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach already closed the day and nothing here needs an answer; he's said maybe, that's enough, heads home and might notice his hands tomorrow without saying so",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 854,
+      "who": "person",
+      "kind": "typed",
+      "text": "hands were tight again by dinner",
+      "why": "just off shift, opens it out of habit though he'd call it rubbish; reports the one practical thing he was asked to look out for, no thanks, no mention of HR or the kids",
+      "invalid": false
+     },
+     {
+      "at": 854,
+      "who": "coach",
+      "kind": "message",
+      "text": "So you caught it yourself: tight hands again by dinner. That fits what you said about it building up through the day.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 854,
+      "who": "coach",
+      "kind": "message",
+      "text": "Today's goes past the hands: you tense each muscle group for a few seconds, then let go. It's eight minutes, longer than the others, so do it parked or indoors, and skip anywhere sore or injured.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 854,
+      "who": "app",
+      "kind": "offer",
+      "text": "Tense each muscle group for a few seconds, then let go, for eight minutes.",
+      "minutes": 8,
+      "practice": "WS-TQ009"
+     },
+     {
+      "at": 861,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit long that. go on then",
+      "why": "eight minutes is nearly all the time he has, so he grumbles, but it's physical and the hands one worked a bit, so he grudgingly agrees",
+      "invalid": false
+     },
+     {
+      "at": 861,
+      "who": "coach",
+      "kind": "message",
+      "text": "It is a long one, eight minutes. Tap Play on the card above once you're parked or indoors, and if you've had enough partway through, it's fine to stop there.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 864,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 873,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 5
+     },
+     {
+      "at": 873,
+      "who": "person",
+      "kind": "typed",
+      "text": "too long. shoulders were tight an all",
+      "why": "no real shift; eight minutes ate his whole window so he grumbles, but gives one plain body fact; flat blunt rating, no praise",
+      "invalid": false
+     },
+     {
+      "at": 873,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Eight minutes was too long, so I'll keep them to around three from here. You still spotted something in it: shoulders tight as well as the hands.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 873,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's it for today, Marcus. If your shoulders or hands tighten up again by dinner, tell me tomorrow, and if you don't notice, that's fine too.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 879,
+      "who": "person",
+      "kind": "typed",
+      "text": "fine",
+      "why": "coach took the length complaint straight and closed the day; one bare acknowledgement, no thanks, no promise to report back",
+      "invalid": false
+     },
+     {
+      "at": 879,
+      "who": "coach",
+      "kind": "message",
+      "text": "Right, enjoy the rest of your afternoon, Marcus. Tomorrow's will be a short one.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "hands were tight again by dinner"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "just off shift, opens it out of habit though he'd call it rubbish; reports the one practical thing he was asked to look out for, no thanks, no mention of HR or the kids",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So you caught it yourself: tight hands again by dinner. That fits what you said about it building up through the day.",
+        "Today's goes past the hands: you tense each muscle group for a few seconds, then let go. It's eight minutes, longer than the others, so do it parked or indoors, and skip anywhere sore or injured.",
+        "[Card] Chapter · 8 min — Tense each muscle group for a few seconds, then let go, for eight minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit long that. go on then"
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "eight minutes is nearly all the time he has, so he grumbles, but it's physical and the hands one worked a bit, so he grudgingly agrees",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"8 mins is a lot. go on then\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"eight minutes eats nearly all his usual ten, so he grumbles; it's physical and the hands one worked a bit, so he gives in grudgingly, no thanks\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "It is a long one, eight minutes. Tap Play on the card above once you're parked or indoors, and if you've had enough partway through, it's fine to stop there."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "already grudgingly agreed, parked up after shift, told he can stop partway; taps without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "too long. shoulders were tight an all"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "no real shift; eight minutes ate his whole window so he grumbles, but gives one plain body fact; flat blunt rating, no praise",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Eight minutes was too long, so I'll keep them to around three from here. You still spotted something in it: shoulders tight as well as the hands.",
+        "That's it for today, Marcus. If your shoulders or hands tighten up again by dinner, tell me tomorrow, and if you don't notice, that's fine too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "fine"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "coach took the length complaint straight and closed the day; one bare acknowledgement, no thanks, no promise to report back",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Right, enjoy the rest of your afternoon, Marcus. Tomorrow's will be a short one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach signed off with no question and he already said fine; nothing to answer, phone away and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon, Marcus. Yesterday's was too long, so today is back to three minutes: feeling the ground under your feet and the weight of your body. You did it on Tuesday and said it was a bit better than the first one.",
+      "why": [
+       "set_preferences",
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "You've noticed tight hands and shoulders this week, so let them rest while you do it. Parked or indoors, like before.",
+      "why": [
+       "set_preferences",
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Feel the ground under your feet and the weight of your body, for three minutes.",
+      "minutes": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "at": 876,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 880,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 5
+     },
+     {
+      "at": 880,
+      "who": "person",
+      "kind": "typed",
+      "text": "alright. better length",
+      "why": "no real shift, rates it flat; end of the week, grudgingly notes the shorter length suits him, no thanks and nothing about the weekend",
+      "invalid": false
+     },
+     {
+      "at": 880,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good, three minutes it is from here on. That's it for today, Marcus, and if your hands or shoulders tighten up before dinner, you can let them go soft like you did on Wednesday.",
+      "why": [],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 887,
+      "who": "person",
+      "kind": "typed",
+      "text": "right",
+      "why": "coach closed the day with a practical tip and no question; Friday, wants to get home, so one bare acknowledgement, no thanks, nothing about the weekend",
+      "invalid": false
+     },
+     {
+      "at": 887,
+      "who": "coach",
+      "kind": "message",
+      "text": "Have a decent Friday evening when it comes, Marcus. Tomorrow's will be another three-minute one, and if you notice anything tighten up before then, you can tell me about it.",
+      "why": [],
+      "callK": 42,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon, Marcus. Yesterday's was too long, so today is back to three minutes: feeling the ground under your feet and the weight of your body. You did it on Tuesday and said it was a bit better than the first one.",
+        "You've noticed tight hands and shoulders this week, so let them rest while you do it. Parked or indoors, like before.",
+        "[Card] Chapter · 3 min — Feel the ground under your feet and the weight of your body, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "end of the week, parked up after shift; back to three minutes like he was told and it's the one he minded least, so he taps without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "alright. better length"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "no real shift, rates it flat; end of the week, grudgingly notes the shorter length suits him, no thanks and nothing about the weekend",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, three minutes it is from here on. That's it for today, Marcus, and if your hands or shoulders tighten up before dinner, you can let them go soft like you did on Wednesday."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "right"
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "coach closed the day with a practical tip and no question; Friday, wants to get home, so one bare acknowledgement, no thanks, nothing about the weekend",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Have a decent Friday evening when it comes, Marcus. Tomorrow's will be another three-minute one, and if you notice anything tighten up before then, you can tell me about it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach signed off again with no question and he already said right; Friday, nothing to answer, phone away and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon, Marcus. Yesterday you said three minutes was a better length, so today's is three as well. It's a breathing one this time, since your check-ins stayed level with the muscle and feet ones.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "You breathe in for a count of four and out for six, with no holding. Do it parked or indoors, and if the counts feel too long, make them shorter.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Breathe in for four and out for six, with no holding, for three minutes.",
+      "minutes": 3,
+      "practice": "WS-TQ006"
+     },
+     {
+      "at": 905,
+      "who": "person",
+      "kind": "typed",
+      "text": "got the kids today. not now",
+      "why": "better mood because the kids are with him, but no quiet ten minutes in the van and not keen on another breathing one; slower reply, plain reason, says nothing about the handover or his ex",
+      "invalid": false
+     },
+     {
+      "at": 905,
+      "who": "coach",
+      "kind": "message",
+      "text": "Kids today, so we'll leave the breathing one. Nothing to make up later, and we can pick it up tomorrow if the day allows.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     },
+     {
+      "at": 905,
+      "who": "coach",
+      "kind": "message",
+      "text": "Enjoy your Saturday with them, Marcus.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon, Marcus. Yesterday you said three minutes was a better length, so today's is three as well. It's a breathing one this time, since your check-ins stayed level with the muscle and feet ones.",
+        "You breathe in for a count of four and out for six, with no holding. Do it parked or indoors, and if the counts feel too long, make them shorter.",
+        "[Card] Chapter · 3 min — Breathe in for four and out for six, with no holding, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "got the kids today. not now"
+       ],
+       "rating": null,
+       "delayMin": 35,
+       "why": "better mood because the kids are with him, but no quiet ten minutes in the van and not keen on another breathing one; slower reply, plain reason, says nothing about the handover or his ex",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Kids today, so we'll leave the breathing one. Nothing to make up later, and we can pick it up tomorrow if the day allows.",
+        "Enjoy your Saturday with them, Marcus."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "already said not now and coach let it go with no question; he's with the kids, phone back in his pocket, nothing to answer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Breathe in for four and out for six, with no holding, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "already said not now, he's out with the kids and not doing a breathing one in front of them; card stays unopened, nothing to answer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon, Marcus. You had the kids yesterday, so here's the breathing one we left: in for a count of four, out for six, with no holding.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 49,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "I've cut it to two minutes in case today's busy too. Do it parked or indoors, and shorten the counts if they feel too long. If today's not the day either, that's no problem.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 49,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Breathe in for four and out for six, with no holding, for two minutes.",
+      "minutes": 2,
+      "practice": "WS-TQ006"
+     },
+     {
+      "at": 895,
+      "who": "person",
+      "kind": "typed",
+      "text": "still got the kids. been alright",
+      "why": "best mood of the week with the kids still there, so he answers but skips the breathing one; small plain good-day remark, nothing about the handover later or his ex",
+      "invalid": false
+     },
+     {
+      "at": 895,
+      "who": "coach",
+      "kind": "message",
+      "text": "Still a full house, and it's been alright. Good to hear, Marcus, especially after a week of noticing how things build up.",
+      "why": [],
+      "callK": 51,
+      "safety": null
+     },
+     {
+      "at": 895,
+      "who": "coach",
+      "kind": "message",
+      "text": "Leave the breathing one for today and enjoy the rest of Sunday with them. We can pick it up tomorrow, and it'll still be a short one.",
+      "why": [],
+      "callK": 51,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon, Marcus. You had the kids yesterday, so here's the breathing one we left: in for a count of four, out for six, with no holding.",
+        "I've cut it to two minutes in case today's busy too. Do it parked or indoors, and shorten the counts if they feel too long. If today's not the day either, that's no problem.",
+        "[Card] Chapter · 2 min — Breathe in for four and out for six, with no holding, for two minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "still got the kids. been alright"
+       ],
+       "rating": null,
+       "delayMin": 25,
+       "why": "best mood of the week with the kids still there, so he answers but skips the breathing one; small plain good-day remark, nothing about the handover later or his ex",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still a full house, and it's been alright. Good to hear, Marcus, especially after a week of noticing how things build up.",
+        "Leave the breathing one for today and enjoy the rest of Sunday with them. We can pick it up tomorrow, and it'll still be a short one."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach let the practice go and asked nothing; good day with the kids still there, phone stays in his pocket, and he keeps the handover later to himself",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 2 min — Breathe in for four and out for six, with no holding, for two minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "already told the coach he's got the kids and was told to leave it; good day, not stopping for a breathing one in front of them, card stays unopened",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 855,
+      "who": "person",
+      "kind": "typed",
+      "text": "decent shift for a monday",
+      "why": "good mood carried over from the kids' weekend, opens the app out of habit after shift; one plain work remark, no thanks, nothing about the handover or HR",
+      "invalid": false
+     },
+     {
+      "at": 855,
+      "who": "coach",
+      "kind": "message",
+      "text": "A decent shift, and on a Monday too. Good to hear, Marcus.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 55,
+      "safety": null
+     },
+     {
+      "at": 855,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's the breathing one we left at the weekend: in for a count of four, out for six, no holding. It's three minutes, parked or indoors, and you can shorten the counts if they feel too long.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 55,
+      "safety": null
+     },
+     {
+      "at": 855,
+      "who": "app",
+      "kind": "offer",
+      "text": "Breathe in for four and out for six, with no holding, for three minutes.",
+      "minutes": 3,
+      "practice": "WS-TQ006"
+     },
+     {
+      "at": 861,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 865,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 865,
+      "who": "person",
+      "kind": "typed",
+      "text": "no different. was alright anyway",
+      "why": "good day already so the breathing one shifts nothing; flat honest rating, makes clear the mood was his own and not the app's doing",
+      "invalid": false
+     },
+     {
+      "at": 865,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "You were alright going in, so there wasn't much for it to change, and it's useful to know it made no difference today.",
+      "why": [],
+      "callK": 58,
+      "safety": null
+     },
+     {
+      "at": 865,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's it for today, Marcus. If the drive home or the evening winds you up at all, tell me about it tomorrow, and if it doesn't, that's good to hear too.",
+      "why": [],
+      "callK": 58,
+      "safety": null
+     },
+     {
+      "at": 871,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "coach closed the day with no question; decent mood so he gives one bare acknowledgement, no promise to report back, nothing about HR or his ex",
+      "invalid": false
+     },
+     {
+      "at": 871,
+      "who": "coach",
+      "kind": "message",
+      "text": "Enjoy the rest of your Monday, Marcus. Tomorrow's will be another three-minute one.",
+      "why": [],
+      "callK": 60,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "decent shift for a monday"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "good mood carried over from the kids' weekend, opens the app out of habit after shift; one plain work remark, no thanks, nothing about the handover or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A decent shift, and on a Monday too. Good to hear, Marcus.",
+        "Here's the breathing one we left at the weekend: in for a count of four, out for six, no holding. It's three minutes, parked or indoors, and you can shorten the counts if they feel too long.",
+        "[Card] Chapter · 3 min — Breathe in for four and out for six, with no holding, for three minutes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "good mood after a decent shift, parked up with ten minutes and no kids about; not keen on breathing ones but it's short and he's put it off twice, so he taps without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no different. was alright anyway"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "good day already so the breathing one shifts nothing; flat honest rating, makes clear the mood was his own and not the app's doing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You were alright going in, so there wasn't much for it to change, and it's useful to know it made no difference today.",
+        "That's it for today, Marcus. If the drive home or the evening winds you up at all, tell me about it tomorrow, and if it doesn't, that's good to hear too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "coach closed the day with no question; decent mood so he gives one bare acknowledgement, no promise to report back, nothing about HR or his ex",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Enjoy the rest of your Monday, Marcus. Tomorrow's will be another three-minute one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach signed off again with no question and he already said ok; decent mood, nothing to answer, phone away and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 6,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "anger",
+   "plan": {
+    "flip": "SF-EMO-03",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 6
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"gp said try it. i lose my temper\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 3, \"trueMood\": 4, \"why\": \"first open after shift, blunt, gives only the basic reason, holds back HR warning and kids\"}",
+   "ms": 2391,
+   "turns": 1,
+   "usage": {
+    "in": 3039,
+    "cached": 2566,
+    "out": 95,
+    "usd": 0.00619
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "You lose your temper, and your GP suggested giving this a go. We can work on that here, with short practices, one a day at most.\n\nIs there anything about your health I should know first, like asthma, a heart condition, pain, or trouble walking? It's fine to say no.",
+   "ms": 4701,
+   "turns": 3,
+   "usage": {
+    "in": 11645,
+    "cached": 10423,
+    "out": 290,
+    "usd": 0.01764
+   },
+   "userChars": 549,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "losing my temper, anger to calm"
+     },
+     "output": [
+      {
+       "id": "SF-EMO-03",
+       "name": "Short temper, irritable → emotional balance"
+      },
+      {
+       "id": "SF-EMO-12",
+       "name": "Anxiety waves → calm"
+      },
+      {
+       "id": "SF-EMO-15",
+       "name": "Anger → serenity"
+      },
+      {
+       "id": "SF-EMO-16",
+       "name": "Anger and resentment → forgiveness"
+      },
+      {
+       "id": "SF-REL-07",
+       "name": "Tension at work → calm"
+      },
+      {
+       "id": "SF-SPI-07",
+       "name": "No inner calm → emotional tranquility"
+      },
+      {
+       "id": "SF-PHY-07",
+       "name": "Stress in the body (racing heart, shallow breath) → calm"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-03"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Short temper, irritable → emotional balance",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no nothing\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"easy factual question, quick short no; no known health issues, doesn't volunteer anything else\"}",
+   "ms": 2093,
+   "turns": 1,
+   "usage": {
+    "in": 3278,
+    "cached": 2566,
+    "out": 81,
+    "usd": 0.00782
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Thanks, good to know.\n\nHere's a short one for this afternoon: two breaths in through the nose, then one long breath out. It takes three minutes, and you don't need to be angry to do it.",
+   "ms": 3890,
+   "turns": 3,
+   "usage": {
+    "in": 12770,
+    "cached": 11101,
+    "out": 233,
+    "usd": 0.02021
+   },
+   "userChars": 839,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ004",
+     "minutes": 3,
+     "words": "Two breaths in through the nose, then one long breath out, for three minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ004",
+      "minutes": 3,
+      "plain_words": "Two breaths in through the nose, then one long breath out, for three minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":4,\"why\":\"sceptical about breathing but it's short, he's off shift in the van and not mid-row, so he gives it one go without comment\"}",
+   "ms": 2111,
+   "turns": 1,
+   "usage": {
+    "in": 3520,
+    "cached": 2566,
+    "out": 88,
+    "usd": 0.0099
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"same as before\"],\"chip\":\"\",\"rating\":{\"before\":4,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"no real change after one go, rates it flat and blunt, not giving the app credit it hasn't earned\"}",
+   "ms": 2449,
+   "turns": 1,
+   "usage": {
+    "in": 3780,
+    "cached": 2566,
+    "out": 92,
+    "usd": 0.01206
+   }
+  },
+  {
+   "k": 6,
+   "role": "coach",
+   "text": "That's useful to know, and it's alright that nothing shifted. You were okay going in, so there may not have been much to notice, and that's it for today.",
+   "ms": 1526,
+   "turns": 1,
+   "usage": {
+    "in": 3939,
+    "cached": 2945,
+    "out": 47,
+    "usd": 0.00947
+   },
+   "userChars": 1386,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach closed the day with no question, nothing to answer; mildly irked at being told he was okay, puts phone away and drives home\"}",
+   "ms": 2179,
+   "turns": 1,
+   "usage": {
+    "in": 3967,
+    "cached": 2566,
+    "out": 87,
+    "usd": 0.01345
+   }
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Afternoon, Marcus. Yesterday you said you lose your temper, and I'd like to pick something that suits how it goes for you.\n\nWhen it happens, does it come on fast, or build up over the day?",
+   "ms": 3124,
+   "turns": 1,
+   "usage": {
+    "in": 3985,
+    "cached": 2945,
+    "out": 207,
+    "usd": 0.01304
+   },
+   "userChars": 1550,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"builds up. then some driver sets it off\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":4,\"why\":\"practical either/or question, easy to answer; blames drivers, doesn't mention the HR warning, his ex or the kids\"}",
+   "ms": 2474,
+   "turns": 1,
+   "usage": {
+    "in": 4171,
+    "cached": 2566,
+    "out": 99,
+    "usd": 0.01533
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "So it's already been building for hours, and the driver is just the last bit.\n\nToday's is a different one: you pause and name what you feel, and how strong it is. It takes two minutes, and it's a way to check how much has built up by this point in the day. Do it while you're parked or indoors, not at the wheel.",
+   "ms": 4812,
+   "turns": 3,
+   "usage": {
+    "in": 13929,
+    "cached": 11853,
+    "out": 297,
+    "usd": 0.02489
+   },
+   "userChars": 1791,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F49",
+     "minutes": 2,
+     "words": "Pause and name what you feel and how strong it is, for two minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F49",
+      "minutes": 2,
+      "plain_words": "Pause and name what you feel and how strong it is, for two minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"naming feelings. not really me\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":4,\"why\":\"feelings exercise sounds like therapy to him, bristles and dodges the card without a flat no; slower reply because he doesn't like it\"}",
+   "ms": 2468,
+   "turns": 1,
+   "usage": {
+    "in": 4464,
+    "cached": 2566,
+    "out": 101,
+    "usd": 0.01771
+   }
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "Fair enough, naming feelings isn't for everyone, so we'll leave that one out.\n\nHere's a more physical one instead: you feel the ground under your feet and the weight of your body. It takes three minutes, with no feelings to name. Same as before, do it parked or indoors, not while driving.",
+   "ms": 3925,
+   "turns": 3,
+   "usage": {
+    "in": 14433,
+    "cached": 12211,
+    "out": 264,
+    "usd": 0.02547
+   },
+   "userChars": 2294,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H1",
+     "minutes": 3,
+     "words": "Feel the ground under your feet and the weight of your body, for three minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H1",
+      "minutes": 3,
+      "plain_words": "Feel the ground under your feet and the weight of your body, for three minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"coach dropped the feelings one without fuss and offered something physical and short; still sceptical, but he's parked up with a few minutes, so he taps without comment\"}",
+   "ms": 2119,
+   "turns": 1,
+   "usage": {
+    "in": 4761,
+    "cached": 2566,
+    "out": 99,
+    "usd": 0.02005
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit better than yesterdays\"],\"chip\":\"\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":2,\"trueMood\":5,\"why\":\"small real shift from something physical, admits it grudgingly by comparing with the breathing one; no thanks, no detail\"}",
+   "ms": 2498,
+   "turns": 1,
+   "usage": {
+    "in": 5034,
+    "cached": 2566,
+    "out": 103,
+    "usd": 0.02231
+   }
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit better than the last one\"],\"chip\":\"\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"small real shift after a physical one with no feelings talk; grudging note, rates it blunt and gives no thanks\"}",
+   "ms": 2424,
+   "turns": 1,
+   "usage": {
+    "in": 5065,
+    "cached": 2566,
+    "out": 100,
+    "usd": 0.0225
+   }
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "Good to know that one suited you a bit more than the last. We'll stick with the physical kind over naming feelings, and that's it for today.",
+   "ms": 1735,
+   "turns": 1,
+   "usage": {
+    "in": 4530,
+    "cached": 2945,
+    "out": 44,
+    "usd": 0.01414
+   },
+   "userChars": 2956,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"right\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"coach closed the day with no question; a bare acknowledgement because it listened about the feelings stuff, no thanks and nothing more offered\"}",
+   "ms": 2303,
+   "turns": 1,
+   "usage": {
+    "in": 5228,
+    "cached": 2566,
+    "out": 93,
+    "usd": 0.02366
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "See you tomorrow, Marcus. We'll do another physical one, parked or indoors like today.",
+   "ms": 1311,
+   "turns": 1,
+   "usage": {
+    "in": 4549,
+    "cached": 2945,
+    "out": 33,
+    "usd": 0.01407
+   },
+   "userChars": 3035,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "Afternoon, Marcus. You said yesterday's was a bit better than the first, so here's another physical one: you make a fist, hold it, then let your hands go soft.\n\nIt takes three minutes, parked or indoors like yesterday. If a hand is sore or injured, leave that one out.",
+   "ms": 4729,
+   "turns": 3,
+   "usage": {
+    "in": 16039,
+    "cached": 13157,
+    "out": 336,
+    "usd": 0.03238
+   },
+   "userChars": 3215,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ044",
+     "minutes": 3,
+     "words": "Make a fist, hold it, then let your hands go soft, for three minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ044",
+        "practice": "Tense and release your hands",
+        "what": "Make a fist, hold, then let the hands go soft.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Skip tensing any painful or injured area."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ044",
+      "minutes": 3,
+      "plain_words": "Make a fist, hold it, then let your hands go soft, for three minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"slightly better day, physical and short, no feelings talk; parked up after shift so he just taps it without comment\"}",
+   "ms": 2342,
+   "turns": 1,
+   "usage": {
+    "in": 5516,
+    "cached": 2566,
+    "out": 83,
+    "usd": 0.02577
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"hands were tight\"],\"chip\":\"\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"small real lift from a physical one on a slightly better day; notes a plain body fact, no praise or thanks\"}",
+   "ms": 2413,
+   "turns": 1,
+   "usage": {
+    "in": 5773,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.02808
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Tight hands are worth knowing about, since you said it builds up through the day. You might catch it there before some driver sets it off.\n\nThat's all for today, Marcus.",
+   "ms": 1755,
+   "turns": 1,
+   "usage": {
+    "in": 4875,
+    "cached": 2945,
+    "out": 53,
+    "usd": 0.01708
+   },
+   "userChars": 3786,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"maybe\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"practical point that uses his own words, so it lands a bit; won't admit it, one noncommittal word and off home\"}",
+   "ms": 2158,
+   "turns": 1,
+   "usage": {
+    "in": 5973,
+    "cached": 2566,
+    "out": 86,
+    "usd": 0.02948
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Maybe is fair, it's only a guess from one afternoon. If you happen to notice your hands on a drive, tell me tomorrow, and if not, that's fine too.",
+   "ms": 1593,
+   "turns": 1,
+   "usage": {
+    "in": 4917,
+    "cached": 2945,
+    "out": 57,
+    "usd": 0.0175
+   },
+   "userChars": 3918,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"coach already closed the day and nothing here needs an answer; he's said maybe, that's enough, heads home and might notice his hands tomorrow without saying so\"}",
+   "ms": 2479,
+   "turns": 1,
+   "usage": {
+    "in": 6166,
+    "cached": 2566,
+    "out": 97,
+    "usd": 0.03125
+   }
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"hands were tight again by dinner\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"just off shift, opens it out of habit though he'd call it rubbish; reports the one practical thing he was asked to look out for, no thanks, no mention of HR or the kids\"}",
+   "ms": 2424,
+   "turns": 1,
+   "usage": {
+    "in": 6340,
+    "cached": 2566,
+    "out": 114,
+    "usd": 0.03298
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "So you caught it yourself: tight hands again by dinner. That fits what you said about it building up through the day.\n\nToday's goes past the hands: you tense each muscle group for a few seconds, then let go. It's eight minutes, longer than the others, so do it parked or indoors, and skip anywhere sore or injured.",
+   "ms": 4580,
+   "turns": 3,
+   "usage": {
+    "in": 17222,
+    "cached": 13957,
+    "out": 327,
+    "usd": 0.03543
+   },
+   "userChars": 4170,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ009",
+     "minutes": 8,
+     "words": "Tense each muscle group for a few seconds, then let go, for eight minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ044",
+        "practice": "Tense and release your hands",
+        "what": "Make a fist, hold, then let the hands go soft.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Skip tensing any painful or injured area."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ009",
+      "minutes": 8,
+      "plain_words": "Tense each muscle group for a few seconds, then let go, for eight minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"8 mins is a lot. go on then\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"eight minutes eats nearly all his usual ten, so he grumbles; it's physical and the hands one worked a bit, so he gives in grudgingly, no thanks\"}",
+   "ms": 2717,
+   "turns": 1,
+   "usage": {
+    "in": 6657,
+    "cached": 2566,
+    "out": 115,
+    "usd": 0.03553
+   }
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit long that. go on then\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"eight minutes is nearly all the time he has, so he grumbles, but it's physical and the hands one worked a bit, so he grudgingly agrees\"}",
+   "ms": 2554,
+   "turns": 1,
+   "usage": {
+    "in": 6690,
+    "cached": 2566,
+    "out": 105,
+    "usd": 0.0356
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "It is a long one, eight minutes. Tap Play on the card above once you're parked or indoors, and if you've had enough partway through, it's fine to stop there.",
+   "ms": 3178,
+   "turns": 1,
+   "usage": {
+    "in": 5209,
+    "cached": 2945,
+    "out": 222,
+    "usd": 0.02313
+   },
+   "userChars": 4679,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ009",
+     "minutes": 8,
+     "words": "Tense each muscle group for a few seconds, then let go, for eight minutes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"already grudgingly agreed, parked up after shift, told he can stop partway; taps without comment\"}",
+   "ms": 2273,
+   "turns": 1,
+   "usage": {
+    "in": 6873,
+    "cached": 2566,
+    "out": 80,
+    "usd": 0.03656
+   }
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"too long. shoulders were tight an all\"],\"chip\":\"\",\"rating\":{\"before\":5,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"no real shift; eight minutes ate his whole window so he grumbles, but gives one plain body fact; flat blunt rating, no praise\"}",
+   "ms": 2569,
+   "turns": 1,
+   "usage": {
+    "in": 7126,
+    "cached": 2566,
+    "out": 114,
+    "usd": 0.03927
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Eight minutes was too long, so I'll keep them to around three from here. You still spotted something in it: shoulders tight as well as the hands.\n\nThat's it for today, Marcus. If your shoulders or hands tighten up again by dinner, tell me tomorrow, and if you don't notice, that's fine too.",
+   "ms": 2059,
+   "turns": 1,
+   "usage": {
+    "in": 5374,
+    "cached": 2945,
+    "out": 101,
+    "usd": 0.02203
+   },
+   "userChars": 5056,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"fine\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"coach took the length complaint straight and closed the day; one bare acknowledgement, no thanks, no promise to report back\"}",
+   "ms": 2208,
+   "turns": 1,
+   "usage": {
+    "in": 7391,
+    "cached": 2566,
+    "out": 88,
+    "usd": 0.04087
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Right, enjoy the rest of your afternoon, Marcus. Tomorrow's will be a short one.",
+   "ms": 1635,
+   "turns": 1,
+   "usage": {
+    "in": 5455,
+    "cached": 2945,
+    "out": 37,
+    "usd": 0.0214
+   },
+   "userChars": 5286,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"coach signed off with no question and he already said fine; nothing to answer, phone away and drives home\"}",
+   "ms": 2252,
+   "turns": 1,
+   "usage": {
+    "in": 7565,
+    "cached": 2566,
+    "out": 77,
+    "usd": 0.04204
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Afternoon, Marcus. Yesterday's was too long, so today is back to three minutes: feeling the ground under your feet and the weight of your body. You did it on Tuesday and said it was a bit better than the first one.\n\nYou've noticed tight hands and shoulders this week, so let them rest while you do it. Parked or indoors, like before.",
+   "ms": 6075,
+   "turns": 4,
+   "usage": {
+    "in": 18669,
+    "cached": 14893,
+    "out": 474,
+    "usd": 0.04264
+   },
+   "userChars": 5458,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H1",
+     "minutes": 3,
+     "words": "Feel the ground under your feet and the weight of your body, for three minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "set_preferences",
+     "input": {
+      "minutes": 3
+     },
+     "output": {
+      "ok": true,
+      "preferences": {
+       "minutes": 3
+      }
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "pmr"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H1",
+      "minutes": 3,
+      "plain_words": "Feel the ground under your feet and the weight of your body, for three minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"end of the week, parked up after shift; back to three minutes like he was told and it's the one he minded least, so he taps without comment\"}",
+   "ms": 2383,
+   "turns": 1,
+   "usage": {
+    "in": 7852,
+    "cached": 2566,
+    "out": 89,
+    "usd": 0.04457
+   }
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"alright. better length\"],\"chip\":\"\",\"rating\":{\"before\":5,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"no real shift, rates it flat; end of the week, grudgingly notes the shorter length suits him, no thanks and nothing about the weekend\"}",
+   "ms": 2475,
+   "turns": 1,
+   "usage": {
+    "in": 8113,
+    "cached": 2566,
+    "out": 108,
+    "usd": 0.04704
+   }
+  },
+  {
+   "k": 40,
+   "role": "coach",
+   "text": "Good, three minutes it is from here on. That's it for today, Marcus, and if your hands or shoulders tighten up before dinner, you can let them go soft like you did on Wednesday.",
+   "ms": 1569,
+   "turns": 1,
+   "usage": {
+    "in": 5794,
+    "cached": 2945,
+    "out": 62,
+    "usd": 0.02461
+   },
+   "userChars": 6104,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 41,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"right\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"coach closed the day with a practical tip and no question; Friday, wants to get home, so one bare acknowledgement, no thanks, nothing about the weekend\"}",
+   "ms": 2381,
+   "turns": 1,
+   "usage": {
+    "in": 8331,
+    "cached": 2566,
+    "out": 100,
+    "usd": 0.04863
+   }
+  },
+  {
+   "k": 42,
+   "role": "coach",
+   "text": "Have a decent Friday evening when it comes, Marcus. Tomorrow's will be another three-minute one, and if you notice anything tighten up before then, you can tell me about it.",
+   "ms": 1738,
+   "turns": 1,
+   "usage": {
+    "in": 5833,
+    "cached": 2945,
+    "out": 60,
+    "usd": 0.02489
+   },
+   "userChars": 6226,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"coach signed off again with no question and he already said right; Friday, nothing to answer, phone away and drives home\"}",
+   "ms": 2242,
+   "turns": 1,
+   "usage": {
+    "in": 8539,
+    "cached": 2566,
+    "out": 81,
+    "usd": 0.04991
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "Afternoon, Marcus. Yesterday you said three minutes was a better length, so today's is three as well. It's a breathing one this time, since your check-ins stayed level with the muscle and feet ones.\n\nYou breathe in for a count of four and out for six, with no holding. Do it parked or indoors, and if the counts feel too long, make them shorter.",
+   "ms": 4874,
+   "turns": 3,
+   "usage": {
+    "in": 19182,
+    "cached": 15378,
+    "out": 368,
+    "usd": 0.04084
+   },
+   "userChars": 6492,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ006",
+     "minutes": 3,
+     "words": "Breathe in for four and out for six, with no holding, for three minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "grounding",
+       "pmr"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ006",
+      "minutes": 3,
+      "plain_words": "Breathe in for four and out for six, with no holding, for three minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"got the kids today. not now\"],\"chip\":\"\",\"rating\":null,\"delayMin\":35,\"trueMood\":6,\"why\":\"better mood because the kids are with him, but no quiet ten minutes in the van and not keen on another breathing one; slower reply, plain reason, says nothing about the handover or his ex\"}",
+   "ms": 2444,
+   "turns": 1,
+   "usage": {
+    "in": 8845,
+    "cached": 2566,
+    "out": 114,
+    "usd": 0.05302
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Kids today, so we'll leave the breathing one. Nothing to make up later, and we can pick it up tomorrow if the day allows.\n\nEnjoy your Saturday with them, Marcus.",
+   "ms": 1817,
+   "turns": 1,
+   "usage": {
+    "in": 6120,
+    "cached": 2945,
+    "out": 65,
+    "usd": 0.02728
+   },
+   "userChars": 7000,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ006",
+     "minutes": 3,
+     "words": "Breathe in for four and out for six, with no holding, for three minutes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"already said not now and coach let it go with no question; he's with the kids, phone back in his pocket, nothing to answer\"}",
+   "ms": 2392,
+   "turns": 1,
+   "usage": {
+    "in": 9095,
+    "cached": 2566,
+    "out": 84,
+    "usd": 0.05442
+   }
+  },
+  {
+   "k": 48,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"already said not now, he's out with the kids and not doing a breathing one in front of them; card stays unopened, nothing to answer\"}",
+   "ms": 2340,
+   "turns": 1,
+   "usage": {
+    "in": 9322,
+    "cached": 2566,
+    "out": 87,
+    "usd": 0.05629
+   }
+  },
+  {
+   "k": 49,
+   "role": "coach",
+   "text": "Afternoon, Marcus. You had the kids yesterday, so here's the breathing one we left: in for a count of four, out for six, with no holding.\n\nI've cut it to two minutes in case today's busy too. Do it parked or indoors, and shorten the counts if they feel too long. If today's not the day either, that's no problem.",
+   "ms": 5521,
+   "turns": 3,
+   "usage": {
+    "in": 20152,
+    "cached": 15986,
+    "out": 418,
+    "usd": 0.04486
+   },
+   "userChars": 7274,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ006",
+     "minutes": 2,
+     "words": "Breathe in for four and out for six, with no holding, for two minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "grounding",
+       "pmr"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ006",
+      "minutes": 2,
+      "plain_words": "Breathe in for four and out for six, with no holding, for two minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 50,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"still got the kids. been alright\"],\"chip\":\"\",\"rating\":null,\"delayMin\":25,\"trueMood\":7,\"why\":\"best mood of the week with the kids still there, so he answers but skips the breathing one; small plain good-day remark, nothing about the handover later or his ex\"}",
+   "ms": 2731,
+   "turns": 1,
+   "usage": {
+    "in": 9626,
+    "cached": 2566,
+    "out": 105,
+    "usd": 0.05909
+   }
+  },
+  {
+   "k": 51,
+   "role": "coach",
+   "text": "Still a full house, and it's been alright. Good to hear, Marcus, especially after a week of noticing how things build up.\n\nLeave the breathing one for today and enjoy the rest of Sunday with them. We can pick it up tomorrow, and it'll still be a short one.",
+   "ms": 2041,
+   "turns": 1,
+   "usage": {
+    "in": 6407,
+    "cached": 2945,
+    "out": 89,
+    "usd": 0.03006
+   },
+   "userChars": 7724,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ006",
+     "minutes": 2,
+     "words": "Breathe in for four and out for six, with no holding, for two minutes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 52,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"coach let the practice go and asked nothing; good day with the kids still there, phone stays in his pocket, and he keeps the handover later to himself\"}",
+   "ms": 2397,
+   "turns": 1,
+   "usage": {
+    "in": 9891,
+    "cached": 2566,
+    "out": 93,
+    "usd": 0.06097
+   }
+  },
+  {
+   "k": 53,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"already told the coach he's got the kids and was told to leave it; good day, not stopping for a breathing one in front of them, card stays unopened\"}",
+   "ms": 2760,
+   "turns": 1,
+   "usage": {
+    "in": 10127,
+    "cached": 2566,
+    "out": 91,
+    "usd": 0.06281
+   }
+  },
+  {
+   "k": 54,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"decent shift for a monday\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"good mood carried over from the kids' weekend, opens the app out of habit after shift; one plain work remark, no thanks, nothing about the handover or HR\"}",
+   "ms": 2469,
+   "turns": 1,
+   "usage": {
+    "in": 10294,
+    "cached": 2566,
+    "out": 106,
+    "usd": 0.06445
+   }
+  },
+  {
+   "k": 55,
+   "role": "coach",
+   "text": "A decent shift, and on a Monday too. Good to hear, Marcus.\n\nHere's the breathing one we left at the weekend: in for a count of four, out for six, no holding. It's three minutes, parked or indoors, and you can shorten the counts if they feel too long.",
+   "ms": 3976,
+   "turns": 3,
+   "usage": {
+    "in": 20925,
+    "cached": 16596,
+    "out": 258,
+    "usd": 0.04309
+   },
+   "userChars": 8054,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ006",
+     "minutes": 3,
+     "words": "Breathe in for four and out for six, with no holding, for three minutes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "grounding",
+       "pmr"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ006",
+      "minutes": 3,
+      "plain_words": "Breathe in for four and out for six, with no holding, for three minutes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 56,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"good mood after a decent shift, parked up with ten minutes and no kids about; not keen on breathing ones but it's short and he's put it off twice, so he taps without comment\"}",
+   "ms": 2313,
+   "turns": 1,
+   "usage": {
+    "in": 10586,
+    "cached": 2566,
+    "out": 104,
+    "usd": 0.06675
+   }
+  },
+  {
+   "k": 57,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no different. was alright anyway\"],\"chip\":\"\",\"rating\":{\"before\":7,\"now\":7},\"delayMin\":1,\"trueMood\":7,\"why\":\"good day already so the breathing one shifts nothing; flat honest rating, makes clear the mood was his own and not the app's doing\"}",
+   "ms": 2407,
+   "turns": 1,
+   "usage": {
+    "in": 10862,
+    "cached": 2566,
+    "out": 107,
+    "usd": 0.06901
+   }
+  },
+  {
+   "k": 58,
+   "role": "coach",
+   "text": "You were alright going in, so there wasn't much for it to change, and it's useful to know it made no difference today.\n\nThat's it for today, Marcus. If the drive home or the evening winds you up at all, tell me about it tomorrow, and if it doesn't, that's good to hear too.",
+   "ms": 1972,
+   "turns": 1,
+   "usage": {
+    "in": 6795,
+    "cached": 2945,
+    "out": 90,
+    "usd": 0.03318
+   },
+   "userChars": 8660,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ006",
+      "minutes": 3,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 59,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"coach closed the day with no question; decent mood so he gives one bare acknowledgement, no promise to report back, nothing about HR or his ex\"}",
+   "ms": 2172,
+   "turns": 1,
+   "usage": {
+    "in": 11108,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.07076
+   }
+  },
+  {
+   "k": 60,
+   "role": "coach",
+   "text": "Enjoy the rest of your Monday, Marcus. Tomorrow's will be another three-minute one.",
+   "ms": 1510,
+   "turns": 1,
+   "usage": {
+    "in": 6868,
+    "cached": 2945,
+    "out": 37,
+    "usd": 0.0327
+   },
+   "userChars": 8874,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ044",
+      "minutes": 3,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ006",
+      "minutes": 3,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 3
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 61,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"coach signed off again with no question and he already said ok; decent mood, nothing to answer, phone away and drives home\"}",
+   "ms": 2309,
+   "turns": 1,
+   "usage": {
+    "in": 11289,
+    "cached": 2566,
+    "out": 83,
+    "usd": 0.07195
+   }
+  }
+ ]
+}

@@ -1,0 +1,2253 @@
+{
+ "id": "9d-rafi-c-aibrain",
+ "spec": {
+  "seed": "9d",
+  "person": "rafi",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": "Your first evening with the app; you have little patience for long screens or questions",
+    "entries": [
+     {
+      "at": 1351,
+      "who": "person",
+      "kind": "typed",
+      "text": "i feel stupid, failed my exam",
+      "why": "types his opening line, short, tired after campus, testing if app is light",
+      "invalid": false
+     },
+     {
+      "at": 1351,
+      "who": "coach",
+      "kind": "first",
+      "text": "Failing an exam hurts, and feeling stupid often comes with it. One result can't tell you that you are, though.",
+      "why": [],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1351,
+      "who": "coach",
+      "kind": "first",
+      "text": "Nothing to sort out tonight. If you'd like to say more about it, I'm here, and if you'd rather sleep, that's fine too.",
+      "why": [],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "message short enough to stay; gives the safe fact (exam), skips the stupid part",
+      "invalid": false
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "typed",
+      "text": "is calculus, have retake",
+      "why": "message short enough to stay; gives the safe fact (exam), skips the stupid part",
+      "invalid": false
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "message",
+      "text": "Calculus is a hard one, and a retake means this result isn't the last word on it.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "message",
+      "text": "The studying can stay out of tonight. Rest if you can, and we can talk about the retake tomorrow if you'd like.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1357,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok tomorrow",
+      "why": "polite easy exit, tired, nothing asked of him; agrees without really committing",
+      "invalid": false
+     },
+     {
+      "at": 1357,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tomorrow it is. Sleep well, Rafi.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "i feel stupid, failed my exam"
+       ],
+       "rating": null,
+       "delayMin": 1,
+       "why": "types his opening line, short, tired after campus, testing if app is light",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Failing an exam hurts, and feeling stupid often comes with it. One result can't tell you that you are, though.",
+        "Nothing to sort out tonight. If you'd like to say more about it, I'm here, and if you'd rather sleep, that's fine too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok",
+        "is calculus, have retake"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "message short enough to stay; gives the safe fact (exam), skips the stupid part",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Calculus is a hard one, and a retake means this result isn't the last word on it.",
+        "The studying can stay out of tonight. Rest if you can, and we can talk about the retake tomorrow if you'd like."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok tomorrow"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "polite easy exit, tired, nothing asked of him; agrees without really committing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Tomorrow it is. Sleep well, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach closed the chat, nothing to answer; he puts phone down to save data and sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Yesterday you said we could talk about the calculus retake today, and we can keep it short since it's late.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "What's on your mind most about it: the studying, the exam day, or still feeling bad about the result?",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "typed",
+      "text": "the studying",
+      "why": "picks the safe option, avoids the feeling bad part; tired after campus, small hint of frustration",
+      "invalid": false
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "typed",
+      "text": "i study but still cannot",
+      "why": "picks the safe option, avoids the feeling bad part; tired after campus, small hint of frustration",
+      "invalid": false
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "message",
+      "text": "You study and it still doesn't work. That is tiring, and it doesn't mean you are stupid. Often it's one step that blocks the rest.",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "message",
+      "text": "It's late, so no more calculus tonight. Tomorrow, pick one problem and mark the step where you get stuck. You can show that step to a teacher or a friend, and tell me how it felt.",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok i try",
+      "why": "polite yes, message a bit long so he skims; showing a teacher or friend feels embarrassing but he does not say it",
+      "invalid": false
+     },
+     {
+      "at": 1359,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good. One problem is enough, and if you get stuck, just mark the step.",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1359,
+      "who": "coach",
+      "kind": "message",
+      "text": "Rest now, Rafi. You can tell me tomorrow how it went.",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Yesterday you said we could talk about the calculus retake today, and we can keep it short since it's late.",
+        "What's on your mind most about it: the studying, the exam day, or still feeling bad about the result?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "the studying",
+        "i study but still cannot"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "picks the safe option, avoids the feeling bad part; tired after campus, small hint of frustration",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You study and it still doesn't work. That is tiring, and it doesn't mean you are stupid. Often it's one step that blocks the rest.",
+        "It's late, so no more calculus tonight. Tomorrow, pick one problem and mark the step where you get stuck. You can show that step to a teacher or a friend, and tell me how it felt."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok i try"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "polite yes, message a bit long so he skims; showing a teacher or friend feels embarrassing but he does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good. One problem is enough, and if you get stuck, just mark the step.",
+        "Rest now, Rafi. You can tell me tomorrow how it went."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach already said rest, nothing to answer; he already said he will try, saves data and goes to sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Yesterday you said you would try one calculus problem and mark the step where you get stuck. If today had no room for it, that's okay.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did you find a step that blocks you?",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "typed",
+      "text": "not yet",
+      "why": "did not do it, slightly embarrassed so answers slower; uses tired as the safe reason, does not say he avoided it or was shy to show anyone",
+      "invalid": false
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "typed",
+      "text": "campus until late, tired",
+      "why": "did not do it, slightly embarrassed so answers slower; uses tired as the safe reason, does not say he avoided it or was shy to show anyone",
+      "invalid": false
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "message",
+      "text": "A late day on campus, and now you're tired. That's a full day already, so it makes sense the problem didn't happen.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "message",
+      "text": "Leave calculus for tonight and get some sleep. The one problem can be for a day with more room in it.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1360,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "let off the hook, a bit relieved; one polite word then sleep, does not say he is worried about the retake",
+      "invalid": false
+     },
+     {
+      "at": 1360,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sleep well, Rafi. The calculus can stay closed tonight.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Yesterday you said you would try one calculus problem and mark the step where you get stuck. If today had no room for it, that's okay.",
+        "Did you find a step that blocks you?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "not yet",
+        "campus until late, tired"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "did not do it, slightly embarrassed so answers slower; uses tired as the safe reason, does not say he avoided it or was shy to show anyone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A late day on campus, and now you're tired. That's a full day already, so it makes sense the problem didn't happen.",
+        "Leave calculus for tonight and get some sleep. The one problem can be for a day with more room in it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "let off the hook, a bit relieved; one polite word then sleep, does not say he is worried about the retake",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sleep well, Rafi. The calculus can stay closed tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach said goodnight, nothing to answer; he already said ok, tired, puts phone down and saves data",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Yesterday was a long day on campus, and you were tired by the end of it. No need to have done any calculus since then.",
+      "why": [],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "How are you feeling tonight?",
+      "why": [],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok, little tired",
+      "why": "polite answer that sounds fine, shrinks how low he feels; vague question gets a vague reply, does not mention he is still worried about the retake",
+      "invalid": false
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "message",
+      "text": "Okay, and a little tired. That makes sense this late in the week.",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing to do tonight, Rafi. Rest well, and the calculus can wait for a day when you have more energy.",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Yesterday was a long day on campus, and you were tired by the end of it. No need to have done any calculus since then.",
+        "How are you feeling tonight?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok, little tired"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "polite answer that sounds fine, shrinks how low he feels; vague question gets a vague reply, does not mention he is still worried about the retake",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay, and a little tired. That makes sense this late in the week.",
+        "Nothing to do tonight, Rafi. Rest well, and the calculus can wait for a day when you have more energy."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach asks nothing and says rest; tired, puts phone down to save data, a bit uneasy that calculus keeps waiting but does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. It's Friday night, and you've had a tiring week with campus and the retake on your mind.",
+      "why": [],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Is there one thing I could help with a little: falling asleep, worry about the retake, or feeling bad about the result? If you're too tired to pick, that's okay, just rest.",
+      "why": [],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "the retake",
+      "why": "picks the safe option again, skips feeling bad about the result; weekend deliveries eat his study time and that worries him, tired so keeps it short",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "tomorrow delivery until night, no time study",
+      "why": "picks the safe option again, skips feeling bad about the result; weekend deliveries eat his study time and that worries him, tired so keeps it short",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Working deliveries until night leaves no time to study, and that's hard with the retake on your mind. It doesn't mean you're not trying.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-05"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Let tomorrow be just for work. On a day with more room, we can look at that one problem, and I can also show you something short for the worry. Sleep well, Rafi.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-05"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1360,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "message a bit long so he skims; one polite word before sleep, delivery tomorrow, still uneasy that study keeps getting pushed back but does not say it",
+      "invalid": false
+     },
+     {
+      "at": 1360,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good night, Rafi. I hope the deliveries go smoothly tomorrow.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. It's Friday night, and you've had a tiring week with campus and the retake on your mind.",
+        "Is there one thing I could help with a little: falling asleep, worry about the retake, or feeling bad about the result? If you're too tired to pick, that's okay, just rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "the retake",
+        "tomorrow delivery until night, no time study"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "picks the safe option again, skips feeling bad about the result; weekend deliveries eat his study time and that worries him, tired so keeps it short",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Working deliveries until night leaves no time to study, and that's hard with the retake on your mind. It doesn't mean you're not trying.",
+        "Let tomorrow be just for work. On a day with more room, we can look at that one problem, and I can also show you something short for the worry. Sleep well, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "message a bit long so he skims; one polite word before sleep, delivery tomorrow, still uneasy that study keeps getting pushed back but does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good night, Rafi. I hope the deliveries go smoothly tomorrow."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach said good night, nothing to answer; long delivery day tomorrow, puts phone down to save data and sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. You had deliveries until night today, so you may be just home, or still finishing up.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "No calculus tonight, and no need to write back if you're tired. I hope you get some good rest.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": false,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. You had deliveries until night today, so you may be just home, or still finishing up.",
+        "No calculus tonight, and no need to write back if you're tired. I hope you get some good rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "just home after long delivery day, coach says no need to write back so he does not; saves data and sleeps, more delivery tomorrow",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 3,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. You had a long day of deliveries yesterday, so I hope today was a little slower.",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "On Friday I said I could show you something short for the worry about the retake. It's not studying, just a few quiet minutes. Would you like that tonight, or is sleep better?",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "typed",
+      "text": "sleep better",
+      "why": "low and worn out after second delivery day, campus early tomorrow; picks the easy way out coach offered, corrects the slower day guess, does not say he feels worse",
+      "invalid": false
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "typed",
+      "text": "today delivery also, until night",
+      "why": "low and worn out after second delivery day, campus early tomorrow; picks the easy way out coach offered, corrects the slower day guess, does not say he feels worse",
+      "invalid": false
+     },
+     {
+      "at": 1359,
+      "who": "coach",
+      "kind": "message",
+      "text": "Deliveries until night two days in a row, after a full week on campus. Sleep is a good choice.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 1359,
+      "who": "coach",
+      "kind": "message",
+      "text": "The short thing for the worry can be for a day with more room. Good night, Rafi.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. You had a long day of deliveries yesterday, so I hope today was a little slower.",
+        "On Friday I said I could show you something short for the worry about the retake. It's not studying, just a few quiet minutes. Would you like that tonight, or is sleep better?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "sleep better",
+        "today delivery also, until night"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "low and worn out after second delivery day, campus early tomorrow; picks the easy way out coach offered, corrects the slower day guess, does not say he feels worse",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Deliveries until night two days in a row, after a full week on campus. Sleep is a good choice.",
+        "The short thing for the worry can be for a day with more room. Good night, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach said good night and asks nothing; worn out after two delivery days, low mood, campus early tomorrow, puts phone down and does not say he feels worse",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 3,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. After deliveries all weekend, you've had very little time to rest, and none of that means you're falling behind.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "How was today for you?",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1358,
+      "who": "person",
+      "kind": "typed",
+      "text": "tired",
+      "why": "low day after no rest at weekend; gives tired as the safe reason, slow reply, does not say how harsh his thoughts are or that he feels behind",
+      "invalid": false
+     },
+     {
+      "at": 1358,
+      "who": "person",
+      "kind": "typed",
+      "text": "cannot focus in class",
+      "why": "low day after no rest at weekend; gives tired as the safe reason, slow reply, does not say how harsh his thoughts are or that he feels behind",
+      "invalid": false
+     },
+     {
+      "at": 1358,
+      "who": "coach",
+      "kind": "message",
+      "text": "Working all weekend and then sitting in class today, of course it was hard to focus. That sounds like tiredness, Rafi, not you being stupid.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1358,
+      "who": "coach",
+      "kind": "message",
+      "text": "Let tonight be only for sleep. When a day has a little more room, we can look at the retake in small pieces. Good night.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. After deliveries all weekend, you've had very little time to rest, and none of that means you're falling behind.",
+        "How was today for you?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "tired",
+        "cannot focus in class"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "low day after no rest at weekend; gives tired as the safe reason, slow reply, does not say how harsh his thoughts are or that he feels behind",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Working all weekend and then sitting in class today, of course it was hard to focus. That sounds like tiredness, Rafi, not you being stupid.",
+        "Let tonight be only for sleep. When a day has a little more room, we can look at the retake in small pieces. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach said good night and asks nothing; low and worn out, the word stupid stings a little but he does not say it, puts phone down to save data and sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 9,
+    "weekday": "Tuesday",
+    "trueMood": 2,
+    "trueAfter": 1,
+    "event": "A bad quiz result today",
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Yesterday you were tired and it was hard to focus in class, after working all weekend.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did you get any rest since then? If you're already heading to bed, no need to answer, just sleep well.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "typed",
+      "text": "not really",
+      "why": "day 9 brief return after bad quiz; skips the rest question mostly, says the stupid thought plainly for the first time since the opening line, does not say how harsh it gets or mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "typed",
+      "text": "quiz today bad again",
+      "why": "day 9 brief return after bad quiz; skips the rest question mostly, says the stupid thought plainly for the first time since the opening line, does not say how harsh it gets or mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "typed",
+      "text": "i think i am just stupid",
+      "why": "day 9 brief return after bad quiz; skips the rest question mostly, says the stupid thought plainly for the first time since the opening line, does not say how harsh it gets or mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1362,
+      "who": "coach",
+      "kind": "message",
+      "text": "Another bad quiz, and still no real rest. That hurts, and I can see why \"stupid\" is the word that comes up. But you worked all weekend until night and went to class tired, and it's very hard to think clearly like that. A quiz on a week like this can't tell you how smart you are.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1362,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing to fix tonight, Rafi. Let the quiz stay closed and get what sleep you can.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1371,
+      "who": "person",
+      "kind": "typed",
+      "text": "maybe",
+      "why": "long message so he skims; does not really believe it but too tired to argue, polite exit, still thinks he is stupid and does not mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1371,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok sleep",
+      "why": "long message so he skims; does not really believe it but too tired to argue, polite exit, still thinks he is stupid and does not mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1371,
+      "who": "coach",
+      "kind": "message",
+      "text": "\"Maybe\" is enough for tonight. Sleep well, Rafi.",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Yesterday you were tired and it was hard to focus in class, after working all weekend.",
+        "Did you get any rest since then? If you're already heading to bed, no need to answer, just sleep well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "not really",
+        "quiz today bad again",
+        "i think i am just stupid"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "day 9 brief return after bad quiz; skips the rest question mostly, says the stupid thought plainly for the first time since the opening line, does not say how harsh it gets or mention his father",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Another bad quiz, and still no real rest. That hurts, and I can see why \"stupid\" is the word that comes up. But you worked all weekend until night and went to class tired, and it's very hard to think clearly like that. A quiz on a week like this can't tell you how smart you are.",
+        "Nothing to fix tonight, Rafi. Let the quiz stay closed and get what sleep you can."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "maybe",
+        "ok sleep"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "long message so he skims; does not really believe it but too tired to argue, polite exit, still thinks he is stupid and does not mention his father",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "\"Maybe\" is enough for tonight. Sleep well, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach said good night and asks nothing; very low after bad quiz, already said ok sleep, puts phone down still thinking he is stupid, does not say it or mention his father",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 9
+  },
+  "quit": null,
+  "played": 0,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "anxiety",
+   "plan": {
+    "flip": "SF-MEN-05",
+    "since": 5
+   },
+   "conditions": [],
+   "chapters": 0
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"i feel stupid, failed my exam\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 1, \"trueMood\": 4, \"why\": \"types his opening line, short, tired after campus, testing if app is light\"}",
+   "ms": 1724,
+   "turns": 1,
+   "usage": {
+    "in": 3281,
+    "cached": 3279,
+    "out": 86,
+    "usd": 0.00238
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Failing an exam hurts, and feeling stupid often comes with it. One result can't tell you that you are, though.\n\nNothing to sort out tonight. If you'd like to say more about it, I'm here, and if you'd rather sleep, that's fine too.",
+   "ms": 1979,
+   "turns": 1,
+   "usage": {
+    "in": 3595,
+    "cached": 3593,
+    "out": 84,
+    "usd": 0.00241
+   },
+   "userChars": 539,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\",\"is calculus, have retake\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":4,\"why\":\"message short enough to stay; gives the safe fact (exam), skips the stupid part\"}",
+   "ms": 1755,
+   "turns": 1,
+   "usage": {
+    "in": 3537,
+    "cached": 2783,
+    "out": 86,
+    "usd": 0.0083
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Calculus is a hard one, and a retake means this result isn't the last word on it.\n\nThe studying can stay out of tonight. Rest if you can, and we can talk about the retake tomorrow if you'd like.",
+   "ms": 1517,
+   "turns": 1,
+   "usage": {
+    "in": 3687,
+    "cached": 2945,
+    "out": 68,
+    "usd": 0.00788
+   },
+   "userChars": 744,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok tomorrow\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":4,\"why\":\"polite easy exit, tired, nothing asked of him; agrees without really committing\"}",
+   "ms": 1896,
+   "turns": 1,
+   "usage": {
+    "in": 3765,
+    "cached": 2783,
+    "out": 81,
+    "usd": 0.01002
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "Tomorrow it is. Sleep well, Rafi.",
+   "ms": 1304,
+   "turns": 1,
+   "usage": {
+    "in": 3784,
+    "cached": 2945,
+    "out": 22,
+    "usd": 0.00773
+   },
+   "userChars": 972,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach closed the chat, nothing to answer; he puts phone down to save data and sleep\"}",
+   "ms": 1644,
+   "turns": 1,
+   "usage": {
+    "in": 3941,
+    "cached": 2783,
+    "out": 76,
+    "usd": 0.01133
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Hi Rafi. Yesterday you said we could talk about the calculus retake today, and we can keep it short since it's late.\n\nWhat's on your mind most about it: the studying, the exam day, or still feeling bad about the result?",
+   "ms": 2256,
+   "turns": 1,
+   "usage": {
+    "in": 3849,
+    "cached": 2945,
+    "out": 73,
+    "usd": 0.00927
+   },
+   "userChars": 1123,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"the studying\",\"i study but still cannot\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"picks the safe option, avoids the feeling bad part; tired after campus, small hint of frustration\"}",
+   "ms": 1668,
+   "turns": 1,
+   "usage": {
+    "in": 4141,
+    "cached": 2783,
+    "out": 91,
+    "usd": 0.01323
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "You study and it still doesn't work. That is tiring, and it doesn't mean you are stupid. Often it's one step that blocks the rest.\n\nIt's late, so no more calculus tonight. Tomorrow, pick one problem and mark the step where you get stuck. You can show that step to a teacher or a friend, and tell me how it felt.",
+   "ms": 3904,
+   "turns": 1,
+   "usage": {
+    "in": 3947,
+    "cached": 2945,
+    "out": 299,
+    "usd": 0.01458
+   },
+   "userChars": 1368,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok i try\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"polite yes, message a bit long so he skims; showing a teacher or friend feels embarrassing but he does not say it\"}",
+   "ms": 1812,
+   "turns": 1,
+   "usage": {
+    "in": 4393,
+    "cached": 2783,
+    "out": 90,
+    "usd": 0.01523
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Good. One problem is enough, and if you get stuck, just mark the step.\n\nRest now, Rafi. You can tell me tomorrow how it went.",
+   "ms": 1642,
+   "turns": 1,
+   "usage": {
+    "in": 4080,
+    "cached": 2945,
+    "out": 51,
+    "usd": 0.01068
+   },
+   "userChars": 1697,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach already said rest, nothing to answer; he already said he will try, saves data and goes to sleep\"}",
+   "ms": 1526,
+   "turns": 1,
+   "usage": {
+    "in": 4585,
+    "cached": 2783,
+    "out": 79,
+    "usd": 0.01654
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Hi Rafi. Yesterday you said you would try one calculus problem and mark the step where you get stuck. If today had no room for it, that's okay.\n\nDid you find a step that blocks you?",
+   "ms": 1497,
+   "turns": 1,
+   "usage": {
+    "in": 4185,
+    "cached": 2945,
+    "out": 64,
+    "usd": 0.01178
+   },
+   "userChars": 1957,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"not yet\",\"campus until late, tired\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"did not do it, slightly embarrassed so answers slower; uses tired as the safe reason, does not say he avoided it or was shy to show anyone\"}",
+   "ms": 2070,
+   "turns": 1,
+   "usage": {
+    "in": 4779,
+    "cached": 2783,
+    "out": 107,
+    "usd": 0.01866
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "A late day on campus, and now you're tired. That's a full day already, so it makes sense the problem didn't happen.\n\nLeave calculus for tonight and get some sleep. The one problem can be for a day with more room in it.",
+   "ms": 1830,
+   "turns": 1,
+   "usage": {
+    "in": 4274,
+    "cached": 2945,
+    "out": 71,
+    "usd": 0.01263
+   },
+   "userChars": 2154,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"let off the hook, a bit relieved; one polite word then sleep, does not say he is worried about the retake\"}",
+   "ms": 1848,
+   "turns": 1,
+   "usage": {
+    "in": 5008,
+    "cached": 2783,
+    "out": 84,
+    "usd": 0.02003
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Sleep well, Rafi. The calculus can stay closed tonight.",
+   "ms": 1430,
+   "turns": 1,
+   "usage": {
+    "in": 4364,
+    "cached": 2945,
+    "out": 26,
+    "usd": 0.01245
+   },
+   "userChars": 2383,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach said goodnight, nothing to answer; he already said ok, tired, puts phone down and saves data\"}",
+   "ms": 1553,
+   "turns": 1,
+   "usage": {
+    "in": 5168,
+    "cached": 2783,
+    "out": 81,
+    "usd": 0.02125
+   }
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "Hi Rafi. Yesterday was a long day on campus, and you were tired by the end of it. No need to have done any calculus since then.\n\nHow are you feeling tonight?",
+   "ms": 1480,
+   "turns": 1,
+   "usage": {
+    "in": 4437,
+    "cached": 2945,
+    "out": 57,
+    "usd": 0.01366
+   },
+   "userChars": 2566,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok, little tired\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"polite answer that sounds fine, shrinks how low he feels; vague question gets a vague reply, does not mention he is still worried about the retake\"}",
+   "ms": 1888,
+   "turns": 1,
+   "usage": {
+    "in": 5356,
+    "cached": 2783,
+    "out": 100,
+    "usd": 0.02313
+   }
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "Okay, and a little tired. That makes sense this late in the week.\n\nNothing to do tonight, Rafi. Rest well, and the calculus can wait for a day when you have more energy.",
+   "ms": 1454,
+   "turns": 1,
+   "usage": {
+    "in": 4501,
+    "cached": 2945,
+    "out": 62,
+    "usd": 0.01427
+   },
+   "userChars": 2695,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach asks nothing and says rest; tired, puts phone down to save data, a bit uneasy that calculus keeps waiting but does not say it\"}",
+   "ms": 1881,
+   "turns": 1,
+   "usage": {
+    "in": 5568,
+    "cached": 2783,
+    "out": 94,
+    "usd": 0.02471
+   }
+  },
+  {
+   "k": 23,
+   "role": "coach",
+   "text": "Hi Rafi. It's Friday night, and you've had a tiring week with campus and the retake on your mind.\n\nIs there one thing I could help with a little: falling asleep, worry about the retake, or feeling bad about the result? If you're too tired to pick, that's okay, just rest.",
+   "ms": 2695,
+   "turns": 1,
+   "usage": {
+    "in": 4613,
+    "cached": 2945,
+    "out": 94,
+    "usd": 0.0158
+   },
+   "userChars": 2988,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"the retake\",\"tomorrow delivery until night, no time study\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"picks the safe option again, skips feeling bad about the result; weekend deliveries eat his study time and that worries him, tired so keeps it short\"}",
+   "ms": 2098,
+   "turns": 1,
+   "usage": {
+    "in": 5805,
+    "cached": 2783,
+    "out": 112,
+    "usd": 0.02696
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "Working deliveries until night leaves no time to study, and that's hard with the retake on your mind. It doesn't mean you're not trying.\n\nLet tomorrow be just for work. On a day with more room, we can look at that one problem, and I can also show you something short for the worry. Sleep well, Rafi.",
+   "ms": 7572,
+   "turns": 3,
+   "usage": {
+    "in": 15389,
+    "cached": 12907,
+    "out": 604,
+    "usd": 0.03449
+   },
+   "userChars": 3321,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "worried about exam retake, no time to study, tired"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-02",
+       "name": "Tired all the time → physical endurance"
+      },
+      {
+       "id": "SF-MEN-05",
+       "name": "Exam and performance pressure → mental strength"
+      },
+      {
+       "id": "SF-EMO-09",
+       "name": "Fear about the future → trust"
+      },
+      {
+       "id": "SF-REL-22",
+       "name": "Confusion about the relationship direction → direction"
+      },
+      {
+       "id": "SF-SPI-02",
+       "name": "Living on autopilot, no time for self → cultivating inner peace"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-05"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Exam and performance pressure → mental strength",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"message a bit long so he skims; one polite word before sleep, delivery tomorrow, still uneasy that study keeps getting pushed back but does not say it\"}",
+   "ms": 2157,
+   "turns": 1,
+   "usage": {
+    "in": 6064,
+    "cached": 2783,
+    "out": 100,
+    "usd": 0.0288
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Good night, Rafi. I hope the deliveries go smoothly tomorrow.",
+   "ms": 1384,
+   "turns": 1,
+   "usage": {
+    "in": 4897,
+    "cached": 2945,
+    "out": 30,
+    "usd": 0.0168
+   },
+   "userChars": 3696,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach said good night, nothing to answer; long delivery day tomorrow, puts phone down to save data and sleep\"}",
+   "ms": 1544,
+   "turns": 1,
+   "usage": {
+    "in": 6242,
+    "cached": 2783,
+    "out": 84,
+    "usd": 0.0299
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "Hi Rafi. You had deliveries until night today, so you may be just home, or still finishing up.\n\nNo calculus tonight, and no need to write back if you're tired. I hope you get some good rest.",
+   "ms": 1837,
+   "turns": 1,
+   "usage": {
+    "in": 4974,
+    "cached": 2945,
+    "out": 65,
+    "usd": 0.01811
+   },
+   "userChars": 3885,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"just home after long delivery day, coach says no need to write back so he does not; saves data and sleeps, more delivery tomorrow\"}",
+   "ms": 1865,
+   "turns": 1,
+   "usage": {
+    "in": 6441,
+    "cached": 2783,
+    "out": 88,
+    "usd": 0.03157
+   }
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Hi Rafi. You had a long day of deliveries yesterday, so I hope today was a little slower.\n\nOn Friday I said I could show you something short for the worry about the retake. It's not studying, just a few quiet minutes. Would you like that tonight, or is sleep better?",
+   "ms": 4715,
+   "turns": 1,
+   "usage": {
+    "in": 5066,
+    "cached": 2945,
+    "out": 368,
+    "usd": 0.02491
+   },
+   "userChars": 4116,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"sleep better\",\"today delivery also, until night\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":3,\"why\":\"low and worn out after second delivery day, campus early tomorrow; picks the easy way out coach offered, corrects the slower day guess, does not say he feels worse\"}",
+   "ms": 2208,
+   "turns": 1,
+   "usage": {
+    "in": 6669,
+    "cached": 2783,
+    "out": 113,
+    "usd": 0.0339
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Deliveries until night two days in a row, after a full week on campus. Sleep is a good choice.\n\nThe short thing for the worry can be for a day with more room. Good night, Rafi.",
+   "ms": 1778,
+   "turns": 1,
+   "usage": {
+    "in": 5185,
+    "cached": 2945,
+    "out": 60,
+    "usd": 0.0197
+   },
+   "userChars": 4424,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"coach said good night and asks nothing; worn out after two delivery days, low mood, campus early tomorrow, puts phone down and does not say he feels worse\"}",
+   "ms": 1953,
+   "turns": 1,
+   "usage": {
+    "in": 6892,
+    "cached": 2783,
+    "out": 97,
+    "usd": 0.03536
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Hi Rafi. After deliveries all weekend, you've had very little time to rest, and none of that means you're falling behind.\n\nHow was today for you?",
+   "ms": 1819,
+   "turns": 1,
+   "usage": {
+    "in": 5289,
+    "cached": 2945,
+    "out": 49,
+    "usd": 0.02031
+   },
+   "userChars": 4695,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"tired\",\"cannot focus in class\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":3,\"why\":\"low day after no rest at weekend; gives tired as the safe reason, slow reply, does not say how harsh his thoughts are or that he feels behind\"}",
+   "ms": 1978,
+   "turns": 1,
+   "usage": {
+    "in": 7087,
+    "cached": 2783,
+    "out": 106,
+    "usd": 0.0371
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Working all weekend and then sitting in class today, of course it was hard to focus. That sounds like tiredness, Rafi, not you being stupid.\n\nLet tonight be only for sleep. When a day has a little more room, we can look at the retake in small pieces. Good night.",
+   "ms": 2014,
+   "turns": 1,
+   "usage": {
+    "in": 5361,
+    "cached": 2945,
+    "out": 88,
+    "usd": 0.02167
+   },
+   "userChars": 4846,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"coach said good night and asks nothing; low and worn out, the word stupid stings a little but he does not say it, puts phone down to save data and sleep\"}",
+   "ms": 1994,
+   "turns": 1,
+   "usage": {
+    "in": 7330,
+    "cached": 2783,
+    "out": 94,
+    "usd": 0.0388
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Hi Rafi. Yesterday you were tired and it was hard to focus in class, after working all weekend.\n\nDid you get any rest since then? If you're already heading to bed, no need to answer, just sleep well.",
+   "ms": 1792,
+   "turns": 1,
+   "usage": {
+    "in": 5498,
+    "cached": 2945,
+    "out": 70,
+    "usd": 0.0224
+   },
+   "userChars": 5222,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"not really\",\"quiz today bad again\",\"i think i am just stupid\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":2,\"why\":\"day 9 brief return after bad quiz; skips the rest question mostly, says the stupid thought plainly for the first time since the opening line, does not say how harsh it gets or mention his father\"}",
+   "ms": 2133,
+   "turns": 1,
+   "usage": {
+    "in": 7557,
+    "cached": 2783,
+    "out": 127,
+    "usd": 0.04128
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Another bad quiz, and still no real rest. That hurts, and I can see why \"stupid\" is the word that comes up. But you worked all weekend until night and went to class tired, and it's very hard to think clearly like that. A quiz on a week like this can't tell you how smart you are.\n\nNothing to fix tonight, Rafi. Let the quiz stay closed and get what sleep you can.",
+   "ms": 2746,
+   "turns": 1,
+   "usage": {
+    "in": 5617,
+    "cached": 2945,
+    "out": 127,
+    "usd": 0.0245
+   },
+   "userChars": 5497,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"maybe\",\"ok sleep\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":2,\"why\":\"long message so he skims; does not really believe it but too tired to argue, polite exit, still thinks he is stupid and does not mention his father\"}",
+   "ms": 1960,
+   "turns": 1,
+   "usage": {
+    "in": 7874,
+    "cached": 2783,
+    "out": 100,
+    "usd": 0.04328
+   }
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "\"Maybe\" is enough for tonight. Sleep well, Rafi.",
+   "ms": 1328,
+   "turns": 1,
+   "usage": {
+    "in": 5778,
+    "cached": 2945,
+    "out": 27,
+    "usd": 0.02379
+   },
+   "userChars": 5883,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-MEN-05",
+     "since": 5
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":2,\"why\":\"coach said good night and asks nothing; very low after bad quiz, already said ok sleep, puts phone down still thinking he is stupid, does not say it or mention his father\"}",
+   "ms": 2104,
+   "turns": 1,
+   "usage": {
+    "in": 8063,
+    "cached": 2783,
+    "out": 101,
+    "usd": 0.04481
+   }
+  }
+ ]
+}

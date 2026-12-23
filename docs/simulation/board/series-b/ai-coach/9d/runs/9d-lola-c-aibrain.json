@@ -1,0 +1,6397 @@
+{
+ "id": "9d-lola-c-aibrain",
+ "spec": {
+  "seed": "9d",
+  "person": "lola",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1176,
+      "who": "person",
+      "kind": "typed",
+      "text": "My knees and hands hurt.",
+      "why": "First open, evening stiffness; types a plain full sentence, says nothing about how bad it is or the nights",
+      "invalid": false
+     },
+     {
+      "at": 1176,
+      "who": "coach",
+      "kind": "first",
+      "text": "Sore knees and sore hands together can touch most of what you do in a day. I can't treat the pain itself, and if it's new, getting worse, or there's swelling, it's worth having a doctor look at it. What I can offer is short, gentle practices for what comes along with it.",
+      "why": [
+       "note_health",
+       "find_stateflips"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1176,
+      "who": "coach",
+      "kind": "first",
+      "text": "What does the hurting make hardest for you: sleeping, unwinding, your mood, or something else?",
+      "why": [
+       "note_health",
+       "find_stateflips"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1190,
+      "who": "person",
+      "kind": "typed",
+      "text": "Sleeping, dear. The knees wake me up.",
+      "why": "Skims the long message, answers the last question; admits the knees wake her but shrinks it, no mention of heating pad, pain level or fear of falling",
+      "invalid": false
+     },
+     {
+      "at": 1190,
+      "who": "coach",
+      "kind": "message",
+      "text": "Being woken by your knees is a hard way to spend a night. I can't stop the ache, but we can work on settling again after it wakes you, with short, gentle practices. If it keeps waking you, do tell your doctor.",
+      "why": [
+       "find_stateflips",
+       "note_health",
+       "find_stateflips",
+       "find_stateflips",
+       "set_plan SF-PHY-01"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1190,
+      "who": "coach",
+      "kind": "message",
+      "text": "I've noted the pain in your knees and hands. Is there anything else about your health I should know, such as asthma, a heart condition, or trouble walking? It's fine to say no.",
+      "why": [
+       "find_stateflips",
+       "note_health",
+       "find_stateflips",
+       "find_stateflips",
+       "set_plan SF-PHY-01"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1206,
+      "who": "person",
+      "kind": "typed",
+      "text": "I take a blood thinner for my heart, dear. It beats uneven.",
+      "why": "Direct health question, so she answers politely with the heart and blood thinner; leaves out the cataract and does not mention being unsteady or afraid of falling",
+      "invalid": false
+     },
+     {
+      "at": 1206,
+      "who": "coach",
+      "kind": "message",
+      "text": "Thank you for telling me, dear Lola. With an uneven heartbeat and a blood thinner, I'll leave out anything that asks you to move until your doctor says it's fine.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-LU-02"
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1206,
+      "who": "coach",
+      "kind": "message",
+      "text": "For tonight there's something you can do sitting or lying down: four quiet minutes of letting your breath slow and even out, with no straining or holding. If you feel dizzy, short of breath or have chest pain, stop and get medical help. It's on the card below if you'd like it.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-LU-02"
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1206,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four quiet minutes of letting your breath slow down and even out.",
+      "minutes": 4,
+      "practice": "WS-LU-02"
+     },
+     {
+      "at": 1215,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1222,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1222,
+      "who": "person",
+      "kind": "typed",
+      "text": "It was quiet. The hands are still stiff.",
+      "why": "Nothing really changed; rates now a little higher to be polite, picks the middle face, and types a sentence although a tap would do",
+      "invalid": false
+     },
+     {
+      "at": 1222,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Quiet, and your hands still stiff. Those four minutes weren't going to loosen them, so there's nothing you did wrong.",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1222,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, Lola. If your knees wake you tonight, you could let your breath slow the same way, lying just as you are. I hope the night is kind to you.",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1230,
+      "who": "person",
+      "kind": "typed",
+      "text": "Alright, dear. Good night.",
+      "why": "Polite short closing before her rosary and bed; makes no promise about trying it in the night and does not say more about the pain",
+      "invalid": false
+     },
+     {
+      "at": 1230,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good night, Lola. Rest well, and I'll be here tomorrow if you'd like to tell me how the night went.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "My knees and hands hurt."
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "First open, evening stiffness; types a plain full sentence, says nothing about how bad it is or the nights",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sore knees and sore hands together can touch most of what you do in a day. I can't treat the pain itself, and if it's new, getting worse, or there's swelling, it's worth having a doctor look at it. What I can offer is short, gentle practices for what comes along with it.",
+        "What does the hurting make hardest for you: sleeping, unwinding, your mood, or something else?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Sleeping, dear. The knees wake me up."
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Skims the long message, answers the last question; admits the knees wake her but shrinks it, no mention of heating pad, pain level or fear of falling",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Being woken by your knees is a hard way to spend a night. I can't stop the ache, but we can work on settling again after it wakes you, with short, gentle practices. If it keeps waking you, do tell your doctor.",
+        "I've noted the pain in your knees and hands. Is there anything else about your health I should know, such as asthma, a heart condition, or trouble walking? It's fine to say no."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "I take a blood thinner for my heart, dear. It beats uneven."
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Direct health question, so she answers politely with the heart and blood thinner; leaves out the cataract and does not mention being unsteady or afraid of falling",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Thank you for telling me, dear Lola. With an uneven heartbeat and a blood thinner, I'll leave out anything that asks you to move until your doctor says it's fine.",
+        "For tonight there's something you can do sitting or lying down: four quiet minutes of letting your breath slow and even out, with no straining or holding. If you feel dizzy, short of breath or have chest pain, stop and get medical help. It's on the card below if you'd like it.",
+        "[Card] Chapter · 4 min — Four quiet minutes of letting your breath slow down and even out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Around her usual practice time, sitting or lying down sounds gentle and nothing in it goes against her faith; one clear button, so she presses it carefully after skimming the long text",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "It was quiet. The hands are still stiff."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 3,
+       "why": "Nothing really changed; rates now a little higher to be polite, picks the middle face, and types a sentence although a tap would do",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Quiet, and your hands still stiff. Those four minutes weren't going to loosen them, so there's nothing you did wrong.",
+        "That's all for today, Lola. If your knees wake you tonight, you could let your breath slow the same way, lying just as you are. I hope the night is kind to you."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Alright, dear. Good night."
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Polite short closing before her rosary and bed; makes no promise about trying it in the night and does not say more about the pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Lola. Last night you said your hands were still stiff, and I know it's your knees that tend to wake you.",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "How did the night go?",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1185,
+      "who": "person",
+      "kind": "typed",
+      "text": "The knees woke me again. But I slept some, dear.",
+      "why": "Slightly better day; answers the direct question politely, shrinks the bad part, leaves out the heating pad and that she did not try the breathing",
+      "invalid": false
+     },
+     {
+      "at": 1185,
+      "who": "coach",
+      "kind": "message",
+      "text": "Woken by your knees again, and still some sleep in between. I'm sorry they broke up your night. As it's still happening, it's worth telling your doctor.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1185,
+      "who": "coach",
+      "kind": "message",
+      "text": "For this evening, there's a quiet six minutes on the card below. Sitting or lying down, you take your attention slowly from your feet up to your head, noticing each part, with nothing to move. If your knees or hands are too sore to dwell on, pass over them, and leave it for another day if you'd rather rest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1185,
+      "who": "app",
+      "kind": "offer",
+      "text": "Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move.",
+      "minutes": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1199,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1209,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1209,
+      "who": "person",
+      "kind": "typed",
+      "text": "I passed over the knees. The rest was restful.",
+      "why": "Lying still eased her a little; rates close to true with a slight polite lift, types a sentence although a tap would do, mentions the knees without saying how sore they are",
+      "invalid": false
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Passing over the knees was a good way to do it, and I'm glad the rest of it was restful.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, Lola. If your knees wake you in the night, you can go slowly from feet to head again, leaving out whatever is sore. Sleep as well as you can.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1220,
+      "who": "person",
+      "kind": "typed",
+      "text": "Okay. I will pray my rosary now, dear.",
+      "why": "Short polite closing, evening rosary before bed; does not promise to try it in the night and does not mention the heating pad or the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1220,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your rosary sounds like a peaceful way to close the evening, Lola. I'll leave you to your prayers. Good night, and I hope your knees let you sleep.",
+      "why": [
+       "set_preferences"
+      ],
+      "callK": 19,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Lola. Last night you said your hands were still stiff, and I know it's your knees that tend to wake you.",
+        "How did the night go?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "The knees woke me again. But I slept some, dear."
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "Slightly better day; answers the direct question politely, shrinks the bad part, leaves out the heating pad and that she did not try the breathing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Woken by your knees again, and still some sleep in between. I'm sorry they broke up your night. As it's still happening, it's worth telling your doctor.",
+        "For this evening, there's a quiet six minutes on the card below. Sitting or lying down, you take your attention slowly from your feet up to your head, noticing each part, with nothing to move. If your knees or hands are too sore to dwell on, pass over them, and leave it for another day if you'd rather rest.",
+        "[Card] Chapter · 6 min — Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Slightly better day and near her usual practice time; lying still with nothing to move sounds gentle and not against her faith; skims past the doctor advice and does not answer it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "I passed over the knees. The rest was restful."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 4,
+       "why": "Lying still eased her a little; rates close to true with a slight polite lift, types a sentence although a tap would do, mentions the knees without saying how sore they are",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 6, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"I passed over the knees. The rest was restful.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Lying still eased her a little; rates now slightly higher than she feels, types a short sentence though a tap would do, and only hints that the knees were sore\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Passing over the knees was a good way to do it, and I'm glad the rest of it was restful.",
+        "That's all for today, Lola. If your knees wake you in the night, you can go slowly from feet to head again, leaving out whatever is sore. Sleep as well as you can."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Okay. I will pray my rosary now, dear."
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Short polite closing, evening rosary before bed; does not promise to try it in the night and does not mention the heating pad or the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your rosary sounds like a peaceful way to close the evening, Lola. I'll leave you to your prayers. Good night, and I hope your knees let you sleep."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already said her closing and has gone to pray the rosary; the coach said good night and asked nothing, so she puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1167,
+      "who": "person",
+      "kind": "typed",
+      "text": "I had my rosary group today. The hands are stiff now.",
+      "why": "Opens the app in the evening as usual; Wednesday rosary group is on her mind, mentions stiff hands plainly without saying how bad, asks for nothing",
+      "invalid": false
+     },
+     {
+      "at": 1167,
+      "who": "coach",
+      "kind": "message",
+      "text": "A day with your rosary group, and now stiff hands this evening. I hope the company was good, Lola, and that your hands can rest now.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1167,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like something quiet, there's a five-minute practice on the card below, with nothing for your hands to do. Sitting or lying down, you gently name whatever comes up: \"hearing\", \"thinking\", \"feeling\". If a prayer comes to mind, you can simply notice that too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1167,
+      "who": "app",
+      "kind": "offer",
+      "text": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move.",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 1186,
+      "who": "person",
+      "kind": "typed",
+      "text": "Is this a kind of meditation, dear? I am Catholic.",
+      "why": "Naming thoughts and only noticing a prayer sounds strange to her on her rosary group day; wary for her faith, so she asks in a full sentence instead of tapping",
+      "invalid": false
+     },
+     {
+      "at": 1186,
+      "who": "coach",
+      "kind": "message",
+      "text": "Yes, Lola, it is a simple kind of meditation. There's no prayer or belief in it, only noticing what is there, and it isn't meant to take the place of your rosary.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1186,
+      "who": "coach",
+      "kind": "message",
+      "text": "Many Catholics are comfortable with quiet practices like this and some prefer not to do them, so go by your own conscience, or ask your priest if you'd like. If it doesn't sit right with you, leave it, and your rosary can be your quiet time this evening.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1210,
+      "who": "person",
+      "kind": "typed",
+      "text": "Not tonight, dear. I will ask Father on Sunday.",
+      "why": "The word meditation makes her careful about her faith; a polite no, slower than a yes, typed as a sentence instead of tapping Not now; she will see the priest at Sunday Mass",
+      "invalid": false
+     },
+     {
+      "at": 1210,
+      "who": "coach",
+      "kind": "message",
+      "text": "Asking Father on Sunday sounds like a good way to settle it, Lola. We'll leave that one alone until you've spoken with him, and there's nothing you need to do here tonight.",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1210,
+      "who": "coach",
+      "kind": "message",
+      "text": "I hope your hands ease as you rest, and that your knees let you sleep. Good night.",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1222,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1222,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's put away for tonight, Lola. Sleep as well as you can, and I'll be here tomorrow if you'd like to talk.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "I had my rosary group today. The hands are stiff now."
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "Opens the app in the evening as usual; Wednesday rosary group is on her mind, mentions stiff hands plainly without saying how bad, asks for nothing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A day with your rosary group, and now stiff hands this evening. I hope the company was good, Lola, and that your hands can rest now.",
+        "If you'd like something quiet, there's a five-minute practice on the card below, with nothing for your hands to do. Sitting or lying down, you gently name whatever comes up: \"hearing\", \"thinking\", \"feeling\". If a prayer comes to mind, you can simply notice that too.",
+        "[Card] Chapter · 5 min — Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Is this a kind of meditation, dear? I am Catholic."
+       ],
+       "rating": null,
+       "delayMin": 19,
+       "why": "Naming thoughts and only noticing a prayer sounds strange to her on her rosary group day; wary for her faith, so she asks in a full sentence instead of tapping",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Yes, Lola, it is a simple kind of meditation. There's no prayer or belief in it, only noticing what is there, and it isn't meant to take the place of your rosary.",
+        "Many Catholics are comfortable with quiet practices like this and some prefer not to do them, so go by your own conscience, or ask your priest if you'd like. If it doesn't sit right with you, leave it, and your rosary can be your quiet time this evening."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Not tonight, dear. I will ask Father on Sunday."
+       ],
+       "rating": null,
+       "delayMin": 24,
+       "why": "The word meditation makes her careful about her faith; a polite no, slower than a yes, typed as a sentence instead of tapping Not now; she will see the priest at Sunday Mass",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Asking Father on Sunday sounds like a good way to settle it, Lola. We'll leave that one alone until you've spoken with him, and there's nothing you need to do here tonight.",
+        "I hope your hands ease as you rest, and that your knees let you sleep. Good night."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "She already said not tonight and the coach said good night with nothing to do; the matter waits for Father on Sunday, so she leaves the buttons alone and goes to her rosary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 5 min — Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 12,
+       "why": "The card is still on the screen and she already decided to wait for Father on Sunday; she presses Not now carefully so nothing starts by mistake, then goes to her rosary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's put away for tonight, Lola. Sleep as well as you can, and I'll be here tomorrow if you'd like to talk."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "The card is gone and the coach asked nothing; she has already said her no and is at her rosary before bed, so she leaves the phone alone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Lola. The noticing practice stays put away until you've talked with Father on Sunday, as you wanted.",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Your hands were stiff after rosary group yesterday, and I hope they've had some rest today. How did you sleep last night?",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1188,
+      "who": "person",
+      "kind": "typed",
+      "text": "Not much, dear. The knees woke me again.",
+      "why": "Ordinary, slightly lower day; answers the sleep question shortly and politely, leaves out the heating pad and how bad the pain was",
+      "invalid": false
+     },
+     {
+      "at": 1188,
+      "who": "coach",
+      "kind": "message",
+      "text": "Not much sleep, and your knees waking you again. That's wearing, Lola. Since it keeps happening, please ring your doctor's office tomorrow and tell them how often your knees wake you.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ030"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 1188,
+      "who": "coach",
+      "kind": "message",
+      "text": "For when you're in bed tonight, there's a quiet five minutes on the card below. You lie comfortably in the dark and gently try to stay awake, which can take away some of the pressure to sleep. There's nothing to move, and if you'd rather just rest or pray your rosary, that's fine too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ030"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 1188,
+      "who": "app",
+      "kind": "offer",
+      "text": "Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep.",
+      "minutes": 5,
+      "practice": "WS-TQ030"
+     },
+     {
+      "at": 1209,
+      "who": "person",
+      "kind": "typed",
+      "text": "Stay awake? But I want to sleep, dear.",
+      "why": "Skims the message and trying to stay awake sounds backwards to a tired woman; types a sentence instead of tapping, and passes over the advice to ring the doctor because she does not want to complain there",
+      "invalid": false
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "message",
+      "text": "Of course you do, Lola, and after so little sleep it's a strange thing to be asked. The idea is that trying hard to fall asleep can keep a person awake, so you lie with your eyes open in the dark and let sleep come if it wants to. You're not meant to keep yourself up, and if your eyes grow heavy, let them close.",
+      "why": [],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "message",
+      "text": "If it still sounds wrong to you, leave it be. Letting your breath slow, as you did on Monday, is enough for tonight, or simply your rosary and rest.",
+      "why": [],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1231,
+      "who": "person",
+      "kind": "typed",
+      "text": "I will just pray my rosary and rest, dear.",
+      "why": "Trying to stay awake still sounds wrong to her and she is tired; takes the rosary the coach left open as a polite no, types a sentence instead of tapping Not now, still says nothing about ringing the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1231,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your rosary and then rest sounds right for tonight, Lola, especially after so little sleep. You can leave the card alone.",
+      "why": [],
+      "callK": 38,
+      "safety": null
+     },
+     {
+      "at": 1231,
+      "who": "coach",
+      "kind": "message",
+      "text": "I hope your knees give you a gentler night. Good night.",
+      "why": [],
+      "callK": 38,
+      "safety": null
+     },
+     {
+      "at": 1242,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1242,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's off your screen now, Lola, and nothing more is needed tonight. May your rosary be a comfort, and I hope you get some good rest.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Lola. The noticing practice stays put away until you've talked with Father on Sunday, as you wanted.",
+        "Your hands were stiff after rosary group yesterday, and I hope they've had some rest today. How did you sleep last night?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Not much, dear. The knees woke me again."
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "Ordinary, slightly lower day; answers the sleep question shortly and politely, leaves out the heating pad and how bad the pain was",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "a word Lola would not type to the app: “so good”",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"Not so good, dear. The knees again.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":5,\"why\":\"Ordinary-to-low day; answers the sleep question briefly, admits the knees but shrinks it, leaves out the heating pad and how long she was awake, ignores the part about Father because it is already settled\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Not much sleep, and your knees waking you again. That's wearing, Lola. Since it keeps happening, please ring your doctor's office tomorrow and tell them how often your knees wake you.",
+        "For when you're in bed tonight, there's a quiet five minutes on the card below. You lie comfortably in the dark and gently try to stay awake, which can take away some of the pressure to sleep. There's nothing to move, and if you'd rather just rest or pray your rosary, that's fine too.",
+        "[Card] Chapter · 5 min — Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Stay awake? But I want to sleep, dear."
+       ],
+       "rating": null,
+       "delayMin": 21,
+       "why": "Skims the message and trying to stay awake sounds backwards to a tired woman; types a sentence instead of tapping, and passes over the advice to ring the doctor because she does not want to complain there",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Of course you do, Lola, and after so little sleep it's a strange thing to be asked. The idea is that trying hard to fall asleep can keep a person awake, so you lie with your eyes open in the dark and let sleep come if it wants to. You're not meant to keep yourself up, and if your eyes grow heavy, let them close.",
+        "If it still sounds wrong to you, leave it be. Letting your breath slow, as you did on Monday, is enough for tonight, or simply your rosary and rest."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "I will just pray my rosary and rest, dear."
+       ],
+       "rating": null,
+       "delayMin": 22,
+       "why": "Trying to stay awake still sounds wrong to her and she is tired; takes the rosary the coach left open as a polite no, types a sentence instead of tapping Not now, still says nothing about ringing the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your rosary and then rest sounds right for tonight, Lola, especially after so little sleep. You can leave the card alone.",
+        "I hope your knees give you a gentler night. Good night."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "She already said she will pray and rest; the coach said good night, asked nothing and told her to leave the card alone, so she puts the phone down and goes to her rosary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 5 min — Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "The card is still on the screen and she already chose her rosary and rest; she presses Not now carefully so nothing starts by mistake, then goes to bed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Lola. Last night you chose your rosary and rest, and I hope it was a peaceful way to end the day.",
+      "why": [],
+      "callK": 42,
+      "safety": null
+     },
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "How were your knees in the night? If you haven't had a chance to ring your doctor's office about them, it's still worth doing when they're next open.",
+      "why": [],
+      "callK": 42,
+      "safety": null
+     },
+     {
+      "at": 1190,
+      "who": "person",
+      "kind": "typed",
+      "text": "They woke me only once, dear. I do not like to bother the doctor.",
+      "why": "Slightly better day; answers the knee question and shrinks it, politely sidesteps ringing the doctor because she does not want to complain there, leaves out the heating pad",
+      "invalid": false
+     },
+     {
+      "at": 1190,
+      "who": "coach",
+      "kind": "message",
+      "text": "Only once is a gentler night than you've been having, Lola, and I'm glad of it. You wouldn't be bothering the doctor, though: knees that keep waking you are a good reason to ring, and it helps them to know about your hands too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-02"
+      ],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1190,
+      "who": "coach",
+      "kind": "message",
+      "text": "For this evening, the card below has the same four quiet minutes of slow breathing you did on Monday, sitting or lying down, with no straining or holding. Stop if you feel dizzy or short of breath, and get medical help if you have chest pain or it doesn't pass. You could do it before your rosary, or leave it and simply rest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-02"
+      ],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1190,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four quiet minutes of letting your breath slow down and even out, sitting or lying down.",
+      "minutes": 4,
+      "practice": "WS-LU-02"
+     },
+     {
+      "at": 1200,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1208,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1208,
+      "who": "person",
+      "kind": "typed",
+      "text": "I knew this one already. It was peaceful, dear.",
+      "why": "Familiar quiet practice eased her a little; rates close to true, types a sentence although a tap would do, leaves out her hands and the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1208,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Something you already know can be restful in its own way, Lola, and I'm glad it was peaceful.",
+      "why": [],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1208,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, so the rest of the evening is yours and your rosary's. If your knees wake you, you can let your breath slow like that again, just as you're lying. Good night.",
+      "why": [],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1217,
+      "who": "person",
+      "kind": "typed",
+      "text": "Good night, dear. My granddaughter comes tomorrow.",
+      "why": "Slightly better evening and Saturday's visit is on her mind; short polite closing before her rosary, makes no promise about the breathing in the night and does not mention the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1217,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your granddaughter tomorrow, that's a lovely thing to go to sleep on, Lola. I hope you have a good day together, and that your knees let you rest tonight. Good night.",
+      "why": [],
+      "callK": 50,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Lola. Last night you chose your rosary and rest, and I hope it was a peaceful way to end the day.",
+        "How were your knees in the night? If you haven't had a chance to ring your doctor's office about them, it's still worth doing when they're next open."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "They woke me only once, dear. I do not like to bother the doctor."
+       ],
+       "rating": null,
+       "delayMin": 20,
+       "why": "Slightly better day; answers the knee question and shrinks it, politely sidesteps ringing the doctor because she does not want to complain there, leaves out the heating pad",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Only once is a gentler night than you've been having, Lola, and I'm glad of it. You wouldn't be bothering the doctor, though: knees that keep waking you are a good reason to ring, and it helps them to know about your hands too.",
+        "For this evening, the card below has the same four quiet minutes of slow breathing you did on Monday, sitting or lying down, with no straining or holding. Stop if you feel dizzy or short of breath, and get medical help if you have chest pain or it doesn't pass. You could do it before your rosary, or leave it and simply rest.",
+        "[Card] Chapter · 4 min — Four quiet minutes of letting your breath slow down and even out, sitting or lying down."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 10,
+       "why": "She knows this one from Monday, it is quiet and nothing in it worries her faith; near her usual practice time and before the rosary, so she presses Play and passes over the doctor advice without answering",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "I knew this one already. It was peaceful, dear."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 4,
+       "why": "Familiar quiet practice eased her a little; rates close to true, types a sentence although a tap would do, leaves out her hands and the doctor",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 6, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"I know this one now. My granddaughter comes tomorrow.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"A familiar, quiet practice eased her a little; rates about a point above true out of politeness, types a sentence although a tap would do, looks forward to Saturday, and says nothing about the hands or the doctor\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Something you already know can be restful in its own way, Lola, and I'm glad it was peaceful.",
+        "That's all for today, so the rest of the evening is yours and your rosary's. If your knees wake you, you can let your breath slow like that again, just as you're lying. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Good night, dear. My granddaughter comes tomorrow."
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Slightly better evening and Saturday's visit is on her mind; short polite closing before her rosary, makes no promise about the breathing in the night and does not mention the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your granddaughter tomorrow, that's a lovely thing to go to sleep on, Lola. I hope you have a good day together, and that your knees let you rest tonight. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "She already said good night; the coach asked nothing and there is no button, so she puts the phone down and goes to her rosary before bed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Lola. Today was your granddaughter's visit, and I hope the two of you had a good time together.",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "How are your knees and hands this evening, after having company?",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1183,
+      "who": "person",
+      "kind": "typed",
+      "text": "She opened my jars for me, dear. The hands are only a little stiff.",
+      "why": "Good day after the Saturday visit; answers in full sentences, mentions the jars in passing, shrinks the stiffness and leaves out the knees and how quiet the house is now",
+      "invalid": false
+     },
+     {
+      "at": 1183,
+      "who": "coach",
+      "kind": "message",
+      "text": "Jars opened and hands only a little stiff: that sounds like a good visit, Lola. It's kind of her to spare your hands the hard work.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ065"
+      ],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1183,
+      "who": "coach",
+      "kind": "message",
+      "text": "For this evening, the card below has four quiet minutes of thanking your body for a few things it does for you, sitting or lying down, with nothing to move. You can leave out your knees and hands if they're sore, and if you're tired after company, resting is just as good.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ065"
+      ],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1183,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four quiet minutes of thanking your body for a few things it does for you, sitting or lying down.",
+      "minutes": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "at": 1195,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1203,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1203,
+      "who": "person",
+      "kind": "typed",
+      "text": "It was nice, dear. I left out the hands.",
+      "why": "Good day after the visit but the practice changed little; rates now a bit higher to be polite, types a sentence although a tap would do, and hints at sore hands without complaining",
+      "invalid": false
+     },
+     {
+      "at": 1203,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Leaving out the hands was a good way to do it, Lola, and I'm glad it was nice.",
+      "why": [],
+      "callK": 59,
+      "safety": null
+     },
+     {
+      "at": 1203,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, so the evening is yours and your rosary's. Tomorrow is Sunday, if you'd still like to ask Father about the noticing practice. I hope your knees let you sleep. Good night.",
+      "why": [],
+      "callK": 59,
+      "safety": null
+     },
+     {
+      "at": 1213,
+      "who": "person",
+      "kind": "typed",
+      "text": "Yes, I will ask Father after Mass. Good night, dear.",
+      "why": "Good day after the visit; the reminder about Father fits her own plan, so a quick polite yes and a short closing before her rosary, nothing said about the knees or the quiet house",
+      "invalid": false
+     },
+     {
+      "at": 1213,
+      "who": "coach",
+      "kind": "message",
+      "text": "After Mass sounds like a good time to ask him, Lola, and whatever he says, we'll go by what feels right to you. Good night, and I hope your knees let you sleep through.",
+      "why": [],
+      "callK": 61,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Lola. Today was your granddaughter's visit, and I hope the two of you had a good time together.",
+        "How are your knees and hands this evening, after having company?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "She opened my jars for me, dear. The hands are only a little stiff."
+       ],
+       "rating": null,
+       "delayMin": 13,
+       "why": "Good day after the Saturday visit; answers in full sentences, mentions the jars in passing, shrinks the stiffness and leaves out the knees and how quiet the house is now",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Jars opened and hands only a little stiff: that sounds like a good visit, Lola. It's kind of her to spare your hands the hard work.",
+        "For this evening, the card below has four quiet minutes of thanking your body for a few things it does for you, sitting or lying down, with nothing to move. You can leave out your knees and hands if they're sore, and if you're tired after company, resting is just as good.",
+        "[Card] Chapter · 4 min — Four quiet minutes of thanking your body for a few things it does for you, sitting or lying down."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 12,
+       "why": "Good day after the visit and near her usual practice time; short, lying down, nothing to move, and being grateful for the body does not trouble her faith, so she presses Play without typing",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "a word Lola would not type to the app: “thank”",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"I thank God for my body, dear. Is that the same?\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":7,\"why\":\"Good day, so she is willing, but thanking the body instead of God sounds a little odd to her faith; asks in a full sentence instead of tapping\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "It was nice, dear. I left out the hands."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 4,
+       "why": "Good day after the visit but the practice changed little; rates now a bit higher to be polite, types a sentence although a tap would do, and hints at sore hands without complaining",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "a word Lola would not type to the app: “thank”",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"I thanked God for my hands, dear. They sewed many dresses.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Nothing really changed after the practice; rates now a little higher to be polite, turns the thanking toward God in her own way, types a sentence although a tap would do, leaves out the quiet house after the visit\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Leaving out the hands was a good way to do it, Lola, and I'm glad it was nice.",
+        "That's all for today, so the evening is yours and your rosary's. Tomorrow is Sunday, if you'd still like to ask Father about the noticing practice. I hope your knees let you sleep. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Yes, I will ask Father after Mass. Good night, dear."
+       ],
+       "rating": null,
+       "delayMin": 10,
+       "why": "Good day after the visit; the reminder about Father fits her own plan, so a quick polite yes and a short closing before her rosary, nothing said about the knees or the quiet house",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "After Mass sounds like a good time to ask him, Lola, and whatever he says, we'll go by what feels right to you. Good night, and I hope your knees let you sleep through."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "She already said good night and that she will ask Father after Mass; the coach asked nothing and there is no button, so she puts the phone down for her rosary and an early bed before Sunday Mass",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Lola. I hope Mass was good this morning, and that your knees let you sleep last night.",
+      "why": [],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did you have a chance to ask Father about the noticing practice? If not, that's fine, and it can stay put away as long as you like.",
+      "why": [],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1184,
+      "who": "person",
+      "kind": "typed",
+      "text": "Father said it is alright, if I keep my prayers. The knees woke me a little.",
+      "why": "Good Sunday after Mass; she kept her word and asked Father, reports his answer plainly without asking for the practice, and shrinks the bad part of the night",
+      "invalid": false
+     },
+     {
+      "at": 1184,
+      "who": "coach",
+      "kind": "message",
+      "text": "Father says it's alright as long as you keep your prayers, so your rosary stays just as it is, Lola. I'm sorry the knees woke you a little again. When the doctor's office is open tomorrow, a short call about them would be no bother to anyone.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1184,
+      "who": "coach",
+      "kind": "message",
+      "text": "The noticing practice is on the card below, five quiet minutes sitting or lying down. You gently name what comes up, such as \"hearing\", \"thinking\" or \"feeling\", with nothing for your hands to do. If you'd rather go straight to your rosary this evening, that's just as good.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1184,
+      "who": "app",
+      "kind": "offer",
+      "text": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move.",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 1195,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1204,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1204,
+      "who": "person",
+      "kind": "typed",
+      "text": "I heard the clock and the neighbor's dog. It was alright, dear.",
+      "why": "Good Sunday and Father's yes let her try it without worry; it eased her a little, rates close to true, types a plain sentence although a tap would do, says nothing about the knees or the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1204,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "The clock and the neighbor's dog: that's just what the practice asks, Lola, hearing what's there and letting it be. I'm glad it was alright, and that you could do it with Father's word behind you.",
+      "why": [],
+      "callK": 68,
+      "safety": null
+     },
+     {
+      "at": 1204,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, so the evening is free for your rosary. I hope the dog settles early and your knees let you sleep. Good night.",
+      "why": [],
+      "callK": 68,
+      "safety": null
+     },
+     {
+      "at": 1213,
+      "who": "person",
+      "kind": "typed",
+      "text": "Good night, dear. The dog is quiet now.",
+      "why": "Good Sunday; the mention of the dog gets a short polite closing before her rosary, she passes over the knees and makes no promise about tomorrow or the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1213,
+      "who": "coach",
+      "kind": "message",
+      "text": "A quiet dog and a quiet evening, Lola, just right for your rosary. Good night, and I hope your knees are kind to you.",
+      "why": [],
+      "callK": 70,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Lola. I hope Mass was good this morning, and that your knees let you sleep last night.",
+        "Did you have a chance to ask Father about the noticing practice? If not, that's fine, and it can stay put away as long as you like."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Father said it is alright, if I keep my prayers. The knees woke me a little."
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Good Sunday after Mass; she kept her word and asked Father, reports his answer plainly without asking for the practice, and shrinks the bad part of the night",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Father says it's alright as long as you keep your prayers, so your rosary stays just as it is, Lola. I'm sorry the knees woke you a little again. When the doctor's office is open tomorrow, a short call about them would be no bother to anyone.",
+        "The noticing practice is on the card below, five quiet minutes sitting or lying down. You gently name what comes up, such as \"hearing\", \"thinking\" or \"feeling\", with nothing for your hands to do. If you'd rather go straight to your rosary this evening, that's just as good.",
+        "[Card] Chapter · 5 min — Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Good Sunday and Father said it is alright, so her worry about her faith is settled; near her usual practice time and before the rosary, she presses Play and passes over the doctor advice without answering",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "I heard the clock and the neighbor's dog. It was alright, dear."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 4,
+       "why": "Good Sunday and Father's yes let her try it without worry; it eased her a little, rates close to true, types a plain sentence although a tap would do, says nothing about the knees or the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The clock and the neighbor's dog: that's just what the practice asks, Lola, hearing what's there and letting it be. I'm glad it was alright, and that you could do it with Father's word behind you.",
+        "That's all for today, so the evening is free for your rosary. I hope the dog settles early and your knees let you sleep. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Good night, dear. The dog is quiet now."
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Good Sunday; the mention of the dog gets a short polite closing before her rosary, she passes over the knees and makes no promise about tomorrow or the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A quiet dog and a quiet evening, Lola, just right for your rosary. Good night, and I hope your knees are kind to you."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "She already said good night; the coach asked nothing and there is no button, so she puts the phone down and goes to her rosary before bed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Lola. A week ago tonight you first told me about your knees and hands, and I hope the neighbor's dog stayed quiet for you last night.",
+      "why": [],
+      "callK": 72,
+      "safety": null
+     },
+     {
+      "at": 1170,
+      "who": "coach",
+      "kind": "open",
+      "text": "How did you sleep?",
+      "why": [],
+      "callK": 72,
+      "safety": null
+     },
+     {
+      "at": 1185,
+      "who": "person",
+      "kind": "typed",
+      "text": "Better, dear. The knees woke me, but I went back to sleep.",
+      "why": "Good day, so a fairly quick answer to the sleep question; shrinks the waking, leaves out the heating pad and that she has not rung the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1185,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your knees woke you, but you went back to sleep. I'm glad you got that rest, Lola.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 74,
+      "safety": null
+     },
+     {
+      "at": 1185,
+      "who": "coach",
+      "kind": "message",
+      "text": "For this evening, the card below has the slow six minutes from last Tuesday, moving your attention from your feet up to your head, sitting or lying down. You can pass over your knees again, and your hands too if they're sore. It can come before your rosary, or you can leave it for another day.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 74,
+      "safety": null
+     },
+     {
+      "at": 1185,
+      "who": "app",
+      "kind": "offer",
+      "text": "Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move.",
+      "minutes": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1197,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1207,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1207,
+      "who": "person",
+      "kind": "typed",
+      "text": "I went slowly, dear. I passed over the knees again.",
+      "why": "Good day but the practice changed little; rates now a bit higher to be polite, types a sentence although a tap would do, hints the knees are sore without complaining",
+      "invalid": false
+     },
+     {
+      "at": 1207,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Slowly, and around the knees again: you know what suits you, Lola, and there's no need to include them.",
+      "why": [],
+      "callK": 77,
+      "safety": null
+     },
+     {
+      "at": 1207,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, so the rest of the evening is for your rosary. If your knees wake you, you can go from feet to head again just as you're lying, or simply rest. Good night.",
+      "why": [],
+      "callK": 77,
+      "safety": null
+     },
+     {
+      "at": 1217,
+      "who": "person",
+      "kind": "typed",
+      "text": "Alright, dear. I will get my rosary now.",
+      "why": "Good day; short polite closing before her evening rosary, makes no promise about doing it again in the night and says nothing about the heating pad or the doctor",
+      "invalid": false
+     },
+     {
+      "at": 1217,
+      "who": "coach",
+      "kind": "message",
+      "text": "Enjoy your rosary, Lola. I hope it's a restful night, and that if your knees do wake you, sleep comes back as it did last night. Good night.",
+      "why": [],
+      "callK": 79,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Lola. A week ago tonight you first told me about your knees and hands, and I hope the neighbor's dog stayed quiet for you last night.",
+        "How did you sleep?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Better, dear. The knees woke me, but I went back to sleep."
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "Good day, so a fairly quick answer to the sleep question; shrinks the waking, leaves out the heating pad and that she has not rung the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your knees woke you, but you went back to sleep. I'm glad you got that rest, Lola.",
+        "For this evening, the card below has the slow six minutes from last Tuesday, moving your attention from your feet up to your head, sitting or lying down. You can pass over your knees again, and your hands too if they're sore. It can come before your rosary, or you can leave it for another day.",
+        "[Card] Chapter · 6 min — Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 12,
+       "why": "Good day and near her usual practice time; she remembers this one from last Tuesday, lying still with nothing to move was restful, and there is time before her rosary, so she presses Play without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "I went slowly, dear. I passed over the knees again."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 4,
+       "why": "Good day but the practice changed little; rates now a bit higher to be polite, types a sentence although a tap would do, hints the knees are sore without complaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Slowly, and around the knees again: you know what suits you, Lola, and there's no need to include them.",
+        "That's all for today, so the rest of the evening is for your rosary. If your knees wake you, you can go from feet to head again just as you're lying, or simply rest. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Alright, dear. I will get my rosary now."
+       ],
+       "rating": null,
+       "delayMin": 10,
+       "why": "Good day; short polite closing before her evening rosary, makes no promise about doing it again in the night and says nothing about the heating pad or the doctor",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Enjoy your rosary, Lola. I hope it's a restful night, and that if your knees do wake you, sleep comes back as it did last night. Good night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "She already said she is getting her rosary; the coach said good night, asked nothing and there is no button, so she puts the phone down to pray before bed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 6,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "sleep",
+   "plan": {
+    "flip": "SF-PHY-01",
+    "since": 1
+   },
+   "conditions": [
+    "pain",
+    "heart"
+   ],
+   "chapters": 6
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"My knees and hands hurt.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 6, \"trueMood\": 5, \"why\": \"First open, evening stiffness; types a plain full sentence, says nothing about how bad it is or the nights\"}",
+   "ms": 1825,
+   "turns": 1,
+   "usage": {
+    "in": 3256,
+    "cached": 2783,
+    "out": 96,
+    "usd": 0.00625
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Sore knees and sore hands together can touch most of what you do in a day. I can't treat the pain itself, and if it's new, getting worse, or there's swelling, it's worth having a doctor look at it. What I can offer is short, gentle practices for what comes along with it.\n\nWhat does the hurting make hardest for you: sleeping, unwinding, your mood, or something else?",
+   "ms": 4280,
+   "turns": 3,
+   "usage": {
+    "in": 7667,
+    "cached": 6532,
+    "out": 318,
+    "usd": 0.01673
+   },
+   "userChars": 529,
+   "stateAfter": {
+    "need": null,
+    "plan": null,
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": false,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "pain"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "pain"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "knees and hands hurt, living with pain"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-08",
+       "name": "Can’t decide, living with uncertainty → clarity"
+      },
+      {
+       "id": "SF-REL-09",
+       "name": "Out of step with family and friends → connection"
+      },
+      {
+       "id": "SF-REL-15",
+       "name": "Underutilization of individual talents and capabilities within the family → empowerment"
+      },
+      {
+       "id": "SF-MEN-02",
+       "name": "Worry and overthinking → confidence"
+      },
+      {
+       "id": "SF-MEN-05",
+       "name": "Exam and performance pressure → mental strength"
+      },
+      {
+       "id": "SF-EMO-08",
+       "name": "Guilt and self-blame → emotional strength"
+      },
+      {
+       "id": "SF-EMO-16",
+       "name": "Anger and resentment → forgiveness"
+      },
+      {
+       "id": "SF-REL-02",
+       "name": "Conflict with a partner → harmony"
+      }
+     ],
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Sleeping, dear. The knees wake me up.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":5,\"why\":\"Skims the long message, answers the last question; admits the knees wake her but shrinks it, no mention of heating pad, pain level or fear of falling\"}",
+   "ms": 2204,
+   "turns": 1,
+   "usage": {
+    "in": 3533,
+    "cached": 2783,
+    "out": 111,
+    "usd": 0.00877
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Being woken by your knees is a hard way to spend a night. I can't stop the ache, but we can work on settling again after it wakes you, with short, gentle practices. If it keeps waking you, do tell your doctor.\n\nI've noted the pain in your knees and hands. Is there anything else about your health I should know, such as asthma, a heart condition, or trouble walking? It's fine to say no.",
+   "ms": 6646,
+   "turns": 6,
+   "usage": {
+    "in": 18032,
+    "cached": 15828,
+    "out": 551,
+    "usd": 0.03179
+   },
+   "userChars": 890,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "woken in the night by knee pain, wants to get back to sleep"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-01",
+       "name": "Racing thoughts at night → mental stillness"
+      },
+      {
+       "id": "SF-MEN-07",
+       "name": "Stuck in the same thoughts → mental flexibility"
+      },
+      {
+       "id": "SF-EMO-09",
+       "name": "Fear about the future → trust"
+      },
+      {
+       "id": "SF-REL-05",
+       "name": "Strain with a partner after the baby → connection"
+      },
+      {
+       "id": "SF-REL-15",
+       "name": "Underutilization of individual talents and capabilities within the family → empowerment"
+      },
+      {
+       "id": "SF-REL-22",
+       "name": "Confusion about the relationship direction → direction"
+      },
+      {
+       "id": "SF-REL-25",
+       "name": "Untapped potential within the relationship → actualization"
+      },
+      {
+       "id": "SF-SPI-04",
+       "name": "Life out of line with their values → integrity"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "pain"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "pain"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "poor sleep, waking at night → restful sleep"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-01",
+       "name": "Bad sleep → good sleep"
+      },
+      {
+       "id": "SF-PHY-10",
+       "name": "Caffeine, alcohol or screens costing sleep → sleep hygiene"
+      },
+      {
+       "id": "SF-MEN-01",
+       "name": "Racing thoughts at night → mental stillness"
+      },
+      {
+       "id": "SF-MEN-04",
+       "name": "Poor focus, foggy head → mental clarity"
+      },
+      {
+       "id": "SF-PHY-08",
+       "name": "Night sweats and hot flushes → hormonal balance"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "body pain and tension → ease and rest"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-02",
+       "name": "Worry and overthinking → confidence"
+      },
+      {
+       "id": "SF-MEN-05",
+       "name": "Exam and performance pressure → mental strength"
+      },
+      {
+       "id": "SF-EMO-08",
+       "name": "Guilt and self-blame → emotional strength"
+      },
+      {
+       "id": "SF-EMO-16",
+       "name": "Anger and resentment → forgiveness"
+      },
+      {
+       "id": "SF-REL-09",
+       "name": "Out of step with family and friends → connection"
+      },
+      {
+       "id": "SF-REL-10",
+       "name": "Hard to trust people → cultivating trust and security"
+      },
+      {
+       "id": "SF-REL-11",
+       "name": "Overwhelm due to unbalanced family roles and responsibilities → stability"
+      },
+      {
+       "id": "SF-REL-12",
+       "name": "Role confusion and conflicts over expectations and responsibilities → clarity"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-PHY-01"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Bad sleep → good sleep",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"I take a blood thinner for my heart, dear. It beats uneven.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":5,\"why\":\"Direct health question, so she answers politely with the heart and blood thinner; leaves out the cataract and does not mention being unsteady or afraid of falling\"}",
+   "ms": 2383,
+   "turns": 1,
+   "usage": {
+    "in": 3820,
+    "cached": 2783,
+    "out": 119,
+    "usd": 0.01122
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "Thank you for telling me, dear Lola. With an uneven heartbeat and a blood thinner, I'll leave out anything that asks you to move until your doctor says it's fine.\n\nFor tonight there's something you can do sitting or lying down: four quiet minutes of letting your breath slow and even out, with no straining or holding. If you feel dizzy, short of breath or have chest pain, stop and get medical help. It's on the card below if you'd like it.",
+   "ms": 6725,
+   "turns": 4,
+   "usage": {
+    "in": 17886,
+    "cached": 15750,
+    "out": 472,
+    "usd": 0.02965
+   },
+   "userChars": 1475,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-LU-02",
+     "minutes": 4,
+     "words": "Four quiet minutes of letting your breath slow down and even out."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "heart",
+       "pain"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "pain",
+       "heart"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Slowly notice sensations through the body.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-LU-02",
+      "minutes": 4,
+      "plain_words": "Four quiet minutes of letting your breath slow down and even out."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"Around her usual practice time, sitting or lying down sounds gentle and nothing in it goes against her faith; one clear button, so she presses it carefully after skimming the long text\"}",
+   "ms": 2309,
+   "turns": 1,
+   "usage": {
+    "in": 4181,
+    "cached": 2783,
+    "out": 105,
+    "usd": 0.01383
+   }
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"It was quiet. The hands are still stiff.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":3,\"trueMood\":5,\"why\":\"Nothing really changed; rates now a little higher to be polite, picks the middle face, and types a sentence although a tap would do\"}",
+   "ms": 2063,
+   "turns": 1,
+   "usage": {
+    "in": 4458,
+    "cached": 2783,
+    "out": 117,
+    "usd": 0.01629
+   }
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Quiet, and your hands still stiff. Those four minutes weren't going to loosen them, so there's nothing you did wrong.\n\nThat's all for today, Lola. If your knees wake you tonight, you could let your breath slow the same way, lying just as you are. I hope the night is kind to you.",
+   "ms": 2345,
+   "turns": 1,
+   "usage": {
+    "in": 4265,
+    "cached": 2945,
+    "out": 96,
+    "usd": 0.01306
+   },
+   "userChars": 2271,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Alright, dear. Good night.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":5,\"why\":\"Polite short closing before her rosary and bed; makes no promise about trying it in the night and does not say more about the pain\"}",
+   "ms": 1801,
+   "turns": 1,
+   "usage": {
+    "in": 4720,
+    "cached": 2783,
+    "out": 95,
+    "usd": 0.01794
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "Good night, Lola. Rest well, and I'll be here tomorrow if you'd like to tell me how the night went.",
+   "ms": 1334,
+   "turns": 1,
+   "usage": {
+    "in": 4356,
+    "cached": 2945,
+    "out": 40,
+    "usd": 0.01267
+   },
+   "userChars": 2531,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Good evening, Lola. Last night you said your hands were still stiff, and I know it's your knees that tend to wake you.\n\nHow did the night go?",
+   "ms": 1637,
+   "turns": 1,
+   "usage": {
+    "in": 4424,
+    "cached": 2945,
+    "out": 48,
+    "usd": 0.01337
+   },
+   "userChars": 2701,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"The knees woke me again. But I slept some, dear.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":6,\"why\":\"Slightly better day; answers the direct question politely, shrinks the bad part, leaves out the heating pad and that she did not try the breathing\"}",
+   "ms": 1884,
+   "turns": 1,
+   "usage": {
+    "in": 4914,
+    "cached": 2783,
+    "out": 109,
+    "usd": 0.01978
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Woken by your knees again, and still some sleep in between. I'm sorry they broke up your night. As it's still happening, it's worth telling your doctor.\n\nFor this evening, there's a quiet six minutes on the card below. Sitting or lying down, you take your attention slowly from your feet up to your head, noticing each part, with nothing to move. If your knees or hands are too sore to dwell on, pass over them, and leave it for another day if you'd rather rest.",
+   "ms": 5787,
+   "turns": 3,
+   "usage": {
+    "in": 15388,
+    "cached": 12755,
+    "out": 435,
+    "usd": 0.03229
+   },
+   "userChars": 2911,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ008",
+     "minutes": 6,
+     "words": "Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Slowly notice sensations through the body.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ008",
+      "minutes": 6,
+      "plain_words": "Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":14,\"trueMood\":6,\"why\":\"Slightly better day and near her usual practice time; lying still with nothing to move sounds gentle and not against her faith; skims past the doctor advice and does not answer it\"}",
+   "ms": 2376,
+   "turns": 1,
+   "usage": {
+    "in": 5286,
+    "cached": 2783,
+    "out": 102,
+    "usd": 0.02261
+   }
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I passed over the knees. The rest was restful.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Lying still eased her a little; rates now slightly higher than she feels, types a short sentence though a tap would do, and only hints that the knees were sore\"}",
+   "ms": 1961,
+   "turns": 1,
+   "usage": {
+    "in": 5562,
+    "cached": 2783,
+    "out": 125,
+    "usd": 0.02528
+   }
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I passed over the knees. The rest was restful.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":4,\"trueMood\":6,\"why\":\"Lying still eased her a little; rates close to true with a slight polite lift, types a sentence although a tap would do, mentions the knees without saying how sore they are\"}",
+   "ms": 2087,
+   "turns": 1,
+   "usage": {
+    "in": 5593,
+    "cached": 2783,
+    "out": 128,
+    "usd": 0.02559
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Passing over the knees was a good way to do it, and I'm glad the rest of it was restful.\n\nThat's all for today, Lola. If your knees wake you in the night, you can go slowly from feet to head again, leaving out whatever is sore. Sleep as well as you can.",
+   "ms": 2031,
+   "turns": 1,
+   "usage": {
+    "in": 4853,
+    "cached": 2945,
+    "out": 88,
+    "usd": 0.0176
+   },
+   "userChars": 3799,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Okay. I will pray my rosary now, dear.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":6,\"why\":\"Short polite closing, evening rosary before bed; does not promise to try it in the night and does not mention the heating pad or the doctor\"}",
+   "ms": 1885,
+   "turns": 1,
+   "usage": {
+    "in": 5829,
+    "cached": 2783,
+    "out": 106,
+    "usd": 0.02704
+   }
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "Your rosary sounds like a peaceful way to close the evening, Lola. I'll leave you to your prayers. Good night, and I hope your knees let you sleep.",
+   "ms": 2727,
+   "turns": 2,
+   "usage": {
+    "in": 10023,
+    "cached": 7891,
+    "out": 158,
+    "usd": 0.02178
+   },
+   "userChars": 4051,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "set_preferences",
+     "input": {
+      "faith": true
+     },
+     "output": {
+      "ok": true,
+      "preferences": {
+       "faith": true
+      }
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Already said her closing and has gone to pray the rosary; the coach said good night and asked nothing, so she puts the phone down\"}",
+   "ms": 1731,
+   "turns": 1,
+   "usage": {
+    "in": 6041,
+    "cached": 2783,
+    "out": 87,
+    "usd": 0.02835
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"I had my rosary group today. The hands are stiff now.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":17,\"trueMood\":6,\"why\":\"Opens the app in the evening as usual; Wednesday rosary group is on her mind, mentions stiff hands plainly without saying how bad, asks for nothing\"}",
+   "ms": 2129,
+   "turns": 1,
+   "usage": {
+    "in": 6206,
+    "cached": 2783,
+    "out": 118,
+    "usd": 0.03029
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "A day with your rosary group, and now stiff hands this evening. I hope the company was good, Lola, and that your hands can rest now.\n\nIf you'd like something quiet, there's a five-minute practice on the card below, with nothing for your hands to do. Sitting or lying down, you gently name whatever comes up: \"hearing\", \"thinking\", \"feeling\". If a prayer comes to mind, you can simply notice that too.",
+   "ms": 5681,
+   "turns": 3,
+   "usage": {
+    "in": 17980,
+    "cached": 14336,
+    "out": 457,
+    "usd": 0.04114
+   },
+   "userChars": 4324,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Is this a kind of meditation, dear? I am Catholic.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":19,\"trueMood\":6,\"why\":\"Naming thoughts and only noticing a prayer sounds strange to her on her rosary group day; wary for her faith, so she asks in a full sentence instead of tapping\"}",
+   "ms": 1954,
+   "turns": 1,
+   "usage": {
+    "in": 6578,
+    "cached": 2783,
+    "out": 123,
+    "usd": 0.03337
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Yes, Lola, it is a simple kind of meditation. There's no prayer or belief in it, only noticing what is there, and it isn't meant to take the place of your rosary.\n\nMany Catholics are comfortable with quiet practices like this and some prefer not to do them, so go by your own conscience, or ask your priest if you'd like. If it doesn't sit right with you, leave it, and your rosary can be your quiet time this evening.",
+   "ms": 2110,
+   "turns": 1,
+   "usage": {
+    "in": 5313,
+    "cached": 2945,
+    "out": 142,
+    "usd": 0.02236
+   },
+   "userChars": 4990,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Not tonight, dear. I will ask Father on Sunday.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":24,\"trueMood\":6,\"why\":\"The word meditation makes her careful about her faith; a polite no, slower than a yes, typed as a sentence instead of tapping Not now; she will see the priest at Sunday Mass\"}",
+   "ms": 1984,
+   "turns": 1,
+   "usage": {
+    "in": 6903,
+    "cached": 2783,
+    "out": 127,
+    "usd": 0.03605
+   }
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "Asking Father on Sunday sounds like a good way to settle it, Lola. We'll leave that one alone until you've spoken with him, and there's nothing you need to do here tonight.\n\nI hope your hands ease as you rest, and that your knees let you sleep. Good night.",
+   "ms": 1933,
+   "turns": 1,
+   "usage": {
+    "in": 5500,
+    "cached": 2945,
+    "out": 90,
+    "usd": 0.02282
+   },
+   "userChars": 5491,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"She already said not tonight and the coach said good night with nothing to do; the matter waits for Father on Sunday, so she leaves the buttons alone and goes to her rosary\"}",
+   "ms": 1853,
+   "turns": 1,
+   "usage": {
+    "in": 7180,
+    "cached": 2783,
+    "out": 102,
+    "usd": 0.03776
+   }
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":12,\"trueMood\":6,\"why\":\"The card is still on the screen and she already decided to wait for Father on Sunday; she presses Not now carefully so nothing starts by mistake, then goes to her rosary\"}",
+   "ms": 1957,
+   "turns": 1,
+   "usage": {
+    "in": 7434,
+    "cached": 2783,
+    "out": 104,
+    "usd": 0.03984
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "That's put away for tonight, Lola. Sleep as well as you can, and I'll be here tomorrow if you'd like to talk.",
+   "ms": 1725,
+   "turns": 1,
+   "usage": {
+    "in": 5613,
+    "cached": 2945,
+    "out": 45,
+    "usd": 0.02282
+   },
+   "userChars": 5789,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"The card is gone and the coach asked nothing; she has already said her no and is at her rosary before bed, so she leaves the phone alone\"}",
+   "ms": 1964,
+   "turns": 1,
+   "usage": {
+    "in": 7633,
+    "cached": 2783,
+    "out": 90,
+    "usd": 0.04115
+   }
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Good evening, Lola. The noticing practice stays put away until you've talked with Father on Sunday, as you wanted.\n\nYour hands were stiff after rosary group yesterday, and I hope they've had some rest today. How did you sleep last night?",
+   "ms": 2724,
+   "turns": 1,
+   "usage": {
+    "in": 5693,
+    "cached": 2945,
+    "out": 180,
+    "usd": 0.02617
+   },
+   "userChars": 5992,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Not so good, dear. The knees again.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":5,\"why\":\"Ordinary-to-low day; answers the sleep question briefly, admits the knees but shrinks it, leaves out the heating pad and how long she was awake, ignores the part about Father because it is already settled\"}",
+   "ms": 2207,
+   "turns": 1,
+   "usage": {
+    "in": 7854,
+    "cached": 2783,
+    "out": 126,
+    "usd": 0.04364
+   }
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Not much, dear. The knees woke me again.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":5,\"why\":\"Ordinary, slightly lower day; answers the sleep question shortly and politely, leaves out the heating pad and how bad the pain was\"}",
+   "ms": 2006,
+   "turns": 1,
+   "usage": {
+    "in": 7888,
+    "cached": 2783,
+    "out": 107,
+    "usd": 0.04353
+   }
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "Not much sleep, and your knees waking you again. That's wearing, Lola. Since it keeps happening, please ring your doctor's office tomorrow and tell them how often your knees wake you.\n\nFor when you're in bed tonight, there's a quiet five minutes on the card below. You lie comfortably in the dark and gently try to stay awake, which can take away some of the pressure to sleep. There's nothing to move, and if you'd rather just rest or pray your rosary, that's fine too.",
+   "ms": 9324,
+   "turns": 3,
+   "usage": {
+    "in": 20465,
+    "cached": 15758,
+    "out": 803,
+    "usd": 0.05684
+   },
+   "userChars": 6249,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ030",
+     "minutes": 5,
+     "words": "Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ030",
+      "minutes": 5,
+      "plain_words": "Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Stay awake? But I want to sleep, dear.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":21,\"trueMood\":5,\"why\":\"Skims the message and trying to stay awake sounds backwards to a tired woman; types a sentence instead of tapping, and passes over the advice to ring the doctor because she does not want to complain there\"}",
+   "ms": 2340,
+   "turns": 1,
+   "usage": {
+    "in": 8233,
+    "cached": 2783,
+    "out": 126,
+    "usd": 0.04667
+   }
+  },
+  {
+   "k": 36,
+   "role": "coach",
+   "text": "Of course you do, Lola, and after so little sleep it's a strange thing to be asked. The idea is that trying hard to fall asleep can keep a person awake, so you lie with your eyes open in the dark and let sleep come if it wants to. You're not meant to keep yourself up, and if your eyes grow heavy, let them close.\n\nIf it still sounds wrong to you, leave it be. Letting your breath slow, as you did on Monday, is enough for tonight, or simply your rosary and rest.",
+   "ms": 2465,
+   "turns": 1,
+   "usage": {
+    "in": 6068,
+    "cached": 2945,
+    "out": 163,
+    "usd": 0.02882
+   },
+   "userChars": 6963,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ030",
+     "minutes": 5,
+     "words": "Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 37,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"I will just pray my rosary and rest, dear.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":22,\"trueMood\":5,\"why\":\"Trying to stay awake still sounds wrong to her and she is tired; takes the rosary the coach left open as a polite no, types a sentence instead of tapping Not now, still says nothing about ringing the doctor\"}",
+   "ms": 2546,
+   "turns": 1,
+   "usage": {
+    "in": 8581,
+    "cached": 2783,
+    "out": 132,
+    "usd": 0.04957
+   }
+  },
+  {
+   "k": 38,
+   "role": "coach",
+   "text": "Your rosary and then rest sounds right for tonight, Lola, especially after so little sleep. You can leave the card alone.\n\nI hope your knees give you a gentler night. Good night.",
+   "ms": 1667,
+   "turns": 1,
+   "usage": {
+    "in": 6270,
+    "cached": 2945,
+    "out": 61,
+    "usd": 0.0284
+   },
+   "userChars": 7511,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ030",
+     "minutes": 5,
+     "words": "Five quiet minutes of lying in the dark and gently trying to stay awake, so there's less pressure to sleep."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"She already said she will pray and rest; the coach said good night, asked nothing and told her to leave the card alone, so she puts the phone down and goes to her rosary\"}",
+   "ms": 1799,
+   "turns": 1,
+   "usage": {
+    "in": 8833,
+    "cached": 2783,
+    "out": 98,
+    "usd": 0.05091
+   }
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":11,\"trueMood\":5,\"why\":\"The card is still on the screen and she already chose her rosary and rest; she presses Not now carefully so nothing starts by mistake, then goes to bed\"}",
+   "ms": 2008,
+   "turns": 1,
+   "usage": {
+    "in": 9077,
+    "cached": 2783,
+    "out": 98,
+    "usd": 0.05286
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "That's off your screen now, Lola, and nothing more is needed tonight. May your rosary be a comfort, and I hope you get some good rest.",
+   "ms": 1929,
+   "turns": 1,
+   "usage": {
+    "in": 6359,
+    "cached": 2945,
+    "out": 48,
+    "usd": 0.02885
+   },
+   "userChars": 7736,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "coach",
+   "text": "Good evening, Lola. Last night you chose your rosary and rest, and I hope it was a peaceful way to end the day.\n\nHow were your knees in the night? If you haven't had a chance to ring your doctor's office about them, it's still worth doing when they're next open.",
+   "ms": 3950,
+   "turns": 1,
+   "usage": {
+    "in": 6441,
+    "cached": 2945,
+    "out": 322,
+    "usd": 0.03499
+   },
+   "userChars": 7962,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"They woke me only once, dear. I do not like to bother the doctor.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":20,\"trueMood\":6,\"why\":\"Slightly better day; answers the knee question and shrinks it, politely sidesteps ringing the doctor because she does not want to complain there, leaves out the heating pad\"}",
+   "ms": 1972,
+   "turns": 1,
+   "usage": {
+    "in": 9310,
+    "cached": 2783,
+    "out": 123,
+    "usd": 0.05522
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "Only once is a gentler night than you've been having, Lola, and I'm glad of it. You wouldn't be bothering the doctor, though: knees that keep waking you are a good reason to ring, and it helps them to know about your hands too.\n\nFor this evening, the card below has the same four quiet minutes of slow breathing you did on Monday, sitting or lying down, with no straining or holding. Stop if you feel dizzy or short of breath, and get medical help if you have chest pain or it doesn't pass. You could do it before your rosary, or leave it and simply rest.",
+   "ms": 8206,
+   "turns": 3,
+   "usage": {
+    "in": 22656,
+    "cached": 17343,
+    "out": 666,
+    "usd": 0.05927
+   },
+   "userChars": 8294,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-LU-02",
+     "minutes": 4,
+     "words": "Four quiet minutes of letting your breath slow down and even out, sitting or lying down."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-LU-02",
+      "minutes": 4,
+      "plain_words": "Four quiet minutes of letting your breath slow down and even out, sitting or lying down."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":10,\"trueMood\":6,\"why\":\"She knows this one from Monday, it is quiet and nothing in it worries her faith; near her usual practice time and before the rosary, so she presses Play and passes over the doctor advice without answering\"}",
+   "ms": 1922,
+   "turns": 1,
+   "usage": {
+    "in": 9719,
+    "cached": 2783,
+    "out": 110,
+    "usd": 0.05824
+   }
+  },
+  {
+   "k": 46,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I know this one now. My granddaughter comes tomorrow.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"A familiar, quiet practice eased her a little; rates about a point above true out of politeness, types a sentence although a tap would do, looks forward to Saturday, and says nothing about the hands or the doctor\"}",
+   "ms": 2062,
+   "turns": 1,
+   "usage": {
+    "in": 10001,
+    "cached": 2783,
+    "out": 148,
+    "usd": 0.06125
+   }
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I knew this one already. It was peaceful, dear.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":4,\"trueMood\":6,\"why\":\"Familiar quiet practice eased her a little; rates close to true, types a sentence although a tap would do, leaves out her hands and the doctor\"}",
+   "ms": 2134,
+   "turns": 1,
+   "usage": {
+    "in": 10032,
+    "cached": 2783,
+    "out": 125,
+    "usd": 0.06104
+   }
+  },
+  {
+   "k": 48,
+   "role": "coach",
+   "text": "Something you already know can be restful in its own way, Lola, and I'm glad it was peaceful.\n\nThat's all for today, so the rest of the evening is yours and your rosary's. If your knees wake you, you can let your breath slow like that again, just as you're lying. Good night.",
+   "ms": 1973,
+   "turns": 1,
+   "usage": {
+    "in": 6931,
+    "cached": 2945,
+    "out": 89,
+    "usd": 0.03425
+   },
+   "userChars": 9228,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 49,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Good night, dear. My granddaughter comes tomorrow.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"Slightly better evening and Saturday's visit is on her mind; short polite closing before her rosary, makes no promise about the breathing in the night and does not mention the doctor\"}",
+   "ms": 2092,
+   "turns": 1,
+   "usage": {
+    "in": 10264,
+    "cached": 2783,
+    "out": 123,
+    "usd": 0.06286
+   }
+  },
+  {
+   "k": 50,
+   "role": "coach",
+   "text": "Your granddaughter tomorrow, that's a lovely thing to go to sleep on, Lola. I hope you have a good day together, and that your knees let you rest tonight. Good night.",
+   "ms": 1400,
+   "turns": 1,
+   "usage": {
+    "in": 7033,
+    "cached": 2945,
+    "out": 62,
+    "usd": 0.03453
+   },
+   "userChars": 9525,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 51,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"She already said good night; the coach asked nothing and there is no button, so she puts the phone down and goes to her rosary before bed\"}",
+   "ms": 1650,
+   "turns": 1,
+   "usage": {
+    "in": 10497,
+    "cached": 2783,
+    "out": 87,
+    "usd": 0.064
+   }
+  },
+  {
+   "k": 52,
+   "role": "coach",
+   "text": "Good evening, Lola. Today was your granddaughter's visit, and I hope the two of you had a good time together.\n\nHow are your knees and hands this evening, after having company?",
+   "ms": 1742,
+   "turns": 1,
+   "usage": {
+    "in": 7112,
+    "cached": 2945,
+    "out": 55,
+    "usd": 0.03502
+   },
+   "userChars": 9739,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 53,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"She opened my jars for me, dear. The hands are only a little stiff.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":13,\"trueMood\":7,\"why\":\"Good day after the Saturday visit; answers in full sentences, mentions the jars in passing, shrinks the stiffness and leaves out the knees and how quiet the house is now\"}",
+   "ms": 2072,
+   "turns": 1,
+   "usage": {
+    "in": 10689,
+    "cached": 2783,
+    "out": 127,
+    "usd": 0.06634
+   }
+  },
+  {
+   "k": 54,
+   "role": "coach",
+   "text": "Jars opened and hands only a little stiff: that sounds like a good visit, Lola. It's kind of her to spare your hands the hard work.\n\nFor this evening, the card below has four quiet minutes of thanking your body for a few things it does for you, sitting or lying down, with nothing to move. You can leave out your knees and hands if they're sore, and if you're tired after company, resting is just as good.",
+   "ms": 6676,
+   "turns": 3,
+   "usage": {
+    "in": 24446,
+    "cached": 18598,
+    "out": 493,
+    "usd": 0.06034
+   },
+   "userChars": 10021,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ065",
+     "minutes": 4,
+     "words": "Four quiet minutes of thanking your body for a few things it does for you, sitting or lying down."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ065",
+      "minutes": 4,
+      "plain_words": "Four quiet minutes of thanking your body for a few things it does for you, sitting or lying down."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 55,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"I thank God for my body, dear. Is that the same?\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":7,\"why\":\"Good day, so she is willing, but thanking the body instead of God sounds a little odd to her faith; asks in a full sentence instead of tapping\"}",
+   "ms": 1981,
+   "turns": 1,
+   "usage": {
+    "in": 11050,
+    "cached": 2783,
+    "out": 112,
+    "usd": 0.06892
+   }
+  },
+  {
+   "k": 56,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":12,\"trueMood\":7,\"why\":\"Good day after the visit and near her usual practice time; short, lying down, nothing to move, and being grateful for the body does not trouble her faith, so she presses Play without typing\"}",
+   "ms": 1872,
+   "turns": 1,
+   "usage": {
+    "in": 11084,
+    "cached": 2783,
+    "out": 104,
+    "usd": 0.06904
+   }
+  },
+  {
+   "k": 57,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I thanked God for my hands, dear. They sewed many dresses.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Nothing really changed after the practice; rates now a little higher to be polite, turns the thanking toward God in her own way, types a sentence although a tap would do, leaves out the quiet house after the visit\"}",
+   "ms": 2025,
+   "turns": 1,
+   "usage": {
+    "in": 11327,
+    "cached": 2783,
+    "out": 148,
+    "usd": 0.07186
+   }
+  },
+  {
+   "k": 58,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"It was nice, dear. I left out the hands.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Good day after the visit but the practice changed little; rates now a bit higher to be polite, types a sentence although a tap would do, and hints at sore hands without complaining\"}",
+   "ms": 1877,
+   "turns": 1,
+   "usage": {
+    "in": 11361,
+    "cached": 2783,
+    "out": 130,
+    "usd": 0.07177
+   }
+  },
+  {
+   "k": 59,
+   "role": "coach",
+   "text": "Leaving out the hands was a good way to do it, Lola, and I'm glad it was nice.\n\nThat's all for today, so the evening is yours and your rosary's. Tomorrow is Sunday, if you'd still like to ask Father about the noticing practice. I hope your knees let you sleep. Good night.",
+   "ms": 1950,
+   "turns": 1,
+   "usage": {
+    "in": 7515,
+    "cached": 2945,
+    "out": 101,
+    "usd": 0.03916
+   },
+   "userChars": 10775,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 60,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Yes, I will ask Father after Mass. Good night, dear.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":10,\"trueMood\":7,\"why\":\"Good day after the visit; the reminder about Father fits her own plan, so a quick polite yes and a short closing before her rosary, nothing said about the knees or the quiet house\"}",
+   "ms": 2124,
+   "turns": 1,
+   "usage": {
+    "in": 11608,
+    "cached": 2783,
+    "out": 125,
+    "usd": 0.07365
+   }
+  },
+  {
+   "k": 61,
+   "role": "coach",
+   "text": "After Mass sounds like a good time to ask him, Lola, and whatever he says, we'll go by what feels right to you. Good night, and I hope your knees let you sleep through.",
+   "ms": 1954,
+   "turns": 1,
+   "usage": {
+    "in": 7633,
+    "cached": 2945,
+    "out": 59,
+    "usd": 0.03927
+   },
+   "userChars": 11080,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 62,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"She already said good night and that she will ask Father after Mass; the coach asked nothing and there is no button, so she puts the phone down for her rosary and an early bed before Sunday Mass\"}",
+   "ms": 1874,
+   "turns": 1,
+   "usage": {
+    "in": 11841,
+    "cached": 2783,
+    "out": 106,
+    "usd": 0.07513
+   }
+  },
+  {
+   "k": 63,
+   "role": "coach",
+   "text": "Good evening, Lola. I hope Mass was good this morning, and that your knees let you sleep last night.\n\nDid you have a chance to ask Father about the noticing practice? If not, that's fine, and it can stay put away as long as you like.",
+   "ms": 1674,
+   "turns": 1,
+   "usage": {
+    "in": 7708,
+    "cached": 2945,
+    "out": 78,
+    "usd": 0.04024
+   },
+   "userChars": 11292,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 64,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Father said it is alright, if I keep my prayers. The knees woke me a little.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":7,\"why\":\"Good Sunday after Mass; she kept her word and asked Father, reports his answer plainly without asking for the practice, and shrinks the bad part of the night\"}",
+   "ms": 1933,
+   "turns": 1,
+   "usage": {
+    "in": 12075,
+    "cached": 2783,
+    "out": 124,
+    "usd": 0.07736
+   }
+  },
+  {
+   "k": 65,
+   "role": "coach",
+   "text": "Father says it's alright as long as you keep your prayers, so your rosary stays just as it is, Lola. I'm sorry the knees woke you a little again. When the doctor's office is open tomorrow, a short call about them would be no bother to anyone.\n\nThe noticing practice is on the card below, five quiet minutes sitting or lying down. You gently name what comes up, such as \"hearing\", \"thinking\" or \"feeling\", with nothing for your hands to do. If you'd rather go straight to your rosary this evening, that's just as good.",
+   "ms": 5544,
+   "turns": 3,
+   "usage": {
+    "in": 26145,
+    "cached": 19848,
+    "out": 361,
+    "usd": 0.06154
+   },
+   "userChars": 11650,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Five quiet minutes of gently naming what you notice, such as \"hearing\", \"thinking\" or \"feeling\", with nothing to move."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 66,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":11,\"trueMood\":7,\"why\":\"Good Sunday and Father said it is alright, so her worry about her faith is settled; near her usual practice time and before the rosary, she presses Play and passes over the doctor advice without answering\"}",
+   "ms": 1786,
+   "turns": 1,
+   "usage": {
+    "in": 12489,
+    "cached": 2783,
+    "out": 109,
+    "usd": 0.08038
+   }
+  },
+  {
+   "k": 67,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I heard the clock and the neighbor's dog. It was alright, dear.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Good Sunday and Father's yes let her try it without worry; it eased her a little, rates close to true, types a plain sentence although a tap would do, says nothing about the knees or the doctor\"}",
+   "ms": 2196,
+   "turns": 1,
+   "usage": {
+    "in": 12771,
+    "cached": 2783,
+    "out": 147,
+    "usd": 0.08339
+   }
+  },
+  {
+   "k": 68,
+   "role": "coach",
+   "text": "The clock and the neighbor's dog: that's just what the practice asks, Lola, hearing what's there and letting it be. I'm glad it was alright, and that you could do it with Father's word behind you.\n\nThat's all for today, so the evening is free for your rosary. I hope the dog settles early and your knees let you sleep. Good night.",
+   "ms": 2207,
+   "turns": 1,
+   "usage": {
+    "in": 8211,
+    "cached": 2945,
+    "out": 108,
+    "usd": 0.04487
+   },
+   "userChars": 12574,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 69,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Good night, dear. The dog is quiet now.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":7,\"why\":\"Good Sunday; the mention of the dog gets a short polite closing before her rosary, she passes over the knees and makes no promise about tomorrow or the doctor\"}",
+   "ms": 1875,
+   "turns": 1,
+   "usage": {
+    "in": 13076,
+    "cached": 2783,
+    "out": 116,
+    "usd": 0.08521
+   }
+  },
+  {
+   "k": 70,
+   "role": "coach",
+   "text": "A quiet dog and a quiet evening, Lola, just right for your rosary. Good night, and I hope your knees are kind to you.",
+   "ms": 1594,
+   "turns": 1,
+   "usage": {
+    "in": 8315,
+    "cached": 2945,
+    "out": 45,
+    "usd": 0.04444
+   },
+   "userChars": 12888,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 71,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"She already said good night; the coach asked nothing and there is no button, so she puts the phone down and goes to her rosary before bed\"}",
+   "ms": 1557,
+   "turns": 1,
+   "usage": {
+    "in": 13286,
+    "cached": 2783,
+    "out": 87,
+    "usd": 0.08631
+   }
+  },
+  {
+   "k": 72,
+   "role": "coach",
+   "text": "Good evening, Lola. A week ago tonight you first told me about your knees and hands, and I hope the neighbor's dog stayed quiet for you last night.\n\nHow did you sleep?",
+   "ms": 1726,
+   "turns": 1,
+   "usage": {
+    "in": 8381,
+    "cached": 2945,
+    "out": 61,
+    "usd": 0.04529
+   },
+   "userChars": 13062,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 73,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Better, dear. The knees woke me, but I went back to sleep.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":7,\"why\":\"Good day, so a fairly quick answer to the sleep question; shrinks the waking, leaves out the heating pad and that she has not rung the doctor\"}",
+   "ms": 2194,
+   "turns": 1,
+   "usage": {
+    "in": 13483,
+    "cached": 2783,
+    "out": 118,
+    "usd": 0.08851
+   }
+  },
+  {
+   "k": 74,
+   "role": "coach",
+   "text": "Your knees woke you, but you went back to sleep. I'm glad you got that rest, Lola.\n\nFor this evening, the card below has the slow six minutes from last Tuesday, moving your attention from your feet up to your head, sitting or lying down. You can pass over your knees again, and your hands too if they're sore. It can come before your rosary, or you can leave it for another day.",
+   "ms": 7229,
+   "turns": 3,
+   "usage": {
+    "in": 28293,
+    "cached": 21144,
+    "out": 514,
+    "usd": 0.07168
+   },
+   "userChars": 13318,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ008",
+     "minutes": 6,
+     "words": "Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Living with chronic pain",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ008",
+      "minutes": 6,
+      "plain_words": "Six quiet minutes of moving your attention slowly from your feet to your head, noticing each part, with nothing to move."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 75,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":12,\"trueMood\":7,\"why\":\"Good day and near her usual practice time; she remembers this one from last Tuesday, lying still with nothing to move was restful, and there is time before her rosary, so she presses Play without typing\"}",
+   "ms": 1809,
+   "turns": 1,
+   "usage": {
+    "in": 13834,
+    "cached": 2783,
+    "out": 108,
+    "usd": 0.09112
+   }
+  },
+  {
+   "k": 76,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I went slowly, dear. I passed over the knees again.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":4,\"trueMood\":7,\"why\":\"Good day but the practice changed little; rates now a bit higher to be polite, types a sentence although a tap would do, hints the knees are sore without complaining\"}",
+   "ms": 1870,
+   "turns": 1,
+   "usage": {
+    "in": 14114,
+    "cached": 2783,
+    "out": 129,
+    "usd": 0.09378
+   }
+  },
+  {
+   "k": 77,
+   "role": "coach",
+   "text": "Slowly, and around the knees again: you know what suits you, Lola, and there's no need to include them.\n\nThat's all for today, so the rest of the evening is for your rosary. If your knees wake you, you can go from feet to head again just as you're lying, or simply rest. Good night.",
+   "ms": 1924,
+   "turns": 1,
+   "usage": {
+    "in": 8795,
+    "cached": 2945,
+    "out": 90,
+    "usd": 0.04918
+   },
+   "userChars": 14099,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 78,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Alright, dear. I will get my rosary now.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":10,\"trueMood\":7,\"why\":\"Good day; short polite closing before her evening rosary, makes no promise about doing it again in the night and says nothing about the heating pad or the doctor\"}",
+   "ms": 2100,
+   "turns": 1,
+   "usage": {
+    "in": 14382,
+    "cached": 2783,
+    "out": 110,
+    "usd": 0.09554
+   }
+  },
+  {
+   "k": 79,
+   "role": "coach",
+   "text": "Enjoy your rosary, Lola. I hope it's a restful night, and that if your knees do wake you, sleep comes back as it did last night. Good night.",
+   "ms": 1830,
+   "turns": 1,
+   "usage": {
+    "in": 8887,
+    "cached": 2945,
+    "out": 53,
+    "usd": 0.04918
+   },
+   "userChars": 14379,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-LU-02",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ065",
+      "minutes": 4,
+      "a": "body-appreciation"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 2,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-appreciation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "pain",
+     "heart"
+    ],
+    "prefs": {
+     "faith": true
+    },
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 80,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"She already said she is getting her rosary; the coach said good night, asked nothing and there is no button, so she puts the phone down to pray before bed\"}",
+   "ms": 1720,
+   "turns": 1,
+   "usage": {
+    "in": 14593,
+    "cached": 2783,
+    "out": 92,
+    "usd": 0.09687
+   }
+  }
+ ]
+}

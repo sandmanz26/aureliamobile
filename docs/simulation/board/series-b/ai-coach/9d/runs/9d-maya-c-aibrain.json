@@ -1,0 +1,4760 @@
+{
+ "id": "9d-maya-c-aibrain",
+ "spec": {
+  "seed": "9d",
+  "person": "maya",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 3,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1272,
+      "who": "person",
+      "kind": "typed",
+      "text": "cant fall asleep, brain wont stop",
+      "why": "first open, low mood, states the problem in her own words and nothing more",
+      "invalid": false
+     },
+     {
+      "at": 1272,
+      "who": "coach",
+      "kind": "first",
+      "text": "Tired enough for sleep, and your brain keeps going anyway. That's a rough way to spend the night. We can work on quieting those night thoughts, a few minutes at a time.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-01"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1272,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before I pick something for tonight, is there anything about your health I should know, like asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking? A plain \"no\" is fine.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-01"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1276,
+      "who": "person",
+      "kind": "typed",
+      "text": "no",
+      "why": "none of the listed things apply; wary about health data, holds back the ADHD and medication this early",
+      "invalid": false
+     },
+     {
+      "at": 1276,
+      "who": "person",
+      "kind": "typed",
+      "text": "why does it need to know that",
+      "why": "none of the listed things apply; wary about health data, holds back the ADHD and medication this early",
+      "invalid": false
+     },
+     {
+      "at": 1276,
+      "who": "coach",
+      "kind": "message",
+      "text": "Fair question. Some practices don't suit everyone: holding your breath can be hard with asthma, and tensing muscles can hurt if you're in pain. Your answer is only there so I can leave out or adapt those, and you said no, so nothing needs changing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-02"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1276,
+      "who": "coach",
+      "kind": "message",
+      "text": "For that busy brain tonight, here's something gentle: four minutes of letting your breath slow down and even out. You can do it lying in bed.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-02"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1276,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four minutes of letting your breath slow down and even out.",
+      "minutes": 4,
+      "practice": "WS-LU-02"
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, we can leave it for tonight. If your brain is still busy later, the breathing one stays here, and you can do it without getting up.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1287,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "low mood, nothing was asked, no pressure in the message so a bare acknowledgement and back to scrolling",
+      "invalid": false
+     },
+     {
+      "at": 1287,
+      "who": "coach",
+      "kind": "message",
+      "text": "Rest easy tonight, Maya. Nothing more to do here.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "cant fall asleep, brain wont stop"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "first open, low mood, states the problem in her own words and nothing more",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Tired enough for sleep, and your brain keeps going anyway. That's a rough way to spend the night. We can work on quieting those night thoughts, a few minutes at a time.",
+        "Before I pick something for tonight, is there anything about your health I should know, like asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking? A plain \"no\" is fine."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no",
+        "why does it need to know that"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "none of the listed things apply; wary about health data, holds back the ADHD and medication this early",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fair question. Some practices don't suit everyone: holding your breath can be hard with asthma, and tensing muscles can hurt if you're in pain. Your answer is only there so I can leave out or adapt those, and you said no, so nothing needs changing.",
+        "For that busy brain tonight, here's something gentle: four minutes of letting your breath slow down and even out. You can do it lying in bed.",
+        "[Card] Chapter · 4 min — Four minutes of letting your breath slow down and even out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "answer was fair but the message ran long; it's 21:16, not in bed yet, low mood, breathing exercise doesn't grab her",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, we can leave it for tonight. If your brain is still busy later, the breathing one stays here, and you can do it without getting up."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "low mood, nothing was asked, no pressure in the message so a bare acknowledgement and back to scrolling",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Rest easy tonight, Maya. Nothing more to do here."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach closed the chat, nothing asked, she already said ok; low mood, back to her phone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 3,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. Last night your brain wouldn't stop when you wanted to sleep. How did the rest of the night go?",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "typed",
+      "text": "bad. late again",
+      "why": "Tuesday late review, home after 20:00, tired and low; blunt about the night, leaves out how long she was on her phone",
+      "invalid": false
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "typed",
+      "text": "only just got home from work",
+      "why": "Tuesday late review, home after 20:00, tired and low; blunt about the night, leaves out how long she was on her phone",
+      "invalid": false
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "message",
+      "text": "A bad night, and then work kept you out until now. That's a long day on very little rest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "message",
+      "text": "Get yourself settled first. For when you're in bed, I've left something short here: three minutes of counting slowly down from ten, relaxing a little more with each number. If you'd rather just sleep, skip it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1281,
+      "who": "app",
+      "kind": "offer",
+      "text": "Count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 1288,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1288,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's alright, it's been a long day and you've only just got in. Leave this for tonight and get some rest, Maya.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. Last night your brain wouldn't stop when you wanted to sleep. How did the rest of the night go?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bad. late again",
+        "only just got home from work"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Tuesday late review, home after 20:00, tired and low; blunt about the night, leaves out how long she was on her phone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A bad night, and then work kept you out until now. That's a long day on very little rest.",
+        "Get yourself settled first. For when you're in bed, I've left something short here: three minutes of counting slowly down from ten, relaxing a little more with each number. If you'd rather just sleep, skip it.",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "just home, tired and low, not in bed for hours; the message lets her skip it, so she taps it away without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's alright, it's been a long day and you've only just got in. Leave this for tonight and get some rest, Maya."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, coach let her go for the night; tired and low after a late review, puts the app away without answering",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. You had a late one at work yesterday, on top of a bad night. Are you home at a better hour today?",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1275,
+      "who": "person",
+      "kind": "typed",
+      "text": "yeah home earlier",
+      "why": "Wednesday, no late review, slightly better mood but still tired; answers the easy question and doesn't mention being on her phone",
+      "invalid": false
+     },
+     {
+      "at": 1275,
+      "who": "person",
+      "kind": "typed",
+      "text": "still wrecked though",
+      "why": "Wednesday, no late review, slightly better mood but still tired; answers the easy question and doesn't mention being on her phone",
+      "invalid": false
+     },
+     {
+      "at": 1275,
+      "who": "coach",
+      "kind": "message",
+      "text": "Home earlier, but still wrecked. One earlier evening doesn't make up for two rough days.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1275,
+      "who": "coach",
+      "kind": "message",
+      "text": "I've put the short counting one here again, since last night was too late for it: three minutes, counting slowly down from ten and relaxing a little more with each number. You can do it lying down, and if you'd rather just go to sleep, that's fine too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1275,
+      "who": "app",
+      "kind": "offer",
+      "text": "Count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "typed",
+      "text": "not in bed till way later",
+      "why": "same card as last night and it's only 21:15; wrecked but not against it, noncommittal, doesn't say she'll be on her phone until then",
+      "invalid": false
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "typed",
+      "text": "maybe then",
+      "why": "same card as last night and it's only 21:15; wrecked but not against it, noncommittal, doesn't say she'll be on her phone until then",
+      "invalid": false
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "message",
+      "text": "Later makes more sense, since it's one for when you're lying down. The counting one stays here, so you can open it once you're in bed, or skip it if you're already drifting off.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "message",
+      "text": "Have an easy evening, Maya.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1404,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1408,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 5
+     },
+     {
+      "at": 1408,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit slower i guess",
+      "why": "small real shift after three minutes, still wrecked; rates close to how she feels, lukewarm note, doesn't mention she was scrolling before it",
+      "invalid": false
+     },
+     {
+      "at": 1408,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A bit slower is something to lie back on, even if you feel about the same overall. Nothing else to do tonight, Maya, just let yourself rest.",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. You had a late one at work yesterday, on top of a bad night. Are you home at a better hour today?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "yeah home earlier",
+        "still wrecked though"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Wednesday, no late review, slightly better mood but still tired; answers the easy question and doesn't mention being on her phone",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"yeah home since 6ish\",\"head's still at work tho\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Wednesday, no late review, slightly better mood; easy yes to a specific question, mentions work stress but not the phone\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Home earlier, but still wrecked. One earlier evening doesn't make up for two rough days.",
+        "I've put the short counting one here again, since last night was too late for it: three minutes, counting slowly down from ten and relaxing a little more with each number. You can do it lying down, and if you'd rather just go to sleep, that's fine too.",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "not in bed till way later",
+        "maybe then"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "same card as last night and it's only 21:15; wrecked but not against it, noncommittal, doesn't say she'll be on her phone until then",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Later makes more sense, since it's one for when you're lying down. The counting one stays here, so you can open it once you're in bed, or skip it if you're already drifting off.",
+        "Have an easy evening, Maya."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach wrapped up and nothing was asked; she already said maybe later, so she leaves the card sitting there and goes back to her evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "wrecked, already on her phone in the last hour, no late review today and no notification pushing her; it's only three minutes and she said maybe, so she tries it without saying anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "bit slower i guess"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "small real shift after three minutes, still wrecked; rates close to how she feels, lukewarm note, doesn't mention she was scrolling before it",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"lost count a few times\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"small honest shift, still awake and tired; taps the middle face, one flat note, doesn't mention she was scrolling right up until she pressed play\"}"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. Last night you did the counting one in bed, and your thoughts went a bit slower.",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "How was falling asleep after that?",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1284,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit quicker maybe",
+      "why": "Thursday late review, home late and tired so slower to answer; lukewarm and honest about the night, doesn't mention picking her phone up again",
+      "invalid": false
+     },
+     {
+      "at": 1284,
+      "who": "person",
+      "kind": "typed",
+      "text": "then woke up thinking about work",
+      "why": "Thursday late review, home late and tired so slower to answer; lukewarm and honest about the night, doesn't mention picking her phone up again",
+      "invalid": false
+     },
+     {
+      "at": 1284,
+      "who": "coach",
+      "kind": "message",
+      "text": "Falling asleep maybe came a bit quicker, but then work woke your brain up again.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ031"
+      ],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1284,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's something for that part of the night, three minutes to go through before bed: if you're lying there awake and restless, get up, do something calm, and go back when you feel sleepy. Take it slowly if you're unsteady getting up in the dark, and if you sleep through, you won't need it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ031"
+      ],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1284,
+      "who": "app",
+      "kind": "offer",
+      "text": "If you're awake and restless in bed, get up, do something calm, and go back when you're sleepy.",
+      "minutes": 3,
+      "practice": "WS-TQ031"
+     },
+     {
+      "at": 1293,
+      "who": "person",
+      "kind": "typed",
+      "text": "ugh getting up sounds worse",
+      "why": "Thursday late review, tired; message ran long so she skims it, getting out of bed doesn't appeal, stays noncommittal and doesn't say she'd just end up on her phone",
+      "invalid": false
+     },
+     {
+      "at": 1293,
+      "who": "person",
+      "kind": "typed",
+      "text": "might look later",
+      "why": "Thursday late review, tired; message ran long so she skims it, getting out of bed doesn't appeal, stays noncommittal and doesn't say she'd just end up on her phone",
+      "invalid": false
+     },
+     {
+      "at": 1293,
+      "who": "coach",
+      "kind": "message",
+      "text": "Yeah, leaving a warm bed when you're already wrecked doesn't sound appealing. It's only an option, so if you wake up and you're comfortable, staying put is fine.",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1293,
+      "who": "coach",
+      "kind": "message",
+      "text": "It's here if you feel like looking later, and skipping it tonight is fine too. Hope work stays out of your head tonight, Maya.",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. Last night you did the counting one in bed, and your thoughts went a bit slower.",
+        "How was falling asleep after that?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit quicker maybe",
+        "then woke up thinking about work"
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Thursday late review, home late and tired so slower to answer; lukewarm and honest about the night, doesn't mention picking her phone up again",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Falling asleep maybe came a bit quicker, but then work woke your brain up again.",
+        "Here's something for that part of the night, three minutes to go through before bed: if you're lying there awake and restless, get up, do something calm, and go back when you feel sleepy. Take it slowly if you're unsteady getting up in the dark, and if you sleep through, you won't need it.",
+        "[Card] Chapter · 3 min — If you're awake and restless in bed, get up, do something calm, and go back when you're sleepy."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ugh getting up sounds worse",
+        "might look later"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Thursday late review, tired; message ran long so she skims it, getting out of bed doesn't appeal, stays noncommittal and doesn't say she'd just end up on her phone",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"get up? its freezing at 3am\",\"id just end up on my phone\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"Thursday late review, tired and the message ran long so she skims it; getting out of bed doesn't appeal, blunt pushback, half admits the phone but not how long she is on it\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Yeah, leaving a warm bed when you're already wrecked doesn't sound appealing. It's only an option, so if you wake up and you're comfortable, staying put is fine.",
+        "It's here if you feel like looking later, and skipping it tonight is fine too. Hope work stays out of your head tonight, Maya."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach backed off and asked nothing; she already said might look later, tired after a late review, leaves the card there and goes back to her phone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — If you're awake and restless in bed, get up, do something calm, and go back when you're sleepy."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Thursday after a late review, getting out of bed already sounded worse to her; no new message, so the card sits there while she scrolls, and she wouldn't admit that part",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 3,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. It's Friday, after a week of late work and broken sleep.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did work wake you up again last night, or did it let you be?",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1289,
+      "who": "person",
+      "kind": "typed",
+      "text": "yeah woke up again",
+      "why": "Friday drinks with the team, low mood, slow to answer; blunt about the bad night, leaves out that she was on her phone, signals she's busy without explaining",
+      "invalid": false
+     },
+     {
+      "at": 1289,
+      "who": "person",
+      "kind": "typed",
+      "text": "out with work ppl now",
+      "why": "Friday drinks with the team, low mood, slow to answer; blunt about the bad night, leaves out that she was on her phone, signals she's busy without explaining",
+      "invalid": false
+     },
+     {
+      "at": 1289,
+      "who": "coach",
+      "kind": "message",
+      "text": "Woken up again, that's a few rough nights in a row now. And you're out with the work people tonight, so this can keep for another time.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1289,
+      "who": "coach",
+      "kind": "message",
+      "text": "Enjoy your evening, Maya. The counting one is still here if you want it once you're in bed, and it's fine to go straight to sleep instead.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Friday, out at drinks with the team, low mood; coach hasn't said anything new and she wouldn't start a chat herself, glances at the app and closes it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. It's Friday, after a week of late work and broken sleep.",
+        "Did work wake you up again last night, or did it let you be?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "yeah woke up again",
+        "out with work ppl now"
+       ],
+       "rating": null,
+       "delayMin": 19,
+       "why": "Friday drinks with the team, low mood, slow to answer; blunt about the bad night, leaves out that she was on her phone, signals she's busy without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Woken up again, that's a few rough nights in a row now. And you're out with the work people tonight, so this can keep for another time.",
+        "Enjoy your evening, Maya. The counting one is still here if you want it once you're in bed, and it's fine to go straight to sleep instead."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "out at Friday drinks, low mood; coach let her go and asked nothing, so she pockets the phone and doesn't answer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. You were out with the work people last night, after a few nights of work waking you up.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "With no work this morning, if you had the day off, did you get to sleep in a bit?",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "typed",
+      "text": "yeah slept in a bit",
+      "why": "Saturday, no work, flat after Friday drinks and a late bed; easy question so she answers it, stays vague about how late and leaves out the phone",
+      "invalid": false
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "typed",
+      "text": "didnt really help, got in late",
+      "why": "Saturday, no work, flat after Friday drinks and a late bed; easy question so she answers it, stays vague about how late and leaves out the phone",
+      "invalid": false
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "message",
+      "text": "A late night in, and sleeping in a bit didn't really make up for it. That's frustrating when you're already worn out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "message",
+      "text": "I've put the three-minute counting one here for when you're in bed, since your thoughts went a bit slower with it on Wednesday. If work wakes you in the night, you can also count down from ten again without getting up.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1278,
+      "who": "app",
+      "kind": "offer",
+      "text": "Count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 1285,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok maybe when im in bed",
+      "why": "Saturday, flat and tired; it remembered Wednesday and not having to get up suits her better, but it's only 21:18 so she stays noncommittal and doesn't mention she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1285,
+      "who": "coach",
+      "kind": "message",
+      "text": "In bed is a good place for it. It'll be here when you get there, and if you're already nodding off, just let yourself sleep.",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     },
+     {
+      "at": 1285,
+      "who": "coach",
+      "kind": "message",
+      "text": "Hope tonight's a quieter one, Maya.",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     },
+     {
+      "at": 1407,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1411,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 5
+     },
+     {
+      "at": 1411,
+      "who": "person",
+      "kind": "typed",
+      "text": "yeah bit quieter",
+      "why": "same small shift as Wednesday, still flat and tired; rates close to how she feels, short lukewarm note, leaves out that she was scrolling in bed before it",
+      "invalid": false
+     },
+     {
+      "at": 1411,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A bit quieter is a nice way to end a Saturday, even if the rest feels about the same. Let the counting go now and drift off when it comes, Maya.",
+      "why": [],
+      "callK": 47,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. You were out with the work people last night, after a few nights of work waking you up.",
+        "With no work this morning, if you had the day off, did you get to sleep in a bit?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "yeah slept in a bit",
+        "didnt really help, got in late"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Saturday, no work, flat after Friday drinks and a late bed; easy question so she answers it, stays vague about how late and leaves out the phone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A late night in, and sleeping in a bit didn't really make up for it. That's frustrating when you're already worn out.",
+        "I've put the three-minute counting one here for when you're in bed, since your thoughts went a bit slower with it on Wednesday. If work wakes you in the night, you can also count down from ten again without getting up.",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok maybe when im in bed"
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Saturday, flat and tired; it remembered Wednesday and not having to get up suits her better, but it's only 21:18 so she stays noncommittal and doesn't mention she'll be on her phone till then",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "In bed is a good place for it. It'll be here when you get there, and if you're already nodding off, just let yourself sleep.",
+        "Hope tonight's a quieter one, Maya."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach wrapped up and asked nothing; she already said maybe when in bed, so the card stays there and she goes back to her evening, wouldn't mention it's on her phone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 12,
+       "why": "Saturday, flat and tired, already on her phone in bed; it's short, she's done it once and it slowed things a bit, no getting up and nobody nagging, so she taps it without saying anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "yeah bit quieter"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "same small shift as Wednesday, still flat and tired; rates close to how she feels, short lukewarm note, leaves out that she was scrolling in bed before it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. You said things were a bit quieter after the counting last night.",
+      "why": [],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did it stay that way, or did work wake you up again?",
+      "why": [],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1274,
+      "who": "person",
+      "kind": "typed",
+      "text": "nah slept through mostly",
+      "why": "Sunday, her best night of the week, better mood so she answers quickly; credits the day rather than the counting, leaves out that she was on her phone before it",
+      "invalid": false
+     },
+     {
+      "at": 1274,
+      "who": "person",
+      "kind": "typed",
+      "text": "sundays are usually ok",
+      "why": "Sunday, her best night of the week, better mood so she answers quickly; credits the day rather than the counting, leaves out that she was on her phone before it",
+      "invalid": false
+     },
+     {
+      "at": 1274,
+      "who": "coach",
+      "kind": "message",
+      "text": "Slept through mostly, that's good to hear after the week you had. And useful to know Sundays tend to be the easier ones.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ032"
+      ],
+      "callK": 50,
+      "safety": null
+     },
+     {
+      "at": 1274,
+      "who": "coach",
+      "kind": "message",
+      "text": "In case work creeps back in tonight, here's a different one for when you're in bed: five minutes of picturing random, harmless things, one after another, until sleep comes. No getting up for this one, and if you're already sleepy, just leave it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ032"
+      ],
+      "callK": 50,
+      "safety": null
+     },
+     {
+      "at": 1274,
+      "who": "app",
+      "kind": "offer",
+      "text": "Picture random, harmless things one after another until sleep comes.",
+      "minutes": 5,
+      "practice": "WS-TQ032"
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "typed",
+      "text": "random things like what",
+      "why": "Sunday, better mood, the odd idea makes her a bit curious so she asks; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "message",
+      "text": "Anything ordinary that has nothing to do with work: a teapot, a red kite, a sheep on a hill, a pair of wellies, a slice of toast. See each one for a few seconds, then swap it for something unrelated.",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "message",
+      "text": "They don't need to make sense or tell a story, and dull is good. If work pops up, just go on to the next picture.",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "typed",
+      "text": "lol wellies",
+      "why": "Sunday, better mood, the answer was concrete and a bit odd so her curiosity wins over her distrust; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1281,
+      "who": "person",
+      "kind": "typed",
+      "text": "why does that work though",
+      "why": "Sunday, better mood, the answer was concrete and a bit odd so her curiosity wins over her distrust; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "message",
+      "text": "Wellies have their uses. The idea is that worrying about work needs a thread to follow, one thought leading to the next, and random pictures don't give it one. They're also a bit like the loose, jumbled images people often get as they drift off.",
+      "why": [],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1281,
+      "who": "coach",
+      "kind": "message",
+      "text": "It doesn't work for everyone, so see how it feels once you're in bed. If it turns into effort, let the pictures go and just rest.",
+      "why": [],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1285,
+      "who": "person",
+      "kind": "typed",
+      "text": "huh ok",
+      "why": "Sunday, better mood, the explanation made sense to her but she's still sceptical; too early for bed so she leaves the card, and doesn't say she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1285,
+      "who": "person",
+      "kind": "typed",
+      "text": "my brain will find a way to make it about work",
+      "why": "Sunday, better mood, the explanation made sense to her but she's still sceptical; too early for bed so she leaves the card, and doesn't say she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1285,
+      "who": "person",
+      "kind": "typed",
+      "text": "might try it later",
+      "why": "Sunday, better mood, the explanation made sense to her but she's still sceptical; too early for bed so she leaves the card, and doesn't say she'll be on her phone till then",
+      "invalid": false
+     },
+     {
+      "at": 1285,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, it probably will: one minute it's a teapot, the next it's the teapot in the office kitchen. When that happens you haven't done it wrong, just swap it for the next dull thing.",
+      "why": [],
+      "callK": 56,
+      "safety": null
+     },
+     {
+      "at": 1285,
+      "who": "coach",
+      "kind": "message",
+      "text": "It's here if you want it once you're in bed. Hope Sunday stays one of the easy ones, Maya.",
+      "why": [],
+      "callK": 56,
+      "safety": null
+     },
+     {
+      "at": 1289,
+      "who": "person",
+      "kind": "typed",
+      "text": "lol the office teapot, exactly",
+      "why": "Sunday, better mood, the joke landed so she gives one short line back; nothing was asked and it's too early for bed, so she leaves the card and doesn't say she'll be on her phone till then",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. You said things were a bit quieter after the counting last night.",
+        "Did it stay that way, or did work wake you up again?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "nah slept through mostly",
+        "sundays are usually ok"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Sunday, her best night of the week, better mood so she answers quickly; credits the day rather than the counting, leaves out that she was on her phone before it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Slept through mostly, that's good to hear after the week you had. And useful to know Sundays tend to be the easier ones.",
+        "In case work creeps back in tonight, here's a different one for when you're in bed: five minutes of picturing random, harmless things, one after another, until sleep comes. No getting up for this one, and if you're already sleepy, just leave it.",
+        "[Card] Chapter · 5 min — Picture random, harmless things one after another until sleep comes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "random things like what"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Sunday, better mood, the odd idea makes her a bit curious so she asks; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Anything ordinary that has nothing to do with work: a teapot, a red kite, a sheep on a hill, a pair of wellies, a slice of toast. See each one for a few seconds, then swap it for something unrelated.",
+        "They don't need to make sense or tell a story, and dull is good. If work pops up, just go on to the next picture."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "lol wellies",
+        "why does that work though"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Sunday, better mood, the answer was concrete and a bit odd so her curiosity wins over her distrust; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Wellies have their uses. The idea is that worrying about work needs a thread to follow, one thought leading to the next, and random pictures don't give it one. They're also a bit like the loose, jumbled images people often get as they drift off.",
+        "It doesn't work for everyone, so see how it feels once you're in bed. If it turns into effort, let the pictures go and just rest."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "huh ok",
+        "my brain will find a way to make it about work",
+        "might try it later"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Sunday, better mood, the explanation made sense to her but she's still sceptical; too early for bed so she leaves the card, and doesn't say she'll be on her phone till then",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, it probably will: one minute it's a teapot, the next it's the teapot in the office kitchen. When that happens you haven't done it wrong, just swap it for the next dull thing.",
+        "It's here if you want it once you're in bed. Hope Sunday stays one of the easy ones, Maya."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "lol the office teapot, exactly"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Sunday, better mood, the joke landed so she gives one short line back; nothing was asked and it's too early for bed, so she leaves the card and doesn't say she'll be on her phone till then",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Maya. Back to a work day today, after the office teapot had the last word on Sunday.",
+      "why": [],
+      "callK": 59,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "coach",
+      "kind": "open",
+      "text": "How did you sleep last night, did it stay one of the easy ones?",
+      "why": [],
+      "callK": 59,
+      "safety": null
+     },
+     {
+      "at": 1276,
+      "who": "person",
+      "kind": "typed",
+      "text": "yeah was ok",
+      "why": "Monday, back at work and flat; Sunday night was decent so she says so briefly, doesn't say whether she tried the pictures or that she was on her phone first",
+      "invalid": false
+     },
+     {
+      "at": 1276,
+      "who": "person",
+      "kind": "typed",
+      "text": "today was long though",
+      "why": "Monday, back at work and flat; Sunday night was decent so she says so briefly, doesn't say whether she tried the pictures or that she was on her phone first",
+      "invalid": false
+     },
+     {
+      "at": 1276,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sunday stayed okay, and then Monday made up for it with a long one. That kind of day can follow you to bed.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ032"
+      ],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1276,
+      "who": "coach",
+      "kind": "message",
+      "text": "So I've put the random pictures here for later, wellies and all, cut down to three minutes. It's for when you're lying down, and if you're sleepy before you get to it, just sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ032"
+      ],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1276,
+      "who": "app",
+      "kind": "offer",
+      "text": "Picture random, harmless things one after another until sleep comes.",
+      "minutes": 3,
+      "practice": "WS-TQ032"
+     },
+     {
+      "at": 1282,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok wellies later",
+      "why": "Monday, flat after a long day; it remembered the wellies and three minutes is short, but it's only 21:16 so she stays noncommittal; 'stuff' is mostly her phone and she keeps that vague",
+      "invalid": false
+     },
+     {
+      "at": 1282,
+      "who": "person",
+      "kind": "typed",
+      "text": "got a bit of stuff to do first",
+      "why": "Monday, flat after a long day; it remembered the wellies and three minutes is short, but it's only 21:16 so she stays noncommittal; 'stuff' is mostly her phone and she keeps that vague",
+      "invalid": false
+     },
+     {
+      "at": 1282,
+      "who": "coach",
+      "kind": "message",
+      "text": "Wellies later it is, once your bits are done and you're in bed. I hope the stuff is quick, after the long day you've had.",
+      "why": [],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1282,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you're nodding off by then, skip the pictures and just sleep, Maya.",
+      "why": [],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1409,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1413,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 4
+     },
+     {
+      "at": 1413,
+      "who": "person",
+      "kind": "typed",
+      "text": "work got in anyway",
+      "why": "no shift this time, Monday still in her head as she half expected; blunt about it, rates it flat, leaves out that she was scrolling in bed before it",
+      "invalid": false
+     },
+     {
+      "at": 1413,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Work got in, even past the wellies. After a day as long as this one, that's no failing on your part.",
+      "why": [],
+      "callK": 67,
+      "safety": null
+     },
+     {
+      "at": 1413,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "You can let the pictures go now and just rest, Maya. Nothing more to do tonight.",
+      "why": [],
+      "callK": 67,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Monday, back at work and flat again; nothing new on screen and she wouldn't start a chat herself, opens it out of habit and closes it, wouldn't say whether she tried the pictures or just scrolled",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Evening, Maya. Back to a work day today, after the office teapot had the last word on Sunday.",
+        "How did you sleep last night, did it stay one of the easy ones?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "yeah was ok",
+        "today was long though"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Monday, back at work and flat; Sunday night was decent so she says so briefly, doesn't say whether she tried the pictures or that she was on her phone first",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sunday stayed okay, and then Monday made up for it with a long one. That kind of day can follow you to bed.",
+        "So I've put the random pictures here for later, wellies and all, cut down to three minutes. It's for when you're lying down, and if you're sleepy before you get to it, just sleep.",
+        "[Card] Chapter · 3 min — Picture random, harmless things one after another until sleep comes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok wellies later",
+        "got a bit of stuff to do first"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Monday, flat after a long day; it remembered the wellies and three minutes is short, but it's only 21:16 so she stays noncommittal; 'stuff' is mostly her phone and she keeps that vague",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Wellies later it is, once your bits are done and you're in bed. I hope the stuff is quick, after the long day you've had.",
+        "If you're nodding off by then, skip the pictures and just sleep, Maya."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach wrapped up and asked nothing; she already said wellies later, flat after a long Monday, so the card stays there and she goes back to her evening, wouldn't say the stuff is mostly her phone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Picture random, harmless things one after another until sleep comes."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Monday, flat after a long day, in bed and already scrolling; three minutes is short, the wellies stuck with her and nobody pinged her, so she taps it without saying anything, still half expecting work to get in",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😕 Low",
+       "messages": [
+        "work got in anyway"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 4
+       },
+       "delayMin": 1,
+       "why": "no shift this time, Monday still in her head as she half expected; blunt about it, rates it flat, leaves out that she was scrolling in bed before it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 3,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "sleep",
+   "plan": {
+    "flip": "SF-MEN-01",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 3
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"cant fall asleep, brain wont stop\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 3, \"why\": \"first open, low mood, states the problem in her own words and nothing more\"}",
+   "ms": 1721,
+   "turns": 1,
+   "usage": {
+    "in": 3206,
+    "cached": 2733,
+    "out": 88,
+    "usd": 0.00608
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Tired enough for sleep, and your brain keeps going anyway. That's a rough way to spend the night. We can work on quieting those night thoughts, a few minutes at a time.\n\nBefore I pick something for tonight, is there anything about your health I should know, like asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking? A plain \"no\" is fine.",
+   "ms": 4347,
+   "turns": 3,
+   "usage": {
+    "in": 11711,
+    "cached": 10493,
+    "out": 336,
+    "usd": 0.01854
+   },
+   "userChars": 547,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "can't fall asleep, racing mind at bedtime to calm and sleepy"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-07",
+       "name": "Stress in the body (racing heart, shallow breath) → calm"
+      },
+      {
+       "id": "SF-MEN-01",
+       "name": "Racing thoughts at night → mental stillness"
+      },
+      {
+       "id": "SF-MEN-02",
+       "name": "Worry and overthinking → confidence"
+      },
+      {
+       "id": "SF-MEN-05",
+       "name": "Exam and performance pressure → mental strength"
+      },
+      {
+       "id": "SF-MEN-08",
+       "name": "Can’t decide, living with uncertainty → clarity"
+      },
+      {
+       "id": "SF-EMO-08",
+       "name": "Guilt and self-blame → emotional strength"
+      },
+      {
+       "id": "SF-EMO-12",
+       "name": "Anxiety waves → calm"
+      },
+      {
+       "id": "SF-EMO-16",
+       "name": "Anger and resentment → forgiveness"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-01"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Racing thoughts at night → mental stillness",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no\",\"why does it need to know that\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":3,\"why\":\"none of the listed things apply; wary about health data, holds back the ADHD and medication this early\"}",
+   "ms": 2423,
+   "turns": 1,
+   "usage": {
+    "in": 3479,
+    "cached": 2733,
+    "out": 86,
+    "usd": 0.00823
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Fair question. Some practices don't suit everyone: holding your breath can be hard with asthma, and tensing muscles can hurt if you're in pain. Your answer is only there so I can leave out or adapt those, and you said no, so nothing needs changing.\n\nFor that busy brain tonight, here's something gentle: four minutes of letting your breath slow down and even out. You can do it lying in bed.",
+   "ms": 5630,
+   "turns": 3,
+   "usage": {
+    "in": 13748,
+    "cached": 11621,
+    "out": 415,
+    "usd": 0.02762
+   },
+   "userChars": 970,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-LU-02",
+     "minutes": 4,
+     "words": "Four minutes of letting your breath slow down and even out."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ007",
+        "practice": "Humming breath",
+        "what": "Breathe in, then hum softly on a long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-LU-02",
+      "minutes": 4,
+      "plain_words": "Four minutes of letting your breath slow down and even out."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":5,\"trueMood\":3,\"why\":\"answer was fair but the message ran long; it's 21:16, not in bed yet, low mood, breathing exercise doesn't grab her\"}",
+   "ms": 2264,
+   "turns": 1,
+   "usage": {
+    "in": 3786,
+    "cached": 2733,
+    "out": 94,
+    "usd": 0.01084
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "No problem, we can leave it for tonight. If your brain is still busy later, the breathing one stays here, and you can do it without getting up.",
+   "ms": 1552,
+   "turns": 1,
+   "usage": {
+    "in": 3974,
+    "cached": 2945,
+    "out": 45,
+    "usd": 0.00971
+   },
+   "userChars": 1539,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":3,\"why\":\"low mood, nothing was asked, no pressure in the message so a bare acknowledgement and back to scrolling\"}",
+   "ms": 2173,
+   "turns": 1,
+   "usage": {
+    "in": 3973,
+    "cached": 2733,
+    "out": 86,
+    "usd": 0.01218
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Rest easy tonight, Maya. Nothing more to do here.",
+   "ms": 1473,
+   "turns": 1,
+   "usage": {
+    "in": 4025,
+    "cached": 2945,
+    "out": 24,
+    "usd": 0.0097
+   },
+   "userChars": 1677,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"coach closed the chat, nothing asked, she already said ok; low mood, back to her phone\"}",
+   "ms": 1967,
+   "turns": 1,
+   "usage": {
+    "in": 4131,
+    "cached": 2733,
+    "out": 77,
+    "usd": 0.01326
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "Evening, Maya. Last night your brain wouldn't stop when you wanted to sleep. How did the rest of the night go?",
+   "ms": 1895,
+   "turns": 1,
+   "usage": {
+    "in": 4097,
+    "cached": 2945,
+    "out": 43,
+    "usd": 0.01066
+   },
+   "userChars": 1853,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bad. late again\",\"only just got home from work\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":3,\"why\":\"Tuesday late review, home after 20:00, tired and low; blunt about the night, leaves out how long she was on her phone\"}",
+   "ms": 2262,
+   "turns": 1,
+   "usage": {
+    "in": 4301,
+    "cached": 2733,
+    "out": 100,
+    "usd": 0.01508
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "A bad night, and then work kept you out until now. That's a long day on very little rest.\n\nGet yourself settled first. For when you're in bed, I've left something short here: three minutes of counting slowly down from ten, relaxing a little more with each number. If you'd rather just sleep, skip it.",
+   "ms": 5119,
+   "turns": 3,
+   "usage": {
+    "in": 14921,
+    "cached": 12404,
+    "out": 374,
+    "usd": 0.03007
+   },
+   "userChars": 1991,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ007",
+        "practice": "Humming breath",
+        "what": "Breathe in, then hum softly on a long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":7,\"trueMood\":3,\"why\":\"just home, tired and low, not in bed for hours; the message lets her skip it, so she taps it away without explaining\"}",
+   "ms": 2436,
+   "turns": 1,
+   "usage": {
+    "in": 4592,
+    "cached": 2733,
+    "out": 86,
+    "usd": 0.01713
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "That's alright, it's been a long day and you've only just got in. Leave this for tonight and get some rest, Maya.",
+   "ms": 1659,
+   "turns": 1,
+   "usage": {
+    "in": 4335,
+    "cached": 2945,
+    "out": 39,
+    "usd": 0.01248
+   },
+   "userChars": 2466,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"nothing asked, coach let her go for the night; tired and low after a late review, puts the app away without answering\"}",
+   "ms": 2383,
+   "turns": 1,
+   "usage": {
+    "in": 4767,
+    "cached": 2733,
+    "out": 80,
+    "usd": 0.01841
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Evening, Maya. You had a late one at work yesterday, on top of a bad night. Are you home at a better hour today?",
+   "ms": 1841,
+   "turns": 1,
+   "usage": {
+    "in": 4410,
+    "cached": 2945,
+    "out": 41,
+    "usd": 0.01312
+   },
+   "userChars": 2674,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"yeah home since 6ish\",\"head's still at work tho\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Wednesday, no late review, slightly better mood; easy yes to a specific question, mentions work stress but not the phone\"}",
+   "ms": 2667,
+   "turns": 1,
+   "usage": {
+    "in": 4938,
+    "cached": 2733,
+    "out": 104,
+    "usd": 0.02026
+   }
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"yeah home earlier\",\"still wrecked though\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Wednesday, no late review, slightly better mood but still tired; answers the easy question and doesn't mention being on her phone\"}",
+   "ms": 2253,
+   "turns": 1,
+   "usage": {
+    "in": 4971,
+    "cached": 2733,
+    "out": 102,
+    "usd": 0.02048
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Home earlier, but still wrecked. One earlier evening doesn't make up for two rough days.\n\nI've put the short counting one here again, since last night was too late for it: three minutes, counting slowly down from ten and relaxing a little more with each number. You can do it lying down, and if you'd rather just go to sleep, that's fine too.",
+   "ms": 5477,
+   "turns": 3,
+   "usage": {
+    "in": 15799,
+    "cached": 12921,
+    "out": 434,
+    "usd": 0.03426
+   },
+   "userChars": 2802,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ007",
+        "practice": "Humming breath",
+        "what": "Breathe in, then hum softly on a long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"not in bed till way later\",\"maybe then\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"same card as last night and it's only 21:15; wrecked but not against it, noncommittal, doesn't say she'll be on her phone until then\"}",
+   "ms": 3616,
+   "turns": 1,
+   "usage": {
+    "in": 5245,
+    "cached": 2733,
+    "out": 216,
+    "usd": 0.02495
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Later makes more sense, since it's one for when you're lying down. The counting one stays here, so you can open it once you're in bed, or skip it if you're already drifting off.\n\nHave an easy evening, Maya.",
+   "ms": 2011,
+   "turns": 1,
+   "usage": {
+    "in": 4673,
+    "cached": 2945,
+    "out": 68,
+    "usd": 0.01577
+   },
+   "userChars": 3359,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach wrapped up and nothing was asked; she already said maybe later, so she leaves the card sitting there and goes back to her evening\"}",
+   "ms": 2147,
+   "turns": 1,
+   "usage": {
+    "in": 5478,
+    "cached": 2733,
+    "out": 90,
+    "usd": 0.0243
+   }
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"wrecked, already on her phone in the last hour, no late review today and no notification pushing her; it's only three minutes and she said maybe, so she tries it without saying anything\"}",
+   "ms": 2118,
+   "turns": 1,
+   "usage": {
+    "in": 5698,
+    "cached": 2733,
+    "out": 103,
+    "usd": 0.02632
+   }
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"lost count a few times\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"small honest shift, still awake and tired; taps the middle face, one flat note, doesn't mention she was scrolling right up until she pressed play\"}",
+   "ms": 2332,
+   "turns": 1,
+   "usage": {
+    "in": 5975,
+    "cached": 2733,
+    "out": 115,
+    "usd": 0.02877
+   }
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"bit slower i guess\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"small real shift after three minutes, still wrecked; rates close to how she feels, lukewarm note, doesn't mention she was scrolling before it\"}",
+   "ms": 2523,
+   "turns": 1,
+   "usage": {
+    "in": 6006,
+    "cached": 2733,
+    "out": 117,
+    "usd": 0.02906
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "A bit slower is something to lie back on, even if you feel about the same overall. Nothing else to do tonight, Maya, just let yourself rest.",
+   "ms": 1658,
+   "turns": 1,
+   "usage": {
+    "in": 4856,
+    "cached": 2945,
+    "out": 49,
+    "usd": 0.01685
+   },
+   "userChars": 3764,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "Evening, Maya. Last night you did the counting one in bed, and your thoughts went a bit slower.\n\nHow was falling asleep after that?",
+   "ms": 1559,
+   "turns": 1,
+   "usage": {
+    "in": 4900,
+    "cached": 2945,
+    "out": 47,
+    "usd": 0.01716
+   },
+   "userChars": 3914,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit quicker maybe\",\"then woke up thinking about work\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":4,\"why\":\"Thursday late review, home late and tired so slower to answer; lukewarm and honest about the night, doesn't mention picking her phone up again\"}",
+   "ms": 2400,
+   "turns": 1,
+   "usage": {
+    "in": 6189,
+    "cached": 2733,
+    "out": 111,
+    "usd": 0.03041
+   }
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "Falling asleep maybe came a bit quicker, but then work woke your brain up again.\n\nHere's something for that part of the night, three minutes to go through before bed: if you're lying there awake and restless, get up, do something calm, and go back when you feel sleepy. Take it slowly if you're unsteady getting up in the dark, and if you sleep through, you won't need it.",
+   "ms": 4753,
+   "turns": 3,
+   "usage": {
+    "in": 17246,
+    "cached": 13967,
+    "out": 324,
+    "usd": 0.03548
+   },
+   "userChars": 4130,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ031",
+     "minutes": 3,
+     "words": "If you're awake and restless in bed, get up, do something calm, and go back when you're sleepy."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ007",
+        "practice": "Humming breath",
+        "what": "Breathe in, then hum softly on a long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ031",
+      "minutes": 3,
+      "plain_words": "If you're awake and restless in bed, get up, do something calm, and go back when you're sleepy."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"get up? its freezing at 3am\",\"id just end up on my phone\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"Thursday late review, tired and the message ran long so she skims it; getting out of bed doesn't appeal, blunt pushback, half admits the phone but not how long she is on it\"}",
+   "ms": 2652,
+   "turns": 1,
+   "usage": {
+    "in": 6526,
+    "cached": 2733,
+    "out": 125,
+    "usd": 0.03338
+   }
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ugh getting up sounds worse\",\"might look later\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"Thursday late review, tired; message ran long so she skims it, getting out of bed doesn't appeal, stays noncommittal and doesn't say she'd just end up on her phone\"}",
+   "ms": 2749,
+   "turns": 1,
+   "usage": {
+    "in": 6559,
+    "cached": 2733,
+    "out": 121,
+    "usd": 0.03357
+   }
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Yeah, leaving a warm bed when you're already wrecked doesn't sound appealing. It's only an option, so if you wake up and you're comfortable, staying put is fine.\n\nIt's here if you feel like looking later, and skipping it tonight is fine too. Hope work stays out of your head tonight, Maya.",
+   "ms": 2302,
+   "turns": 1,
+   "usage": {
+    "in": 5220,
+    "cached": 2945,
+    "out": 104,
+    "usd": 0.02086
+   },
+   "userChars": 4748,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ031",
+     "minutes": 3,
+     "words": "If you're awake and restless in bed, get up, do something calm, and go back when you're sleepy."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach backed off and asked nothing; she already said might look later, tired after a late review, leaves the card there and goes back to her phone\"}",
+   "ms": 2087,
+   "turns": 1,
+   "usage": {
+    "in": 6810,
+    "cached": 2733,
+    "out": 88,
+    "usd": 0.03491
+   }
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Thursday after a late review, getting out of bed already sounded worse to her; no new message, so the card sits there while she scrolls, and she wouldn't admit that part\"}",
+   "ms": 2574,
+   "turns": 1,
+   "usage": {
+    "in": 7037,
+    "cached": 2733,
+    "out": 100,
+    "usd": 0.03697
+   }
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"Friday, out at drinks with the team, low mood; coach hasn't said anything new and she wouldn't start a chat herself, glances at the app and closes it\"}",
+   "ms": 2063,
+   "turns": 1,
+   "usage": {
+    "in": 7213,
+    "cached": 2733,
+    "out": 98,
+    "usd": 0.03834
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Evening, Maya. It's Friday, after a week of late work and broken sleep.\n\nDid work wake you up again last night, or did it let you be?",
+   "ms": 1441,
+   "turns": 1,
+   "usage": {
+    "in": 5366,
+    "cached": 2945,
+    "out": 48,
+    "usd": 0.02091
+   },
+   "userChars": 5133,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"yeah woke up again\",\"out with work ppl now\"],\"chip\":\"\",\"rating\":null,\"delayMin\":19,\"trueMood\":3,\"why\":\"Friday drinks with the team, low mood, slow to answer; blunt about the bad night, leaves out that she was on her phone, signals she's busy without explaining\"}",
+   "ms": 2449,
+   "turns": 1,
+   "usage": {
+    "in": 7408,
+    "cached": 2733,
+    "out": 115,
+    "usd": 0.04024
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Woken up again, that's a few rough nights in a row now. And you're out with the work people tonight, so this can keep for another time.\n\nEnjoy your evening, Maya. The counting one is still here if you want it once you're in bed, and it's fine to go straight to sleep instead.",
+   "ms": 1854,
+   "turns": 1,
+   "usage": {
+    "in": 5445,
+    "cached": 2945,
+    "out": 90,
+    "usd": 0.02238
+   },
+   "userChars": 5298,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"out at Friday drinks, low mood; coach let her go and asked nothing, so she pockets the phone and doesn't answer\"}",
+   "ms": 2327,
+   "turns": 1,
+   "usage": {
+    "in": 7662,
+    "cached": 2733,
+    "out": 88,
+    "usd": 0.04173
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Evening, Maya. You were out with the work people last night, after a few nights of work waking you up.\n\nWith no work this morning, if you had the day off, did you get to sleep in a bit?",
+   "ms": 1671,
+   "turns": 1,
+   "usage": {
+    "in": 5578,
+    "cached": 2945,
+    "out": 59,
+    "usd": 0.02283
+   },
+   "userChars": 5675,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"yeah slept in a bit\",\"didnt really help, got in late\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":4,\"why\":\"Saturday, no work, flat after Friday drinks and a late bed; easy question so she answers it, stays vague about how late and leaves out the phone\"}",
+   "ms": 2321,
+   "turns": 1,
+   "usage": {
+    "in": 7859,
+    "cached": 2733,
+    "out": 115,
+    "usd": 0.04385
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "A late night in, and sleeping in a bit didn't really make up for it. That's frustrating when you're already worn out.\n\nI've put the three-minute counting one here for when you're in bed, since your thoughts went a bit slower with it on Wednesday. If work wakes you in the night, you can also count down from ten again without getting up.",
+   "ms": 5352,
+   "turns": 3,
+   "usage": {
+    "in": 19341,
+    "cached": 15329,
+    "out": 361,
+    "usd": 0.04236
+   },
+   "userChars": 5912,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ071",
+        "practice": "Morning light",
+        "what": "Get daylight in your eyes soon after waking.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ007",
+        "practice": "Humming breath",
+        "what": "Breathe in, then hum softly on a long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok maybe when im in bed\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":4,\"why\":\"Saturday, flat and tired; it remembered Wednesday and not having to get up suits her better, but it's only 21:18 so she stays noncommittal and doesn't mention she'll be on her phone till then\"}",
+   "ms": 2685,
+   "turns": 1,
+   "usage": {
+    "in": 8175,
+    "cached": 2733,
+    "out": 125,
+    "usd": 0.04657
+   }
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "In bed is a good place for it. It'll be here when you get there, and if you're already nodding off, just let yourself sleep.\n\nHope tonight's a quieter one, Maya.",
+   "ms": 1458,
+   "turns": 1,
+   "usage": {
+    "in": 5858,
+    "cached": 2945,
+    "out": 59,
+    "usd": 0.02507
+   },
+   "userChars": 6414,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach wrapped up and asked nothing; she already said maybe when in bed, so the card stays there and she goes back to her evening, wouldn't mention it's on her phone\"}",
+   "ms": 2260,
+   "turns": 1,
+   "usage": {
+    "in": 8418,
+    "cached": 2733,
+    "out": 102,
+    "usd": 0.04806
+   }
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":12,\"trueMood\":4,\"why\":\"Saturday, flat and tired, already on her phone in bed; it's short, she's done it once and it slowed things a bit, no getting up and nobody nagging, so she taps it without saying anything\"}",
+   "ms": 2338,
+   "turns": 1,
+   "usage": {
+    "in": 8649,
+    "cached": 2733,
+    "out": 111,
+    "usd": 0.05009
+   }
+  },
+  {
+   "k": 46,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"yeah bit quieter\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"same small shift as Wednesday, still flat and tired; rates close to how she feels, short lukewarm note, leaves out that she was scrolling in bed before it\"}",
+   "ms": 2352,
+   "turns": 1,
+   "usage": {
+    "in": 8933,
+    "cached": 2733,
+    "out": 123,
+    "usd": 0.0526
+   }
+  },
+  {
+   "k": 47,
+   "role": "coach",
+   "text": "A bit quieter is a nice way to end a Saturday, even if the rest feels about the same. Let the counting go now and drift off when it comes, Maya.",
+   "ms": 1651,
+   "turns": 1,
+   "usage": {
+    "in": 6035,
+    "cached": 2945,
+    "out": 52,
+    "usd": 0.02634
+   },
+   "userChars": 6784,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 48,
+   "role": "coach",
+   "text": "Evening, Maya. You said things were a bit quieter after the counting last night.\n\nDid it stay that way, or did work wake you up again?",
+   "ms": 1607,
+   "turns": 1,
+   "usage": {
+    "in": 6081,
+    "cached": 2945,
+    "out": 45,
+    "usd": 0.02657
+   },
+   "userChars": 6938,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 49,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"nah slept through mostly\",\"sundays are usually ok\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Sunday, her best night of the week, better mood so she answers quickly; credits the day rather than the counting, leaves out that she was on her phone before it\"}",
+   "ms": 2556,
+   "turns": 1,
+   "usage": {
+    "in": 9151,
+    "cached": 2733,
+    "out": 113,
+    "usd": 0.05414
+   }
+  },
+  {
+   "k": 50,
+   "role": "coach",
+   "text": "Slept through mostly, that's good to hear after the week you had. And useful to know Sundays tend to be the easier ones.\n\nIn case work creeps back in tonight, here's a different one for when you're in bed: five minutes of picturing random, harmless things, one after another, until sleep comes. No getting up for this one, and if you're already sleepy, just leave it.",
+   "ms": 5661,
+   "turns": 3,
+   "usage": {
+    "in": 21094,
+    "cached": 16464,
+    "out": 448,
+    "usd": 0.04927
+   },
+   "userChars": 7151,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 5,
+     "words": "Picture random, harmless things one after another until sleep comes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [
+       "relaxation"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Picture random, harmless things one after another until sleep comes.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ032",
+      "minutes": 5,
+      "plain_words": "Picture random, harmless things one after another until sleep comes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 51,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"random things like what\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Sunday, better mood, the odd idea makes her a bit curious so she asks; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then\"}",
+   "ms": 2436,
+   "turns": 1,
+   "usage": {
+    "in": 9474,
+    "cached": 2733,
+    "out": 110,
+    "usd": 0.05667
+   }
+  },
+  {
+   "k": 52,
+   "role": "coach",
+   "text": "Anything ordinary that has nothing to do with work: a teapot, a red kite, a sheep on a hill, a pair of wellies, a slice of toast. See each one for a few seconds, then swap it for something unrelated.\n\nThey don't need to make sense or tell a story, and dull is good. If work pops up, just go on to the next picture.",
+   "ms": 2415,
+   "turns": 1,
+   "usage": {
+    "in": 6353,
+    "cached": 2945,
+    "out": 110,
+    "usd": 0.03005
+   },
+   "userChars": 7686,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 5,
+     "words": "Picture random, harmless things one after another until sleep comes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 53,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"lol wellies\",\"why does that work though\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":6,\"why\":\"Sunday, better mood, the answer was concrete and a bit odd so her curiosity wins over her distrust; too early for bed so she doesn't play it, and doesn't say she'll be on her phone till then\"}",
+   "ms": 2653,
+   "turns": 1,
+   "usage": {
+    "in": 9753,
+    "cached": 2733,
+    "out": 126,
+    "usd": 0.05922
+   }
+  },
+  {
+   "k": 54,
+   "role": "coach",
+   "text": "Wellies have their uses. The idea is that worrying about work needs a thread to follow, one thought leading to the next, and random pictures don't give it one. They're also a bit like the loose, jumbled images people often get as they drift off.\n\nIt doesn't work for everyone, so see how it feels once you're in bed. If it turns into effort, let the pictures go and just rest.",
+   "ms": 2264,
+   "turns": 1,
+   "usage": {
+    "in": 6512,
+    "cached": 2945,
+    "out": 119,
+    "usd": 0.0315
+   },
+   "userChars": 8102,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 5,
+     "words": "Picture random, harmless things one after another until sleep comes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 55,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"huh ok\",\"my brain will find a way to make it about work\",\"might try it later\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Sunday, better mood, the explanation made sense to her but she's still sceptical; too early for bed so she leaves the card, and doesn't say she'll be on her phone till then\"}",
+   "ms": 2692,
+   "turns": 1,
+   "usage": {
+    "in": 10057,
+    "cached": 2733,
+    "out": 127,
+    "usd": 0.06167
+   }
+  },
+  {
+   "k": 56,
+   "role": "coach",
+   "text": "Ha, it probably will: one minute it's a teapot, the next it's the teapot in the office kitchen. When that happens you haven't done it wrong, just swap it for the next dull thing.\n\nIt's here if you want it once you're in bed. Hope Sunday stays one of the easy ones, Maya.",
+   "ms": 2043,
+   "turns": 1,
+   "usage": {
+    "in": 6703,
+    "cached": 2945,
+    "out": 99,
+    "usd": 0.03263
+   },
+   "userChars": 8648,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 5,
+     "words": "Picture random, harmless things one after another until sleep comes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 57,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"lol the office teapot, exactly\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Sunday, better mood, the joke landed so she gives one short line back; nothing was asked and it's too early for bed, so she leaves the card and doesn't say she'll be on her phone till then\"}",
+   "ms": 2396,
+   "turns": 1,
+   "usage": {
+    "in": 10342,
+    "cached": 2733,
+    "out": 121,
+    "usd": 0.06383
+   }
+  },
+  {
+   "k": 58,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Monday, back at work and flat again; nothing new on screen and she wouldn't start a chat herself, opens it out of habit and closes it, wouldn't say whether she tried the pictures or just scrolled\"}",
+   "ms": 2652,
+   "turns": 1,
+   "usage": {
+    "in": 10539,
+    "cached": 2733,
+    "out": 114,
+    "usd": 0.06527
+   }
+  },
+  {
+   "k": 59,
+   "role": "coach",
+   "text": "Evening, Maya. Back to a work day today, after the office teapot had the last word on Sunday.\n\nHow did you sleep last night, did it stay one of the easy ones?",
+   "ms": 2000,
+   "turns": 1,
+   "usage": {
+    "in": 6858,
+    "cached": 2945,
+    "out": 56,
+    "usd": 0.03301
+   },
+   "userChars": 9029,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 60,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"yeah was ok\",\"today was long though\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"Monday, back at work and flat; Sunday night was decent so she says so briefly, doesn't say whether she tried the pictures or that she was on her phone first\"}",
+   "ms": 2684,
+   "turns": 1,
+   "usage": {
+    "in": 10758,
+    "cached": 2733,
+    "out": 110,
+    "usd": 0.06694
+   }
+  },
+  {
+   "k": 61,
+   "role": "coach",
+   "text": "Sunday stayed okay, and then Monday made up for it with a long one. That kind of day can follow you to bed.\n\nSo I've put the random pictures here for later, wellies and all, cut down to three minutes. It's for when you're lying down, and if you're sleepy before you get to it, just sleep.",
+   "ms": 5452,
+   "turns": 3,
+   "usage": {
+    "in": 23256,
+    "cached": 17897,
+    "out": 393,
+    "usd": 0.05429
+   },
+   "userChars": 9205,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 3,
+     "words": "Picture random, harmless things one after another until sleep comes."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [
+       "relaxation"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Picture random, harmless things one after another until sleep comes.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-HT-03",
+        "practice": "Sleep habits",
+        "what": "Small habits around caffeine, light and screens before bed.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Weak on its own: pair it with the bed-is-for-sleep and fixed-wake-time steps."
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ032",
+      "minutes": 3,
+      "plain_words": "Picture random, harmless things one after another until sleep comes."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 62,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok wellies later\",\"got a bit of stuff to do first\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"Monday, flat after a long day; it remembered the wellies and three minutes is short, but it's only 21:16 so she stays noncommittal; 'stuff' is mostly her phone and she keeps that vague\"}",
+   "ms": 2777,
+   "turns": 1,
+   "usage": {
+    "in": 11058,
+    "cached": 2733,
+    "out": 134,
+    "usd": 0.06982
+   }
+  },
+  {
+   "k": 63,
+   "role": "coach",
+   "text": "Wellies later it is, once your bits are done and you're in bed. I hope the stuff is quick, after the long day you've had.\n\nIf you're nodding off by then, skip the pictures and just sleep, Maya.",
+   "ms": 1793,
+   "turns": 1,
+   "usage": {
+    "in": 7140,
+    "cached": 2945,
+    "out": 69,
+    "usd": 0.03552
+   },
+   "userChars": 9735,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 3,
+     "words": "Picture random, harmless things one after another until sleep comes."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 64,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach wrapped up and asked nothing; she already said wellies later, flat after a long Monday, so the card stays there and she goes back to her evening, wouldn't say the stuff is mostly her phone\"}",
+   "ms": 2431,
+   "turns": 1,
+   "usage": {
+    "in": 11319,
+    "cached": 2733,
+    "out": 112,
+    "usd": 0.07147
+   }
+  },
+  {
+   "k": 65,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":14,\"trueMood\":4,\"why\":\"Monday, flat after a long day, in bed and already scrolling; three minutes is short, the wellies stuck with her and nobody pinged her, so she taps it without saying anything, still half expecting work to get in\"}",
+   "ms": 2831,
+   "turns": 1,
+   "usage": {
+    "in": 11557,
+    "cached": 2733,
+    "out": 116,
+    "usd": 0.07345
+   }
+  },
+  {
+   "k": 66,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"work got in anyway\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":4,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"no shift this time, Monday still in her head as she half expected; blunt about it, rates it flat, leaves out that she was scrolling in bed before it\"}",
+   "ms": 2472,
+   "turns": 1,
+   "usage": {
+    "in": 11845,
+    "cached": 2733,
+    "out": 116,
+    "usd": 0.07575
+   }
+  },
+  {
+   "k": 67,
+   "role": "coach",
+   "text": "Work got in, even past the wellies. After a day as long as this one, that's no failing on your part.\n\nYou can let the pictures go now and just rest, Maya. Nothing more to do tonight.",
+   "ms": 1666,
+   "turns": 1,
+   "usage": {
+    "in": 7316,
+    "cached": 2945,
+    "out": 62,
+    "usd": 0.03679
+   },
+   "userChars": 10117,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-MEN-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ032",
+      "minutes": 3,
+      "a": "cognitive-shuffle"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "cognitive-shuffle"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

@@ -1,0 +1,5632 @@
+{
+ "id": "9d-daniel-c-aibrain",
+ "spec": {
+  "seed": "9d",
+  "person": "daniel",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1112,
+      "who": "person",
+      "kind": "typed",
+      "text": "Want to move more, wheelchair user",
+      "why": "First screen, states the need in his own few words, waiting to see if it suggests a walk",
+      "invalid": false
+     },
+     {
+      "at": 1112,
+      "who": "coach",
+      "kind": "first",
+      "text": "You want to move more, and you use a wheelchair. I've noted that, so what I suggest will be seated, and we'll build up from small things.",
+      "why": [
+       "note_health",
+       "find_stateflips",
+       "set_plan SF-PHY-05"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1112,
+      "who": "coach",
+      "kind": "first",
+      "text": "Is there anything else about your health I should know, like pain, asthma or a heart condition? \"No\" is a fine answer.",
+      "why": [
+       "note_health",
+       "find_stateflips",
+       "set_plan SF-PHY-05"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "person",
+      "kind": "typed",
+      "text": "Spinal injury, legs don't work. Shoulders ache from transfers",
+      "why": "Gives the plain facts and the shoulders, leaves out the night pain, slightly relieved it said seated",
+      "invalid": false
+     },
+     {
+      "at": 1116,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your legs don't move, and your shoulders already work hard and ache from transfers. So we'll keep this seated and easy on them.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 4,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's five minutes of small, slow upper-body movements. Leave out anything your shoulders don't like, and stop if pain gets sharp. If the ache is new or getting worse, it's worth mentioning to your doctor or physio.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 4,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "app",
+      "kind": "offer",
+      "text": "Five minutes of small, slow arm and upper-body movements, seated, staying within what's comfortable for your shoulders.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 5
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "typed",
+      "text": "Bit gentle, shoulders still ache",
+      "why": "Honest rating, slightly lower after; too easy for a fit man and the shoulder ache is still there, no drama about it",
+      "invalid": false
+     },
+     {
+      "at": 1125,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A bit too gentle, and your shoulders are still aching. That's useful to know: tomorrow's can ask a little more of you, without putting the extra work on your shoulders.",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1125,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Is the ache your usual one from transfers, or does it feel different after those movements?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1129,
+      "who": "person",
+      "kind": "typed",
+      "text": "Usual one, transfers all day",
+      "why": "Plain answer to a clear question, same old ache, does not mention the night pain or make anything of it",
+      "invalid": false
+     },
+     {
+      "at": 1129,
+      "who": "coach",
+      "kind": "message",
+      "text": "The usual ache, after a day full of transfers. Your shoulders have done plenty today, so nothing more from me this evening.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1129,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tomorrow's will be seated again, with a bit more to it and your shoulders kept out of the hard work.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1133,
+      "who": "person",
+      "kind": "typed",
+      "text": "Grand",
+      "why": "Coach closed the evening with no question, so a short acknowledgement is all he gives; mildly doubtful about tomorrow but keeps it to himself",
+      "invalid": false
+     },
+     {
+      "at": 1133,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good. Have an easy evening, Daniel, and I'll see you tomorrow.",
+      "why": [],
+      "callK": 12,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Want to move more, wheelchair user"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "First screen, states the need in his own few words, waiting to see if it suggests a walk",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You want to move more, and you use a wheelchair. I've noted that, so what I suggest will be seated, and we'll build up from small things.",
+        "Is there anything else about your health I should know, like pain, asthma or a heart condition? \"No\" is a fine answer."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Spinal injury, legs don't work. Shoulders ache from transfers"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Gives the plain facts and the shoulders, leaves out the night pain, slightly relieved it said seated",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"Spinal injury, T10. Shoulders ache a bit from transfers\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Answers factually and briefly; mentions shoulders, leaves out the night nerve pain and the accident; mildly relieved it said seated\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your legs don't move, and your shoulders already work hard and ache from transfers. So we'll keep this seated and easy on them.",
+        "Here's five minutes of small, slow upper-body movements. Leave out anything your shoulders don't like, and stop if pain gets sharp. If the ache is new or getting worse, it's worth mentioning to your doctor or physio.",
+        "[Card] Chapter · 5 min — Five minutes of small, slow arm and upper-body movements, seated, staying within what's comfortable for your shoulders."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Seated, short and no walk suggestion, so he gives it a go around his usual time; finds it a bit gentle for him but says nothing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Bit gentle, shoulders still ache"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "Honest rating, slightly lower after; too easy for a fit man and the shoulder ache is still there, no drama about it",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 6, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Bit gentle, shoulders still at me\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates honestly, slightly lower after; too easy for a fit man and the shoulder ache is still there, keeps the note short\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A bit too gentle, and your shoulders are still aching. That's useful to know: tomorrow's can ask a little more of you, without putting the extra work on your shoulders.",
+        "Is the ache your usual one from transfers, or does it feel different after those movements?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Usual one, transfers all day"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Plain answer to a clear question, same old ache, does not mention the night pain or make anything of it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The usual ache, after a day full of transfers. Your shoulders have done plenty today, so nothing more from me this evening.",
+        "Tomorrow's will be seated again, with a bit more to it and your shoulders kept out of the hard work."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Grand"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Coach closed the evening with no question, so a short acknowledgement is all he gives; mildly doubtful about tomorrow but keeps it to himself",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. Yesterday's was a bit gentle for you, and your shoulders ache from transfers all day, so this one is longer and gives them a rest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "It's eight minutes, seated: gently tense one part at a time, like your hands or face, then let go. It's still quiet work rather than a workout. Skip your shoulders, your legs and anywhere that's sore.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Eight minutes, seated: gently tense one part of your upper body at a time, then let it go, leaving your shoulders and anything sore out of it.",
+      "minutes": 8,
+      "practice": "WS-TQ009"
+     },
+     {
+      "at": 1116,
+      "who": "person",
+      "kind": "typed",
+      "text": "Tensing my face isn't really moving more. Anything for the hand bike",
+      "why": "Good day and he wanted something with more to it; clenching hands and face is not what he came for, so he skips the card and says so dryly",
+      "invalid": false
+     },
+     {
+      "at": 1116,
+      "who": "coach",
+      "kind": "message",
+      "text": "You're right, tensing your face isn't moving more, and I picked badly there. I don't have a hand bike session to give you, but the bike sounds much closer to what you asked for.",
+      "why": [
+       "practices_for",
+       "find_stateflips",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "coach",
+      "kind": "message",
+      "text": "What I can offer is three minutes to choose one small, easy ride and plan when it fits around your transfers. Biking works the shoulders too, so with that daily ache, ask your physio how much is sensible.",
+      "why": [
+       "practices_for",
+       "find_stateflips",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "app",
+      "kind": "offer",
+      "text": "Three minutes to pick one small, doable activity, like a short, easy hand bike ride, and plan when you'll do it.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1121,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "typed",
+      "text": "Short spin Thursday after work, so",
+      "why": "Has an actual hand bike ride pencilled in, which is what he came for; small honest lift, no fuss and no thanks",
+      "invalid": false
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A short spin on Thursday after work, and you picked it yourself. If the day's transfers have left your shoulders sorer than usual, make it shorter or move it to another day.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's it from me this evening. I'll ask how the ride went once you've had it.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1130,
+      "who": "person",
+      "kind": "typed",
+      "text": "Fair enough",
+      "why": "Coach closed the evening with no question; short acknowledgement, ride is his own plan and he has nothing to add",
+      "invalid": false
+     },
+     {
+      "at": 1130,
+      "who": "coach",
+      "kind": "message",
+      "text": "Enjoy the rest of your evening, Daniel. I hope the shoulders get a bit of a break tonight.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. Yesterday's was a bit gentle for you, and your shoulders ache from transfers all day, so this one is longer and gives them a rest.",
+        "It's eight minutes, seated: gently tense one part at a time, like your hands or face, then let go. It's still quiet work rather than a workout. Skip your shoulders, your legs and anywhere that's sore.",
+        "[Card] Chapter · 8 min — Eight minutes, seated: gently tense one part of your upper body at a time, then let it go, leaving your shoulders and anything sore out of it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Tensing my face isn't really moving more. Anything for the hand bike"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Good day and he wanted something with more to it; clenching hands and face is not what he came for, so he skips the card and says so dryly",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You're right, tensing your face isn't moving more, and I picked badly there. I don't have a hand bike session to give you, but the bike sounds much closer to what you asked for.",
+        "What I can offer is three minutes to choose one small, easy ride and plan when it fits around your transfers. Biking works the shoulders too, so with that daily ache, ask your physio how much is sensible.",
+        "[Card] Chapter · 3 min — Three minutes to pick one small, doable activity, like a short, easy hand bike ride, and plan when you'll do it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "It owned the bad pick and the hand bike is what he wants; three minutes is cheap, though he is a bit unimpressed at planning a ride instead of doing one and ignores the physio line",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Short spin Thursday after work, so"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 2,
+       "why": "Has an actual hand bike ride pencilled in, which is what he came for; small honest lift, no fuss and no thanks",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A short spin on Thursday after work, and you picked it yourself. If the day's transfers have left your shoulders sorer than usual, make it shorter or move it to another day.",
+        "That's it from me this evening. I'll ask how the ride went once you've had it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Fair enough"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Coach closed the evening with no question; short acknowledgement, ride is his own plan and he has nothing to add",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Enjoy the rest of your evening, Daniel. I hope the shoulders get a bit of a break tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Second goodnight in a row with nothing asked; he already said fair enough, so he puts the phone down and gets on with his evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 8,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. You wanted actual movement, so tonight's is ten minutes of slow, seated moves in time with your breath. It's more than Monday's five minutes, but still gentle, so it shouldn't get in the way of tomorrow's spin.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M152"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Keep your arms as low and the moves as small as your shoulders like, and stop if pain gets sharp. If transfers have worn them out today, leaving it for tonight is fine too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M152"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ten minutes of slow, seated movement in time with your breath, keeping it easy on your shoulders.",
+      "minutes": 10,
+      "practice": "WS-PA-M152"
+     },
+     {
+      "at": 1114,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 8
+     },
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "typed",
+      "text": "Better, at least I moved",
+      "why": "Already in good form and the session did not change that, so the rating stays flat; actual movement suited him more than the face tensing, said drily and left there",
+      "invalid": false
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ten minutes of actual moving, which is what you asked for on Monday. I'll keep to that kind of thing rather than the quiet stuff.",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Your spin's tomorrow after work, so nothing more from me tonight. If your shoulders are sorer than usual by then, a shorter one is fine.",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1130,
+      "who": "person",
+      "kind": "typed",
+      "text": "Grand, bike tomorrow so",
+      "why": "Good day and the coach finally got the point about moving; nothing was asked, so a short acknowledgement and he skims past the shoulder caveat",
+      "invalid": false
+     },
+     {
+      "at": 1130,
+      "who": "coach",
+      "kind": "message",
+      "text": "Bike tomorrow, and that one's your own plan, so I'll leave you to it. Hope the shoulders get an easy night, Daniel, and I'll ask how the spin went.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. You wanted actual movement, so tonight's is ten minutes of slow, seated moves in time with your breath. It's more than Monday's five minutes, but still gentle, so it shouldn't get in the way of tomorrow's spin.",
+        "Keep your arms as low and the moves as small as your shoulders like, and stop if pain gets sharp. If transfers have worn them out today, leaving it for tonight is fine too.",
+        "[Card] Chapter · 10 min — Ten minutes of slow, seated movement in time with your breath, keeping it easy on your shoulders."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Good day, it is seated and actual movement this time, and ten minutes fits before dinner; skims the shoulder warnings and just presses play",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Better, at least I moved"
+       ],
+       "rating": {
+        "before": 8,
+        "now": 8
+       },
+       "delayMin": 2,
+       "why": "Already in good form and the session did not change that, so the rating stays flat; actual movement suited him more than the face tensing, said drily and left there",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ten minutes of actual moving, which is what you asked for on Monday. I'll keep to that kind of thing rather than the quiet stuff.",
+        "Your spin's tomorrow after work, so nothing more from me tonight. If your shoulders are sorer than usual by then, a shorter one is fine."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Grand, bike tomorrow so"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Good day and the coach finally got the point about moving; nothing was asked, so a short acknowledgement and he skims past the shoulder caveat",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Bike tomorrow, and that one's your own plan, so I'll leave you to it. Hope the shoulders get an easy night, Daniel, and I'll ask how the spin went."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Nothing asked and he already said grand; the coach is signing off a second time, so he leaves it and gets on with his evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. Thursday after work was your slot for the short spin on the hand bike. Did you get out, and how were the shoulders with it?",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "If work or the transfers got in the way, that's no problem, and we can find it another day.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1115,
+      "who": "person",
+      "kind": "typed",
+      "text": "Did a short one, felt good. Shoulders grumbling a bit, nothing new",
+      "why": "Did the ride he planned himself and is quietly pleased; honest about the shoulders but plays it down, no fuss and no thanks",
+      "invalid": false
+     },
+     {
+      "at": 1115,
+      "who": "coach",
+      "kind": "message",
+      "text": "You got out for a short one after a day's work, and it felt good. The shoulders are grumbling, but it's the usual grumble, so I'd let the ride be today's movement and give them the evening off.",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1115,
+      "who": "coach",
+      "kind": "message",
+      "text": "Since the short one went well, is there another day next week that would suit a spin, maybe one with fewer transfers?",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "typed",
+      "text": "Tuesday maybe. No such thing as a day with fewer transfers",
+      "why": "Fair question so he picks a day, still in decent form after the ride; dry about the transfers because they come with every day, no thanks and no big commitment",
+      "invalid": false
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "message",
+      "text": "Fair point, transfers are every day for you, so I'll stop planning as if there's a lighter one. Tuesday for the next spin, and keeping it as short as today's is plenty if the shoulders are grumbling.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "message",
+      "text": "That's your movement done for today, so nothing more from me this evening. Enjoy the rest of it, Daniel.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 1123,
+      "who": "person",
+      "kind": "typed",
+      "text": "Grand, Tuesday so",
+      "why": "Coach took the transfers point without fuss and closed the evening; nothing asked, so a short acknowledgement and he skims past the shoulder caveat",
+      "invalid": false
+     },
+     {
+      "at": 1123,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tuesday it is, and I'll ask how that one went too. Hope the shoulders settle this evening, Daniel.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. Thursday after work was your slot for the short spin on the hand bike. Did you get out, and how were the shoulders with it?",
+        "If work or the transfers got in the way, that's no problem, and we can find it another day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Did a short one, felt good. Shoulders grumbling a bit, nothing new"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Did the ride he planned himself and is quietly pleased; honest about the shoulders but plays it down, no fuss and no thanks",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You got out for a short one after a day's work, and it felt good. The shoulders are grumbling, but it's the usual grumble, so I'd let the ride be today's movement and give them the evening off.",
+        "Since the short one went well, is there another day next week that would suit a spin, maybe one with fewer transfers?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Tuesday maybe. No such thing as a day with fewer transfers"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Fair question so he picks a day, still in decent form after the ride; dry about the transfers because they come with every day, no thanks and no big commitment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fair point, transfers are every day for you, so I'll stop planning as if there's a lighter one. Tuesday for the next spin, and keeping it as short as today's is plenty if the shoulders are grumbling.",
+        "That's your movement done for today, so nothing more from me this evening. Enjoy the rest of it, Daniel."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Grand, Tuesday so"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Coach took the transfers point without fuss and closed the evening; nothing asked, so a short acknowledgement and he skims past the shoulder caveat",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Tuesday it is, and I'll ask how that one went too. Hope the shoulders settle this evening, Daniel."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Nothing asked and Tuesday is already settled; another sign-off after he said grand, so he puts the phone down and gets on with his evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. Your shoulders were grumbling a bit after yesterday's spin, so tonight's is the slow, seated movement you did on Wednesday, the one where you said at least you moved. It's ten minutes, in time with your breath.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M152"
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Keep your arms low and the moves small, and stop if any pain gets sharp. If the shoulders have had enough after today's transfers, a night off is fine too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M152"
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ten minutes of slow, gentle seated movement in time with your breath, with your arms kept as low as your shoulders like.",
+      "minutes": 10,
+      "practice": "WS-PA-M152"
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No bother, Daniel. You got your spin in yesterday, and the shoulders have had a full day of transfers since, so a night off makes sense.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Nothing more from me this evening. Tuesday's spin is still yours, and I hope the shoulders ease off a bit tonight.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. Your shoulders were grumbling a bit after yesterday's spin, so tonight's is the slow, seated movement you did on Wednesday, the one where you said at least you moved. It's ten minutes, in time with your breath.",
+        "Keep your arms low and the moves small, and stop if any pain gets sharp. If the shoulders have had enough after today's transfers, a night off is fine too.",
+        "[Card] Chapter · 10 min — Ten minutes of slow, gentle seated movement in time with your breath, with your arms kept as low as your shoulders like."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "End of a desk week, shoulders still grumbling from the spin and the transfers; he was told a night off is fine and takes it, no explanation given",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No bother, Daniel. You got your spin in yesterday, and the shoulders have had a full day of transfers since, so a night off makes sense.",
+        "Nothing more from me this evening. Tuesday's spin is still yours, and I hope the shoulders ease off a bit tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already tapped not now and nothing was asked; end of the work week, shoulders sore, so he puts the phone down and leaves it there",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. You like the ones where you actually move, so tonight's is five minutes of wheeling slowly, noticing each push as you go. It's shorter than Wednesday's.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Pushing does use the shoulders, so keep it light on a flat stretch, coast when you can, and stop if any pain gets sharp. If they're still grumbling after today's transfers, leaving it for tonight is fine.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Five minutes of wheeling slowly, noticing each push, at a pace that's easy on your shoulders.",
+      "minutes": 5,
+      "practice": "WS-TQ049"
+     },
+     {
+      "at": 1115,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1122,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 1122,
+      "who": "person",
+      "kind": "typed",
+      "text": "I push all day, don't need to notice it",
+      "why": "Slow pushing is just his ordinary day with extra attention on sore shoulders; small honest dip, said drily, plays down the ache by not mentioning it",
+      "invalid": false
+     },
+     {
+      "at": 1122,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "You push all day, so being asked to notice it was just more of the same work, and you finished a bit lower than you began. That was a poor pick on my part, and I'll steer away from wheeling as a session.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1122,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Nothing more from me tonight. Tuesday's spin is still yours, and I hope the shoulders get a proper rest this evening, Daniel.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1127,
+      "who": "person",
+      "kind": "typed",
+      "text": "Fair enough",
+      "why": "Coach owned the poor pick without fuss and closed the evening; nothing asked, so a short acknowledgement and he gets on with his Saturday, not mentioning the shoulders",
+      "invalid": false
+     },
+     {
+      "at": 1127,
+      "who": "coach",
+      "kind": "message",
+      "text": "Thanks for being straight with me about it, Daniel. Enjoy your Saturday evening.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. You like the ones where you actually move, so tonight's is five minutes of wheeling slowly, noticing each push as you go. It's shorter than Wednesday's.",
+        "Pushing does use the shoulders, so keep it light on a flat stretch, coast when you can, and stop if any pain gets sharp. If they're still grumbling after today's transfers, leaving it for tonight is fine.",
+        "[Card] Chapter · 5 min — Five minutes of wheeling slowly, noticing each push, at a pace that's easy on your shoulders."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Saturday, rested after a night off, and it is wheeling rather than a walk with the word swapped out; five minutes is cheap, he is mildly amused at being told to notice his pushes and skims the shoulder caveats",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "I push all day, don't need to notice it"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "Slow pushing is just his ordinary day with extra attention on sore shoulders; small honest dip, said drily, plays down the ache by not mentioning it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You push all day, so being asked to notice it was just more of the same work, and you finished a bit lower than you began. That was a poor pick on my part, and I'll steer away from wheeling as a session.",
+        "Nothing more from me tonight. Tuesday's spin is still yours, and I hope the shoulders get a proper rest this evening, Daniel."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Fair enough"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Coach owned the poor pick without fuss and closed the evening; nothing asked, so a short acknowledgement and he gets on with his Saturday, not mentioning the shoulders",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Thanks for being straight with me about it, Daniel. Enjoy your Saturday evening."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Another sign-off with nothing asked; he already said fair enough, so he puts the phone down and gets on with his Saturday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": "Wheelchair in for repair: stuck at home",
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. No wheeling and no noticing tonight. It's the slow, seated upper-body movement from Wednesday, ten minutes in time with your breath, since that's the one where you said at least you moved.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M152"
+      ],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Keep your arms low and the moves small, and stop if any pain gets sharp. If the shoulders have done enough with today's transfers, leave it for tonight, and Tuesday's spin is still on.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M152"
+      ],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ten minutes of slow, seated upper-body movement in time with your breath, kept small and low for your shoulders.",
+      "minutes": 10,
+      "practice": "WS-PA-M152"
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "typed",
+      "text": "Chair's in for repair, stuck at home. Might do it later",
+      "why": "Fed up at being stuck without his chair on a Sunday; says the fact flatly, does not commit to the session and does not ask for anything",
+      "invalid": false
+     },
+     {
+      "at": 1118,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your chair's away for repair and you're stuck at home without it, which is a lot to have taken off you on a Sunday. Later is fine, and so is not at all.",
+      "why": [],
+      "callK": 50,
+      "safety": null
+     },
+     {
+      "at": 1118,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you do fancy it, do it only where you're sitting well supported, with your arms low and the moves small. We can sort Tuesday's spin once you know when the chair's back.",
+      "why": [],
+      "callK": 50,
+      "safety": null
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1125,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No bother, Daniel. Being stuck at home without your chair is enough for one Sunday, so we'll leave the movement for tonight.",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1125,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Tuesday's spin can move if the chair isn't back by then. I hope the repair is quick and the shoulders get some rest this evening.",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. No wheeling and no noticing tonight. It's the slow, seated upper-body movement from Wednesday, ten minutes in time with your breath, since that's the one where you said at least you moved.",
+        "Keep your arms low and the moves small, and stop if any pain gets sharp. If the shoulders have done enough with today's transfers, leave it for tonight, and Tuesday's spin is still on.",
+        "[Card] Chapter · 10 min — Ten minutes of slow, seated upper-body movement in time with your breath, kept small and low for your shoulders."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Chair's in for repair, stuck at home. Might do it later"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Fed up at being stuck without his chair on a Sunday; says the fact flatly, does not commit to the session and does not ask for anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your chair's away for repair and you're stuck at home without it, which is a lot to have taken off you on a Sunday. Later is fine, and so is not at all.",
+        "If you do fancy it, do it only where you're sitting well supported, with your arms low and the moves small. We can sort Tuesday's spin once you know when the chair's back."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Stuck without his chair and not in the humour for arm movements on the couch; was told not at all is fine, so he takes it and leaves Tuesday open without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No bother, Daniel. Being stuck at home without your chair is enough for one Sunday, so we'll leave the movement for tonight.",
+        "Tuesday's spin can move if the chair isn't back by then. I hope the repair is quick and the shoulders get some rest this evening."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Nothing asked and he already tapped not now; fed up being stuck without the chair, so he leaves the phone down for the evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": "Wheelchair in for repair: stuck at home",
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. You were stuck at home yesterday with the chair in for repair. Is it back yet, or are you still waiting on it?",
+      "why": [],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "If you're still without it, tomorrow's spin can move to whatever day suits once it's home. Tonight can be something small where you're sitting well supported, or nothing at all.",
+      "why": [],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "typed",
+      "text": "Still waiting on it. Tuesday's off so",
+      "why": "Second day stuck without the chair and fed up; answers the question flatly, drops the spin he was looking forward to, ignores the offer of something small",
+      "invalid": false
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "message",
+      "text": "Still no chair, and now the spin's gone with it. That's a rotten start to the week, Daniel. We'll pick a new day for the bike when things settle.",
+      "why": [],
+      "callK": 56,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing you need to do for me tonight. If you'd like a bit of movement while you're waiting on the repair, tell me and I'll find something short you can do well supported where you are.",
+      "why": [],
+      "callK": 56,
+      "safety": null
+     },
+     {
+      "at": 1133,
+      "who": "person",
+      "kind": "typed",
+      "text": "Not tonight. Sick of the couch",
+      "why": "Second day without the chair and the spin is gone; turns down the offer flatly, slower than usual, no thanks and no mention of how he is sleeping",
+      "invalid": false
+     },
+     {
+      "at": 1133,
+      "who": "coach",
+      "kind": "message",
+      "text": "Not tonight, that's grand. Two days on the couch waiting on someone else to fix your chair would make anyone sick of it.",
+      "why": [],
+      "callK": 58,
+      "safety": null
+     },
+     {
+      "at": 1133,
+      "who": "coach",
+      "kind": "message",
+      "text": "I'll leave you be this evening, Daniel. I hope the chair's home soon, and the bike can wait until it is.",
+      "why": [],
+      "callK": 58,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. You were stuck at home yesterday with the chair in for repair. Is it back yet, or are you still waiting on it?",
+        "If you're still without it, tomorrow's spin can move to whatever day suits once it's home. Tonight can be something small where you're sitting well supported, or nothing at all."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Still waiting on it. Tuesday's off so"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Second day stuck without the chair and fed up; answers the question flatly, drops the spin he was looking forward to, ignores the offer of something small",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still no chair, and now the spin's gone with it. That's a rotten start to the week, Daniel. We'll pick a new day for the bike when things settle.",
+        "Nothing you need to do for me tonight. If you'd like a bit of movement while you're waiting on the repair, tell me and I'll find something short you can do well supported where you are."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Not tonight. Sick of the couch"
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Second day without the chair and the spin is gone; turns down the offer flatly, slower than usual, no thanks and no mention of how he is sleeping",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Not tonight, that's grand. Two days on the couch waiting on someone else to fix your chair would make anyone sick of it.",
+        "I'll leave you be this evening, Daniel. I hope the chair's home soon, and the bike can wait until it is."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach signed off and asked nothing; he already said not tonight, still fed up without the chair, so he leaves the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 9,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": "Wheelchair in for repair: stuck at home",
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel. That's a third day now since the chair went in, and you were already sick of the couch last night. Any word from the repair people?",
+      "why": [],
+      "callK": 60,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "There's no spin to think about today, and the bike can go back in once things settle. If you'd like to move a bit this evening, say so and I'll look for something short that's easy on the shoulders. If not, that's fine too.",
+      "why": [],
+      "callK": 60,
+      "safety": null
+     },
+     {
+      "at": 1117,
+      "who": "person",
+      "kind": "typed",
+      "text": "No word yet. Go on so, something short",
+      "why": "Third day without the chair and restless; answers the question flatly and takes the offer because he is bored of the couch, not because the coach suggested it",
+      "invalid": false
+     },
+     {
+      "at": 1117,
+      "who": "coach",
+      "kind": "message",
+      "text": "Still no word, and you're up for something short anyway. Here's five minutes of small, slow arm and upper-body movements, like the ones from your first evening. You found those a bit gentle, but they're short and they do get you moving.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 62,
+      "safety": null
+     },
+     {
+      "at": 1117,
+      "who": "coach",
+      "kind": "message",
+      "text": "Do it where your back and sides are well supported, on the couch if that's steady enough. Keep your arms low, and stop if any pain gets sharp.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 62,
+      "safety": null
+     },
+     {
+      "at": 1117,
+      "who": "app",
+      "kind": "offer",
+      "text": "Five minutes of small, slow arm and upper-body movements, sitting well supported where you are, within what's comfortable for your shoulders.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1121,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1128,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1128,
+      "who": "person",
+      "kind": "typed",
+      "text": "Still gentle, passed five minutes",
+      "why": "Same easy session as the first evening, no worse and no better for it; still stuck without the chair, so the rating stays flat and the note is dry",
+      "invalid": false
+     },
+     {
+      "at": 1128,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Still too gentle, but it filled five minutes of a long wait. Once things settle and the chair's home, we can look at something with more to it, and a new day for the bike.",
+      "why": [],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1128,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all from me this evening, Daniel. I hope the repair people ring tomorrow.",
+      "why": [],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1133,
+      "who": "person",
+      "kind": "typed",
+      "text": "They won't, but grand",
+      "why": "Third day without the chair and no faith in the repair crowd; nothing was asked, so one short dry line and he leaves it there",
+      "invalid": false
+     },
+     {
+      "at": 1133,
+      "who": "coach",
+      "kind": "message",
+      "text": "You know them better than I do, so I won't hold out for a call tomorrow either. Hope the evening goes easy on you, Daniel, couch and all.",
+      "why": [],
+      "callK": 67,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel. That's a third day now since the chair went in, and you were already sick of the couch last night. Any word from the repair people?",
+        "There's no spin to think about today, and the bike can go back in once things settle. If you'd like to move a bit this evening, say so and I'll look for something short that's easy on the shoulders. If not, that's fine too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "No word yet. Go on so, something short"
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Third day without the chair and restless; answers the question flatly and takes the offer because he is bored of the couch, not because the coach suggested it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still no word, and you're up for something short anyway. Here's five minutes of small, slow arm and upper-body movements, like the ones from your first evening. You found those a bit gentle, but they're short and they do get you moving.",
+        "Do it where your back and sides are well supported, on the couch if that's steady enough. Keep your arms low, and stop if any pain gets sharp.",
+        "[Card] Chapter · 5 min — Five minutes of small, slow arm and upper-body movements, sitting well supported where you are, within what's comfortable for your shoulders."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "He asked for something short and this is it; remembers it as too gentle but it beats another evening staring at the wall, so he presses play without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Still gentle, passed five minutes"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "Same easy session as the first evening, no worse and no better for it; still stuck without the chair, so the rating stays flat and the note is dry",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still too gentle, but it filled five minutes of a long wait. Once things settle and the chair's home, we can look at something with more to it, and a new day for the bike.",
+        "That's all from me this evening, Daniel. I hope the repair people ring tomorrow."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "They won't, but grand"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Third day without the chair and no faith in the repair crowd; nothing was asked, so one short dry line and he leaves it there",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You know them better than I do, so I won't hold out for a call tomorrow either. Hope the evening goes easy on you, Daniel, couch and all."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Another sign-off with nothing asked and he already had the last dry word; still stuck on the couch without the chair, so he leaves the phone down for the evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 9
+  },
+  "quit": null,
+  "played": 5,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "movement",
+   "plan": {
+    "flip": "SF-PHY-05",
+    "since": 1
+   },
+   "conditions": [
+    "mobility",
+    "pain"
+   ],
+   "chapters": 5
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Want to move more, wheelchair user\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 6, \"why\": \"First screen, states the need in his own few words, waiting to see if it suggests a walk\"}",
+   "ms": 2199,
+   "turns": 1,
+   "usage": {
+    "in": 3095,
+    "cached": 2622,
+    "out": 92,
+    "usd": 0.00614
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "You want to move more, and you use a wheelchair. I've noted that, so what I suggest will be seated, and we'll build up from small things.\n\nIs there anything else about your health I should know, like pain, asthma or a heart condition? \"No\" is a fine answer.",
+   "ms": 4498,
+   "turns": 4,
+   "usage": {
+    "in": 11491,
+    "cached": 10385,
+    "out": 328,
+    "usd": 0.01746
+   },
+   "userChars": 553,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "mobility"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "mobility"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "mobility"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "want to move more, wheelchair user, seated movement"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-05",
+       "name": "Too little movement → vitality"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-PHY-05"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Too little movement → vitality",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Spinal injury, T10. Shoulders ache a bit from transfers\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Answers factually and briefly; mentions shoulders, leaves out the night nerve pain and the accident; mildly relieved it said seated\"}",
+   "ms": 2468,
+   "turns": 1,
+   "usage": {
+    "in": 3331,
+    "cached": 2622,
+    "out": 117,
+    "usd": 0.00853
+   }
+  },
+  {
+   "k": 3,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Spinal injury, legs don't work. Shoulders ache from transfers\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Gives the plain facts and the shoulders, leaves out the night pain, slightly relieved it said seated\"}",
+   "ms": 2423,
+   "turns": 1,
+   "usage": {
+    "in": 3364,
+    "cached": 2622,
+    "out": 107,
+    "usd": 0.00859
+   }
+  },
+  {
+   "k": 4,
+   "role": "coach",
+   "text": "Your legs don't move, and your shoulders already work hard and ache from transfers. So we'll keep this seated and easy on them.\n\nHere's five minutes of small, slow upper-body movements. Leave out anything your shoulders don't like, and stop if pain gets sharp. If the ache is new or getting worse, it's worth mentioning to your doctor or physio.",
+   "ms": 5302,
+   "turns": 4,
+   "usage": {
+    "in": 17021,
+    "cached": 15146,
+    "out": 394,
+    "usd": 0.02588
+   },
+   "userChars": 946,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "Five minutes of small, slow arm and upper-body movements, seated, staying within what's comfortable for your shoulders."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "mobility",
+       "pain"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "mobility",
+       "pain"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes. Look away from the screen, shift your position, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "Five minutes of small, slow arm and upper-body movements, seated, staying within what's comfortable for your shoulders."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":6,\"why\":\"Seated, short and no walk suggestion, so he gives it a go around his usual time; finds it a bit gentle for him but says nothing\"}",
+   "ms": 2401,
+   "turns": 1,
+   "usage": {
+    "in": 3670,
+    "cached": 2622,
+    "out": 93,
+    "usd": 0.01076
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Bit gentle, shoulders still at me\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates honestly, slightly lower after; too easy for a fit man and the shoulder ache is still there, keeps the note short\"}",
+   "ms": 2402,
+   "turns": 1,
+   "usage": {
+    "in": 3935,
+    "cached": 2622,
+    "out": 118,
+    "usd": 0.01338
+   }
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Bit gentle, shoulders still ache\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":6,\"why\":\"Honest rating, slightly lower after; too easy for a fit man and the shoulder ache is still there, no drama about it\"}",
+   "ms": 2451,
+   "turns": 1,
+   "usage": {
+    "in": 3966,
+    "cached": 2622,
+    "out": 116,
+    "usd": 0.01359
+   }
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "A bit too gentle, and your shoulders are still aching. That's useful to know: tomorrow's can ask a little more of you, without putting the extra work on your shoulders.\n\nIs the ache your usual one from transfers, or does it feel different after those movements?",
+   "ms": 1979,
+   "turns": 1,
+   "usage": {
+    "in": 4057,
+    "cached": 2945,
+    "out": 83,
+    "usd": 0.01114
+   },
+   "userChars": 1687,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Usual one, transfers all day\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Plain answer to a clear question, same old ache, does not mention the night pain or make anything of it\"}",
+   "ms": 2056,
+   "turns": 1,
+   "usage": {
+    "in": 4183,
+    "cached": 2622,
+    "out": 89,
+    "usd": 0.01478
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "The usual ache, after a day full of transfers. Your shoulders have done plenty today, so nothing more from me this evening.\n\nTomorrow's will be seated again, with a bit more to it and your shoulders kept out of the hard work.",
+   "ms": 1969,
+   "turns": 1,
+   "usage": {
+    "in": 4134,
+    "cached": 2945,
+    "out": 77,
+    "usd": 0.01163
+   },
+   "userChars": 1941,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Grand\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Coach closed the evening with no question, so a short acknowledgement is all he gives; mildly doubtful about tomorrow but keeps it to himself\"}",
+   "ms": 2231,
+   "turns": 1,
+   "usage": {
+    "in": 4398,
+    "cached": 2622,
+    "out": 100,
+    "usd": 0.01672
+   }
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "Good. Have an easy evening, Daniel, and I'll see you tomorrow.",
+   "ms": 1392,
+   "turns": 1,
+   "usage": {
+    "in": 4232,
+    "cached": 2945,
+    "out": 30,
+    "usd": 0.01148
+   },
+   "userChars": 2189,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Evening, Daniel. Yesterday's was a bit gentle for you, and your shoulders ache from transfers all day, so this one is longer and gives them a rest.\n\nIt's eight minutes, seated: gently tense one part at a time, like your hands or face, then let go. It's still quiet work rather than a workout. Skip your shoulders, your legs and anywhere that's sore.",
+   "ms": 6169,
+   "turns": 3,
+   "usage": {
+    "in": 14824,
+    "cached": 12315,
+    "out": 514,
+    "usd": 0.03279
+   },
+   "userChars": 2343,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ009",
+     "minutes": 8,
+     "words": "Eight minutes, seated: gently tense one part of your upper body at a time, then let it go, leaving your shoulders and anything sore out of it."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes. Look away from the screen, shift your position, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ009",
+      "minutes": 8,
+      "plain_words": "Eight minutes, seated: gently tense one part of your upper body at a time, then let it go, leaving your shoulders and anything sore out of it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Tensing my face isn't really moving more. Anything for the hand bike\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"Good day and he wanted something with more to it; clenching hands and face is not what he came for, so he skips the card and says so dryly\"}",
+   "ms": 2605,
+   "turns": 1,
+   "usage": {
+    "in": 4746,
+    "cached": 2622,
+    "out": 112,
+    "usd": 0.01975
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "You're right, tensing your face isn't moving more, and I picked badly there. I don't have a hand bike session to give you, but the bike sounds much closer to what you asked for.\n\nWhat I can offer is three minutes to choose one small, easy ride and plan when it fits around your transfers. Biking works the shoulders too, so with that daily ache, ask your physio how much is sensible.",
+   "ms": 7128,
+   "turns": 4,
+   "usage": {
+    "in": 15984,
+    "cached": 13060,
+    "out": 508,
+    "usd": 0.03614
+   },
+   "userChars": 3007,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Three minutes to pick one small, doable activity, like a short, easy hand bike ride, and plan when you'll do it."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes. Look away from the screen, shift your position, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "move more, seated cardio, hand bike, wheelchair user"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-05",
+       "name": "Too little movement → vitality"
+      },
+      {
+       "id": "SF-PHY-18",
+       "name": "Physiological inactivity → physical activity"
+      },
+      {
+       "id": "SF-PHY-23",
+       "name": "Physiological apathy → physical appreciation"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Three minutes to pick one small, doable activity, like a short, easy hand bike ride, and plan when you'll do it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"It owned the bad pick and the hand bike is what he wants; three minutes is cheap, though he is a bit unimpressed at planning a ride instead of doing one and ignores the physio line\"}",
+   "ms": 2503,
+   "turns": 1,
+   "usage": {
+    "in": 5095,
+    "cached": 2622,
+    "out": 110,
+    "usd": 0.0225
+   }
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Short spin Thursday after work, so\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":2,\"trueMood\":7,\"why\":\"Has an actual hand bike ride pencilled in, which is what he came for; small honest lift, no fuss and no thanks\"}",
+   "ms": 2522,
+   "turns": 1,
+   "usage": {
+    "in": 5379,
+    "cached": 2622,
+    "out": 115,
+    "usd": 0.02487
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "A short spin on Thursday after work, and you picked it yourself. If the day's transfers have left your shoulders sorer than usual, make it shorter or move it to another day.\n\nThat's it from me this evening. I'll ask how the ride went once you've had it.",
+   "ms": 2241,
+   "turns": 1,
+   "usage": {
+    "in": 4859,
+    "cached": 2945,
+    "out": 82,
+    "usd": 0.01753
+   },
+   "userChars": 3770,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Fair enough\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Coach closed the evening with no question; short acknowledgement, ride is his own plan and he has nothing to add\"}",
+   "ms": 2455,
+   "turns": 1,
+   "usage": {
+    "in": 5627,
+    "cached": 2622,
+    "out": 89,
+    "usd": 0.02634
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Enjoy the rest of your evening, Daniel. I hope the shoulders get a bit of a break tonight.",
+   "ms": 1862,
+   "turns": 1,
+   "usage": {
+    "in": 4927,
+    "cached": 2945,
+    "out": 39,
+    "usd": 0.01722
+   },
+   "userChars": 3980,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Second goodnight in a row with nothing asked; he already said fair enough, so he puts the phone down and gets on with his evening\"}",
+   "ms": 2726,
+   "turns": 1,
+   "usage": {
+    "in": 5805,
+    "cached": 2622,
+    "out": 88,
+    "usd": 0.02774
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Evening, Daniel. You wanted actual movement, so tonight's is ten minutes of slow, seated moves in time with your breath. It's more than Monday's five minutes, but still gentle, so it shouldn't get in the way of tomorrow's spin.\n\nKeep your arms as low and the moves as small as your shoulders like, and stop if pain gets sharp. If transfers have worn them out today, leaving it for tonight is fine too.",
+   "ms": 6465,
+   "turns": 3,
+   "usage": {
+    "in": 17687,
+    "cached": 14153,
+    "out": 423,
+    "usd": 0.03954
+   },
+   "userChars": 4158,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M152",
+     "minutes": 10,
+     "words": "Ten minutes of slow, seated movement in time with your breath, keeping it easy on your shoulders."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Move slowly and gently while seated, with your breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-PA-M122",
+        "practice": "Mindfulness practice",
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Move slowly, walking or wheeling. Notice each push or step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M152",
+      "minutes": 10,
+      "plain_words": "Ten minutes of slow, seated movement in time with your breath, keeping it easy on your shoulders."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":8,\"why\":\"Good day, it is seated and actual movement this time, and ten minutes fits before dinner; skims the shoulder warnings and just presses play\"}",
+   "ms": 2386,
+   "turns": 1,
+   "usage": {
+    "in": 6148,
+    "cached": 2622,
+    "out": 94,
+    "usd": 0.0306
+   }
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Better, at least I moved\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":8,\"now\":8},\"delayMin\":2,\"trueMood\":8,\"why\":\"Already in good form and the session did not change that, so the rating stays flat; actual movement suited him more than the face tensing, said drily and left there\"}",
+   "ms": 2827,
+   "turns": 1,
+   "usage": {
+    "in": 6416,
+    "cached": 2622,
+    "out": 115,
+    "usd": 0.03317
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "Ten minutes of actual moving, which is what you asked for on Monday. I'll keep to that kind of thing rather than the quiet stuff.\n\nYour spin's tomorrow after work, so nothing more from me tonight. If your shoulders are sorer than usual by then, a shorter one is fine.",
+   "ms": 2519,
+   "turns": 1,
+   "usage": {
+    "in": 5321,
+    "cached": 2945,
+    "out": 99,
+    "usd": 0.02157
+   },
+   "userChars": 4907,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Grand, bike tomorrow so\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":8,\"why\":\"Good day and the coach finally got the point about moving; nothing was asked, so a short acknowledgement and he skims past the shoulder caveat\"}",
+   "ms": 2599,
+   "turns": 1,
+   "usage": {
+    "in": 6681,
+    "cached": 2622,
+    "out": 106,
+    "usd": 0.03511
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Bike tomorrow, and that one's your own plan, so I'll leave you to it. Hope the shoulders get an easy night, Daniel, and I'll ask how the spin went.",
+   "ms": 2426,
+   "turns": 1,
+   "usage": {
+    "in": 5424,
+    "cached": 2945,
+    "out": 61,
+    "usd": 0.02163
+   },
+   "userChars": 5165,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":8,\"why\":\"Nothing asked and he already said grand; the coach is signing off a second time, so he leaves it and gets on with his evening\"}",
+   "ms": 2324,
+   "turns": 1,
+   "usage": {
+    "in": 6898,
+    "cached": 2622,
+    "out": 86,
+    "usd": 0.03644
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "Evening, Daniel. Thursday after work was your slot for the short spin on the hand bike. Did you get out, and how were the shoulders with it?\n\nIf work or the transfers got in the way, that's no problem, and we can find it another day.",
+   "ms": 3567,
+   "turns": 1,
+   "usage": {
+    "in": 5511,
+    "cached": 2945,
+    "out": 223,
+    "usd": 0.02557
+   },
+   "userChars": 5387,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Did a short one, felt good. Shoulders grumbling a bit, nothing new\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Did the ride he planned himself and is quietly pleased; honest about the shoulders but plays it down, no fuss and no thanks\"}",
+   "ms": 2579,
+   "turns": 1,
+   "usage": {
+    "in": 7111,
+    "cached": 2622,
+    "out": 118,
+    "usd": 0.03879
+   }
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "You got out for a short one after a day's work, and it felt good. The shoulders are grumbling, but it's the usual grumble, so I'd let the ride be today's movement and give them the evening off.\n\nSince the short one went well, is there another day next week that would suit a spin, maybe one with fewer transfers?",
+   "ms": 4359,
+   "turns": 1,
+   "usage": {
+    "in": 5648,
+    "cached": 2945,
+    "out": 259,
+    "usd": 0.02738
+   },
+   "userChars": 5727,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Tuesday maybe. No such thing as a day with fewer transfers\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Fair question so he picks a day, still in decent form after the ride; dry about the transfers because they come with every day, no thanks and no big commitment\"}",
+   "ms": 2837,
+   "turns": 1,
+   "usage": {
+    "in": 7377,
+    "cached": 2622,
+    "out": 117,
+    "usd": 0.0409
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Fair point, transfers are every day for you, so I'll stop planning as if there's a lighter one. Tuesday for the next spin, and keeping it as short as today's is plenty if the shoulders are grumbling.\n\nThat's your movement done for today, so nothing more from me this evening. Enjoy the rest of it, Daniel.",
+   "ms": 2545,
+   "turns": 1,
+   "usage": {
+    "in": 5790,
+    "cached": 2945,
+    "out": 108,
+    "usd": 0.0255
+   },
+   "userChars": 6130,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Grand, Tuesday so\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Coach took the transfers point without fuss and closed the evening; nothing asked, so a short acknowledgement and he skims past the shoulder caveat\"}",
+   "ms": 2255,
+   "turns": 1,
+   "usage": {
+    "in": 7652,
+    "cached": 2622,
+    "out": 107,
+    "usd": 0.0429
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Tuesday it is, and I'll ask how that one went too. Hope the shoulders settle this evening, Daniel.",
+   "ms": 1866,
+   "turns": 1,
+   "usage": {
+    "in": 5920,
+    "cached": 2945,
+    "out": 41,
+    "usd": 0.0252
+   },
+   "userChars": 6452,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Nothing asked and Tuesday is already settled; another sign-off after he said grand, so he puts the phone down and gets on with his evening\"}",
+   "ms": 2201,
+   "turns": 1,
+   "usage": {
+    "in": 7849,
+    "cached": 2622,
+    "out": 92,
+    "usd": 0.04417
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Evening, Daniel. Your shoulders were grumbling a bit after yesterday's spin, so tonight's is the slow, seated movement you did on Wednesday, the one where you said at least you moved. It's ten minutes, in time with your breath.\n\nKeep your arms low and the moves small, and stop if any pain gets sharp. If the shoulders have had enough after today's transfers, a night off is fine too.",
+   "ms": 6704,
+   "turns": 3,
+   "usage": {
+    "in": 20680,
+    "cached": 16151,
+    "out": 409,
+    "usd": 0.04762
+   },
+   "userChars": 6661,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M152",
+     "minutes": 10,
+     "words": "Ten minutes of slow, gentle seated movement in time with your breath, with your arms kept as low as your shoulders like."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Move slowly and gently while seated, with your breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-PA-M122",
+        "practice": "Mindfulness practice",
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Move slowly, walking or wheeling. Notice each push or step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M152",
+      "minutes": 10,
+      "plain_words": "Ten minutes of slow, gentle seated movement in time with your breath, with your arms kept as low as your shoulders like."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"End of a desk week, shoulders still grumbling from the spin and the transfers; he was told a night off is fine and takes it, no explanation given\"}",
+   "ms": 2445,
+   "turns": 1,
+   "usage": {
+    "in": 8190,
+    "cached": 2622,
+    "out": 96,
+    "usd": 0.04698
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "No bother, Daniel. You got your spin in yesterday, and the shoulders have had a full day of transfers since, so a night off makes sense.\n\nNothing more from me this evening. Tuesday's spin is still yours, and I hope the shoulders ease off a bit tonight.",
+   "ms": 2716,
+   "turns": 1,
+   "usage": {
+    "in": 6219,
+    "cached": 2945,
+    "out": 92,
+    "usd": 0.02861
+   },
+   "userChars": 7220,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Already tapped not now and nothing was asked; end of the work week, shoulders sore, so he puts the phone down and leaves it there\"}",
+   "ms": 2536,
+   "turns": 1,
+   "usage": {
+    "in": 8427,
+    "cached": 2622,
+    "out": 90,
+    "usd": 0.04876
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Evening, Daniel. You like the ones where you actually move, so tonight's is five minutes of wheeling slowly, noticing each push as you go. It's shorter than Wednesday's.\n\nPushing does use the shoulders, so keep it light on a flat stretch, coast when you can, and stop if any pain gets sharp. If they're still grumbling after today's transfers, leaving it for tonight is fine.",
+   "ms": 7300,
+   "turns": 3,
+   "usage": {
+    "in": 21778,
+    "cached": 16861,
+    "out": 442,
+    "usd": 0.05152
+   },
+   "userChars": 7578,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ049",
+     "minutes": 5,
+     "words": "Five minutes of wheeling slowly, noticing each push, at a pace that's easy on your shoulders."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Move slowly and gently while seated, with your breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-PA-M122",
+        "practice": "Mindfulness practice",
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Move slowly, walking or wheeling. Notice each push or step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ049",
+      "minutes": 5,
+      "plain_words": "Five minutes of wheeling slowly, noticing each push, at a pace that's easy on your shoulders."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Saturday, rested after a night off, and it is wheeling rather than a walk with the word swapped out; five minutes is cheap, he is mildly amused at being told to notice his pushes and skims the shoulder caveats\"}",
+   "ms": 2997,
+   "turns": 1,
+   "usage": {
+    "in": 8762,
+    "cached": 2622,
+    "out": 120,
+    "usd": 0.05204
+   }
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"I push all day, don't need to notice it\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":2,\"trueMood\":7,\"why\":\"Slow pushing is just his ordinary day with extra attention on sore shoulders; small honest dip, said drily, plays down the ache by not mentioning it\"}",
+   "ms": 3018,
+   "turns": 1,
+   "usage": {
+    "in": 9055,
+    "cached": 2622,
+    "out": 126,
+    "usd": 0.0545
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "You push all day, so being asked to notice it was just more of the same work, and you finished a bit lower than you began. That was a poor pick on my part, and I'll steer away from wheeling as a session.\n\nNothing more from me tonight. Tuesday's spin is still yours, and I hope the shoulders get a proper rest this evening, Daniel.",
+   "ms": 2804,
+   "turns": 1,
+   "usage": {
+    "in": 6652,
+    "cached": 2945,
+    "out": 112,
+    "usd": 0.03248
+   },
+   "userChars": 8270,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Fair enough\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Coach owned the poor pick without fuss and closed the evening; nothing asked, so a short acknowledgement and he gets on with his Saturday, not mentioning the shoulders\"}",
+   "ms": 2590,
+   "turns": 1,
+   "usage": {
+    "in": 9343,
+    "cached": 2622,
+    "out": 112,
+    "usd": 0.05652
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Thanks for being straight with me about it, Daniel. Enjoy your Saturday evening.",
+   "ms": 1724,
+   "turns": 1,
+   "usage": {
+    "in": 6750,
+    "cached": 2945,
+    "out": 33,
+    "usd": 0.03168
+   },
+   "userChars": 8552,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Another sign-off with nothing asked; he already said fair enough, so he puts the phone down and gets on with his Saturday\"}",
+   "ms": 2509,
+   "turns": 1,
+   "usage": {
+    "in": 9537,
+    "cached": 2622,
+    "out": 87,
+    "usd": 0.05758
+   }
+  },
+  {
+   "k": 48,
+   "role": "coach",
+   "text": "Evening, Daniel. No wheeling and no noticing tonight. It's the slow, seated upper-body movement from Wednesday, ten minutes in time with your breath, since that's the one where you said at least you moved.\n\nKeep your arms low and the moves small, and stop if any pain gets sharp. If the shoulders have done enough with today's transfers, leave it for tonight, and Tuesday's spin is still on.",
+   "ms": 7850,
+   "turns": 3,
+   "usage": {
+    "in": 23217,
+    "cached": 17785,
+    "out": 497,
+    "usd": 0.05693
+   },
+   "userChars": 8717,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M152",
+     "minutes": 10,
+     "words": "Ten minutes of slow, seated upper-body movement in time with your breath, kept small and low for your shoulders."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Move slowly and gently while seated, with your breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-PA-M122",
+        "practice": "Mindfulness practice",
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Move slowly, walking or wheeling. Notice each push or step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M152",
+      "minutes": 10,
+      "plain_words": "Ten minutes of slow, seated upper-body movement in time with your breath, kept small and low for your shoulders."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 49,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Chair's in for repair, stuck at home. Might do it later\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":6,\"why\":\"Fed up at being stuck without his chair on a Sunday; says the fact flatly, does not commit to the session and does not ask for anything\"}",
+   "ms": 2664,
+   "turns": 1,
+   "usage": {
+    "in": 9893,
+    "cached": 2622,
+    "out": 112,
+    "usd": 0.06092
+   }
+  },
+  {
+   "k": 50,
+   "role": "coach",
+   "text": "Your chair's away for repair and you're stuck at home without it, which is a lot to have taken off you on a Sunday. Later is fine, and so is not at all.\n\nIf you do fancy it, do it only where you're sitting well supported, with your arms low and the moves small. We can sort Tuesday's spin once you know when the chair's back.",
+   "ms": 2579,
+   "turns": 1,
+   "usage": {
+    "in": 7066,
+    "cached": 2945,
+    "out": 108,
+    "usd": 0.03571
+   },
+   "userChars": 9368,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M152",
+     "minutes": 10,
+     "words": "Ten minutes of slow, seated upper-body movement in time with your breath, kept small and low for your shoulders."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 51,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"Stuck without his chair and not in the humour for arm movements on the couch; was told not at all is fine, so he takes it and leaves Tuesday open without explaining\"}",
+   "ms": 2500,
+   "turns": 1,
+   "usage": {
+    "in": 10192,
+    "cached": 2622,
+    "out": 103,
+    "usd": 0.06314
+   }
+  },
+  {
+   "k": 52,
+   "role": "coach",
+   "text": "No bother, Daniel. Being stuck at home without your chair is enough for one Sunday, so we'll leave the movement for tonight.\n\nTuesday's spin can move if the chair isn't back by then. I hope the repair is quick and the shoulders get some rest this evening.",
+   "ms": 2395,
+   "turns": 1,
+   "usage": {
+    "in": 7199,
+    "cached": 2945,
+    "out": 91,
+    "usd": 0.03643
+   },
+   "userChars": 9729,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 53,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Nothing asked and he already tapped not now; fed up being stuck without the chair, so he leaves the phone down for the evening\"}",
+   "ms": 2255,
+   "turns": 1,
+   "usage": {
+    "in": 10456,
+    "cached": 2622,
+    "out": 88,
+    "usd": 0.06495
+   }
+  },
+  {
+   "k": 54,
+   "role": "coach",
+   "text": "Evening, Daniel. You were stuck at home yesterday with the chair in for repair. Is it back yet, or are you still waiting on it?\n\nIf you're still without it, tomorrow's spin can move to whatever day suits once it's home. Tonight can be something small where you're sitting well supported, or nothing at all.",
+   "ms": 4845,
+   "turns": 1,
+   "usage": {
+    "in": 7332,
+    "cached": 2945,
+    "out": 303,
+    "usd": 0.04174
+   },
+   "userChars": 10088,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 55,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Still waiting on it. Tuesday's off so\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"Second day stuck without the chair and fed up; answers the question flatly, drops the spin he was looking forward to, ignores the offer of something small\"}",
+   "ms": 2625,
+   "turns": 1,
+   "usage": {
+    "in": 10716,
+    "cached": 2622,
+    "out": 110,
+    "usd": 0.06747
+   }
+  },
+  {
+   "k": 56,
+   "role": "coach",
+   "text": "Still no chair, and now the spin's gone with it. That's a rotten start to the week, Daniel. We'll pick a new day for the bike when things settle.\n\nNothing you need to do for me tonight. If you'd like a bit of movement while you're waiting on the repair, tell me and I'll find something short you can do well supported where you are.",
+   "ms": 2905,
+   "turns": 1,
+   "usage": {
+    "in": 7462,
+    "cached": 2945,
+    "out": 109,
+    "usd": 0.0389
+   },
+   "userChars": 10410,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 57,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Not tonight. Sick of the couch\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":5,\"why\":\"Second day without the chair and the spin is gone; turns down the offer flatly, slower than usual, no thanks and no mention of how he is sleeping\"}",
+   "ms": 2785,
+   "turns": 1,
+   "usage": {
+    "in": 11004,
+    "cached": 2622,
+    "out": 109,
+    "usd": 0.06975
+   }
+  },
+  {
+   "k": 58,
+   "role": "coach",
+   "text": "Not tonight, that's grand. Two days on the couch waiting on someone else to fix your chair would make anyone sick of it.\n\nI'll leave you be this evening, Daniel. I hope the chair's home soon, and the bike can wait until it is.",
+   "ms": 2445,
+   "turns": 1,
+   "usage": {
+    "in": 7606,
+    "cached": 2945,
+    "out": 82,
+    "usd": 0.03951
+   },
+   "userChars": 10806,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 59,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Coach signed off and asked nothing; he already said not tonight, still fed up without the chair, so he leaves the phone down\"}",
+   "ms": 2185,
+   "turns": 1,
+   "usage": {
+    "in": 11264,
+    "cached": 2622,
+    "out": 87,
+    "usd": 0.07139
+   }
+  },
+  {
+   "k": 60,
+   "role": "coach",
+   "text": "Evening, Daniel. That's a third day now since the chair went in, and you were already sick of the couch last night. Any word from the repair people?\n\nThere's no spin to think about today, and the bike can go back in once things settle. If you'd like to move a bit this evening, say so and I'll look for something short that's easy on the shoulders. If not, that's fine too.",
+   "ms": 5487,
+   "turns": 1,
+   "usage": {
+    "in": 7733,
+    "cached": 2945,
+    "out": 357,
+    "usd": 0.04603
+   },
+   "userChars": 11143,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 61,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"No word yet. Go on so, something short\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"Third day without the chair and restless; answers the question flatly and takes the offer because he is bored of the couch, not because the coach suggested it\"}",
+   "ms": 2563,
+   "turns": 1,
+   "usage": {
+    "in": 11536,
+    "cached": 2622,
+    "out": 104,
+    "usd": 0.07391
+   }
+  },
+  {
+   "k": 62,
+   "role": "coach",
+   "text": "Still no word, and you're up for something short anyway. Here's five minutes of small, slow arm and upper-body movements, like the ones from your first evening. You found those a bit gentle, but they're short and they do get you moving.\n\nDo it where your back and sides are well supported, on the couch if that's steady enough. Keep your arms low, and stop if any pain gets sharp.",
+   "ms": 5762,
+   "turns": 3,
+   "usage": {
+    "in": 26195,
+    "cached": 19885,
+    "out": 308,
+    "usd": 0.06059
+   },
+   "userChars": 11534,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "Five minutes of small, slow arm and upper-body movements, sitting well supported where you are, within what's comfortable for your shoulders."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Moving more with limited mobility",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "mobility,pain",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Move slowly and gently while seated, with your breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-PA-M122",
+        "practice": "Mindfulness practice",
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "adapted_for": "pain",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Move slowly, walking or wheeling. Notice each push or step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "adapted_for": "mobility"
+       },
+       {
+        "id": "WS-TQ066",
+        "practice": "Seeing pain differently",
+        "what": "Notice a familiar sensation with curiosity, as something that can be safe.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "For known, checked pain only; new pain needs a doctor."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "Five minutes of small, slow arm and upper-body movements, sitting well supported where you are, within what's comfortable for your shoulders."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 63,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"He asked for something short and this is it; remembers it as too gentle but it beats another evening staring at the wall, so he presses play without comment\"}",
+   "ms": 2483,
+   "turns": 1,
+   "usage": {
+    "in": 11900,
+    "cached": 2622,
+    "out": 92,
+    "usd": 0.07658
+   }
+  },
+  {
+   "k": 64,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Still gentle, passed five minutes\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"Same easy session as the first evening, no worse and no better for it; still stuck without the chair, so the rating stays flat and the note is dry\"}",
+   "ms": 2541,
+   "turns": 1,
+   "usage": {
+    "in": 12186,
+    "cached": 2622,
+    "out": 119,
+    "usd": 0.07941
+   }
+  },
+  {
+   "k": 65,
+   "role": "coach",
+   "text": "Still too gentle, but it filled five minutes of a long wait. Once things settle and the chair's home, we can look at something with more to it, and a new day for the bike.\n\nThat's all from me this evening, Daniel. I hope the repair people ring tomorrow.",
+   "ms": 2578,
+   "turns": 1,
+   "usage": {
+    "in": 8176,
+    "cached": 2945,
+    "out": 84,
+    "usd": 0.04411
+   },
+   "userChars": 12328,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 9,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 9,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 66,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"They won't, but grand\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Third day without the chair and no faith in the repair crowd; nothing was asked, so one short dry line and he leaves it there\"}",
+   "ms": 2317,
+   "turns": 1,
+   "usage": {
+    "in": 12460,
+    "cached": 2622,
+    "out": 95,
+    "usd": 0.08112
+   }
+  },
+  {
+   "k": 67,
+   "role": "coach",
+   "text": "You know them better than I do, so I won't hold out for a call tomorrow either. Hope the evening goes easy on you, Daniel, couch and all.",
+   "ms": 2041,
+   "turns": 1,
+   "usage": {
+    "in": 8250,
+    "cached": 2945,
+    "out": 50,
+    "usd": 0.04402
+   },
+   "userChars": 12559,
+   "stateAfter": {
+    "need": "movement",
+    "plan": {
+     "flip": "SF-PHY-05",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M152",
+      "minutes": 10,
+      "a": "yoga-taichi"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ049",
+      "minutes": 5,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 9,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "movement"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "yoga-taichi"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 6,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 9,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "mobility",
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 68,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Another sign-off with nothing asked and he already had the last dry word; still stuck on the couch without the chair, so he leaves the phone down for the evening\"}",
+   "ms": 2451,
+   "turns": 1,
+   "usage": {
+    "in": 12675,
+    "cached": 2622,
+    "out": 96,
+    "usd": 0.08286
+   }
+  }
+ ]
+}

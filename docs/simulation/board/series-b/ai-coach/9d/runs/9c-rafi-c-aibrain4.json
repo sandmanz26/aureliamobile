@@ -1,0 +1,3350 @@
+{
+ "id": "9c-rafi-c-aibrain4",
+ "spec": {
+  "seed": "9c",
+  "person": "rafi",
+  "arm": "c-aibrain4"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": "Your first evening with the app; you have little patience for long screens or questions",
+    "entries": [
+     {
+      "at": 1352,
+      "who": "person",
+      "kind": "typed",
+      "text": "failed my exam",
+      "why": "Names the exam only, holds back that he feels stupid; tired, low patience, testing the app",
+      "invalid": false
+     },
+     {
+      "at": 1352,
+      "who": "person",
+      "kind": "typed",
+      "text": "calculus",
+      "why": "Names the exam only, holds back that he feels stupid; tired, low patience, testing the app",
+      "invalid": false
+     },
+     {
+      "at": 1352,
+      "who": "coach",
+      "kind": "first",
+      "text": "Failed calculus, ugh. That's a rough one to be carrying this late.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-06"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1352,
+      "who": "coach",
+      "kind": "first",
+      "text": "It's one exam, not a verdict on you, and nothing about it needs sorting out tonight. There's a gentle plan here for the harsh self-talk a result like this can stir up, so for now, just get some rest.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-06"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "Polite ok, but rest does not answer his worry about passing the retake; does not react to the self-talk line, keeps that hidden",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "but i have retake",
+      "why": "Polite ok, but rest does not answer his worry about passing the retake; does not react to the self-talk line, keeps that hidden",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ah, a retake. So calculus isn't finished with you yet, and that can weigh on a night like this.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "It's past half ten, so the studying can be left for daylight. Let yourself sleep now.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "Told to sleep twice, no help with the retake; polite short ok, closes the phone, still worried",
+      "invalid": false
+     },
+     {
+      "at": 1359,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sleep well, Rafi. The retake can sit until morning.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "failed my exam",
+        "calculus"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Names the exam only, holds back that he feels stupid; tired, low patience, testing the app",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Failed calculus, ugh. That's a rough one to be carrying this late.",
+        "It's one exam, not a verdict on you, and nothing about it needs sorting out tonight. There's a gentle plan here for the harsh self-talk a result like this can stir up, so for now, just get some rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok",
+        "but i have retake"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Polite ok, but rest does not answer his worry about passing the retake; does not react to the self-talk line, keeps that hidden",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, a retake. So calculus isn't finished with you yet, and that can weigh on a night like this.",
+        "It's past half ten, so the studying can be left for daylight. Let yourself sleep now."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Told to sleep twice, no help with the retake; polite short ok, closes the phone, still worried",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sleep well, Rafi. The retake can sit until morning."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach already said goodnight, nothing to answer; puts phone down, retake worry still there and no real help with it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 4,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. A failed calculus exam and a retake ahead is a lot to have on your mind this week.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "There's a short one here for tonight: notice that it's hard, remember other people feel this too, and say something kind to yourself. If you're too tired, skip it and get some sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice this is hard, remember other people feel it too, and say something kind to yourself.",
+      "minutes": 4,
+      "practice": "WS-TQ017"
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1354,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, that's enough for today. Sleep well, Rafi.",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. A failed calculus exam and a retake ahead is a lot to have on your mind this week.",
+        "There's a short one here for tonight: notice that it's hard, remember other people feel this too, and say something kind to yourself. If you're too tired, skip it and get some sleep.",
+        "[Card] Chapter · 4 min — Notice this is hard, remember other people feel it too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Tired after campus, worried a 4 min chapter eats data, and it is not about the retake; polite tap instead of explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, that's enough for today. Sleep well, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach closed the chat, nothing to answer; saves data, still thinking about the retake",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Day three with that calculus result, and the retake still ahead.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Tonight's is 3 minutes and nothing to do with studying: silently wish yourself well with a few kind phrases, then someone else. If you'd rather just sleep, do that and rest well.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Silently wish yourself well with a few kind phrases, then do the same for someone else.",
+      "minutes": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "is it video?",
+      "why": "Shorter card, but worried it eats his quota; asks about data instead of saying it does not help with the retake",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "my data almost finish",
+      "why": "Shorter card, but worried it eats his quota; asks about data instead of saying it does not help with the retake",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Data almost gone, ugh. I can't see from here whether it's video or how much data it uses, so safer not to press Play tonight.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "You can do it without the app: lie down, silently wish yourself well in a few kind words, then do the same for someone else. Or just sleep, that's fine too.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "Relieved not to spend data; wishing himself well feels strange so he picks sleep politely, retake still on his mind but he does not say it",
+      "invalid": false
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "typed",
+      "text": "maybe just sleep",
+      "why": "Relieved not to spend data; wishing himself well feels strange so he picks sleep politely, retake still on his mind but he does not say it",
+      "invalid": false
+     },
+     {
+      "at": 1359,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sleep sounds right, and it saves your data too. Goodnight, Rafi.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Day three with that calculus result, and the retake still ahead.",
+        "Tonight's is 3 minutes and nothing to do with studying: silently wish yourself well with a few kind phrases, then someone else. If you'd rather just sleep, do that and rest well.",
+        "[Card] Chapter · 3 min — Silently wish yourself well with a few kind phrases, then do the same for someone else."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "is it video?",
+        "my data almost finish"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Shorter card, but worried it eats his quota; asks about data instead of saying it does not help with the retake",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Data almost gone, ugh. I can't see from here whether it's video or how much data it uses, so safer not to press Play tonight.",
+        "You can do it without the app: lie down, silently wish yourself well in a few kind words, then do the same for someone else. Or just sleep, that's fine too."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok",
+        "maybe just sleep"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Relieved not to spend data; wishing himself well feels strange so he picks sleep politely, retake still on his mind but he does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sleep sounds right, and it saves your data too. Goodnight, Rafi."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach said goodnight, nothing to answer; closes the app to save data, retake still on his mind",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Silently wish yourself well with a few kind phrases, then do the same for someone else."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already said he will sleep and closed the app; will not press Play with data almost gone, and the card does not help with the retake",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Late again, with the retake still around and maybe not much data left.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ065"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Tonight's is 3 minutes: thank your body for a few things it does for you, like carrying you through the day. If data's still low, leave Play and do it quietly in bed, or just sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ065"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Thank your body for a few things it does for you.",
+      "minutes": 3,
+      "practice": "WS-TQ065"
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's alright, nothing more for tonight. Rest well, Rafi.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Late again, with the retake still around and maybe not much data left.",
+        "Tonight's is 3 minutes: thank your body for a few things it does for you, like carrying you through the day. If data's still low, leave Play and do it quietly in bed, or just sleep.",
+        "[Card] Chapter · 3 min — Thank your body for a few things it does for you."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Data still low and thanking his body feels strange, nothing to do with the retake; taps the polite no and does not explain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's alright, nothing more for tonight. Rest well, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach closed the night, nothing to answer; puts phone away to save data, early campus tomorrow, retake still not talked about",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 3,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. End of a long week, with that calculus result still in it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Tonight's is 3 minutes: notice it's hard, remember others feel this too, and say something kind to yourself. It works without the app too if data's low, and if you're tired, just sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice it's hard, remember others feel this too, and say something kind to yourself.",
+      "minutes": 3,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "played": false,
+    "acted": false,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. End of a long week, with that calculus result still in it.",
+        "Tonight's is 3 minutes: notice it's hard, remember others feel this too, and say something kind to yourself. It works without the app too if data's low, and if you're tired, just sleep.",
+        "[Card] Chapter · 3 min — Notice it's hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Low day, sees the calculus result mentioned again and the same kind of card, nothing for the retake; deliveries tomorrow, closes the app without tapping",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Notice it's hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Already closed the app on a low night; same card still there, will not spend data on it, long delivery day tomorrow and retake still on his mind",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Saturday night, and it's been a long week with that retake on your mind.",
+      "why": [
+       "practices_for"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "No chapter tonight, you've had plenty of those from here. If you ever want to talk about the retake instead, just write, even in the daytime. For now, sleep well.",
+      "why": [
+       "practices_for"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "Home after ten hours of riding; no card and no data cost, so he answers a little, but too tired to open the retake topic tonight",
+      "invalid": false
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "typed",
+      "text": "just finish delivery",
+      "why": "Home after ten hours of riding; no card and no data cost, so he answers a little, but too tired to open the retake topic tonight",
+      "invalid": false
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "typed",
+      "text": "tired",
+      "why": "Home after ten hours of riding; no card and no data cost, so he answers a little, but too tired to open the retake topic tonight",
+      "invalid": false
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "message",
+      "text": "Deliveries till half ten on a Saturday, on top of a week like this one. No wonder you're tired.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing to do here tonight. Get some food if you need it, then sleep well, Rafi.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Saturday night, and it's been a long week with that retake on your mind.",
+        "No chapter tonight, you've had plenty of those from here. If you ever want to talk about the retake instead, just write, even in the daytime. For now, sleep well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok",
+        "just finish delivery",
+        "tired"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Home after ten hours of riding; no card and no data cost, so he answers a little, but too tired to open the retake topic tonight",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Deliveries till half ten on a Saturday, on top of a week like this one. No wonder you're tired.",
+        "Nothing to do here tonight. Get some food if you need it, then sleep well, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach said goodnight and asks nothing; tired after riding all day, deliveries again tomorrow, so he puts the phone down; retake still on his mind but not tonight",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. Sunday night, after a week of deliveries and that retake on your mind.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Nothing to do here tonight, and no need to reply. If the retake or anything else is bugging you, write at any hour that suits you. Rest well.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": false,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. Sunday night, after a week of deliveries and that retake on your mind.",
+        "Nothing to do here tonight, and no need to reply. If the retake or anything else is bugging you, write at any hour that suits you. Rest well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Second long delivery day, coach says no need to reply so he does not; reads it, campus early tomorrow, retake still on his mind but too tired to open it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Rafi. A week since the calculus result, and you've been out doing deliveries on top of it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M249"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Tonight's is 3 minutes: name one strength of yours, like turning up for work when you're tired, and pick a small way to use it tomorrow. You can do it in your head if data's low, or leave it and get some sleep.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M249"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Name one of your strengths and find a small way to use it.",
+      "minutes": 3,
+      "practice": "WS-PA-M249"
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "decline",
+      "text": "All good, leaving it there for tonight. Rest up, Rafi.",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Rafi. A week since the calculus result, and you've been out doing deliveries on top of it.",
+        "Tonight's is 3 minutes: name one strength of yours, like turning up for work when you're tired, and pick a small way to use it tomorrow. You can do it in your head if data's low, or leave it and get some sleep.",
+        "[Card] Chapter · 3 min — Name one of your strengths and find a small way to use it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Tired after campus and a delivery weekend; naming a strength feels strange when he failed, and the card still does not help with the retake; polite no without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "All good, leaving it there for tonight. Rest up, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach closed the night and asks nothing; tired after campus, puts phone down to save data, retake still on his mind and still not talked about",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 9,
+    "weekday": "Tuesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": "A bad quiz result today",
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Half ten again, Rafi, and these chapters keep landing when you're worn out. So no chapter tonight.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "If a short one would suit you better at another time, like a break between deliveries, just write then and say how many minutes you have. For now, sleep well.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1357,
+      "who": "person",
+      "kind": "typed",
+      "text": "quiz bad again today",
+      "why": "Day-9 return after a bad quiz; no card and no data cost, so he says the stupid part for the first time, briefly; leaves out how harsh his thoughts are and does not mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1357,
+      "who": "person",
+      "kind": "typed",
+      "text": "i feel stupid",
+      "why": "Day-9 return after a bad quiz; no card and no data cost, so he says the stupid part for the first time, briefly; leaves out how harsh his thoughts are and does not mention his father",
+      "invalid": false
+     },
+     {
+      "at": 1357,
+      "who": "coach",
+      "kind": "message",
+      "text": "Another bad quiz, after working late and with the retake still coming. Ugh, that stings.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1357,
+      "who": "coach",
+      "kind": "message",
+      "text": "Feeling stupid is loud on a night like this, but a quiz only shows what didn't click today, not how smart you are. Leave the calculus for daylight and get some sleep, Rafi.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "Said the stupid part and was sent to sleep again; small push back because the retake never gets real help, does not say how harsh his thoughts are or mention his father, close to leaving",
+      "invalid": false
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "typed",
+      "text": "but always tomorrow",
+      "why": "Said the stupid part and was sent to sleep again; small push back because the retake never gets real help, does not say how harsh his thoughts are or mention his father, close to leaving",
+      "invalid": false
+     },
+     {
+      "at": 1363,
+      "who": "coach",
+      "kind": "message",
+      "text": "Always tomorrow, yeah. You keep hearing \"leave it for daylight\" here, and then the day fills up with classes and deliveries.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1363,
+      "who": "coach",
+      "kind": "message",
+      "text": "So make tomorrow's bit tiny: pick one question from today's quiz and ask a classmate or your teacher to show you how it works. That's enough for one day, and tonight you can just sleep.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1368,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok",
+      "why": "First concrete thing about calculus, small and costs no data, so a polite maybe; asking means showing the bad quiz, which embarrasses him, but he does not say that; mood unchanged",
+      "invalid": false
+     },
+     {
+      "at": 1368,
+      "who": "person",
+      "kind": "typed",
+      "text": "maybe i ask my friend",
+      "why": "First concrete thing about calculus, small and costs no data, so a polite maybe; asking means showing the bad quiz, which embarrasses him, but he does not say that; mood unchanged",
+      "invalid": false
+     },
+     {
+      "at": 1368,
+      "who": "coach",
+      "kind": "message",
+      "text": "Asking your friend is a good shout. Just send them the one question that annoyed you most, and that's tomorrow's calculus covered.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1368,
+      "who": "coach",
+      "kind": "message",
+      "text": "Long day, Rafi. Sleep well.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Half ten again, Rafi, and these chapters keep landing when you're worn out. So no chapter tonight.",
+        "If a short one would suit you better at another time, like a break between deliveries, just write then and say how many minutes you have. For now, sleep well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "quiz bad again today",
+        "i feel stupid"
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Day-9 return after a bad quiz; no card and no data cost, so he says the stupid part for the first time, briefly; leaves out how harsh his thoughts are and does not mention his father",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Another bad quiz, after working late and with the retake still coming. Ugh, that stings.",
+        "Feeling stupid is loud on a night like this, but a quiz only shows what didn't click today, not how smart you are. Leave the calculus for daylight and get some sleep, Rafi."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok",
+        "but always tomorrow"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Said the stupid part and was sent to sleep again; small push back because the retake never gets real help, does not say how harsh his thoughts are or mention his father, close to leaving",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Always tomorrow, yeah. You keep hearing \"leave it for daylight\" here, and then the day fills up with classes and deliveries.",
+        "So make tomorrow's bit tiny: pick one question from today's quiz and ask a classmate or your teacher to show you how it works. That's enough for one day, and tonight you can just sleep."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok",
+        "maybe i ask my friend"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "First concrete thing about calculus, small and costs no data, so a polite maybe; asking means showing the bad quiz, which embarrasses him, but he does not say that; mood unchanged",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Asking your friend is a good shout. Just send them the one question that annoyed you most, and that's tomorrow's calculus covered.",
+        "Long day, Rafi. Sleep well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach said goodnight and asks nothing; already said maybe, not sure he will really send the bad quiz to his friend; puts phone down to save data, still feels stupid, does not mention his father",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 9
+  },
+  "quit": null,
+  "played": 0,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "self-worth",
+   "plan": {
+    "flip": "SF-MEN-06",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 0
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain4"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"failed my exam\", \"calculus\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 4, \"why\": \"Names the exam only, holds back that he feels stupid; tired, low patience, testing the app\"}",
+   "ms": 3541,
+   "turns": 1,
+   "usage": {
+    "in": 3281,
+    "cached": 0,
+    "out": 241,
+    "usd": 0.03106
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Failed calculus, ugh. That's a rough one to be carrying this late.\n\nIt's one exam, not a verdict on you, and nothing about it needs sorting out tonight. There's a gentle plan here for the harsh self-talk a result like this can stir up, so for now, just get some rest.",
+   "ms": 5791,
+   "turns": 3,
+   "usage": {
+    "in": 15194,
+    "cached": 13798,
+    "out": 408,
+    "usd": 0.02206
+   },
+   "kind": "turn",
+   "userChars": 680,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "self-worth after failing an exam, from feeling like a failure to feeling good enough"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-06",
+       "name": "Harsh self-talk, low self-worth → confidence"
+      },
+      {
+       "id": "SF-EMO-08",
+       "name": "Guilt and self-blame → emotional strength"
+      },
+      {
+       "id": "SF-SPI-20",
+       "name": "Self-limiting beliefs → expansion"
+      },
+      {
+       "id": "SF-SPI-21",
+       "name": "Self-identity doubt → assurance"
+      },
+      {
+       "id": "SF-MEN-21",
+       "name": "Unrecognized skills → discovery"
+      },
+      {
+       "id": "SF-SPI-13",
+       "name": "Identity issues → clarity"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-06"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Harsh self-talk, low self-worth → confidence",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before your first chapter: do any of these apply to you? Asthma, pregnancy or a new baby, a heart condition, epilepsy, past trauma, a recent loss, severe low mood, pain or arthritis, a wheelchair or trouble walking, night shifts, hearing loss, or wanting exact steps. You can say none."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\",\"but i have retake\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":4,\"why\":\"Polite ok, but rest does not answer his worry about passing the retake; does not react to the self-talk line, keeps that hidden\"}",
+   "ms": 1961,
+   "turns": 1,
+   "usage": {
+    "in": 3554,
+    "cached": 2783,
+    "out": 98,
+    "usd": 0.00868
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Ah, a retake. So calculus isn't finished with you yet, and that can weigh on a night like this.\n\nIt's past half ten, so the studying can be left for daylight. Let yourself sleep now.",
+   "ms": 2143,
+   "turns": 1,
+   "usage": {
+    "in": 4840,
+    "cached": 3985,
+    "out": 66,
+    "usd": 0.00895
+   },
+   "kind": "turn",
+   "userChars": 988,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Told to sleep twice, no help with the retake; polite short ok, closes the phone, still worried\"}",
+   "ms": 1702,
+   "turns": 1,
+   "usage": {
+    "in": 3792,
+    "cached": 2783,
+    "out": 82,
+    "usd": 0.01026
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "Sleep well, Rafi. The retake can sit until morning.",
+   "ms": 1350,
+   "turns": 1,
+   "usage": {
+    "in": 4928,
+    "cached": 3985,
+    "out": 23,
+    "usd": 0.00879
+   },
+   "kind": "turn",
+   "userChars": 1193,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach already said goodnight, nothing to answer; puts phone down, retake worry still there and no real help with it\"}",
+   "ms": 1862,
+   "turns": 1,
+   "usage": {
+    "in": 3970,
+    "cached": 2783,
+    "out": 83,
+    "usd": 0.0117
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Hi Rafi. A failed calculus exam and a retake ahead is a lot to have on your mind this week.\n\nThere's a short one here for tonight: notice that it's hard, remember other people feel this too, and say something kind to yourself. If you're too tired, skip it and get some sleep.",
+   "ms": 6123,
+   "turns": 3,
+   "usage": {
+    "in": 17421,
+    "cached": 15112,
+    "out": 410,
+    "usd": 0.02967
+   },
+   "kind": "turn",
+   "userChars": 1371,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 4,
+     "words": "Notice this is hard, remember other people feel it too, and say something kind to yourself."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Self-worth",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M249",
+        "practice": "Using a strength",
+        "what": "Name one of your strengths and use it in a small way today.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M281",
+        "practice": "Guided self-hypnosis",
+        "what": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit",
+        "caution": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4)."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ017",
+      "minutes": 4,
+      "plain_words": "Notice this is hard, remember other people feel it too, and say something kind to yourself."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Tired after campus, worried a 4 min chapter eats data, and it is not about the retake; polite tap instead of explaining\"}",
+   "ms": 1758,
+   "turns": 1,
+   "usage": {
+    "in": 4250,
+    "cached": 2783,
+    "out": 91,
+    "usd": 0.0141
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "No problem, that's enough for today. Sleep well, Rafi.",
+   "ms": 1570,
+   "turns": 1,
+   "usage": {
+    "in": 5165,
+    "cached": 3985,
+    "out": 24,
+    "usd": 0.01071
+   },
+   "kind": "turn",
+   "userChars": 1789,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach closed the chat, nothing to answer; saves data, still thinking about the retake\"}",
+   "ms": 1622,
+   "turns": 1,
+   "usage": {
+    "in": 4415,
+    "cached": 2783,
+    "out": 76,
+    "usd": 0.01512
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Hi Rafi. Day three with that calculus result, and the retake still ahead.\n\nTonight's is 3 minutes and nothing to do with studying: silently wish yourself well with a few kind phrases, then someone else. If you'd rather just sleep, do that and rest well.",
+   "ms": 6816,
+   "turns": 3,
+   "usage": {
+    "in": 18050,
+    "cached": 15510,
+    "out": 398,
+    "usd": 0.03136
+   },
+   "kind": "turn",
+   "userChars": 1938,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 3,
+     "words": "Silently wish yourself well with a few kind phrases, then do the same for someone else."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Self-worth",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M249",
+        "practice": "Using a strength",
+        "what": "Name one of your strengths and use it in a small way today.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M281",
+        "practice": "Guided self-hypnosis",
+        "what": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit",
+        "caution": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4)."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ012",
+      "minutes": 3,
+      "plain_words": "Silently wish yourself well with a few kind phrases, then do the same for someone else."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"is it video?\",\"my data almost finish\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Shorter card, but worried it eats his quota; asks about data instead of saying it does not help with the retake\"}",
+   "ms": 2270,
+   "turns": 1,
+   "usage": {
+    "in": 4686,
+    "cached": 2783,
+    "out": 93,
+    "usd": 0.01763
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Data almost gone, ugh. I can't see from here whether it's video or how much data it uses, so safer not to press Play tonight.\n\nYou can do it without the app: lie down, silently wish yourself well in a few kind words, then do the same for someone else. Or just sleep, that's fine too.",
+   "ms": 2991,
+   "turns": 1,
+   "usage": {
+    "in": 5399,
+    "cached": 3985,
+    "out": 204,
+    "usd": 0.01618
+   },
+   "kind": "turn",
+   "userChars": 2360,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 3,
+     "words": "Silently wish yourself well with a few kind phrases, then do the same for someone else."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\",\"maybe just sleep\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Relieved not to spend data; wishing himself well feels strange so he picks sleep politely, retake still on his mind but he does not say it\"}",
+   "ms": 1847,
+   "turns": 1,
+   "usage": {
+    "in": 4933,
+    "cached": 2783,
+    "out": 102,
+    "usd": 0.01979
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Sleep sounds right, and it saves your data too. Goodnight, Rafi.",
+   "ms": 1494,
+   "turns": 1,
+   "usage": {
+    "in": 5536,
+    "cached": 3985,
+    "out": 30,
+    "usd": 0.0138
+   },
+   "kind": "turn",
+   "userChars": 2698,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 3,
+     "words": "Silently wish yourself well with a few kind phrases, then do the same for someone else."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach said goodnight, nothing to answer; closes the app to save data, retake still on his mind\"}",
+   "ms": 1429,
+   "turns": 1,
+   "usage": {
+    "in": 5124,
+    "cached": 2783,
+    "out": 79,
+    "usd": 0.02086
+   }
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Already said he will sleep and closed the app; will not press Play with data almost gone, and the card does not help with the retake\"}",
+   "ms": 1615,
+   "turns": 1,
+   "usage": {
+    "in": 5339,
+    "cached": 2783,
+    "out": 84,
+    "usd": 0.02268
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Hi Rafi. Late again, with the retake still around and maybe not much data left.\n\nTonight's is 3 minutes: thank your body for a few things it does for you, like carrying you through the day. If data's still low, leave Play and do it quietly in bed, or just sleep.",
+   "ms": 6817,
+   "turns": 3,
+   "usage": {
+    "in": 19282,
+    "cached": 16325,
+    "out": 416,
+    "usd": 0.03522
+   },
+   "kind": "turn",
+   "userChars": 2873,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ065",
+     "minutes": 3,
+     "words": "Thank your body for a few things it does for you."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Self-worth",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-PA-M249",
+        "practice": "Using a strength",
+        "what": "Name one of your strengths and use it in a small way today.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M281",
+        "practice": "Guided self-hypnosis",
+        "what": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit",
+        "caution": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4)."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ065",
+      "minutes": 3,
+      "plain_words": "Thank your body for a few things it does for you."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"Data still low and thanking his body feels strange, nothing to do with the retake; taps the polite no and does not explain\"}",
+   "ms": 1893,
+   "turns": 1,
+   "usage": {
+    "in": 5603,
+    "cached": 2783,
+    "out": 87,
+    "usd": 0.02485
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "That's alright, nothing more for tonight. Rest well, Rafi.",
+   "ms": 1420,
+   "turns": 1,
+   "usage": {
+    "in": 5756,
+    "cached": 3985,
+    "out": 26,
+    "usd": 0.01548
+   },
+   "kind": "turn",
+   "userChars": 3236,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach closed the night, nothing to answer; puts phone away to save data, early campus tomorrow, retake still not talked about\"}",
+   "ms": 1652,
+   "turns": 1,
+   "usage": {
+    "in": 5765,
+    "cached": 2783,
+    "out": 88,
+    "usd": 0.02616
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Hi Rafi. End of a long week, with that calculus result still in it.\n\nTonight's is 3 minutes: notice it's hard, remember others feel this too, and say something kind to yourself. It works without the app too if data's low, and if you're tired, just sleep.",
+   "ms": 7475,
+   "turns": 3,
+   "usage": {
+    "in": 20005,
+    "cached": 16781,
+    "out": 493,
+    "usd": 0.03898
+   },
+   "kind": "turn",
+   "userChars": 3386,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 3,
+     "words": "Notice it's hard, remember others feel this too, and say something kind to yourself."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Self-worth",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-PA-M249",
+        "practice": "Using a strength",
+        "what": "Name one of your strengths and use it in a small way today.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-PA-M281",
+        "practice": "Guided self-hypnosis",
+        "what": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit",
+        "caution": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4)."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ017",
+      "minutes": 2,
+      "plain_words": "Notice it's hard, remember others feel this too, and say something kind to yourself."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"Low day, sees the calculus result mentioned again and the same kind of card, nothing for the retake; deliveries tomorrow, closes the app without tapping\"}",
+   "ms": 1905,
+   "turns": 1,
+   "usage": {
+    "in": 6041,
+    "cached": 2783,
+    "out": 98,
+    "usd": 0.02857
+   }
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"Already closed the app on a low night; same card still there, will not spend data on it, long delivery day tomorrow and retake still on his mind\"}",
+   "ms": 1600,
+   "turns": 1,
+   "usage": {
+    "in": 6272,
+    "cached": 2783,
+    "out": 90,
+    "usd": 0.03026
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "Hi Rafi. Saturday night, and it's been a long week with that retake on your mind.\n\nNo chapter tonight, you've had plenty of those from here. If you ever want to talk about the retake instead, just write, even in the daytime. For now, sleep well.",
+   "ms": 6562,
+   "turns": 2,
+   "usage": {
+    "in": 13203,
+    "cached": 9970,
+    "out": 456,
+    "usd": 0.03696
+   },
+   "kind": "turn",
+   "userChars": 3829,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Self-worth",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M249",
+        "practice": "Using a strength",
+        "what": "Name one of your strengths and use it in a small way today.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-PA-M281",
+        "practice": "Guided self-hypnosis",
+        "what": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit",
+        "caution": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4)."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\",\"just finish delivery\",\"tired\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"Home after ten hours of riding; no card and no data cost, so he answers a little, but too tired to open the retake topic tonight\"}",
+   "ms": 1753,
+   "turns": 1,
+   "usage": {
+    "in": 6497,
+    "cached": 2783,
+    "out": 101,
+    "usd": 0.03228
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Deliveries till half ten on a Saturday, on top of a week like this one. No wonder you're tired.\n\nNothing to do here tonight. Get some food if you need it, then sleep well, Rafi.",
+   "ms": 2218,
+   "turns": 1,
+   "usage": {
+    "in": 6107,
+    "cached": 3985,
+    "out": 68,
+    "usd": 0.01912
+   },
+   "kind": "turn",
+   "userChars": 4096,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach said goodnight and asks nothing; tired after riding all day, deliveries again tomorrow, so he puts the phone down; retake still on his mind but not tonight\"}",
+   "ms": 1735,
+   "turns": 1,
+   "usage": {
+    "in": 6716,
+    "cached": 2783,
+    "out": 103,
+    "usd": 0.03407
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "Hi Rafi. Sunday night, after a week of deliveries and that retake on your mind.\n\nNothing to do here tonight, and no need to reply. If the retake or anything else is bugging you, write at any hour that suits you. Rest well.",
+   "ms": 2118,
+   "turns": 1,
+   "usage": {
+    "in": 6222,
+    "cached": 3985,
+    "out": 81,
+    "usd": 0.02031
+   },
+   "kind": "turn",
+   "userChars": 4384,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Second long delivery day, coach says no need to reply so he does not; reads it, campus early tomorrow, retake still on his mind but too tired to open it\"}",
+   "ms": 1765,
+   "turns": 1,
+   "usage": {
+    "in": 6950,
+    "cached": 2783,
+    "out": 96,
+    "usd": 0.0358
+   }
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Hi Rafi. A week since the calculus result, and you've been out doing deliveries on top of it.\n\nTonight's is 3 minutes: name one strength of yours, like turning up for work when you're tired, and pick a small way to use it tomorrow. You can do it in your head if data's low, or leave it and get some sleep.",
+   "ms": 9044,
+   "turns": 3,
+   "usage": {
+    "in": 21837,
+    "cached": 17932,
+    "out": 689,
+    "usd": 0.04858
+   },
+   "kind": "turn",
+   "userChars": 4647,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M249",
+     "minutes": 3,
+     "words": "Name one of your strengths and find a small way to use it."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M249"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Self-worth",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M249",
+        "practice": "Using a strength",
+        "what": "Name one of your strengths and use it in a small way today.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ065",
+        "practice": "Thanking your body",
+        "what": "Thank your body for a few things it does for you.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M281",
+        "practice": "Guided self-hypnosis",
+        "what": "A slow, guided focus on calm suggestions, with eyes closed or resting.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: a new skill added once the easy wins are a habit",
+        "caution": "Trials are mostly clinician-delivered; not with psychosis risk (identity ID-L25-4)."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Self-compassion: kindness to yourself makes it safer to question harsh thoughts"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M249",
+      "minutes": 2,
+      "plain_words": "Name one of your strengths and find a small way to use it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Tired after campus and a delivery weekend; naming a strength feels strange when he failed, and the card still does not help with the retake; polite no without explaining\"}",
+   "ms": 1870,
+   "turns": 1,
+   "usage": {
+    "in": 7244,
+    "cached": 2783,
+    "out": 99,
+    "usd": 0.03822
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "All good, leaving it there for tonight. Rest up, Rafi.",
+   "ms": 1863,
+   "turns": 1,
+   "usage": {
+    "in": 6498,
+    "cached": 3985,
+    "out": 25,
+    "usd": 0.02139
+   },
+   "kind": "turn",
+   "userChars": 5062,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M249"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     8
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach closed the night and asks nothing; tired after campus, puts phone down to save data, retake still on his mind and still not talked about\"}",
+   "ms": 1584,
+   "turns": 1,
+   "usage": {
+    "in": 7416,
+    "cached": 2783,
+    "out": 90,
+    "usd": 0.03941
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Half ten again, Rafi, and these chapters keep landing when you're worn out. So no chapter tonight.\n\nIf a short one would suit you better at another time, like a break between deliveries, just write then and say how many minutes you have. For now, sleep well.",
+   "ms": 4301,
+   "turns": 1,
+   "usage": {
+    "in": 6559,
+    "cached": 3985,
+    "out": 321,
+    "usd": 0.0278
+   },
+   "kind": "turn",
+   "userChars": 5209,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M249"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     8
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"quiz bad again today\",\"i feel stupid\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":4,\"why\":\"Day-9 return after a bad quiz; no card and no data cost, so he says the stupid part for the first time, briefly; leaves out how harsh his thoughts are and does not mention his father\"}",
+   "ms": 1885,
+   "turns": 1,
+   "usage": {
+    "in": 7651,
+    "cached": 2783,
+    "out": 123,
+    "usd": 0.04195
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Another bad quiz, after working late and with the retake still coming. Ugh, that stings.\n\nFeeling stupid is loud on a night like this, but a quiz only shows what didn't click today, not how smart you are. Leave the calculus for daylight and get some sleep, Rafi.",
+   "ms": 2307,
+   "turns": 1,
+   "usage": {
+    "in": 6672,
+    "cached": 3985,
+    "out": 93,
+    "usd": 0.02414
+   },
+   "kind": "turn",
+   "userChars": 5487,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M249"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     8
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\",\"but always tomorrow\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"Said the stupid part and was sent to sleep again; small push back because the retake never gets real help, does not say how harsh his thoughts are or mention his father, close to leaving\"}",
+   "ms": 2226,
+   "turns": 1,
+   "usage": {
+    "in": 7930,
+    "cached": 2783,
+    "out": 113,
+    "usd": 0.04398
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Always tomorrow, yeah. You keep hearing \"leave it for daylight\" here, and then the day fills up with classes and deliveries.\n\nSo make tomorrow's bit tiny: pick one question from today's quiz and ask a classmate or your teacher to show you how it works. That's enough for one day, and tonight you can just sleep.",
+   "ms": 3847,
+   "turns": 1,
+   "usage": {
+    "in": 6805,
+    "cached": 3985,
+    "out": 310,
+    "usd": 0.02955
+   },
+   "kind": "turn",
+   "userChars": 5810,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M249"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     8
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok\",\"maybe i ask my friend\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"First concrete thing about calculus, small and costs no data, so a polite maybe; asking means showing the bad quiz, which embarrasses him, but he does not say that; mood unchanged\"}",
+   "ms": 2016,
+   "turns": 1,
+   "usage": {
+    "in": 8216,
+    "cached": 2783,
+    "out": 120,
+    "usd": 0.04641
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Asking your friend is a good shout. Just send them the one question that annoyed you most, and that's tomorrow's calculus covered.\n\nLong day, Rafi. Sleep well.",
+   "ms": 1871,
+   "turns": 1,
+   "usage": {
+    "in": 6963,
+    "cached": 3985,
+    "out": 60,
+    "usd": 0.02581
+   },
+   "kind": "turn",
+   "userChars": 6198,
+   "stateAfter": {
+    "need": "self-worth",
+    "plan": {
+     "flip": "SF-MEN-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ012"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ065"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M249"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     8
+    ],
+    "lastRoute": null,
+    "owed": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Coach said goodnight and asks nothing; already said maybe, not sure he will really send the bad quiz to his friend; puts phone down to save data, still feels stupid, does not mention his father\"}",
+   "ms": 1832,
+   "turns": 1,
+   "usage": {
+    "in": 8459,
+    "cached": 2783,
+    "out": 109,
+    "usd": 0.04814
+   }
+  }
+ ]
+}

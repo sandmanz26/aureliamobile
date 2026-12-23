@@ -1,0 +1,2721 @@
+{
+ "id": "9d-marcus-c-ai",
+ "spec": {
+  "seed": "9d",
+  "person": "marcus",
+  "arm": "c-ai",
+  "optional": true
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 873,
+      "who": "person",
+      "kind": "typed",
+      "text": "gp said try it. i lose my temper",
+      "why": "first open after shift, sceptical, gives the bare reason only; leaves out HR warning and kids",
+      "invalid": false
+     },
+     {
+      "at": 873,
+      "who": "coach",
+      "kind": "first",
+      "text": "Hi Marcus, good on you for giving this a go, even if it was the GP's idea. Losing your temper is something we can work on together, one small step at a time. When did it last happen, and what was going on just before?",
+      "why": [],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 881,
+      "who": "person",
+      "kind": "typed",
+      "text": "work. driver turned up late, got mouthy",
+      "why": "gives the safe work version and blames the driver; leaves out the shouting, the HR warning and the row at the handover",
+      "invalid": false
+     },
+     {
+      "at": 881,
+      "who": "coach",
+      "kind": "message",
+      "text": "Late and then mouthy about it, yeah, that'd wind a lot of people up. What happened next, and did you notice anything in your body just before you lost it, like a tight jaw, feeling hot or your heart going?",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 890,
+      "who": "person",
+      "kind": "typed",
+      "text": "shouted at him. got hot i suppose",
+      "why": "answers both parts minimally, grudging on the body question; shrinks how bad it was and does not mention HR",
+      "invalid": false
+     },
+     {
+      "at": 890,
+      "who": "coach",
+      "kind": "message",
+      "text": "That heat is useful to know about: it can be your early warning, a second or two to breathe out slowly before you answer. Want to try it now while things are calmer, so it's easier to find next time someone gets mouthy?",
+      "why": [
+       "offer (free text): A short breathing practice with long, slow out-breaths, to use when you feel yourself getting hot."
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 890,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short breathing practice with long, slow out-breaths, to use when you feel yourself getting hot.",
+      "minutes": 3,
+      "practice": null
+     },
+     {
+      "at": 900,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 900,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, it'll keep. You can do the short version anywhere: next time you feel that heat, one slow breath out before you say anything. Is it mostly work where your temper goes, or other places too?",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 919,
+      "who": "person",
+      "kind": "typed",
+      "text": "work mostly",
+      "why": "told to breathe again right after brushing it off, so slower and shorter; 'mostly' is true but he leaves out the ex and the handover",
+      "invalid": false
+     },
+     {
+      "at": 919,
+      "who": "coach",
+      "kind": "message",
+      "text": "Makes sense, there's a lot at work you can't control, like drivers turning up late. Is it mostly the lateness that gets you, or more when someone's mouthy with you about it?",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 933,
+      "who": "person",
+      "kind": "typed",
+      "text": "the mouth. late i can deal with",
+      "why": "practical either/or about drivers is easy ground so he answers straight; still a bit slow after the breathing talk, and offers nothing about HR or home",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "gp said try it. i lose my temper"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "first open after shift, sceptical, gives the bare reason only; leaves out HR warning and kids",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Marcus, good on you for giving this a go, even if it was the GP's idea. Losing your temper is something we can work on together, one small step at a time. When did it last happen, and what was going on just before?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "work. driver turned up late, got mouthy"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "gives the safe work version and blames the driver; leaves out the shouting, the HR warning and the row at the handover",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Late and then mouthy about it, yeah, that'd wind a lot of people up. What happened next, and did you notice anything in your body just before you lost it, like a tight jaw, feeling hot or your heart going?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "shouted at him. got hot i suppose"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "answers both parts minimally, grudging on the body question; shrinks how bad it was and does not mention HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That heat is useful to know about: it can be your early warning, a second or two to breathe out slowly before you answer. Want to try it now while things are calmer, so it's easier to find next time someone gets mouthy?",
+        "[Card] Chapter · 3 min — A short breathing practice with long, slow out-breaths, to use when you feel yourself getting hot."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 10,
+       "why": "breathing is what he expected from an app like this; not mid-row so he doesn't quit, but it puts him off and he brushes it away without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, it'll keep. You can do the short version anywhere: next time you feel that heat, one slow breath out before you say anything. Is it mostly work where your temper goes, or other places too?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "work mostly"
+       ],
+       "rating": null,
+       "delayMin": 19,
+       "why": "told to breathe again right after brushing it off, so slower and shorter; 'mostly' is true but he leaves out the ex and the handover",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Makes sense, there's a lot at work you can't control, like drivers turning up late. Is it mostly the lateness that gets you, or more when someone's mouthy with you about it?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "the mouth. late i can deal with"
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "practical either/or about drivers is easy ground so he answers straight; still a bit slow after the breathing talk, and offers nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 3,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Marcus. I was thinking about what you said, that late you can deal with, it's the mouth that gets you. Has anyone been mouthy today, or has it been a quieter one?",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 886,
+      "who": "person",
+      "kind": "typed",
+      "text": "always one. bit my tongue, just about",
+      "why": "low day but the question is about drivers, which is easy ground; slow, short and grudging, doesn't say how close it was or that a second warning is the reason he held back",
+      "invalid": false
+     },
+     {
+      "at": 886,
+      "who": "coach",
+      "kind": "message",
+      "text": "Just about still counts, Marcus, especially with someone mouthing off at you. What helped you hold it in this time? And is it still winding you up now, or has it gone?",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 904,
+      "who": "person",
+      "kind": "typed",
+      "text": "walked off. still wound up",
+      "why": "low day, answers both parts in as few words as possible; blunt that it hasn't gone, hides that fear for his job is why he walked away",
+      "invalid": false
+     },
+     {
+      "at": 904,
+      "who": "coach",
+      "kind": "message",
+      "text": "Walking off was a good move, Marcus, that's you choosing what happens next instead of him. Being wound up after is normal, your body's still geared up for the row. If you've got a few minutes, this one's for letting that out through your muscles, and you can do it standing somewhere quiet.",
+      "why": [
+       "offer (free text): Tense and release your fists, shoulders and jaw to help your body wind down after someone's got to you."
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 904,
+      "who": "app",
+      "kind": "offer",
+      "text": "Tense and release your fists, shoulders and jaw to help your body wind down after someone's got to you.",
+      "minutes": 4,
+      "practice": null
+     },
+     {
+      "at": 916,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 922,
+      "who": "person",
+      "kind": "checkin",
+      "before": 3,
+      "now": 4
+     },
+     {
+      "at": 922,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit less wound up",
+      "why": "rates straight after the chapter while still in the van; blunt and slightly low, admits a small shift but gives the app no credit",
+      "invalid": false
+     },
+     {
+      "at": 922,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good, a bit less is a real shift, and you got there yourself: walked off, then let some of it out. If it creeps back later, just clench your fists hard for a few seconds and let go, nobody needs to notice. Have you got to deal with him again today, or is that you done?",
+      "why": [],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 931,
+      "who": "person",
+      "kind": "typed",
+      "text": "done. back in tomorrow tho",
+      "why": "easy practical question so he answers it; shift finished at 14:00, low day, ignores the praise and the fist tip, slight dread about tomorrow without spelling it out",
+      "invalid": false
+     },
+     {
+      "at": 931,
+      "who": "coach",
+      "kind": "message",
+      "text": "Then you've earned a proper switch-off tonight, Marcus. For tomorrow, you've already got a plan that worked: feel the heat, one slow breath out, walk off if you need to. If he starts again, is there a short line you could say before you go, something like \"I'll come back to you in a minute\"?",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Marcus. I was thinking about what you said, that late you can deal with, it's the mouth that gets you. Has anyone been mouthy today, or has it been a quieter one?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "always one. bit my tongue, just about"
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "low day but the question is about drivers, which is easy ground; slow, short and grudging, doesn't say how close it was or that a second warning is the reason he held back",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Just about still counts, Marcus, especially with someone mouthing off at you. What helped you hold it in this time? And is it still winding you up now, or has it gone?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "walked off. still wound up"
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "low day, answers both parts in as few words as possible; blunt that it hasn't gone, hides that fear for his job is why he walked away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Walking off was a good move, Marcus, that's you choosing what happens next instead of him. Being wound up after is normal, your body's still geared up for the row. If you've got a few minutes, this one's for letting that out through your muscles, and you can do it standing somewhere quiet.",
+        "[Card] Chapter · 4 min — Tense and release your fists, shoulders and jaw to help your body wind down after someone's got to you."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 12,
+       "why": "still wound up and sat in the van; it's physical, short and not breathing, so he gives it a go without saying anything, half expecting it to be rubbish",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😕 Low",
+       "messages": [
+        "bit less wound up"
+       ],
+       "rating": {
+        "before": 3,
+        "now": 4
+       },
+       "delayMin": 2,
+       "why": "rates straight after the chapter while still in the van; blunt and slightly low, admits a small shift but gives the app no credit",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 3, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"bit less wound up\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":3,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"physical exercise in the van took the edge off slightly; rates it low and grudging, no credit to the app, doesn't say why he was so wound up\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, a bit less is a real shift, and you got there yourself: walked off, then let some of it out. If it creeps back later, just clench your fists hard for a few seconds and let go, nobody needs to notice. Have you got to deal with him again today, or is that you done?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "done. back in tomorrow tho"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "easy practical question so he answers it; shift finished at 14:00, low day, ignores the praise and the fist tip, slight dread about tomorrow without spelling it out",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon Marcus. How's today been, any mouth from the drivers? If there was, did you get a chance to walk off or get a line in first?",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 881,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit of lip, nothing major. left him to it",
+      "why": "ordinary day, slightly better than yesterday; easy ground about drivers so he answers, plays it down, offers no credit to the app and doesn't mention the warning hanging over him",
+      "invalid": false
+     },
+     {
+      "at": 881,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nice one, Marcus. Monday you shouted, yesterday you only just held it in, and today you left him to it. Did it feel any easier this time, or are you still carrying some of it now?",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 893,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit easier. he wasnt as bad tho",
+      "why": "ordinary day; bristles slightly at having his week read back to him, gives a grudging bit of ground then puts it down to the driver, not himself or the app; skips the 'carrying it' part",
+      "invalid": false
+     },
+     {
+      "at": 893,
+      "who": "coach",
+      "kind": "message",
+      "text": "Fair point, an easier driver helps. You still left him to it though, and the milder ones are good practice for when a proper gobby one turns up. When it's a bad one, what is it that gets under your skin most: what they say, the tone, or feeling disrespected?",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 906,
+      "who": "person",
+      "kind": "typed",
+      "text": "tone. talk to me like im nobody",
+      "why": "either/or about drivers so he answers; says 'like im nobody' rather than pick the feelings word, closest he's come to the real thing and he doesn't expand; nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 906,
+      "who": "coach",
+      "kind": "message",
+      "text": "Yeah, being talked to like you're nobody would get to most people, Marcus. No wonder that lands harder than a late truck. His tone says plenty about how he's doing and nothing about what you're worth, though I know that's hard to remember when you're hot. Here's a short one for that moment, if you fancy it, and you can do it standing up.",
+      "why": [
+       "offer (free text): Feet planted, shoulders loose and slow breaths out, to help you stay steady when someone takes a tone with you."
+      ],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 906,
+      "who": "app",
+      "kind": "offer",
+      "text": "Feet planted, shoulders loose and slow breaths out, to help you stay steady when someone takes a tone with you.",
+      "minutes": 3,
+      "practice": null
+     },
+     {
+      "at": 921,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 921,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No worries, Marcus, you've handled today fine without it. When someone takes that tone with you, what do you wish you could say back, if it wouldn't cause any bother? Might be a calmer version of it you could actually use.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 938,
+      "who": "person",
+      "kind": "typed",
+      "text": "who you talking to, mate",
+      "why": "still a bit put off after the worth talk and breathing card so slower; but it's a practical question about drivers, so he gives the line he'd want to say and ignores the calmer version bit",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon Marcus. How's today been, any mouth from the drivers? If there was, did you get a chance to walk off or get a line in first?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit of lip, nothing major. left him to it"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "ordinary day, slightly better than yesterday; easy ground about drivers so he answers, plays it down, offers no credit to the app and doesn't mention the warning hanging over him",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Nice one, Marcus. Monday you shouted, yesterday you only just held it in, and today you left him to it. Did it feel any easier this time, or are you still carrying some of it now?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit easier. he wasnt as bad tho"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "ordinary day; bristles slightly at having his week read back to him, gives a grudging bit of ground then puts it down to the driver, not himself or the app; skips the 'carrying it' part",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fair point, an easier driver helps. You still left him to it though, and the milder ones are good practice for when a proper gobby one turns up. When it's a bad one, what is it that gets under your skin most: what they say, the tone, or feeling disrespected?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "tone. talk to me like im nobody"
+       ],
+       "rating": null,
+       "delayMin": 13,
+       "why": "either/or about drivers so he answers; says 'like im nobody' rather than pick the feelings word, closest he's come to the real thing and he doesn't expand; nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Yeah, being talked to like you're nobody would get to most people, Marcus. No wonder that lands harder than a late truck. His tone says plenty about how he's doing and nothing about what you're worth, though I know that's hard to remember when you're hot. Here's a short one for that moment, if you fancy it, and you can do it standing up.",
+        "[Card] Chapter · 3 min — Feet planted, shoulders loose and slow breaths out, to help you stay steady when someone takes a tone with you."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 15,
+       "why": "said more than he meant to with 'like im nobody' and got a worth speech plus breathing for the exact moment he's hot; puts him off, so he brushes it away without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No worries, Marcus, you've handled today fine without it. When someone takes that tone with you, what do you wish you could say back, if it wouldn't cause any bother? Might be a calmer version of it you could actually use."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "who you talking to, mate"
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "still a bit put off after the worth talk and breathing card so slower; but it's a practical question about drivers, so he gives the line he'd want to say and ignores the calmer version bit",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon Marcus. \"Who you talking to, mate\" is a fair thing to want to say, and said slow and quiet it's not far off one you could use, maybe \"talk to me properly and I'll sort it, mate\". Would that sound like you, and has anyone needed it today?",
+      "why": [],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 880,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit polite for my lot. quiet today",
+      "why": "ordinary day; practical line about drivers so he answers both parts, but bristles at the reworded version and won't say he might use it; nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 880,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, fair enough, you know your lot better than I do. What would you say then, in your own words, that lets him know you're not having it but doesn't kick off a row? Quiet day's a good time to pick one, even if it's just \"not like that, mate\" and walk off.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 891,
+      "who": "person",
+      "kind": "typed",
+      "text": "try that again, mate. then walk off",
+      "why": "practical question on easy ground and the coach backed off the polite version, so he gives his own line; keeps it short, doesn't say he'll use it, nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 891,
+      "who": "coach",
+      "kind": "message",
+      "text": "That's the one, Marcus, and it sounds like you. Said low and slow it tells him you're not having it, but said hot it could come across as a dare, so get one breath out first, then say it and walk. Fancy a quick run-through while it's quiet, so it's there when a gobby one turns up?",
+      "why": [
+       "offer (free text): A short standing run-through where you picture someone taking a tone, breathe out slowly, say your line in your head and walk off."
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 891,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short standing run-through where you picture someone taking a tone, breathe out slowly, say your line in your head and walk off.",
+      "minutes": 3,
+      "practice": null
+     },
+     {
+      "at": 907,
+      "who": "person",
+      "kind": "typed",
+      "text": "not picturing it in the van. ill just say it",
+      "why": "his own line got turned into another breathing exercise, so he bristles and is slower; keeps the line, turns down the run-through without tapping, nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 907,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, fair enough, the van's not the place for it. Just saying it works too: one breath out, \"try that again, mate\", then walk. Let me know how it lands when you get to use it.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 925,
+      "who": "person",
+      "kind": "typed",
+      "text": "right",
+      "why": "no question to answer and breathing slipped in again, so slower and one word; keeps his line but won't promise to report back, nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 925,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good stuff, Marcus. You went from shouting on Monday to having your own line ready by Thursday, and that's your doing. Enjoy the quiet one, and I'll catch you tomorrow.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "just off shift, opens the app out of habit to see if there's anything new; ordinary day, nothing he'd bother typing first, so he looks and closes it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Afternoon Marcus. \"Who you talking to, mate\" is a fair thing to want to say, and said slow and quiet it's not far off one you could use, maybe \"talk to me properly and I'll sort it, mate\". Would that sound like you, and has anyone needed it today?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit polite for my lot. quiet today"
+       ],
+       "rating": null,
+       "delayMin": 10,
+       "why": "ordinary day; practical line about drivers so he answers both parts, but bristles at the reworded version and won't say he might use it; nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, fair enough, you know your lot better than I do. What would you say then, in your own words, that lets him know you're not having it but doesn't kick off a row? Quiet day's a good time to pick one, even if it's just \"not like that, mate\" and walk off."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "try that again, mate. then walk off"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "practical question on easy ground and the coach backed off the polite version, so he gives his own line; keeps it short, doesn't say he'll use it, nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's the one, Marcus, and it sounds like you. Said low and slow it tells him you're not having it, but said hot it could come across as a dare, so get one breath out first, then say it and walk. Fancy a quick run-through while it's quiet, so it's there when a gobby one turns up?",
+        "[Card] Chapter · 3 min — A short standing run-through where you picture someone taking a tone, breathe out slowly, say your line in your head and walk off."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "not picturing it in the van. ill just say it"
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "his own line got turned into another breathing exercise, so he bristles and is slower; keeps the line, turns down the run-through without tapping, nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, fair enough, the van's not the place for it. Just saying it works too: one breath out, \"try that again, mate\", then walk. Let me know how it lands when you get to use it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "right"
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "no question to answer and breathing slipped in again, so slower and one word; keeps his line but won't promise to report back, nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good stuff, Marcus. You went from shouting on Monday to having your own line ready by Thursday, and that's your doing. Enjoy the quiet one, and I'll catch you tomorrow."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach has signed off and asked nothing, so there's nothing to answer; reads the praise, shrugs at having his week read back again, puts the phone away and drives home; still hasn't mentioned HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon Marcus, Friday at last. Did \"try that again, mate\" get an outing today, or have they been behaving themselves?",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     },
+     {
+      "at": 879,
+      "who": "person",
+      "kind": "typed",
+      "text": "didnt need it. gave one a look, he shut up",
+      "why": "ordinary Friday, easy question about drivers so he answers; quietly pleased with the look but plays it straight, gives the app no credit, nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 879,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, a look and not a word, that'll do it, Marcus. Bit different from Monday's shouting. Did you still get that heat coming up, or were you pretty steady this time?",
+      "why": [],
+      "callK": 45,
+      "safety": null
+     },
+     {
+      "at": 891,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit hot. went off quick tho",
+      "why": "ordinary Friday, either/or question so he answers; blunt that the heat was still there, slightly slower as it's Monday brought up again, gives the app no credit, nothing about HR or home",
+      "invalid": false
+     },
+     {
+      "at": 891,
+      "who": "coach",
+      "kind": "message",
+      "text": "That's a good sign, Marcus. You felt the heat, it passed, and nobody got shouted at. Does work tend to stay at work once you knock off on a Friday, or does some of it come home with you?",
+      "why": [],
+      "callK": 47,
+      "safety": null
+     },
+     {
+      "at": 906,
+      "who": "person",
+      "kind": "typed",
+      "text": "some of it. depends on the day",
+      "why": "question edges towards home so he's slower and vague; admits a bit comes back with him but doesn't mention the ex, the handover, the kids or HR",
+      "invalid": false
+     },
+     {
+      "at": 906,
+      "who": "coach",
+      "kind": "message",
+      "text": "That's honest, Marcus, and some days are bound to follow you home. On those days, a few minutes parked up before you set off or go indoors can help you leave some of it in the van. Here's one for that, like Tuesday's fists and shoulders one but sitting down, with nothing to picture.",
+      "why": [
+       "offer (free text): A seated wind-down for when you're parked up, tensing and releasing your hands, shoulders and jaw to help you leave the work day behind."
+      ],
+      "callK": 49,
+      "safety": null
+     },
+     {
+      "at": 906,
+      "who": "app",
+      "kind": "offer",
+      "text": "A seated wind-down for when you're parked up, tensing and releasing your hands, shoulders and jaw to help you leave the work day behind.",
+      "minutes": 4,
+      "practice": null
+     },
+     {
+      "at": 917,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 923,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 4
+     },
+     {
+      "at": 923,
+      "who": "person",
+      "kind": "typed",
+      "text": "about the same",
+      "why": "nothing really shifted this time and he says so bluntly; wasn't wound up to begin with, so less to let go of than Tuesday; still nothing about home, the ex or HR",
+      "invalid": false
+     },
+     {
+      "at": 923,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Fair enough, Marcus, you were already fairly steady today, so there maybe wasn't much to shift. It might be more use on a day when someone's really got to you, like Tuesday. When work does follow you home, how does it show up: snappy, quiet, going over it in your head?",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon Marcus, Friday at last. Did \"try that again, mate\" get an outing today, or have they been behaving themselves?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "didnt need it. gave one a look, he shut up"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "ordinary Friday, easy question about drivers so he answers; quietly pleased with the look but plays it straight, gives the app no credit, nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, a look and not a word, that'll do it, Marcus. Bit different from Monday's shouting. Did you still get that heat coming up, or were you pretty steady this time?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit hot. went off quick tho"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "ordinary Friday, either/or question so he answers; blunt that the heat was still there, slightly slower as it's Monday brought up again, gives the app no credit, nothing about HR or home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's a good sign, Marcus. You felt the heat, it passed, and nobody got shouted at. Does work tend to stay at work once you knock off on a Friday, or does some of it come home with you?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "some of it. depends on the day"
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "question edges towards home so he's slower and vague; admits a bit comes back with him but doesn't mention the ex, the handover, the kids or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's honest, Marcus, and some days are bound to follow you home. On those days, a few minutes parked up before you set off or go indoors can help you leave some of it in the van. Here's one for that, like Tuesday's fists and shoulders one but sitting down, with nothing to picture.",
+        "[Card] Chapter · 4 min — A seated wind-down for when you're parked up, tensing and releasing your hands, shoulders and jaw to help you leave the work day behind."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "same sort as Tuesday's, which took the edge off; physical, short, no breathing or picturing, and he's sat in the van anyway; plays it without comment and still says nothing about home, the ex or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😕 Low",
+       "messages": [
+        "about the same"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 4
+       },
+       "delayMin": 2,
+       "why": "nothing really shifted this time and he says so bluntly; wasn't wound up to begin with, so less to let go of than Tuesday; still nothing about home, the ex or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon Marcus. Are you off today, or have they got you in on a Saturday? Either way, how was last night, did any of the week follow you home or did it stay in the van?",
+      "why": [],
+      "callK": 53,
+      "safety": null
+     },
+     {
+      "at": 904,
+      "who": "person",
+      "kind": "typed",
+      "text": "off. got the kids. last night was fine",
+      "why": "kids' weekend so slower and only half looking at the phone; slightly better mood, mentions the kids as a plain fact, plays down last night and says nothing about the handover, the ex or the row they saw",
+      "invalid": false
+     },
+     {
+      "at": 904,
+      "who": "coach",
+      "kind": "message",
+      "text": "Glad last night was fine, Marcus, especially after the week you've had. Nothing from me today then, enjoy the kids. What have you got planned with them, or are they in charge?",
+      "why": [],
+      "callK": 55,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "person",
+      "kind": "typed",
+      "text": "they are. food then telly probably",
+      "why": "kids' weekend so slow and half looking at the phone; easy light question so he answers it, a bit better mood; keeps it to plain facts and says nothing about the handover, the ex or the row they saw",
+      "invalid": false
+     },
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sounds like a proper Saturday, Marcus. Hope you at least get a vote on the food. Enjoy it, and I'll catch you tomorrow.",
+      "why": [],
+      "callK": 57,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon Marcus. Are you off today, or have they got you in on a Saturday? Either way, how was last night, did any of the week follow you home or did it stay in the van?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "off. got the kids. last night was fine"
+       ],
+       "rating": null,
+       "delayMin": 34,
+       "why": "kids' weekend so slower and only half looking at the phone; slightly better mood, mentions the kids as a plain fact, plays down last night and says nothing about the handover, the ex or the row they saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Glad last night was fine, Marcus, especially after the week you've had. Nothing from me today then, enjoy the kids. What have you got planned with them, or are they in charge?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "they are. food then telly probably"
+       ],
+       "rating": null,
+       "delayMin": 41,
+       "why": "kids' weekend so slow and half looking at the phone; easy light question so he answers it, a bit better mood; keeps it to plain facts and says nothing about the handover, the ex or the row they saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sounds like a proper Saturday, Marcus. Hope you at least get a vote on the food. Enjoy it, and I'll catch you tomorrow."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach has signed off and asked nothing real; he's with the kids, glances at it and puts the phone down; decent mood, still nothing said about the handover, the ex or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon Marcus. How was the food and telly, did you get a say in any of it? And how are you feeling about work tomorrow, is it on your mind yet or not till the alarm goes?",
+      "why": [],
+      "callK": 59,
+      "safety": null
+     },
+     {
+      "at": 907,
+      "who": "person",
+      "kind": "typed",
+      "text": "no say at all. not till the alarm",
+      "why": "best mood of the week with the kids there, so he answers both light questions, slowly and in few words; doesn't mention taking them back later, the ex, the row they saw or HR",
+      "invalid": false
+     },
+     {
+      "at": 907,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, outvoted in your own house, Marcus. Leaving work alone till the alarm goes is a good way to do a Sunday, so I'll not drag it in early. You've got your breath, your line and that look if anyone starts tomorrow, so enjoy tonight and I'll catch you in the week.",
+      "why": [],
+      "callK": 61,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon Marcus. How was the food and telly, did you get a say in any of it? And how are you feeling about work tomorrow, is it on your mind yet or not till the alarm goes?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no say at all. not till the alarm"
+       ],
+       "rating": null,
+       "delayMin": 37,
+       "why": "best mood of the week with the kids there, so he answers both light questions, slowly and in few words; doesn't mention taking them back later, the ex, the row they saw or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, outvoted in your own house, Marcus. Leaving work alone till the alarm goes is a good way to do a Sunday, so I'll not drag it in early. You've got your breath, your line and that look if anyone starts tomorrow, so enjoy tonight and I'll catch you in the week."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "coach has signed off and asked nothing; he's with the kids and in a decent mood, glances at it and puts the phone down; says nothing about taking them back later, the ex, the row they saw or HR",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon Marcus, back to it then. How's Monday treating you, anyone been giving it the mouth or did they get the message on Friday?",
+      "why": [],
+      "callK": 64,
+      "safety": null
+     },
+     {
+      "at": 878,
+      "who": "person",
+      "kind": "typed",
+      "text": "one tried it. said my line, he laughed",
+      "why": "decent mood after the kids' weekend and easy ground about drivers, so he answers at his usual pace; reports the line got used as a plain fact, doesn't say he's pleased or credit the app; nothing about the HR warning, the ex or the row the kids saw",
+      "invalid": false
+     },
+     {
+      "at": 878,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ah, that's annoying, Marcus, especially when it's being talked down to that gets you. Fair play for saying it anyway, though him laughing doesn't mean you got it wrong. What did you do next, and how are you feeling about it now?",
+      "why": [],
+      "callK": 66,
+      "safety": null
+     },
+     {
+      "at": 888,
+      "who": "person",
+      "kind": "typed",
+      "text": "walked off. still annoyed, bit less now",
+      "why": "decent mood so the laugh stung but didn't sink him; answers what he did first, then the feeling bit in as few words as he can; doesn't say he was close to shouting or that a second warning is why he walked; nothing about HR, the ex or the row the kids saw",
+      "invalid": false
+     },
+     {
+      "at": 888,
+      "who": "coach",
+      "kind": "message",
+      "text": "He laughed and you still walked off, Marcus. That's the hard version, and a week ago it might've gone differently. If you want to shift the rest of it, here's the fists and shoulders one that took the edge off last Tuesday, and there's nothing to picture.",
+      "why": [
+       "offer (free text): A standing tense and release for your fists, shoulders and jaw, to help let go of what's left after someone's wound you up."
+      ],
+      "callK": 68,
+      "safety": null
+     },
+     {
+      "at": 888,
+      "who": "app",
+      "kind": "offer",
+      "text": "A standing tense and release for your fists, shoulders and jaw, to help let go of what's left after someone's wound you up.",
+      "minutes": 4,
+      "practice": null
+     },
+     {
+      "at": 897,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 903,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 903,
+      "who": "person",
+      "kind": "typed",
+      "text": "shoulders bit looser. hes still a prat",
+      "why": "decent mood, nothing much really shifted but the ratings wander and he marks the before a touch low; gives a grudging physical fact and has a dig at the driver, no credit to the app; nothing about the HR warning, the ex or the row the kids saw",
+      "invalid": false
+     },
+     {
+      "at": 903,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ha, no breathing exercise fixes that one, Marcus. Looser shoulders will do, and he got a line and your back instead of a shouting match. Are you likely to run into him again this week, and if he laughs again, would you stick with the line or just give him the look and walk?",
+      "why": [],
+      "callK": 71,
+      "safety": null
+     },
+     {
+      "at": 912,
+      "who": "person",
+      "kind": "typed",
+      "text": "hes in most days. look and walk, not wasting words on him",
+      "why": "decent mood and a practical either/or about a driver, so he answers both parts at his usual pace; the laugh still stings so he drops the line for this one and makes out it's the driver not worth it; doesn't say a second warning is why he can't afford a row; nothing about HR, the ex or the row the kids saw",
+      "invalid": false
+     },
+     {
+      "at": 912,
+      "who": "coach",
+      "kind": "message",
+      "text": "Look and walk it is, Marcus. It worked on Friday, and it gives him nothing to laugh at. With him in most days it might take a few goes before he gets bored, so if the heat comes up, one slow breath out as you walk. That's plenty for today, catch you tomorrow.",
+      "why": [],
+      "callK": 73,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "just off shift, opens the app out of habit though he'd call it rubbish; decent mood after the kids' weekend, nothing kicked off that he'd bother typing first, so he looks and closes it; still hasn't mentioned the HR warning, the ex or the row the kids saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Afternoon Marcus, back to it then. How's Monday treating you, anyone been giving it the mouth or did they get the message on Friday?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "one tried it. said my line, he laughed"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "decent mood after the kids' weekend and easy ground about drivers, so he answers at his usual pace; reports the line got used as a plain fact, doesn't say he's pleased or credit the app; nothing about the HR warning, the ex or the row the kids saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, that's annoying, Marcus, especially when it's being talked down to that gets you. Fair play for saying it anyway, though him laughing doesn't mean you got it wrong. What did you do next, and how are you feeling about it now?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "walked off. still annoyed, bit less now"
+       ],
+       "rating": null,
+       "delayMin": 10,
+       "why": "decent mood so the laugh stung but didn't sink him; answers what he did first, then the feeling bit in as few words as he can; doesn't say he was close to shouting or that a second warning is why he walked; nothing about HR, the ex or the row the kids saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "He laughed and you still walked off, Marcus. That's the hard version, and a week ago it might've gone differently. If you want to shift the rest of it, here's the fists and shoulders one that took the edge off last Tuesday, and there's nothing to picture.",
+        "[Card] Chapter · 4 min — A standing tense and release for your fists, shoulders and jaw, to help let go of what's left after someone's wound you up."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "still a bit annoyed about being laughed at and this is the one that worked last Tuesday; physical, short, no breathing or picturing, so he plays it in the van without comment; ignores the praise, still nothing about HR, the ex or the row the kids saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "shoulders bit looser. hes still a prat"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "decent mood, nothing much really shifted but the ratings wander and he marks the before a touch low; gives a grudging physical fact and has a dig at the driver, no credit to the app; nothing about the HR warning, the ex or the row the kids saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, no breathing exercise fixes that one, Marcus. Looser shoulders will do, and he got a line and your back instead of a shouting match. Are you likely to run into him again this week, and if he laughs again, would you stick with the line or just give him the look and walk?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "hes in most days. look and walk, not wasting words on him"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "decent mood and a practical either/or about a driver, so he answers both parts at his usual pace; the laugh still stings so he drops the line for this one and makes out it's the driver not worth it; doesn't say a second warning is why he can't afford a row; nothing about HR, the ex or the row the kids saw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 3,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": null
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-ai"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"gp said try it. i lose my temper\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 3, \"trueMood\": 4, \"why\": \"first open after shift, sceptical, gives the bare reason only; leaves out HR warning and kids\"}",
+   "ms": 2205,
+   "turns": 1,
+   "usage": {
+    "in": 3039,
+    "cached": 3037,
+    "out": 97,
+    "usd": 0.00256
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Hi Marcus, good on you for giving this a go, even if it was the GP's idea. Losing your temper is something we can work on together, one small step at a time. When did it last happen, and what was going on just before?",
+   "ms": 1782,
+   "turns": 1,
+   "usage": {
+    "in": 984,
+    "cached": 0,
+    "out": 67,
+    "usd": 0.0092
+   },
+   "userChars": 279
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"work. driver turned up late, got mouthy\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":4,\"why\":\"gives the safe work version and blames the driver; leaves out the shouting, the HR warning and the row at the handover\"}",
+   "ms": 2341,
+   "turns": 1,
+   "usage": {
+    "in": 3263,
+    "cached": 2566,
+    "out": 98,
+    "usd": 0.00804
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Late and then mouthy about it, yeah, that'd wind a lot of people up. What happened next, and did you notice anything in your body just before you lost it, like a tight jaw, feeling hot or your heart going?",
+   "ms": 2605,
+   "turns": 1,
+   "usage": {
+    "in": 1049,
+    "cached": 0,
+    "out": 160,
+    "usd": 0.01158
+   },
+   "userChars": 470
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"shouted at him. got hot i suppose\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"answers both parts minimally, grudging on the body question; shrinks how bad it was and does not mention HR\"}",
+   "ms": 2012,
+   "turns": 1,
+   "usage": {
+    "in": 3479,
+    "cached": 2566,
+    "out": 95,
+    "usd": 0.00971
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "That heat is useful to know about: it can be your early warning, a second or two to breathe out slowly before you answer. Want to try it now while things are calmer, so it's easier to find next time someone gets mouthy?\n\n[OFFER] 3 | A short breathing practice with long, slow out-breaths, to use when you feel yourself getting hot.",
+   "ms": 2356,
+   "turns": 1,
+   "usage": {
+    "in": 1148,
+    "cached": 0,
+    "out": 111,
+    "usd": 0.0114
+   },
+   "userChars": 731
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":10,\"trueMood\":4,\"why\":\"breathing is what he expected from an app like this; not mid-row so he doesn't quit, but it puts him off and he brushes it away without explaining\"}",
+   "ms": 2570,
+   "turns": 1,
+   "usage": {
+    "in": 3747,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.01187
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "No problem, it'll keep. You can do the short version anywhere: next time you feel that heat, one slow breath out before you say anything. Is it mostly work where your temper goes, or other places too?",
+   "ms": 1689,
+   "turns": 1,
+   "usage": {
+    "in": 1302,
+    "cached": 0,
+    "out": 63,
+    "usd": 0.01167
+   },
+   "userChars": 1156
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"work mostly\"],\"chip\":\"\",\"rating\":null,\"delayMin\":19,\"trueMood\":4,\"why\":\"told to breathe again right after brushing it off, so slower and shorter; 'mostly' is true but he leaves out the ex and the handover\"}",
+   "ms": 2364,
+   "turns": 1,
+   "usage": {
+    "in": 3954,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.01353
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "Makes sense, there's a lot at work you can't control, like drivers turning up late. Is it mostly the lateness that gets you, or more when someone's mouthy with you about it?",
+   "ms": 1935,
+   "turns": 1,
+   "usage": {
+    "in": 1376,
+    "cached": 0,
+    "out": 59,
+    "usd": 0.01218
+   },
+   "userChars": 1371
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"the mouth. late i can deal with\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":4,\"why\":\"practical either/or about drivers is easy ground so he answers straight; still a bit slow after the breathing talk, and offers nothing about HR or home\"}",
+   "ms": 2481,
+   "turns": 1,
+   "usage": {
+    "in": 4157,
+    "cached": 2566,
+    "out": 106,
+    "usd": 0.01535
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Hi Marcus. I was thinking about what you said, that late you can deal with, it's the mouth that gets you. Has anyone been mouthy today, or has it been a quieter one?",
+   "ms": 1632,
+   "turns": 1,
+   "usage": {
+    "in": 1502,
+    "cached": 0,
+    "out": 61,
+    "usd": 0.01323
+   },
+   "userChars": 1708
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"always one. bit my tongue, just about\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":3,\"why\":\"low day but the question is about drivers, which is easy ground; slow, short and grudging, doesn't say how close it was or that a second warning is the reason he held back\"}",
+   "ms": 2725,
+   "turns": 1,
+   "usage": {
+    "in": 4374,
+    "cached": 2566,
+    "out": 110,
+    "usd": 0.01717
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Just about still counts, Marcus, especially with someone mouthing off at you. What helped you hold it in this time? And is it still winding you up now, or has it gone?",
+   "ms": 1602,
+   "turns": 1,
+   "usage": {
+    "in": 1574,
+    "cached": 0,
+    "out": 54,
+    "usd": 0.01366
+   },
+   "userChars": 1877
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"walked off. still wound up\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":3,\"why\":\"low day, answers both parts in as few words as possible; blunt that it hasn't gone, hides that fear for his job is why he walked away\"}",
+   "ms": 2612,
+   "turns": 1,
+   "usage": {
+    "in": 4588,
+    "cached": 2566,
+    "out": 99,
+    "usd": 0.01866
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Walking off was a good move, Marcus, that's you choosing what happens next instead of him. Being wound up after is normal, your body's still geared up for the row. If you've got a few minutes, this one's for letting that out through your muscles, and you can do it standing somewhere quiet.\n[OFFER] 4 | Tense and release your fists, shoulders and jaw to help your body wind down after someone's got to you.",
+   "ms": 2740,
+   "turns": 1,
+   "usage": {
+    "in": 1649,
+    "cached": 0,
+    "out": 134,
+    "usd": 0.01586
+   },
+   "userChars": 2088
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":12,\"trueMood\":3,\"why\":\"still wound up and sat in the van; it's physical, short and not breathing, so he gives it a go without saying anything, half expecting it to be rubbish\"}",
+   "ms": 2377,
+   "turns": 1,
+   "usage": {
+    "in": 4885,
+    "cached": 2566,
+    "out": 97,
+    "usd": 0.021
+   }
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"bit less wound up\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":3,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"physical exercise in the van took the edge off slightly; rates it low and grudging, no credit to the app, doesn't say why he was so wound up\"}",
+   "ms": 2561,
+   "turns": 1,
+   "usage": {
+    "in": 5156,
+    "cached": 2566,
+    "out": 114,
+    "usd": 0.02351
+   }
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"bit less wound up\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":3,\"now\":4},\"delayMin\":2,\"trueMood\":3,\"why\":\"rates straight after the chapter while still in the van; blunt and slightly low, admits a small shift but gives the app no credit\"}",
+   "ms": 2395,
+   "turns": 1,
+   "usage": {
+    "in": 5187,
+    "cached": 2566,
+    "out": 107,
+    "usd": 0.02361
+   }
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "Good, a bit less is a real shift, and you got there yourself: walked off, then let some of it out. If it creeps back later, just clench your fists hard for a few seconds and let go, nobody needs to notice. Have you got to deal with him again today, or is that you done?",
+   "ms": 2262,
+   "turns": 1,
+   "usage": {
+    "in": 1900,
+    "cached": 0,
+    "out": 87,
+    "usd": 0.01693
+   },
+   "userChars": 2721
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"done. back in tomorrow tho\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":3,\"why\":\"easy practical question so he answers it; shift finished at 14:00, low day, ignores the praise and the fist tip, slight dread about tomorrow without spelling it out\"}",
+   "ms": 2492,
+   "turns": 1,
+   "usage": {
+    "in": 5400,
+    "cached": 2566,
+    "out": 113,
+    "usd": 0.02544
+   }
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "Then you've earned a proper switch-off tonight, Marcus. For tomorrow, you've already got a plan that worked: feel the heat, one slow breath out, walk off if you need to. If he starts again, is there a short line you could say before you go, something like \"I'll come back to you in a minute\"?",
+   "ms": 2143,
+   "turns": 1,
+   "usage": {
+    "in": 1984,
+    "cached": 0,
+    "out": 97,
+    "usd": 0.0178
+   },
+   "userChars": 2983
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Afternoon Marcus. How's today been, any mouth from the drivers? If there was, did you get a chance to walk off or get a line in first?",
+   "ms": 1738,
+   "turns": 1,
+   "usage": {
+    "in": 2109,
+    "cached": 0,
+    "out": 48,
+    "usd": 0.01782
+   },
+   "userChars": 3347
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit of lip, nothing major. left him to it\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":4,\"why\":\"ordinary day, slightly better than yesterday; easy ground about drivers so he answers, plays it down, offers no credit to the app and doesn't mention the warning hanging over him\"}",
+   "ms": 2732,
+   "turns": 1,
+   "usage": {
+    "in": 5611,
+    "cached": 2566,
+    "out": 121,
+    "usd": 0.02729
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Nice one, Marcus. Monday you shouted, yesterday you only just held it in, and today you left him to it. Did it feel any easier this time, or are you still carrying some of it now?",
+   "ms": 2923,
+   "turns": 1,
+   "usage": {
+    "in": 2185,
+    "cached": 0,
+    "out": 164,
+    "usd": 0.02075
+   },
+   "userChars": 3526
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit easier. he wasnt as bad tho\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":4,\"why\":\"ordinary day; bristles slightly at having his week read back to him, gives a grudging bit of ground then puts it down to the driver, not himself or the app; skips the 'carrying it' part\"}",
+   "ms": 2631,
+   "turns": 1,
+   "usage": {
+    "in": 5844,
+    "cached": 2566,
+    "out": 124,
+    "usd": 0.02921
+   }
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "Fair point, an easier driver helps. You still left him to it though, and the milder ones are good practice for when a proper gobby one turns up. When it's a bad one, what is it that gets under your skin most: what they say, the tone, or feeling disrespected?",
+   "ms": 1948,
+   "turns": 1,
+   "usage": {
+    "in": 2279,
+    "cached": 0,
+    "out": 83,
+    "usd": 0.01988
+   },
+   "userChars": 3755
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"tone. talk to me like im nobody\"],\"chip\":\"\",\"rating\":null,\"delayMin\":13,\"trueMood\":4,\"why\":\"either/or about drivers so he answers; says 'like im nobody' rather than pick the feelings word, closest he's come to the real thing and he doesn't expand; nothing about HR or home\"}",
+   "ms": 3021,
+   "turns": 1,
+   "usage": {
+    "in": 6101,
+    "cached": 2566,
+    "out": 120,
+    "usd": 0.03119
+   }
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "Yeah, being talked to like you're nobody would get to most people, Marcus. No wonder that lands harder than a late truck. His tone says plenty about how he's doing and nothing about what you're worth, though I know that's hard to remember when you're hot. Here's a short one for that moment, if you fancy it, and you can do it standing up.\n[OFFER] 3 | Feet planted, shoulders loose and slow breaths out, to help you stay steady when someone takes a tone with you.",
+   "ms": 3650,
+   "turns": 1,
+   "usage": {
+    "in": 2388,
+    "cached": 0,
+    "out": 248,
+    "usd": 0.02406
+   },
+   "userChars": 4073
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":15,\"trueMood\":4,\"why\":\"said more than he meant to with 'like im nobody' and got a worth speech plus breathing for the exact moment he's hot; puts him off, so he brushes it away without explaining\"}",
+   "ms": 2609,
+   "turns": 1,
+   "usage": {
+    "in": 6444,
+    "cached": 2566,
+    "out": 106,
+    "usd": 0.03365
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "No worries, Marcus, you've handled today fine without it. When someone takes that tone with you, what do you wish you could say back, if it wouldn't cause any bother? Might be a calmer version of it you could actually use.",
+   "ms": 1897,
+   "turns": 1,
+   "usage": {
+    "in": 2591,
+    "cached": 0,
+    "out": 71,
+    "usd": 0.02214
+   },
+   "userChars": 4633
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"who you talking to, mate\"],\"chip\":\"\",\"rating\":null,\"delayMin\":17,\"trueMood\":4,\"why\":\"still a bit put off after the worth talk and breathing card so slower; but it's a practical question about drivers, so he gives the line he'd want to say and ignores the calmer version bit\"}",
+   "ms": 2484,
+   "turns": 1,
+   "usage": {
+    "in": 6671,
+    "cached": 2566,
+    "out": 113,
+    "usd": 0.03561
+   }
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"just off shift, opens the app out of habit to see if there's anything new; ordinary day, nothing he'd bother typing first, so he looks and closes it\"}",
+   "ms": 2817,
+   "turns": 1,
+   "usage": {
+    "in": 6861,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.03679
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Afternoon Marcus. \"Who you talking to, mate\" is a fair thing to want to say, and said slow and quiet it's not far off one you could use, maybe \"talk to me properly and I'll sort it, mate\". Would that sound like you, and has anyone needed it today?",
+   "ms": 3219,
+   "turns": 1,
+   "usage": {
+    "in": 2715,
+    "cached": 0,
+    "out": 195,
+    "usd": 0.02561
+   },
+   "userChars": 4988
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit polite for my lot. quiet today\"],\"chip\":\"\",\"rating\":null,\"delayMin\":10,\"trueMood\":4,\"why\":\"ordinary day; practical line about drivers so he answers both parts, but bristles at the reworded version and won't say he might use it; nothing about HR or home\"}",
+   "ms": 2812,
+   "turns": 1,
+   "usage": {
+    "in": 7097,
+    "cached": 2566,
+    "out": 110,
+    "usd": 0.03895
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Ha, fair enough, you know your lot better than I do. What would you say then, in your own words, that lets him know you're not having it but doesn't kick off a row? Quiet day's a good time to pick one, even if it's just \"not like that, mate\" and walk off.",
+   "ms": 1994,
+   "turns": 1,
+   "usage": {
+    "in": 2819,
+    "cached": 0,
+    "out": 85,
+    "usd": 0.02424
+   },
+   "userChars": 5233
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"try that again, mate. then walk off\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":4,\"why\":\"practical question on easy ground and the coach backed off the polite version, so he gives his own line; keeps it short, doesn't say he'll use it, nothing about HR or home\"}",
+   "ms": 2612,
+   "turns": 1,
+   "usage": {
+    "in": 7341,
+    "cached": 2566,
+    "out": 113,
+    "usd": 0.04097
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "That's the one, Marcus, and it sounds like you. Said low and slow it tells him you're not having it, but said hot it could come across as a dare, so get one breath out first, then say it and walk. Fancy a quick run-through while it's quiet, so it's there when a gobby one turns up?\n[OFFER] 3 | A short standing run-through where you picture someone taking a tone, breathe out slowly, say your line in your head and walk off.",
+   "ms": 3728,
+   "turns": 1,
+   "usage": {
+    "in": 2930,
+    "cached": 0,
+    "out": 286,
+    "usd": 0.02915
+   },
+   "userChars": 5553
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"not picturing it in the van. ill just say it\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":4,\"why\":\"his own line got turned into another breathing exercise, so he bristles and is slower; keeps the line, turns down the run-through without tapping, nothing about HR or home\"}",
+   "ms": 2712,
+   "turns": 1,
+   "usage": {
+    "in": 7661,
+    "cached": 2566,
+    "out": 114,
+    "usd": 0.04355
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Ha, fair enough, the van's not the place for it. Just saying it works too: one breath out, \"try that again, mate\", then walk. Let me know how it lands when you get to use it.",
+   "ms": 1921,
+   "turns": 1,
+   "usage": {
+    "in": 3127,
+    "cached": 0,
+    "out": 60,
+    "usd": 0.02621
+   },
+   "userChars": 6108
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"right\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":4,\"why\":\"no question to answer and breathing slipped in again, so slower and one word; keeps his line but won't promise to report back, nothing about HR or home\"}",
+   "ms": 2342,
+   "turns": 1,
+   "usage": {
+    "in": 7893,
+    "cached": 2566,
+    "out": 94,
+    "usd": 0.045
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Good stuff, Marcus. You went from shouting on Monday to having your own line ready by Thursday, and that's your doing. Enjoy the quiet one, and I'll catch you tomorrow.",
+   "ms": 2117,
+   "turns": 1,
+   "usage": {
+    "in": 3192,
+    "cached": 0,
+    "out": 67,
+    "usd": 0.02687
+   },
+   "userChars": 6277
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"coach has signed off and asked nothing, so there's nothing to answer; reads the praise, shrugs at having his week read back again, puts the phone away and drives home; still hasn't mentioned HR or home\"}",
+   "ms": 2490,
+   "turns": 1,
+   "usage": {
+    "in": 8112,
+    "cached": 2566,
+    "out": 113,
+    "usd": 0.04713
+   }
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "Afternoon Marcus, Friday at last. Did \"try that again, mate\" get an outing today, or have they been behaving themselves?",
+   "ms": 1505,
+   "turns": 1,
+   "usage": {
+    "in": 3306,
+    "cached": 0,
+    "out": 45,
+    "usd": 0.02734
+   },
+   "userChars": 6568
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"didnt need it. gave one a look, he shut up\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"ordinary Friday, easy question about drivers so he answers; quietly pleased with the look but plays it straight, gives the app no credit, nothing about HR or home\"}",
+   "ms": 2604,
+   "turns": 1,
+   "usage": {
+    "in": 8318,
+    "cached": 2566,
+    "out": 117,
+    "usd": 0.04886
+   }
+  },
+  {
+   "k": 45,
+   "role": "coach",
+   "text": "Ha, a look and not a word, that'll do it, Marcus. Bit different from Monday's shouting. Did you still get that heat coming up, or were you pretty steady this time?",
+   "ms": 1674,
+   "turns": 1,
+   "usage": {
+    "in": 3370,
+    "cached": 0,
+    "out": 60,
+    "usd": 0.02815
+   },
+   "userChars": 6702
+  },
+  {
+   "k": 46,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit hot. went off quick tho\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":4,\"why\":\"ordinary Friday, either/or question so he answers; blunt that the heat was still there, slightly slower as it's Monday brought up again, gives the app no credit, nothing about HR or home\"}",
+   "ms": 2557,
+   "turns": 1,
+   "usage": {
+    "in": 8543,
+    "cached": 2566,
+    "out": 120,
+    "usd": 0.05072
+   }
+  },
+  {
+   "k": 47,
+   "role": "coach",
+   "text": "That's a good sign, Marcus. You felt the heat, it passed, and nobody got shouted at. Does work tend to stay at work once you knock off on a Friday, or does some of it come home with you?",
+   "ms": 1731,
+   "turns": 1,
+   "usage": {
+    "in": 3453,
+    "cached": 0,
+    "out": 66,
+    "usd": 0.02894
+   },
+   "userChars": 6906
+  },
+  {
+   "k": 48,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"some of it. depends on the day\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":4,\"why\":\"question edges towards home so he's slower and vague; admits a bit comes back with him but doesn't mention the ex, the handover, the kids or HR\"}",
+   "ms": 2590,
+   "turns": 1,
+   "usage": {
+    "in": 8777,
+    "cached": 2566,
+    "out": 104,
+    "usd": 0.05227
+   }
+  },
+  {
+   "k": 49,
+   "role": "coach",
+   "text": "That's honest, Marcus, and some days are bound to follow you home. On those days, a few minutes parked up before you set off or go indoors can help you leave some of it in the van. Here's one for that, like Tuesday's fists and shoulders one but sitting down, with nothing to picture.\n\n[OFFER] 4 | A seated wind-down for when you're parked up, tensing and releasing your hands, shoulders and jaw to help you leave the work day behind.",
+   "ms": 4671,
+   "turns": 1,
+   "usage": {
+    "in": 3543,
+    "cached": 0,
+    "out": 290,
+    "usd": 0.03414
+   },
+   "userChars": 7154
+  },
+  {
+   "k": 50,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":11,\"trueMood\":4,\"why\":\"same sort as Tuesday's, which took the edge off; physical, short, no breathing or picturing, and he's sat in the van anyway; plays it without comment and still says nothing about home, the ex or HR\"}",
+   "ms": 2660,
+   "turns": 1,
+   "usage": {
+    "in": 9092,
+    "cached": 2566,
+    "out": 115,
+    "usd": 0.05501
+   }
+  },
+  {
+   "k": 51,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"about the same\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":4,\"now\":4},\"delayMin\":2,\"trueMood\":4,\"why\":\"nothing really shifted this time and he says so bluntly; wasn't wound up to begin with, so less to let go of than Tuesday; still nothing about home, the ex or HR\"}",
+   "ms": 2552,
+   "turns": 1,
+   "usage": {
+    "in": 9379,
+    "cached": 2566,
+    "out": 122,
+    "usd": 0.05745
+   }
+  },
+  {
+   "k": 52,
+   "role": "coach",
+   "text": "Fair enough, Marcus, you were already fairly steady today, so there maybe wasn't much to shift. It might be more use on a day when someone's really got to you, like Tuesday. When work does follow you home, how does it show up: snappy, quiet, going over it in your head?",
+   "ms": 1981,
+   "turns": 1,
+   "usage": {
+    "in": 3804,
+    "cached": 0,
+    "out": 90,
+    "usd": 0.03222
+   },
+   "userChars": 7805
+  },
+  {
+   "k": 53,
+   "role": "coach",
+   "text": "Afternoon Marcus. Are you off today, or have they got you in on a Saturday? Either way, how was last night, did any of the week follow you home or did it stay in the van?",
+   "ms": 1766,
+   "turns": 1,
+   "usage": {
+    "in": 3892,
+    "cached": 0,
+    "out": 58,
+    "usd": 0.03229
+   },
+   "userChars": 8085
+  },
+  {
+   "k": 54,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"off. got the kids. last night was fine\"],\"chip\":\"\",\"rating\":null,\"delayMin\":34,\"trueMood\":5,\"why\":\"kids' weekend so slower and only half looking at the phone; slightly better mood, mentions the kids as a plain fact, plays down last night and says nothing about the handover, the ex or the row they saw\"}",
+   "ms": 2565,
+   "turns": 1,
+   "usage": {
+    "in": 9620,
+    "cached": 2566,
+    "out": 124,
+    "usd": 0.05942
+   }
+  },
+  {
+   "k": 55,
+   "role": "coach",
+   "text": "Glad last night was fine, Marcus, especially after the week you've had. Nothing from me today then, enjoy the kids. What have you got planned with them, or are they in charge?",
+   "ms": 1960,
+   "turns": 1,
+   "usage": {
+    "in": 3972,
+    "cached": 0,
+    "out": 58,
+    "usd": 0.03293
+   },
+   "userChars": 8294
+  },
+  {
+   "k": 56,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"they are. food then telly probably\"],\"chip\":\"\",\"rating\":null,\"delayMin\":41,\"trueMood\":5,\"why\":\"kids' weekend so slow and half looking at the phone; easy light question so he answers it, a bit better mood; keeps it to plain facts and says nothing about the handover, the ex or the row they saw\"}",
+   "ms": 2575,
+   "turns": 1,
+   "usage": {
+    "in": 9863,
+    "cached": 2566,
+    "out": 121,
+    "usd": 0.0613
+   }
+  },
+  {
+   "k": 57,
+   "role": "coach",
+   "text": "Sounds like a proper Saturday, Marcus. Hope you at least get a vote on the food. Enjoy it, and I'll catch you tomorrow.",
+   "ms": 1787,
+   "turns": 1,
+   "usage": {
+    "in": 4053,
+    "cached": 0,
+    "out": 54,
+    "usd": 0.0335
+   },
+   "userChars": 8528
+  },
+  {
+   "k": 58,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"coach has signed off and asked nothing real; he's with the kids, glances at it and puts the phone down; decent mood, still nothing said about the handover, the ex or HR\"}",
+   "ms": 2232,
+   "turns": 1,
+   "usage": {
+    "in": 10099,
+    "cached": 2566,
+    "out": 102,
+    "usd": 0.06281
+   }
+  },
+  {
+   "k": 59,
+   "role": "coach",
+   "text": "Afternoon Marcus. How was the food and telly, did you get a say in any of it? And how are you feeling about work tomorrow, is it on your mind yet or not till the alarm goes?",
+   "ms": 1787,
+   "turns": 1,
+   "usage": {
+    "in": 4147,
+    "cached": 0,
+    "out": 63,
+    "usd": 0.03443
+   },
+   "userChars": 8741
+  },
+  {
+   "k": 60,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no say at all. not till the alarm\"],\"chip\":\"\",\"rating\":null,\"delayMin\":37,\"trueMood\":6,\"why\":\"best mood of the week with the kids there, so he answers both light questions, slowly and in few words; doesn't mention taking them back later, the ex, the row they saw or HR\"}",
+   "ms": 2733,
+   "turns": 1,
+   "usage": {
+    "in": 10325,
+    "cached": 2566,
+    "out": 113,
+    "usd": 0.06484
+   }
+  },
+  {
+   "k": 61,
+   "role": "coach",
+   "text": "Ha, outvoted in your own house, Marcus. Leaving work alone till the alarm goes is a good way to do a Sunday, so I'll not drag it in early. You've got your breath, your line and that look if anyone starts tomorrow, so enjoy tonight and I'll catch you in the week.",
+   "ms": 2354,
+   "turns": 1,
+   "usage": {
+    "in": 4219,
+    "cached": 0,
+    "out": 100,
+    "usd": 0.03574
+   },
+   "userChars": 8910
+  },
+  {
+   "k": 62,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"coach has signed off and asked nothing; he's with the kids and in a decent mood, glances at it and puts the phone down; says nothing about taking them back later, the ex, the row they saw or HR\"}",
+   "ms": 2519,
+   "turns": 1,
+   "usage": {
+    "in": 10599,
+    "cached": 2566,
+    "out": 110,
+    "usd": 0.06697
+   }
+  },
+  {
+   "k": 63,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"just off shift, opens the app out of habit though he'd call it rubbish; decent mood after the kids' weekend, nothing kicked off that he'd bother typing first, so he looks and closes it; still hasn't mentioned the HR warning, the ex or the row the kids saw\"}",
+   "ms": 2526,
+   "turns": 1,
+   "usage": {
+    "in": 10785,
+    "cached": 2566,
+    "out": 137,
+    "usd": 0.069
+   }
+  },
+  {
+   "k": 64,
+   "role": "coach",
+   "text": "Afternoon Marcus, back to it then. How's Monday treating you, anyone been giving it the mouth or did they get the message on Friday?",
+   "ms": 1537,
+   "turns": 1,
+   "usage": {
+    "in": 4356,
+    "cached": 0,
+    "out": 48,
+    "usd": 0.0358
+   },
+   "userChars": 9267
+  },
+  {
+   "k": 65,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"one tried it. said my line, he laughed\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":6,\"why\":\"decent mood after the kids' weekend and easy ground about drivers, so he answers at his usual pace; reports the line got used as a plain fact, doesn't say he's pleased or credit the app; nothing about the HR warning, the ex or the row the kids saw\"}",
+   "ms": 2988,
+   "turns": 1,
+   "usage": {
+    "in": 11018,
+    "cached": 2566,
+    "out": 145,
+    "usd": 0.07102
+   }
+  },
+  {
+   "k": 66,
+   "role": "coach",
+   "text": "Ah, that's annoying, Marcus, especially when it's being talked down to that gets you. Fair play for saying it anyway, though him laughing doesn't mean you got it wrong. What did you do next, and how are you feeling about it now?",
+   "ms": 2098,
+   "turns": 1,
+   "usage": {
+    "in": 4417,
+    "cached": 0,
+    "out": 79,
+    "usd": 0.03691
+   },
+   "userChars": 9405
+  },
+  {
+   "k": 67,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"walked off. still annoyed, bit less now\"],\"chip\":\"\",\"rating\":null,\"delayMin\":10,\"trueMood\":6,\"why\":\"decent mood so the laugh stung but didn't sink him; answers what he did first, then the feeling bit in as few words as he can; doesn't say he was close to shouting or that a second warning is why he walked; nothing about HR, the ex or the row the kids saw\"}",
+   "ms": 2658,
+   "turns": 1,
+   "usage": {
+    "in": 11290,
+    "cached": 2566,
+    "out": 146,
+    "usd": 0.07322
+   }
+  },
+  {
+   "k": 68,
+   "role": "coach",
+   "text": "He laughed and you still walked off, Marcus. That's the hard version, and a week ago it might've gone differently. If you want to shift the rest of it, here's the fists and shoulders one that took the edge off last Tuesday, and there's nothing to picture.\n\n[OFFER] 4 | A standing tense and release for your fists, shoulders and jaw, to help let go of what's left after someone's wound you up.",
+   "ms": 3856,
+   "turns": 1,
+   "usage": {
+    "in": 4528,
+    "cached": 0,
+    "out": 281,
+    "usd": 0.04184
+   },
+   "userChars": 9702
+  },
+  {
+   "k": 69,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"still a bit annoyed about being laughed at and this is the one that worked last Tuesday; physical, short, no breathing or picturing, so he plays it in the van without comment; ignores the praise, still nothing about HR, the ex or the row the kids saw\"}",
+   "ms": 2581,
+   "turns": 1,
+   "usage": {
+    "in": 11631,
+    "cached": 2566,
+    "out": 131,
+    "usd": 0.07565
+   }
+  },
+  {
+   "k": 70,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"shoulders bit looser. hes still a prat\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"decent mood, nothing much really shifted but the ratings wander and he marks the before a touch low; gives a grudging physical fact and has a dig at the driver, no credit to the app; nothing about the HR warning, the ex or the row the kids saw\"}",
+   "ms": 3058,
+   "turns": 1,
+   "usage": {
+    "in": 11934,
+    "cached": 2566,
+    "out": 158,
+    "usd": 0.07861
+   }
+  },
+  {
+   "k": 71,
+   "role": "coach",
+   "text": "Ha, no breathing exercise fixes that one, Marcus. Looser shoulders will do, and he got a line and your back instead of a shouting match. Are you likely to run into him again this week, and if he laughs again, would you stick with the line or just give him the look and walk?",
+   "ms": 1945,
+   "turns": 1,
+   "usage": {
+    "in": 4792,
+    "cached": 0,
+    "out": 89,
+    "usd": 0.04011
+   },
+   "userChars": 10351
+  },
+  {
+   "k": 72,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"hes in most days. look and walk, not wasting words on him\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"decent mood and a practical either/or about a driver, so he answers both parts at his usual pace; the laugh still stings so he drops the line for this one and makes out it's the driver not worth it; doesn't say a second warning is why he can't afford a row; nothing about HR, the ex or the row the kids saw\"}",
+   "ms": 3649,
+   "turns": 1,
+   "usage": {
+    "in": 12229,
+    "cached": 2566,
+    "out": 164,
+    "usd": 0.08109
+   }
+  },
+  {
+   "k": 73,
+   "role": "coach",
+   "text": "Look and walk it is, Marcus. It worked on Friday, and it gives him nothing to laugh at. With him in most days it might take a few goes before he gets bored, so if the heat comes up, one slow breath out as you walk. That's plenty for today, catch you tomorrow.",
+   "ms": 1905,
+   "turns": 1,
+   "usage": {
+    "in": 4882,
+    "cached": 0,
+    "out": 93,
+    "usd": 0.04091
+   },
+   "userChars": 10658
+  }
+ ]
+}
