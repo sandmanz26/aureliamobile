@@ -40,8 +40,11 @@ const GROUP_TITLE: Record<string, string> = {
   app: 'How they use the app',
   texting: 'How they text',
   life: 'Daily life',
+  // J469: persona set v2's own groups (a v1 sheet has none of these panels, so its order is unchanged)
+  story: 'Story', identity: 'Who they are', need: 'Need', honesty: 'Honesty', disclosure: 'What they tell, and when', language: 'Language',
+  calendar: 'Week and life events', health: 'Health', sensitive: 'Sensitive topics', roles: 'Edge cases', engine: 'Engine numbers', engagement: 'Engagement', consistency: 'Consistency rules',
 }
-const ORDER = ['now', 'personality', 'ai', 'app', 'texting', 'life']
+const ORDER = ['now', 'story', 'need', 'roles', 'personality', 'ai', 'honesty', 'disclosure', 'app', 'texting', 'language', 'life', 'calendar', 'health', 'sensitive', 'engagement', 'engine', 'identity', 'consistency']
 
 const findStat = (s: PersonaSheet, key: string): Stat | undefined => {
   for (const p of s.panels) for (const x of p.stats) if (x.key === key || x.key.endsWith(`.${key}`)) return x
@@ -71,6 +74,10 @@ function groupSummary(id: string, s: PersonaSheet, parts: Panel[]): string {
     case 'app': return join([val(s, 'readShare') && `reads ${val(s, 'readShare')} of a screen`, val(s, 'waitBudgetS') && `waits ${val(s, 'waitBudgetS')}`, val(s, 'abandonPerFlowStep') && `leaves half-way ${val(s, 'abandonPerFlowStep')}`])
     case 'texting': return join([val(s, 'voice.line'), val(s, 'wordsMedian') && `${val(s, 'wordsMedian')} a message`])
     case 'life': return join([val(s, 'routine')])
+    case 'story': return (val(s, 'backstory') ?? '').split(/(?<=[.!?])\s+/)[0]
+    case 'need': return join([val(s, 'need.family') ?? val(s, 'family'), val(s, 'stated') && `they say ${val(s, 'stated')}`])
+    case 'honesty': return join([val(s, 'honesty.note')])
+    case 'roles': return join([val(s, 'roles.roles')?.split(' · ').map((x) => x.split(':')[0]).join(', ')])
     default: return parts.flatMap((p) => p.stats).slice(0, 2).map((x) => `${x.label} ${x.value}`).join(' · ')
   }
 }
@@ -94,7 +101,8 @@ export function groupsOf(s: PersonaSheet): Group[] {
 export interface Tile { label: string; value: string; help: string }
 export interface Summary { who: string; app: string; talk: string; now: string; tiles: Tile[] }
 
-export function summaryOf(s: PersonaSheet, start: string): Summary {
+/** `extra` (J469, persona set v2): a set that has not been run brings its own tiles and its own "Now" line. */
+export function summaryOf(s: PersonaSheet, start: string, extra?: { tiles?: Tile[]; now?: string; talk?: string }): Summary {
   const now = [s.status.label, val(s, 'reached') && `reached chapter ${val(s, 'reached')}`, val(s, 'played') && `${val(s, 'played')} played`].filter(Boolean).join(', ')
   const app = [
     val(s, 'readShare') && `Reads ${val(s, 'readShare')} of the words on a screen`,
@@ -106,9 +114,9 @@ export function summaryOf(s: PersonaSheet, start: string): Summary {
   return {
     who: `${s.age}, ${s.job.toLowerCase()}. ${start}`,
     app: app ? `${app}.` : 'No app-use file for this persona.',
-    talk,
-    now: `${now}.`,
-    tiles: [
+    talk: extra?.talk ?? talk,
+    now: extra?.now ?? `${now}.`,
+    tiles: extra?.tiles ?? [
       { label: 'Reached', value: val(s, 'reached') ?? '–', help: 'Chapter reached of the plan, in this iteration' },
       { label: 'Mood', value: mood, help: 'After-chapter check-in, first → last, 0–10' },
       { label: 'Trust in AI', value: val(s, 'aiTrust') ?? val(s, 'trust') ?? '–', help: 'How much they believe the coach' },

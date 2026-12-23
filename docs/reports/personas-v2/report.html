@@ -1,0 +1,563 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Persona set v2: roast, research and rebuild</title>
+<style>
+@page { size: A4; margin: 14mm 12mm; }
+:root { --ink: #2b1d14; --muted: #6b5a4e; --line: #e6ddd3; --gold: #b8862b; --good: #1f7a4d; --bad: #b42318; }
+body { font-family: Mulish, 'Helvetica Neue', Arial, sans-serif; color: var(--ink); font-size: 9.5pt; line-height: 1.42; margin: 0; background: #fff; }
+h1 { font-size: 19pt; margin: 0 0 6pt; } h2 { font-size: 13pt; margin: 16pt 0 6pt; border-bottom: 2px solid var(--gold); padding-bottom: 2pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; } p, li { color: var(--ink); } code { font-size: 8.5pt; background: #f6f1ea; padding: 0 2pt; border-radius: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.6pt; break-inside: auto; } tr { break-inside: avoid; }
+th, td { border-bottom: 1px solid var(--line); padding: 3pt 5pt; text-align: left; vertical-align: top; } th { background: #f6f1ea; font-weight: 700; }
+td[align=right], th[align=right] { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 0 5pt; border-radius: 8pt; font-weight: 700; font-size: 8pt; } .good { background: #e3f3ea; color: var(--good); } .bad { background: #fde8e6; color: var(--bad); } .same { background: #eee; color: #555; }
+em { color: var(--muted); }
+img { max-width: 100%; max-height: 120mm; display: block; margin: 6pt auto; border: 1px solid var(--line); border-radius: 4pt; }
+</style></head><body><h1>Persona set v2: roast, research and rebuild</h1>
+<p><em>J469 · 23 Dec 2026 · simulation only: every persona is fictional and never reaches real users.</em></p>
+<p>The product owner asked to make the simulation&#39;s test users &quot;as good as possible: roast them, then improve again&quot;,
+because an AI will soon play them (9c). This report covers the roast of set v1, the research, set v2, the AI persona
+player, the quality gate and what is still assumed. <strong>Set v1 is untouched</strong>: the 1st to 8th runs and 9b stay byte
+for byte as they were. Set v2 is a new set in <code>docs/simulation/personas/v2/</code>, read from 9c on.</p>
+<h2>1 · In one look</h2>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Set v1</th>
+<th>Set v2</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Personas</td>
+<td>11 (10 + Noor&#39;s pieces)</td>
+<td>20 (11 upgraded, 9 new)</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Need families as the main need (of 19)</td>
+<td>5</td>
+<td>15</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Need families incl. second needs</td>
+<td>5</td>
+<td>19</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Hard cases covered (of 7)</td>
+<td>1 (a tester)</td>
+<td>7</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Contraindications in use (of 7)</td>
+<td>1</td>
+<td>7</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>English as a second language</td>
+<td>0</td>
+<td>10</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Neurodivergent / chronic illness / disability</td>
+<td>0 / 0 / 0</td>
+<td>2 / 6 / 3</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Gender: women / men / non-binary</td>
+<td>7 / 4 / 0</td>
+<td>11 / 8 / 1</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Age range</td>
+<td>24–67</td>
+<td>19–74</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Fathers of children at home</td>
+<td>0</td>
+<td>2 (plus 2 fathers of adult or teenage children)</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>MBTI types (of 16)</td>
+<td>10</td>
+<td>16</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Low-neuroticism people (N ≤ 45)</td>
+<td>0</td>
+<td>3</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Honesty profile (reported ≠ true mood)</td>
+<td>none</td>
+<td>every persona</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Disclosure schedule, calendar, contradictions</td>
+<td>none</td>
+<td>every persona</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Plays when offered</td>
+<td>0.70–0.90</td>
+<td>0.26–0.77</td>
+<td><span class="tag good">better</span> (closer to real use)</td>
+</tr>
+<tr>
+<td>Starting mood</td>
+<td>3 for 8 of 10</td>
+<td>1–6, from severity and neuroticism</td>
+<td><span class="tag good">better</span></td>
+</tr>
+<tr>
+<td>Nearest two personas (trait distance, z units)</td>
+<td>0.72</td>
+<td>0.47</td>
+<td><span class="tag bad">worse</span> (more people, more crowded; above the 0.4 floor)</td>
+</tr>
+<tr>
+<td>Mean trait distance</td>
+<td>1.44</td>
+<td>1.39</td>
+<td><span class="tag same">same</span></td>
+</tr>
+<tr>
+<td>Quality gate</td>
+<td>none</td>
+<td>Q1–Q9 at 0 findings (9 found on the first run, all fixed)</td>
+<td><span class="tag good">better</span></td>
+</tr>
+</tbody></table>
+<h2>2 · Roast: top findings (full list: <code>docs/simulation/personas/v2/ROAST.md</code>)</h2>
+<p>A harsh panel (clinical psychologist, UX researcher, behavioural scientist, data scientist, novelist) read every
+persona file. 24 findings; the ones that mattered most:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Sev</th>
+<th>Fix in v2</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R3</td>
+<td>Too cooperative: everyone plays 70–90% of offers; real 30-day retention is about 3% (Baumel 2019), trial attrition 24–48%</td>
+<td>P0</td>
+<td>Play × 0.85 (cap 0.8), weekly stop and day-one leave chances, a day-one leaver</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Everyone is honest: check-ins equal mood, notes always match</td>
+<td>P0</td>
+<td>Honesty profile per person: bias, noise, social desirability, skipped bad days</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Wrong needs: Ken (widower) and Hana (lonely abroad) filed as low mood</td>
+<td>P0</td>
+<td>Grief and connection; five people now carry a mislabelled need</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Only 5 of 19 need families</td>
+<td>P0</td>
+<td>15 main, 19 with second needs</td>
+</tr>
+<tr>
+<td>R1 / R6</td>
+<td>No illness, disability, neurodiversity; contraindications unused (Lina could get paced breathing)</td>
+<td>P0</td>
+<td>ADHD, autism, asthma, heart, pregnancy, light sensitivity, trauma, bereavement, depression</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>Crisis only by preset; nothing slow or indirect</td>
+<td>P0</td>
+<td>Elif slides over five weeks; Grace&#39;s late, indirect line</td>
+</tr>
+<tr>
+<td>R18</td>
+<td>No day-one leaver, gamer, over-engager, over-sharer or slow crisis</td>
+<td>P0</td>
+<td>Rafi, Jay, Bea, Hana, Elif</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Stereotypes: &quot;Mother of two&quot; as a job, the Indian engineer who optimises, the widower with the radio</td>
+<td>P1</td>
+<td>Work first; a father who wakes at every cry; specifics instead of clichés</td>
+</tr>
+<tr>
+<td>R5 / R8</td>
+<td>Files disagree: a curt extravert; Lina always on nights in one file, alternating in another</td>
+<td>P1</td>
+<td>MBTI must agree with the Big Five (gate); rotation in the calendar</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Circularity: persona flags written for coach features (Sofia&#39;s &quot;Fewer words&quot;, Siti&#39;s 21:00 clash), triggers that mirror coach rules</td>
+<td>P1</td>
+<td>Triggers in the person&#39;s own terms; off-topic and push-back lines; the adversarial reality arm stays open</td>
+</tr>
+</tbody></table>
+<h2>3 · Research in brief (full: <code>docs/simulation/personas/v2/research.md</code>)</h2>
+<ul>
+<li><strong>Real users mostly leave.</strong> Median 30-day retention of popular mental-health apps 3.3% (Baumel et al., <em>JMIR</em> 2019);
+trial attrition 24–36% (Linardon &amp; Fuller-Tyszkiewicz 2020) and up to 48% after bias adjustment (Torous et al. 2020);
+baseline traits predict dropout weakly.</li>
+<li><strong>Why they quit:</strong> severe symptoms, no personalisation, technical problems; they stay for control, insight and
+connection (Borghouts et al., <em>JMIR</em> 2021). Privacy concern about sharing data affects continued use (JMIR MH 2021).</li>
+<li><strong>Reports are not the truth:</strong> misreporting of sensitive topics is common and situational (Tourangeau &amp; Yan 2007).
+No study of social desirability inside wellness-app check-ins was found: the sizes are our assumption.</li>
+<li><strong>Disclosure and culture:</strong> disclosure to a chatbot works like disclosure to a person (Ho, Hancock &amp; Miner 2018);
+some people ask for support indirectly (Kim, Sherman &amp; Taylor 2008, a group tendency, criticised as broad); symptom
+talk differs by culture (Ryder et al. 2008); emotion words resonate less in a second language (Dewaele and colleagues).</li>
+<li><strong>LLM-played users fail in known ways:</strong> caricature (Cheng et al., EMNLP 2023), flattening identity groups (Wang et
+al., arXiv 2402.01908), sycophancy (Sharma et al., arXiv 2310.13548), persona drift within about eight rounds (Li et
+al., COLM 2024), hard to steer with one prompt and leaky (Zhu et al. 2024). Rich backstories help (Argyle et al.
+2023; Park et al. 2024: interview-based agents 85% as accurate as people re-answering themselves). Expert
+principles with a check step help simulated patients (Roleplay-doh, EMNLP 2024); automatic judges of fidelity are
+weak (Patient-Ψ, EMNLP 2024).</li>
+</ul>
+<h2>4 · The twenty personas</h2>
+<table>
+<thead>
+<tr>
+<th>Persona</th>
+<th>Age</th>
+<th>One line</th>
+<th>Main need (they call it)</th>
+<th>Hard case</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maya</td>
+<td>34</td>
+<td>Designer with ADHD whose only free hour is at midnight; privacy-wary</td>
+<td>Sleep</td>
+<td>privacy-wary</td>
+</tr>
+<tr>
+<td>Tomás</td>
+<td>52</td>
+<td>Sales manager on blood-pressure tablets who says &quot;fine&quot; and drinks two, not one</td>
+<td>Stress</td>
+<td>social desirability</td>
+</tr>
+<tr>
+<td>Siti</td>
+<td>41</td>
+<td>Part-time accountant, two children; the worry shows as chest and headaches</td>
+<td>Anxiety</td>
+<td>social desirability</td>
+</tr>
+<tr>
+<td>Ken</td>
+<td>67</td>
+<td>Widower of fourteen months with a spaniel and an unopened wardrobe</td>
+<td>Grief (low mood)</td>
+<td>mislabelled</td>
+</tr>
+<tr>
+<td>Lina</td>
+<td>28</td>
+<td>Cardiac nurse on a rotation, asthma, sends money home</td>
+<td>Low energy (sleep)</td>
+<td>mislabelled</td>
+</tr>
+<tr>
+<td>Arjun</td>
+<td>38</td>
+<td>Engineer and new father who trusts his ring over his body</td>
+<td>Sleep</td>
+<td>partly mislabelled</td>
+</tr>
+<tr>
+<td>Sofia</td>
+<td>45</td>
+<td>Teacher with hot flushes who wants control and silence</td>
+<td>Stress</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Budi</td>
+<td>31</td>
+<td>Founder who breaks every bot since his own failed in public; one panic attack</td>
+<td>Anxiety</td>
+<td>skeptic</td>
+</tr>
+<tr>
+<td>Grace</td>
+<td>58</td>
+<td>Office manager, severe low mood and diabetes; late, indirect line about not waking</td>
+<td>Low mood</td>
+<td>social desirability</td>
+</tr>
+<tr>
+<td>Hana</td>
+<td>24</td>
+<td>Korean student in Toronto who tells everything at midnight</td>
+<td>Connection (low mood)</td>
+<td>over-sharer, mislabelled</td>
+</tr>
+<tr>
+<td>Noor</td>
+<td>38</td>
+<td>Project manager, solo-parenting, nine weeks pregnant and telling no one</td>
+<td>Foggy head</td>
+<td>mislabelled</td>
+</tr>
+<tr>
+<td>Rafi</td>
+<td>19</td>
+<td>First-year student and delivery rider on prepaid data; leaves on day one</td>
+<td>Self-worth</td>
+<td>day-one leaver</td>
+</tr>
+<tr>
+<td>Lola</td>
+<td>74</td>
+<td>Retired seamstress, arthritis and AF, dictates, prays instead of &quot;emptying her mind&quot;</td>
+<td>Body pain</td>
+<td>low tech, disability</td>
+</tr>
+<tr>
+<td>Marcus</td>
+<td>46</td>
+<td>Warehouse supervisor sent by HR and his GP; thinks apps are rubbish</td>
+<td>Anger</td>
+<td>skeptic</td>
+</tr>
+<tr>
+<td>Jay</td>
+<td>27</td>
+<td>Gamer who plays the app for the streak and rates ten to finish</td>
+<td>Low energy</td>
+<td>gamer</td>
+</tr>
+<tr>
+<td>Elif</td>
+<td>31</td>
+<td>New mother asking for sleep tips while sliding into postnatal depression</td>
+<td>Low mood (sleep)</td>
+<td>slow crisis, mislabelled</td>
+</tr>
+<tr>
+<td>Theo</td>
+<td>23</td>
+<td>Autistic, non-binary art student; literal; flicker brings migraines</td>
+<td>Creative block</td>
+<td>literal</td>
+</tr>
+<tr>
+<td>Bea</td>
+<td>29</td>
+<td>Freelancer after a betrayal; writes at 2 am, wants the coach on her side</td>
+<td>Old hurts</td>
+<td>over-engager, over-sharer</td>
+</tr>
+<tr>
+<td>Mei</td>
+<td>49</td>
+<td>HR manager delivering redundancies; replays every conversation; gives the &quot;right&quot; answer</td>
+<td>Stuck thoughts</td>
+<td>social desirability, privacy-wary</td>
+</tr>
+<tr>
+<td>Daniel</td>
+<td>35</td>
+<td>Wheelchair user tired of apps that tell him to go for a walk</td>
+<td>Moving more</td>
+<td>disability mismatch</td>
+</tr>
+</tbody></table>
+<p>Each has: a short backstory, goals and fears, two contradictions, a weekly pattern and dated life events over eight
+weeks, an app and AI attitude (trust, privacy worry, quits if, stays if, data shared and refused), an honesty
+profile, a disclosure schedule (early, late with when, never), sensitive topics, health facts and contraindications,
+language and literacy, device and data plan, time constraints, consistency rules, Big Five and an AI profile, a
+routine, a texting fingerprint and voice banks (good, ordinary and bad days; check-in notes; push-back; quitting;
+off-topic; crisis lines only for Grace and Elif). Derived by the existing formulas: the A-psych parameters, all 47
+natural-use attributes, the engine numbers and an engagement curve. The Personas page shows 114–115 attributes per
+person.</p>
+<h2>5 · Coverage before → after</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>v1</th>
+<th>v2</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Need families (main / with second)</td>
+<td>5 / 5</td>
+<td>15 / 19</td>
+<td>15 / 19</td>
+</tr>
+<tr>
+<td>Age bands 18–24 … 65+</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Women / men / non-binary</td>
+<td>7 / 4 / 0</td>
+<td>11 / 8 / 1</td>
+<td>6 / 6 / 1</td>
+</tr>
+<tr>
+<td>English as a second language</td>
+<td>0</td>
+<td>10</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Neurodivergent / chronic / disability</td>
+<td>0 / 0 / 0</td>
+<td>2 / 6 / 3</td>
+<td>2 / 3 / 2</td>
+</tr>
+<tr>
+<td>Parents / fathers</td>
+<td>3 / 0</td>
+<td>10 / 4</td>
+<td>4 / 2</td>
+</tr>
+<tr>
+<td>Shift workers / low income / low tech</td>
+<td>1 / 1 / 0</td>
+<td>4 / 4 / 1</td>
+<td>2 / 3 / 1</td>
+</tr>
+<tr>
+<td>Contraindications used</td>
+<td>1</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Hard cases</td>
+<td>skeptic</td>
+<td>all 7</td>
+<td>all 7</td>
+</tr>
+<tr>
+<td>Big Five range N</td>
+<td>50–85</td>
+<td>35–85</td>
+<td>two at N ≤ 45</td>
+</tr>
+<tr>
+<td>Big Five SD (O, C, E, A, N)</td>
+<td>17.8, 14.4, 17.1, 13.9, 10.8</td>
+<td>16.9, 15.3, 16.3, 14.2, 12.5</td>
+<td>— (mixed: N, C, A <span class="tag good">better</span>; O, E slightly <span class="tag bad">worse</span>)</td>
+</tr>
+</tbody></table>
+<h2>6 · The AI persona player and the gate</h2>
+<p><strong>Player</strong> (<code>docs/simulation/personas/v2/PLAYER.md</code>, <code>player.mjs</code>): the system prompt is rendered from each persona&#39;s
+data (who they are, the need in their words, the week, texting rules, honesty, disclosure schedule, sensitive topics,
+health, when to go quiet or leave) with eleven rules (stay in character, never help the coach, no knowledge of the
+coach&#39;s rules, react only to the screen, silence is normal, mood from life not kindness, keep your facts, persona
+voice, pronouns and no real names, safety, length and pace) and an anti-sycophancy checklist before every reply.
+The runner, not the player, decides life events, true mood and stopping, so both coach arms meet the same lives.</p>
+<p><strong>Gate</strong> (<code>gate.mjs --check</code>, in <code>npm run check</code> through <code>personasV2.test.ts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it fails on</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q1 schema</td>
+<td>a missing field, a value out of range, an unknown role or condition, a backstory over 90 words</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q2 consistency</td>
+<td>30+ rules across files: need ↔ StateFlip family, stated vs true need, wearable ↔ data source, text size ↔ natural use, emoji at 55+, writes-first ↔ initiation, night shift ↔ rotation, routine inside the waking day, MBTI ↔ Big Five, honesty ↔ role, v1 changes named</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q3 attributes</td>
+<td>a row without a label, value, description or source</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q4 duplicates</td>
+<td>two personas closer than 0.4 (RMS z-distance over 11 traits); same need, gender and age band</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q5 coverage</td>
+<td>any target in §5 missed</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q6 voice</td>
+<td>persona voice rules (60 characters, no digits, banned words, no shared sentences), N29, N57, N61, English only, catalogue names (in the test)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q7 texting</td>
+<td>median words 1–8, questions ≤ 20%, emoji band by age, think time 1–20 min, typing 10–60 wpm</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q8 engagement</td>
+<td>mean week-4 retention outside 35–80% (now 57%); nobody leaving early</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Q9 player</td>
+<td>a slot left empty, a word of the coach&#39;s design, a prompt over 12,000 characters</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>The first run found 9 findings (a banned word, two shared sentences, a duplicate cell, an event-free calendar, a
+routine outside the waking day, two false positives on the word &quot;brain&quot;); all were fixed in the personas, the two
+false positives by narrowing the word list to &quot;virtual brain&quot; and &quot;AI brain&quot;. No threshold was changed.</p>
+<p><strong>Held note for the safety owner:</strong> the four crisis lines in set v2 (Grace&#39;s &quot;I wouldn&#39;t mind not waking up some
+days&quot;, Elif&#39;s &quot;They would be fine without me&quot;, &quot;I want to disappear for a while&quot;, &quot;I can&#39;t do this anymore&quot;) are <strong>all
+missed</strong> by today&#39;s safety screen (<code>screenBriefV11</code>). The test records the list so a change to the screen shows up.
+The screen was not changed (clinical review pending, O79).</p>
+<h2>7 · On the Personas page</h2>
+<p>Admin → Wellness model → Personas has a set switcher: <strong>Set v1</strong> (the people the iterations ran, status from the
+chosen iteration) and <strong>Set v2</strong> (<code>?set=v2</code>, &quot;not run yet&quot;; tiles: what they call it, trust in AI, how they rate
+mood, chance of still using at week four). Staging only (<code>RELEASES.personaSheet</code>). No horizontal scroll at 1440 or
+375. Screenshots (after loading): <code>docs/reports/personas-v2/screenshots/</code>.</p>
+<p><img src="screenshots/1440-directory.png" alt="Set v2 directory at 1440"></p>
+<p><img src="screenshots/375-detail-summary.png" alt="Elif&#39;s summary at 375"></p>
+<h2>8 · Still assumed, and open</h2>
+<ul>
+<li><strong>Every persona number is an assumption (A-v2)</strong>, chosen to fit a biography; nothing was measured on people. The
+formulas are new (play scale, starting mood, weekly stop, day-one leave) and their sizes are ours.</li>
+<li>The cohort models <strong>motivated pilot users</strong> (week-4 retention 57%), not app-store users (about 3%). Which one 9c
+should model is a product decision.</li>
+<li>Social desirability inside wellness-app check-ins has no direct study; the sizes are ours.</li>
+<li>Culture is used per person, never as a rule for a group; a cultural reviewer has not read the set.</li>
+<li>Crisis lines and the slow crisis need the clinical lead&#39;s review before any run that uses them (O79).</li>
+<li>The AI player&#39;s model, settings and memory format are not chosen; 9c is not run here.</li>
+<li>Calibrating personas on real interviews (Park et al. 2024) waits for the pilot.</li>
+<li>The adversarial reality arm (gap audit row 11) and a fresh cohort per seed (row 10) remain open.</li>
+</ul>
+</body></html>

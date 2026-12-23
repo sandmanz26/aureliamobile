@@ -7,8 +7,9 @@ import { DEFAULT_ITERATION, ITERATIONS, resolveIterationId, type SimData } from 
 import { buildPersonaSheet, type PersonaSheet, type Stat, type StatusKind } from '../data/simulation/personaSheet'
 import {
   SOURCE_HELP, SOURCE_WORD, compareByGroup, directoryRow, filterRows, groupsOf, sourceKind, summaryOf,
-  type DirectoryRow, type Group, type SortKey,
+  type DirectoryRow, type Group, type SortKey, type Tile,
 } from '../data/simulation/personaDirectory'
+import { SET_V2, V2_FILES, buildPersonaSheetV2, directoryRowV2, startOf, v2Tiles } from '../data/simulation/personasV2'
 
 /**
  * J462 / U355: Personas (Admin → Wellness model → Personas, staging only, RELEASES.personaSheet). Replaces the J460
@@ -131,9 +132,9 @@ function GroupSection({ g, s, open, onToggle, expert }: { g: Group; s: PersonaSh
 }
 
 /** The layered detail: summary, then groups, then (Expert view) every attribute's meaning, key and source. */
-export function PersonaDetail({ sheet, start, expert, setExpert, compare }: { sheet: PersonaSheet; start: string; expert: boolean; setExpert: (v: boolean) => void; compare?: ReactNode }) {
+export function PersonaDetail({ sheet, start, expert, setExpert, compare, extra }: { sheet: PersonaSheet; start: string; expert: boolean; setExpert: (v: boolean) => void; compare?: ReactNode; extra?: { tiles?: Tile[]; now?: string; talk?: string } }) {
   const groups = useMemo(() => groupsOf(sheet), [sheet])
-  const sm = useMemo(() => summaryOf(sheet, start), [sheet, start])
+  const sm = useMemo(() => summaryOf(sheet, start, extra), [sheet, start, extra])
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const isOpen = (id: string) => expert || !!open[id]
   return (
@@ -233,7 +234,7 @@ function Card({ r, onOpen }: { r: DirectoryRow; onOpen: () => void }) {
 }
 
 /** The detail as a sheet over the directory: portalled (a transformed page would otherwise pin it to the page box). */
-function DetailSheet({ children, label, onClose }: { children: ReactNode; label: string; onClose: () => void }) {
+function DetailSheet({ children, label, onClose, note }: { children: ReactNode; label: string; onClose: () => void; note?: string }) {
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     closeRef.current?.focus()
@@ -252,7 +253,7 @@ function DetailSheet({ children, label, onClose }: { children: ReactNode; label:
             <button ref={closeRef} type="button" onClick={onClose} className="u-tap inline-flex items-center gap-4 rounded-full px-8 py-6 text-style-caption text-icon-strong hover:bg-surface-sunken" aria-label="Back to all personas"><X size={18} aria-hidden="true" /> Close</button>
           </div>
           {children}
-          <p className="mt-16 text-style-caption-light text-text-secondary">Every persona is fictional. Nothing here is copied: the numbers are read from persona-psychology.json, natural-use/*.json, the voices, timeline.ts, the iteration file, texting-norms.json and seriesB-report.json.</p>
+          <p className="mt-16 text-style-caption-light text-text-secondary">{note ?? 'Every persona is fictional. Nothing here is copied: the numbers are read from persona-psychology.json, natural-use/*.json, the voices, timeline.ts, the iteration file, texting-norms.json and seriesB-report.json.'}</p>
         </div>
       </div>
     </div>,
@@ -265,6 +266,8 @@ export function SimulationPersonasPage() {
   const set = (k: string, v: string) => setParams((q) => { const n = new URLSearchParams(q); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
   const itId = resolveIterationId(params.get('it') ?? DEFAULT_ITERATION.id)
   const it = ITERATIONS.find((x) => x.id === itId) ?? DEFAULT_ITERATION
+  const personaSet = params.get('set') === 'v2' ? 'v2' : 'v1'
+  const v2 = personaSet === 'v2'
   const pid = params.get('p') ?? ''
   const vs = params.get('vs') ?? ''
   const expert = params.get('expert') === '1'
@@ -282,12 +285,20 @@ export function SimulationPersonasPage() {
   }, [it])
 
   const d = data && data.id === it.id ? data.d : null
-  const sheets = useMemo(() => (d ? d.personas.map((p) => ({ p, s: buildPersonaSheet(p, it) })) : []), [d, it])
-  const rows = useMemo(() => sheets.map(({ p, s }) => directoryRow(p, s)), [sheets])
-  const shown = filterRows(rows, { q, need, status, band }, sort)
+  // J469: set v1 is the people the iterations ran (status from the chosen iteration); set v2 is prepared for 9c on.
+  const sheetsV1 = useMemo(() => (d ? d.personas.map((p) => ({ id: p.id, name: p.name, start: p.start, s: buildPersonaSheet(p, it), row: null as DirectoryRow | null, extra: undefined as undefined | { tiles: Tile[]; now: string; talk: string } })) : []), [d, it])
+  const sheetsV2 = useMemo(() => V2_FILES.map((f) => {
+    const s = buildPersonaSheetV2(f)
+    const talk = s.panels.find((x) => x.id === 'texting')?.stats.find((x) => x.key === 'texting.voice')?.value ?? ''
+    return { id: f.id, name: f.persona.name, start: startOf(f), s, row: directoryRowV2(f, s), extra: { tiles: v2Tiles(f), now: `Not run yet: set v2 is prepared for the 9th iteration on. ${f.persona.v1 ? 'Upgraded from set v1.' : 'New in set v2.'}`, talk } }
+  }), [])
+  const sheets = v2 ? sheetsV2 : sheetsV1
+  const rows = useMemo(() => (v2 ? sheetsV2.map((x) => x.row!) : sheetsV1.map((x) => directoryRow(d!.personas.find((p) => p.id === x.id)!, x.s))), [v2, sheetsV1, sheetsV2, d])
+  const shown = filterRows(rows, { q, need, status: v2 ? '' : status, band }, sort)
   const needs = [...new Set(rows.map((r) => r.need))].sort()
-  const cur = sheets.find((x) => x.p.id === pid)
-  const other = sheets.find((x) => x.p.id === vs)
+  const cur = sheets.find((x) => x.id === pid)
+  const other = sheets.find((x) => x.id === vs)
+  const cov = SET_V2.coverage
 
   return (
     <div className="font-[Mulish,sans-serif]">
@@ -301,26 +312,41 @@ export function SimulationPersonasPage() {
           </Link>
         }
       />
-      <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_minmax(0,1fr)]">
+      <div className="mt-16 flex flex-wrap items-center gap-8" role="group" aria-label="Persona set" data-persona-set={personaSet}>
+        {(['v1', 'v2'] as const).map((k) => (
+          <button key={k} type="button" aria-pressed={personaSet === k} onClick={() => setParams((q2) => { const n = new URLSearchParams(q2); if (k === 'v2') n.set('set', 'v2'); else n.delete('set'); n.delete('p'); n.delete('vs'); return n }, { replace: true })}
+            className={`h-32 rounded-full border px-12 text-style-caption font-semibold ${personaSet === k ? 'border-text-strong bg-text-strong text-text-inverse' : 'border-border-default bg-surface-default text-text-primary hover:bg-surface-sunken'}`} data-set-button={k}>
+            {k === 'v1' ? `Set v1 · ${sheetsV1.length || 10} people, runs 1st–9b` : `Set v2 · ${SET_V2.personas.length} people, from 9c`}
+          </button>
+        ))}
+      </div>
+      {v2 && (
+        <div className="mt-12 rounded-12 bg-surface-sunken p-12 text-style-caption text-text-primary" data-v2-summary>
+          <p><b className="font-semibold text-text-strong">Set v2, prepared, not run.</b> {SET_V2.personas.filter((x) => x.v1).length} people upgraded from v1 and {SET_V2.personas.filter((x) => !x.v1).length} new. Main needs cover {cov.after.primaryFamilies} of 19 need families ({cov.before.primaryFamilies} before), {cov.after.allFamilies} of 19 with second needs. Edge cases: {Object.keys(cov.after.roles).filter((r) => cov.after.roles[r].length).length} of {Object.keys(cov.after.roles).length}. Set v1 is unchanged; the 1st to 8th and 9b keep it.</p>
+        </div>
+      )}
+      <div className={`mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 ${v2 ? 'lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]' : 'lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_minmax(0,1fr)]'}`}>
         <label className="relative flex min-w-0 items-center">
           <span className="sr-only">Search personas</span>
           <Search size={14} aria-hidden="true" className="absolute left-8 text-icon-secondary" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, work, need" className={`${field} w-full pl-28`} data-persona-search />
         </label>
-        <label className="flex min-w-0 flex-col"><span className="sr-only">Iteration</span>
-          <select className={field} value={it.id} onChange={(e) => set('it', e.target.value)} aria-label="Iteration (status)">{ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select>
-        </label>
+        {!v2 && (
+          <label className="flex min-w-0 flex-col"><span className="sr-only">Iteration</span>
+            <select className={field} value={it.id} onChange={(e) => set('it', e.target.value)} aria-label="Iteration (status)">{ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select>
+          </label>
+        )}
         <select className={field} value={need} onChange={(e) => setNeed(e.target.value)} aria-label="Need"><option value="">Any need</option>{needs.map((n) => <option key={n}>{n}</option>)}</select>
-        <select className={field} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option>{(Object.keys(STATUS_WORD) as StatusKind[]).map((k) => <option key={k} value={k}>{STATUS_WORD[k]}</option>)}</select>
+        {!v2 && <select className={field} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option>{(Object.keys(STATUS_WORD) as StatusKind[]).map((k) => <option key={k} value={k}>{STATUS_WORD[k]}</option>)}</select>}
         <select className={field} value={band} onChange={(e) => setBand(e.target.value)} aria-label="Age"><option value="">Any age</option>{['under 30', '30–44', '45+'].map((b) => <option key={b}>{b}</option>)}</select>
         <select className={field} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort"><option value="name">Sort: name</option><option value="age">Sort: age</option><option value="progress">Sort: furthest</option><option value="mood">Sort: mood gained</option></select>
       </div>
 
-      {!d ? (
+      {!v2 && !d ? (
         <p className="mt-16 text-13 text-adm-muted">Loading {it.label}…</p>
       ) : (
         <>
-          <p className="mt-12 text-style-caption text-text-secondary">{shown.length} of {rows.length} personas · status in {it.label}</p>
+          <p className="mt-12 text-style-caption text-text-secondary">{shown.length} of {rows.length} personas · {v2 ? 'set v2, not run yet' : `status in ${it.label}`}</p>
           <ul className="mt-8 grid grid-cols-1 gap-12 sm:grid-cols-2 xl:grid-cols-3" data-persona-directory>
             {shown.map((r) => <Card key={r.id} r={r} onOpen={() => set('p', r.id)} />)}
           </ul>
@@ -328,11 +354,12 @@ export function SimulationPersonasPage() {
       )}
 
       {cur && (
-        <DetailSheet label={`${cur.s.name}: persona`} onClose={() => setParams((q2) => { const n = new URLSearchParams(q2); n.delete('p'); n.delete('vs'); return n }, { replace: true })}>
+        <DetailSheet label={`${cur.s.name}: persona`} note={v2 ? 'Every persona is fictional and lives only in the simulation. Set v2 is read from docs/simulation/personas/v2/generated (built from personas.mjs by build.mjs; derived numbers by the A-psych and natural-use formulas). Not run by any iteration yet.' : undefined} onClose={() => setParams((q2) => { const n = new URLSearchParams(q2); n.delete('p'); n.delete('vs'); return n }, { replace: true })}>
           <PersonaDetail
-            key={cur.p.id}
+            key={`${personaSet}-${cur.id}`}
             sheet={cur.s}
-            start={cur.p.start}
+            start={cur.start}
+            extra={cur.extra}
             expert={expert}
             setExpert={(v) => set('expert', v ? '1' : '')}
             compare={
@@ -340,7 +367,7 @@ export function SimulationPersonasPage() {
                 <label className="flex min-w-0 flex-col gap-2 text-style-caption text-text-secondary sm:max-w-[280px]">Compare with
                   <select className={field} value={vs} onChange={(e) => set('vs', e.target.value)} data-sheet-compare>
                     <option value="">No one</option>
-                    {sheets.filter((x) => x.p.id !== cur.p.id).map((x) => <option key={x.p.id} value={x.p.id}>{x.p.name}</option>)}
+                    {sheets.filter((x) => x.id !== cur.id).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                   </select>
                 </label>
                 {other && <Compare a={cur.s} b={other.s} />}
