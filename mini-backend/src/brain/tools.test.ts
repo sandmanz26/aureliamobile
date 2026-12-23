@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalogue, REPO_ROOT } from '../testing/fixtures.js'
-import { BRAIN_PATHS, loadCatalogue, parseCatalogue } from './catalogue.js'
+import { BRAIN_PATHS, loadBrain, loadCatalogue, parseCatalogue, parseRichCatalogue, toToolsCatalogue } from './catalogue.js'
 import {
   allowedPractices,
   findStateflips,
@@ -31,16 +31,43 @@ describe('catalogue', () => {
     expect(() => parseCatalogue({ ...cat, stateflips: [{ id: 1 }] })).toThrow()
   })
 
-  it('has a path switch for brain v3 and says clearly when it is not built', () => {
-    expect(BRAIN_PATHS.v3).toContain('graph/brain-v3/')
+  it('reads brain v3 and v4 in their richer shape, and keeps v2 as the default', () => {
+    expect(BRAIN_PATHS.v2).toContain('brain-v2/catalogue.json')
+    expect(BRAIN_PATHS.v3).toContain('brain-v3/catalogue.json')
+    expect(BRAIN_PATHS.v4).toBe('docs/prototypes/coach-chat-artifact/catalogue.json')
+    const v3 = loadBrain('v3', REPO_ROOT), v4 = loadBrain('v4', REPO_ROOT)
+    expect(v3.rich?.safetyVersion).toBe('brain-v3-safety/3')
+    expect(v4.rich?.safetyVersion).toBe('brain-v4-safety/1')
+    expect(v4.rich?.proposalsOn).toBe(false)
+    expect(v4.rich?.conditions.length).toBe(15)
+    // v4 rows carry the fit and what a step builds on; every v4 need row has a rung of 1–3.
+    for (const rows of Object.values(v4.rich!.needMap)) for (const row of rows) expect([1, 2, 3]).toContain(row[3])
+    expect(loadBrain('v2', REPO_ROOT).rich).toBeNull()
+  })
+
+  it('turns v3 and v4 into the shape the tools read: the seven contract conditions only, proposals left out by default', () => {
+    const rich = loadBrain('v4', REPO_ROOT).rich!
+    const tools = toToolsCatalogue(rich)
+    const proposed = Object.keys(rich.practices).filter((id) => rich.practices[id].pr)
+    expect(proposed.length).toBe(18)
+    for (const id of proposed) expect(tools.practices[id]).toBeUndefined()
+    expect(Object.keys(toToolsCatalogue(rich, { proposals: true }).practices)).toEqual(expect.arrayContaining(proposed))
+    for (const p of Object.values(tools.practices)) for (const c of p.c) expect(['asthma', 'pregnancy', 'heart', 'epilepsy', 'trauma', 'bereavement', 'depression']).toContain(c)
+    expect(tools.conditions.length).toBe(7)
+    expect(Object.keys(loadCatalogue('v3', REPO_ROOT).needMap)).toContain('postnatal')
+  })
+
+  it('refuses a v4 catalogue with a broken need row, and names the way back when a file is missing', () => {
+    const rich = loadBrain('v4', REPO_ROOT).rich!
+    expect(() => parseRichCatalogue({ ...rich, needMap: { sleep: [['WS-X', 1, 'great', 1]] } })).toThrow()
+    expect(() => parseRichCatalogue({ ...rich, needMap: { sleep: [['WS-X', 1, 'moderate', 4]] } })).toThrow()
     let message = ''
     try {
-      loadCatalogue('v3', REPO_ROOT)
+      loadBrain('v4', '/nonexistent')
     } catch (e) {
       message = (e as Error).message
     }
-    // Either v3 exists and parses, or the error names the path and the way back.
-    if (message) expect(message).toMatch(/BRAIN_VERSION=v2/)
+    expect(message).toMatch(/BRAIN_VERSION=v2/)
   })
 })
 
