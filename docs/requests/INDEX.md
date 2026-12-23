@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J474 | 2026-12-23 | [Iteration 9d: prompt-v3 and brain v4 for the AI + brain coach (exploratory, seven people, two seeds)](J474-9d-prompt-v3-brain-v4.md) | The product owner | U364 |
 | J473 | 2026-12-23 | [AKP brain v4: verified evidence, new practices, clearer scripts, a real ladder, a stronger crisis screen](J473-akp-brain-v4.md) | The product owner | U363 |
 | J472 | 2026-12-23 | [Iteration 9c: personas played by an AI against three coaches (exploratory, n=5)](J472-9c-ai-personas-three-coaches.md) | The product owner | U362 |
 | J471 | 2026-12-23 | [AKP brain v3: two roasts, two rounds of fixes, a persona harness, a versioned safety screen](J471-akp-brain-v3.md) | The product owner | U361 |
