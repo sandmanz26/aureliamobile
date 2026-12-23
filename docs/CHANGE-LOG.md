@@ -18,6 +18,11 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Iterations 9th and 10th: the AI + brain coach with twenty AI-played people (U366, U367, J477, J478)
+
+- U366 / J477: `series-b/ai-coach/9th/`, prompt-v4, `/admin/simulation/9` (staging, `RELEASES.sim9`), `docs/reports/9th/REPORT.md`.
+- U367 / J478: `series-b/ai-coach/10th/`, prompt-v5, `/admin/simulation/10` (staging, `RELEASES.sim10`), two links in the Simulation Board header, `docs/reports/10th/REPORT.md`, `docs/reports/9th-10th/aurelia-simulation-9-10.pdf`. The consumer app and earlier iterations are unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-23 — A short, visual report of the AKP and persona improvements (J476)
 
 - J476: `docs/reports/akp-persona-summary/` (a seven-page PDF with sample chats, and its build script). Documents only. Branches: `web_app`, `admin_cms`.

@@ -188,7 +188,8 @@ describe('Simulation Board progress summary (J437)', () => {
 
   it('next: the iteration after the newest, its rule, and whether it is pre-registered (checked against the folder)', () => {
     const files = readdirSync(resolve(dir, '../../../../docs/simulation/board/series-b/prereg'))
-    const found = files.map((x) => x.match(/^J\d+-iteration(\d+).*\.md$/)).filter(Boolean).map((m) => ({ n: Number(m![1]), file: m![0] }))
+    // The AI-coach track (J477, J478: `-ai.md`) is not a step of the scripted board series; it has its own pages.
+    const found = files.filter((x) => !x.endsWith('-ai.md')).map((x) => x.match(/^J\d+-iteration(\d+).*\.md$/)).filter(Boolean).map((m) => ({ n: Number(m![1]), file: m![0] }))
     expect(found.sort((a, b) => a.n - b.n)).toEqual(PREREGISTERED)
     const nx = nextDigest()
     expect(nx.n).toBe(Math.max(...ns) + 1)

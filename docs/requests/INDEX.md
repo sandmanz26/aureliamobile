@@ -16,6 +16,8 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J478 | 2026-12-23 | [Iteration 10th: it asks before it offers (prompt-v5)](J478-iteration-10th.md) | The product owner | U367 |
+| J477 | 2026-12-23 | [Iteration 9th: AI + brain on prompt-v4, twenty people](J477-iteration-9th.md) | The product owner | U366 |
 | J476 | 2026-12-23 | [A short, visual report of the AKP and persona improvements](J476-akp-persona-summary.md) | The product owner | – |
 | J475 | 2026-12-23 | [Mini backend security hardening: defence in depth, tested, with a threat model and residual risks (not deployed)](J475-mini-backend-security.md) | The product owner | U365 |
 | J474 | 2026-12-23 | [Iteration 9d: prompt-v3 and brain v4 for the AI + brain coach (exploratory, seven people, two seeds)](J474-9d-prompt-v3-brain-v4.md) | The product owner | U364 |
