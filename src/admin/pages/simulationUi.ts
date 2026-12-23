@@ -1,3 +1,5 @@
+import { ChartColumn, Database, Play, Scale, Sigma, SkipForward, type LucideIcon } from 'lucide-react'
+import type { SimTab } from '../data/simulation/simulation'
 import type { Verdict } from '../data/simulation/verdict'
 
 /**
@@ -45,4 +47,24 @@ export const VERDICT_PILL: Record<Verdict, string> = {
   mixed: 'bg-adm-warning/25 text-adm-ink',
   same: 'bg-adm-hover text-adm-ink-2 ring-1 ring-inset ring-adm-line',
   'not-better': 'bg-adm-hover text-adm-ink-2 ring-1 ring-inset ring-adm-line',
+}
+
+export const SIM_CSS = `@keyframes sim-in{from{opacity:0;transform:translateY(6px)}}
+.sim-in{animation:sim-in 260ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){.sim-in{animation:none}}
+.sim-tabs{scrollbar-width:thin}`
+
+export const FRAME_W = 402
+/** The phone is drawn at this share of its real size so the whole device fits a laptop screen (U301). */
+export const PHONE_SCALE = 0.7
+/** The column the scaled phone sits in: the scaled frame plus the 7px bezel on each side. */
+export const PHONE_COL = Math.round(FRAME_W * PHONE_SCALE) + 14
+
+export const TAB_META: Record<SimTab, { label: string; icon: LucideIcon }> = {
+  results: { label: 'Results', icon: ChartColumn },
+  simulation: { label: 'Simulation', icon: Play },
+  learning: { label: 'Learning', icon: Scale },
+  data: { label: 'Data used', icon: Database },
+  next: { label: 'Next iteration', icon: SkipForward },
+  math: { label: 'Loop & math', icon: Sigma },
 }

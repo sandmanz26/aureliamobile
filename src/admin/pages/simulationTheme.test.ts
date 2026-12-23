@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 /** J481: the admin has a dark theme and the consumer tokens do not, so a page mixing them turns white on white. */
 describe('simulation pages use admin colours', () => {
-  const files = readdirSync(__dirname).filter((f) => /^Simulation(9|10|Ai|Iteration).*\.tsx$/.test(f) && !f.includes('.test.'))
+  const files = readdirSync(__dirname).filter((f) => /^Simulation(9|10|Ai|Iteration|Shell).*\.tsx$/.test(f) && !f.includes('.test.'))
   it('finds the iteration pages', () => expect(files.length).toBeGreaterThanOrEqual(6))
   it.each(files)('%s has no consumer colour class', (f) => {
     const src = readFileSync(resolve(__dirname, f), 'utf8')
