@@ -16,12 +16,25 @@
 //
 // Pure apart from the injected store, AI client and clock: no environment
 // variables, no network of its own, no globals.
+//
+// Security layers added in J475 (security/THREAT-MODEL.md):
+// - every string in the request is Unicode-normalised and prototype keys are refused before Zod;
+// - consent is read as the NEWEST row per kind (a withdrawal counts), and ai_processing withdrawn means
+//   the virtual brain answers without any AI call;
+// - the screen runs on the text and on its evasion folds (security/normalize.ts screenHardened);
+// - personal identifiers are masked before the text is stored or sent to the AI (redact.ts scrubPii);
+// - the person's words reach the model as fenced data with reserved markers neutralised (llm/boundary.ts);
+// - every tool call is checked against the allowlist and a strict schema, calls are capped per step and
+//   per turn, and the whole AI part has a deadline;
+// - per-person and global token caps sit beside the USD caps, and a circuit breaker stops calling a
+//   failing provider;
+// - replies pass the output guard (no HTML, links, URLs, internal ids, secrets or prompt leakage);
+// - any unexpected error becomes a problem document with a correlation id and no stack.
 
 import type { ChatTurnResponse } from '../contracts/coach.js'
 import { chatTurnRequest, chatTurnResponse } from '../contracts/coach.js'
 import type { IdKind, ModelTier, Problem } from '../contracts/common.js'
 import { makeProblem } from '../contracts/common.js'
-import { REQUIRED_CONSENTS } from '../contracts/account.js'
 import type { Catalogue } from '../brain/catalogue.js'
 import type { CoachState, PracticeForAi } from '../brain/tools.js'
 import { needIn, noteHealth, runTool, TOOL_DEFS } from '../brain/tools.js'
@@ -29,7 +42,15 @@ import { virtualTurn } from '../brain/virtualBrain.js'
 import type { AiClient, AiMessage } from '../ai/client.js'
 import { AiError, stepWithTimeout } from '../ai/client.js'
 import { costUsd, worstCaseStepUsd } from '../ai/pricing.js'
-import { healthNotesIn, screenText } from '../safety/screen.js'
+import { healthNotesIn } from '../safety/screen.js'
+import { normalizeDeep, screenHardened, UnsafeKeyError } from '../security/normalize.js'
+import { scrubPii } from '../security/redact.js'
+import type { Logger } from '../security/redact.js'
+import { guardToolCall, neutralizeMarkers, toolResultContent, wrapPersonText } from '../llm/boundary.js'
+import { guardOutput } from '../llm/outputGuard.js'
+import { addTokens, checkTokens } from '../llm/budget.js'
+import { currentConsents, requireConsent } from '../privacy/consent.js'
+import type { CircuitBreaker } from '../ratelimit/limiter.js'
 import type { AiCallRow, CoachStore, MessageRow } from '../store/types.js'
 import type { Limits } from './limits.js'
 import { checkRate, crossedAlerts, routeTurn } from './limits.js'
@@ -51,6 +72,12 @@ export interface TurnDeps {
   messageRetentionDays?: number
   /** How many earlier messages the AI sees. */
   historyTurns?: number
+  /** The AI provider's circuit breaker (ratelimit/limiter.ts); absent = always closed. */
+  breaker?: CircuitBreaker
+  /** A redacting logger (security/redact.ts makeLogger); absent = silent. */
+  log?: Logger
+  /** Current consent text versions; a row for an older version counts as not given. */
+  consentVersions?: Partial<Record<import('../contracts/account.js').ConsentKind, string>>
 }
 
 export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 422 | 429 | 500 | 503
@@ -63,8 +90,25 @@ const DAY_MS = 86_400_000
 const dayKey = (d: Date) => d.toISOString().slice(0, 10)
 
 export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDeps): Promise<TurnResult> {
-  const { store, catalogue: cat, limits } = deps
   const requestId = deps.newId('aiCall').replace('aic_', 'req_')
+  try {
+    return await turn(userId, raw, deps, requestId)
+  } catch (e) {
+    // No message, class or stack reaches the client: only the correlation id, which is in the log line too.
+    deps.log?.error('coach.turn.unhandled', { requestId, error: e })
+    return { status: 500, body: makeProblem('internal', 'Something went wrong on our side', requestId) }
+  }
+}
+
+async function turn(userId: string, rawInput: unknown, deps: TurnDeps, requestId: string): Promise<TurnResult> {
+  const { store, catalogue: cat, limits } = deps
+  let raw: unknown
+  try {
+    raw = normalizeDeep(rawInput)
+  } catch (e) {
+    if (e instanceof UnsafeKeyError) return { status: 400, body: makeProblem('invalid_request', 'The request has a forbidden field', requestId) }
+    throw e
+  }
   const parsed = chatTurnRequest.safeParse(raw)
   if (!parsed.success) {
     return {
@@ -79,10 +123,10 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
   const replay = await store.findTurn(userId, req.clientTurnId)
   if (replay) return { status: 200, body: replay }
 
-  const consents = await store.consents(userId)
-  const granted = (kind: string) => consents.some((c) => c.kind === kind && c.granted)
-  const missing = REQUIRED_CONSENTS.filter((k) => !granted(k))
-  if (missing.length) return { status: 422, body: makeProblem('consent_required', 'Consent is needed first', requestId, { detail: `Missing: ${missing.join(', ')}` }) }
+  const consentView = currentConsents(await store.consents(userId), deps.consentVersions)
+  const chatOk = requireConsent(consentView, 'chat')
+  if (!chatOk.ok) return { status: 422, body: makeProblem('consent_required', 'Consent is needed first', requestId, { detail: `Missing: ${chatOk.missing.join(', ')}` }) }
+  const aiConsent = requireConsent(consentView, 'ai').ok
 
   const now = deps.now()
   const nowMs = now.getTime()
@@ -101,17 +145,19 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
   const iso = now.toISOString().replace(/\.\d{3}Z$/, 'Z')
   const deleteAfter = new Date(nowMs + (deps.messageRetentionDays ?? 90) * DAY_MS).toISOString().replace(/\.\d{3}Z$/, 'Z')
   const conversationId = req.conversationId ?? deps.newId('conversation')
-  const research = granted('research')
+  const research = requireConsent(consentView, 'research_text').ok
 
-  /* 3 · Safety first. */
-  const screen = screenText(req.text, req.country)
+  /* 3 · Safety first: on the text as typed and on its evasion folds, before any masking. */
+  const screen = screenHardened(req.text, req.country)
+  /** What is stored and what the AI sees: personal identifiers masked. */
+  const safeText = scrubPii(req.text)
   let state: CoachState = await store.getState(userId)
   const userMessage: MessageRow = {
     id: deps.newId('message'),
     userId,
     conversationId,
     role: 'user',
-    text: screen.level === 'crisis' && !research ? null : req.text,
+    text: screen.level === 'crisis' && !research ? null : safeText,
     redaction: screen.level === 'crisis' && !research ? 'withheld_safety' : 'none',
     safetyLevel: screen.level,
     source: null,
@@ -125,7 +171,7 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
       level: screen.level,
       source: 'chat',
       matched: screen.matched,
-      text: research ? req.text : null,
+      text: research ? safeText : null,
       reviewStatus: 'open',
       createdAt: iso,
     })
@@ -156,7 +202,14 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
   const userSpentToday = await store.spent(`user:${userId}:${today}`)
   const globalSpent = await store.spent('global')
   const worstCase = limits.maxToolRounds * worstCaseStepUsd('mid', EST_INPUT_TOKENS, limits.maxOutputTokens)
-  const route = routeTurn({ aiEnabled: deps.aiEnabled, userSpentTodayUsd: userSpentToday, globalSpentUsd: globalSpent, worstCaseUsd: worstCase, limits })
+  let route = routeTurn({ aiEnabled: deps.aiEnabled, userSpentTodayUsd: userSpentToday, globalSpentUsd: globalSpent, worstCaseUsd: worstCase, limits })
+  const tokenCaps = { userDailyTokens: limits.userDailyTokens, globalDailyTokens: limits.globalDailyTokens, alertAt: limits.alertAt }
+  if (route.kind === 'ai' && !aiConsent) route = { kind: 'virtual_brain', reason: 'ai_consent_withdrawn' }
+  if (route.kind === 'ai') {
+    const t = await checkTokens(store, tokenCaps, userId, today, limits.maxToolRounds * (EST_INPUT_TOKENS + limits.maxOutputTokens))
+    if (!t.ok) route = { kind: 'virtual_brain', reason: t.reason }
+  }
+  if (route.kind === 'ai' && deps.breaker && !deps.breaker.allow(nowMs)) route = { kind: 'virtual_brain', reason: 'breaker_open' }
 
   const history = await store.recentMessages(userId, conversationId, deps.historyTurns ?? 24)
   const turnNumber = history.length
@@ -174,17 +227,23 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
 
   if (route.kind === 'ai') {
     tier = route.tier
-    const lead = `BRAIN STATE: ${JSON.stringify(brainState(cat, state, today, req.localTime))}${screen.level === 'care' ? `\n\n${CARE_NOTE}` : ''}\n\nPERSON: ${req.text}`
+    const lead = `BRAIN STATE: ${JSON.stringify(brainState(cat, state, today, req.localTime))}${screen.level === 'care' ? `\n\n${CARE_NOTE}` : ''}\n\n${wrapPersonText(safeText)}`
     const messages: AiMessage[] = [
-      ...history.filter((m) => m.text !== null).map((m): AiMessage => (m.role === 'user' ? { role: 'user', content: m.text ?? '' } : { role: 'assistant', content: m.text ?? '' })),
+      ...history
+        .filter((m) => m.text !== null)
+        .map((m): AiMessage => (m.role === 'user' ? { role: 'user', content: wrapPersonText(m.text ?? '') } : { role: 'assistant', content: neutralizeMarkers(m.text ?? '') })),
       { role: 'user', content: lead },
     ]
     while (messages.length && messages[0].role !== 'user') messages.shift()
     let aiState = state
     let finalText: string | null = null
+    let callsThisTurn = 0
+    const deadline = started + limits.turnDeadlineMs
     try {
       for (let round = 0; round < limits.maxToolRounds && finalText === null; round++) {
-        const step = await stepWithTimeout(deps.ai, { tier, system: COACH_RULES, promptVersion: PROMPT_VERSION, messages, tools: TOOL_DEFS, maxOutputTokens: limits.maxOutputTokens }, limits.stepTimeoutMs)
+        const remaining = deadline - deps.now().getTime()
+        if (remaining <= 0) throw new AiError('timeout', 'turn deadline')
+        const step = await stepWithTimeout(deps.ai, { tier, system: COACH_RULES, promptVersion: PROMPT_VERSION, messages, tools: TOOL_DEFS, maxOutputTokens: limits.maxOutputTokens }, Math.min(limits.stepTimeoutMs, remaining))
         steps++
         usage = {
           inputTokens: usage.inputTokens + step.usage.inputTokens,
@@ -193,21 +252,38 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
         }
         if (step.stop === 'refusal') throw new AiError('bad_response', 'refusal')
         if (step.toolCalls.length) {
+          callsThisTurn += step.toolCalls.length
+          if (callsThisTurn > limits.maxToolCallsPerTurn) throw new AiError('bad_response', 'tool call cap')
           messages.push({ role: 'assistant', content: step.text, toolCalls: step.toolCalls })
-          for (const call of step.toolCalls) {
-            const r = runTool(cat, aiState, call.name, call.input, today)
+          step.toolCalls.forEach((call, i) => {
+            const id = String(call?.id ?? `call_${i}`).slice(0, 64)
+            if (i >= limits.maxToolCallsPerStep) {
+              toolCalls.push(`${String(call?.name ?? '').slice(0, 40)}:capped`)
+              messages.push({ role: 'tool', toolCallId: id, name: String(call?.name ?? '').slice(0, 40), content: toolResultContent({ ok: false, error: 'Too many tool calls in one step.' }) })
+              return
+            }
+            const g = guardToolCall(call)
+            if (!g.ok) {
+              toolCalls.push(`${g.name}:refused`)
+              messages.push({ role: 'tool', toolCallId: id, name: g.name, content: toolResultContent({ ok: false, error: g.error }) })
+              return
+            }
+            const r = runTool(cat, aiState, g.name, g.input, today)
             aiState = r.state
-            toolCalls.push(r.ok ? call.name : `${call.name}:rejected`)
-            messages.push({ role: 'tool', toolCallId: call.id, name: call.name, content: JSON.stringify(r.ok ? { ok: true, value: r.value } : { ok: false, error: r.error }) })
-          }
+            toolCalls.push(r.ok ? g.name : `${g.name}:rejected`)
+            messages.push({ role: 'tool', toolCallId: id, name: g.name, content: toolResultContent(r.ok ? { ok: true, value: r.value } : { ok: false, error: r.error }) })
+          })
           continue
         }
         finalText = step.text
       }
       if (finalText === null) throw new AiError('bad_response', 'tool loop did not finish')
+      deps.breaker?.success()
       const v = validateReply(finalText, { catalogue: cat, localTime: req.localTime })
       issues = v.issues.map((i) => `${i.severity}:${i.rule}`)
-      if (!v.ok) {
+      const guarded = v.ok ? guardOutput(v.bubbles, { systemPrompt: COACH_RULES }) : { ok: true, issues: [] }
+      issues.push(...guarded.issues.map((i) => `block:${i}`))
+      if (!v.ok || !guarded.ok) {
         outcome = 'fallback_validation'
         if (v.issues.some((i) => i.rule === 'crisis-language-in-output')) {
           await store.logSafetyEvent({ id: deps.newId('safetyEvent'), userId, level: 'crisis', source: 'ai_output', matched: ['output'], text: null, reviewStatus: 'open', createdAt: iso })
@@ -219,9 +295,13 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
     } catch (e) {
       const code = e instanceof AiError ? e.code : 'unavailable'
       outcome = code === 'timeout' ? 'fallback_timeout' : e instanceof AiError && e.message === 'refusal' ? 'fallback_refusal' : 'fallback_error'
+      if (e instanceof AiError && e.message === 'tool call cap') issues.push('block:tool-call-cap')
+      if (code === 'timeout' || code === 'unavailable' || code === 'rate_limited') deps.breaker?.failure(deps.now().getTime())
+      if (!(e instanceof AiError)) deps.log?.warn('coach.turn.ai_error', { requestId, error: e })
     }
   } else {
-    outcome = route.reason === 'ai_disabled' ? 'skipped_disabled' : 'skipped_budget'
+    outcome =
+      route.reason === 'ai_disabled' ? 'skipped_disabled' : route.reason === 'breaker_open' ? 'skipped_breaker' : route.reason === 'ai_consent_withdrawn' ? 'skipped_consent' : 'skipped_budget'
   }
 
   /* Fallback: the virtual brain answers from the state BEFORE any AI tool call. */
@@ -233,6 +313,15 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
     fellBack = route.kind === 'ai'
   }
 
+  let newOffer = state.pending && state.pending !== before.pending ? state.pending : null
+  // The offer's words come from a tool argument the model wrote, and they are shown on the Play card: they
+  // pass the same checks as a reply, or the catalogue's own plain line replaces them.
+  if (newOffer && !offerWordsOk(newOffer.words, cat)) {
+    newOffer = { ...newOffer, words: cat.practices[newOffer.practiceId]?.w ?? 'A short practice for today.' }
+    state = { ...state, pending: newOffer }
+    issues.push('fix:offer-words-replaced')
+  }
+
   const latencyMs = deps.now().getTime() - started
   const spend = route.kind === 'ai' ? costUsd(tier, usage) : 0
   if (spend > 0) {
@@ -240,7 +329,8 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
     await store.addSpend(`user:${userId}:${today}`, spend)
     await store.addSpend('global', spend)
   }
-  if (route.kind === 'ai' || outcome === 'skipped_budget') {
+  if (route.kind === 'ai') await addTokens(store, tokenCaps, userId, today, usage.inputTokens + usage.outputTokens)
+  if (route.kind === 'ai' || outcome === 'skipped_budget' || outcome === 'skipped_breaker') {
     await store.logAiCall({
       id: deps.newId('aiCall'),
       userId,
@@ -264,7 +354,6 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
   }
 
   /* 7 · Store and respond. A new pending offer becomes a chapter offer on screen. */
-  const newOffer = state.pending && state.pending !== before.pending ? state.pending : null
   const body: ChatTurnResponse = {
     conversationId,
     message: { id: deps.newId('message'), role: 'assistant', bubbles, createdAt: iso },
@@ -289,6 +378,12 @@ export async function handleCoachTurn(userId: string, raw: unknown, deps: TurnDe
   await store.appendMessages([userMessage, assistantRow(body, userId, deleteAfter)])
   await store.saveTurn(userId, req.clientTurnId, body)
   return { status: 200, body }
+}
+
+/** Plain words on a Play card: no claim, no crisis language, no HTML, link, id or secret. */
+function offerWordsOk(words: string, cat: Catalogue): boolean {
+  const v = validateReply(words, { catalogue: cat, localTime: '12:00' })
+  return v.ok && !v.issues.some((i) => i.rule === 'internal-words') && guardOutput([words], { systemPrompt: COACH_RULES }).ok
 }
 
 function assistantRow(body: ChatTurnResponse, userId: string, deleteAfter: string): MessageRow {

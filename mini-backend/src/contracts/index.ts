@@ -21,6 +21,7 @@ export const OPENAPI_SCHEMA_MAP = {
   Condition: 'condition',
   ExportJob: 'exportJob',
   DeletionRequest: 'deletionRequest',
+  DeleteAccountRequest: 'deleteAccountRequest',
   Plan: 'plan',
   SetPlanRequest: 'setPlanRequest',
   ChatTurnRequest: 'chatTurnRequest',
@@ -44,6 +45,7 @@ export const OPENAPI_SCHEMA_MAP = {
 /** Every route in openapi.yaml, `METHOD /path`, in file order. */
 export const ROUTES = [
   'POST /v1/auth/invite',
+  'POST /v1/auth/refresh',
   'POST /v1/auth/sign-out',
   'GET /v1/me/consents',
   'POST /v1/me/consents',

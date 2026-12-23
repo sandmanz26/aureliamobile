@@ -77,7 +77,7 @@ describe('coach turn: the happy path with the mock AI', () => {
     const state = await store.getState(USER)
     expect(allowedPractices(cat, state).map((p) => p.id)).toContain(r.body.offer?.practiceId)
     const call = store.aiCalls[0]
-    expect(call).toMatchObject({ outcome: 'ok', tier: 'mid', steps: 5, promptVersion: 'coach-rules-v1.1', brainVersion: cat.brain, provider: 'mock' })
+    expect(call).toMatchObject({ outcome: 'ok', tier: 'mid', steps: 5, promptVersion: 'coach-rules-v1.2', brainVersion: cat.brain, provider: 'mock' })
     expect(call.costUsd).toBeGreaterThan(0)
     expect(store.spend.get('global')).toBeCloseTo(call.costUsd, 9)
     expect(ai.calls[0].system).toMatch(/You are Aurelia's coach/)

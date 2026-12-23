@@ -171,3 +171,13 @@ sequenceDiagram
 - **Wearables.** Example readings stay example readings; the connectors need a native app (FOR-BACKEND §6a).
 - **Session building, publishing, community, coins.** The full contract's territory, for the backend team.
 - **Learning from safety outcomes.** Safety rules are never learned (`LEARNING-LOOP.md` §3).
+
+## 9 · Security layers on the request path (J475)
+
+Every future route runs `guard()` (`src/security/pipeline.ts`) before its own code: route match → CSRF check (unsafe
+methods) → content type and size → JSON → Unicode normalisation and prototype-key refusal → strict Zod body, params and
+query → bearer token (audience) or cron secret → RBAC (deny by default; staff need a second factor) → rate limits (global,
+per IP, per person). The chat turn then adds, in order: consent (newest row per kind) → the hardened safety screen → PII
+masking → the fenced prompt → the tool allowlist and argument schemas with call caps and a deadline → the validator and
+the output guard → token and money accounting. The database enforces the same boundaries again with forced RLS and
+least-privilege roles (`db/security.sql`). Detail and the reasons: `security/THREAT-MODEL.md`.

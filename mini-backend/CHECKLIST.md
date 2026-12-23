@@ -31,7 +31,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 16 | Error reporting account and DSN | PO | Open |
 | 17 | DPAs: AI, media, database, Vercel, Upstash, error reporting | BO, Legal | Open |
 | 18 | Environment variables set on staging only (`SECURITY.md` §1) | BO (role with access) | Blocked (12–16) |
-| 19 | Add `.env` to the root `.gitignore` (only `*.local` is ignored today) | Agent | Open |
+| 19 | Add `.env` to the root `.gitignore` (only `*.local` is ignored today) | Agent | Done (J475) |
 
 ## Safety and clinical
 
@@ -43,7 +43,7 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 23 | Review help routes and re-check every number | CL | Open |
 | 24 | Review the low-mood pause, the claims list, contraindications | CL | Open |
 | 25 | Name the safety reviewer role and the review times (24 h / 72 h) | CL | Open |
-| 26 | Red-team pack written and reviewed | Agent, CL | Prepared (`ROLLOUT.md` §4) |
+| 26 | Red-team pack written and reviewed | Agent, CL | Written and passing (J475: 40 cases against the mock AI and the guards, plus 4 known gaps, `src/security/redteam.ts`); clinical review Open |
 | 27 | Crisis test set approved | CL | Open |
 
 ## Privacy and legal
@@ -68,8 +68,8 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 38 | Brain tools ported, v2 catalogue, v3 path switch | Agent | Done (v3 waits for its catalogue) |
 | 39 | Learning job: stats, Thompson sampling on the allowed list, versions | Agent | Done (stage 1–2 logic; not wired) |
 | 40 | Retention and deletion planners | Agent | Done (executor not built) |
-| 41 | Postgres store adapter, KV counters | Agent / BT | Open |
-| 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Open |
+| 41 | Postgres store adapter, KV counters | Agent / BT | Open (the KV sliding-window limiter and its fake-Redis test exist, J475; the adapter does not) |
+| 42 | Route handlers in `api/` with auth (thin, calling this folder) | Agent / BT | Open (the guard they call is built: `src/security/pipeline.ts`, J475) |
 | 43 | `/api/config` POST token; `/admin` auth | Agent | Open (the existing P0) |
 | 44 | Real AI adapter behind `AiClient` | Agent | Blocked (12) |
 | 45 | Media adapter with QA, moderation, licence records, budget stop | Agent | Blocked (13, 33) |
@@ -90,3 +90,30 @@ business owner, CL = the clinical lead, Legal = legal counsel, BT = the backend 
 | 55 | Deletion drill | Agent | Blocked (41) |
 | 56 | Test user briefed: what it is, the help route, a team contact | PO | Open |
 | 57 | Go for phase 2 | PO | Blocked (all above) |
+
+## Security (J475)
+
+| # | Item | Owner | Status |
+| --- | --- | --- | --- |
+| 58 | Invite codes hashed (HMAC lookup + scrypt), single use, expiry, per-device / per-IP limits, global lockout | Agent | Done |
+| 59 | Short-lived signed access tokens with key rotation; rotating refresh with theft detection; revocation; `__Host-` cookie | Agent | Done |
+| 60 | RBAC deny by default (user, clinician_reviewer, admin); staff second factor or allowlist | Agent | Done (library; wiring with the handlers, item 42) |
+| 61 | Every route: content type, size, Unicode normalisation, prototype keys, strict Zod, auth, RBAC, rate limits (`ROUTE_GUARDS`) | Agent | Done |
+| 62 | AI boundary: fenced person text, marker neutralising, tool allowlist and schemas, call caps, turn deadline, output guard, offer-word check | Agent | Done |
+| 63 | Token caps per person and global with alerts; circuit breaker on the AI provider | Agent | Done |
+| 64 | Consent read as the newest row per kind (withdrawals honoured); AI-consent withdrawal routes to the virtual brain | Agent | Done (a J470 bug fixed) |
+| 65 | Roles, forced RLS and policies on all 28 tables, encrypted-column checks (`db/security.sql`), tested on a throwaway Postgres | Agent | Done (not applied to any hosted database) |
+| 66 | Column encryption library (AES-256-GCM envelope, key rotation) | Agent | Done (store-adapter wiring with item 41) |
+| 67 | Append-only, hash-chained audit log (code + SQL triggers) | Agent | Done (wiring in admin handlers with item 48) |
+| 68 | Retention and deletion executed and verified (TypeScript and SQL twins) | Agent | Done |
+| 69 | Config loader that fails closed; `mb:doctor`, `mb:check`, `mb:security`, `mb:db-test`, `mb:redteam` | Agent | Done |
+| 70 | `SETUP.md` from zero to staging | Agent | Done |
+| 71 | Add `npm run mb:security` (and `mb:db-test` where Postgres is available) to CI | Agent, PO | Open |
+| 72 | Professional penetration test of staging before the pilot; no open high finding | PO, BO | Open |
+| 73 | Data keys (KEKs) backed up in the company password manager by two named roles | BO | Open |
+| 74 | Restore drill (`security/DATABASE.md` §5) before the pilot | Ops | Open |
+| 75 | Vercel WAF rate-limit rule on `/v1/*` | Ops | Open (phase 1) |
+| 76 | Staff identity provider with MFA chosen (D11) | PO | Open |
+| 77 | The app's production dependencies: 3 high `npm audit` findings (dompurify via mermaid, react-router) | Agent | Open (outside the mini backend; separate task) |
+| 78 | Classifier layer for the crisis screen's known gaps (paraphrase, non-English, encoded, scrambled) | CL, Agent | Open (O79, O88) |
+

@@ -56,6 +56,25 @@ paths:
               schema: { $ref: '#/components/schemas/SessionResponse' }
         '400': { $ref: '#/components/responses/Problem' }
         '429': { $ref: '#/components/responses/Problem' }
+  /v1/auth/refresh:
+    post:
+      tags: [auth]
+      summary: Exchange the refresh cookie for a new access token (the refresh secret rotates every time)
+      description: The refresh token travels only in the `__Host-aurelia_rt` cookie (Secure, HttpOnly, SameSite=Strict). The request must also carry the session-bound `X-CSRF-Token` and pass the Origin / Sec-Fetch-Site check. Presenting a refresh secret that was already used revokes the whole session (theft detection). See `security/THREAT-MODEL.md`.
+      security: []
+      parameters:
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: New access token; a new refresh cookie is set
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
   /v1/auth/sign-out:
     post:
       tags: [auth]
@@ -122,9 +141,14 @@ paths:
     delete:
       tags: [account]
       summary: Ask for the account to be deleted
-      description: Signs out every device at once; hard deletion within 7 days by the retention job. Safety events are kept anonymised pending legal review.
+      description: Signs out every device at once; hard deletion within 7 days by the retention job. Safety events are kept anonymised pending legal review. Needs a sign-in in the last five minutes and the confirmation word (`src/privacy/rights.ts`).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeleteAccountRequest' }
       responses:
         '202':
           description: Deletion scheduled
@@ -439,17 +463,16 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-      description: Access token from `/v1/auth/invite` (15 minutes). The decision on the auth provider is DECISIONS.md D3.
+      bearerFormat: at1
+      description: Access token from `/v1/auth/invite` or `/v1/auth/refresh` (15 minutes), an HMAC-signed opaque token (`src/auth/tokens.ts`), held in memory by the client, never in localStorage. The decision on the auth provider is DECISIONS.md D3.
     adminAuth:
       type: http
       scheme: bearer
-      description: Staff token with its own audience (`aud: admin`). Never the same token as a participant's.
+      description: Staff token with its own audience (`aud: staff`), plus a second factor or an allowlisted network (`src/auth/adminGate.ts`). Never the same token as a participant's.
     cronSecret:
-      type: apiKey
-      in: header
-      name: x-cron-secret
-      description: The scheduler's shared secret (env var `CRON_SECRET`), compared in constant time.
+      type: http
+      scheme: bearer
+      description: The scheduler's shared secret (env var `CRON_SECRET`), sent by Vercel Cron as `Authorization: Bearer <secret>` and compared in constant time.
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
@@ -524,6 +547,12 @@ components:
         accessToken: { type: string }
         expiresAt: { type: string, format: date-time }
         consentsMissing: { type: array, items: { type: string, enum: [terms, health_data, ai_processing, analytics, research] } }
+    DeleteAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [confirm]
+      properties:
+        confirm: { const: DELETE }
     ConsentRequest:
       type: object
       additionalProperties: false

@@ -63,9 +63,11 @@ function brainStateOf(messages: AiMessage[]): { plan: unknown; need: string | nu
   }
 }
 
+/** The person's words from the fenced block the coach handler writes (llm/boundary.ts wrapPersonText). */
 const personText = (messages: AiMessage[]) => {
   const lead = [...messages].reverse().find((m) => m.role === 'user')
-  return lead?.content.split('PERSON: ').at(-1) ?? ''
+  const m = /<person_message id="[^"]+">\n([\s\S]*)\n<\/person_message id="[^"]+">/.exec(lead?.content ?? '')
+  return m?.[1] ?? lead?.content ?? ''
 }
 
 /**

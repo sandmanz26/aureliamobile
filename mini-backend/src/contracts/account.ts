@@ -72,6 +72,9 @@ export const exportJob = z.object({
   requestedAt: timestamp,
 })
 
+/** Deleting an account needs the person to type the confirmation word (and a recent sign-in, src/privacy/rights.ts). */
+export const deleteAccountRequest = z.object({ confirm: z.literal('DELETE') }).strict()
+
 export const deletionRequest = z.object({
   id: idOf('deletion'),
   status: z.enum(['received', 'scheduled', 'done']),

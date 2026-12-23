@@ -23,6 +23,15 @@ export interface Limits {
   /** Hard timeout per model call, ms. */
   stepTimeoutMs: number
   maxOutputTokens: number
+  /** Tokens (input + output) per person per UTC day: a hard cap beside the USD cap (llm/budget.ts). */
+  userDailyTokens: number
+  /** Tokens for the whole deployment per UTC day. */
+  globalDailyTokens: number
+  /** Tool calls the model may make in one step and in one turn (llm/boundary.ts TOOL_CAPS). */
+  maxToolCallsPerStep: number
+  maxToolCallsPerTurn: number
+  /** The whole AI part of a turn must finish inside this, whatever each step's own timeout. */
+  turnDeadlineMs: number
 }
 
 /** Defaults for the one-person, 30-chapter test (COSTS.md). */
@@ -35,10 +44,15 @@ export const TEST_LIMITS: Limits = {
   maxToolRounds: 6,
   stepTimeoutMs: 20_000,
   maxOutputTokens: 400,
+  userDailyTokens: 300_000,
+  globalDailyTokens: 1_000_000,
+  maxToolCallsPerStep: 4,
+  maxToolCallsPerTurn: 8,
+  turnDeadlineMs: 45_000,
 }
 
 /** Defaults for a 30-person pilot (COSTS.md; the business owner sets the cap). */
-export const PILOT_LIMITS: Limits = { ...TEST_LIMITS, userDailyAiUsd: 0.5, globalCapUsd: 1500 }
+export const PILOT_LIMITS: Limits = { ...TEST_LIMITS, userDailyAiUsd: 0.5, globalCapUsd: 1500, userDailyTokens: 200_000, globalDailyTokens: 6_000_000 }
 
 export interface RateDecision {
   allowed: boolean
@@ -69,7 +83,9 @@ export function crossedAlerts(spentUsd: number, addUsd: number, capUsd: number, 
   return alertAt.filter((a) => spentUsd < a * capUsd && spentUsd + addUsd >= a * capUsd)
 }
 
-export type AiRoute = { kind: 'ai'; tier: ModelTier } | { kind: 'virtual_brain'; reason: 'global_budget' | 'user_budget' | 'ai_disabled' }
+export type AiRoute =
+  | { kind: 'ai'; tier: ModelTier }
+  | { kind: 'virtual_brain'; reason: 'global_budget' | 'user_budget' | 'ai_disabled' | 'user_tokens' | 'global_tokens' | 'breaker_open' | 'ai_consent_withdrawn' }
 
 /**
  * Which coach answers this turn, before any call is made: the mid tier by

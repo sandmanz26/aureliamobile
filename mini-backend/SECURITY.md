@@ -3,7 +3,33 @@
 **No secret value appears anywhere in this repository, and none ever should.** This file lists environment variable
 **names** only. Values are set by one of two named roles in the deployment's settings (D6), on staging first.
 
+**Nothing is "guaranteed" secure.** Since J475 the backend is built in tested layers, with a threat model and the risks
+that remain written down with an owner. The detail lives in `security/`:
+
+| Document | What it holds |
+| --- | --- |
+| `security/REPORT.md` (+ `REPORT.pdf`) | What is protected and how, the test results, the residual risks, the steps before real users |
+| `security/RESEARCH.md` | The standards (OWASP Top 10 2025, API Top 10 2023, LLM Top 10 2025, NIST SP 800-63B-4, SSDF), Vercel, Postgres RLS, secrets, UU PDP and GDPR Art. 32, with sources and verified / unverified markers |
+| `security/THREAT-MODEL.md` | STRIDE per component, the AI-specific threats, abuse cases; each threat's mitigation in code or config, residual risk and owner |
+| `security/DATABASE.md` | Roles, RLS, column encryption, key management and rotation, backups and the restore drill, retention verification |
+| `security/HEADERS.md` | API headers, CORS, CSRF, cookies, and the vercel.json changes phase 1 will need |
+| `security/SUPPLY-CHAIN.md` | Dependency policy, lockfile, `npm audit`, SBOM |
+| `SETUP.md` | From zero to staging in 18 steps, with expected output |
+| `config/config.ts`, `config/.env.example` | Every setting with its safe default, validated at boot (fails closed) |
+
+Commands: `npm run mb:check` (typecheck, tests, the red-team pack, config dry run, security gate), `npm run mb:security`
+(the CI gate: secret scan, dependency audit, header and config assertions), `npm run mb:doctor` (is this environment
+ready, without printing values), `npm run mb:db-test` (RLS on a throwaway Postgres), `npm run mb:redteam`.
+
 ## 1 · Environment variables (names only)
+
+**Since J475 the authoritative list is `config/config.ts` (`ENV_VARS`, with descriptions and validation) and
+`config/.env.example` (tested to match).** Renamed: `AUTH_JWT_SECRET` → `AUTH_TOKEN_KEYS` + `AUTH_TOKEN_KID` (a key ring,
+so keys rotate without signing everyone out); `BANDIT_ENABLED` → `LEARNING_ENABLED`. Added: `MB_ENV`, `DATABASE_URL_JOBS`,
+`DATA_KEYS` + `DATA_KEY_CURRENT` (column encryption), `AUDIT_HMAC_KEY`, `ALLOWED_ORIGINS`, `CORS_ORIGINS`, `ADMIN_GATE`,
+`ADMIN_IP_ALLOWLIST`, `USER_DAILY_TOKENS`, `GLOBAL_DAILY_TOKENS`, `INVITE_HASH_PROFILE`. No longer used by the API:
+`SUPABASE_SERVICE_ROLE_KEY` (it bypasses RLS; the API connects as `aurelia_app`, `security/DATABASE.md`). The table below
+is the J470 list, kept for its notes on the app's existing variables.
 
 | Name | Used by | Notes |
 | --- | --- | --- |
@@ -31,9 +57,9 @@
 | `ALERT_WEBHOOK_URL` | Budget, safety SLA and fallback alerts | Secret (a webhook URL is a credential) |
 | `PILOT_ADMIN_TOKEN`, `VITE_SITE_PASSWORD` | Existing | Unchanged; listed so nothing collides |
 
-Environment files: the root `.gitignore` ignores `*.local` (so `.env.local`) but **not a bare `.env`**;
-`mini-backend/.gitignore` ignores `.env` and `.env.*` inside this folder. Use `.env.local` at the root (CHECKLIST.md
-asks for `.env` to be added to the root `.gitignore`). A test or a mock never reads a real variable: the mock AI is the
+Environment files: the root `.gitignore` ignores `*.local` (so `.env.local`) and, since J475, a bare `.env`;
+`mini-backend/.gitignore` ignores `.env` and `.env.*` inside this folder except the committed, names-only
+`config/.env.example`. `npm run mb:security` fails if any `.env` file is tracked. A test or a mock never reads a real variable: the mock AI is the
 default, and the code under `src/` takes its configuration as arguments, not from `process.env` (the catalogue loader's
 `BRAIN_VERSION` is the one exception, and it is not secret).
 
@@ -76,7 +102,10 @@ person's data exists:
 | Admin token failures | 20 / minute for the deployment | Admin routes |
 
 Responses carry `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `Retry-After` (API-CONTRACT §3.4).
-Counters use the account id and the invite code, never the IP address (no IP is stored).
+Since J475 (`src/ratelimit/limiter.ts`): sliding windows in KV per person, per invite device, per client IP and global,
+plus a circuit breaker on the AI provider and per-person and global token caps. The per-IP key is an HMAC of the address
+with the pepper, kept only for the window: **no IP address is stored anywhere**. Invite redemption also has a global
+lockout after 100 failures an hour (`src/auth/invite.ts`). A Vercel WAF rule is the coarse outer layer (`SETUP.md` 14).
 
 ## 5 · Abuse handling
 
@@ -99,6 +128,9 @@ staging first. The service worker never caches `/api` or `/__*` (CLAUDE.md); `/v
 any client calls it. `Permissions-Policy` keeps the microphone blocked (no voice in this backend).
 
 ## 7 · Threat model
+
+**Superseded by `security/THREAT-MODEL.md` (J475)**, which covers every component with STRIDE, the AI-specific threats
+and abuse cases, each mapped to code, config or a process step with an owner. The J470 summary below still holds.
 
 | # | Threat | Asset | Likelihood | Impact | Mitigation | Residual |
 | --- | --- | --- | --- | --- | --- | --- |

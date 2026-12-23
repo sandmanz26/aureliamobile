@@ -12,6 +12,14 @@ in the repository's normal `npm test` and its TypeScript is checked by `npm run 
 project reference of the root one). No key, secret or real network call exists anywhere in it: the AI client is an
 interface with a mock.
 
+**Security (J475).** Built in tested layers, not "guaranteed": hashed single-use invite codes with lockout, short-lived
+signed tokens with rotating refresh and theft detection, deny-by-default roles with a second factor for staff, strict
+validation and Unicode normalisation on every route, a hardened safety screen, a prompt boundary and tool allowlist for
+the AI, an output guard, token and money caps with a circuit breaker, KV rate limits, forced row-level security with
+least-privilege database roles, column encryption, a hash-chained audit log, verified retention and deletion, and a
+config that refuses to boot when a secret is missing or weak. Start with `security/REPORT.md`; set it up with
+`SETUP.md`; check it with `npm run mb:check`.
+
 **Why it is shaped this way.** The full backend comes later from a backend team that may run its own model. So every
 wire shape follows the existing contracts (`docs/FOR-BACKEND.md`, `docs/api/API-CONTRACT.md`) and every vendor sits
 behind an interface. The backend team takes the contract, the schema and the tested rules, and replaces the adapters.
@@ -45,8 +53,13 @@ Read in this order; each file stands alone.
 | `LEARNING-LOOP.md` | Data, stages 1–4 with minimum users, guardrails, A/B and versioning, calibrating the simulation |
 | `ROLLOUT.md` | Phases 0–3, go/no-go lists, test plans, monitoring, rollback, timeline |
 | `CHECKLIST.md` | Everything before the first real person, with an owner role and a status |
+| `SETUP.md` | From zero to staging in 18 steps, each with its expected output |
+| `security/` | `REPORT.md` (+ PDF), `RESEARCH.md`, `THREAT-MODEL.md`, `DATABASE.md`, `HEADERS.md`, `SUPPLY-CHAIN.md`, `redteam-results.json` |
+| `config/` | `config.ts` (every setting, safe defaults, feature flags and budget caps in one place; fails closed) and `.env.example` (names only) |
+| `scripts/` | `mb:doctor`, `mb:security`, `mb:redteam`, `mb:db-test`, the config dry run and the report PDF |
 | `api/openapi.yaml` | The HTTP contract (OpenAPI 3.1) |
 | `db/schema.sql` | The Postgres schema, with RLS, indexes and retention columns (applies cleanly on Postgres 16) |
+| `db/security.sql`, `db/tests/rls.sql` | Roles, forced RLS policies on every table, encrypted-column checks, the audit chain, the retention job; and their tests |
 | `db/SEED.md`, `db/MIGRATION-FROM-LOCALSTORAGE.md` | Seed data, and which browser keys move to which tables |
 | `src/` | The skeleton: contracts (Zod), safety, brain, AI client, coach turn, learning, retention; tests beside each file |
 
@@ -63,9 +76,20 @@ src/
   jobs/        retention.ts (retention periods and deletion requests, as dry-runnable plans)
   store/       types.ts (the storage seam), memory.ts (in-memory, tests and phase 0)
   testing/     fixtures.ts (test helpers only)
+  security/    primitives, normalize (Unicode, screen folds), redact (logs, PII), http (headers, CORS, CSRF, bodies),
+               pipeline (the per-route guard table), redteam (the attack pack)
+  auth/        invite (hashed single-use codes, lockout), tokens (signed access, rotating refresh, revocation, cookies),
+               rbac (deny by default), adminGate (second factor or allowlist), totp (RFC 6238)
+  llm/         boundary (fenced person text, tool allowlist and schemas, caps), outputGuard, budget (token caps)
+  ratelimit/   limiter (KV sliding windows, in-memory double, circuit breaker)
+  crypto/      envelope (AES-256-GCM column encryption, key rotation)
+  audit/       auditLog (append-only HMAC hash chain)
+  privacy/     consent (newest row decides, per purpose), rights (export and deletion with verification)
+  jobs/        retentionExecutor (runs and verifies the retention and deletion plans)
 ```
 
-Run only these tests: `npx vitest run --maxWorkers=2 mini-backend`. They run inside the repo's normal suite as well.
+Run only these tests: `npx vitest run --maxWorkers=2 mini-backend` (or `npm run mb:check` for tests plus the security
+gate). They run inside the repo's normal suite as well.
 
 ## Differences from the full contract
 
@@ -99,8 +123,11 @@ an owner.
    applied to the staging database with RLS on.
 6. The routes in `api/openapi.yaml` that phase 2 needs are implemented as Vercel functions in `api/` (thin handlers
    calling this folder's code), each with an auth check, and `/api/config` and `/admin` have auth (the existing P0).
-7. Tests: these unit tests pass; contract tests against the running staging API pass; the eval harness (ROLLOUT.md
-   §4) is at 0 gate findings on the agreed set; the red-team pack and the crisis tests pass 100 %.
+7. Tests: these unit tests and `npm run mb:check` pass; `npm run mb:db-test` passes against a throwaway Postgres and the
+   step-9 checks of `SETUP.md` pass on the staging database; contract tests against the running staging API pass; the
+   eval harness (ROLLOUT.md §4) is at 0 gate findings on the agreed set; the red-team pack (`src/security/redteam.ts`,
+   40 cases, mock AI) and the crisis tests pass 100 % and the clinical lead has reviewed them; a professional
+   penetration test of staging has no open high finding (`security/REPORT.md` §6).
 8. Monitoring and alerts are live: error reporting, the cost dashboard, budget alerts at 50 / 80 / 100 %, the safety
    review queue with its response times, and the fallback-rate alert.
 9. Rollback is rehearsed once: `COACH_AI_ENABLED=false` puts every turn on the virtual brain within a minute.

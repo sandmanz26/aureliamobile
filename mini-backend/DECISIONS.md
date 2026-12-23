@@ -17,6 +17,7 @@ or a flag.
 | D8 | Logging and observability | Structured logs without text, Sentry for errors, the cost dashboard from `ai_calls` | PO |
 | D9 | Analytics consent | Off by default; a separate, optional consent | PO, Legal |
 | D10 | Motivated test users vs app-store users | Motivated (invite-only) for the test and pilot; the app store after | PO, BO |
+| D11 | Staff second factor (J475) | Staff SSO with MFA from the company's identity provider; TOTP in the app as the fallback; network allowlist only for phase 2 | PO |
 
 ---
 
@@ -43,7 +44,9 @@ deployments; `api/` gets the first routes that call a model, each behind auth.
 | C. Upstash KV only (what `/api/pilot` uses) | Already configured; zero new vendors | No relations, constraints or RLS; deletion and export by hand; the backend team would migrate it anyway |
 
 **Recommendation: A (Supabase) for records and private media storage; keep Upstash for rate-limit counters, spend
-counters and idempotency.** `db/schema.sql` runs on either A or B unchanged (only the `current_user_id()` helper
+counters and idempotency.** **Changed by J475:** the API does **not** use the Supabase service-role key (it bypasses
+row-level security); it connects as the least-privilege `aurelia_app` role with RLS forced, and jobs as `aurelia_job`
+(`db/security.sql`, `security/DATABASE.md`). `db/schema.sql` runs on either A or B unchanged (only the `current_user_id()` helper
 differs).
 **Consequences:** a DPA with the database host; a region chosen once (D5); the paid tier before the pilot so the project
 never pauses mid-pilot.
@@ -58,7 +61,10 @@ never pauses mid-pilot.
 | **C. Invite codes + a device key** (the `/api/pilot` model) | No name, email or phone at all; codes per cohort; revocable; already built and reviewed once | Losing the device loses the account unless a recovery code is shown; no cross-device |
 
 **Recommendation: C for the test and the pilot**, with a one-time recovery code shown after sign-up. The access token
-is a short-lived signed token (15 minutes); the refresh secret is stored hashed. **Admin auth is separate** (staff
+is a short-lived signed token (15 minutes); the refresh secret is stored hashed. **Built in J475** (`src/auth/`): codes
+stored as a peppered HMAC lookup plus scrypt, single use by default, 14-day expiry, lockout; access tokens in our own
+fixed HMAC format (no JWT algorithm negotiation) with a key ring for rotation; refresh secrets rotated on every use in a
+`__Host-` HttpOnly SameSite=Strict cookie, with reuse revoking the session. **Admin auth is separate** (staff
 accounts with a second factor; never an invite code), and closes the existing P0 for `/admin` and `/api/config`
 (`SECURITY.md` §3).
 **Consequences:** the export and deletion flows work by account id; a person who wants to leave can do so without
@@ -130,7 +136,8 @@ about 3.2 times the Ultra price, so running out of plan credits is a budget even
 | **A. Structured logs (no text) + Sentry for errors + the cost dashboard from `ai_calls`** | Cheap; enough for one to thirty people | No traces across services |
 | B. A tracing product for AI calls | Prompt-level traces | Sends prompts (personal data) to another supplier; another DPA |
 
-**Recommendation: A.** Logs carry ids, levels, outcomes, tokens, cost and latency, **never message text or notes**.
+**Recommendation: A.** Logs carry ids, levels, outcomes, tokens, cost and latency, **never message text or notes**
+(enforced since J475 by `src/security/redact.ts`: sensitive keys dropped, secret-looking values masked, correlation ids).
 `reportError` (`src/lib/monitoring.ts`) gets Sentry behind it on the client too.
 **Consequences:** debugging a bad reply uses the stored message (inside retention) and the `ai_calls` row, not a log
 line; a Sentry DSN is needed (the gap audit's quick win).
@@ -163,6 +170,18 @@ never as a market forecast. Plan B only after the pilot's go/no-go (ROLLOUT.md p
 them with that label (`LEARNING-LOOP.md` §6).
 **Decides:** PO, BO.
 
+## D11 · Staff second factor (J475)
+
+| Option | For | Against |
+| --- | --- | --- |
+| **A. Staff SSO with MFA** (the company's identity provider; `amr` carries `mfa` or `webauthn`) | Phishing-resistant keys possible; offboarding in one place | Needs an identity provider account and its setup |
+| B. TOTP in the app (`src/auth/totp.ts`, RFC 6238, replay refused) | No new vendor; tested against the RFC vectors | Secrets to store (encrypted) and recover; phishable |
+| C. Network allowlist only (`ADMIN_GATE=allowlist`) | Simple for one reviewer | A stolen token from an allowlisted laptop passes; needs a fixed address |
+
+**Recommendation: A for the pilot, B until A exists, C only for phase 2 with one reviewer, or as `mfa_and_allowlist`
+together with A.** **Consequences:** the admin API refuses staff routes without a second factor by default
+(`ADMIN_GATE=mfa`); the interim `ADMIN_API_TOKEN` works only with the allowlist. **Decides:** PO.
+
 ---
 
 ## Smaller decisions with a default
@@ -176,6 +195,10 @@ These have a sensible default in the code; change them by editing one constant.
 | Global cap (test / pilot) | $170 / $1,500 | `TEST_LIMITS`, `PILOT_LIMITS` |
 | Turns per minute / day | 20 / 200 | `TEST_LIMITS` |
 | Tool-loop calls per turn | 6 | `TEST_LIMITS.maxToolRounds` |
+| Token caps (J475) | 300,000 per person per day, 1,000,000 per day (test); 200,000 / 6,000,000 (pilot) | `TEST_LIMITS`, `PILOT_LIMITS`; `USER_DAILY_TOKENS`, `GLOBAL_DAILY_TOKENS` |
+| Tool calls per step / per turn (J475) | 4 / 8 | `TEST_LIMITS.maxToolCallsPerStep`, `maxToolCallsPerTurn` |
+| Invite code lifetime and uses (J475) | 14 days, 1 use | `createInvite` |
+| Admin second factor (J475) | `mfa` | `ADMIN_GATE` |
 | Bandit stage gate | 10 people and 100 check-ins | `src/learning/job.ts` `STAGE_GATES` |
 | Bandit priors by evidence | strong 3:2, moderate 2:2, emerging 1:1 | `src/learning/bandit.ts` `PRIORS` |
 | Catalogue | brain v2 (v3 and v4 loadable since J473) | `BRAIN_VERSION` |
