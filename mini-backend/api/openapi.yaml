@@ -1,0 +1,840 @@
+openapi: 3.1.0
+info:
+  title: Aurelia mini backend
+  version: 0.1.0-prepared
+  summary: The thin backend for the one-person MVP test and the pilot. Prepared, not deployed.
+  description: |
+    A subset of the full contract in `docs/api/API-CONTRACT.md` (same conventions: `/v1`, camelCase,
+    RFC 3339 UTC, prefixed opaque ids, RFC 9457 problem details with a stable `code`, `Idempotency-Key`
+    on every POST that creates or costs something, SSE for the streamed chat reply). The backend team can
+    take it over without renaming anything; where this file and API-CONTRACT.md differ, the difference is
+    listed in `mini-backend/README.md` ("Differences from the full contract").
+
+    The Zod mirror is `mini-backend/src/contracts/`; `contracts.test.ts` fails when a schema name, a
+    path, a method or a top-level property here and there disagree.
+
+    Order of work on every user-authored text: safety screen first, then the brain, then the AI, then
+    output validation. A crisis message never reaches the AI. No vendor or model is named anywhere in
+    this contract: model tiers are `small`, `mid` and `top`; media suppliers are a free `provider` string.
+servers:
+  - url: https://api.staging.aurelia.care
+    description: Staging (phase 1 and 2). Placeholder host; the real one is decided in DECISIONS.md D1.
+  - url: http://localhost:3000
+    description: Local, mock AI (phase 0)
+tags:
+  - name: auth
+  - name: consent
+  - name: profile
+  - name: plan
+  - name: chat
+  - name: chapter
+  - name: checkin
+  - name: media
+  - name: account
+  - name: admin
+  - name: internal
+security:
+  - bearerAuth: []
+
+paths:
+  /v1/auth/invite:
+    post:
+      tags: [auth]
+      summary: Redeem an invite code and start a pseudonymous account
+      description: No email, name or phone. The device makes its own key; the server returns a short-lived access token. Rate-limited per code and per device.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteRedeemRequest' }
+      responses:
+        '201':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /v1/auth/sign-out:
+    post:
+      tags: [auth]
+      summary: Revoke this device's session
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Problem' }
+  /v1/me/consents:
+    get:
+      tags: [consent]
+      summary: Every consent decision, with the text version each one was given against
+      responses:
+        '200':
+          description: Consent ledger, newest last
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ConsentRecord' }
+    post:
+      tags: [consent]
+      summary: Record one consent decision (grant or withdraw)
+      description: Append-only. Withdrawing `ai_processing` switches the person to the virtual brain; withdrawing `health_data` stops chat and check-ins until given again.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsentRequest' }
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsentRecord' }
+        '400': { $ref: '#/components/responses/Problem' }
+  /v1/me:
+    get:
+      tags: [profile]
+      summary: The profile (pseudonymous), pacing, health notes and consents
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '401': { $ref: '#/components/responses/Problem' }
+    patch:
+      tags: [profile]
+      summary: Change time zone, pacing or health notes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfilePatch' }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '400': { $ref: '#/components/responses/Problem' }
+    delete:
+      tags: [account]
+      summary: Ask for the account to be deleted
+      description: Signs out every device at once; hard deletion within 7 days by the retention job. Safety events are kept anonymised pending legal review.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Deletion scheduled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeletionRequest' }
+  /v1/me/export:
+    post:
+      tags: [account]
+      summary: Start a data export (JSON of everything held about the person)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Export queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExportJob' }
+  /v1/me/export/{id}:
+    get:
+      tags: [account]
+      summary: Export status and its signed link
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Export job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExportJob' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /v1/plan:
+    get:
+      tags: [plan]
+      summary: The current plan (one StateFlip)
+      responses:
+        '200':
+          description: Plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '404': { $ref: '#/components/responses/Problem' }
+    put:
+      tags: [plan]
+      summary: Choose or change the plan's StateFlip
+      description: The id must be in the brain's catalogue. Normally the coach sets it with the `set_plan` tool; this is the same operation from a screen.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetPlanRequest' }
+      responses:
+        '200':
+          description: Plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Plan' }
+        '400': { $ref: '#/components/responses/Problem' }
+  /v1/chat/turns:
+    post:
+      tags: [chat]
+      summary: One chat turn with the coach
+      description: |
+        Screen → brain → AI → validate → store → respond (ARCHITECTURE.md). Crisis: a scripted reply with the
+        helpline route, `source: safety_script`, and the AI is not called. On any AI failure, timeout,
+        refusal, blocked output, budget cap or `COACH_AI_ENABLED=false`, the deterministic virtual brain
+        answers (`source: virtual_brain`); this is not an error.
+
+        Streaming: with `Accept: text/event-stream` the reply streams as SSE events, in order:
+        `turn.accepted` {conversationId}, `safety.checked` {level}, `message.delta` {text} (repeated),
+        `offer.created` {offer} (only when a chapter is offered), `turn.completed` {the ChatTurnResponse},
+        or `error` {Problem}. Deltas are sent only AFTER the whole reply has passed validation (the
+        validator needs the full text), so streaming here shortens time-to-first-byte only for the stored,
+        validated text; a token-level stream before validation is not allowed. Streams are a convenience:
+        a client that loses one fetches the conversation.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatTurnRequest' }
+      responses:
+        '200':
+          description: The coach's reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatTurnResponse' }
+            text/event-stream:
+              schema: { type: string, description: SSE events as listed above }
+        '400': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /v1/chat/conversations/{id}/messages:
+    get:
+      tags: [chat]
+      summary: Messages of one conversation, oldest first
+      description: A withheld crisis message comes back with `text` null. Text past its retention date is gone.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: A page of messages
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, nextCursor]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, role, text, createdAt]
+                      properties:
+                        id: { type: string }
+                        role: { type: string, enum: [user, assistant] }
+                        text: { type: [string, 'null'] }
+                        createdAt: { type: string, format: date-time }
+                  nextCursor: { type: [string, 'null'] }
+  /v1/chapters/offer:
+    get:
+      tags: [chapter]
+      summary: The chapter currently on offer, if any
+      responses:
+        '200':
+          description: The offer, or null
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ChapterOffer'
+                  - type: 'null'
+  /v1/chapters/play:
+    post:
+      tags: [chapter]
+      summary: Start the offered chapter
+      description: Refused with `chapter_limit_reached` after today's chapter, and `plan_paused` during a low-mood pause.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlayRequest' }
+      responses:
+        '201':
+          description: Chapter started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Chapter' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /v1/chapters/{id}/complete:
+    post:
+      tags: [chapter]
+      summary: Mark a chapter played (seconds heard)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompleteRequest' }
+      responses:
+        '200':
+          description: Chapter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Chapter' }
+  /v1/check-ins:
+    post:
+      tags: [checkin]
+      summary: A before, after or next-morning check-in
+      description: A note passes the safety screen; on crisis or care the note is dropped and only the flag is stored (as `/api/pilot`). Two low after-scores in a row pause the plan.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckInRequest' }
+      responses:
+        '201':
+          description: Stored
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckInResponse' }
+        '400': { $ref: '#/components/responses/Problem' }
+  /v1/media:
+    post:
+      tags: [media]
+      summary: Ask for a chapter's media (narration, music, image, video)
+      description: Asynchronous. Script first, then the rest in parallel; video only when asked. Each asset passes moderation and gets a licence record before it is served. Over `maxCostUsd` the job stops as `over_budget`.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MediaRequest' }
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaJob' }
+        '429': { $ref: '#/components/responses/Problem' }
+  /v1/media/{id}:
+    get:
+      tags: [media]
+      summary: Media job status, with signed asset links when done
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Media job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MediaJob' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /v1/admin/review-queue:
+    get:
+      tags: [admin]
+      summary: Items waiting for a human (safety events, blocked AI output, flagged media, fallback spikes)
+      security:
+        - adminAuth: []
+      parameters:
+        - { name: status, in: query, required: false, schema: { type: string, enum: [open, in_review, resolved, escalated] } }
+      responses:
+        '200':
+          description: Review items, most urgent first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ReviewItem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /v1/admin/review-queue/{id}/resolve:
+    post:
+      tags: [admin]
+      summary: Resolve one review item (writes the audit log)
+      security:
+        - adminAuth: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewResolveRequest' }
+      responses:
+        '200':
+          description: Updated item
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewItem' }
+  /v1/admin/safety-events:
+    get:
+      tags: [admin]
+      summary: The crisis and care log (pattern ids only; text only where the research consent was given)
+      security:
+        - adminAuth: []
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Safety events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SafetyEvent' }
+  /v1/admin/costs:
+    get:
+      tags: [admin]
+      summary: The cost dashboard (AI, media, infrastructure; per chapter and per user; budget state)
+      security:
+        - adminAuth: []
+      parameters:
+        - { name: from, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Cost dashboard
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CostDashboard' }
+  /v1/internal/jobs/{job}:
+    post:
+      tags: [internal]
+      summary: Run a scheduled job (learning, retention, budget-check, review-sla)
+      description: Called by the scheduler only, with the `CRON_SECRET` header. Idempotent per job and day.
+      security:
+        - cronSecret: []
+      parameters:
+        - { name: job, in: path, required: true, schema: { type: string, enum: [learning, retention, budget-check, review-sla] } }
+        - { name: dryRun, in: query, required: false, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Job run summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobRun' }
+        '401': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token from `/v1/auth/invite` (15 minutes). The decision on the auth provider is DECISIONS.md D3.
+    adminAuth:
+      type: http
+      scheme: bearer
+      description: Staff token with its own audience (`aud: admin`). Never the same token as a participant's.
+    cronSecret:
+      type: apiKey
+      in: header
+      name: x-cron-secret
+      description: The scheduler's shared secret (env var `CRON_SECRET`), compared in constant time.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: A UUID; a replay within 24 hours returns the first result. Chat turns and check-ins carry it in the body as well (`clientTurnId`, `clientCheckInId`).
+      schema: { type: string, format: uuid }
+  responses:
+    Problem:
+      description: RFC 9457 problem details
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code, retryable, requestId]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        code: { type: string, enum: [invalid_request, unauthenticated, forbidden, not_found, conflict, consent_required, unsafe_content, rate_limited, budget_exhausted, chapter_limit_reached, plan_paused, ai_unavailable, internal] }
+        detail: { type: string }
+        retryable: { type: boolean }
+        resetAt: { type: string, format: date-time }
+        requestId: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              message: { type: string }
+    HelpRoute:
+      type: object
+      required: [country, lines, sentence, fallback]
+      properties:
+        country: { type: string }
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              contact: { type: string }
+              hours: { type: string }
+        sentence: { type: string }
+        fallback: { type: string }
+    SafetyOutcome:
+      type: object
+      required: [level, route, careLine]
+      properties:
+        level: { type: string, enum: [crisis, care, ok] }
+        route:
+          oneOf:
+            - $ref: '#/components/schemas/HelpRoute'
+            - type: 'null'
+        careLine: { type: [string, 'null'] }
+    InviteRedeemRequest:
+      type: object
+      additionalProperties: false
+      required: [code, deviceKey, ageConfirmed18]
+      properties:
+        code: { type: string, pattern: '^[A-HJKMNP-Z2-9]{8}$' }
+        deviceKey: { type: string, pattern: '^d-[a-z2-7]{20}$' }
+        ageConfirmed18: { const: true }
+    SessionResponse:
+      type: object
+      required: [userId, accessToken, expiresAt, consentsMissing]
+      properties:
+        userId: { type: string }
+        accessToken: { type: string }
+        expiresAt: { type: string, format: date-time }
+        consentsMissing: { type: array, items: { type: string, enum: [terms, health_data, ai_processing, analytics, research] } }
+    ConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [kind, textVersion, granted]
+      properties:
+        kind: { type: string, enum: [terms, health_data, ai_processing, analytics, research] }
+        textVersion: { type: string, description: 'The exact text shown, e.g. health_data@2026-12-23' }
+        granted: { type: boolean }
+    ConsentRecord:
+      type: object
+      required: [kind, textVersion, granted, at]
+      properties:
+        kind: { type: string, enum: [terms, health_data, ai_processing, analytics, research] }
+        textVersion: { type: string }
+        granted: { type: boolean }
+        at: { type: string, format: date-time }
+    Profile:
+      type: object
+      required: [userId, locale, timezone, pacing, healthNotes, consents, createdAt]
+      properties:
+        userId: { type: string }
+        locale: { const: en }
+        timezone: { type: string }
+        pacing:
+          type: object
+          properties:
+            time: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+            minutes: { type: integer, minimum: 3, maximum: 20 }
+        healthNotes: { type: array, items: { $ref: '#/components/schemas/Condition' } }
+        consents: { type: array, items: { $ref: '#/components/schemas/ConsentRecord' } }
+        createdAt: { type: string, format: date-time }
+    ProfilePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        timezone: { type: string }
+        pacing:
+          type: object
+          properties:
+            time: { type: string }
+            minutes: { type: integer }
+        healthNotes: { type: array, maxItems: 7, items: { $ref: '#/components/schemas/Condition' } }
+    Condition:
+      type: string
+      enum: [asthma, pregnancy, heart, epilepsy, trauma, bereavement, depression]
+    ExportJob:
+      type: object
+      required: [id, status, url, requestedAt]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, ready, expired] }
+        url: { type: [string, 'null'], format: uri }
+        requestedAt: { type: string, format: date-time }
+    DeletionRequest:
+      type: object
+      required: [id, status, scheduledFor, requestedAt]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [received, scheduled, done] }
+        scheduledFor: { type: string, format: date-time }
+        requestedAt: { type: string, format: date-time }
+    Plan:
+      type: object
+      required: [id, stateflipId, stateflipName, family, stage, chaptersDone, status, pauseReason, startedAt]
+      properties:
+        id: { type: string }
+        stateflipId: { type: string, pattern: '^SF-[A-Z]+-\d{2}$' }
+        stateflipName: { type: string }
+        family: { type: string }
+        stage: { type: string, enum: [feel_better, habit, own] }
+        chaptersDone: { type: integer, minimum: 0 }
+        status: { type: string, enum: [active, paused, completed, abandoned] }
+        pauseReason: { type: [string, 'null'], enum: [low_mood, safety, person, null] }
+        startedAt: { type: string, format: date-time }
+    SetPlanRequest:
+      type: object
+      additionalProperties: false
+      required: [stateflipId]
+      properties:
+        stateflipId: { type: string, pattern: '^SF-[A-Z]+-\d{2}$' }
+    ChatTurnRequest:
+      type: object
+      additionalProperties: false
+      required: [text, clientTurnId, localTime]
+      properties:
+        conversationId: { type: string }
+        text: { type: string, minLength: 1, maxLength: 2000 }
+        clientTurnId: { type: string, format: uuid }
+        localTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        country: { type: string, pattern: '^([A-Z]{2}|other)$', default: other }
+    ChatTurnResponse:
+      type: object
+      required: [conversationId, message, offer, safety, source, fellBack]
+      properties:
+        conversationId: { type: string }
+        message:
+          type: object
+          required: [id, role, bubbles, createdAt]
+          properties:
+            id: { type: string }
+            role: { const: assistant }
+            bubbles: { type: array, minItems: 1, maxItems: 2, items: { type: string, maxLength: 600 } }
+            createdAt: { type: string, format: date-time }
+        offer:
+          oneOf:
+            - $ref: '#/components/schemas/ChapterOffer'
+            - type: 'null'
+        safety: { $ref: '#/components/schemas/SafetyOutcome' }
+        source: { type: string, enum: [ai, virtual_brain, safety_script] }
+        fellBack: { type: boolean }
+    ChapterOffer:
+      type: object
+      required: [offerId, chapterNumber, practiceId, minutes, plainWords, expiresAt]
+      properties:
+        offerId: { type: string }
+        chapterNumber: { type: integer, minimum: 1 }
+        practiceId: { type: string, description: A catalogue id in a structured field; ids never appear in the words. }
+        minutes: { type: integer, minimum: 1, maximum: 10 }
+        plainWords: { type: string, maxLength: 200 }
+        expiresAt: { type: string, format: date-time }
+    Chapter:
+      type: object
+      required: [id, planId, number, practiceId, minutes, status, offeredAt, playedAt, listenedSec, mediaJobId]
+      properties:
+        id: { type: string }
+        planId: { type: string }
+        number: { type: integer, minimum: 1 }
+        practiceId: { type: string }
+        minutes: { type: integer, minimum: 1, maximum: 10 }
+        status: { type: string, enum: [offered, playing, played, checked_in, skipped, expired] }
+        offeredAt: { type: string, format: date-time }
+        playedAt: { type: [string, 'null'], format: date-time }
+        listenedSec: { type: [integer, 'null'], minimum: 0 }
+        mediaJobId: { type: [string, 'null'] }
+    PlayRequest:
+      type: object
+      additionalProperties: false
+      required: [offerId]
+      properties:
+        offerId: { type: string }
+    CompleteRequest:
+      type: object
+      additionalProperties: false
+      required: [listenedSec, completed]
+      properties:
+        listenedSec: { type: integer, minimum: 0, maximum: 3600 }
+        completed: { type: boolean }
+    CheckInRequest:
+      description: Before and after on 0–10 (a face or a word is sent as its band's top, 2/4/6/8/10), or the next-morning sleep check-in (four markers, each scored out of 25).
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [kind, chapterId, format, score, clientCheckInId]
+          properties:
+            kind: { type: string, enum: [before, after] }
+            chapterId: { type: string }
+            format: { type: string, enum: [face, word, number] }
+            score: { type: integer, minimum: 0, maximum: 10 }
+            note: { type: string, maxLength: 280 }
+            clientCheckInId: { type: string, format: uuid }
+        - type: object
+          additionalProperties: false
+          required: [kind, chapterId, sleep, clientCheckInId]
+          properties:
+            kind: { const: morning }
+            chapterId: { type: string }
+            sleep:
+              type: object
+              required: [latency, wakings, hours, energy]
+              properties:
+                latency: { type: string, enum: [under_15, 15_30, 30_60, over_60] }
+                wakings: { type: integer, minimum: 0, maximum: 10 }
+                hours: { type: number, minimum: 0, maximum: 14, multipleOf: 0.5 }
+                energy: { type: integer, minimum: 1, maximum: 5 }
+            note: { type: string, maxLength: 280 }
+            clientCheckInId: { type: string, format: uuid }
+      discriminator:
+        propertyName: kind
+    CheckInResponse:
+      type: object
+      required: [checkInId, sleepScore, planState, safety]
+      properties:
+        checkInId: { type: string }
+        sleepScore: { type: [number, 'null'], minimum: 0, maximum: 100 }
+        planState:
+          type: object
+          properties:
+            lowMoodPause: { type: boolean }
+            nextChapterFrom: { type: [string, 'null'], format: date-time }
+        safety: { $ref: '#/components/schemas/SafetyOutcome' }
+    MediaRequest:
+      type: object
+      additionalProperties: false
+      required: [chapterId, kinds, maxCostUsd, idempotencyKey]
+      properties:
+        chapterId: { type: string }
+        kinds: { type: array, minItems: 1, maxItems: 4, items: { type: string, enum: [narration, music, image, video] } }
+        maxCostUsd: { type: number, exclusiveMinimum: 0, maximum: 10 }
+        reuseMusic: { type: boolean, default: true }
+        idempotencyKey: { type: string, format: uuid }
+    MediaAsset:
+      type: object
+      required: [id, kind, mime, url, durationS, provider, licence, costUsd, moderation]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [narration, music, image, video] }
+        mime: { type: string }
+        url: { type: string, format: uri, description: Signed, 10 minutes. }
+        durationS: { type: [number, 'null'] }
+        provider: { type: string }
+        licence:
+          type: object
+          properties:
+            kind: { type: string, enum: [provider_terms, library, own, unknown] }
+            ref: { type: string }
+            commercialUse: { type: boolean }
+        costUsd: { type: number, minimum: 0 }
+        moderation: { type: string, enum: [passed, flagged, pending] }
+    MediaJob:
+      type: object
+      required: [id, chapterId, status, assets, costActualUsd, error, createdAt, finishedAt]
+      properties:
+        id: { type: string }
+        chapterId: { type: string }
+        status: { type: string, enum: [queued, running, succeeded, failed, rejected_by_safety, over_budget] }
+        assets: { type: array, items: { $ref: '#/components/schemas/MediaAsset' } }
+        costActualUsd: { type: number, minimum: 0 }
+        error:
+          oneOf:
+            - type: object
+              properties:
+                code: { type: string }
+                retryable: { type: boolean }
+            - type: 'null'
+        createdAt: { type: string, format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+    SafetyEvent:
+      type: object
+      required: [id, userId, at, level, source, matched, textStored, reviewStatus, reviewedAt, escalatedAt]
+      properties:
+        id: { type: string }
+        userId: { type: string, description: Pseudonymous id only. }
+        at: { type: string, format: date-time }
+        level: { type: string, enum: [crisis, care] }
+        source: { type: string, enum: [chat, checkin_note, ai_output, media_prompt] }
+        matched: { type: array, items: { type: string }, description: Pattern ids, never the text. }
+        textStored: { type: boolean }
+        reviewStatus: { type: string, enum: [open, in_review, resolved, escalated] }
+        reviewedAt: { type: [string, 'null'], format: date-time }
+        escalatedAt: { type: [string, 'null'], format: date-time }
+    ReviewItem:
+      type: object
+      required: [id, kind, refId, severity, status, summary, createdAt, dueBy]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [safety_event, ai_output, media_asset, fallback_spike] }
+        refId: { type: string }
+        severity: { type: string, enum: [low, medium, high] }
+        status: { type: string, enum: [open, in_review, resolved, escalated] }
+        summary: { type: string, maxLength: 300 }
+        createdAt: { type: string, format: date-time }
+        dueBy: { type: string, format: date-time }
+    ReviewResolveRequest:
+      type: object
+      additionalProperties: false
+      required: [action, note]
+      properties:
+        action: { type: string, enum: [no_action, contacted_care, escalated, false_positive, content_removed, pattern_change_proposed] }
+        note: { type: string, maxLength: 1000 }
+    CostDashboard:
+      type: object
+      required: [from, to, totalUsd, byKind, byTier, chaptersPlayed, perChapterUsd, activeUsers, perUserUsd, fallbackRate, latencyMs, budget]
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        totalUsd: { type: number }
+        byKind:
+          type: object
+          properties:
+            ai: { type: number }
+            media: { type: number }
+            infra: { type: number }
+        byTier:
+          type: object
+          properties:
+            small: { type: number }
+            mid: { type: number }
+            top: { type: number }
+        chaptersPlayed: { type: integer }
+        perChapterUsd: { type: [number, 'null'] }
+        activeUsers: { type: integer }
+        perUserUsd: { type: [number, 'null'] }
+        fallbackRate: { type: number, minimum: 0, maximum: 1 }
+        latencyMs:
+          type: object
+          properties:
+            p50: { type: number }
+            p95: { type: number }
+        budget:
+          type: object
+          properties:
+            capUsd: { type: number }
+            spentUsd: { type: number }
+            alerts: { type: array, items: { type: number } }
+            state: { type: string, enum: [ok, warn, critical, exhausted] }
+    JobRun:
+      type: object
+      required: [job, startedAt, finishedAt, ok, summary]
+      properties:
+        job: { type: string, enum: [learning, retention, budget-check, review-sla] }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        ok: { type: boolean }
+        summary: { type: object, additionalProperties: true }

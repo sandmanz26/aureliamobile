@@ -2,6 +2,8 @@
 
 > **Superseded as the endpoint specification by [`api/API-CONTRACT.md`](api/API-CONTRACT.md)** and [`api/openapi.yaml`](api/openapi.yaml) (Nov 2026, against production). This file is still the best explanation of *why* the domain shapes are the way they are.
 
+> **Mini backend (J470, prepared, not deployed):** [`mini-backend/`](../mini-backend/README.md) is the thin backend for the one-person 30-chapter test and the pilot, built on these contracts (OpenAPI subset, Postgres schema, tested coach-turn skeleton, decisions, safety, costs, rollout).
+
 **There is no backend.** Both clients are frontend-only, running on mock data
 compiled into the bundle. This document is the specification for the backend
 that has to exist, written from what the product already does — every screen,
