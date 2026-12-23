@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J482 | 2026-12-23 | [Iterations 9th and 10th in the 8th’s format](J482-iterations-9-10-same-format.md) | The product owner | U370 |
 | J481 | 2026-12-23 | [Iteration pages in the dark theme](J481-iteration-pages-dark-theme.md) | The product owner | U369 |
 | J480 | 2026-12-23 | [Iterations 9th and 10th in the list](J480-iterations-9-10-in-list.md) | The product owner | U368 |
 | J479 | 2026-12-23 | [Malware report for the former backend team](J479-legacy-malware-report.md) | The business owner, through the product owner | none |

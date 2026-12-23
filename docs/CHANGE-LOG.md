@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Iterations 9th and 10th in the 8th’s format (U370, J482)
+
+- `web_app` and `admin_cms`, staging only. Same header, tabs, sections and phone replay as the 8th.
+
 ### 2026-12-23 — Iteration pages in the dark theme (U369, J481)
 
 - `web_app` and `admin_cms`, staging only. Pages 9b, 9c, 9d, 9th and 10th use the admin colours.

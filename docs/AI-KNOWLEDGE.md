@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J481** · updated 23 Dec 2026
+**Covers up to J482** · updated 23 Dec 2026
 
+- **J482 / U370:** every iteration page uses one format, the 8th’s: `SimulationShell.tsx` (header, tabs, phone, controls) plus the same Results sections. A new AI-coach iteration passes data and its pre-written checks to `SimulationAiIteration`; never design a separate page. A missing measure says “not measured”.
 - **J481 / U369:** the admin follows the device’s dark theme; consumer tokens do not. Admin pages use `adm-*` colours only, and every admin check covers light and dark. The Personas page still has light cards on dark: readable, not converted.
 - **J480 / U368:** an iteration with its own page (9th, 10th, later AI-coach ones) joins the board’s list through `PAGE_ITERATIONS` in `src/admin/data/simulation/pageIterations.ts`, never through `ITERATIONS` (that needs a scripted run, a verdict and a trend step).
 - **J479 (legacy malware report):** the 2025 frontend build config carries a PolinRider loader; the legacy `.gitignore` holds a second trace. Never run or build that archive. Its file dates do not prove when the malware was added. The PDF and the indicators are kept out of this repository.
