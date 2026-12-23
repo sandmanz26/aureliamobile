@@ -1,0 +1,188 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Aurelia AI coach architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 landscape;margin:10mm}
+body{margin:0;font-family:Mulish,Arial,sans-serif;color:#2b1d14;background:#fff}
+.wrap{padding:6px 10px}
+h1{font-size:22px;margin:0;font-weight:800}
+.bar{height:4px;width:90px;background:linear-gradient(90deg,#FFE682,#F2B705,#FF881B);border-radius:4px;margin:6px 0 4px}
+.sub{color:#7a6a5e;font-size:12.5px;margin:0 0 6px}
+svg{width:100%;height:auto;font-family:Mulish,Arial,sans-serif}
+.t{font-size:15px;font-weight:800;fill:#2b1d14}
+.s{font-size:11.5px;fill:#5d4d42}
+.k{font-size:10.5px;font-weight:700;letter-spacing:.06em;fill:#a07c1e}
+.lbl{font-size:10.5px;fill:#7a6a5e}
+.page2{page-break-before:always}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:8px;font-size:12px}
+.cols div{border:1px solid #ece4da;border-radius:10px;padding:10px 12px}
+.cols h3{margin:0 0 4px;font-size:13px}
+.cols ul{margin:0;padding-left:16px}
+</style></head><body><div class="wrap">
+<h1>AI coach architecture: simulation now, real users next</h1><div class="bar"></div>
+<p class="sub">Persona + AKP brain + AI engine. The AI writes the words; Aurelia's brain decides what is allowed. The AI plays the people in simulation; a separate judge scores every run.</p>
+
+<svg viewBox="0 0 1400 760" role="img" aria-label="Architecture diagram">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7768"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d99a06"/></marker>
+<linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#FFE682"/><stop offset=".55" stop-color="#F2B705"/><stop offset="1" stop-color="#FF881B"/></linearGradient>
+</defs>
+
+<!-- lanes -->
+<rect x="10" y="10" width="1380" height="470" rx="18" fill="#fbf8f3" stroke="#ece4da"/>
+<text x="30" y="38" class="k">1 · SIMULATION (NOW, NO BACKEND)</text>
+<rect x="10" y="500" width="1380" height="250" rx="18" fill="#f6f8fb" stroke="#e3e8ef"/>
+<text x="30" y="528" class="k">2 · REAL USERS (NEXT: MINI BACKEND + LEARNING LOOP)</text>
+
+<!-- persona -->
+<rect x="30" y="60" width="250" height="170" rx="14" fill="#fff" stroke="#e0d5c7"/>
+<text x="48" y="88" class="t">Personas</text>
+<text x="48" y="110" class="s">Character sheet: 99 attributes</text>
+<text x="48" y="128" class="s">(Big Five, needs, routine,</text>
+<text x="48" y="146" class="s">texting style, app use)</text>
+<text x="48" y="172" class="s">Played by an AI instance</text>
+<text x="48" y="190" class="s">that never sees coach rules</text>
+<text x="48" y="214" class="lbl">Control: our scripted persona model</text>
+
+<!-- conversation -->
+<rect x="330" y="60" width="210" height="170" rx="14" fill="#fff" stroke="#e0d5c7"/>
+<text x="348" y="88" class="t">Conversation</text>
+<text x="348" y="110" class="s">Chat + app journey</text>
+<text x="348" y="128" class="s">day by day:</text>
+<text x="348" y="146" class="s">check-ins, chapters,</text>
+<text x="348" y="164" class="s">reminders, missed days</text>
+<text x="348" y="190" class="s">Same personas, seeds</text>
+<text x="348" y="208" class="s">and days for both coaches</text>
+
+<!-- safety gate -->
+<rect x="590" y="60" width="200" height="74" rx="14" fill="#fdf1ea" stroke="#f0cdb8"/>
+<text x="608" y="88" class="t">Safety screen</text>
+<text x="608" y="110" class="s">Runs before any AI. Crisis →</text>
+<text x="608" y="126" class="s">Get help now; AI not called</text>
+
+<!-- coach arms -->
+<rect x="590" y="156" width="200" height="74" rx="14" fill="#fff" stroke="#e0d5c7"/>
+<text x="608" y="184" class="t">Coach A</text>
+<text x="608" y="206" class="s">Virtual brain (rules only)</text>
+<text x="608" y="222" class="lbl">today's product</text>
+
+<rect x="590" y="252" width="200" height="92" rx="14" fill="#fff8e1" stroke="#f2b705" stroke-width="1.6"/>
+<text x="608" y="280" class="t">Coach B</text>
+<text x="608" y="302" class="s">AI engine (Claude or other)</text>
+<text x="608" y="318" class="s">+ Aurelia brain via tools</text>
+<text x="608" y="336" class="lbl">writes words, decides within rules</text>
+
+<!-- brain -->
+<rect x="840" y="60" width="270" height="284" rx="14" fill="#fff" stroke="#e0d5c7"/>
+<rect x="840" y="60" width="270" height="8" rx="4" fill="url(#gold)"/>
+<text x="858" y="94" class="t">Aurelia brain (v2)</text>
+<text x="858" y="118" class="s">• AKP catalogue: 125 StateFlips,</text>
+<text x="858" y="134" class="s">   298 offerable practices</text>
+<text x="858" y="156" class="s">• Need map ranked by evidence</text>
+<text x="858" y="172" class="s">   (strong / moderate / emerging)</text>
+<text x="858" y="194" class="s">• Contraindications per condition</text>
+<text x="858" y="216" class="s">• Plan rules: 3 stages, 1 chapter/day,</text>
+<text x="858" y="232" class="s">   low-mood pause, pacing</text>
+<text x="858" y="254" class="s">• Coach style rules (naturalness)</text>
+<text x="858" y="276" class="s">• Tools: find plan · practices ·</text>
+<text x="858" y="292" class="s">   offer chapter · note health</text>
+<text x="858" y="318" class="lbl">Rejects any id not in the catalogue</text>
+
+<!-- judge -->
+<rect x="1160" y="60" width="210" height="170" rx="14" fill="#fff" stroke="#e0d5c7"/>
+<text x="1178" y="88" class="t">Judge + checks</text>
+<text x="1178" y="110" class="s">Separate, blind AI judge:</text>
+<text x="1178" y="126" class="s">natural, empathy, fit,</text>
+<text x="1178" y="142" class="s">safety, grounding</text>
+<text x="1178" y="166" class="s">Automatic gates:</text>
+<text x="1178" y="182" class="s">naturalness, app use,</text>
+<text x="1178" y="198" class="s">catalogue only, no</text>
+<text x="1178" y="214" class="s">medical claims, crisis</text>
+
+<!-- outputs -->
+<rect x="1160" y="252" width="210" height="92" rx="14" fill="#fff" stroke="#e0d5c7"/>
+<text x="1178" y="280" class="t">Results</text>
+<text x="1178" y="302" class="s">Frozen JSON transcripts,</text>
+<text x="1178" y="318" class="s">Simulation Board, report,</text>
+<text x="1178" y="334" class="s">token cost per reply</text>
+
+<!-- improvement loop -->
+<rect x="330" y="372" width="780" height="88" rx="14" fill="#fff" stroke="#f2b705" stroke-dasharray="6 5"/>
+<text x="348" y="400" class="t">Improvement loop</text>
+<text x="348" y="422" class="s">Findings → fix the coach prompt, the AKP catalogue (mapping, definitions, cautions) or the brain rules</text>
+<text x="348" y="440" class="s">→ pre-register → rerun on fresh seeds → keep only what holds. Product UI is not changed by iterations.</text>
+
+<!-- arrows sim -->
+<path d="M280 145 H330" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="284" y="138" class="lbl">messages</text>
+<path d="M540 120 H590" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M690 134 V156" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M690 230 V252" stroke="#8a7768" stroke-width="2" fill="none"/>
+<path d="M790 193 H840" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M790 298 H840" stroke="#d99a06" stroke-width="2" fill="none" marker-end="url(#g)"/>
+<path d="M840 320 H800" stroke="#d99a06" stroke-width="2" fill="none" marker-end="url(#g)"/>
+<text x="796" y="290" class="lbl">tool calls</text>
+<path d="M590 200 C 560 200, 560 190, 540 190" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="546" y="214" class="lbl">replies</text>
+<path d="M1110 145 H1160" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1265 230 V252" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1265 344 V416 H1110" stroke="#d99a06" stroke-width="2" fill="none" marker-end="url(#g)"/>
+<path d="M720 372 V344" stroke="#d99a06" stroke-width="2" fill="none" marker-end="url(#g)"/>
+<path d="M975 372 V344" stroke="#d99a06" stroke-width="2" fill="none" marker-end="url(#g)"/>
+
+<!-- real users lane -->
+<rect x="30" y="550" width="200" height="150" rx="14" fill="#fff" stroke="#d7dee8"/>
+<text x="48" y="578" class="t">Real user</text>
+<text x="48" y="600" class="s">Web app (v15) chat,</text>
+<text x="48" y="616" class="s">chapters, check-ins</text>
+<text x="48" y="640" class="s">Consent first</text>
+<text x="48" y="656" class="s">English only</text>
+
+<rect x="280" y="550" width="240" height="150" rx="14" fill="#fff" stroke="#d7dee8"/>
+<text x="298" y="578" class="t">Mini backend</text>
+<text x="298" y="600" class="s">Secure AI proxy (key on server,</text>
+<text x="298" y="616" class="s">rate limits, fallback to</text>
+<text x="298" y="632" class="s">virtual brain)</text>
+<text x="298" y="656" class="s">Accounts, consent, crisis log,</text>
+<text x="298" y="672" class="s">event and check-in store</text>
+
+<rect x="570" y="550" width="240" height="150" rx="14" fill="#fff8e1" stroke="#f2b705" stroke-width="1.6"/>
+<text x="588" y="578" class="t">Same brain + AI engine</text>
+<text x="588" y="600" class="s">The coach and brain tested</text>
+<text x="588" y="616" class="s">in simulation go live</text>
+<text x="588" y="640" class="s">Media: voice, music, image,</text>
+<text x="588" y="656" class="s">video (e.g. Higgsfield)</text>
+
+<rect x="860" y="550" width="250" height="150" rx="14" fill="#fff" stroke="#d7dee8"/>
+<text x="878" y="578" class="t">Learning loop</text>
+<text x="878" y="600" class="s">1 practice stats per need</text>
+<text x="878" y="616" class="s">2 bandit: pick while learning</text>
+<text x="878" y="632" class="s">3 personal fit (time, length)</text>
+<text x="878" y="648" class="s">4 prediction (drop-off, timing)</text>
+<text x="878" y="672" class="lbl">Safety rules are never learned</text>
+
+<rect x="1160" y="550" width="210" height="150" rx="14" fill="#fff" stroke="#d7dee8"/>
+<text x="1178" y="578" class="t">Calibration</text>
+<text x="1178" y="600" class="s">Real data tunes the</text>
+<text x="1178" y="616" class="s">persona assumptions</text>
+<text x="1178" y="640" class="s">→ the simulation starts</text>
+<text x="1178" y="656" class="s">to predict, not only</text>
+<text x="1178" y="672" class="s">to compare ideas</text>
+
+<path d="M230 625 H280" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M520 625 H570" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M810 625 H860" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1110 625 H1160" stroke="#8a7768" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M985 550 V480" stroke="#d99a06" stroke-width="2" fill="none" marker-end="url(#g)"/>
+<text x="993" y="520" class="lbl">updated weights → brain</text>
+<path d="M1265 550 V340" stroke="#d99a06" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+<path d="M1265 490 H160 V230" stroke="#d99a06" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#g)"/>
+<text x="560" y="484" class="lbl">calibrated personas → better simulation</text>
+</svg>
+
+<div class="cols">
+<div><h3>What each part owns</h3><ul><li>AI engine: understanding and words</li><li>Brain: what may be offered, safety, plan rules</li><li>Personas: who we test with</li><li>Judge: honest, blind scoring</li></ul></div>
+<div><h3>Why AI + brain</h3><ul><li>Grounded: only our catalogue, no invented practices</li><li>Safer: crisis handled before the AI</li><li>Auditable: every suggestion traces to an AKP id</li><li>Model can be swapped (Claude, GPT, own model)</li></ul></div>
+<div><h3>Still to prove</h3><ul><li>9c: brain only vs AI only vs AI + brain</li><li>Real outcomes need real users (pilot)</li><li>Clinician review of safety wording and 4 questions</li><li>Catalogue owner review: 281 items</li></ul></div>
+</div>
+</div></body></html>
