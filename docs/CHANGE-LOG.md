@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Malware report on the legacy frontend (J479)
+
+- Documents only, on `web_app` and `admin_cms`. The report itself is not in the repository; no app code changed.
+
 ### 2026-12-23 — Iterations 9th and 10th: the AI + brain coach with twenty AI-played people (U366, U367, J477, J478)
 
 - U366 / J477: `series-b/ai-coach/9th/`, prompt-v4, `/admin/simulation/9` (staging, `RELEASES.sim9`), `docs/reports/9th/REPORT.md`.
