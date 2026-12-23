@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J479** · updated 23 Dec 2026
+**Covers up to J480** · updated 23 Dec 2026
 
+- **J480 / U368:** an iteration with its own page (9th, 10th, later AI-coach ones) joins the board’s list through `PAGE_ITERATIONS` in `src/admin/data/simulation/pageIterations.ts`, never through `ITERATIONS` (that needs a scripted run, a verdict and a trend step).
 - **J479 (legacy malware report):** the 2025 frontend build config carries a PolinRider loader; the legacy `.gitignore` holds a second trace. Never run or build that archive. Its file dates do not prove when the malware was added. The PDF and the indicators are kept out of this repository.
 - **J477, J478 / U366, U367 (Iterations 9th and 10th, AI + brain, twenty AI-played people):** the best coach is the 10th (`prompt-v5.md`, `ai-coach/10th/`); the 9th was not better than 9d. Prompt-v4 and v5, both harnesses and the saved runs are frozen: later fixes are a prompt-v6 (findings R10–R18 in `10th/findings.json`). Compare judge scores only inside one packet: the same 9th chats scored 3.70 and 3.25 for naturalness in two readings. When our code refuses a tool call, the AI invents a reason (“the card won't load”): test the brain's allowed list against the list it checks. The crisis-card rule T3 is a proposal, not settled (O79, O88).
 - **J476 (docs only):** the product owner wants reports short and visual, not text heavy: one message per page, before → now, few numbers, plain words, real sample chats at the end, no "not solved" page (say open points in the reply instead). Pattern to reuse: `docs/reports/akp-persona-summary/build-pdf.mjs`.

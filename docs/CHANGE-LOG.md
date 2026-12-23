@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Iterations 9th and 10th in the Simulation Board list (U368, J480)
+
+- `web_app` and `admin_cms`, staging only. The dropdown and the Progress summary list both; the two header buttons are gone.
+
 ### 2026-12-23 — Malware report on the legacy frontend (J479)
 
 - Documents only, on `web_app` and `admin_cms`. The report itself is not in the repository; no app code changed.
