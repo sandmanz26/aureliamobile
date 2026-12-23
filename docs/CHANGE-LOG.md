@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — AKP brain v3: two roasts, two rounds of fixes, a persona harness, a versioned safety screen (U361, J471)
+
+- U361 / J471: `docs/simulation/board/series-b/lib/world/brain-v3*.mjs` (build, research, safety, safety cases, select, harness, report), `brain-v2.mjs` (its artifact catalogue now written to `docs/prototypes/coach-chat-artifact/brain-v2/`), `series-b/graph/brain-v3/` (practices, need-map, research, safety, harness, proposals.csv, SCHEMA.md), the coach chat artifact (`index.html` with the injected selector, `catalogue.json` from brain v3, README, `brain-v2/` kept), `docs/reports/akp-brain-v3/` (REPORT.md, ROAST-1.md, ROAST-2.md, PDF), `src/admin/data/simulation/brainV3.test.ts`; `mini-backend/src/brain/catalogue.ts` reads brain v2 from its kept copy (the live artifact catalogue is now v3's shape). The app, `safetyScreen.ts`, akps.ts, graph.json, brain v2's outputs and runs 1st–8th unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-23 — Mini backend prepared, not deployed: a new `mini-backend/` folder (U360, J470)
 
 - U360 / J470: `mini-backend/` (README, ARCHITECTURE, DECISIONS, SAFETY-PRIVACY, SECURITY, COSTS, LEARNING-LOOP, ROLLOUT, CHECKLIST, `api/openapi.yaml` with a Zod mirror in `src/contracts/`, `db/schema.sql` with seed notes and the localStorage migration plan, and a tested skeleton: coach turn, brain tools, virtual brain fallback, provider-agnostic AI client with mocks, output validator, budget caps, learning job, retention planner; 84 tests). `tsconfig.json` gains a project reference and `vitest.config.ts` an include so the folder is typechecked and tested; `docs/FOR-BACKEND.md` links it. Nothing deploys or routes; the app, `api/`, `vercel.json` and the build output are unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
