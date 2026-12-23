@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — Iteration 9c: personas played by an AI against three coaches, exploratory (U362, J472)
+
+- U362 / J472: `docs/simulation/board/series-b/ai-coach/9c/` (design, brain v3 port and MCP tool server, the deterministic brain coach, the AI and scripted players, the closed-loop runner, rules, gate conversion, checks, blind judge, export; saved runs, judge, checks, cost), `ai-coach/prompt-v2.md`, `series-b/prereg/J472-9c.md`, `src/admin/pages/Simulation9cPage.tsx`, `src/admin/data/simulation/iteration9c.{ts,json,test.ts}`, route in `src/App.tsx`, the board header link, `RELEASES.sim9c` (staging only), `docs/reports/9c/` (REPORT.md, PDF, screenshots). The 1st–8th, 9b, the consumer app, brain v3's files and brain v4 unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
+
 ### 2026-12-23 — AKP brain v3: two roasts, two rounds of fixes, a persona harness, a versioned safety screen (U361, J471)
 
 - U361 / J471: `docs/simulation/board/series-b/lib/world/brain-v3*.mjs` (build, research, safety, safety cases, select, harness, report), `brain-v2.mjs` (its artifact catalogue now written to `docs/prototypes/coach-chat-artifact/brain-v2/`), `series-b/graph/brain-v3/` (practices, need-map, research, safety, harness, proposals.csv, SCHEMA.md), the coach chat artifact (`index.html` with the injected selector, `catalogue.json` from brain v3, README, `brain-v2/` kept), `docs/reports/akp-brain-v3/` (REPORT.md, ROAST-1.md, ROAST-2.md, PDF), `src/admin/data/simulation/brainV3.test.ts`; `mini-backend/src/brain/catalogue.ts` reads brain v2 from its kept copy (the live artifact catalogue is now v3's shape). The app, `safetyScreen.ts`, akps.ts, graph.json, brain v2's outputs and runs 1st–8th unchanged. Branches: `web_app`, `admin_cms`; not `web_prod`.
