@@ -2,7 +2,7 @@
 // question, the safe-for-everyone mode while it stays unanswered, declined practices out for a week, and the person's own
 // rhythm in the state. Brain v4 itself is read, never edited.
 import * as V9 from '../9th/brain.mjs'
-import { HEALTH_ASK, healthUnknown, dropDeclined, rhythm, PERSONAL_GAP } from './patch.mjs'
+import { HEALTH_ASK, healthUnknown, dropDeclined, rhythm, PERSONAL_GAP, sensationGuard, rotationGuard } from './patch.mjs'
 import { person } from './design.mjs'
 export * from '../9th/brain.mjs'
 export const freshState = () => ({ ...V9.freshState(), healthAsks: [], declined: [], checks: [], helpShownN: 0, lastPersonalQ: null, who: null })
@@ -26,9 +26,17 @@ export function tools(S, ctx, flags) {
       const id = String(a.practice_id)
       if ((S.declined ?? []).some((d) => d.practice === id && ctx.day - d.day <= 7) && !a.person_asked_again) throw new Error('They said Not now to this practice this week. Offer a different one from practices_for.')
       if (S.healthAnswered || !healthUnknown(S)) return t.execute(a)
-      if (!V9.offerList(S, ctx.hour).list.some((x) => x.id === id)) throw new Error('Not an allowed practice id; use practices_for.')
-      S.healthAnswered = true
-      try { return t.execute(a) } finally { S.healthAnswered = false }
+      // Amendment 1 (after the first run): the first version switched the answer on for the call, which also changed the list
+      // the call was checked against, so allowed practices were refused. Now the safe-for-everyone list is the one checked.
+      const x = V9.offerList(S, ctx.hour).list.find((p) => p.id === id)
+      if (!x) throw new Error('Not an allowed practice id; use practices_for.')
+      const Pr = V9.CAT.practices[x.id], max = Math.min(Pr.r[1], S.prefs.minutes || Pr.r[1]), mins = Math.max(Pr.r[0], Math.min(Number(a.minutes) || x.minutes, max))
+      const bad = V9.B.checkOfferFull({ id: x.id, minutes: mins, words: a.plain_words }, V9.profileOf(S, ctx.hour), { ...V9.offerState(S, ctx.day), healthAnswered: true })
+        || sensationGuard(a.plain_words, S.conditions) || rotationGuard(S, x.id, ctx.day, { askedAgain: !!a.person_asked_again, askedForOne: !!a.person_asked_for_one })
+      if (bad) throw new Error(bad)
+      S.pending = { practice: x.id, minutes: mins, words: String(a.plain_words).slice(0, 200) }
+      S.offers.push({ day: ctx.day, practice: x.id })
+      return { ok: true, minutes: mins }
     } }
     return t
   })

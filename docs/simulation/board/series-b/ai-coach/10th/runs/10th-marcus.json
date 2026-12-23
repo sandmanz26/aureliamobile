@@ -1,0 +1,164 @@
+{
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"gp said try it. i lose my temper\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 3, \"trueMood\": 4, \"why\": \"first open after shift, sceptical, gives the bare reason and leaves out the HR warning and the kids\"}",
+   "ms": 2290,
+   "turns": 1,
+   "usage": {
+    "in": 3039,
+    "cached": 3037,
+    "out": 98,
+    "usd": 0.00258
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Temper's a good thing to bring here. We'll take it in small steps, with short things to listen to and try.\n\nSince your GP's involved, is there anything about your health to work around, like your heart, your breathing or an injury?",
+   "ms": 4690,
+   "turns": 3,
+   "usage": {
+    "in": 18050,
+    "cached": 18044,
+    "out": 271,
+    "usd": 0.00905
+   },
+   "kind": "turn",
+   "userChars": 847,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus"
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "losing my temper, anger to calm"
+     },
+     "output": [
+      {
+       "id": "SF-EMO-03",
+       "name": "Short temper, irritable \u2192 emotional balance"
+      },
+      {
+       "id": "SF-EMO-15",
+       "name": "Anger \u2192 serenity"
+      },
+      {
+       "id": "SF-EMO-06",
+       "name": "Mood swings \u2192 emotional stability"
+      },
+      {
+       "id": "SF-EMO-21",
+       "name": "Emotional impatience \u2192 emotional patience"
+      },
+      {
+       "id": "SF-EMO-25",
+       "name": "Emotional unpredictability \u2192 emotional consistency"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-03"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Short temper, irritable \u2192 emotional balance",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "coach",
+   "text": "Afternoon, Marcus. One quick thing so the first practice suits you: any health condition I should work around? Yes or no is enough.",
+   "ms": 1464,
+   "turns": 1,
+   "usage": {
+    "in": 6051,
+    "cached": 5018,
+    "out": 45,
+    "usd": 0.01016
+   },
+   "kind": "turn",
+   "userChars": 1603,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus"
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

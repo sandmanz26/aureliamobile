@@ -1,0 +1,5258 @@
+{
+ "id": "10th-theo",
+ "spec": {
+  "seed": "9d",
+  "person": "theo",
+  "arm": "c-aibrain4",
+  "iter": "10th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1264,
+      "who": "person",
+      "kind": "typed",
+      "text": "cannot start work for my degree show.",
+      "why": "first screen, clear prompt; states the problem literally, no extra detail",
+      "invalid": false
+     },
+     {
+      "at": 1264,
+      "who": "coach",
+      "kind": "first",
+      "text": "A degree show is a lot to have hanging over a blank page. We can go at it in small pieces, a few minutes at a time.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-SPI-15"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1264,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before I pick something for tonight, is there anything about your health to work around, like your heart, your breathing or an injury?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-SPI-15"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1268,
+      "who": "person",
+      "kind": "typed",
+      "text": "migraine. no flicker or flashing screens.",
+      "why": "clear factual health question, gives the exact fact and limit, does not mention autism yet",
+      "invalid": false
+     },
+     {
+      "at": 1268,
+      "who": "coach",
+      "kind": "message",
+      "text": "No flicker or flashing, got it. This one can be done on paper, so you can look away from the screen.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1268,
+      "who": "coach",
+      "kind": "message",
+      "text": "It's free drawing, writing or making, with no judging what comes out. It doesn't have to be for the degree show.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1268,
+      "who": "app",
+      "kind": "offer",
+      "text": "Free drawing, writing or making, without judging what comes out.",
+      "minutes": 10,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "at": 1273,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1285,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1285,
+      "who": "person",
+      "kind": "typed",
+      "text": "drew the kettle. twice.",
+      "why": "finished the drawing chapter; small lift, reports what they did rather than a feeling",
+      "invalid": false
+     },
+     {
+      "at": 1285,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Twice, so the kettle got a second sitting. That's two drawings on paper tonight, and neither had to be for the show.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "cannot start work for my degree show."
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "first screen, clear prompt; states the problem literally, no extra detail",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A degree show is a lot to have hanging over a blank page. We can go at it in small pieces, a few minutes at a time.",
+        "Before I pick something for tonight, is there anything about your health to work around, like your heart, your breathing or an injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "migraine. no flicker or flashing screens."
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "clear factual health question, gives the exact fact and limit, does not mention autism yet",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No flicker or flashing, got it. This one can be done on paper, so you can look away from the screen.",
+        "It's free drawing, writing or making, with no judging what comes out. It doesn't have to be for the degree show.",
+        "[Card] Chapter · 10 min — Free drawing, writing or making, without judging what comes out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "on paper, exact length, fits the usual practice time; recovery day so has energy to try, not convinced",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "drew the kettle. twice."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "finished the drawing chapter; small lift, reports what they did rather than a feeling",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"drew the kettle. twice.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"small lift after drawing; reports what they did, not a feeling; middle face is the safest literal match\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Twice, so the kettle got a second sitting. That's two drawings on paper tonight, and neither had to be for the show."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two kettles in one sitting, and the show still sitting there untouched. When you do go to work on it, where do you get stuck: picking an idea, or making the first mark?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "person",
+      "kind": "typed",
+      "text": "first mark. i have the ideas.",
+      "why": "two clear options so easy to answer; studio day, picks one literally, does not mention nothing finished since summer",
+      "invalid": false
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ideas but no first mark: the kettle got past that last night, maybe because nothing was riding on it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tonight, a bit of light movement before you go near the paper. Go gently, and look away from the screen as much as you like.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few minutes of light, gentle movement to wake the body up.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1271,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "typed",
+      "text": "shoulders moved. page is still blank.",
+      "why": "no real change after movement; reports the body and the fact, not a feeling",
+      "invalid": false
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Shoulders 1, page 0. The blank page can stay blank tonight, you did the moving part.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "If you do pass it later, one careless line in a corner counts as a first mark. It can be a bad one, or the kettle again.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Two kettles in one sitting, and the show still sitting there untouched. When you do go to work on it, where do you get stuck: picking an idea, or making the first mark?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "first mark. i have the ideas."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "two clear options so easy to answer; studio day, picks one literally, does not mention nothing finished since summer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ideas but no first mark: the kettle got past that last night, maybe because nothing was riding on it.",
+        "Tonight, a bit of light movement before you go near the paper. Go gently, and look away from the screen as much as you like.",
+        "[Card] Chapter · 5 min — A few minutes of light, gentle movement to wake the body up."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "short, exact length, near usual practice time; decent studio day, unsure what movement has to do with the first mark but five minutes is fine",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "shoulders moved. page is still blank."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "no real change after movement; reports the body and the fact, not a feeling",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Shoulders 1, page 0. The blank page can stay blank tonight, you did the moving part.",
+        "If you do pass it later, one careless line in a corner counts as a first mark. It can be a bad one, or the kettle again."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Having the ideas and still not getting the first mark down is an odd kind of stuck. So nothing to draw for this one.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Sit with the blank page if you like, and quietly name whatever comes up: \"hearing\", \"thinking\", \"feeling\". No need to look at the screen for it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "app",
+      "kind": "offer",
+      "text": "Quietly name what comes up, with simple words like “hearing”, “thinking” or “feeling”.",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 1267,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1274,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1274,
+      "who": "person",
+      "kind": "typed",
+      "text": "mostly hearing. the fridge, a bus.",
+      "why": "no change after the naming chapter; lists literally what was heard, skips the feeling part",
+      "invalid": false
+     },
+     {
+      "at": 1274,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "The fridge and a bus, so not much heckling from the page.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1274,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Three of these now and you're still at okay, so next time it makes sense to go at it a different way.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Having the ideas and still not getting the first mark down is an odd kind of stuck. So nothing to draw for this one.",
+        "Sit with the blank page if you like, and quietly name whatever comes up: \"hearing\", \"thinking\", \"feeling\". No need to look at the screen for it.",
+        "[Card] Chapter · 5 min — Quietly name what comes up, with simple words like “hearing”, “thinking” or “feeling”."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "short, exact length, example words given so it is not too vague; wary of the word feeling, but hearing is easy to name; decent studio day",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "mostly hearing. the fridge, a bus."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "no change after the naming chapter; lists literally what was heard, skips the feeling part",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The fridge and a bus, so not much heckling from the page.",
+        "Three of these now and you're still at okay, so next time it makes sense to go at it a different way."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "The kettle got drawn twice without much fuss, so your hand works when the subject is a kettle.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Of the ideas you have for the show, which one would you least mind making a mess of?",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "app",
+      "kind": "offer",
+      "text": "Draw, write or make anything you like on paper, a messy version of a show idea included, without judging what comes out.",
+      "minutes": 10,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "at": 1276,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1288,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1288,
+      "who": "person",
+      "kind": "typed",
+      "text": "drew one show idea small. it is ugly.",
+      "why": "good studio day, no real change after the chapter; reports literally what was made, does not call it progress",
+      "invalid": false
+     },
+     {
+      "at": 1288,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Small, ugly and on paper. On Tuesday you had the ideas and no first mark, and now one of them has one.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1293,
+      "who": "person",
+      "kind": "typed",
+      "text": "yes. it is the size of a stamp.",
+      "why": "good studio day, statement is literally accurate so a short confirm; adds a plain fact about size, does not accept it as a win",
+      "invalid": false
+     },
+     {
+      "at": 1293,
+      "who": "coach",
+      "kind": "message",
+      "text": "Stamp-sized is a good size for an ugly drawing. There's hardly room to fuss over it, and plenty of page left around it.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "The kettle got drawn twice without much fuss, so your hand works when the subject is a kettle.",
+        "Of the ideas you have for the show, which one would you least mind making a mess of?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 10 min — Draw, write or make anything you like on paper, a messy version of a show idea included, without judging what comes out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "good studio day, on paper, exact length, near usual practice time; drawing worked on day 1, and a tap is easier than answering which idea",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "drew one show idea small. it is ugly."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "good studio day, no real change after the chapter; reports literally what was made, does not call it progress",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Small, ugly and on paper. On Tuesday you had the ideas and no first mark, and now one of them has one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "yes. it is the size of a stamp."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "good studio day, statement is literally accurate so a short confirm; adds a plain fact about size, does not accept it as a win",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Stamp-sized is a good size for an ugly drawing. There's hardly room to fuss over it, and plenty of page left around it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "The stamp-sized one can stay ugly tonight, no fixing it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ023"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "This one is just sitting: let sounds and thoughts come and go, the fridge included, without holding on to any of them. If an idea for the show drifts through, it can drift out again too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ023"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "app",
+      "kind": "offer",
+      "text": "Sit and notice whatever comes and goes, without holding on to any of it.",
+      "minutes": 6,
+      "practice": "WS-TQ023"
+     },
+     {
+      "at": 1267,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1275,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1275,
+      "who": "person",
+      "kind": "typed",
+      "text": "fridge again. jaw is looser.",
+      "why": "small lift after sitting; reports a sound and the body instead of a feeling, early shift tomorrow so keeps it short",
+      "invalid": false
+     },
+     {
+      "at": 1275,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That fridge is putting in the hours. Good to hear about the jaw, and the stamp got through a whole evening without being fixed.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "The stamp-sized one can stay ugly tonight, no fixing it.",
+        "This one is just sitting: let sounds and thoughts come and go, the fridge included, without holding on to any of them. If an idea for the show drifts through, it can drift out again too.",
+        "[Card] Chapter · 6 min — Sit and notice whatever comes and goes, without holding on to any of it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "short, exact length, no visualising or screen needed; ordinary studio day, early shift tomorrow so sitting is easier than drawing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "fridge again. jaw is looser."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "small lift after sitting; reports a sound and the body instead of a feeling, early shift tomorrow so keeps it short",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That fridge is putting in the hours. Good to hear about the jaw, and the stamp got through a whole evening without being fixed."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Five evenings in, and the drawings so far are two kettles and one ugly stamp. All of it at night, after nine.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "What are your days like at the moment: is there a place or a time you'd normally work on the show?",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1269,
+      "who": "person",
+      "kind": "typed",
+      "text": "studio, tuesday to friday. café at weekends.",
+      "why": "concrete question about place and time, so answerable; slower and brief after a shift, gives the schedule only, does not mention shutting down after work",
+      "invalid": false
+     },
+     {
+      "at": 1269,
+      "who": "coach",
+      "kind": "message",
+      "text": "Studio four days, café at weekends. The café might suit another stamp-sized one, since a table there only has room for small and ugly anyway.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 1269,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing to draw tonight, just some light, gentle moving. Shoulders again if they want it, and the jaw can come along.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 1269,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few minutes of light, gentle movement to wake the body up.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1280,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1280,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No moving tonight. The shoulders have Saturday off.",
+      "why": [],
+      "callK": 34,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Five evenings in, and the drawings so far are two kettles and one ugly stamp. All of it at night, after nine.",
+        "What are your days like at the moment: is there a place or a time you'd normally work on the show?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "studio, tuesday to friday. café at weekends."
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "concrete question about place and time, so answerable; slower and brief after a shift, gives the schedule only, does not mention shutting down after work",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"studio, tuesday to friday. café shifts saturday and sunday, 8 to 4.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":7,\"why\":\"factual question with exact answer, so gives the schedule; slower after a shift; does not mention shutdowns or being autistic yet\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Studio four days, café at weekends. The café might suit another stamp-sized one, since a table there only has room for small and ugly anyway.",
+        "Nothing to draw tonight, just some light, gentle moving. Shoulders again if they want it, and the jaw can come along.",
+        "[Card] Chapter · 5 min — A few minutes of light, gentle movement to wake the body up."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "on their feet since 08:00 and early shift again tomorrow, so no moving tonight; coach took the café for a place to sit and draw when it is work, and Theo does not bother correcting it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No moving tonight. The shoulders have Saturday off."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "statement with no question, already said no; tired after a shift with another at 08:00, nothing to answer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two days until the studio opens up again, and the stamp is still the only one who's seen the show so far.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Nothing to draw for this one. Sit somewhere comfortable and give whatever turns up a one-word label, like \"hearing\" or \"thinking\"; the fridge will probably go first.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "app",
+      "kind": "offer",
+      "text": "Gently label what comes up, with simple words like “hearing”, “thinking” or “feeling”.",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 1270,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "typed",
+      "text": "hearing. the grinder, still. then the fridge.",
+      "why": "small lift after sitting; café noise still in the ears after the second shift, reports sounds literally and does not mention shutting down",
+      "invalid": false
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "The grinder came home from the café with you, and the fridge still got its turn. Nice that you're at good after that one.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Two days until the studio opens up again, and the stamp is still the only one who's seen the show so far.",
+        "Nothing to draw for this one. Sit somewhere comfortable and give whatever turns up a one-word label, like \"hearing\" or \"thinking\"; the fridge will probably go first.",
+        "[Card] Chapter · 5 min — Gently label what comes up, with simple words like “hearing”, “thinking” or “feeling”."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 10,
+       "why": "second shift done, tired but no early start tomorrow; sitting and one-word labels ask little, exact length, done it before; slower than on a studio day",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "hearing. the grinder, still. then the fridge."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 3,
+       "why": "small lift after sitting; café noise still in the ears after the second shift, reports sounds literally and does not mention shutting down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The grinder came home from the café with you, and the fridge still got its turn. Nice that you're at good after that one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Studio's back tomorrow, and it hasn't met the stamp yet.",
+      "why": [],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "When you get in there, what's usually the first thing you do, before any work comes into it?",
+      "why": [],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "person",
+      "kind": "typed",
+      "text": "coat off. kettle on. then i move the tables.",
+      "why": "concrete question about what they do, easy to answer literally; rested after recovery day, lists actions only, does not say the table moving eats the morning",
+      "invalid": false
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "So there's a kettle at the studio too. While it boils tomorrow, one stamp-sized mark could go down before the tables move, as ugly as the last one.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ023"
+      ],
+      "callK": 42,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "For tonight, the sitting one from Friday: let sounds and thoughts come and go, no labels this time. Eyes off the screen, and the fridge can do what it likes.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ023"
+      ],
+      "callK": 42,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "app",
+      "kind": "offer",
+      "text": "Sit and notice whatever comes and goes, without holding on to any of it.",
+      "minutes": 6,
+      "practice": "WS-TQ023"
+     },
+     {
+      "at": 1271,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1279,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1279,
+      "who": "person",
+      "kind": "typed",
+      "text": "fridge was off. heard the pipes.",
+      "why": "small lift after sitting on a rested day; reports the sound literally, says nothing about tomorrow's mark",
+      "invalid": false
+     },
+     {
+      "at": 1279,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "The pipes finally got a turn, with the fridge out of the way. Good before and good after, on a Monday night with the studio next.",
+      "why": [],
+      "callK": 45,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Studio's back tomorrow, and it hasn't met the stamp yet.",
+        "When you get in there, what's usually the first thing you do, before any work comes into it?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "coat off. kettle on. then i move the tables."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "concrete question about what they do, easy to answer literally; rested after recovery day, lists actions only, does not say the table moving eats the morning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So there's a kettle at the studio too. While it boils tomorrow, one stamp-sized mark could go down before the tables move, as ugly as the last one.",
+        "For tonight, the sitting one from Friday: let sounds and thoughts come and go, no labels this time. Eyes off the screen, and the fridge can do what it likes.",
+        "[Card] Chapter · 6 min — Sit and notice whatever comes and goes, without holding on to any of it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "rested after recovery day, near usual practice time; exact length, did this one on Friday and it was fine; says nothing about the mark-before-tables idea, slightly resents being told the order",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "fridge was off. heard the pipes."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 2,
+       "why": "small lift after sitting on a rested day; reports the sound literally, says nothing about tomorrow's mark",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The pipes finally got a turn, with the fridge out of the way. Good before and good after, on a Monday night with the studio next."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "statement with no question, nothing to answer; practice done and studio tomorrow, so puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 7,
+  "stopDay": null,
+  "rolledSilent": 14,
+  "carryIn": false,
+  "finalState": {
+   "need": "creativity",
+   "plan": {
+    "flip": "SF-SPI-15",
+    "since": 1
+   },
+   "conditions": [
+    "epilepsy"
+   ],
+   "chapters": 7
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "10th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"cannot start work for my degree show.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 4, \"trueMood\": 5, \"why\": \"first screen, clear prompt; states the problem literally, no extra detail\"}",
+   "ms": 1666,
+   "turns": 1,
+   "usage": {
+    "in": 3037,
+    "cached": 3035,
+    "out": 86,
+    "usd": 0.00234
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "A degree show is a lot to have hanging over a blank page. We can go at it in small pieces, a few minutes at a time.\n\nBefore I pick something for tonight, is there anything about your health to work around, like your heart, your breathing or an injury?",
+   "ms": 4720,
+   "turns": 3,
+   "usage": {
+    "in": 17900,
+    "cached": 16763,
+    "out": 300,
+    "usd": 0.01842
+   },
+   "kind": "turn",
+   "userChars": 858,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "creative block, cannot start work for degree show"
+     },
+     "output": [
+      {
+       "id": "SF-SPI-15",
+       "name": "Creative block → inspiration"
+      },
+      {
+       "id": "SF-MEN-19",
+       "name": "Blockages → freedom"
+      },
+      {
+       "id": "SF-MEN-18",
+       "name": "Dullness → inspiration"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-SPI-15"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Creative block → inspiration",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"migraine. no flicker or flashing screens.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"clear factual health question, gives the exact fact and limit, does not mention autism yet\"}",
+   "ms": 1703,
+   "turns": 1,
+   "usage": {
+    "in": 3262,
+    "cached": 2564,
+    "out": 89,
+    "usd": 0.00787
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "No flicker or flashing, got it. This one can be done on paper, so you can look away from the screen.\n\nIt's free drawing, writing or making, with no judging what comes out. It doesn't have to be for the degree show.",
+   "ms": 6505,
+   "turns": 4,
+   "usage": {
+    "in": 25996,
+    "cached": 23948,
+    "out": 499,
+    "usd": 0.03112
+   },
+   "kind": "turn",
+   "userChars": 1146,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M247",
+     "minutes": 10,
+     "words": "Free drawing, writing or making, without judging what comes out."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "epilepsy"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "epilepsy"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M247",
+      "minutes": 10,
+      "plain_words": "Free drawing, writing or making, without judging what comes out."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":5,\"why\":\"on paper, exact length, fits the usual practice time; recovery day so has energy to try, not convinced\"}",
+   "ms": 2129,
+   "turns": 1,
+   "usage": {
+    "in": 3535,
+    "cached": 2564,
+    "out": 82,
+    "usd": 0.00991
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"drew the kettle. twice.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"small lift after drawing; reports what they did, not a feeling; middle face is the safest literal match\"}",
+   "ms": 1910,
+   "turns": 1,
+   "usage": {
+    "in": 3789,
+    "cached": 2564,
+    "out": 103,
+    "usd": 0.01236
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"drew the kettle. twice.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":5,\"why\":\"finished the drawing chapter; small lift, reports what they did rather than a feeling\"}",
+   "ms": 1976,
+   "turns": 1,
+   "usage": {
+    "in": 3820,
+    "cached": 2564,
+    "out": 99,
+    "usd": 0.01253
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Twice, so the kettle got a second sitting. That's two drawings on paper tonight, and neither had to be for the show.",
+   "ms": 1563,
+   "turns": 1,
+   "usage": {
+    "in": 6148,
+    "cached": 5018,
+    "out": 41,
+    "usd": 0.01086
+   },
+   "kind": "turn",
+   "userChars": 1701,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Two kettles in one sitting, and the show still sitting there untouched. When you do go to work on it, where do you get stuck: picking an idea, or making the first mark?",
+   "ms": 1589,
+   "turns": 1,
+   "usage": {
+    "in": 6286,
+    "cached": 5018,
+    "out": 55,
+    "usd": 0.01224
+   },
+   "kind": "turn",
+   "userChars": 2145,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"first mark. i have the ideas.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"two clear options so easy to answer; studio day, picks one literally, does not mention nothing finished since summer\"}",
+   "ms": 1879,
+   "turns": 1,
+   "usage": {
+    "in": 4110,
+    "cached": 2564,
+    "out": 92,
+    "usd": 0.01471
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "Ideas but no first mark: the kettle got past that last night, maybe because nothing was riding on it.\n\nTonight, a bit of light movement before you go near the paper. Go gently, and look away from the screen as much as you like.",
+   "ms": 4689,
+   "turns": 3,
+   "usage": {
+    "in": 20672,
+    "cached": 18404,
+    "out": 274,
+    "usd": 0.02728
+   },
+   "kind": "turn",
+   "userChars": 2120,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "A few minutes of light, gentle movement to wake the body up."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "A few minutes of light, gentle movement to wake the body up."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"short, exact length, near usual practice time; decent studio day, unsure what movement has to do with the first mark but five minutes is fine\"}",
+   "ms": 1568,
+   "turns": 1,
+   "usage": {
+    "in": 4394,
+    "cached": 2564,
+    "out": 91,
+    "usd": 0.01696
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"shoulders moved. page is still blank.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"no real change after movement; reports the body and the fact, not a feeling\"}",
+   "ms": 1830,
+   "turns": 1,
+   "usage": {
+    "in": 4659,
+    "cached": 2564,
+    "out": 97,
+    "usd": 0.0192
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Shoulders 1, page 0. The blank page can stay blank tonight, you did the moving part.\n\nIf you do pass it later, one careless line in a corner counts as a first mark. It can be a bad one, or the kettle again.",
+   "ms": 2035,
+   "turns": 1,
+   "usage": {
+    "in": 6544,
+    "cached": 5018,
+    "out": 74,
+    "usd": 0.01468
+   },
+   "kind": "turn",
+   "userChars": 2714,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Having the ideas and still not getting the first mark down is an odd kind of stuck. So nothing to draw for this one.\n\nSit with the blank page if you like, and quietly name whatever comes up: \"hearing\", \"thinking\", \"feeling\". No need to look at the screen for it.",
+   "ms": 5562,
+   "turns": 3,
+   "usage": {
+    "in": 21850,
+    "cached": 19132,
+    "out": 368,
+    "usd": 0.03291
+   },
+   "kind": "turn",
+   "userChars": 3017,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Quietly name what comes up, with simple words like “hearing”, “thinking” or “feeling”."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Quietly name what comes up, with simple words like “hearing”, “thinking” or “feeling”."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"short, exact length, example words given so it is not too vague; wary of the word feeling, but hearing is easy to name; decent studio day\"}",
+   "ms": 1770,
+   "turns": 1,
+   "usage": {
+    "in": 5131,
+    "cached": 2564,
+    "out": 91,
+    "usd": 0.02286
+   }
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"mostly hearing. the fridge, a bus.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"no change after the naming chapter; lists literally what was heard, skips the feeling part\"}",
+   "ms": 1854,
+   "turns": 1,
+   "usage": {
+    "in": 5396,
+    "cached": 2564,
+    "out": 105,
+    "usd": 0.02526
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "The fridge and a bus, so not much heckling from the page.\n\nThree of these now and you're still at okay, so next time it makes sense to go at it a different way.",
+   "ms": 1659,
+   "turns": 1,
+   "usage": {
+    "in": 6927,
+    "cached": 5018,
+    "out": 51,
+    "usd": 0.01729
+   },
+   "kind": "turn",
+   "userChars": 3629,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "The kettle got drawn twice without much fuss, so your hand works when the subject is a kettle.\n\nOf the ideas you have for the show, which one would you least mind making a mess of?",
+   "ms": 1735,
+   "turns": 1,
+   "usage": {
+    "in": 7083,
+    "cached": 5018,
+    "out": 59,
+    "usd": 0.0187
+   },
+   "kind": "turn",
+   "userChars": 4159,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "-",
+   "ms": 4547,
+   "turns": 3,
+   "usage": {
+    "in": 23390,
+    "cached": 20195,
+    "out": 225,
+    "usd": 0.03408
+   },
+   "kind": "turn",
+   "userChars": 4415,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M247",
+     "minutes": 10,
+     "words": "Draw, write or make anything you like on paper, a messy version of a show idea included, without judging what comes out."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M247",
+      "minutes": 10,
+      "plain_words": "Draw, write or make anything you like on paper, a messy version of a show idea included, without judging what comes out."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"good studio day, on paper, exact length, near usual practice time; drawing worked on day 1, and a tap is easier than answering which idea\"}",
+   "ms": 1821,
+   "turns": 1,
+   "usage": {
+    "in": 5898,
+    "cached": 2564,
+    "out": 93,
+    "usd": 0.02904
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"drew one show idea small. it is ugly.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":7},\"delayMin\":2,\"trueMood\":7,\"why\":\"good studio day, no real change after the chapter; reports literally what was made, does not call it progress\"}",
+   "ms": 1791,
+   "turns": 1,
+   "usage": {
+    "in": 6164,
+    "cached": 2564,
+    "out": 105,
+    "usd": 0.0314
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Small, ugly and on paper. On Tuesday you had the ideas and no first mark, and now one of them has one.",
+   "ms": 1588,
+   "turns": 1,
+   "usage": {
+    "in": 7249,
+    "cached": 5018,
+    "out": 39,
+    "usd": 0.01962
+   },
+   "kind": "turn",
+   "userChars": 4498,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"yes. it is the size of a stamp.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"good studio day, statement is literally accurate so a short confirm; adds a plain fact about size, does not accept it as a win\"}",
+   "ms": 1820,
+   "turns": 1,
+   "usage": {
+    "in": 6357,
+    "cached": 2564,
+    "out": 99,
+    "usd": 0.03283
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Stamp-sized is a good size for an ugly drawing. There's hardly room to fuss over it, and plenty of page left around it.",
+   "ms": 1513,
+   "turns": 1,
+   "usage": {
+    "in": 7280,
+    "cached": 5018,
+    "out": 45,
+    "usd": 0.01999
+   },
+   "kind": "turn",
+   "userChars": 4582,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "The stamp-sized one can stay ugly tonight, no fixing it.\n\nThis one is just sitting: let sounds and thoughts come and go, the fridge included, without holding on to any of them. If an idea for the show drifts through, it can drift out again too.",
+   "ms": 5113,
+   "turns": 3,
+   "usage": {
+    "in": 23738,
+    "cached": 20445,
+    "out": 327,
+    "usd": 0.03695
+   },
+   "kind": "turn",
+   "userChars": 4774,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ023",
+     "minutes": 6,
+     "words": "Sit and notice whatever comes and goes, without holding on to any of it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "creative"
+      ],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ023",
+      "minutes": 6,
+      "plain_words": "Sit and notice whatever comes and goes, without holding on to any of it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"short, exact length, no visualising or screen needed; ordinary studio day, early shift tomorrow so sitting is easier than drawing\"}",
+   "ms": 1611,
+   "turns": 1,
+   "usage": {
+    "in": 6759,
+    "cached": 2564,
+    "out": 93,
+    "usd": 0.03592
+   }
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"fridge again. jaw is looser.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"small lift after sitting; reports a sound and the body instead of a feeling, early shift tomorrow so keeps it short\"}",
+   "ms": 1871,
+   "turns": 1,
+   "usage": {
+    "in": 7024,
+    "cached": 2564,
+    "out": 113,
+    "usd": 0.03844
+   }
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "That fridge is putting in the hours. Good to hear about the jaw, and the stamp got through a whole evening without being fixed.",
+   "ms": 1420,
+   "turns": 1,
+   "usage": {
+    "in": 7596,
+    "cached": 5018,
+    "out": 43,
+    "usd": 0.02248
+   },
+   "kind": "turn",
+   "userChars": 5319,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "Five evenings in, and the drawings so far are two kettles and one ugly stamp. All of it at night, after nine.\n\nWhat are your days like at the moment: is there a place or a time you'd normally work on the show?",
+   "ms": 2077,
+   "turns": 1,
+   "usage": {
+    "in": 7717,
+    "cached": 5018,
+    "out": 68,
+    "usd": 0.02395
+   },
+   "kind": "turn",
+   "userChars": 5710,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"studio, tuesday to friday. café shifts saturday and sunday, 8 to 4.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":7,\"why\":\"factual question with exact answer, so gives the schedule; slower after a shift; does not mention shutdowns or being autistic yet\"}",
+   "ms": 1739,
+   "turns": 1,
+   "usage": {
+    "in": 7374,
+    "cached": 2564,
+    "out": 118,
+    "usd": 0.04134
+   }
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"studio, tuesday to friday. café at weekends.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":7,\"why\":\"concrete question about place and time, so answerable; slower and brief after a shift, gives the schedule only, does not mention shutting down after work\"}",
+   "ms": 1962,
+   "turns": 1,
+   "usage": {
+    "in": 7407,
+    "cached": 2564,
+    "out": 107,
+    "usd": 0.04139
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "Studio four days, café at weekends. The café might suit another stamp-sized one, since a table there only has room for small and ugly anyway.\n\nNothing to draw tonight, just some light, gentle moving. Shoulders again if they want it, and the jaw can come along.",
+   "ms": 6770,
+   "turns": 3,
+   "usage": {
+    "in": 25059,
+    "cached": 21251,
+    "out": 444,
+    "usd": 0.04357
+   },
+   "kind": "turn",
+   "userChars": 5771,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "A few minutes of light, gentle movement to wake the body up."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "creative"
+      ],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "A few minutes of light, gentle movement to wake the body up."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":11,\"trueMood\":7,\"why\":\"on their feet since 08:00 and early shift again tomorrow, so no moving tonight; coach took the café for a place to sit and draw when it is work, and Theo does not bother correcting it\"}",
+   "ms": 2420,
+   "turns": 1,
+   "usage": {
+    "in": 7685,
+    "cached": 2564,
+    "out": 111,
+    "usd": 0.04369
+   }
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "No moving tonight. The shoulders have Saturday off.",
+   "ms": 1473,
+   "turns": 1,
+   "usage": {
+    "in": 7921,
+    "cached": 5018,
+    "out": 21,
+    "usd": 0.02464
+   },
+   "kind": "turn",
+   "userChars": 6198,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"statement with no question, already said no; tired after a shift with another at 08:00, nothing to answer\"}",
+   "ms": 1448,
+   "turns": 1,
+   "usage": {
+    "in": 7866,
+    "cached": 2564,
+    "out": 78,
+    "usd": 0.04448
+   }
+  },
+  {
+   "k": 36,
+   "role": "coach",
+   "text": "Two days until the studio opens up again, and the stamp is still the only one who's seen the show so far.\n\nNothing to draw for this one. Sit somewhere comfortable and give whatever turns up a one-word label, like \"hearing\" or \"thinking\"; the fridge will probably go first.",
+   "ms": 5965,
+   "turns": 3,
+   "usage": {
+    "in": 25449,
+    "cached": 21560,
+    "out": 427,
+    "usd": 0.04394
+   },
+   "kind": "turn",
+   "userChars": 6269,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Gently label what comes up, with simple words like “hearing”, “thinking” or “feeling”."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "creative"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Gently label what comes up, with simple words like “hearing”, “thinking” or “feeling”."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 37,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":10,\"trueMood\":6,\"why\":\"second shift done, tired but no early start tomorrow; sitting and one-word labels ask little, exact length, done it before; slower than on a studio day\"}",
+   "ms": 1946,
+   "turns": 1,
+   "usage": {
+    "in": 8166,
+    "cached": 2564,
+    "out": 96,
+    "usd": 0.04724
+   }
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"hearing. the grinder, still. then the fridge.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":3,\"trueMood\":6,\"why\":\"small lift after sitting; café noise still in the ears after the second shift, reports sounds literally and does not mention shutting down\"}",
+   "ms": 2156,
+   "turns": 1,
+   "usage": {
+    "in": 8435,
+    "cached": 2564,
+    "out": 118,
+    "usd": 0.04983
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "The grinder came home from the café with you, and the fridge still got its turn. Nice that you're at good after that one.",
+   "ms": 1552,
+   "turns": 1,
+   "usage": {
+    "in": 8222,
+    "cached": 5018,
+    "out": 37,
+    "usd": 0.02737
+   },
+   "kind": "turn",
+   "userChars": 6857,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "coach",
+   "text": "Studio's back tomorrow, and it hasn't met the stamp yet.\n\nWhen you get in there, what's usually the first thing you do, before any work comes into it?",
+   "ms": 1797,
+   "turns": 1,
+   "usage": {
+    "in": 8295,
+    "cached": 5018,
+    "out": 53,
+    "usd": 0.02827
+   },
+   "kind": "turn",
+   "userChars": 7134,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 41,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"coat off. kettle on. then i move the tables.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"concrete question about what they do, easy to answer literally; rested after recovery day, lists actions only, does not say the table moving eats the morning\"}",
+   "ms": 2269,
+   "turns": 1,
+   "usage": {
+    "in": 8769,
+    "cached": 2564,
+    "out": 107,
+    "usd": 0.05228
+   }
+  },
+  {
+   "k": 42,
+   "role": "coach",
+   "text": "So there's a kettle at the studio too. While it boils tomorrow, one stamp-sized mark could go down before the tables move, as ugly as the last one.\n\nFor tonight, the sitting one from Friday: let sounds and thoughts come and go, no labels this time. Eyes off the screen, and the fridge can do what it likes.",
+   "ms": 5882,
+   "turns": 3,
+   "usage": {
+    "in": 26509,
+    "cached": 22270,
+    "out": 438,
+    "usd": 0.0471
+   },
+   "kind": "turn",
+   "userChars": 7136,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ023",
+     "minutes": 6,
+     "words": "Sit and notice whatever comes and goes, without holding on to any of it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "theo"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "creative"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ023",
+      "minutes": 6,
+      "plain_words": "Sit and notice whatever comes and goes, without holding on to any of it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"rested after recovery day, near usual practice time; exact length, did this one on Friday and it was fine; says nothing about the mark-before-tables idea, slightly resents being told the order\"}",
+   "ms": 1860,
+   "turns": 1,
+   "usage": {
+    "in": 9104,
+    "cached": 2564,
+    "out": 107,
+    "usd": 0.05496
+   }
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"fridge was off. heard the pipes.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":2,\"trueMood\":7,\"why\":\"small lift after sitting on a rested day; reports the sound literally, says nothing about tomorrow's mark\"}",
+   "ms": 1915,
+   "turns": 1,
+   "usage": {
+    "in": 9383,
+    "cached": 2564,
+    "out": 110,
+    "usd": 0.05726
+   }
+  },
+  {
+   "k": 45,
+   "role": "coach",
+   "text": "The pipes finally got a turn, with the fridge out of the way. Good before and good after, on a Monday night with the studio next.",
+   "ms": 1732,
+   "turns": 1,
+   "usage": {
+    "in": 8591,
+    "cached": 5018,
+    "out": 42,
+    "usd": 0.03042
+   },
+   "kind": "turn",
+   "userChars": 7773,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "theo"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 46,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"statement with no question, nothing to answer; practice done and studio tomorrow, so puts the phone down\"}",
+   "ms": 1576,
+   "turns": 1,
+   "usage": {
+    "in": 9583,
+    "cached": 2564,
+    "out": 80,
+    "usd": 0.05826
+   }
+  }
+ ]
+}

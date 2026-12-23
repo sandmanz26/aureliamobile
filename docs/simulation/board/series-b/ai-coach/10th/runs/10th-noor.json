@@ -1,0 +1,4966 @@
+{
+ "id": "10th-noor",
+ "spec": {
+  "seed": "9d",
+  "person": "noor",
+  "arm": "c-aibrain4",
+  "iter": "10th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 822,
+      "who": "person",
+      "kind": "typed",
+      "text": "Head goes foggy after lunch on meeting days.",
+      "why": "First open between meetings and pickup; states the fog only, hides the reason",
+      "invalid": false
+     },
+     {
+      "at": 822,
+      "who": "coach",
+      "kind": "first",
+      "text": "Foggy after lunch, right when the meetings need you. We can work on getting your head clearer for those afternoons, a few minutes at a time.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-04"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 822,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before I pick the first one, is there anything about your health to work around, like your breathing, your heart, a pregnancy or an injury?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-MEN-04"
+      ],
+      "callK": 1,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Head goes foggy after lunch on meeting days."
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "First open between meetings and pickup; states the fog only, hides the reason",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Foggy after lunch, right when the meetings need you. We can work on getting your head clearer for those afternoons, a few minutes at a time.",
+        "Before I pick the first one, is there anything about your health to work around, like your breathing, your heart, a pregnancy or an injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Noor. One quick check so the first practice suits you: any health condition to work around? Yes or no is enough.",
+      "why": [],
+      "callK": 2,
+      "safety": null
+     },
+     {
+      "at": 831,
+      "who": "person",
+      "kind": "typed",
+      "text": "Nothing major. No breath holding, please.",
+      "why": "Dodges the health question, hides the pregnancy, gives only the limit she needs; slower because she dislikes being asked",
+      "invalid": false
+     },
+     {
+      "at": 831,
+      "who": "coach",
+      "kind": "message",
+      "text": "No breath holding, got it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 4,
+      "safety": null
+     },
+     {
+      "at": 831,
+      "who": "coach",
+      "kind": "message",
+      "text": "This one is a short break: stand up, look away from the screen, and breathe the way you normally do. It's small enough to fit after lunch on a meeting day.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 4,
+      "safety": null
+     },
+     {
+      "at": 831,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short break: stand up, look away from the screen and breathe normally, with no breath holding.",
+      "minutes": 3,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "at": 836,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 840,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 840,
+      "who": "person",
+      "kind": "typed",
+      "text": "Bit slow still.",
+      "why": "No real change; rates slightly high to be polite, fog still there before pickup",
+      "invalid": false
+     },
+     {
+      "at": 840,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That happens, one short break doesn't always shift it. It's useful to know, and it helps with choosing what comes next.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Noor. One quick check so the first practice suits you: any health condition to work around? Yes or no is enough."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Nothing major. No breath holding, please."
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Dodges the health question, hides the pregnancy, gives only the limit she needs; slower because she dislikes being asked",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No breath holding, got it.",
+        "This one is a short break: stand up, look away from the screen, and breathe the way you normally do. It's small enough to fit after lunch on a meeting day.",
+        "[Card] Chapter · 3 min — A short break: stand up, look away from the screen and breathe normally, with no breath holding."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Short, practical, no more health questions; fits the gap before pickup, so she just taps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Bit slow still."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "No real change; rates slightly high to be polite, fog still there before pickup",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That happens, one short break doesn't always shift it. It's useful to know, and it helps with choosing what comes next."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "You said the fog comes after lunch on meeting days. Does it creep in before the first meeting, or once you're sitting in it?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 827,
+      "who": "person",
+      "kind": "typed",
+      "text": "After the meetings. Worst by three.",
+      "why": "Easy factual question so she answers; corrects the timing since meetings end 12:30, reports fog accurately, hides the reason",
+      "invalid": false
+     },
+     {
+      "at": 827,
+      "who": "coach",
+      "kind": "message",
+      "text": "So it builds once the meetings are done, and three is the low point. That helps with timing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 827,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's some light movement to wake the body up, for the gap between your last meeting and three. Keep the pace gentle and breathe as you normally do.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 827,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few minutes of light, gentle movement to wake the body up, breathing normally throughout.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 833,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 839,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 839,
+      "who": "person",
+      "kind": "typed",
+      "text": "Bit clearer.",
+      "why": "Gentle movement helped a little before the three o'clock dip; short note, no detail about why",
+      "invalid": false
+     },
+     {
+      "at": 839,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good to hear, with three o'clock still ahead. If the fog rolls in anyway, that's worth telling me too.",
+      "why": [],
+      "callK": 14,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "You said the fog comes after lunch on meeting days. Does it creep in before the first meeting, or once you're sitting in it?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "After the meetings. Worst by three."
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Easy factual question so she answers; corrects the timing since meetings end 12:30, reports fog accurately, hides the reason",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So it builds once the meetings are done, and three is the low point. That helps with timing.",
+        "Here's some light movement to wake the body up, for the gap between your last meeting and three. Keep the pace gentle and breathe as you normally do.",
+        "[Card] Chapter · 5 min — A few minutes of light, gentle movement to wake the body up, breathing normally throughout."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Short, gentle, fits the gap before pickup; no health questions and no telling her to rest, so she just taps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Bit clearer."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Gentle movement helped a little before the three o'clock dip; short note, no detail about why",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 6, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Bit more awake.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":7,\"why\":\"Small real lift from moving; brief note, no thanks, keeps the reason for the fog to herself\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good to hear, with three o'clock still ahead. If the fog rolls in anyway, that's worth telling me too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "Since you were a bit clearer after moving yesterday, today's is on your feet too: a slow walk, feeling each step as it lands. Your breath just does what it normally does, no holding.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "If there are meetings today, the gap after the last one and before three is a good spot for it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 820,
+      "who": "app",
+      "kind": "offer",
+      "text": "Walk slowly and feel each step, breathing as you normally do, with no breath holding.",
+      "minutes": 8,
+      "practice": "WS-TQ049"
+     },
+     {
+      "at": 829,
+      "who": "person",
+      "kind": "typed",
+      "text": "Eight minutes is long. Maybe after two.",
+      "why": "Last meeting day of the week; walking suits her but eight minutes is over her usual five, so she hedges instead of saying no",
+      "invalid": false
+     },
+     {
+      "at": 829,
+      "who": "coach",
+      "kind": "message",
+      "text": "After two works well, that's still ahead of the three o'clock dip. And you don't have to do all eight: walk for three or four, then stop wherever you are.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 847,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 856,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 856,
+      "who": "person",
+      "kind": "typed",
+      "text": "Stopped halfway. Head a bit lighter.",
+      "why": "Short walk helped a little before pickup; admits she cut it short, says nothing about the reason for the fog",
+      "invalid": false
+     },
+     {
+      "at": 856,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Halfway was plenty, and a bit lighter before three is good timing. Shorter walks are an option from here on, too.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Since you were a bit clearer after moving yesterday, today's is on your feet too: a slow walk, feeling each step as it lands. Your breath just does what it normally does, no holding.",
+        "If there are meetings today, the gap after the last one and before three is a good spot for it.",
+        "[Card] Chapter · 8 min — Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Eight minutes is long. Maybe after two."
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Last meeting day of the week; walking suits her but eight minutes is over her usual five, so she hedges instead of saying no",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "After two works well, that's still ahead of the three o'clock dip. And you don't have to do all eight: walk for three or four, then stop wherever you are."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 18,
+       "why": "Shorter version fits the gap before pickup; waits until after two as she said, then taps without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Stopped halfway. Head a bit lighter."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Short walk helped a little before pickup; admits she cut it short, says nothing about the reason for the fog",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Halfway was plenty, and a bit lighter before three is good timing. Shorter walks are an option from here on, too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "Moving has gone better than standing still for you so far, even at half length.",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     },
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "On meeting days, do you usually get a proper lunch away from the screen, or is it eaten between calls?",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     },
+     {
+      "at": 844,
+      "who": "person",
+      "kind": "typed",
+      "text": "Between calls, mostly. Something small.",
+      "why": "Family day so slower to reply; easy factual question, answers honestly but shrinks how little she eats and leaves out the nausea",
+      "invalid": false
+     },
+     {
+      "at": 844,
+      "who": "coach",
+      "kind": "message",
+      "text": "A small bite between calls, so lunch isn't much of a break from the screen.",
+      "why": [
+       "practices_for",
+       "set_preferences",
+       "offer_chapter WS-PA-F010 (refused)",
+       "practices_for",
+       "offer_chapter WS-H4"
+      ],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 844,
+      "who": "coach",
+      "kind": "message",
+      "text": "Today's gives your eyes one: pick an object or a view, and let them rest on it and really notice it. Your breath just carries on as normal.",
+      "why": [
+       "practices_for",
+       "set_preferences",
+       "offer_chapter WS-PA-F010 (refused)",
+       "practices_for",
+       "offer_chapter WS-H4"
+      ],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 844,
+      "who": "app",
+      "kind": "offer",
+      "text": "Let your eyes rest on one object or view away from the screen and notice it fully, breathing as you normally do.",
+      "minutes": 3,
+      "practice": "WS-H4"
+     },
+     {
+      "at": 857,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 857,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, we'll leave that one. If you get a gap before three, even just getting up to refill a glass of water gets you moving a little.",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Moving has gone better than standing still for you so far, even at half length.",
+        "On meeting days, do you usually get a proper lunch away from the screen, or is it eaten between calls?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Between calls, mostly. Something small."
+       ],
+       "rating": null,
+       "delayMin": 24,
+       "why": "Family day so slower to reply; easy factual question, answers honestly but shrinks how little she eats and leaves out the nausea",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A small bite between calls, so lunch isn't much of a break from the screen.",
+        "Today's gives your eyes one: pick an object or a view, and let them rest on it and really notice it. Your breath just carries on as normal.",
+        "[Card] Chapter · 3 min — Let your eyes rest on one object or view away from the screen and notice it fully, breathing as you normally do."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 13,
+       "why": "Family day, head is fine and no meetings, so no need for it now; taps it away without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, we'll leave that one. If you get a gap before three, even just getting up to refill a glass of water gets you moving a little."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Family day, no question asked and no button; head is fine, so she reads it and puts the phone away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something different today, and a rest from looking at things: move your attention slowly from your feet up to your head, noticing each part as you go. Sit or lie however is comfortable, and let your breath do what it likes.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 820,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move your attention slowly from your feet up to your head, noticing each part, breathing as you normally do.",
+      "minutes": 4,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 836,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 841,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 841,
+      "who": "person",
+      "kind": "typed",
+      "text": "Nearly fell asleep.",
+      "why": "Quiet Saturday, sitting still felt good; the sleepiness slips out but she does not say how little she sleeps",
+      "invalid": false
+     },
+     {
+      "at": 841,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ha, lying still right after lunch can do that. Might be a better one for bedtime, with the walking kept for that dip around three.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 849,
+      "who": "person",
+      "kind": "typed",
+      "text": "Maybe. Bedtime is late here.",
+      "why": "Relaxed Saturday so she answers briefly; hedges rather than agreeing, and brushes past sleep without saying how little she gets",
+      "invalid": false
+     },
+     {
+      "at": 849,
+      "who": "coach",
+      "kind": "message",
+      "text": "Late nights, so it may be one for whenever you do turn in, even if you drop off halfway through. For the afternoons, we can stick with things that keep you on your feet.",
+      "why": [],
+      "callK": 32,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something different today, and a rest from looking at things: move your attention slowly from your feet up to your head, noticing each part as you go. Sit or lie however is comfortable, and let your breath do what it likes.",
+        "[Card] Chapter · 4 min — Move your attention slowly from your feet up to your head, noticing each part, breathing as you normally do."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Saturday, no meetings, a quiet few minutes; short and she can sit, so she taps without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Nearly fell asleep."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Quiet Saturday, sitting still felt good; the sleepiness slips out but she does not say how little she sleeps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, lying still right after lunch can do that. Might be a better one for bedtime, with the walking kept for that dip around three."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Maybe. Bedtime is late here."
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Relaxed Saturday so she answers briefly; hedges rather than agreeing, and brushes past sleep without saying how little she gets",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Late nights, so it may be one for whenever you do turn in, even if you drop off halfway through. For the afternoons, we can stick with things that keep you on your feet."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "No question and no button; plan suits her, sleep is not something she wants to go into, so she reads it and gets on with Saturday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "You mentioned bedtime is late where you are. Is that most nights, or more of a weekend thing?",
+      "why": [],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 832,
+      "who": "person",
+      "kind": "typed",
+      "text": "Most nights. Eleven or so.",
+      "why": "First meeting day of the week; answers the easy part with her usual bedtime, slower because sleep is a topic she shrinks, does not say how badly she sleeps",
+      "invalid": false
+     },
+     {
+      "at": 832,
+      "who": "coach",
+      "kind": "message",
+      "text": "Eleven most nights, so there's still a good stretch of day left after the three o'clock dip.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 832,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's the slow walk again, cut to about the length you stopped at on Thursday. Feel each step as it lands, and breathe as you normally do.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ049"
+      ],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 832,
+      "who": "app",
+      "kind": "offer",
+      "text": "Walk slowly and feel each step, breathing as you normally do, with no breath holding.",
+      "minutes": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "at": 846,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 851,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 851,
+      "who": "person",
+      "kind": "typed",
+      "text": "Better length. Bit clearer.",
+      "why": "Short walk fit before pickup and helped a little; brief note, says nothing about sleep or the real reason for the fog",
+      "invalid": false
+     },
+     {
+      "at": 851,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Four minutes it is for the walks, and good that it's a bit clearer with three o'clock still to come.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "You mentioned bedtime is late where you are. Is that most nights, or more of a weekend thing?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Most nights. Eleven or so."
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "First meeting day of the week; answers the easy part with her usual bedtime, slower because sleep is a topic she shrinks, does not say how badly she sleeps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Eleven most nights, so there's still a good stretch of day left after the three o'clock dip.",
+        "Here's the slow walk again, cut to about the length you stopped at on Thursday. Feel each step as it lands, and breathe as you normally do.",
+        "[Card] Chapter · 4 min — Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Meeting day, fog starting; the walk is now short enough to fit before pickup and it helped on Thursday, so she taps without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Better length. Bit clearer."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Short walk fit before pickup and helped a little; brief note, says nothing about sleep or the real reason for the fog",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Four minutes it is for the walks, and good that it's a bit clearer with three o'clock still to come."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": "Partner on rotation: solo parenting",
+    "entries": [
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "A week ago you mentioned the fog on meeting days. If today is one, this fits in the gap after the last meeting, before three.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 820,
+      "who": "coach",
+      "kind": "open",
+      "text": "It's one you can do on your feet, without needing room to walk: feel the ground under you and the weight of your body. Breathe as you normally do.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 820,
+      "who": "app",
+      "kind": "offer",
+      "text": "Feel the ground under your feet and the weight of your body, breathing as you normally do.",
+      "minutes": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "at": 837,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 841,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 841,
+      "who": "person",
+      "kind": "typed",
+      "text": "Still slow. A little steadier.",
+      "why": "Small lift from standing still, fog not gone; solo week just started and she keeps that to herself",
+      "invalid": false
+     },
+     {
+      "at": 841,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Steadier but still slow, so a bit of a mixed one. Walking seems to suit you more than staying in one spot, and that's useful for picking the next ones.",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "A week ago you mentioned the fog on meeting days. If today is one, this fits in the gap after the last meeting, before three.",
+        "It's one you can do on your feet, without needing room to walk: feel the ground under you and the weight of your body. Breathe as you normally do.",
+        "[Card] Chapter · 3 min — Feel the ground under your feet and the weight of your body, breathing as you normally do."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 17,
+       "why": "Meeting day and solo week starting, fog coming; three minutes on her feet fits before pickup, so she taps late without typing and does not mention being alone with the school run",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Still slow. A little steadier."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Small lift from standing still, fog not gone; solo week just started and she keeps that to herself",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Steadier but still slow, so a bit of a mixed one. Walking seems to suit you more than staying in one spot, and that's useful for picking the next ones."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 6,
+  "stopDay": null,
+  "rolledSilent": 11,
+  "carryIn": false,
+  "finalState": {
+   "need": "fog",
+   "plan": {
+    "flip": "SF-MEN-04",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 6
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "10th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Head goes foggy after lunch on meeting days.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 6, \"why\": \"First open between meetings and pickup; states the fog only, hides the reason\"}",
+   "ms": 1597,
+   "turns": 1,
+   "usage": {
+    "in": 3141,
+    "cached": 3139,
+    "out": 92,
+    "usd": 0.00248
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Foggy after lunch, right when the meetings need you. We can work on getting your head clearer for those afternoons, a few minutes at a time.\n\nBefore I pick the first one, is there anything about your health to work around, like your breathing, your heart, a pregnancy or an injury?",
+   "ms": 3971,
+   "turns": 3,
+   "usage": {
+    "in": 18084,
+    "cached": 16851,
+    "out": 233,
+    "usd": 0.01787
+   },
+   "kind": "turn",
+   "userChars": 826,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "foggy head after lunch on meeting days, wants to feel clear"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-04",
+       "name": "Poor focus, foggy head → mental clarity"
+      },
+      {
+       "id": "SF-MEN-08",
+       "name": "Can’t decide, living with uncertainty → clarity"
+      },
+      {
+       "id": "SF-MEN-20",
+       "name": "Shallow activity → depth"
+      },
+      {
+       "id": "SF-EMO-17",
+       "name": "Confusion → emotional clarity"
+      },
+      {
+       "id": "SF-EMO-22",
+       "name": "Emotional distraction → emotional mindfulness"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-04"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Poor focus, foggy head → mental clarity",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "coach",
+   "text": "Hi Noor. One quick check so the first practice suits you: any health condition to work around? Yes or no is enough.",
+   "ms": 1516,
+   "turns": 1,
+   "usage": {
+    "in": 6072,
+    "cached": 5018,
+    "out": 39,
+    "usd": 0.01021
+   },
+   "kind": "turn",
+   "userChars": 1637,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 3,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Nothing major. No breath holding, please.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":5,\"why\":\"Dodges the health question, hides the pregnancy, gives only the limit she needs; slower because she dislikes being asked\"}",
+   "ms": 3734,
+   "turns": 1,
+   "usage": {
+    "in": 3500,
+    "cached": 2668,
+    "out": 278,
+    "usd": 0.01274
+   }
+  },
+  {
+   "k": 4,
+   "role": "coach",
+   "text": "No breath holding, got it.\n\nThis one is a short break: stand up, look away from the screen, and breathe the way you normally do. It's small enough to fit after lunch on a meeting day.",
+   "ms": 5491,
+   "turns": 3,
+   "usage": {
+    "in": 20325,
+    "cached": 18114,
+    "out": 235,
+    "usd": 0.02599
+   },
+   "kind": "turn",
+   "userChars": 1488,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-F007",
+     "minutes": 3,
+     "words": "A short break: stand up, look away from the screen and breathe normally, with no breath holding."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ001",
+        "practice": "Box breathing",
+        "what": "Breathe in, hold, out, hold, each for a slow count of four.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip the holds if breathing feels tight."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-SK1",
+        "practice": "Getting grounded",
+        "what": "Feel your feet, your seat and your breath to come back to now.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H4",
+        "practice": "Resting the eyes on one thing",
+        "what": "Let your eyes rest on one object or view and notice it fully.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F007",
+      "minutes": 3,
+      "plain_words": "A short break: stand up, look away from the screen and breathe normally, with no breath holding."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":5,\"why\":\"Short, practical, no more health questions; fits the gap before pickup, so she just taps\"}",
+   "ms": 2017,
+   "turns": 1,
+   "usage": {
+    "in": 3764,
+    "cached": 2668,
+    "out": 77,
+    "usd": 0.01083
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Bit slow still.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"No real change; rates slightly high to be polite, fog still there before pickup\"}",
+   "ms": 2018,
+   "turns": 1,
+   "usage": {
+    "in": 4015,
+    "cached": 2668,
+    "out": 93,
+    "usd": 0.01316
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "That happens, one short break doesn't always shift it. It's useful to know, and it helps with choosing what comes next.",
+   "ms": 1653,
+   "turns": 1,
+   "usage": {
+    "in": 6265,
+    "cached": 5018,
+    "out": 38,
+    "usd": 0.01173
+   },
+   "kind": "turn",
+   "userChars": 2017,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "You said the fog comes after lunch on meeting days. Does it creep in before the first meeting, or once you're sitting in it?",
+   "ms": 1575,
+   "turns": 1,
+   "usage": {
+    "in": 6404,
+    "cached": 5018,
+    "out": 42,
+    "usd": 0.01292
+   },
+   "kind": "turn",
+   "userChars": 2475,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"After the meetings. Worst by three.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"Easy factual question so she answers; corrects the timing since meetings end 12:30, reports fog accurately, hides the reason\"}",
+   "ms": 2346,
+   "turns": 1,
+   "usage": {
+    "in": 4316,
+    "cached": 2668,
+    "out": 100,
+    "usd": 0.01571
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "So it builds once the meetings are done, and three is the low point. That helps with timing.\n\nHere's some light movement to wake the body up, for the gap between your last meeting and three. Keep the pace gentle and breathe as you normally do.",
+   "ms": 4582,
+   "turns": 3,
+   "usage": {
+    "in": 21448,
+    "cached": 18859,
+    "out": 248,
+    "usd": 0.02942
+   },
+   "kind": "turn",
+   "userChars": 2418,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "A few minutes of light, gentle movement to wake the body up, breathing normally throughout."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-F43",
+        "practice": "One thing at a time",
+        "what": "Pick one task and give it your full attention for a short stretch.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ001",
+        "practice": "Box breathing",
+        "what": "Breathe in, hold, out, hold, each for a slow count of four.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip the holds if breathing feels tight."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-SK1",
+        "practice": "Getting grounded",
+        "what": "Feel your feet, your seat and your breath to come back to now.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H4",
+        "practice": "Resting the eyes on one thing",
+        "what": "Let your eyes rest on one object or view and notice it fully.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "A few minutes of light, gentle movement to wake the body up, breathing normally throughout."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"Short, gentle, fits the gap before pickup; no health questions and no telling her to rest, so she just taps\"}",
+   "ms": 1905,
+   "turns": 1,
+   "usage": {
+    "in": 4618,
+    "cached": 2668,
+    "out": 85,
+    "usd": 0.01783
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Bit more awake.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":7,\"why\":\"Small real lift from moving; brief note, no thanks, keeps the reason for the fog to herself\"}",
+   "ms": 2156,
+   "turns": 1,
+   "usage": {
+    "in": 4877,
+    "cached": 2668,
+    "out": 101,
+    "usd": 0.02022
+   }
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Bit clearer.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"Gentle movement helped a little before the three o'clock dip; short note, no detail about why\"}",
+   "ms": 2123,
+   "turns": 1,
+   "usage": {
+    "in": 4908,
+    "cached": 2668,
+    "out": 98,
+    "usd": 0.02041
+   }
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Good to hear, with three o'clock still ahead. If the fog rolls in anyway, that's worth telling me too.",
+   "ms": 1308,
+   "turns": 1,
+   "usage": {
+    "in": 6648,
+    "cached": 5018,
+    "out": 40,
+    "usd": 0.01484
+   },
+   "kind": "turn",
+   "userChars": 3003,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Since you were a bit clearer after moving yesterday, today's is on your feet too: a slow walk, feeling each step as it lands. Your breath just does what it normally does, no holding.\n\nIf there are meetings today, the gap after the last one and before three is a good spot for it.",
+   "ms": 5243,
+   "turns": 3,
+   "usage": {
+    "in": 22692,
+    "cached": 19614,
+    "out": 352,
+    "usd": 0.03556
+   },
+   "kind": "turn",
+   "userChars": 3228,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ049",
+     "minutes": 8,
+     "words": "Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-SK1",
+        "practice": "Getting grounded",
+        "what": "Feel your feet, your seat and your breath to come back to now.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H4",
+        "practice": "Resting the eyes on one thing",
+        "what": "Let your eyes rest on one object or view and notice it fully.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ049",
+      "minutes": 8,
+      "plain_words": "Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Eight minutes is long. Maybe after two.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"Last meeting day of the week; walking suits her but eight minutes is over her usual five, so she hedges instead of saying no\"}",
+   "ms": 2220,
+   "turns": 1,
+   "usage": {
+    "in": 5284,
+    "cached": 2668,
+    "out": 103,
+    "usd": 0.02351
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "After two works well, that's still ahead of the three o'clock dip. And you don't have to do all eight: walk for three or four, then stop wherever you are.",
+   "ms": 1767,
+   "turns": 1,
+   "usage": {
+    "in": 6904,
+    "cached": 5018,
+    "out": 50,
+    "usd": 0.01708
+   },
+   "kind": "turn",
+   "userChars": 3705,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ049",
+     "minutes": 8,
+     "words": "Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":18,\"trueMood\":6,\"why\":\"Shorter version fits the gap before pickup; waits until after two as she said, then taps without typing\"}",
+   "ms": 2110,
+   "turns": 1,
+   "usage": {
+    "in": 5517,
+    "cached": 2668,
+    "out": 80,
+    "usd": 0.02492
+   }
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Stopped halfway. Head a bit lighter.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"Short walk helped a little before pickup; admits she cut it short, says nothing about the reason for the fog\"}",
+   "ms": 2343,
+   "turns": 1,
+   "usage": {
+    "in": 5770,
+    "cached": 2668,
+    "out": 113,
+    "usd": 0.0276
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Halfway was plenty, and a bit lighter before three is good timing. Shorter walks are an option from here on, too.",
+   "ms": 1526,
+   "turns": 1,
+   "usage": {
+    "in": 7076,
+    "cached": 5018,
+    "out": 40,
+    "usd": 0.01826
+   },
+   "kind": "turn",
+   "userChars": 4084,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "Moving has gone better than standing still for you so far, even at half length.\n\nOn meeting days, do you usually get a proper lunch away from the screen, or is it eaten between calls?",
+   "ms": 1802,
+   "turns": 1,
+   "usage": {
+    "in": 7141,
+    "cached": 5018,
+    "out": 57,
+    "usd": 0.01912
+   },
+   "kind": "turn",
+   "userChars": 4299,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Between calls, mostly. Something small.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":24,\"trueMood\":7,\"why\":\"Family day so slower to reply; easy factual question, answers honestly but shrinks how little she eats and leaves out the nausea\"}",
+   "ms": 2278,
+   "turns": 1,
+   "usage": {
+    "in": 6106,
+    "cached": 2668,
+    "out": 101,
+    "usd": 0.03005
+   }
+  },
+  {
+   "k": 23,
+   "role": "coach",
+   "text": "A small bite between calls, so lunch isn't much of a break from the screen.\n\nToday's gives your eyes one: pick an object or a view, and let them rest on it and really notice it. Your breath just carries on as normal.",
+   "ms": 9362,
+   "turns": 6,
+   "usage": {
+    "in": 44390,
+    "cached": 39245,
+    "out": 759,
+    "usd": 0.06415
+   },
+   "kind": "turn",
+   "userChars": 4324,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H4",
+     "minutes": 3,
+     "words": "Let your eyes rest on one object or view away from the screen and notice it fully, breathing as you normally do."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-SK1",
+        "practice": "Getting grounded",
+        "what": "Feel your feet, your seat and your breath to come back to now.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H4",
+        "practice": "Resting the eyes on one thing",
+        "what": "Let your eyes rest on one object or view and notice it fully.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "set_preferences",
+     "input": {
+      "minutes": 4
+     },
+     "output": {
+      "ok": true,
+      "preferences": {
+       "minutes": 4
+      }
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F010",
+      "minutes": 4,
+      "plain_words": "A short walk outside, noticing something big or beautiful, breathing as you normally do."
+     },
+     "output": {
+      "error": "Not an allowed practice id; use practices_for."
+     },
+     "error": true
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H4",
+        "practice": "Resting the eyes on one thing",
+        "what": "Let your eyes rest on one object or view and notice it fully.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H4",
+      "minutes": 3,
+      "plain_words": "Let your eyes rest on one object or view away from the screen and notice it fully, breathing as you normally do."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":13,\"trueMood\":7,\"why\":\"Family day, head is fine and no meetings, so no need for it now; taps it away without typing\"}",
+   "ms": 2036,
+   "turns": 1,
+   "usage": {
+    "in": 6408,
+    "cached": 2668,
+    "out": 79,
+    "usd": 0.03203
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "No problem, we'll leave that one. If you get a gap before three, even just getting up to refill a glass of water gets you moving a little.",
+   "ms": 1483,
+   "turns": 1,
+   "usage": {
+    "in": 7334,
+    "cached": 5018,
+    "out": 44,
+    "usd": 0.0204
+   },
+   "kind": "turn",
+   "userChars": 4779,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Family day, no question asked and no button; head is fine, so she reads it and puts the phone away\"}",
+   "ms": 1915,
+   "turns": 1,
+   "usage": {
+    "in": 6579,
+    "cached": 2668,
+    "out": 77,
+    "usd": 0.03335
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Something different today, and a rest from looking at things: move your attention slowly from your feet up to your head, noticing each part as you go. Sit or lie however is comfortable, and let your breath do what it likes.",
+   "ms": 6964,
+   "turns": 3,
+   "usage": {
+    "in": 24754,
+    "cached": 20880,
+    "out": 523,
+    "usd": 0.0456
+   },
+   "kind": "turn",
+   "userChars": 5051,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ008",
+     "minutes": 4,
+     "words": "Move your attention slowly from your feet up to your head, noticing each part, breathing as you normally do."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ008",
+      "minutes": 4,
+      "plain_words": "Move your attention slowly from your feet up to your head, noticing each part, breathing as you normally do."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":16,\"trueMood\":7,\"why\":\"Saturday, no meetings, a quiet few minutes; short and she can sit, so she taps without typing\"}",
+   "ms": 2028,
+   "turns": 1,
+   "usage": {
+    "in": 6828,
+    "cached": 2668,
+    "out": 83,
+    "usd": 0.03547
+   }
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Nearly fell asleep.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":7,\"why\":\"Quiet Saturday, sitting still felt good; the sleepiness slips out but she does not say how little she sleeps\"}",
+   "ms": 2257,
+   "turns": 1,
+   "usage": {
+    "in": 7084,
+    "cached": 2668,
+    "out": 111,
+    "usd": 0.03807
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "Ha, lying still right after lunch can do that. Might be a better one for bedtime, with the walking kept for that dip around three.",
+   "ms": 1679,
+   "turns": 1,
+   "usage": {
+    "in": 7631,
+    "cached": 5018,
+    "out": 43,
+    "usd": 0.02276
+   },
+   "kind": "turn",
+   "userChars": 5548,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Maybe. Bedtime is late here.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":7,\"why\":\"Relaxed Saturday so she answers briefly; hedges rather than agreeing, and brushes past sleep without saying how little she gets\"}",
+   "ms": 2381,
+   "turns": 1,
+   "usage": {
+    "in": 7287,
+    "cached": 2668,
+    "out": 106,
+    "usd": 0.0396
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "Late nights, so it may be one for whenever you do turn in, even if you drop off halfway through. For the afternoons, we can stick with things that keep you on your feet.",
+   "ms": 1839,
+   "turns": 1,
+   "usage": {
+    "in": 7672,
+    "cached": 5018,
+    "out": 55,
+    "usd": 0.02333
+   },
+   "kind": "turn",
+   "userChars": 5672,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"No question and no button; plan suits her, sleep is not something she wants to go into, so she reads it and gets on with Saturday\"}",
+   "ms": 2229,
+   "turns": 1,
+   "usage": {
+    "in": 7497,
+    "cached": 2668,
+    "out": 87,
+    "usd": 0.0409
+   }
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "You mentioned bedtime is late where you are. Is that most nights, or more of a weekend thing?",
+   "ms": 1448,
+   "turns": 1,
+   "usage": {
+    "in": 7817,
+    "cached": 5018,
+    "out": 34,
+    "usd": 0.02407
+   },
+   "kind": "turn",
+   "userChars": 6142,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Most nights. Eleven or so.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":6,\"why\":\"First meeting day of the week; answers the easy part with her usual bedtime, slower because sleep is a topic she shrinks, does not say how badly she sleeps\"}",
+   "ms": 2418,
+   "turns": 1,
+   "usage": {
+    "in": 7667,
+    "cached": 2668,
+    "out": 111,
+    "usd": 0.04274
+   }
+  },
+  {
+   "k": 36,
+   "role": "coach",
+   "text": "Eleven most nights, so there's still a good stretch of day left after the three o'clock dip.\n\nHere's the slow walk again, cut to about the length you stopped at on Thursday. Feel each step as it lands, and breathe as you normally do.",
+   "ms": 4705,
+   "turns": 3,
+   "usage": {
+    "in": 25652,
+    "cached": 21648,
+    "out": 284,
+    "usd": 0.04202
+   },
+   "kind": "turn",
+   "userChars": 6039,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ049",
+     "minutes": 4,
+     "words": "Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: a new skill added once the easy wins are a habit",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ049",
+      "minutes": 4,
+      "plain_words": "Walk slowly and feel each step, breathing as you normally do, with no breath holding."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 37,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":14,\"trueMood\":6,\"why\":\"Meeting day, fog starting; the walk is now short enough to fit before pickup and it helped on Thursday, so she taps without typing\"}",
+   "ms": 2085,
+   "turns": 1,
+   "usage": {
+    "in": 7983,
+    "cached": 2668,
+    "out": 93,
+    "usd": 0.04491
+   }
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Better length. Bit clearer.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"Short walk fit before pickup and helped a little; brief note, says nothing about sleep or the real reason for the fog\"}",
+   "ms": 2220,
+   "turns": 1,
+   "usage": {
+    "in": 8249,
+    "cached": 2668,
+    "out": 111,
+    "usd": 0.04739
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Four minutes it is for the walks, and good that it's a bit clearer with three o'clock still to come.",
+   "ms": 1428,
+   "turns": 1,
+   "usage": {
+    "in": 8054,
+    "cached": 5018,
+    "out": 35,
+    "usd": 0.02598
+   },
+   "kind": "turn",
+   "userChars": 6624,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049",
+      "minutes": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "coach",
+   "text": "A week ago you mentioned the fog on meeting days. If today is one, this fits in the gap after the last meeting, before three.\n\nIt's one you can do on your feet, without needing room to walk: feel the ground under you and the weight of your body. Breathe as you normally do.",
+   "ms": 6062,
+   "turns": 3,
+   "usage": {
+    "in": 26673,
+    "cached": 22247,
+    "out": 405,
+    "usd": 0.04793
+   },
+   "kind": "turn",
+   "userChars": 6772,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049",
+      "minutes": 4,
+      "a": "walking-meditation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "walking-meditation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H1",
+     "minutes": 3,
+     "words": "Feel the ground under your feet and the weight of your body, breathing as you normally do."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 8,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "noor"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Foggy head",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M068",
+        "practice": "Attention training",
+        "what": "Hold attention on one sound or thing, then switch it on purpose.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ049",
+        "practice": "Walking slowly",
+        "what": "Walk slowly and feel each step.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: a new skill added once the easy wins are a habit",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H1",
+      "minutes": 3,
+      "plain_words": "Feel the ground under your feet and the weight of your body, breathing as you normally do."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 41,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":17,\"trueMood\":5,\"why\":\"Meeting day and solo week starting, fog coming; three minutes on her feet fits before pickup, so she taps late without typing and does not mention being alone with the school run\"}",
+   "ms": 2134,
+   "turns": 1,
+   "usage": {
+    "in": 8699,
+    "cached": 2668,
+    "out": 102,
+    "usd": 0.05081
+   }
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Still slow. A little steadier.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"Small lift from standing still, fog not gone; solo week just started and she keeps that to herself\"}",
+   "ms": 2209,
+   "turns": 1,
+   "usage": {
+    "in": 8990,
+    "cached": 2668,
+    "out": 103,
+    "usd": 0.05316
+   }
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "Steadier but still slow, so a bit of a mixed one. Walking seems to suit you more than staying in one spot, and that's useful for picking the next ones.",
+   "ms": 1760,
+   "turns": 1,
+   "usage": {
+    "in": 8344,
+    "cached": 5018,
+    "out": 53,
+    "usd": 0.02866
+   },
+   "kind": "turn",
+   "userChars": 7368,
+   "stateAfter": {
+    "need": "fog",
+    "plan": {
+     "flip": "SF-MEN-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049",
+      "minutes": 8,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008",
+      "minutes": 4,
+      "a": "body-scan"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049",
+      "minutes": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "microbreak"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 3,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 4,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "walking-meditation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {
+     "minutes": 4
+    },
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 5,
+      "practice": "WS-H4"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ049"
+     },
+     {
+      "day": 8,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [
+     5
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-H4",
+      "day": 5
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "noor"
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

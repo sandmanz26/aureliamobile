@@ -1,0 +1,4840 @@
+{
+ "id": "10th-sofia",
+ "spec": {
+  "seed": "9d",
+  "person": "sofia",
+  "arm": "c-aibrain4",
+  "iter": "10th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1302,
+      "who": "person",
+      "kind": "typed",
+      "text": "never switch off",
+      "why": "just finished marking, first screen, gives her stock phrase and nothing about sleep or flushes",
+      "invalid": false
+     },
+     {
+      "at": 1302,
+      "who": "coach",
+      "kind": "first",
+      "text": "Always on, even at this hour. That sounds tiring, and it's a good thing to work on here, a few minutes at a time.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-11"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1302,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before I pick something for tonight, is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-11"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "person",
+      "kind": "typed",
+      "text": "no",
+      "why": "health question on day one, nothing on the list applies, keeps the flushes to herself; mildly put off by a question back",
+      "invalid": false
+     },
+     {
+      "at": 1308,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good, that keeps it simple. Here's a small one for a head that's still going: two breaths in through the nose, then one long breath out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ004"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "coach",
+      "kind": "message",
+      "text": "You don't have to switch anything off for it, just follow the breathing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ004"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, then one long breath out, repeated slowly.",
+      "minutes": 3,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 1312,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1316,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1316,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same after that one, and that's useful to know for picking the next. Sleep well, Sofia.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "never switch off"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "just finished marking, first screen, gives her stock phrase and nothing about sleep or flushes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Always on, even at this hour. That sounds tiring, and it's a good thing to work on here, a few minutes at a time.",
+        "Before I pick something for tonight, is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "health question on day one, nothing on the list applies, keeps the flushes to herself; mildly put off by a question back",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, that keeps it simple. Here's a small one for a head that's still going: two breaths in through the nose, then one long breath out.",
+        "You don't have to switch anything off for it, just follow the breathing.",
+        "[Card] Chapter · 3 min — Two breaths in through the nose, then one long breath out, repeated slowly."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "short, three minutes, someone else picked it, nothing to type; marking done so she gives it a go, sceptical",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 5,
+        "now": 5.5
+       },
+       "delayMin": 1,
+       "why": "slightly quieter after the breathing, rates a touch low, no note because she is done talking for the day",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":5.5},\"delayMin\":1,\"trueMood\":6,\"why\":\"slightly quieter after three minutes, rates a touch under what she feels, won't make a fuss of it, no note\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same after that one, and that's useful to know for picking the next. Sleep well, Sofia."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Sofia. You said yesterday that you never switch off.",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "When you do try to stop for the day, what's usually still going round in your head?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "person",
+      "kind": "typed",
+      "text": "marking",
+      "why": "decent day, just finished marking; a question back mildly puts her off, so one true word and nothing about sleep or flushes",
+      "invalid": false
+     },
+     {
+      "at": 1308,
+      "who": "coach",
+      "kind": "message",
+      "text": "Marking, the job that follows you to bed.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's one for the body instead of the breath: tense each muscle group for a few seconds, then let go. Leave out anywhere that's sore or injured.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "app",
+      "kind": "offer",
+      "text": "Tense each muscle group for a few seconds, then let it go.",
+      "minutes": 8,
+      "practice": "WS-TQ009"
+     },
+     {
+      "at": 1313,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1322,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1322,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good going in and good coming out. Hope the marking stays in its pile until morning.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Sofia. You said yesterday that you never switch off.",
+        "When you do try to stop for the day, what's usually still going round in your head?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "marking"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "decent day, just finished marking; a question back mildly puts her off, so one true word and nothing about sleep or flushes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Marking, the job that follows you to bed.",
+        "Here's one for the body instead of the breath: tense each muscle group for a few seconds, then let go. Leave out anywhere that's sore or injured.",
+        "[Card] Chapter · 8 min — Tense each muscle group for a few seconds, then let it go."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "decent day, marking done, no question this time and nothing to type; eight minutes just fits her ten, though she would rather have picked the length",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 7,
+        "now": 6.5
+       },
+       "delayMin": 1,
+       "why": "no real change after the muscle one, rates a touch low as usual, eight minutes felt long, no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good going in and good coming out. Hope the marking stays in its pile until morning."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "Tonight's is for a head with marking still in it. When something comes up, you give it a quiet one-word label, like \"thinking\" or \"hearing\", and let it be.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "The marking can pop up as often as it likes. It just gets \"thinking\" each time.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "app",
+      "kind": "offer",
+      "text": "Gently label whatever comes up: \"hearing\", \"thinking\", \"feeling\".",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 1307,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1313,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1313,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Not much shift with that one, and that's alright. Next time can be something different from labelling thoughts.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Tonight's is for a head with marking still in it. When something comes up, you give it a quiet one-word label, like \"thinking\" or \"hearing\", and let it be.",
+        "The marking can pop up as often as it likes. It just gets \"thinking\" each time.",
+        "[Card] Chapter · 5 min — Gently label whatever comes up: \"hearing\", \"thinking\", \"feeling\"."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "wednesday, mother's then marking, talked out; no question and only five minutes, so she taps, though the text is a bit long and the labelling sounds daft to her",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 4.5,
+        "now": 5.5
+       },
+       "delayMin": 1,
+       "why": "a bit quieter after the labelling, rates slightly low as usual, talked out after her mother's and marking so no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Not much shift with that one, and that's alright. Next time can be something different from labelling thoughts."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "Three different things so far, and none has made much of a dent. A bit more about the marking would help with choosing the next one.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "On a school night, what time does the last of it usually get put down?",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1310,
+      "who": "app",
+      "kind": "offer",
+      "text": "This one is quiet and slow: you move your attention from your feet up to your head, noticing each part along the way.",
+      "minutes": 5,
+      "practice": "WS-SK7"
+     },
+     {
+      "at": 1316,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1322,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1322,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Still at good, and that's a decent place to leave the day. The marking can stay where it is tonight.",
+      "why": [],
+      "callK": 23,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Three different things so far, and none has made much of a dent. A bit more about the marking would help with choosing the next one.",
+        "On a school night, what time does the last of it usually get put down?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 5 min — This one is quiet and slow: you move your attention from your feet up to your head, noticing each part along the way."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "last marking night of the week, decent day; ignored the question but this is short, five minutes and asks nothing, so she taps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 6.5,
+        "now": 7.5
+       },
+       "delayMin": 1,
+       "why": "last marking night done, body one was slow and quiet and suited her, rates slightly low as usual, no note",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6.5,\"now\":7.5},\"delayMin\":1,\"trueMood\":8,\"why\":\"slow and quiet suited her, last marking night done; rates a touch low as usual, no note because she is done with words for the day\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still at good, and that's a decent place to leave the day. The marking can stay where it is tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something different this evening, with no breathing pattern and no labelling. You picture a calm, safe place in detail: what you'd see, hear, smell and feel there.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ011"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "It can be real or made up, and your eyes can stay open. If a difficult memory comes up, just stop there.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ011"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "app",
+      "kind": "offer",
+      "text": "Picture a calm, safe place in detail, using all your senses.",
+      "minutes": 5,
+      "practice": "WS-TQ011"
+     },
+     {
+      "at": 1305,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1311,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 1311,
+      "who": "person",
+      "kind": "typed",
+      "text": "too much to picture",
+      "why": "friday, wanted quiet and got a task; conjuring a place with all the senses felt like work, slightly worse after, rates a touch low, one short dry note",
+      "invalid": false
+     },
+     {
+      "at": 1311,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Yeah, that one asks a lot of a tired head, all those details to come up with. Sorry it left you a bit worse off.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 1311,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Picturing things can stay off the list. Nothing else to do tonight.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something different this evening, with no breathing pattern and no labelling. You picture a calm, safe place in detail: what you'd see, hear, smell and feel there.",
+        "It can be real or made up, and your eyes can stay open. If a difficult memory comes up, just stop there.",
+        "[Card] Chapter · 5 min — Picture a calm, safe place in detail, using all your senses."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "friday, no marking, decent mood; text is longer than she likes and she skims it, but five minutes, no question and someone else picked it, so she taps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "too much to picture"
+       ],
+       "rating": {
+        "before": 6.5,
+        "now": 5.5
+       },
+       "delayMin": 1,
+       "why": "friday, wanted quiet and got a task; conjuring a place with all the senses felt like work, slightly worse after, rates a touch low, one short dry note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Yeah, that one asks a lot of a tired head, all those details to come up with. Sorry it left you a bit worse off.",
+        "Picturing things can stay off the list. Nothing else to do tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "No practice from me this evening, just curiosity about the marking.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "Does it follow you into Saturdays too, or is it mostly a school-night thing?",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1314,
+      "who": "person",
+      "kind": "typed",
+      "text": "school nights mostly",
+      "why": "saturday, decent mood, no marking; a question back puts her off a bit so she answers late and short, 'mostly' hides that it creeps, nothing about sleep or flushes",
+      "invalid": false
+     },
+     {
+      "at": 1314,
+      "who": "coach",
+      "kind": "message",
+      "text": "So Saturdays get to be a bit quieter, good to know. That makes Sunday to Thursday the evenings to work on, and tonight can just be a Saturday.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "No practice from me this evening, just curiosity about the marking.",
+        "Does it follow you into Saturdays too, or is it mostly a school-night thing?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "school nights mostly"
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "saturday, decent mood, no marking; a question back puts her off a bit so she answers late and short, 'mostly' hides that it creeps, nothing about sleep or flushes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So Saturdays get to be a bit quieter, good to know. That makes Sunday to Thursday the evenings to work on, and tonight can just be a Saturday."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "Sunday, so school nights are back. This one has nothing to picture: you count slowly down from ten and let yourself loosen a little with each number.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "If marking barges in halfway, just pick up from whichever number you remember.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1300,
+      "who": "app",
+      "kind": "offer",
+      "text": "Count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 1306,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1310,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1310,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good before and good after, with a school night ahead. Counting is an easy one to do in bed too, if the marking pipes up once the light's off.",
+      "why": [],
+      "callK": 34,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Sunday, so school nights are back. This one has nothing to picture: you count slowly down from ten and let yourself loosen a little with each number.",
+        "If marking barges in halfway, just pick up from whichever number you remember.",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "sunday, decent mood, school tomorrow; three minutes, nothing to picture, no question, counting suits a maths teacher, so she taps without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [],
+       "rating": {
+        "before": 6.5,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "no real change, counting was short and plain and did not annoy her, small wobble in the rating, still a touch low overall, sunday night so no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good before and good after, with a school night ahead. Counting is an easy one to do in bed too, if the marking pipes up once the light's off."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1300,
+      "who": "coach",
+      "kind": "open",
+      "text": "When you do stop marking on a school night, is the pile usually finished, or do you leave it half done?",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1311,
+      "who": "person",
+      "kind": "typed",
+      "text": "never finished",
+      "why": "monday, just put the marking down; another question back so she answers late and in two words, true but does not say she sometimes carries on till eleven",
+      "invalid": false
+     },
+     {
+      "at": 1311,
+      "who": "coach",
+      "kind": "message",
+      "text": "So there's never a clear end to it, just a point where you stop. Hard to switch off from that.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1311,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tonight's leaves the pile out of it: slow breathing, with the out-breath a little longer than the in-breath.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 1311,
+      "who": "app",
+      "kind": "offer",
+      "text": "Slow, easy breathing, with the out-breath a little longer than the in-breath.",
+      "minutes": 4,
+      "practice": "WS-F11"
+     },
+     {
+      "at": 1317,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1322,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1322,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Okay on both sides of that one. The pile may not be finished, but you can be for tonight.",
+      "why": [],
+      "callK": 40,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "When you do stop marking on a school night, is the pile usually finished, or do you leave it half done?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "never finished"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "monday, just put the marking down; another question back so she answers late and in two words, true but does not say she sometimes carries on till eleven",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So there's never a clear end to it, just a point where you stop. Hard to switch off from that.",
+        "Tonight's leaves the pile out of it: slow breathing, with the out-breath a little longer than the in-breath.",
+        "[Card] Chapter · 4 min — Slow, easy breathing, with the out-breath a little longer than the in-breath."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "monday, pile still there; the line about no clear end is true but she won't say so; four minutes, plain breathing, no question this time, so she taps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 5.5,
+        "now": 5.5
+       },
+       "delayMin": 1,
+       "why": "no real change after the slow breathing, pile still on her mind, rates a touch low as usual, monday and talked out so no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay on both sides of that one. The pile may not be finished, but you can be for tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 7,
+  "stopDay": null,
+  "rolledSilent": 16,
+  "carryIn": false,
+  "finalState": {
+   "need": "stress",
+   "plan": {
+    "flip": "SF-EMO-11",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 7
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "10th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"never switch off\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 5, \"why\": \"just finished marking, first screen, gives her stock phrase and nothing about sleep or flushes\"}",
+   "ms": 1667,
+   "turns": 1,
+   "usage": {
+    "in": 2978,
+    "cached": 2976,
+    "out": 88,
+    "usd": 0.00236
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Always on, even at this hour. That sounds tiring, and it's a good thing to work on here, a few minutes at a time.\n\nBefore I pick something for tonight, is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury?",
+   "ms": 4128,
+   "turns": 3,
+   "usage": {
+    "in": 18205,
+    "cached": 16905,
+    "out": 228,
+    "usd": 0.01832
+   },
+   "kind": "turn",
+   "userChars": 797,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "never switch off, mind always on, stress, unwind in the evening"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-07",
+       "name": "Stress in the body (racing heart, shallow breath) → calm"
+      },
+      {
+       "id": "SF-EMO-11",
+       "name": "Persistent stress → tranquility"
+      },
+      {
+       "id": "SF-PHY-21",
+       "name": "Physiological stress → physical serenity"
+      },
+      {
+       "id": "SF-MEN-03",
+       "name": "Mental exhaustion (burnout) → cognitive resilience"
+      },
+      {
+       "id": "SF-MEN-17",
+       "name": "Imbalance → harmony"
+      },
+      {
+       "id": "SF-MEN-23",
+       "name": "Overcommitment → protection"
+      },
+      {
+       "id": "SF-EMO-05",
+       "name": "Overwhelmed → emotional resilience"
+      },
+      {
+       "id": "SF-REL-07",
+       "name": "Tension at work → calm"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-11"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Persistent stress → tranquility",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"health question on day one, nothing on the list applies, keeps the flushes to herself; mildly put off by a question back\"}",
+   "ms": 1915,
+   "turns": 1,
+   "usage": {
+    "in": 3212,
+    "cached": 2505,
+    "out": 85,
+    "usd": 0.00785
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Good, that keeps it simple. Here's a small one for a head that's still going: two breaths in through the nose, then one long breath out.\n\nYou don't have to switch anything off for it, just follow the breathing.",
+   "ms": 3940,
+   "turns": 3,
+   "usage": {
+    "in": 19988,
+    "cached": 17868,
+    "out": 237,
+    "usd": 0.02525
+   },
+   "kind": "turn",
+   "userChars": 1037,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ004",
+     "minutes": 3,
+     "words": "Two breaths in through the nose, then one long breath out, repeated slowly."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ001",
+        "practice": "Box breathing",
+        "what": "Breathe in, hold, out, hold, each for a slow count of four.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip the holds if breathing feels tight."
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ004",
+      "minutes": 3,
+      "plain_words": "Two breaths in through the nose, then one long breath out, repeated slowly."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"short, three minutes, someone else picked it, nothing to type; marking done so she gives it a go, sceptical\"}",
+   "ms": 2116,
+   "turns": 1,
+   "usage": {
+    "in": 3484,
+    "cached": 2505,
+    "out": 85,
+    "usd": 0.01002
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":5.5},\"delayMin\":1,\"trueMood\":6,\"why\":\"slightly quieter after three minutes, rates a touch under what she feels, won't make a fuss of it, no note\"}",
+   "ms": 2281,
+   "turns": 1,
+   "usage": {
+    "in": 3741,
+    "cached": 2505,
+    "out": 100,
+    "usd": 0.01238
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":5.5},\"delayMin\":1,\"trueMood\":5,\"why\":\"slightly quieter after the breathing, rates a touch low, no note because she is done talking for the day\"}",
+   "ms": 2090,
+   "turns": 1,
+   "usage": {
+    "in": 3772,
+    "cached": 2505,
+    "out": 95,
+    "usd": 0.01253
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "About the same after that one, and that's useful to know for picking the next. Sleep well, Sofia.",
+   "ms": 1457,
+   "turns": 1,
+   "usage": {
+    "in": 6091,
+    "cached": 5018,
+    "out": 33,
+    "usd": 0.01024
+   },
+   "kind": "turn",
+   "userChars": 1556,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Evening, Sofia. You said yesterday that you never switch off.\n\nWhen you do try to stop for the day, what's usually still going round in your head?",
+   "ms": 1489,
+   "turns": 1,
+   "usage": {
+    "in": 6234,
+    "cached": 5018,
+    "out": 47,
+    "usd": 0.01166
+   },
+   "kind": "turn",
+   "userChars": 1979,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"marking\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":7,\"why\":\"decent day, just finished marking; a question back mildly puts her off, so one true word and nothing about sleep or flushes\"}",
+   "ms": 2215,
+   "turns": 1,
+   "usage": {
+    "in": 4043,
+    "cached": 2505,
+    "out": 88,
+    "usd": 0.01456
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "Marking, the job that follows you to bed.\n\nHere's one for the body instead of the breath: tense each muscle group for a few seconds, then let go. Leave out anywhere that's sore or injured.",
+   "ms": 5453,
+   "turns": 3,
+   "usage": {
+    "in": 21221,
+    "cached": 18577,
+    "out": 398,
+    "usd": 0.0328
+   },
+   "kind": "turn",
+   "userChars": 1895,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ009",
+     "minutes": 8,
+     "words": "Tense each muscle group for a few seconds, then let it go."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ001",
+        "practice": "Box breathing",
+        "what": "Breathe in, hold, out, hold, each for a slow count of four.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip the holds if breathing feels tight."
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ009",
+      "minutes": 8,
+      "plain_words": "Tense each muscle group for a few seconds, then let it go."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"decent day, marking done, no question this time and nothing to type; eight minutes just fits her ten, though she would rather have picked the length\"}",
+   "ms": 2107,
+   "turns": 1,
+   "usage": {
+    "in": 4314,
+    "cached": 2505,
+    "out": 91,
+    "usd": 0.01679
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":6.5},\"delayMin\":1,\"trueMood\":7,\"why\":\"no real change after the muscle one, rates a touch low as usual, eight minutes felt long, no note\"}",
+   "ms": 2162,
+   "turns": 1,
+   "usage": {
+    "in": 4579,
+    "cached": 2505,
+    "out": 96,
+    "usd": 0.01901
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Good going in and good coming out. Hope the marking stays in its pile until morning.",
+   "ms": 1421,
+   "turns": 1,
+   "usage": {
+    "in": 6431,
+    "cached": 5018,
+    "out": 28,
+    "usd": 0.01286
+   },
+   "kind": "turn",
+   "userChars": 2371,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Tonight's is for a head with marking still in it. When something comes up, you give it a quiet one-word label, like \"thinking\" or \"hearing\", and let it be.\n\nThe marking can pop up as often as it likes. It just gets \"thinking\" each time.",
+   "ms": 4310,
+   "turns": 3,
+   "usage": {
+    "in": 22311,
+    "cached": 19333,
+    "out": 278,
+    "usd": 0.03323
+   },
+   "kind": "turn",
+   "userChars": 2614,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Gently label whatever comes up: \"hearing\", \"thinking\", \"feeling\"."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Gently label whatever comes up: \"hearing\", \"thinking\", \"feeling\"."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"wednesday, mother's then marking, talked out; no question and only five minutes, so she taps, though the text is a bit long and the labelling sounds daft to her\"}",
+   "ms": 2245,
+   "turns": 1,
+   "usage": {
+    "in": 4985,
+    "cached": 2505,
+    "out": 100,
+    "usd": 0.02233
+   }
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4.5,\"now\":5.5},\"delayMin\":1,\"trueMood\":5,\"why\":\"a bit quieter after the labelling, rates slightly low as usual, talked out after her mother's and marking so no note\"}",
+   "ms": 2265,
+   "turns": 1,
+   "usage": {
+    "in": 5259,
+    "cached": 2505,
+    "out": 103,
+    "usd": 0.02459
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Not much shift with that one, and that's alright. Next time can be something different from labelling thoughts.",
+   "ms": 1280,
+   "turns": 1,
+   "usage": {
+    "in": 6721,
+    "cached": 5018,
+    "out": 33,
+    "usd": 0.01528
+   },
+   "kind": "turn",
+   "userChars": 3080,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Three different things so far, and none has made much of a dent. A bit more about the marking would help with choosing the next one.\n\nOn a school night, what time does the last of it usually get put down?",
+   "ms": 1837,
+   "turns": 1,
+   "usage": {
+    "in": 6865,
+    "cached": 5018,
+    "out": 56,
+    "usd": 0.01689
+   },
+   "kind": "turn",
+   "userChars": 3559,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "-",
+   "ms": 3352,
+   "turns": 3,
+   "usage": {
+    "in": 23630,
+    "cached": 20226,
+    "out": 181,
+    "usd": 0.03487
+   },
+   "kind": "turn",
+   "userChars": 3833,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-SK7",
+     "minutes": 5,
+     "words": "This one is quiet and slow: you move your attention from your feet up to your head, noticing each part along the way."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-SK7",
+      "minutes": 5,
+      "plain_words": "This one is quiet and slow: you move your attention from your feet up to your head, noticing each part along the way."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"last marking night of the week, decent day; ignored the question but this is short, five minutes and asks nothing, so she taps\"}",
+   "ms": 1980,
+   "turns": 1,
+   "usage": {
+    "in": 5736,
+    "cached": 2505,
+    "out": 87,
+    "usd": 0.02808
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6.5,\"now\":7.5},\"delayMin\":1,\"trueMood\":8,\"why\":\"slow and quiet suited her, last marking night done; rates a touch low as usual, no note because she is done with words for the day\"}",
+   "ms": 2220,
+   "turns": 1,
+   "usage": {
+    "in": 5996,
+    "cached": 2505,
+    "out": 104,
+    "usd": 0.0305
+   }
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6.5,\"now\":7.5},\"delayMin\":1,\"trueMood\":7,\"why\":\"last marking night done, body one was slow and quiet and suited her, rates slightly low as usual, no note\"}",
+   "ms": 1947,
+   "turns": 1,
+   "usage": {
+    "in": 6027,
+    "cached": 2505,
+    "out": 99,
+    "usd": 0.03065
+   }
+  },
+  {
+   "k": 23,
+   "role": "coach",
+   "text": "Still at good, and that's a decent place to leave the day. The marking can stay where it is tonight.",
+   "ms": 1526,
+   "turns": 1,
+   "usage": {
+    "in": 6981,
+    "cached": 5018,
+    "out": 33,
+    "usd": 0.01736
+   },
+   "kind": "turn",
+   "userChars": 3813,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Something different this evening, with no breathing pattern and no labelling. You picture a calm, safe place in detail: what you'd see, hear, smell and feel there.\n\nIt can be real or made up, and your eyes can stay open. If a difficult memory comes up, just stop there.",
+   "ms": 6171,
+   "turns": 3,
+   "usage": {
+    "in": 24037,
+    "cached": 20369,
+    "out": 450,
+    "usd": 0.04239
+   },
+   "kind": "turn",
+   "userChars": 3980,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ011",
+     "minutes": 5,
+     "words": "Picture a calm, safe place in detail, using all your senses."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ011",
+      "minutes": 5,
+      "plain_words": "Picture a calm, safe place in detail, using all your senses."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"friday, no marking, decent mood; text is longer than she likes and she skims it, but five minutes, no question and someone else picked it, so she taps\"}",
+   "ms": 2222,
+   "turns": 1,
+   "usage": {
+    "in": 6409,
+    "cached": 2505,
+    "out": 96,
+    "usd": 0.03365
+   }
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"too much to picture\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6.5,\"now\":5.5},\"delayMin\":1,\"trueMood\":7,\"why\":\"friday, wanted quiet and got a task; conjuring a place with all the senses felt like work, slightly worse after, rates a touch low, one short dry note\"}",
+   "ms": 2615,
+   "turns": 1,
+   "usage": {
+    "in": 6677,
+    "cached": 2505,
+    "out": 122,
+    "usd": 0.03631
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Yeah, that one asks a lot of a tired head, all those details to come up with. Sorry it left you a bit worse off.\n\nPicturing things can stay off the list. Nothing else to do tonight.",
+   "ms": 1993,
+   "turns": 1,
+   "usage": {
+    "in": 7252,
+    "cached": 5018,
+    "out": 66,
+    "usd": 0.02019
+   },
+   "kind": "turn",
+   "userChars": 4517,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "No practice from me this evening, just curiosity about the marking.\n\nDoes it follow you into Saturdays too, or is it mostly a school-night thing?",
+   "ms": 1549,
+   "turns": 1,
+   "usage": {
+    "in": 7381,
+    "cached": 5018,
+    "out": 49,
+    "usd": 0.02088
+   },
+   "kind": "turn",
+   "userChars": 4918,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"school nights mostly\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":7,\"why\":\"saturday, decent mood, no marking; a question back puts her off a bit so she answers late and short, 'mostly' hides that it creeps, nothing about sleep or flushes\"}",
+   "ms": 2336,
+   "turns": 1,
+   "usage": {
+    "in": 7041,
+    "cached": 2505,
+    "out": 111,
+    "usd": 0.039
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "So Saturdays get to be a bit quieter, good to know. That makes Sunday to Thursday the evenings to work on, and tonight can just be a Saturday.",
+   "ms": 1795,
+   "turns": 1,
+   "usage": {
+    "in": 7380,
+    "cached": 5018,
+    "out": 55,
+    "usd": 0.02099
+   },
+   "kind": "turn",
+   "userChars": 4862,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Sunday, so school nights are back. This one has nothing to picture: you count slowly down from ten and let yourself loosen a little with each number.\n\nIf marking barges in halfway, just pick up from whichever number you remember.",
+   "ms": 4145,
+   "turns": 3,
+   "usage": {
+    "in": 25270,
+    "cached": 21308,
+    "out": 265,
+    "usd": 0.04123
+   },
+   "kind": "turn",
+   "userChars": 5156,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"sunday, decent mood, school tomorrow; three minutes, nothing to picture, no question, counting suits a maths teacher, so she taps without typing\"}",
+   "ms": 2227,
+   "turns": 1,
+   "usage": {
+    "in": 7473,
+    "cached": 2505,
+    "out": 99,
+    "usd": 0.04222
+   }
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6.5,\"now\":7},\"delayMin\":1,\"trueMood\":7,\"why\":\"no real change, counting was short and plain and did not annoy her, small wobble in the rating, still a touch low overall, sunday night so no note\"}",
+   "ms": 2348,
+   "turns": 1,
+   "usage": {
+    "in": 7745,
+    "cached": 2505,
+    "out": 108,
+    "usd": 0.04457
+   }
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "Good before and good after, with a school night ahead. Counting is an easy one to do in bed too, if the marking pipes up once the light's off.",
+   "ms": 1718,
+   "turns": 1,
+   "usage": {
+    "in": 7672,
+    "cached": 5018,
+    "out": 46,
+    "usd": 0.02315
+   },
+   "kind": "turn",
+   "userChars": 5562,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "When you do stop marking on a school night, is the pile usually finished, or do you leave it half done?",
+   "ms": 1544,
+   "turns": 1,
+   "usage": {
+    "in": 7816,
+    "cached": 5018,
+    "out": 32,
+    "usd": 0.02402
+   },
+   "kind": "turn",
+   "userChars": 6003,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"never finished\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":6,\"why\":\"monday, just put the marking down; another question back so she answers late and in two words, true but does not say she sometimes carries on till eleven\"}",
+   "ms": 2148,
+   "turns": 1,
+   "usage": {
+    "in": 8056,
+    "cached": 2505,
+    "out": 92,
+    "usd": 0.04674
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "So there's never a clear end to it, just a point where you stop. Hard to switch off from that.\n\nTonight's leaves the pile out of it: slow breathing, with the out-breath a little longer than the in-breath.",
+   "ms": 5340,
+   "turns": 3,
+   "usage": {
+    "in": 26311,
+    "cached": 21935,
+    "out": 394,
+    "usd": 0.04725
+   },
+   "kind": "turn",
+   "userChars": 5881,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F11",
+     "minutes": 4,
+     "words": "Slow, easy breathing, with the out-breath a little longer than the in-breath."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 8,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "sofia"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F11",
+      "minutes": 4,
+      "plain_words": "Slow, easy breathing, with the out-breath a little longer than the in-breath."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"monday, pile still there; the line about no clear end is true but she won't say so; four minutes, plain breathing, no question this time, so she taps\"}",
+   "ms": 2181,
+   "turns": 1,
+   "usage": {
+    "in": 8341,
+    "cached": 2505,
+    "out": 94,
+    "usd": 0.04906
+   }
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5.5,\"now\":5.5},\"delayMin\":1,\"trueMood\":6,\"why\":\"no real change after the slow breathing, pile still on her mind, rates a touch low as usual, monday and talked out so no note\"}",
+   "ms": 1968,
+   "turns": 1,
+   "usage": {
+    "in": 8607,
+    "cached": 2505,
+    "out": 105,
+    "usd": 0.05141
+   }
+  },
+  {
+   "k": 40,
+   "role": "coach",
+   "text": "Okay on both sides of that one. The pile may not be finished, but you can be for tonight.",
+   "ms": 1618,
+   "turns": 1,
+   "usage": {
+    "in": 7992,
+    "cached": 5018,
+    "out": 31,
+    "usd": 0.02541
+   },
+   "kind": "turn",
+   "userChars": 6362,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011",
+      "minutes": 5,
+      "a": "imagery"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "cyclic-sigh"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "pmr"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "imagery"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ011"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 8,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "sofia"
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

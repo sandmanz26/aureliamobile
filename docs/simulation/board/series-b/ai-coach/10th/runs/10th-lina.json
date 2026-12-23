@@ -1,0 +1,168 @@
+{
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"cant sleep after nights\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 5, \"why\": \"first open, types the short surface reason only, nothing extra\"}",
+   "ms": 1640,
+   "turns": 1,
+   "usage": {
+    "in": 3187,
+    "cached": 3185,
+    "out": 79,
+    "usd": 0.00222
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Wide awake after working all night is rough, and it's a common problem with shift work. We can work on it a little at a time, around the hours you do.\n\nBefore I pick something for this morning, is there anything about your health I should work around, like your breathing, your heart or an injury?",
+   "ms": 4347,
+   "turns": 3,
+   "usage": {
+    "in": 18155,
+    "cached": 17645,
+    "out": 266,
+    "usd": 0.0129
+   },
+   "kind": "turn",
+   "userChars": 856,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "can't sleep after night shifts"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-01",
+       "name": "Racing thoughts at night \u2192 mental stillness"
+      },
+      {
+       "id": "SF-PHY-01",
+       "name": "Bad sleep \u2192 good sleep"
+      },
+      {
+       "id": "SF-PHY-10",
+       "name": "Caffeine, alcohol or screens costing sleep \u2192 sleep hygiene"
+      },
+      {
+       "id": "SF-MEN-09",
+       "name": "Screen overload, scrolling late \u2192 inner peace"
+      },
+      {
+       "id": "SF-PHY-06",
+       "name": "Body clock out of sync \u2192 physiological harmony"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-PHY-06"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Body clock out of sync \u2192 physiological harmony",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "coach",
+   "text": "Morning, Lina. Before I choose something to help you wind down after nights, any health condition I should work around? Yes or no is enough.",
+   "ms": 1495,
+   "turns": 1,
+   "usage": {
+    "in": 6073,
+    "cached": 5018,
+    "out": 44,
+    "usd": 0.01032
+   },
+   "kind": "turn",
+   "userChars": 1713,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

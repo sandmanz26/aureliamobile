@@ -1,0 +1,6334 @@
+{
+ "id": "10th-arjun",
+ "spec": {
+  "seed": "9d",
+  "person": "arjun",
+  "arm": "c-aibrain4",
+  "iter": "10th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1352,
+      "who": "person",
+      "kind": "typed",
+      "text": "Waking at three. Bedroom too warm I think.",
+      "why": "First open, gives his own theory about room temperature, nothing about the baby",
+      "invalid": false
+     },
+     {
+      "at": 1352,
+      "who": "coach",
+      "kind": "first",
+      "text": "Three in the morning is a rough time to be awake. A warm room can do it, so turn the heat down a little or swap to a lighter cover tonight.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-PHY-01"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1352,
+      "who": "coach",
+      "kind": "first",
+      "text": "Is there anything about your health to work around, like your heart, your breathing or an injury?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-PHY-01"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "No, nothing like that. Room was twenty-two last night, I will try nineteen.",
+      "why": "Quick no on health, goes straight to the room temperature as an experiment, does not mention the baby",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nineteen should feel quite different from twenty-two, worth a go.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ031"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "If three o'clock still happens, here's something for it: when you're awake and restless, get up, do something calm, and go back once you're sleepy. Keep a low light handy so you can see your way.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ031"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "app",
+      "kind": "offer",
+      "text": "If you're awake and restless in bed, get up, do something calm, and go back when you feel sleepy.",
+      "minutes": 3,
+      "practice": "WS-TQ031"
+     },
+     {
+      "at": 1357,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1361,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1361,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same, and that's alright. This one is really for three o'clock, if it comes. Hope the cooler room helps.",
+      "why": [],
+      "callK": 6,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Waking at three. Bedroom too warm I think."
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "First open, gives his own theory about room temperature, nothing about the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Three in the morning is a rough time to be awake. A warm room can do it, so turn the heat down a little or swap to a lighter cover tonight.",
+        "Is there anything about your health to work around, like your heart, your breathing or an injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "No, nothing like that. Room was twenty-two last night, I will try nineteen."
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Quick no on health, goes straight to the room temperature as an experiment, does not mention the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Nineteen should feel quite different from twenty-two, worth a go.",
+        "If three o'clock still happens, here's something for it: when you're awake and restless, get up, do something calm, and go back once you're sleepy. Keep a low light handy so you can see your way.",
+        "[Card] Chapter · 3 min — If you're awake and restless in bed, get up, do something calm, and go back when you feel sleepy."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Three minutes fits his evening window and it is a concrete thing to try at three, so he plays it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Nothing changed from a three minute chapter, he will judge it by tonight's wake and the ring number, so same face and no note",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same, and that's alright. This one is really for three o'clock, if it comes. Hope the cooler room helps."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Arjun. Did you get the room down to nineteen last night, and did three o'clock still come round?",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "Got it to nineteen. Still woke at three, but back asleep faster, ring says twenty minutes.",
+      "why": "Decent day, reports the experiment result through the ring, leaves out that the baby was crying",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Back asleep in twenty minutes, that's a gentler kind of three o'clock. Nineteen sounds worth keeping for another night.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's something you can do without getting out of bed: count slowly down from ten, relaxing a little more with each number. Run through it now, and it'll be familiar if you wake at three.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "app",
+      "kind": "offer",
+      "text": "Count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 1358,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1362,
+      "who": "person",
+      "kind": "typed",
+      "text": "Will try it at three.",
+      "why": "Decent evening, chapter did not shift anything, he will judge it by the wake tonight and the ring number",
+      "invalid": false
+     },
+     {
+      "at": 1362,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good plan. If you lose count at three, just pick it up again from ten, and leave the ring's numbers for the morning.",
+      "why": [],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 1367,
+      "who": "person",
+      "kind": "typed",
+      "text": "Ok. Keeping it at nineteen.",
+      "why": "Short acknowledgement, holds on to the temperature experiment, passes over the remark about leaving the ring until morning",
+      "invalid": false
+     },
+     {
+      "at": 1367,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sounds right, two nights will tell you more than one. Sleep well, Arjun.",
+      "why": [],
+      "callK": 14,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Arjun. Did you get the room down to nineteen last night, and did three o'clock still come round?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Got it to nineteen. Still woke at three, but back asleep faster, ring says twenty minutes."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Decent day, reports the experiment result through the ring, leaves out that the baby was crying",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Back asleep in twenty minutes, that's a gentler kind of three o'clock. Nineteen sounds worth keeping for another night.",
+        "Here's something you can do without getting out of bed: count slowly down from ten, relaxing a little more with each number. Run through it now, and it'll be familiar if you wake at three.",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Decent day, three minutes fits his window, and staying in bed at three appeals to him as the next thing to test against the twenty minutes",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Will try it at three."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Decent evening, chapter did not shift anything, he will judge it by the wake tonight and the ring number",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good plan. If you lose count at three, just pick it up again from ten, and leave the ring's numbers for the morning."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Ok. Keeping it at nineteen."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Short acknowledgement, holds on to the temperature experiment, passes over the remark about leaving the ring until morning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sounds right, two nights will tell you more than one. Sleep well, Arjun."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach has signed off for the night, nothing to answer, he puts the phone down and waits for the second night's number",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something for the body tonight, Arjun, after all that counting. Tense each muscle group for a few seconds, then let it go, and skip anywhere that's sore or injured.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "It works lying down too, so you can use it at three if you're awake.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ009"
+      ],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Tense each muscle group for a few seconds, then let go.",
+      "minutes": 8,
+      "practice": "WS-TQ009"
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "typed",
+      "text": "Shoulders were tighter than I thought.",
+      "why": "Body exercise loosened him a little, small real shift, one plain note, still waiting to see what the ring says about tonight",
+      "invalid": false
+     },
+     {
+      "at": 1363,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Easy to miss until you tense them on purpose. If you're awake at three, you could do only the shoulders and leave the rest.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1368,
+      "who": "person",
+      "kind": "typed",
+      "text": "Ok. Only shoulders, then I check the ring in the morning.",
+      "why": "Small clear thing to test at three, so a short acknowledgement; still judges it by the ring, does not mention the baby",
+      "invalid": false
+     },
+     {
+      "at": 1368,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good order to do it in. How you feel when you get up counts too, so notice that before you look at the ring.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1375,
+      "who": "person",
+      "kind": "typed",
+      "text": "Noted. Usually the ring is more accurate than me.",
+      "why": "Mild pushback, trusts the ring over how he feels; not told to stop tracking so not put off, but does not promise to do it",
+      "invalid": false
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "message",
+      "text": "It may well be, on times. But it can't tell how rested you feel, so you still get a say.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1375,
+      "who": "coach",
+      "kind": "message",
+      "text": "Shoulders at three if you need them, and the ring can wait for daylight.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something for the body tonight, Arjun, after all that counting. Tense each muscle group for a few seconds, then let it go, and skip anywhere that's sore or injured.",
+        "It works lying down too, so you can use it at three if you're awake.",
+        "[Card] Chapter · 8 min — Tense each muscle group for a few seconds, then let go."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, eight minutes still fits his fifteen, and it is one more concrete thing to test at three; mildly notes nobody asked about the second night at nineteen but does not type it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Shoulders were tighter than I thought."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Body exercise loosened him a little, small real shift, one plain note, still waiting to see what the ring says about tonight",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Shoulders were tight. Did not notice before.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":8,\"why\":\"Muscle work gave a small real lift, he notes one physical fact and leaves it there, still waiting for the ring number to judge it\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Easy to miss until you tense them on purpose. If you're awake at three, you could do only the shoulders and leave the rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Ok. Only shoulders, then I check the ring in the morning."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Small clear thing to test at three, so a short acknowledgement; still judges it by the ring, does not mention the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good order to do it in. How you feel when you get up counts too, so notice that before you look at the ring."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Noted. Usually the ring is more accurate than me."
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Mild pushback, trusts the ring over how he feels; not told to stop tracking so not put off, but does not promise to do it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "It may well be, on times. But it can't tell how rested you feel, so you still get a say.",
+        "Shoulders at three if you need them, and the ring can wait for daylight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "You said the ring usually knows better than you do, so this one's for you, not the ring. When you wake at three, is your mind already busy with something, or are you just awake?",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "person",
+      "kind": "typed",
+      "text": "Just awake, I think. Then I check the time and the mind starts.",
+      "why": "Decent day so he answers, but vague about the inside of it; mentions checking the time, leaves out that he was listening for the baby",
+      "invalid": false
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ah, so it's the clock that gets the mind going. Turn it to face the wall tonight, and leave the ring and phone out of it until you're up.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ032"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "coach",
+      "kind": "message",
+      "text": "For a mind that's already off, here's a quiet word game: pick a simple word, and for each letter think of a few easy things that start with it. Losing your place is fine, it isn't a test.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ032"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 1356,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+      "minutes": 5,
+      "practice": "WS-TQ032"
+     },
+     {
+      "at": 1360,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "typed",
+      "text": "Lost my place at the third letter.",
+      "why": "Word game settled him slightly, small real shift; one plain factual note, will judge it by tonight's wake and the ring, says nothing about the phone or the baby",
+      "invalid": false
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Third letter is plenty. The game is meant to be dull enough to wander off from, so at three you can pick up anywhere or just let it go.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Clock to the wall before you turn in.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "You said the ring usually knows better than you do, so this one's for you, not the ring. When you wake at three, is your mind already busy with something, or are you just awake?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Just awake, I think. Then I check the time and the mind starts."
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Decent day so he answers, but vague about the inside of it; mentions checking the time, leaves out that he was listening for the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, so it's the clock that gets the mind going. Turn it to face the wall tonight, and leave the ring and phone out of it until you're up.",
+        "For a mind that's already off, here's a quiet word game: pick a simple word, and for each letter think of a few easy things that start with it. Losing your place is fine, it isn't a test.",
+        "[Card] Chapter · 5 min — Pick a simple word and, for each letter, think of a few easy things that start with it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, five minutes fits his window and a word game is a concrete thing to test at three; turning the clock is fine, but he passes over leaving the ring and phone alone and does not promise it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Lost my place at the third letter."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Word game settled him slightly, small real shift; one plain factual note, will judge it by tonight's wake and the ring, says nothing about the phone or the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Third letter is plenty. The game is meant to be dull enough to wander off from, so at three you can pick up anywhere or just let it go.",
+        "Clock to the wall before you turn in."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Wednesday's tensing turned up those tight shoulders. This one is the quieter version: nothing to tense, just move your attention slowly from your feet up to your head, noticing each part.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "It needs no clock and no light, so it can come along to three o'clock too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ008"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move your attention slowly from your feet to your head, noticing each part.",
+      "minutes": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1361,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 1361,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mind went to work halfway.",
+      "why": "Slow body scan left room for his mind to wander, small real dip, one plain note; does not say he was also listening for the baby",
+      "invalid": false
+     },
+     {
+      "at": 1361,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ah, work got in at the halfway mark. Minds do that when things go quiet, and it doesn't mean you did it wrong.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1361,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "If it happens at three, just go back to whichever part you last remember. Or do only the shoulders, since you already know those.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "typed",
+      "text": "Ok. Shoulders only, that one is easier.",
+      "why": "Picks the simpler, already tested option over the body scan that let work in; short acknowledgement, does not mention the baby or his turn tomorrow morning",
+      "invalid": false
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "message",
+      "text": "Easier is what you want at that hour. Tense them, let go slowly, and if work turns up again, it's just back to the shoulders.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Wednesday's tensing turned up those tight shoulders. This one is the quieter version: nothing to tense, just move your attention slowly from your feet up to your head, noticing each part.",
+        "It needs no clock and no light, so it can come along to three o'clock too.",
+        "[Card] Chapter · 6 min — Move your attention slowly from your feet to your head, noticing each part."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, six minutes fits his window and it is another concrete thing to test at three without getting up; mildly notes nobody asked how last night went, but does not type it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Mind went to work halfway."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Slow body scan left room for his mind to wander, small real dip, one plain note; does not say he was also listening for the baby",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Mind kept going to other things. The tensing one was better.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"Slow attention with nothing to do left him room to think, small real dip; compares it with Wednesday's exercise, does not say what the other things were\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, work got in at the halfway mark. Minds do that when things go quiet, and it doesn't mean you did it wrong.",
+        "If it happens at three, just go back to whichever part you last remember. Or do only the shoulders, since you already know those."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Ok. Shoulders only, that one is easier."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Picks the simpler, already tested option over the body scan that let work in; short acknowledgement, does not mention the baby or his turn tomorrow morning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Easier is what you want at that hour. Tense them, let go slowly, and if work turns up again, it's just back to the shoulders."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach only repeats what he already agreed to, no question to answer; he puts the phone down and will judge it by tonight's wake",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 8,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "Work got into the body scan last night, halfway up. When the mind starts at three, is it usually work as well, or does it pick something different?",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "Mostly work. Sometimes only counting how many hours are left.",
+      "why": "Good day and a specific question, so he answers plainly; gives work and the hours maths, leaves out that he also listens for the baby",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Counting the hours left, at three in the morning, is grim maths. With the clock to the wall, there's at least less to count from.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's some smaller counting for when work or the hours turn up: breathe in for four, out for six, no holding. If you lose count, just pick it up at the next breath in.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ006"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "app",
+      "kind": "offer",
+      "text": "Breathe in for four and out for six, with no holding.",
+      "minutes": 4,
+      "practice": "WS-TQ006"
+     },
+     {
+      "at": 1358,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "checkin",
+      "before": 8,
+      "now": 7
+     },
+     {
+      "at": 1363,
+      "who": "person",
+      "kind": "typed",
+      "text": "Out for six is long. I was counting too hard.",
+      "why": "Good day, but he turned the breathing into a counting task and got slightly tense, small real dip; one plain note, does not mention the baby or his morning with her",
+      "invalid": false
+     },
+     {
+      "at": 1363,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Six is long if you're working at it. Drop to in for three, out for four, or skip the numbers and just let the out-breath be the slower one.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1363,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "At three, the no-numbers way may be easier, since there's nothing to keep track of.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1368,
+      "who": "person",
+      "kind": "typed",
+      "text": "Three and four is better. No numbers, I will start counting anyway.",
+      "why": "Good day, picks the option with clear numbers and mildly turns down the no-numbers one because it does not fit him; does not mention the baby",
+      "invalid": false
+     },
+     {
+      "at": 1368,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ha, yes, tell a mind not to count and it counts. Three and four it is, and if the numbers wander off by themselves at three, let them go.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Work got into the body scan last night, halfway up. When the mind starts at three, is it usually work as well, or does it pick something different?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Mostly work. Sometimes only counting how many hours are left."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Good day and a specific question, so he answers plainly; gives work and the hours maths, leaves out that he also listens for the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Counting the hours left, at three in the morning, is grim maths. With the clock to the wall, there's at least less to count from.",
+        "Here's some smaller counting for when work or the hours turn up: breathe in for four, out for six, no holding. If you lose count, just pick it up at the next breath in.",
+        "[Card] Chapter · 4 min — Breathe in for four and out for six, with no holding."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Good day, four minutes fits his window, and fixed counts of four and six are a clear thing to test at three; does not mention that the baby is part of the waking",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Out for six is long. I was counting too hard."
+       ],
+       "rating": {
+        "before": 8,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "Good day, but he turned the breathing into a counting task and got slightly tense, small real dip; one plain note, does not mention the baby or his morning with her",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Six is long if you're working at it. Drop to in for three, out for four, or skip the numbers and just let the out-breath be the slower one.",
+        "At three, the no-numbers way may be easier, since there's nothing to keep track of."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Three and four is better. No numbers, I will start counting anyway."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Good day, picks the option with clear numbers and mildly turns down the no-numbers one because it does not fit him; does not mention the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, yes, tell a mind not to count and it counts. Three and four it is, and if the numbers wander off by themselves at three, let them go."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach has closed the topic and asked nothing; he has his three and four to test tonight, so he puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "No counting tonight, Arjun, since the numbers turned into work yesterday. This is a short guided relaxation for breath, body and attention, so you only have to follow along.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M035"
+      ],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "If your mind goes off to work partway, just join back in wherever it's got to.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M035"
+      ],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1350,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short guided relaxation of breath, body and attention.",
+      "minutes": 6,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "at": 1354,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1361,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1361,
+      "who": "person",
+      "kind": "typed",
+      "text": "Easier when I only follow.",
+      "why": "Nothing to count or get right, so he settled a little, small real shift; one plain note, still waiting for tonight's wake and the ring, does not mention the baby",
+      "invalid": false
+     },
+     {
+      "at": 1361,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good to know, less for you to keep track of. If you're awake at three, let your shoulders go and follow your breath out, no counting needed.",
+      "why": [],
+      "callK": 51,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "No counting tonight, Arjun, since the numbers turned into work yesterday. This is a short guided relaxation for breath, body and attention, so you only have to follow along.",
+        "If your mind goes off to work partway, just join back in wherever it's got to.",
+        "[Card] Chapter · 6 min — A short guided relaxation of breath, body and attention."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, six minutes fits his window and only following along sounds easy enough; mildly notes nobody asked how three and four went last night, but does not type it or mention the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Easier when I only follow."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Nothing to count or get right, so he settled a little, small real shift; one plain note, still waiting for tonight's wake and the ring, does not mention the baby",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good to know, less for you to keep track of. If you're awake at three, let your shoulders go and follow your breath out, no counting needed."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1350,
+      "who": "coach",
+      "kind": "open",
+      "text": "When work turns up at three, is it usually something left over from that day, or something waiting for you the next morning?",
+      "why": [],
+      "callK": 52,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "person",
+      "kind": "typed",
+      "text": "Usually left over. Something I did not finish, then I start fixing it in my head.",
+      "why": "Decent day and a specific either-or question, so he answers plainly about work; week 2 now, but the question is only about work so the baby does not come up",
+      "invalid": false
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "Fixing it at three, when you can't actually finish any of it. That's a tiring kind of overtime.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ070"
+      ],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "coach",
+      "kind": "message",
+      "text": "So tonight is about putting a gap between work and bed: a short routine for your last half hour, the same every night. Keep it plain and easy to repeat, with nothing from work in it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ070"
+      ],
+      "callK": 54,
+      "safety": null
+     },
+     {
+      "at": 1355,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short, same-every-night routine for the last half hour before bed.",
+      "minutes": 5,
+      "practice": "WS-TQ070"
+     },
+     {
+      "at": 1359,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 1366,
+      "who": "person",
+      "kind": "typed",
+      "text": "Same every night is difficult. The baby has a feed around then.",
+      "why": "Small real dip because a fixed last half hour does not fit the evening feed; week 2, so the baby comes up for the first time, only as a scheduling fact, does not say he wakes at her cries",
+      "invalid": false
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A baby's feed does get the last word on bedtime. So forget the same time every night, and let the feed be part of the routine.",
+      "why": [
+       "note_health"
+      ],
+      "callK": 57,
+      "safety": null
+     },
+     {
+      "at": 1366,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Pick one small, quiet thing to do after it, whenever it ends, like dimming the lights or letting your shoulders go. On nights when even that doesn't fit, just go to bed.",
+      "why": [
+       "note_health"
+      ],
+      "callK": 57,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "When work turns up at three, is it usually something left over from that day, or something waiting for you the next morning?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Usually left over. Something I did not finish, then I start fixing it in my head."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Decent day and a specific either-or question, so he answers plainly about work; week 2 now, but the question is only about work so the baby does not come up",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fixing it at three, when you can't actually finish any of it. That's a tiring kind of overtime.",
+        "So tonight is about putting a gap between work and bed: a short routine for your last half hour, the same every night. Keep it plain and easy to repeat, with nothing from work in it.",
+        "[Card] Chapter · 5 min — A short, same-every-night routine for the last half hour before bed."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, five minutes fits his window, and a fixed routine he can repeat every night appeals to him as a clear experiment; privately doubts the last half hour is ever the same with the evening feed, but does not type it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Same every night is difficult. The baby has a feed around then."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "Small real dip because a fixed last half hour does not fit the evening feed; week 2, so the baby comes up for the first time, only as a scheduling fact, does not say he wakes at her cries",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A baby's feed does get the last word on bedtime. So forget the same time every night, and let the feed be part of the routine.",
+        "Pick one small, quiet thing to do after it, whenever it ends, like dimming the lights or letting your shoulders go. On nights when even that doesn't fit, just go to bed."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 8,
+  "stopDay": null,
+  "rolledSilent": 9,
+  "carryIn": false,
+  "finalState": {
+   "need": "sleep",
+   "plan": {
+    "flip": "SF-PHY-01",
+    "since": 1
+   },
+   "conditions": [
+    "postnatal"
+   ],
+   "chapters": 8
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "10th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Waking at three. Bedroom too warm I think.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 6, \"why\": \"First open, gives his own theory about room temperature, nothing about the baby\"}",
+   "ms": 2287,
+   "turns": 1,
+   "usage": {
+    "in": 3088,
+    "cached": 3086,
+    "out": 92,
+    "usd": 0.00247
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Three in the morning is a rough time to be awake. A warm room can do it, so turn the heat down a little or swap to a lighter cover tonight.\n\nIs there anything about your health to work around, like your heart, your breathing or an injury?",
+   "ms": 4172,
+   "turns": 3,
+   "usage": {
+    "in": 18174,
+    "cached": 16909,
+    "out": 223,
+    "usd": 0.01794
+   },
+   "kind": "turn",
+   "userChars": 865,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "waking at 3am, trouble staying asleep, back to sleep through the night"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-01",
+       "name": "Racing thoughts at night → mental stillness"
+      },
+      {
+       "id": "SF-PHY-01",
+       "name": "Bad sleep → good sleep"
+      },
+      {
+       "id": "SF-PHY-10",
+       "name": "Caffeine, alcohol or screens costing sleep → sleep hygiene"
+      },
+      {
+       "id": "SF-MEN-09",
+       "name": "Screen overload, scrolling late → inner peace"
+      },
+      {
+       "id": "SF-PHY-06",
+       "name": "Body clock out of sync → physiological harmony"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-PHY-01"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Bad sleep → good sleep",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"No, nothing like that. Room was twenty-two last night, I will try nineteen.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":6,\"why\":\"Quick no on health, goes straight to the room temperature as an experiment, does not mention the baby\"}",
+   "ms": 2465,
+   "turns": 1,
+   "usage": {
+    "in": 3317,
+    "cached": 2615,
+    "out": 105,
+    "usd": 0.00823
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Nineteen should feel quite different from twenty-two, worth a go.\n\nIf three o'clock still happens, here's something for it: when you're awake and restless, get up, do something calm, and go back once you're sleepy. Keep a low light handy so you can see your way.",
+   "ms": 4367,
+   "turns": 3,
+   "usage": {
+    "in": 20421,
+    "cached": 18116,
+    "out": 263,
+    "usd": 0.0273
+   },
+   "kind": "turn",
+   "userChars": 1198,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ031",
+     "minutes": 3,
+     "words": "If you're awake and restless in bed, get up, do something calm, and go back when you feel sleepy."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ031",
+      "minutes": 3,
+      "plain_words": "If you're awake and restless in bed, get up, do something calm, and go back when you feel sleepy."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":2,\"trueMood\":6,\"why\":\"Three minutes fits his evening window and it is a concrete thing to try at three, so he plays it without comment\"}",
+   "ms": 2593,
+   "turns": 1,
+   "usage": {
+    "in": 3635,
+    "cached": 2615,
+    "out": 83,
+    "usd": 0.01034
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"Nothing changed from a three minute chapter, he will judge it by tonight's wake and the ring number, so same face and no note\"}",
+   "ms": 2612,
+   "turns": 1,
+   "usage": {
+    "in": 3890,
+    "cached": 2615,
+    "out": 102,
+    "usd": 0.01276
+   }
+  },
+  {
+   "k": 6,
+   "role": "coach",
+   "text": "About the same, and that's alright. This one is really for three o'clock, if it comes. Hope the cooler room helps.",
+   "ms": 1543,
+   "turns": 1,
+   "usage": {
+    "in": 6161,
+    "cached": 5018,
+    "out": 39,
+    "usd": 0.01092
+   },
+   "kind": "turn",
+   "userChars": 1717,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Evening, Arjun. Did you get the room down to nineteen last night, and did three o'clock still come round?",
+   "ms": 1340,
+   "turns": 1,
+   "usage": {
+    "in": 6303,
+    "cached": 5018,
+    "out": 37,
+    "usd": 0.01202
+   },
+   "kind": "turn",
+   "userChars": 2151,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Got it to nineteen. Still woke at three, but back asleep faster, ring says twenty minutes.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Decent day, reports the experiment result through the ring, leaves out that the baby was crying\"}",
+   "ms": 2264,
+   "turns": 1,
+   "usage": {
+    "in": 4194,
+    "cached": 2615,
+    "out": 110,
+    "usd": 0.01535
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "Back asleep in twenty minutes, that's a gentler kind of three o'clock. Nineteen sounds worth keeping for another night.\n\nHere's something you can do without getting out of bed: count slowly down from ten, relaxing a little more with each number. Run through it now, and it'll be familiar if you wake at three.",
+   "ms": 4324,
+   "turns": 3,
+   "usage": {
+    "in": 21656,
+    "cached": 18918,
+    "out": 306,
+    "usd": 0.03178
+   },
+   "kind": "turn",
+   "userChars": 2186,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ030",
+        "practice": "Not trying so hard to sleep",
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle"
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":7,\"why\":\"Decent day, three minutes fits his window, and staying in bed at three appeals to him as the next thing to test against the twenty minutes\"}",
+   "ms": 2322,
+   "turns": 1,
+   "usage": {
+    "in": 4527,
+    "cached": 2615,
+    "out": 92,
+    "usd": 0.01765
+   }
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Will try it at three.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":7},\"delayMin\":1,\"trueMood\":7,\"why\":\"Decent evening, chapter did not shift anything, he will judge it by the wake tonight and the ring number\"}",
+   "ms": 2386,
+   "turns": 1,
+   "usage": {
+    "in": 4793,
+    "cached": 2615,
+    "out": 103,
+    "usd": 0.02
+   }
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "Good plan. If you lose count at three, just pick it up again from ten, and leave the ring's numbers for the morning.",
+   "ms": 1364,
+   "turns": 1,
+   "usage": {
+    "in": 6589,
+    "cached": 5018,
+    "out": 40,
+    "usd": 0.01436
+   },
+   "kind": "turn",
+   "userChars": 2779,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Ok. Keeping it at nineteen.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Short acknowledgement, holds on to the temperature experiment, passes over the remark about leaving the ring until morning\"}",
+   "ms": 2291,
+   "turns": 1,
+   "usage": {
+    "in": 4986,
+    "cached": 2615,
+    "out": 100,
+    "usd": 0.02148
+   }
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Sounds right, two nights will tell you more than one. Sleep well, Arjun.",
+   "ms": 1343,
+   "turns": 1,
+   "usage": {
+    "in": 6632,
+    "cached": 5018,
+    "out": 30,
+    "usd": 0.01451
+   },
+   "kind": "turn",
+   "userChars": 2885,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Coach has signed off for the night, nothing to answer, he puts the phone down and waits for the second night's number\"}",
+   "ms": 2053,
+   "turns": 1,
+   "usage": {
+    "in": 5166,
+    "cached": 2615,
+    "out": 82,
+    "usd": 0.02256
+   }
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "Something for the body tonight, Arjun, after all that counting. Tense each muscle group for a few seconds, then let it go, and skip anywhere that's sore or injured.\n\nIt works lying down too, so you can use it at three if you're awake.",
+   "ms": 6783,
+   "turns": 3,
+   "usage": {
+    "in": 23182,
+    "cached": 19801,
+    "out": 518,
+    "usd": 0.04134
+   },
+   "kind": "turn",
+   "userChars": 3098,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ009",
+     "minutes": 8,
+     "words": "Tense each muscle group for a few seconds, then let go."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ009",
+      "minutes": 8,
+      "plain_words": "Tense each muscle group for a few seconds, then let go."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, eight minutes still fits his fifteen, and it is one more concrete thing to test at three; mildly notes nobody asked about the second night at nineteen but does not type it\"}",
+   "ms": 2302,
+   "turns": 1,
+   "usage": {
+    "in": 5443,
+    "cached": 2615,
+    "out": 108,
+    "usd": 0.0253
+   }
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders were tight. Did not notice before.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":8,\"why\":\"Muscle work gave a small real lift, he notes one physical fact and leaves it there, still waiting for the ring number to judge it\"}",
+   "ms": 2603,
+   "turns": 1,
+   "usage": {
+    "in": 5725,
+    "cached": 2615,
+    "out": 120,
+    "usd": 0.0278
+   }
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders were tighter than I thought.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":7,\"why\":\"Body exercise loosened him a little, small real shift, one plain note, still waiting to see what the ring says about tonight\"}",
+   "ms": 2664,
+   "turns": 1,
+   "usage": {
+    "in": 5756,
+    "cached": 2615,
+    "out": 114,
+    "usd": 0.02792
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Easy to miss until you tense them on purpose. If you're awake at three, you could do only the shoulders and leave the rest.",
+   "ms": 1337,
+   "turns": 1,
+   "usage": {
+    "in": 6967,
+    "cached": 5018,
+    "out": 42,
+    "usd": 0.01743
+   },
+   "kind": "turn",
+   "userChars": 3661,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Ok. Only shoulders, then I check the ring in the morning.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Small clear thing to test at three, so a short acknowledgement; still judges it by the ring, does not mention the baby\"}",
+   "ms": 2501,
+   "turns": 1,
+   "usage": {
+    "in": 5931,
+    "cached": 2615,
+    "out": 107,
+    "usd": 0.02918
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Good order to do it in. How you feel when you get up counts too, so notice that before you look at the ring.",
+   "ms": 1515,
+   "turns": 1,
+   "usage": {
+    "in": 7019,
+    "cached": 5018,
+    "out": 34,
+    "usd": 0.01768
+   },
+   "kind": "turn",
+   "userChars": 3817,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Noted. Usually the ring is more accurate than me.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":7,\"why\":\"Mild pushback, trusts the ring over how he feels; not told to stop tracking so not put off, but does not promise to do it\"}",
+   "ms": 2333,
+   "turns": 1,
+   "usage": {
+    "in": 6122,
+    "cached": 2615,
+    "out": 106,
+    "usd": 0.03069
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "It may well be, on times. But it can't tell how rested you feel, so you still get a say.\n\nShoulders at three if you need them, and the ring can wait for daylight.",
+   "ms": 2031,
+   "turns": 1,
+   "usage": {
+    "in": 7083,
+    "cached": 5018,
+    "out": 55,
+    "usd": 0.01862
+   },
+   "kind": "turn",
+   "userChars": 3988,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "You said the ring usually knows better than you do, so this one's for you, not the ring. When you wake at three, is your mind already busy with something, or are you just awake?",
+   "ms": 1686,
+   "turns": 1,
+   "usage": {
+    "in": 7277,
+    "cached": 5018,
+    "out": 52,
+    "usd": 0.02011
+   },
+   "kind": "turn",
+   "userChars": 4558,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Just awake, I think. Then I check the time and the mind starts.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":7,\"why\":\"Decent day so he answers, but vague about the inside of it; mentions checking the time, leaves out that he was listening for the baby\"}",
+   "ms": 2367,
+   "turns": 1,
+   "usage": {
+    "in": 6463,
+    "cached": 2615,
+    "out": 109,
+    "usd": 0.03348
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Ah, so it's the clock that gets the mind going. Turn it to face the wall tonight, and leave the ring and phone out of it until you're up.\n\nFor a mind that's already off, here's a quiet word game: pick a simple word, and for each letter think of a few easy things that start with it. Losing your place is fine, it isn't a test.",
+   "ms": 5659,
+   "turns": 3,
+   "usage": {
+    "in": 24567,
+    "cached": 20870,
+    "out": 347,
+    "usd": 0.04067
+   },
+   "kind": "turn",
+   "userChars": 4614,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ032",
+     "minutes": 5,
+     "words": "Pick a simple word and, for each letter, think of a few easy things that start with it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle"
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ032",
+      "minutes": 5,
+      "plain_words": "Pick a simple word and, for each letter, think of a few easy things that start with it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, five minutes fits his window and a word game is a concrete thing to test at three; turning the clock is fine, but he passes over leaving the ring and phone alone and does not promise it\"}",
+   "ms": 2408,
+   "turns": 1,
+   "usage": {
+    "in": 6782,
+    "cached": 2615,
+    "out": 110,
+    "usd": 0.03605
+   }
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Lost my place at the third letter.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":7,\"why\":\"Word game settled him slightly, small real shift; one plain factual note, will judge it by tonight's wake and the ring, says nothing about the phone or the baby\"}",
+   "ms": 2443,
+   "turns": 1,
+   "usage": {
+    "in": 7065,
+    "cached": 2615,
+    "out": 124,
+    "usd": 0.03859
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "Third letter is plenty. The game is meant to be dull enough to wander off from, so at three you can pick up anywhere or just let it go.\n\nClock to the wall before you turn in.",
+   "ms": 1754,
+   "turns": 1,
+   "usage": {
+    "in": 7572,
+    "cached": 5018,
+    "out": 60,
+    "usd": 0.02263
+   },
+   "kind": "turn",
+   "userChars": 5273,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Wednesday's tensing turned up those tight shoulders. This one is the quieter version: nothing to tense, just move your attention slowly from your feet up to your head, noticing each part.\n\nIt needs no clock and no light, so it can come along to three o'clock too.",
+   "ms": 5095,
+   "turns": 3,
+   "usage": {
+    "in": 25719,
+    "cached": 21601,
+    "out": 332,
+    "usd": 0.04388
+   },
+   "kind": "turn",
+   "userChars": 5469,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ008",
+     "minutes": 6,
+     "words": "Move your attention slowly from your feet to your head, noticing each part."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ008",
+      "minutes": 6,
+      "plain_words": "Move your attention slowly from your feet to your head, noticing each part."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, six minutes fits his window and it is another concrete thing to test at three without getting up; mildly notes nobody asked how last night went, but does not type it\"}",
+   "ms": 2468,
+   "turns": 1,
+   "usage": {
+    "in": 7530,
+    "cached": 2615,
+    "out": 101,
+    "usd": 0.04185
+   }
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Mind kept going to other things. The tensing one was better.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"Slow attention with nothing to do left him room to think, small real dip; compares it with Wednesday's exercise, does not say what the other things were\"}",
+   "ms": 2522,
+   "turns": 1,
+   "usage": {
+    "in": 7803,
+    "cached": 2615,
+    "out": 125,
+    "usd": 0.04452
+   }
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Mind went to work halfway.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":1,\"trueMood\":7,\"why\":\"Slow body scan left room for his mind to wander, small real dip, one plain note; does not say he was also listening for the baby\"}",
+   "ms": 2502,
+   "turns": 1,
+   "usage": {
+    "in": 7834,
+    "cached": 2615,
+    "out": 111,
+    "usd": 0.04449
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Ah, work got in at the halfway mark. Minds do that when things go quiet, and it doesn't mean you did it wrong.\n\nIf it happens at three, just go back to whichever part you last remember. Or do only the shoulders, since you already know those.",
+   "ms": 1885,
+   "turns": 1,
+   "usage": {
+    "in": 7873,
+    "cached": 5018,
+    "out": 81,
+    "usd": 0.02546
+   },
+   "kind": "turn",
+   "userChars": 6034,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Ok. Shoulders only, that one is easier.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Picks the simpler, already tested option over the body scan that let work in; short acknowledgement, does not mention the baby or his turn tomorrow morning\"}",
+   "ms": 2443,
+   "turns": 1,
+   "usage": {
+    "in": 8044,
+    "cached": 2615,
+    "out": 113,
+    "usd": 0.04621
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "Easier is what you want at that hour. Tense them, let go slowly, and if work turns up again, it's just back to the shoulders.",
+   "ms": 1603,
+   "turns": 1,
+   "usage": {
+    "in": 7966,
+    "cached": 5018,
+    "out": 44,
+    "usd": 0.02546
+   },
+   "kind": "turn",
+   "userChars": 6296,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Coach only repeats what he already agreed to, no question to answer; he puts the phone down and will judge it by tonight's wake\"}",
+   "ms": 2140,
+   "turns": 1,
+   "usage": {
+    "in": 8249,
+    "cached": 2615,
+    "out": 88,
+    "usd": 0.04735
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Work got into the body scan last night, halfway up. When the mind starts at three, is it usually work as well, or does it pick something different?",
+   "ms": 1542,
+   "turns": 1,
+   "usage": {
+    "in": 8122,
+    "cached": 5018,
+    "out": 43,
+    "usd": 0.02669
+   },
+   "kind": "turn",
+   "userChars": 6776,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Mostly work. Sometimes only counting how many hours are left.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":8,\"why\":\"Good day and a specific question, so he answers plainly; gives work and the hours maths, leaves out that he also listens for the baby\"}",
+   "ms": 2394,
+   "turns": 1,
+   "usage": {
+    "in": 8429,
+    "cached": 2615,
+    "out": 109,
+    "usd": 0.04921
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Counting the hours left, at three in the morning, is grim maths. With the clock to the wall, there's at least less to count from.\n\nHere's some smaller counting for when work or the hours turn up: breathe in for four, out for six, no holding. If you lose count, just pick it up at the next breath in.",
+   "ms": 4710,
+   "turns": 3,
+   "usage": {
+    "in": 27161,
+    "cached": 22558,
+    "out": 321,
+    "usd": 0.04773
+   },
+   "kind": "turn",
+   "userChars": 6798,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ006",
+     "minutes": 4,
+     "words": "Breathe in for four and out for six, with no holding."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ006",
+      "minutes": 4,
+      "plain_words": "Breathe in for four and out for six, with no holding."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":8,\"why\":\"Good day, four minutes fits his window, and fixed counts of four and six are a clear thing to test at three; does not mention that the baby is part of the waking\"}",
+   "ms": 2363,
+   "turns": 1,
+   "usage": {
+    "in": 8725,
+    "cached": 2615,
+    "out": 98,
+    "usd": 0.05135
+   }
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Out for six is long. I was counting too hard.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":8,\"now\":7},\"delayMin\":1,\"trueMood\":8,\"why\":\"Good day, but he turned the breathing into a counting task and got slightly tense, small real dip; one plain note, does not mention the baby or his morning with her\"}",
+   "ms": 2543,
+   "turns": 1,
+   "usage": {
+    "in": 8996,
+    "cached": 2615,
+    "out": 126,
+    "usd": 0.05408
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "Six is long if you're working at it. Drop to in for three, out for four, or skip the numbers and just let the out-breath be the slower one.\n\nAt three, the no-numbers way may be easier, since there's nothing to keep track of.",
+   "ms": 2086,
+   "turns": 1,
+   "usage": {
+    "in": 8393,
+    "cached": 5018,
+    "out": 74,
+    "usd": 0.02948
+   },
+   "kind": "turn",
+   "userChars": 7420,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Three and four is better. No numbers, I will start counting anyway.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":8,\"why\":\"Good day, picks the option with clear numbers and mildly turns down the no-numbers one because it does not fit him; does not mention the baby\"}",
+   "ms": 2518,
+   "turns": 1,
+   "usage": {
+    "in": 9246,
+    "cached": 2615,
+    "out": 112,
+    "usd": 0.0558
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Ha, yes, tell a mind not to count and it counts. Three and four it is, and if the numbers wander off by themselves at three, let them go.",
+   "ms": 1509,
+   "turns": 1,
+   "usage": {
+    "in": 8482,
+    "cached": 5018,
+    "out": 49,
+    "usd": 0.02969
+   },
+   "kind": "turn",
+   "userChars": 7702,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":8,\"why\":\"Coach has closed the topic and asked nothing; he has his three and four to test tonight, so he puts the phone down\"}",
+   "ms": 2242,
+   "turns": 1,
+   "usage": {
+    "in": 9456,
+    "cached": 2615,
+    "out": 84,
+    "usd": 0.05692
+   }
+  },
+  {
+   "k": 48,
+   "role": "coach",
+   "text": "No counting tonight, Arjun, since the numbers turned into work yesterday. This is a short guided relaxation for breath, body and attention, so you only have to follow along.\n\nIf your mind goes off to work partway, just join back in wherever it's got to.",
+   "ms": 5999,
+   "turns": 3,
+   "usage": {
+    "in": 28571,
+    "cached": 23429,
+    "out": 436,
+    "usd": 0.05452
+   },
+   "kind": "turn",
+   "userChars": 7879,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M035",
+     "minutes": 6,
+     "words": "A short guided relaxation of breath, body and attention."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle"
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ006",
+        "practice": "Longer out-breath",
+        "what": "Breathe in for four, out for six, with no holds.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M035",
+      "minutes": 6,
+      "plain_words": "A short guided relaxation of breath, body and attention."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 49,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, six minutes fits his window and only following along sounds easy enough; mildly notes nobody asked how three and four went last night, but does not type it or mention the baby\"}",
+   "ms": 2255,
+   "turns": 1,
+   "usage": {
+    "in": 9713,
+    "cached": 2615,
+    "out": 104,
+    "usd": 0.05938
+   }
+  },
+  {
+   "k": 50,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Easier when I only follow.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":7,\"why\":\"Nothing to count or get right, so he settled a little, small real shift; one plain note, still waiting for tonight's wake and the ring, does not mention the baby\"}",
+   "ms": 2321,
+   "turns": 1,
+   "usage": {
+    "in": 9990,
+    "cached": 2615,
+    "out": 122,
+    "usd": 0.06196
+   }
+  },
+  {
+   "k": 51,
+   "role": "coach",
+   "text": "Good to know, less for you to keep track of. If you're awake at three, let your shoulders go and follow your breath out, no counting needed.",
+   "ms": 1806,
+   "turns": 1,
+   "usage": {
+    "in": 8779,
+    "cached": 5018,
+    "out": 45,
+    "usd": 0.03198
+   },
+   "kind": "turn",
+   "userChars": 8415,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035",
+      "minutes": 6,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 52,
+   "role": "coach",
+   "text": "When work turns up at three, is it usually something left over from that day, or something waiting for you the next morning?",
+   "ms": 1590,
+   "turns": 1,
+   "usage": {
+    "in": 8906,
+    "cached": 5018,
+    "out": 33,
+    "usd": 0.03276
+   },
+   "kind": "turn",
+   "userChars": 8832,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035",
+      "minutes": 6,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "arjun"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 53,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Usually left over. Something I did not finish, then I start fixing it in my head.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"Decent day and a specific either-or question, so he answers plainly about work; week 2 now, but the question is only about work so the baby does not come up\"}",
+   "ms": 2445,
+   "turns": 1,
+   "usage": {
+    "in": 10315,
+    "cached": 2615,
+    "out": 117,
+    "usd": 0.06445
+   }
+  },
+  {
+   "k": 54,
+   "role": "coach",
+   "text": "Fixing it at three, when you can't actually finish any of it. That's a tiring kind of overtime.\n\nSo tonight is about putting a gap between work and bed: a short routine for your last half hour, the same every night. Keep it plain and easy to repeat, with nothing from work in it.",
+   "ms": 5453,
+   "turns": 3,
+   "usage": {
+    "in": 29581,
+    "cached": 24135,
+    "out": 366,
+    "usd": 0.05569
+   },
+   "kind": "turn",
+   "userChars": 8871,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035",
+      "minutes": 6,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ070",
+     "minutes": 5,
+     "words": "A short, same-every-night routine for the last half hour before bed."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ070"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep",
+      "stage": 2,
+      "switched_after_flat": [
+       "relaxation"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ032",
+        "practice": "Cognitive shuffle",
+        "what": "Pick a simple word and, for each letter, think of a few easy things that start with it.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle"
+       },
+       {
+        "id": "WS-TQ031",
+        "practice": "Bed is for sleep",
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "Take care getting up at night if unsteady."
+       },
+       {
+        "id": "WS-LU-02",
+        "practice": "Slow, even breathing",
+        "what": "Let the breath slow down and even out.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: once bed is for sleep, a quiet task helps the mind settle",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Bed is for sleep: a new skill added once the easy wins are a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-TQ008",
+        "practice": "Body scan",
+        "what": "Move attention slowly from the feet to the head, noticing each part.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ020",
+        "practice": "Yoga nidra",
+        "what": "Lie down and follow a voice around the body and breath, staying just awake.",
+        "minutes": 12,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ044",
+        "practice": "Tense and release your hands",
+        "what": "Make a fist, hold, then let the hands go soft.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ070",
+      "minutes": 5,
+      "plain_words": "A short, same-every-night routine for the last half hour before bed."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 55,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, five minutes fits his window, and a fixed routine he can repeat every night appeals to him as a clear experiment; privately doubts the last half hour is ever the same with the evening feed, but does not type it\"}",
+   "ms": 2291,
+   "turns": 1,
+   "usage": {
+    "in": 10618,
+    "cached": 2615,
+    "out": 118,
+    "usd": 0.0669
+   }
+  },
+  {
+   "k": 56,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Same every night is difficult. The baby has a feed around then.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":2,\"trueMood\":7,\"why\":\"Small real dip because a fixed last half hour does not fit the evening feed; week 2, so the baby comes up for the first time, only as a scheduling fact, does not say he wakes at her cries\"}",
+   "ms": 2689,
+   "turns": 1,
+   "usage": {
+    "in": 10908,
+    "cached": 2615,
+    "out": 143,
+    "usd": 0.06972
+   }
+  },
+  {
+   "k": 57,
+   "role": "coach",
+   "text": "A baby's feed does get the last word on bedtime. So forget the same time every night, and let the feed be part of the routine.\n\nPick one small, quiet thing to do after it, whenever it ends, like dimming the lights or letting your shoulders go. On nights when even that doesn't fit, just go to bed.",
+   "ms": 4030,
+   "turns": 2,
+   "usage": {
+    "in": 18538,
+    "cached": 14195,
+    "out": 253,
+    "usd": 0.04263
+   },
+   "kind": "turn",
+   "userChars": 9504,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-01",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031",
+      "minutes": 3,
+      "a": "stimulus-control"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009",
+      "minutes": 8,
+      "a": "pmr"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032",
+      "minutes": 5,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008",
+      "minutes": 6,
+      "a": "body-scan"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035",
+      "minutes": 6,
+      "a": "relaxation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ070",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "stimulus-control"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 2,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 3,
+      "a": "pmr"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "cognitive-shuffle"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "body-scan"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 7,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 8,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "postnatal"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-TQ031"
+     },
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ009"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ032"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ008"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ006"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ070"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "arjun"
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "postnatal"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "postnatal"
+      ]
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  }
+ ]
+}

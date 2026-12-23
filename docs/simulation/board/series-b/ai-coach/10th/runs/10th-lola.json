@@ -1,0 +1,195 @@
+{
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"My knees and hands hurt.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 6, \"trueMood\": 5, \"why\": \"First screen, one plain question, no buttons to fear; states the ache simply and leaves out how bad it is and the nights.\"}",
+   "ms": 2118,
+   "turns": 1,
+   "usage": {
+    "in": 3256,
+    "cached": 3254,
+    "out": 100,
+    "usd": 0.00266
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Knees and hands, that's a lot of what you use all day. We can look for small, gentle things that may bring a bit more comfort, and leave out anything that hurts.\n\nBesides the sore joints, is there anything about your health to work around, like your heart, your breathing or an injury?",
+   "ms": 4673,
+   "turns": 4,
+   "usage": {
+    "in": 18571,
+    "cached": 17846,
+    "out": 337,
+    "usd": 0.01609
+   },
+   "kind": "turn",
+   "userChars": 832,
+   "stateAfter": {
+    "need": "body",
+    "plan": {
+     "flip": "SF-PHY-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lola"
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "pain"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "pain"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "joint pain in knees and hands, body tension to ease"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-03",
+       "name": "Tension in the body \u2192 relaxation"
+      },
+      {
+       "id": "SF-PHY-04",
+       "name": "Long-term pain \u2192 comfort"
+      },
+      {
+       "id": "SF-PHY-19",
+       "name": "Physical constriction \u2192 physical ease"
+      },
+      {
+       "id": "SF-PHY-24",
+       "name": "Physiological tension \u2192 physical curiosity"
+      },
+      {
+       "id": "SF-PHY-12",
+       "name": "Energy blockages \u2192 flow"
+      },
+      {
+       "id": "SF-PHY-14",
+       "name": "Physiological stiffness \u2192 physical flexibility"
+      },
+      {
+       "id": "SF-PHY-15",
+       "name": "Physical imbalance \u2192 physical grounding"
+      },
+      {
+       "id": "SF-PHY-17",
+       "name": "Physical instability \u2192 physical mastery"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-PHY-04"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Long-term pain \u2192 comfort",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "coach",
+   "text": "Evening, Lola. I'd like to find something gentle that leaves your knees and hands in peace.\n\nOne quick thing before that: any other health condition I should work around? Yes or no is enough.",
+   "ms": 1693,
+   "turns": 1,
+   "usage": {
+    "in": 6068,
+    "cached": 5018,
+    "out": 62,
+    "usd": 0.01064
+   },
+   "kind": "turn",
+   "userChars": 1633,
+   "stateAfter": {
+    "need": "body",
+    "plan": {
+     "flip": "SF-PHY-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lola"
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}
