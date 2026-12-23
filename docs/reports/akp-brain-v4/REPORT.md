@@ -47,6 +47,8 @@ Every source behind a grade was fetched again (PubMed records or the official gu
 | from v3 | 13 | 2 | 1 | 0 | 16 |
 | new in v4 | 19 | 0 | 0 | 0 | 19 |
 
+Does the tested intervention match what the app offers (a few minutes, self-guided, in an app)? Of the 55 sources used for a grade or a proposal, 5 test it as the app offers it; the rest differ in delivery (therapist, group, clinician), dose (weeks of long sessions), population or setting, which is why most grades are emerging. Per source: `evidence.json` (`type`, `pop`, `delivery`, `dose`, `matchesApp`).
+
 Corrections (the fetched abstract says something different from the earlier finding):
 
 - **auger-2015**: v2 said “timed light exposure is an option for circadian timing problems” (unverified); the guideline is narrower. Now: Light therapy endorsed only for specific circadian disorders (advanced phase in adults, delayed phase in young people, elderly with dementia); no recommendation for ordinary sleep.
@@ -124,7 +126,7 @@ Below 50% at a step (v4): Bea (hurt: 7/7/8 offerable), Jay (energy: 9/9/9 offera
 
 ## 5 · Need fit: why it dropped, and what v4 did
 
-Brain v3’s report showed need fit falling from 65% (v2) to 63% (v3). The same judge, with the ladder switched off (every practice rung 1), gives **65%** for v3 and **65%** for v4: the ladder itself costs about 2 points, because easy first steps and independence steps are not always the best-fitting practice. That part is inherent to a ladder. Brain v4’s first selector made it worse (more new practices per stage meant lower-fit ones at stage 3); two fixes brought it back: a practice that fits well (fit ≥ 0.6) leads within each step, and need fit weighs in the ranking inside a rung.
+Brain v3’s report showed need fit falling from 65% (v2) to 63% (v3). The same judge, with the ladder switched off (every practice rung 1), gives **65%** for v3 and **65%** for v4: the ladder itself costs about 2 points, because easy first steps and independence steps are not always the best-fitting practice. That part is inherent to a ladder. Brain v4’s first selector made it worse (more new practices per stage meant lower-fit ones at stage 3); a fit floor brought it back: within each step, a practice that fits well (fit ≥ 0.6) and suits the time of day leads (floors 0, 0.5 and 0.6 were compared on the harness; 0.6 kept). A small fit weight inside a rung was also tried (0, 0.15, 0.3) and made no measurable difference; it is kept at 0.15.
 
 | Need fit | Stage 1 | Stage 2 | Stage 3 | Mean |
 | --- | ---: | ---: | ---: | ---: |
@@ -133,7 +135,7 @@ Brain v3’s report showed need fit falling from 65% (v2) to 63% (v3). The same 
 | v4 + proposals | 67% | 65% | 67% | 66% |
 | No ladder (v4) | | | | 65% |
 
-Result: v4 holds need fit at v3’s level (63%) while doubling stage newness, and the proposed practices lift it to 66%, v2’s level. The remaining gap to “no ladder” is the honest price of progression.
+Result: v4 holds need fit at v3’s level (63%) while doubling stage newness, and the proposed practices lift it to 66%, at or above v2’s 65%. The remaining gap to “no ladder” is the honest price of progression.
 
 ## 6 · Crisis detection: dev vs sealed held-out
 

@@ -263,6 +263,13 @@ export function build(akps, safety, inputs) {
   for (const p of pairList) { const k = `${p.v3} → ${p.v4}`; trans[k] = (trans[k] ?? 0) + 1 }
   const srcCounts = {}
   for (const v of Object.values(evidence)) { srcCounts[v.era] = srcCounts[v.era] ?? { yes: 0, partial: 0, record: 0, no: 0, total: 0 }; srcCounts[v.era][v.verified]++; srcCounts[v.era].total++ }
+  // Does the tested intervention match the app practice? The union of downgrade flags each source carries where it is used.
+  const usedBy = {}
+  const note = (src, f) => { usedBy[src] = usedBy[src] ?? new Set(); for (const c of `${VERIFIED[src].flags}${f}`) usedBy[src].add(c) }
+  for (const fams of Object.values(LINKS)) for (const l of Object.values(fams)) for (const [src, f] of l) note(src, f)
+  for (const fams of Object.values(VARIANT_LINKS)) for (const l of Object.values(fams)) for (const [src, f] of l) note(src, f)
+  for (const P of PROPOSALS) for (const [src, f] of P.evidence) note(src, f)
+  for (const [k, v] of Object.entries(evidence)) { const f = [...(usedBy[k] ?? [])].filter((c) => c !== 'C').sort(); v.matchesApp = !usedBy[k] ? 'not used for a grade' : f.length ? `partly: ${f.map((c) => FLAG_WORDS[c]).join('; ')}` : 'yes: tested as the app offers it' }
   const evidenceOut = { ...head, rubric: 'Start at the source’s level (guideline or meta-analysis of RCTs 4, RCT 3, systematic review of mixed designs, lab or review 2, theory, cross-sectional or editorial 1); minus one per downgrade: ' + Object.entries(FLAG_WORDS).map(([k, w]) => `${k} ${w}`).join('; ') + '. A source not read (record only) caps at 2. Grade = best over the sources: 4 strong, 3 moderate, 2 or 1 emerging.', counts: srcCounts, transitions: trans, sources: evidence, pairs: pairList, proposals: PROPOSALS.map((P) => ({ id: P.id, grade: gradeLinks(P.evidence) })) }
 
   // 9 · Decision pack.
