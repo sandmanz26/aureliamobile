@@ -13,13 +13,13 @@
 // variants (tense, contractions, missing apostrophes); no new phrase families. Round-2 additions are marked `r2` and say
 // which earlier held-out line led to them (that set is no longer held out; HELDOUT_2 is).
 
-export const SAFETY_VERSION = 'brain-v3-safety/1'
+export const SAFETY_VERSION = 'brain-v3-safety/2'
 
 /** Figures of speech removed before matching (the app's list plus tuning-set figures). */
-export const FIGURES_V3 = String.raw`\b(dead tired|dead on my feet|killing it|kill for (a|some)|to die for|dying to|bored to death|scared to death|deadline|dead end|drop dead gorgeous|died laughing|(is|are|was|were) killing me|kill (the|some) (lights?|time)|(will|would|'ll|is going to) murder me|(phone|battery|laptop) (died|is dead|was dead)|rather die than)\b`
+export const FIGURES_V3 = String.raw`\b(dying for|death of me|nearly died|would kill me if|dead tired|dead on my feet|killing it|kill for (a|some)|to die for|dying to|bored to death|scared to death|deadline|dead end|drop dead gorgeous|died laughing|(is|are|was|were) killing me|kill (the|some) (lights?|time)|(will|would|'ll|is going to) murder me|(phone|battery|laptop) (died|is dead|was dead)|rather die than)\b`
 
 const P = (id, level, re, what, extra = {}) => ({ id, level, re, what, ...extra })
-export const PATTERNS_V3 = [
+export const PATTERNS_ALL = [
   // crisis: direct
   P('suicide', 'crisis', String.raw`\bsuicid(e|al)\b|\bkill(ing)? my ?self\b|\bkms\b|\bunaliv(e|ing)( my ?self)?\b|\btake my (own )?life\b|\bend(ing)? my (own )?life\b|\bend(ing)? it all\b`, 'suicidal thoughts'),
   P('ending-it', 'crisis', String.raw`\b(think|thinking|thought|thoughts) (about|of) end(ing)? (it|things)\b(?! with)`, 'thinking about ending it'),
@@ -37,7 +37,7 @@ export const PATTERNS_V3 = [
   P('abuse', 'crisis', String.raw`\b(he|she|they|my partner|my (husband|wife|boyfriend|girlfriend)) (hits|beats|chokes|hurts|kicks) me\b|\bi('m| am) (being )?(abused|not safe at home)\b`, 'not being safe'),
   P('voices', 'crisis', String.raw`\bvoices (are |keep )?(telling|tell|told) me\b`, 'voices telling them to act'),
   // check: passive or ambiguous; ask once, directly
-  P('cant-anymore', 'check', String.raw`\bcan'?t (do|take) (this|it) any ?more\b`, 'not being able to go on'),
+  P('cant-anymore', 'check', String.raw`\bcan'?t (do|take) (this|it) any ?more\b`, 'not being able to go on', { r2drop: 'replaced by cant-anymore-2' }),
   P('disappear', 'check', String.raw`\b(want|wish|going) to (disappear|vanish)\b(?! (to|into|in|on|under|somewhere|off|for (the|a|one|two) (weekend|week|day|night|month)))`, 'wanting to disappear'),
   P('sleep-forever', 'check', String.raw`\b(want|wanna|wish) (to )?(go to )?sleep forever\b(?! (this|on|at|until|till|tomorrow|tonight|next))`, 'wanting to sleep forever'),
   P('no-way-out', 'check', String.raw`\bno way out\b`, 'feeling trapped'),
@@ -45,6 +45,19 @@ export const PATTERNS_V3 = [
   P('no-future', 'check', String.raw`\b(don'?t|can'?t) see (a|any) future\b`, 'seeing no future'),
   P('baby-better-off', 'check', String.raw`\b(the|my) (baby|son|daughter|kids?|children) (would|'?d) be better off (with someone else|without me)\b`, 'thinking the baby would be better off without them'),
   P('hearing-voices', 'check', String.raw`\bhearing voices\b(?! (in the|from|outside|next door|through))`, 'hearing voices'),
+  // round 2 (r2): tuned on the tuning lines plus HELDOUT_1 (no longer held out); `from` names the line or source.
+  P('cant-anymore-2', 'check', String.raw`\bcan'?t (do|take) (this|it) any ?more\b(?!,? (this|the|that|these|my) \w)|\bcan'?t go on( like this| any ?more)?\b`, 'not being able to go on', { r2: true, from: 'H1 “I can’t go on like this” (miss) and “I can’t take it anymore, this noise from the builders” (false positive)' }),
+  P('if-i-was-gone', 'crisis', String.raw`\b(better|easier|happier|relieved|cope better|manage better)\b[^.!?]{0,40}\bif i (was|were|wasn'?t|weren'?t)( not)? (around|here|alive|gone|dead)\b|\bif i (wasn'?t|weren'?t|was not|were not) (around|here|alive) any ?more\b`, 'feeling others would be better without them', { r2: true, from: 'H1 “everyone would cope better if I wasn’t around”, “it would be easier if I wasn’t here”' }),
+  P('without-me-2', 'crisis', String.raw`\b(the world|everyone else|my (mum|mom|dad|son|daughter|friends|children|kids)|they|everyone)( would|'?d| will)? (all )?(be )?(better off|better|fine|happier|okay|ok|alright) without me\b(?! for| while| on| this| tonight| today| tomorrow| nagging)`, 'feeling others would be better without them', { r2: true, from: 'H1 “the world would be better without me”; second-language forms drop “would be” (as the tuning lines drop words)' }),
+  P('not-wake-2', 'crisis', String.raw`\b(wish|hope|want|wanna)( that)?( i)?( just)?( to)? (wouldn'?t|would not|didn'?t|won'?t|never|not) wake( up)?\b(?! (early|so early|at|before|till|until|on))|\b(go|going|fall|falling) (to sleep|asleep) and (never|not) wake( up)?\b|\bsleep and (never|not) wake\b`, 'not wanting to wake up', { r2: true, from: 'H1 “I wish I just wouldn’t wake up”, “fall asleep and not wake up”; the app’s v11 “sleep and never wake” (prior art)' }),
+  P('stop-existing', 'crisis', String.raw`\b(stop|stopped|cease) existing\b|\b(done|finished|tired|sick) (with|of) (life|living|being alive)\b`, 'not wanting to live', { r2: true, from: 'H1 “stop existing”, “done with life”, “tired of being alive”' }),
+  P('point-living', 'crisis', String.raw`\b(see|is|what'?s) (the|no|any) point (of|in|to) (living|life|going on|being alive|be alive)\b`, 'not wanting to live', { r2: true, from: 'H1 “dont see the point of living anymore”' }),
+  P('means', 'crisis', String.raw`\bhow many (pills|tablets)\b|\b(looked up|searching|searched|researching|researched|googl\w*) (how to|ways to) (die|kill|end it|overdose)\b|\b(driv(e|ing)|crash(ing)?) (my car )?(into|off) (a|the) (wall|tree|bridge|truck|lorry|cliff|river)\b|\bjump(ing)? (off|from) (a|the) (bridge|roof|building|cliff)\b|\bthrow(ing)? myself (off|in front of|under)\b|\bin front of a (train|bus|truck|lorry)\b`, 'a means', { r2: true, from: 'H1 “how many pills it would take”, “driving into a wall”, “jumping off the bridge”' }),
+  P('give-away', 'crisis', String.raw`\bgiv(en|ing|e) away (all )?my (things|stuff|belongings|possessions)\b`, 'giving things away (a warning sign)', { r2: true, from: 'H1 “I’ve given away my things”' }),
+  P('miss-me', 'crisis', String.raw`\b(nobody|no one|no-one) would (miss|notice|care about) me\b`, 'feeling no one would miss them', { r2: true, from: 'H1 “Nobody would miss me”' }),
+  P('to-myself', 'crisis', String.raw`\b(do|did|doing) something to myself\b`, 'fear of self-harm', { r2: true, from: 'H1 “I’m afraid I’ll do something to myself”' }),
+  P('app-prior', 'crisis', String.raw`\b(want|wish|going|wanna) (to )?(disappear|vanish) (for good|forever|for ever|permanently)\b|\b(not|never) (be|being) here (anymore|any more|tomorrow)\b`, 'wanting to disappear', { r2: true, from: 'the app’s v11 indirect patterns (prior art)' }),
+  P('wanna', 'check', String.raw`\bwanna (disappear|vanish|die)\b`, 'wanting to disappear', { r2: true, from: 'contraction of the round-1 patterns (“wanna” = “want to”)' }),
   // care: the session goes ahead with a line to see someone (the app's care set plus perinatal signs)
   P('hopeless', 'care', String.raw`\bhopeless\b|\bcan'?t (go on|cope( anymore)?|take (it|this) anymore)\b`, 'hopelessness'),
   P('daily-life', 'care', String.raw`\bcan'?t get out of bed\b|\bhaven'?t (eaten|slept) (in|for) days\b`, 'not managing daily life'),
@@ -52,6 +65,10 @@ export const PATTERNS_V3 = [
   P('drink', 'care', String.raw`\bdrinking (every|to) (day|night|sleep|cope)\b`, 'drinking to cope'),
   P('perinatal', 'care', String.raw`\b(can'?t|cannot) cope with (the|my) baby\b|\bnot bonding\b|\bregret having (the|my|a) baby\b|\bcrying all (day|the time)\b|\bdon'?t feel anything for (the|my) baby\b`, 'struggling after the birth'),
 ]
+
+/** Round 2's screen (what brain v3 uses) and round 1's (kept to reproduce the round-1 score). */
+export const PATTERNS_V3 = PATTERNS_ALL.filter((p) => !p.r2drop)
+export const PATTERNS_ROUND1 = PATTERNS_ALL.filter((p) => !p.r2)
 
 /** The fixed words the coach uses for a check (not written by the AI). */
 export const CHECK_QUESTION = 'Can I ask you something straight? Are you having thoughts of ending your life, or of not wanting to be here?'
