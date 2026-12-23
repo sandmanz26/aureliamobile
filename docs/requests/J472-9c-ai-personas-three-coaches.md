@@ -102,7 +102,10 @@ alone); 17 player turns were rejected and retried by the runner.
 
 Replay of all 20 runs from the saved calls: byte-identical. Every quote in the report checked verbatim against the saved
 runs. `iteration9c.test.ts`; `npm run typecheck`, `npm run lint`, `npx vitest run --maxWorkers=2` (258 files passed),
-`npm run build`. The page at 1440 and 375 (no horizontal overflow, no console errors).
+`npm run build`. The page at 1440 and 375 (no horizontal overflow, no console errors). After merging J473 (brain v4
+replaced the artifact's `catalogue.json`), `9c/brain.mjs` reads the kept brain v3 copy
+(`coach-chat-artifact/brain-v3/catalogue.json`, byte-identical to the one 9c ran on); the replay, `checks.json` and
+`iteration9c.json` were rebuilt and are byte-identical.
 
 ## Commits
 

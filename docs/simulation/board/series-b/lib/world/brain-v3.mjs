@@ -29,7 +29,8 @@ export const PERSONAS_DIR = resolve(ROOT, 'docs/simulation/personas/v2/generated
 export const FILES = {
   practices: resolve(DIR, 'practices.json'), needMap: resolve(DIR, 'need-map.json'), research: resolve(DIR, 'research.json'),
   safety: resolve(DIR, 'safety.json'), harness: resolve(DIR, 'harness.json'), proposals: resolve(DIR, 'proposals.csv'),
-  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/catalogue.json'), artifactHtml: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/index.html'),
+  // J473: the live artifact moved to brain v4; brain v3's page and catalogue are kept in brain-v3/ so v3 stays reproducible.
+  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/brain-v3/catalogue.json'), artifactHtml: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/brain-v3/index.html'),
   report: resolve(ROOT, 'docs/reports/akp-brain-v3/REPORT.md'),
 }
 export const SCHEMA = 'aurelia.brain-v3/1'

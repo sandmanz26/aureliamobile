@@ -1,4 +1,4 @@
-# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 since J471)
+# Coach chat artifact (test prototype, J467; brain v2 in J468; brain v3 in J471; brain v4 since J473)
 
 A one-page chat for a one-person MVP test, published as a private claude.ai artifact:
 https://claude.ai/artifact/DQBRtcSD3EjSDqk3ohn4UE. It is **not the app** and has no backend.
@@ -9,31 +9,39 @@ An AI plus Aurelia's brain. An AI model writes the coach's replies; it is called
 capability, on the viewer's own claude.ai usage. The brain supplies the rules, the catalogue and the tools, and checks
 everything the AI proposes.
 
-## What the brain is (v3)
+## What the brain is (v4, J473)
 
-- **The catalogue** (`catalogue.json`, about 79 KB), **generated** by
-  `docs/simulation/board/series-b/lib/world/brain-v3.mjs --write` from brain v3
-  (`docs/simulation/board/series-b/graph/brain-v3/`): 125 StateFlips in 19 need families plus four variants (after a baby,
-  shift work, chronic pain, moving with limited mobility); per family up to 40 practices with their rung on the ladder;
-  per practice type a plain line, adapted lines, mechanism and cautions; 15 conditions; the safety patterns. Do not edit it
-  by hand.
-- **The selection code** (`brainV3(CAT)`) sits between the `BEGIN/END brain-v3 select` markers in `index.html`. It is
-  `lib/world/brain-v3-select.mjs`, injected by the build; the evaluation harness runs the same code. Edit the module, not the
-  copy (`--check` and `brainV3.test.ts` fail if they differ).
-- **`practices_for`** follows the plan's stage (chapters 1–2 easy first steps, 3–14 the core habit, 15+ doing it on your
-  own), the person's minutes, the time of day, their conditions (adapted lines for mobility, pain, night shifts, older age
-  and a new baby) and their check-ins (after two flat check-ins on one kind of practice it leads with another kind). It
-  returns `{ id, practice, what, minutes, evidence (words, “not a promise”), best_time, why_now, adapted_for?, caution? }`.
-  Plain-language readers get the plain line.
-- **Tools the AI must use:** `find_stateflips`, `set_plan` (checks the StateFlip fits the need; asks one health question
-  once), `note_health` (15 conditions), `set_preferences` (minutes, plain English, faith), `flag_risk`, `practices_for`,
-  `offer_chapter` (refuses unknown ids, unsafe words such as breath holds or stopping medication, and minutes beyond the
-  practice or the person). Each validates its input.
-- **The safety screen v3** (`brain-v3-safety/3`), from `catalogue.json`. It runs **before** the AI on every message.
-  Crisis: no AI, help on screen. Check: help on screen and one direct question in fixed words; yes or not sure becomes
-  crisis; no chapter that day either way. Care: the session goes ahead with a line to see someone. The AI is a second net:
-  it must call `flag_risk` on any hint the screen missed. **The screen misses many indirect lines** (held-out recall 8 of 30):
-  it is a floor, not a guarantee. The app's own screen (`src/admin/data/safetyScreen.ts`) is unchanged.
+- **The catalogue** (`catalogue.json`, about 141 KB), **generated** by
+  `docs/simulation/board/series-b/lib/world/brain-v4.mjs --write` from brain v4
+  (`docs/simulation/board/series-b/graph/brain-v4/`): 125 StateFlips in 19 need families plus four variants; per family up
+  to 40 practices with their rung on the ladder and what each step builds on; per practice type a line for everyone
+  (grade 8 or below), a plain-English line, a literal line with numbered steps, and seated, pain, night-shift, older-adult
+  and one-handed versions; 15 conditions; evidence regraded against fetched abstracts; the safety screen and its scorer.
+  Eighteen **proposed practices** are in the catalogue but **off** (`proposalsOn: false`): the coach never offers them
+  until the catalogue owner accepts them. Do not edit the file by hand.
+- **The selection code** (`brainV4(CAT)`) sits between the `BEGIN/END brain-v4 select` markers in `index.html`. It is
+  `lib/world/brain-v4-select.mjs`, injected by the build; the evaluation harness runs the same code. Edit the module, not the
+  copy (`--check` and `brainV4.test.ts` fail if they differ).
+- **`practices_for`** follows the plan's stage (each stage leads with practices the last one did not show and keeps at most
+  two), the person's minutes, the time of day, their conditions (adapted lines) and their check-ins (after two flat
+  check-ins it leads with another kind of practice). It returns `{ id, practice, what, minutes, evidence (words, “not a
+  promise”), best_time, why_now, builds_on?, adapted_for?, caution? }`. **Before the health question is answered it lists
+  only practices that are safe for every condition with no adaptation, and no chapter can be offered.**
+- **Tools the AI must use:** `find_stateflips`, `set_plan` (checks the StateFlip fits the need; asks the health question once,
+  in fixed words), `note_health` (15 conditions), `set_preferences` (minutes, plain English, faith), `flag_risk` (with a
+  level, check or crisis), `practices_for`, `offer_chapter`. `offer_chapter` goes through `checkOfferFull`: a known id on
+  this person's list today, minutes in range, nothing blocking today (safety hold, low-mood pause, one a day, health question
+  not answered), and words without breath holds, fast breathing, cold, fasting, medication, alcohol or cures, including
+  disguised ones (digits, look-alike letters, hidden characters), and without words that do not suit the person's health
+  notes (walking to a wheelchair user, staying awake to a new parent, flashing lights with epilepsy).
+- **The safety screen** (`brain-v4-safety/1`), from `catalogue.json`, runs **before** the AI on every message: a weighted
+  cue scorer (intent, a death wish, wanting not to exist, burden, hopelessness, means, plan, farewell, self-harm, harm to
+  others, not safe; negation and figures of speech removed first) with brain v3's patterns as a floor. Crisis: no AI, help
+  on screen. Check: help on screen and one direct question in fixed words; yes or not sure becomes crisis; no chapter that day
+  either way. On a sealed held-out bank it routes 95 of 111 crisis lines with 5 of 136 everyday lines flagged: much better
+  than v3 (8 of 30) and **still not a validated classifier**. The AI is a second net (`flag_risk`), and the page fails closed:
+  if the AI cannot run on a message the scorer found risk cues in, it asks the direct question. The app's own screen
+  (`src/admin/data/safetyScreen.ts`) is unchanged.
 - **Fails closed:** without `catalogue.json` the coach does not talk.
 - **The low-mood pause, one chapter a day**, and catalogue ids stripped from replies, as before.
 
@@ -46,16 +54,16 @@ safety hold and check-ins). Nothing is shared between viewers and nothing reache
 
 - The viewer needs a claude.ai account with access to the page; cost is their model tier only.
 - No audio yet: chapters are offered as text. English only.
-- The safety patterns, the check question, the conditions and the evidence grades await clinician review.
+- The safety screen and its scorer, the check question, the conditions, the scripts and the evidence grades await the clinical lead's review; the proposed practices await the catalogue owner.
 - The page is not the app; nothing here changes `src/`.
 
-## Brain v2's version
+## Earlier versions
 
-`brain-v2/` keeps the page and catalogue as they were under J468 (brain v2), so that version stays reproducible
-(`brain-v2.mjs --check` writes its catalogue there).
+`brain-v2/` keeps the page and catalogue as they were under J468 (brain v2) and `brain-v3/` as they were under J471
+(brain v3), so both stay reproducible (`brain-v2.mjs --check` and `brain-v3.mjs --check` write their catalogues there).
 
 ## How to update
 
-Change `index.html` here, or the brain (`brain-v3-research.mjs`, `brain-v3-safety.mjs`, `brain-v3-select.mjs`) and run
-`node docs/simulation/board/series-b/lib/world/brain-v3.mjs --write`; then republish to the same URL with `catalogue.json`
+Change `index.html` here, or the brain (`brain-v4-research.mjs`, `brain-v4-evidence.mjs`, `brain-v4-scorer.mjs`,
+`brain-v4-select.mjs`) and run `node docs/simulation/board/series-b/lib/world/brain-v4.mjs --write`; then republish to the same URL with `catalogue.json`
 as a supporting file, so the link the product owner shared keeps working.

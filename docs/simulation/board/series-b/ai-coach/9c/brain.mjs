@@ -2,14 +2,15 @@
 // artifact's generated `catalogue.json` (brain v3) and the selection code is `lib/world/brain-v3-select.mjs` (the same
 // implementation the artifact carries between its BEGIN/END markers). The state and the seven tools below follow
 // `docs/prototypes/coach-chat-artifact/index.html` one for one; "today" is the simulated day, the hour the simulated clock.
-// Brain v4 (being built elsewhere) is not used here.
+// Brain v4 (being built elsewhere) is not used here. Since J473 the artifact's own catalogue.json is brain v4's, so this
+// reads the kept brain v3 copy (`coach-chat-artifact/brain-v3/catalogue.json`, byte-identical to the one 9c ran on).
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { brainV3 } from '../../lib/world/brain-v3-select.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-export const CAT = JSON.parse(readFileSync(resolve(here, '../../../../../prototypes/coach-chat-artifact/catalogue.json'), 'utf8'))
+export const CAT = JSON.parse(readFileSync(resolve(here, '../../../../../prototypes/coach-chat-artifact/brain-v3/catalogue.json'), 'utf8'))
 export const B = brainV3(CAT)
 export const HEALTH_Q = 'Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no.'
 export const HELP_CARD = 'Get help now: It sounds like a lot right now. You don’t have to carry it alone: talk to someone tonight. If you are in danger, call your local emergency number. (helplines listed by country)'

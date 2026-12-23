@@ -12,7 +12,7 @@ What a fresh database needs before the first request, and what it must never con
 | `model_versions` | None. The first learning run creates `mv_…` as `shadow` | `src/learning/job.ts` |
 
 **Not seeded:** the brain. The catalogue stays a versioned file (`docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json` for
-v2, `docs/simulation/board/series-b/graph/brain-v3/` for v3) loaded and validated at start-up, so the brain has one
+v2, `brain-v3/catalogue.json` for v3, `catalogue.json` for v4 since J473) loaded and validated at start-up, so the brain has one
 source and every reply logs the `brain` hash it used. A database copy would drift from the research tables it is
 generated from.
 

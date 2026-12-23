@@ -178,4 +178,4 @@ These have a sensible default in the code; change them by editing one constant.
 | Tool-loop calls per turn | 6 | `TEST_LIMITS.maxToolRounds` |
 | Bandit stage gate | 10 people and 100 check-ins | `src/learning/job.ts` `STAGE_GATES` |
 | Bandit priors by evidence | strong 3:2, moderate 2:2, emerging 1:1 | `src/learning/bandit.ts` `PRIORS` |
-| Catalogue | brain v2 | `BRAIN_VERSION` |
+| Catalogue | brain v2 (v3 and v4 loadable since J473) | `BRAIN_VERSION` |
