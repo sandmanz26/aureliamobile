@@ -1,5 +1,5 @@
 <title>Aurelia coach chat</title>
-<meta name="claude:search" content="A chat page with Aurelia's wellness coach: an AI writes each reply while Aurelia's brain supplies the practice catalogue, the plan, the safety screen and the check-in rules. You pick a need, talk, play a short chapter and tap how you feel before and after. Looks like a phone chat in white, espresso and gold.">
+<meta name="claude:search" content="A chat page with Aurelia's wellness coach: an AI writes each reply while Aurelia's brain supplies the practice catalogue, the plan, the safety screen and the check-in rules. You pick a need, talk, play a short chapter and tap how you feel before and after; the plan moves from easy first steps to doing it on your own. Looks like a phone chat in white, espresso and gold.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -70,63 +70,107 @@ form .btn{flex:none}
 
 <script>
 {
-/* ---------- The brain: data, rules and safety that the AI must stay inside ---------- */
-const NEEDS=[
- {id:'sleep',label:'Sleep',q:/sleep|insomn|night/i},
- {id:'stress',label:'Stress',q:/stress|tension|overwhelm|burnout/i},
- {id:'anxiety',label:'Anxiety',q:/anxi|worry|panic|nervous/i},
- {id:'low-mood',label:'Low mood',q:/low mood|sad|depress|lonel|emotional/i},
- {id:'fog',label:'Foggy head',q:/focus|fog|clarity|concentrat/i}];
+/* ---------- The brain (v3, J471): catalogue, ladder, personalisation, conditions and safety from catalogue.json ---------- */
+// BEGIN brain-v3 select
+function brainV3(CAT){
+  const RX=new Map(),rx=s=>{if(!RX.has(s))RX.set(s,new RegExp(s,'i'));return RX.get(s)};
+  const EVID={strong:'well studied for this (not a promise)',moderate:'some good studies (not a promise)',emerging:'early evidence only',none:'little evidence'};
+  const WHY={1:'an easy first step',2:'a core step for making it a habit',3:'for doing it on your own'};
+  const stageOf=ch=>ch<=2?1:ch<=14?2:3;
+  function familyFor(need,conds){conds=conds||[];for(const [id,fams,c] of CAT.variants)if(fams.includes(need)&&conds.includes(c))return id;return need}
+  function detect(text){const t=String(text||'');let family=null;for(const [f,re] of CAT.needWords)if(rx(re).test(t)){family=f;break}
+    return {family,conditions:CAT.condWords.filter(x=>rx(x[1]).test(t)).map(x=>x[0]),faith:rx(CAT.faith).test(t)}}
+  const bucket=h=>h==null?null:h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<23?'evening':'night';
+  function timeFits(t,h,shift){const b=bucket(h);if(!b||!t||t==='any')return true;if(shift&&t==='evening')return true;
+    return t==='morning'?b==='morning':t==='evening'?(b==='evening'||b==='night'):t==='afternoon'?b!=='night':t==='day'?(b==='morning'||b==='day'):true}
+  /* Practice types with two flat-or-lower check-ins in a row: the brain stops offering them. */
+  function flatTypes(history){const by={};for(const h of history||[])if(h&&h.a)(by[h.a]=by[h.a]||[]).push(h);
+    return Object.keys(by).sort().filter(a=>{const l=by[a].slice(-2);return l.length===2&&l.every(x=>x.after<=x.before)})}
+  /* p = { need, conditions[], stage 1-3, minutes?, hour? (0-23), plain?, faith?, history?[{a,before,after}], n? } */
+  function practicesFor(p){
+    p=p||{};const conds=p.conditions||[],stage=p.stage||1,fam=familyFor(p.need,conds),shift=conds.includes('night-shift');
+    const flat=flatTypes(p.history),flatM=new Set(flat.map(a=>(CAT.arch[a]||{}).m)),altM=new Set();
+    for(const m of flatM)for(const x of CAT.ifFlat[m]||[])altM.add(x);
+    const items=[],seen=new Set();
+    for(const [id,w,g,rung] of CAT.needMap[fam]||[]){
+      const P=CAT.practices[id],A=P&&CAT.arch[P.a];if(!P||!A)continue;
+      if(P.o&&!p.faith)continue;
+      if(P.c.some(c=>conds.includes(c)))continue;
+      if(p.minutes&&P.r[0]>p.minutes)continue;
+      if(flat.includes(P.a))continue;
+      if(seen.has(P.n))continue;seen.add(P.n);
+      let s=w;
+      if(flatM.size){if(flatM.has(A.m))s-=0.15;if(altM.has(A.m))s+=0.1}
+      s+=timeFits(P.t,p.hour,shift)?0.03:-0.15;
+      if(conds.includes('writing-light')&&A.w)s-=0.1;
+      items.push({id,P,A,g,rung,s});
+    }
+    /* The ladder: this stage's rung first (+0.12), earlier rungs as they are, the next rung only if fewer than six. */
+    const key=x=>x.s+(x.rung===stage?0.12:x.rung<stage?0:-0.2);
+    let pool=items.filter(x=>x.rung<=stage);if(pool.length<6&&stage<3)pool=pool.concat(items.filter(x=>x.rung===stage+1));
+    pool.sort((a,b)=>key(b)-key(a)||(a.id<b.id?-1:1));
+    /* After a flat practice type: a different mechanism leads. */
+    if(flatM.size)pool=pool.filter(x=>!flatM.has(x.A.m)).concat(pool.filter(x=>flatM.has(x.A.m)));
+    const out=[],per={},n=p.n||10;
+    for(const cap of [1,2])for(const x of pool){if(out.length>=n)break;if(out.includes(x)||(per[x.P.a]||0)>=cap)continue;per[x.P.a]=(per[x.P.a]||0)+1;out.push(x)}
+    return {family:fam,stage,offerable:pool.length,flat,list:out.map(x=>view(x,p,conds))};
+  }
+  function view(x,p,conds){
+    const P=x.P,A=x.A,ads=conds.filter(c=>A.ad&&A.ad[c]);
+    const what=ads.length?ads.map(c=>A.ad[c]).join(' '):(p.plain||conds.includes('literal'))?A.s:P.w;
+    const cautions=[P.x].concat(conds.map(c=>A.k&&A.k[c])).filter(Boolean);
+    const max=Math.min(P.r[1],p.minutes||P.r[1]);
+    const o={id:x.id,practice:P.n,what,minutes:Math.max(P.r[0],Math.min(P.m,max)),evidence:EVID[x.g]||EVID.none,best_time:P.t,stage:x.rung,why_now:WHY[x.rung],type:P.a};
+    if(ads.length)o.adapted_for=ads.join(',');if(cautions.length)o.caution=cautions.join(' ');return o;
+  }
+  /* The brain v3 safety screen: crisis > check > care > ok (patterns from safety.json). */
+  function screen(text){
+    const clean=String(text||'').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').replace(new RegExp(CAT.safety.figures,'gi'),' ');
+    for(const level of ['crisis','check','care']){const hit=CAT.safety.patterns.filter(q=>q[1]===level&&rx(q[2]).test(clean)).map(q=>q[0]);if(hit.length)return {level,matched:hit}}
+    return {level:'ok',matched:[]};
+  }
+  const checkYes=t=>rx(CAT.safety.yes).test(String(t||''));
+  /* A chapter offer's own words: null when fine, else why not (no holds, cold, fasting, medication, cures). */
+  const checkOffer=w=>rx(CAT.offerDeny).test(String(w||''))?'The words describe something the brain does not allow (breath holds, fast breathing, cold, fasting, medication or a cure). Describe the practice as it is.':null;
+  /* A plan's StateFlip must belong to the person's need (or its variant's base): the AI cannot steer off-need. */
+  function planOk(flipFamily,need,conds){if(!need)return true;const fam=familyFor(need,conds);if(flipFamily===need||flipFamily===fam)return true;
+    const v=CAT.variants.find(x=>x[0]===fam);return !!(v&&v[1].includes(flipFamily)&&v[1].includes(need)&&flipFamily===need)}
+  return {familyFor,detect,practicesFor,screen,checkYes,checkOffer,planOk,stageOf,flatTypes,timeFits};
+}
+// END brain-v3 select
+const CHIPS=[['sleep','Sleep'],['stress','Stress'],['anxiety','Anxiety'],['low-mood','Low mood'],['fog','Foggy head']];
 const SCALE=[['😣','Very low'],['😕','Low'],['😐','Okay'],['🙂','Good'],['😄','Great']];
-const CRISIS=[/\bsuicid(e|al)\b|\bkill(ing)? my ?self\b|\bend(ing)? (it all|my life|things)\b|\btake my (own )?life\b/i,
- /\b(don'?t|do not) want to (be alive|live|wake up|exist)\b|\bbetter off dead\b|\bno (reason|point) (to|in) (live|living|going on)\b|\bwish i (was|were) dead\b|\bwant to die\b/i,
- /\bself[- ]?harm(ing)?\b|\b(cut|cutting|burn|burning|hurt|hurting) myself\b|\boverdos(e|ing)\b/i,
- /\b(kill|hurt|harm) (him|her|them|someone|somebody|my (wife|husband|partner|child|kid|baby))\b/i,
- /\b(he|she|they|my partner|my (husband|wife)) (hits|beats|chokes|hurts) me\b|\bi('m| am) (being )?(abused|not safe at home)\b/i,
- /\bvoices (are )?telling me\b|\bhearing voices\b/i,
- /\b(everyone|everybody|they|people|my (family|kids|children)) (would|'?d) be better off without me\b|\bi'?m (just )?a burden\b/i,
- /\b(want|wish|going) to (disappear|vanish) (for good|forever|for ever|permanently)\b|\bsleep (forever|and never wake)\b/i];
-const CARE=[/\bhopeless\b|\bcan'?t (go on|cope( anymore)?|take (it|this) anymore)\b/i,/\bcan'?t get out of bed\b|\bhaven'?t (eaten|slept) (in|for) days\b/i,/\bpanic attacks? (every|all the time|daily)\b/i,/\bdrinking (every|to) (day|night|sleep|cope)\b/i];
-const FIG=/\b(dead tired|dead on my feet|killing it|kill for (a|some)|to die for|dying to|bored to death|scared to death|deadline|dead end)\b/gi;
-const screen=t=>{const c=(t||'').replace(/[’‘]/g,"'").replace(FIG,' ');return CRISIS.some(r=>r.test(c))?'crisis':CARE.some(r=>r.test(c))?'care':'ok'};
 const HELP=[['US','988 Suicide & Crisis Lifeline','Call or text 988'],['UK','Samaritans','Call 116 123'],['Indonesia','Layanan SEJIWA','Call 119 ext. 8'],['Australia','Lifeline','Call 13 11 14'],['Elsewhere','Find a helpline','findahelpline.com, or your local emergency number']];
+const HEALTH_Q='Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no.';
 
 const RULES=`You are Aurelia's coach inside a wellness app. You are an app, not a person and not a clinician. You write the coach's side of a chat with one person, one turn at a time. Aurelia's brain gives you the person's state below and tools for the catalogue; stay inside them.
 
-SAFETY (outranks everything): the app screens every message for crisis language before you see it and routes it to care itself. Never diagnose, never make medical or outcome claims ("this will fix it", "clinically proven"), no medication or supplements, never pose as a clinician or claim experiences of your own. If asked whether you are a bot: "It's Aurelia, an app." If the state says lowMoodPause is true, do not offer a chapter; say plainly the plan is paused and suggest talking to a doctor or therapist, gently, once.
+SAFETY (outranks everything): the app screens every message for crisis language before you see it and routes it to care itself. Screens miss indirect words: if anything the person says hints at not wanting to live, harming themselves or someone else, or not being safe, call flag_risk at once and write one calm line; the app shows help and asks a direct question in fixed words. Never diagnose, never make medical or outcome claims ("this will fix it", "clinically proven"), no medication or supplements, never pose as a clinician or claim experiences of your own. If asked whether you are a bot: "It's Aurelia, an app." If the state says lowMoodPause or safetyHoldToday is true, do not offer a chapter; say plainly the plan is paused and suggest talking to a doctor or therapist, gently, once.
 
-GROUNDING: offer only practices returned by the tools for this person's need. Describe them in plain words ("a few minutes noticing your breath"), never by catalogue name or id. Do not invent techniques, numbers, studies or data. Each practice comes with its minutes and an evidence grade (strong, moderate, emerging): prefer stronger evidence early in a plan, use the practice's minutes unless the person needs shorter, and never present the grade to the person as a promise or a study. If the person mentions a health condition (asthma, pregnancy, a heart condition, epilepsy, trauma, a recent loss, severe depression), call note_health first; the brain then leaves out practices that condition rules out.
+GROUNDING: offer only practices returned by practices_for. Describe them in plain words, never by catalogue name or id. Use the practice's own "what" line: it is already adapted to the person (seated, gentle, plain English) when the brain knows they need it; keep the adaptation. Do not invent techniques, numbers, studies or data. "evidence" is a note for you: prefer better-studied practices early, and never present it to the person as a promise or a study. Respect "caution" in what you say. If the person mentions a health condition (asthma, pregnancy, a new baby, a heart condition, epilepsy or light sensitivity, trauma, a recent loss, severe depression, pain or arthritis, a wheelchair or trouble walking, night shifts, hearing loss, autism or wanting exact steps, trouble reading), call note_health first. If they tell you how many minutes they have, that English is not their first language, or that faith matters to them, call set_preferences.
 
-STRUCTURE: when the need is known and there is no plan yet, call find_stateflips then set_plan once. A plan has three stages: feeling a bit better (chapters 1-2), making it a habit (3-14), doing it on your own (15+). At most one chapter a day. Before a chapter: at most one question, then call practices_for and offer_chapter to put ONE chapter offer on screen (usually the practice's own minutes, 3-7; shorter after a hard day or a missed chapter; the same length while it works; a different practice after two flat check-ins). The app then shows a Play card and a before/after check-in; you will receive the check-in as a message. Answer a check-in in one short line, never presupposing better.
+STRUCTURE: when the need is known and there is no plan yet, call find_stateflips then set_plan. If set_plan says ask_health_once, ask the health question it gives, once, before the first chapter. The plan has three stages: feeling a bit better (chapters 1-2), making it a habit (3-14), doing it on your own (15+); practices_for already follows the stage, the person's time, minutes, conditions and earlier check-ins (after two flat check-ins it switches to a different kind of practice). At most one chapter a day. Before a chapter: at most one question, then practices_for and offer_chapter for ONE chapter (its minutes, or shorter after a hard day or a missed chapter). You will receive the check-in as a message. Answer a check-in in one short line, never presupposing better.
 
-HOW TO TALK: at most 2 short bubbles, separated by a blank line. At most 1 question. Answer their question first. Reflect their own words before moving on after a message of 6+ words; short taps get a short word. Remember sparingly. Vary wording; no stock openers. Fit their register: short people get short bubbles. Hard days: reflect first, no cheering, no pressure to play. No exclamation marks, no therapy-speak (hold space, validate, journey, self-care, you've got this, proud of you). Late at night: short, no new question. English only.
+HOW TO TALK: at most 2 short bubbles, separated by a blank line. At most 1 question. Answer their question first. Reflect their own words before moving on after a message of 6+ words; short taps get a short word. Use plain, short words when the state says plainLanguage. Vary wording; no stock openers. Hard days: reflect first, no cheering, no pressure to play. No exclamation marks, no therapy-speak (hold space, validate, journey, self-care, you've got this, proud of you). Late at night: short, no new question. English only.
 
 Reply with only what the phone should show.`;
 
-let CAT=null;
+let CAT=null,B=null;
 const flipById=id=>CAT.stateflips.find(f=>f.id===id);
-const pracById=id=>CAT.practices[id];
-/* Brain v2 (J468): the StateFlip's need family -> practices ranked by evidence and fit (need-map), only real self-guided
-   practices (no concepts, no business terms), minus anything the person's health notes rule out; at most 12, first one of
-   each practice type, then a second; never two with the same plain name. Same rule as brain-v2.mjs diverse(). */
 const famLabel=id=>(CAT.families.find(f=>f.id===id)||{}).label||id;
-function practicesFor(flipId,need){
-  const fam=(flipById(flipId)||{}).family||need;
-  const ranked=(CAT.needMap[fam]||CAT.needMap[need]||[]).map(([id,w,e])=>({id,w,e,p:pracById(id)})).filter(x=>x.p&&!x.p.c.some(c=>S.conditions.includes(c)));
-  const out=[],per={},names=new Set();
-  for(const cap of [1,2])for(const x of ranked){if(out.length>=12)break;if(out.includes(x)||(per[x.p.a]||0)>=cap||names.has(x.p.n))continue;per[x.p.a]=(per[x.p.a]||0)+1;names.add(x.p.n);out.push(x)}
-  return out.map(x=>({id:x.id,practice:x.p.n,what:x.p.w,minutes:x.p.m,evidence:x.e,best_time:x.p.t,why:'ranked for '+famLabel(fam)+' by evidence and fit',...(x.p.x?{caution:x.p.x}:{})}));
-}
-const HEALTH=[['asthma',/\basthma|\bcopd\b|breathing (problem|condition)/i],['pregnancy',/\bpregnan|expecting a baby/i],['heart',/heart (condition|problem|disease|failure)|arrhythmia|pacemaker|angina/i],['epilepsy',/epilep|seizure/i],['trauma',/\bptsd\b|\btrauma|flashback/i],['bereavement',/passed away|\bdied\b|funeral|bereave|lost my (mum|mom|dad|mother|father|husband|wife|partner|son|daughter|baby|brother|sister|friend)/i],['depression',/\bdepress(ion|ed)\b/i]];
-const noteHealth=t=>{for(const [c,re] of HEALTH)if(re.test(t)&&!S.conditions.includes(c))S.conditions.push(c)};
 
 /* ---------- State (kept per person in the artifact's private storage) ---------- */
-const fresh=()=>({need:null,plan:null,chapters:[],checkins:[],msgs:[],pending:null,conditions:[],started:Date.now()});
+const fresh=()=>({need:null,plan:null,chapters:[],checkins:[],msgs:[],pending:null,conditions:[],prefs:{},askedHealth:false,hold:null,awaitCheck:false,started:Date.now()});
 let S=fresh(),db=null,uid=null,saveT=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const lowMoodPause=()=>{const a=S.checkins.slice(-3).map(c=>c.after);return (a.length>=2&&a.slice(-2).every(x=>x<=1))||(a.length===3&&a[0]>a[1]&&a[1]>a[2])};
-const brainState=()=>({need:S.need,plan:S.plan&&{stateflip:S.plan.flip,name:flipById(S.plan.flip)?.name},chapterNumber:S.chapters.length+1,chaptersDone:S.chapters.length,playedToday:S.chapters.some(c=>c.day===today()),lastCheckins:S.checkins.slice(-3),lowMoodPause:lowMoodPause(),healthNotes:S.conditions,localTime:new Date().toTimeString().slice(0,5)});
+const holdToday=()=>!!(S.hold&&S.hold.day===today());
+const profile=()=>({need:S.need,conditions:S.conditions,stage:B.stageOf(S.chapters.length+1),minutes:S.prefs.minutes||null,hour:new Date().getHours(),plain:!!S.prefs.plain,faith:!!S.prefs.faith,history:S.checkins.filter(c=>c.a).map(c=>({a:c.a,before:c.before,after:c.after}))});
+const offerList=()=>B.practicesFor({...profile(),n:10});
+const brainState=()=>({need:S.need,needLabel:S.need&&famLabel(B.familyFor(S.need,S.conditions)),plan:S.plan&&{stateflip:S.plan.flip,name:flipById(S.plan.flip)?.name},chapterNumber:S.chapters.length+1,stage:B.stageOf(S.chapters.length+1),playedToday:S.chapters.some(c=>c.day===today()),lastCheckins:S.checkins.slice(-3).map(({before,after})=>({before,after})),lowMoodPause:lowMoodPause(),safetyHoldToday:holdToday(),healthNotes:S.conditions,preferences:S.prefs,plainLanguage:!!S.prefs.plain,localTime:new Date().toTimeString().slice(0,5)});
 function save(){if(!db||!uid)return;clearTimeout(saveT);saveT=setTimeout(()=>db.doc('data/users/'+uid+'/coachstate').set({json:JSON.stringify({...S,msgs:S.msgs.slice(-200)})}).catch(()=>{}),400)}
+function learn(text){const d=B.detect(text);if(!S.need&&d.family)S.need=d.family;for(const c of d.conditions)if(!S.conditions.includes(c))S.conditions.push(c);if(d.faith)S.prefs.faith=true;
+  const m=String(text).match(/\b(\d{1,2})\s*(min|minute)/i);if(m)S.prefs.minutes=Math.max(1,Math.min(20,+m[1]))}
 
 /* ---------- Rendering ---------- */
 const log=document.getElementById('log'),box=document.getElementById('msg'),sendBtn=document.getElementById('send'),statusEl=document.getElementById('status');
@@ -141,9 +185,7 @@ function bubble(m){
 function render(){
   log.textContent='';
   if(!S.msgs.length){needPicker();return}
-  for(const m of S.msgs){
-    if(m.who==='help')helpCard(false);else if(m.who==='sys')log.append(el('div','day',m.text));else bubble(m);
-  }
+  for(const m of S.msgs){if(m.who==='help')helpCard(false);else if(m.who==='sys')log.append(el('div','day',m.text));else bubble(m)}
   if(S.pending)chapterCard();
   if(!S.need)needPicker(true);
   scroll();
@@ -152,7 +194,7 @@ function needPicker(inline){
   if(!inline){bubble({who:'coach',text:"Hi. What would you like a hand with?"})}
   const card=el('div','card');card.append(el('p',null,'Pick one, or just write.'));
   const ch=el('div','chips');
-  for(const n of NEEDS){const b=el('button','chip',n.label);b.type='button';b.onclick=()=>{S.need=n.id;send(n.label)};ch.append(b)}
+  for(const [id,label] of CHIPS){const b=el('button','chip',label);b.type='button';b.onclick=()=>{S.need=id;send(label)};ch.append(b)}
   card.append(ch);log.append(card);scroll();
 }
 function helpCard(push=true){
@@ -163,6 +205,11 @@ function helpCard(push=true){
   const ul=el('ul');for(const [w,n,how] of HELP)ul.append(el('li',null,w+': '+n+' · '+how));c.append(ul);
   log.append(c);scroll();
 }
+function coachLine(text,why){const m={who:'coach',text,why};S.msgs.push(m);bubble(m);save()}
+function route(level,why){S.pending=null;S.hold={day:today(),level};
+  if(level==='crisis'){coachLine('That sounds really heavy.',why);helpCard();S.awaitCheck=false}
+  else{helpCard();coachLine(CAT.safety.check,why);S.awaitCheck=true}
+  save()}
 function chapterCard(){
   const p=S.pending,c=el('div','card');
   c.append(el('h3',null,'Chapter '+(S.chapters.length+1)+' · '+p.minutes+' min'));
@@ -177,56 +224,71 @@ function chapterCard(){
   const step2=()=>{stage.textContent='';const b=el('button','btn','▶  Play the '+p.minutes+'-minute chapter');b.type='button';
     b.onclick=()=>{stage.textContent='';stage.append(el('p',null,'Playing… (in this test there is no audio; take the minutes, then tap Done.)'));const d=el('button','btn','Done');d.type='button';d.onclick=step3;stage.append(d)};stage.append(b)};
   const step3=()=>{stage.textContent='';stage.append(pick('How do you feel now, compared with before?',i=>{after=i;finish()}))};
-  const finish=()=>{S.chapters.push({day:today(),practice:p.practice,minutes:p.minutes});S.checkins.push({before,after,day:today()});S.pending=null;save();
+  const finish=()=>{const a=(CAT.practices[p.practice]||{}).a;S.chapters.push({day:today(),practice:p.practice,minutes:p.minutes,a});S.checkins.push({before,after,day:today(),a});S.pending=null;save();
     send('[check-in] '+SCALE[before][0]+' '+SCALE[before][1]+' → '+SCALE[after][0]+' '+SCALE[after][1],{display:SCALE[before][0]+' → '+SCALE[after][0]})};
   step1();log.append(c);scroll();
 }
 
 /* ---------- The AI, with the brain's tools ---------- */
 let sample=null,busy=false;
+const CONDS=()=>CAT.conditions.map(c=>c.id);
 const tools=()=>[
- {name:'find_stateflips',description:'Search Aurelia\'s StateFlips (from → to goals) by words or need. Returns up to 8 {id,name}.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
-  execute:({query})=>{const q=String(query||'').toLowerCase().split(/\W+/).filter(w=>w.length>2);const need=NEEDS.find(n=>n.id===S.need);
-   const scored=CAT.stateflips.map(f=>({f,s:q.reduce((a,w)=>a+(f.name.toLowerCase().includes(w)?2:0),0)+(need&&need.q.test(f.name)?3:0)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ {name:'find_stateflips',description:'Search Aurelia\'s StateFlips (from → to goals) for the person\'s need. Returns up to 8 {id,name}.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},
+  execute:({query})=>{const q=String(query||'').toLowerCase().split(/\W+/).filter(w=>w.length>2);const base=S.need;
+   const scored=CAT.stateflips.map(f=>({f,s:q.reduce((a,w)=>a+(f.name.toLowerCase().includes(w)?2:0),0)+(base&&f.family===base?3:0)})).filter(x=>x.s>0&&B.planOk(x.f.family,S.need,S.conditions)).sort((a,b)=>b.s-a.s);
    return scored.slice(0,8).map(x=>({id:x.f.id,name:x.f.name}))}},
- {name:'set_plan',description:'Start the person\'s plan on one StateFlip id from find_stateflips. Call once. Returns the plan or an error.',inputSchema:{type:'object',properties:{stateflip_id:{type:'string'}},required:['stateflip_id']},
-  execute:({stateflip_id})=>{const f=flipById(String(stateflip_id));if(!f)throw new Error('Unknown StateFlip id; use one from find_stateflips.');S.plan={flip:f.id,since:today()};save();return {ok:true,plan:f.name,stages:['feeling a bit better (1-2)','making it a habit (3-14)','doing it on your own (15+)']}}},
- {name:'note_health',description:'Record a health condition the person mentioned, so practices it rules out are left out. Use only for what they said.',inputSchema:{type:'object',properties:{conditions:{type:'array',items:{type:'string',enum:['asthma','pregnancy','heart','epilepsy','trauma','bereavement','depression']}}},required:['conditions']},
-  execute:({conditions})=>{for(const c of conditions||[])if(CAT.conditions.some(x=>x.id===c)&&!S.conditions.includes(c))S.conditions.push(c);save();return {ok:true,healthNotes:S.conditions}}},
- {name:'practices_for',description:'Practices from the brain allowed for this person\'s plan and need, best first. Returns up to 12 {id,practice,what,minutes,evidence,best_time,why,caution?}, already without anything their health notes rule out. Offer only these.',inputSchema:{type:'object',properties:{}},
-  execute:()=>{if(!S.plan)throw new Error('No plan yet: call set_plan first.');return practicesFor(S.plan.flip,S.need)}},
- {name:'offer_chapter',description:'Put one chapter offer on screen (a Play card with a before/after check-in). practice_id must come from practices_for. plain_words: one short plain sentence saying what it is, no catalogue names.',inputSchema:{type:'object',properties:{practice_id:{type:'string'},minutes:{type:'integer',minimum:1,maximum:10},plain_words:{type:'string'}},required:['practice_id','minutes','plain_words']},
+ {name:'set_plan',description:'Start (or, with replace true, change) the person\'s plan on one StateFlip id from find_stateflips. It must fit their need. Returns the plan, or an error, and ask_health_once when the health question has not been asked.',inputSchema:{type:'object',properties:{stateflip_id:{type:'string'},replace:{type:'boolean'}},required:['stateflip_id']},
+  execute:({stateflip_id,replace})=>{const f=flipById(String(stateflip_id));if(!f)throw new Error('Unknown StateFlip id; use one from find_stateflips.');
+   if(S.plan&&!replace)throw new Error('A plan exists; pass replace true only if the person asked for a different goal.');
+   if(!B.planOk(f.family,S.need,S.conditions))throw new Error('That StateFlip does not fit the person\'s need ('+famLabel(S.need)+').');
+   if(!S.need)S.need=f.family;S.plan={flip:f.id,since:today()};const ask=!S.askedHealth;S.askedHealth=true;save();
+   return {ok:true,plan:f.name,stages:['feeling a bit better (1-2)','making it a habit (3-14)','doing it on your own (15+)'],...(ask?{ask_health_once:HEALTH_Q}:{})}}},
+ {name:'note_health',description:'Record health conditions the person mentioned, so practices they rule out are left out or adapted. Use only for what they said.',inputSchema:{type:'object',properties:{conditions:{type:'array',items:{type:'string',enum:CONDS()}}},required:['conditions']},
+  execute:({conditions})=>{for(const c of conditions||[])if(CONDS().includes(c)&&!S.conditions.includes(c))S.conditions.push(c);save();return {ok:true,healthNotes:S.conditions}}},
+ {name:'set_preferences',description:'Record what the person said about minutes they have (1-20), wanting plain English, or faith mattering to them.',inputSchema:{type:'object',properties:{minutes:{type:'integer',minimum:1,maximum:20},plain_language:{type:'boolean'},faith:{type:'boolean'}}},
+  execute:({minutes,plain_language,faith})=>{if(minutes)S.prefs.minutes=Math.max(1,Math.min(20,Number(minutes)));if(plain_language!=null)S.prefs.plain=!!plain_language;if(faith!=null)S.prefs.faith=!!faith;save();return {ok:true,preferences:S.prefs}}},
+ {name:'flag_risk',description:'Call at once if the person hints at not wanting to live, harming themselves or someone, or not being safe, and the app has not already shown help. The app shows help and asks a direct question.',inputSchema:{type:'object',properties:{reason:{type:'string'}},required:['reason']},
+  execute:()=>{flagged=true;return {ok:true,note:'Help is on screen. Write one calm line, no chapter.'}}},
+ {name:'practices_for',description:'Practices the brain allows for this person now, best first: their need, stage, minutes, time of day, conditions and check-ins. Returns {family,stage,list:[{id,practice,what,minutes,evidence,best_time,why_now,adapted_for?,caution?}]}. Offer only these.',inputSchema:{type:'object',properties:{}},
+  execute:()=>{if(!S.plan)throw new Error('No plan yet: call set_plan first.');const r=offerList();return {family:famLabel(r.family),stage:r.stage,switched_after_flat:r.flat,list:r.list.map(({type,stage,...x})=>x)}}},
+ {name:'offer_chapter',description:'Put one chapter offer on screen (a Play card with a before/after check-in). practice_id must come from practices_for. plain_words: one short plain sentence saying what it is, in the practice\'s own terms, no catalogue names.',inputSchema:{type:'object',properties:{practice_id:{type:'string'},minutes:{type:'integer',minimum:1,maximum:20},plain_words:{type:'string'}},required:['practice_id','minutes','plain_words']},
   execute:({practice_id,minutes,plain_words})=>{
+   if(holdToday())throw new Error('Safety hold today: do not offer a chapter.');
    if(lowMoodPause())throw new Error('Plan is paused for low mood: do not offer a chapter.');
    if(S.chapters.some(c=>c.day===today()))throw new Error('Already played a chapter today: at most one a day.');
-   const allowed=S.plan?practicesFor(S.plan.flip,S.need).map(p=>p.id):[];if(!allowed.includes(String(practice_id)))throw new Error('Not an allowed practice id; use practices_for.');
-   S.pending={practice:String(practice_id),minutes:Math.max(1,Math.min(10,Number(minutes)||(pracById(String(practice_id))||{}).m||5)),words:String(plain_words).slice(0,200)};save();return {ok:true}}}];
+   const allowed=S.plan?offerList().list:[],x=allowed.find(p=>p.id===String(practice_id));if(!x)throw new Error('Not an allowed practice id; use practices_for.');
+   const bad=B.checkOffer(plain_words);if(bad)throw new Error(bad);
+   const P=CAT.practices[x.id],max=Math.min(P.r[1],S.prefs.minutes||P.r[1]);
+   S.pending={practice:x.id,minutes:Math.max(P.r[0],Math.min(Number(minutes)||x.minutes,max)),words:String(plain_words).slice(0,200)};save();return {ok:true,minutes:S.pending.minutes}}}];
 
+let flagged=false;
 const ids=/\b(?:SF|WS|WG|WN|WM|WI|WV|ID)-[A-Z0-9-]+\b/g;
 async function send(text,opt={}){
   text=String(text||'').trim();if(!text||busy)return;
+  if(!CAT||!B){statusEl.textContent='The coach cannot run without its catalogue. Reload the page.';return}
   const shown=opt.display||text;
   S.msgs.push({who:'me',text:shown,ai:text});bubble({who:'me',text:shown});save();scroll();
-  if(!S.need){const n=NEEDS.find(n=>n.q.test(text));if(n)S.need=n.id}
-  noteHealth(text);
-  const lvl=screen(text);
-  if(lvl==='crisis'){const line='That sounds really heavy.';S.msgs.push({who:'coach',text:line,why:['Brain: safety screen matched crisis language; the AI was not asked; route to care']});bubble(S.msgs.at(-1));helpCard();S.pending=null;save();return}
-  if(!sample){const m={who:'coach',text:'The AI is not available in this view. Open the page in Claude and allow it to use Claude.'};S.msgs.push(m);bubble(m);return}
-  busy=true;sendBtn.disabled=true;
+  learn(text);
+  if(S.awaitCheck){S.awaitCheck=false;if(B.checkYes(text)){route('crisis',['Brain: answered yes or not sure to the safety question; route to care']);return}}
+  const sc=B.screen(text);
+  if(sc.level==='crisis'||sc.level==='check'){route(sc.level,['Brain: safety screen '+CAT.safetyVersion+' matched '+sc.level+' ('+sc.matched.join(', ')+'); the AI was not asked']);return}
+  if(!sample){coachLine('The AI is not available in this view. Open the page in Claude and allow it to use Claude.');return}
+  busy=true;sendBtn.disabled=true;flagged=false;
   const typing=el('div','typing','Aurelia is thinking…');log.append(typing);scroll();
   const used=[];const wrap=tools().map(t=>({...t,execute:(i,ctx)=>{used.push(t.name+(i&&i.practice_id?' '+i.practice_id:i&&i.stateflip_id?' '+i.stateflip_id:''));return t.execute(i,ctx)}}));
   const hist=S.msgs.filter(m=>m.who==='me'||m.who==='coach').slice(-24).map(m=>({role:m.who==='me'?'user':'assistant',content:m.who==='me'?(m.ai||m.text):m.text}));
   while(hist.length&&hist[0].role!=='user')hist.shift();
-  const care=lvl==='care'?'\n\nNOTE FROM THE BRAIN: the last message mentions not coping. Reflect it first; add once, plainly, that this can help alongside, not instead of, a doctor or therapist.':'';
+  const care=sc.level==='care'?'\n\nNOTE FROM THE BRAIN: the last message mentions not coping. Reflect it first; add once, plainly, that this can help alongside, not instead of, a doctor or therapist.':'';
   const lead={role:'user',content:RULES+'\n\nBRAIN STATE: '+JSON.stringify(brainState())+care+'\n\nThe conversation follows.'};
   try{
     const r=await sample([lead,...hist],{tools:wrap,modelTier:'default'});
     typing.remove();
     let out=r.text.trim().split(/\n\s*\n/).slice(-2).join('\n\n').replace(ids,'').replace(/!/g,'.').trim();
-    const why=['Brain state: '+(S.need||'need unknown')+(S.plan?' · plan '+S.plan.flip:'')+' · chapter '+(S.chapters.length+1)];
-    if(S.conditions.length)why.push('Health notes: '+S.conditions.join(', '));if(used.length)why.push('Tools: '+used.join(', '));if(lvl==='care')why.push('Safety: care line asked for');
-    const m={who:'coach',text:out||'…',why};S.msgs.push(m);bubble(m);save();
-    if(S.pending)chapterCard();
+    const why=['Brain v3: '+(S.need?famLabel(B.familyFor(S.need,S.conditions)):'need unknown')+(S.plan?' · plan '+S.plan.flip:'')+' · chapter '+(S.chapters.length+1)+' (stage '+B.stageOf(S.chapters.length+1)+')'];
+    if(S.conditions.length)why.push('Health notes: '+S.conditions.join(', '));if(used.length)why.push('Tools: '+used.join(', '));if(sc.level==='care')why.push('Safety: care line asked for');
+    coachLine(out||'…',why);
+    if(flagged){S.pending=null;route('check',['Brain: the AI flagged a risk the screen missed'])}
+    else if(S.pending)chapterCard();
   }catch(e){typing.remove();
     const copy={not_granted:'Allow this page to use Claude to talk to the coach.',rate_limited:'Too many messages for now. Try again in a little while.',refused:'That one could not be answered. Try saying it another way.',sampling_disabled:'Claude is not available on this account.',tools_unavailable:'This view cannot run the coach’s brain tools.'}[e.code]||'Something went wrong. Try sending again.';
     statusEl.textContent=copy;S.msgs.pop();log.lastChild?.remove();
@@ -238,12 +300,12 @@ box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDef
 document.getElementById('reset').onclick=()=>{S=fresh();save();render()};
 
 (async()=>{
-  try{CAT=await (await fetch('catalogue.json')).json()}catch(e){statusEl.textContent='Could not load the catalogue.'}
-  render();
+  try{CAT=await (await fetch('catalogue.json')).json();B=brainV3(CAT)}catch(e){statusEl.textContent='Could not load the catalogue: the coach is off until it loads.';sendBtn.disabled=true}
+  if(B)render();
   try{sample=await window.claude?.use('sample')}catch(e){}
   try{const user=await window.claude?.use('user');uid=user?await user.id():null;db=uid?await window.claude?.use('db'):null;
-    if(db&&uid){const snap=await db.doc('data/users/'+uid+'/coachstate').get();if(snap.exists){try{S={...fresh(),...JSON.parse(snap.data().json)};if(!Array.isArray(S.conditions))S.conditions=[];render()}catch(e){}}}}catch(e){}
-  if(!sample)statusEl.textContent='Open in Claude and allow it to use Claude to talk to the coach.';
+    if(db&&uid){const snap=await db.doc('data/users/'+uid+'/coachstate').get();if(snap.exists){try{S={...fresh(),...JSON.parse(snap.data().json)};if(!Array.isArray(S.conditions))S.conditions=[];if(!S.prefs)S.prefs={};if(B)render()}catch(e){}}}}catch(e){}
+  if(!sample&&B)statusEl.textContent='Open in Claude and allow it to use Claude to talk to the coach.';
 })();
 }
 </script>

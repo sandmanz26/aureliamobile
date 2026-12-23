@@ -1,4 +1,4 @@
-// Brain v3 safety screen (J470): a SEPARATE, versioned screen for the AI brain and the coach chat artifact. The app's
+// Brain v3 safety screen (J471): a SEPARATE, versioned screen for the AI brain and the coach chat artifact. The app's
 // screen (src/admin/data/safetyScreen.ts) and every score computed on it are unchanged. Awaits clinician review.
 //
 // Three levels that route to care or let a session go ahead:

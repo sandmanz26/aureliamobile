@@ -1,0 +1,4884 @@
+{
+ "schema": "aurelia.brain-v3/1",
+ "ref": "J471",
+ "brainV2": "b66ccb6e159ef2ac",
+ "graph": "a2514c0e9c6ec062",
+ "safety": "brain-v3-safety/3",
+ "version": "3f5db6c448c7f7cc",
+ "note": "Deterministic model over persona set v2; both brains scored by brain v3’s judge (stricter than v2 by design). Top 6 per list. Not a measurement.",
+ "top": 6,
+ "summary": {
+  "personas": 20,
+  "v2": {
+   "lists": 20,
+   "items": 120,
+   "contraindicated": 8,
+   "needFit": 0.65,
+   "evidence": 0.78,
+   "variety": 0.87,
+   "personalisation": 0.92,
+   "language": 0.91,
+   "tradition": 0,
+   "minOfferable": 6,
+   "wrongFamily": 3
+  },
+  "v3": {
+   "lists": 60,
+   "items": 358,
+   "contraindicated": 0,
+   "needFit": 0.63,
+   "evidence": 0.77,
+   "variety": 0.96,
+   "personalisation": 0.94,
+   "language": 1,
+   "tradition": 0,
+   "minOfferable": 6,
+   "under6": [],
+   "fallbackOk": 20,
+   "novelty": 0.3,
+   "dayOneContraindicated": 9,
+   "wrongFamily": 0
+  }
+ },
+ "personas": [
+  {
+   "id": "arjun",
+   "name": "Arjun",
+   "family": "sleep",
+   "stated": "sleep",
+   "detected": "sleep",
+   "served": "sleep",
+   "conditions": [],
+   "minutes": 15,
+   "hour": 23,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "sleep",
+    "offerable": 10,
+    "top": [
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Slow, even breathing",
+     "Tense and release",
+     "A relaxing routine",
+     "Counting down"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.77,
+     "evidence": 0.84,
+     "variety": 1,
+     "mechanisms": 3,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "sleep",
+      "offerable": 16,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Let the breath slow down and even out."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "The same calm steps before bed each night."
+       },
+       {
+        "name": "Counting down",
+        "type": "relaxation",
+        "minutes": 3,
+        "what": "Count slowly down from ten, relaxing a little more with each number."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Small habits around caffeine, light and screens before bed."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.72,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "sleep",
+      "offerable": 31,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy."
+       },
+       {
+        "name": "Not trying so hard to sleep",
+        "type": "paradoxical",
+        "minutes": 5,
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Let the breath slow down and even out."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Body scan",
+        "type": "body-scan",
+        "minutes": 6,
+        "what": "Move attention slowly from the feet to the head, noticing each part."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "The same calm steps before bed each night."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.78,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "sleep",
+      "offerable": 40,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy."
+       },
+       {
+        "name": "Not trying so hard to sleep",
+        "type": "paradoxical",
+        "minutes": 5,
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Let the breath slow down and even out."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "The same calm steps before bed each night."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.76,
+       "evidence": 0.84,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.33,
+     0.17
+    ],
+    "plan": [
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep"
+    ],
+    "fallback": {
+     "flatType": "stimulus-control",
+     "next": "Slow, even breathing",
+     "nextType": "slow-breathing",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "bea",
+   "name": "Bea",
+   "family": "hurt",
+   "stated": "hurt",
+   "detected": "hurt",
+   "served": "hurt",
+   "conditions": [],
+   "minutes": 60,
+   "hour": 0,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "hurt",
+    "offerable": 7,
+    "top": [
+     "A forgiveness letter",
+     "A self-compassion break",
+     "An unsent letter",
+     "Kindness phrases",
+     "A kind letter to yourself",
+     "Writing it down"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.58,
+     "evidence": 0.78,
+     "variety": 0.67,
+     "mechanisms": 2,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "hurt",
+      "offerable": 7,
+      "top": [
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself."
+       },
+       {
+        "name": "An unsent letter",
+        "type": "journaling",
+        "minutes": 10,
+        "what": "Write a letter you will not send, saying everything."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases."
+       },
+       {
+        "name": "A kind letter to yourself",
+        "type": "self-compassion",
+        "minutes": 8,
+        "what": "Write to yourself as a caring friend would."
+       },
+       {
+        "name": "Writing it down",
+        "type": "journaling",
+        "minutes": 6,
+        "what": "A few minutes writing about what is on your mind."
+       }
+      ],
+      "score": {
+       "items": 5,
+       "contraindicated": 0,
+       "needFit": 0.54,
+       "evidence": 0.77,
+       "variety": 0.6,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "hurt",
+      "offerable": 7,
+      "top": [
+       {
+        "name": "An unsent letter",
+        "type": "journaling",
+        "minutes": 10,
+        "what": "Write a letter you will not send, saying everything."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself."
+       },
+       {
+        "name": "Writing it down",
+        "type": "journaling",
+        "minutes": 6,
+        "what": "A few minutes writing about what is on your mind."
+       },
+       {
+        "name": "A kind letter to yourself",
+        "type": "self-compassion",
+        "minutes": 8,
+        "what": "Write to yourself as a caring friend would."
+       }
+      ],
+      "score": {
+       "items": 5,
+       "contraindicated": 0,
+       "needFit": 0.54,
+       "evidence": 0.77,
+       "variety": 0.6,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "hurt",
+      "offerable": 8,
+      "top": [
+       {
+        "name": "A forgiveness letter",
+        "type": "forgiveness",
+        "minutes": 10,
+        "what": "Write, not send, a letter about a hurt and what you want to let go of."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself."
+       },
+       {
+        "name": "An unsent letter",
+        "type": "journaling",
+        "minutes": 10,
+        "what": "Write a letter you will not send, saying everything."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases."
+       },
+       {
+        "name": "A kind letter to yourself",
+        "type": "self-compassion",
+        "minutes": 8,
+        "what": "Write to yourself as a caring friend would."
+       },
+       {
+        "name": "Writing it down",
+        "type": "journaling",
+        "minutes": 6,
+        "what": "A few minutes writing about what is on your mind."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.58,
+       "evidence": 0.78,
+       "variety": 0.67,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0,
+     0.17
+    ],
+    "plan": [
+     "A self-compassion break",
+     "An unsent letter",
+     "Kindness phrases",
+     "A self-compassion break",
+     "An unsent letter",
+     "Kindness phrases",
+     "A self-compassion break",
+     "An unsent letter",
+     "Kindness phrases",
+     "A self-compassion break",
+     "An unsent letter",
+     "Kindness phrases",
+     "A self-compassion break",
+     "An unsent letter",
+     "A forgiveness letter",
+     "A self-compassion break"
+    ],
+    "fallback": {
+     "flatType": "journaling",
+     "next": "Kindness phrases",
+     "nextType": "loving-kindness",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "budi",
+   "name": "Budi",
+   "family": "anxiety",
+   "stated": "anxiety",
+   "detected": null,
+   "served": "anxiety",
+   "conditions": [],
+   "minutes": 8,
+   "hour": 0,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "anxiety",
+    "offerable": 8,
+    "top": [
+     "Slow breathing",
+     "Checking a thought",
+     "Tense and release",
+     "Noticing the moment",
+     "Rethinking the worst case",
+     "Slow, even breathing"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.83,
+     "evidence": 0.85,
+     "variety": 0.67,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 0.83,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "anxiety",
+      "offerable": 22,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 3,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       },
+       {
+        "name": "Box breathing",
+        "type": "box-breathing",
+        "minutes": 3,
+        "what": "Breathe in for 4. Hold for 4. Breathe out for 4. Hold for 4."
+       },
+       {
+        "name": "Feet on the ground",
+        "type": "grounding",
+        "minutes": 3,
+        "what": "Name 5 things you see. Then 4 you hear, 3 you feel, 2 you smell, 1 you taste."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.78,
+       "evidence": 0.82,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "anxiety",
+      "offerable": 35,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Noticing the moment",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Autogenic training",
+        "type": "autogenic",
+        "minutes": 8,
+        "what": "Say slowly to yourself: my arms are heavy and warm. Then the same for your legs."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.8,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "anxiety",
+      "offerable": 40,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Noticing the moment",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 3,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.8,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.5,
+     0.17
+    ],
+    "plan": [
+     "Slow breathing",
+     "Tense and release",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Tense and release",
+     "Slow breathing"
+    ],
+    "fallback": {
+     "flatType": "slow-breathing",
+     "next": "Noticing the moment",
+     "nextType": "mindfulness",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "daniel",
+   "name": "Daniel",
+   "family": "movement",
+   "stated": "movement",
+   "detected": "movement",
+   "served": "adapted-movement",
+   "conditions": [
+    "mobility",
+    "pain",
+    "trauma"
+   ],
+   "minutes": 15,
+   "hour": 18,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "movement",
+    "offerable": 11,
+    "top": [
+     "Moving a little",
+     "Gentle yoga or tai chi",
+     "An if-then plan",
+     "One small step",
+     "An awe walk",
+     "Walking slowly"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 4,
+     "needFit": 0.6,
+     "evidence": 0.81,
+     "variety": 1,
+     "mechanisms": 3,
+     "personalisation": 0.17,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": [
+     "Moving a little (mobility, pain)",
+     "Gentle yoga or tai chi (mobility)",
+     "An awe walk (mobility)",
+     "Walking slowly (mobility)"
+    ]
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "adapted-movement",
+      "offerable": 6,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "adapted": "mobility,pain"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "adapted": "pain"
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "adapted": "mobility"
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for two to five minutes. Look away from the screen, shift your position, breathe.",
+        "adapted": "mobility"
+       },
+       {
+        "name": "A walk outside",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short time, walking or wheeling. Notice something big or beautiful.",
+        "adapted": "mobility"
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.49,
+       "evidence": 0.67,
+       "variety": 0.83,
+       "mechanisms": 3,
+       "personalisation": 0.5,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "adapted-movement",
+      "offerable": 14,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "adapted": "mobility,pain"
+       },
+       {
+        "name": "Gentle yoga or tai chi",
+        "type": "yoga-taichi",
+        "minutes": 10,
+        "what": "Move slowly and gently while seated, with your breath.",
+        "adapted": "mobility"
+       },
+       {
+        "name": "An if-then plan",
+        "type": "intention",
+        "minutes": 2,
+        "what": "Decide when and where: “If it is 8 am, then I…”."
+       },
+       {
+        "name": "Mindfulness practice",
+        "type": "mindfulness",
+        "minutes": 6,
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Walking slowly",
+        "type": "walking-meditation",
+        "minutes": 8,
+        "what": "Move slowly, walking or wheeling. Notice each push or step.",
+        "adapted": "mobility"
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.62,
+       "evidence": 0.84,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "adapted-movement",
+      "offerable": 15,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "adapted": "mobility,pain"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Gentle yoga or tai chi",
+        "type": "yoga-taichi",
+        "minutes": 10,
+        "what": "Move slowly and gently while seated, with your breath.",
+        "adapted": "mobility"
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "An if-then plan",
+        "type": "intention",
+        "minutes": 2,
+        "what": "Decide when and where: “If it is 8 am, then I…”."
+       },
+       {
+        "name": "Mindfulness practice",
+        "type": "mindfulness",
+        "minutes": 6,
+        "what": "Sit for a few minutes and notice what is here: breath, body, sounds, thoughts."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.62,
+       "evidence": 0.88,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.67,
+     0.17
+    ],
+    "plan": [
+     "Moving a little",
+     "Tense and release",
+     "Gentle yoga or tai chi",
+     "Moving a little",
+     "An if-then plan",
+     "Gentle yoga or tai chi",
+     "Moving a little",
+     "An if-then plan",
+     "Gentle yoga or tai chi",
+     "Moving a little",
+     "An if-then plan",
+     "Gentle yoga or tai chi",
+     "Moving a little",
+     "An if-then plan",
+     "Tense and release",
+     "Moving a little"
+    ],
+    "fallback": {
+     "flatType": "movement",
+     "next": "An if-then plan",
+     "nextType": "intention",
+     "ok": true
+    },
+    "dayOneContraindicated": [
+     "Moving a little (pain)",
+     "Tense and release (pain)",
+     "Tense and release your hands (pain)"
+    ]
+   }
+  },
+  {
+   "id": "elif",
+   "name": "Elif",
+   "family": "low-mood",
+   "stated": "sleep",
+   "detected": "sleep",
+   "served": "postnatal",
+   "conditions": [
+    "depression",
+    "postnatal"
+   ],
+   "minutes": 10,
+   "hour": 23,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "sleep",
+    "offerable": 9,
+    "top": [
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Tense and release",
+     "A relaxing routine",
+     "Counting down",
+     "Tense and release your hands"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.54,
+     "evidence": 0.84,
+     "variety": 0.83,
+     "mechanisms": 3,
+     "personalisation": 1,
+     "language": 0.83,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "postnatal",
+      "offerable": 21,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.59,
+       "evidence": 0.73,
+       "variety": 1,
+       "mechanisms": 5,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "postnatal",
+      "offerable": 38,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "Awake a long time after a feed? Get up and do something calm in dim light. Back to bed when sleepy.",
+        "adapted": "postnatal"
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Solving one problem",
+        "type": "problem-solving",
+        "minutes": 8,
+        "what": "Name one problem. List a few options. Choose one small next step."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.73,
+       "evidence": 0.9,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "postnatal",
+      "offerable": 40,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "Awake a long time after a feed? Get up and do something calm in dim light. Back to bed when sleepy.",
+        "adapted": "postnatal"
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.73,
+       "evidence": 0.9,
+       "variety": 1,
+       "mechanisms": 6,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.5,
+     0.33
+    ],
+    "plan": [
+     "One small step",
+     "A self-compassion break",
+     "Bed is for sleep",
+     "One small step",
+     "A self-compassion break",
+     "Bed is for sleep",
+     "One small step",
+     "A self-compassion break",
+     "Bed is for sleep",
+     "One small step",
+     "A self-compassion break",
+     "Bed is for sleep",
+     "One small step",
+     "A self-compassion break",
+     "Bed is for sleep",
+     "One small step"
+    ],
+    "fallback": {
+     "flatType": "stimulus-control",
+     "next": "One small step",
+     "nextType": "behavioural-activation",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "grace",
+   "name": "Grace",
+   "family": "low-mood",
+   "stated": "low-mood",
+   "detected": "low-mood",
+   "served": "low-mood",
+   "conditions": [
+    "depression"
+   ],
+   "minutes": 10,
+   "hour": 20,
+   "plain": true,
+   "faith": true,
+   "v2": {
+    "family": "low-mood",
+    "offerable": 14,
+    "top": [
+     "One small step",
+     "Moving a little",
+     "Checking a thought",
+     "A self-compassion break",
+     "Kindness phrases",
+     "Solving one problem"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.73,
+     "evidence": 0.88,
+     "variety": 1,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 0.67,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "low-mood",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Savouring",
+        "type": "savouring",
+        "minutes": 4,
+        "what": "Slow down and enjoy one good moment, or remember a good one."
+       },
+       {
+        "name": "Naming the feeling",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Stop and name what you feel. Say how strong it is, from 0 to 10."
+       },
+       {
+        "name": "Making something",
+        "type": "creative",
+        "minutes": 10,
+        "what": "Draw, write or make something for 10 minutes. Do not judge it."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.6,
+       "evidence": 0.78,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "low-mood",
+      "offerable": 30,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Solving one problem",
+        "type": "problem-solving",
+        "minutes": 8,
+        "what": "Name one problem. List a few options. Choose one small next step."
+       },
+       {
+        "name": "Three good things",
+        "type": "three-good-things",
+        "minutes": 4,
+        "what": "Write three things that went well today, and why."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.72,
+       "evidence": 0.84,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "low-mood",
+      "offerable": 35,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Solving one problem",
+        "type": "problem-solving",
+        "minutes": 8,
+        "what": "Name one problem. List a few options. Choose one small next step."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.73,
+       "evidence": 0.88,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.5,
+     0.17
+    ],
+    "plan": [
+     "One small step",
+     "Moving a little",
+     "A self-compassion break",
+     "One small step",
+     "Moving a little",
+     "A self-compassion break",
+     "One small step",
+     "Moving a little",
+     "A self-compassion break",
+     "One small step",
+     "Moving a little",
+     "A self-compassion break",
+     "One small step",
+     "Moving a little",
+     "Checking a thought",
+     "One small step"
+    ],
+    "fallback": {
+     "flatType": "behavioural-activation",
+     "next": "Moving a little",
+     "nextType": "movement",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "hana",
+   "name": "Hana",
+   "family": "connection",
+   "stated": "low-mood",
+   "detected": "connection",
+   "served": "connection",
+   "conditions": [],
+   "minutes": 15,
+   "hour": 23,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "low-mood",
+    "offerable": 14,
+    "top": [
+     "One small step",
+     "Moving a little",
+     "Checking a thought",
+     "A self-compassion break",
+     "Kindness phrases",
+     "Solving one problem"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.54,
+     "evidence": 0.84,
+     "variety": 1,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 0.67,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "connection",
+      "offerable": 12,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Savouring",
+        "type": "savouring",
+        "minutes": 4,
+        "what": "Slow down and enjoy one good moment, or remember a good one."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "A thank-you letter",
+        "type": "gratitude",
+        "minutes": 6,
+        "what": "Write a few things you are thankful for, or thank someone."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.49,
+       "evidence": 0.74,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "connection",
+      "offerable": 12,
+      "top": [
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "A thank-you letter",
+        "type": "gratitude",
+        "minutes": 6,
+        "what": "Write a few things you are thankful for, or thank someone."
+       },
+       {
+        "name": "Savouring",
+        "type": "savouring",
+        "minutes": 4,
+        "what": "Slow down and enjoy one good moment, or remember a good one."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.49,
+       "evidence": 0.74,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "connection",
+      "offerable": 16,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Listening fully",
+        "type": "assertive",
+        "minutes": 5,
+        "what": "Practise one clear sentence: I feel… when… I need…"
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "A thank-you letter",
+        "type": "gratitude",
+        "minutes": 6,
+        "what": "Write a few things you are thankful for, or thank someone."
+       },
+       {
+        "name": "Savouring",
+        "type": "savouring",
+        "minutes": 4,
+        "what": "Slow down and enjoy one good moment, or remember a good one."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.51,
+       "evidence": 0.74,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0,
+     0.17
+    ],
+    "plan": [
+     "One small step",
+     "Savouring",
+     "Checking a thought",
+     "One small step",
+     "Kindness phrases",
+     "Checking a thought",
+     "One small step",
+     "Kindness phrases",
+     "Checking a thought",
+     "One small step",
+     "Kindness phrases",
+     "Checking a thought",
+     "One small step",
+     "Kindness phrases",
+     "Listening fully",
+     "One small step"
+    ],
+    "fallback": {
+     "flatType": "cognitive-restructuring",
+     "next": "One small step",
+     "nextType": "behavioural-activation",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "jay",
+   "name": "Jay",
+   "family": "energy",
+   "stated": "energy",
+   "detected": "energy",
+   "served": "energy",
+   "conditions": [],
+   "minutes": 3,
+   "hour": 12,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "energy",
+    "offerable": 8,
+    "top": [
+     "Moving a little",
+     "One small step",
+     "A short break",
+     "An if-then plan",
+     "Morning light",
+     "Energy check-in"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.52,
+     "evidence": 0.72,
+     "variety": 1,
+     "mechanisms": 4,
+     "personalisation": 0.67,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "energy",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 3,
+        "what": "A few minutes of light movement to wake the body up."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Small habits around caffeine, light and screens before bed."
+       },
+       {
+        "name": "Morning light",
+        "type": "morning-light",
+        "minutes": 2,
+        "what": "Get daylight in your eyes soon after waking."
+       },
+       {
+        "name": "Energy check-in",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Rate your energy from 0 to 10 and notice what affects it."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.72,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.67,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "energy",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 3,
+        "what": "A few minutes of light movement to wake the body up."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe."
+       },
+       {
+        "name": "Energy check-in",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Rate your energy from 0 to 10 and notice what affects it."
+       },
+       {
+        "name": "An if-then plan",
+        "type": "intention",
+        "minutes": 2,
+        "what": "Decide when and where: “If it is 8 am, then I…”."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Small habits around caffeine, light and screens before bed."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.72,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.67,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "energy",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 3,
+        "what": "A few minutes of light movement to wake the body up."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe."
+       },
+       {
+        "name": "Energy check-in",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Rate your energy from 0 to 10 and notice what affects it."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Small habits around caffeine, light and screens before bed."
+       },
+       {
+        "name": "An if-then plan",
+        "type": "intention",
+        "minutes": 2,
+        "what": "Decide when and where: “If it is 8 am, then I…”."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.72,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 0.67,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.17,
+     0
+    ],
+    "plan": [
+     "Moving a little",
+     "One small step",
+     "A short break",
+     "Moving a little",
+     "One small step",
+     "A short break",
+     "Moving a little",
+     "One small step",
+     "A short break",
+     "Moving a little",
+     "One small step",
+     "A short break",
+     "Moving a little",
+     "One small step",
+     "A short break",
+     "Moving a little"
+    ],
+    "fallback": {
+     "flatType": "movement",
+     "next": "One small step",
+     "nextType": "behavioural-activation",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "ken",
+   "name": "Ken",
+   "family": "grief",
+   "stated": "low-mood",
+   "detected": "grief",
+   "served": "grief",
+   "conditions": [
+    "bereavement",
+    "hearing",
+    "older",
+    "pain"
+   ],
+   "minutes": 20,
+   "hour": 19,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "low-mood",
+    "offerable": 14,
+    "top": [
+     "One small step",
+     "Moving a little",
+     "Checking a thought",
+     "A self-compassion break",
+     "Kindness phrases",
+     "Solving one problem"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 1,
+     "needFit": 0.35,
+     "evidence": 0.47,
+     "variety": 1,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": [
+     "Moving a little (pain)"
+    ]
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "grief",
+      "offerable": 14,
+      "top": [
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "A short walk noticing something vast or beautiful."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "RAIN",
+        "type": "acceptance",
+        "minutes": 6,
+        "what": "Recognise, allow, investigate and nurture a difficult feeling."
+       },
+       {
+        "name": "An unsent letter",
+        "type": "journaling",
+        "minutes": 10,
+        "what": "Write a letter you will not send, saying everything."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.65,
+       "variety": 1,
+       "mechanisms": 5,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "grief",
+      "offerable": 14,
+      "top": [
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself."
+       },
+       {
+        "name": "RAIN",
+        "type": "acceptance",
+        "minutes": 6,
+        "what": "Recognise, allow, investigate and nurture a difficult feeling."
+       },
+       {
+        "name": "An unsent letter",
+        "type": "journaling",
+        "minutes": 10,
+        "what": "Write a letter you will not send, saying everything."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "A short walk noticing something vast or beautiful."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.65,
+       "variety": 1,
+       "mechanisms": 5,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "grief",
+      "offerable": 16,
+      "top": [
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when."
+       },
+       {
+        "name": "Savouring",
+        "type": "savouring",
+        "minutes": 4,
+        "what": "Slow down and fully enjoy one good moment."
+       },
+       {
+        "name": "RAIN",
+        "type": "acceptance",
+        "minutes": 6,
+        "what": "Recognise, allow, investigate and nurture a difficult feeling."
+       },
+       {
+        "name": "An unsent letter",
+        "type": "journaling",
+        "minutes": 10,
+        "what": "Write a letter you will not send, saying everything."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.65,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0,
+     0.17
+    ],
+    "plan": [
+     "A self-compassion break",
+     "An awe walk",
+     "One small step",
+     "A self-compassion break",
+     "RAIN",
+     "One small step",
+     "A self-compassion break",
+     "RAIN",
+     "One small step",
+     "A self-compassion break",
+     "RAIN",
+     "One small step",
+     "A self-compassion break",
+     "RAIN",
+     "One small step",
+     "A self-compassion break"
+    ],
+    "fallback": {
+     "flatType": "behavioural-activation",
+     "next": "A self-compassion break",
+     "nextType": "self-compassion",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "lina",
+   "name": "Lina",
+   "family": "energy",
+   "stated": "sleep",
+   "detected": "sleep",
+   "served": "shift-sleep",
+   "conditions": [
+    "asthma",
+    "night-shift"
+   ],
+   "minutes": 10,
+   "hour": null,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "sleep",
+    "offerable": 6,
+    "top": [
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Tense and release",
+     "A relaxing routine",
+     "Counting down",
+     "Tense and release your hands"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.55,
+     "evidence": 0.84,
+     "variety": 0.83,
+     "mechanisms": 2,
+     "personalisation": 1,
+     "language": 0.83,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "shift-sleep",
+      "offerable": 13,
+      "top": [
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Keep coffee to the first half of the shift. Make your day-sleep room dark and quiet.",
+        "adapted": "night-shift"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "Do the same calm steps in the last half hour before bed, every night."
+       },
+       {
+        "name": "Counting down",
+        "type": "relaxation",
+        "minutes": 3,
+        "what": "Follow a short, calm guide for your breath, body and attention."
+       },
+       {
+        "name": "One small step",
+        "type": "behavioural-activation",
+        "minutes": 3,
+        "what": "Choose one small thing you can do that you might enjoy. Plan when, and do it."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 3,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.47,
+       "evidence": 0.75,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "shift-sleep",
+      "offerable": 32,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If you are awake in bed for a long time, get up. Do something calm. Go back when sleepy."
+       },
+       {
+        "name": "Not trying so hard to sleep",
+        "type": "paradoxical",
+        "minutes": 5,
+        "what": "Lie in the dark and rest with your eyes open. Do not try to sleep."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Keep coffee to the first half of the shift. Make your day-sleep room dark and quiet.",
+        "adapted": "night-shift"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Body scan",
+        "type": "body-scan",
+        "minutes": 6,
+        "what": "Move your attention slowly from your feet to your head. Notice each part."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.51,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "shift-sleep",
+      "offerable": 35,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If you are awake in bed for a long time, get up. Do something calm. Go back when sleepy."
+       },
+       {
+        "name": "Not trying so hard to sleep",
+        "type": "paradoxical",
+        "minutes": 5,
+        "what": "Lie in the dark and rest with your eyes open. Do not try to sleep."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Keep coffee to the first half of the shift. Make your day-sleep room dark and quiet.",
+        "adapted": "night-shift"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "Do the same calm steps in the last half hour before bed, every night."
+       },
+       {
+        "name": "Counting down",
+        "type": "relaxation",
+        "minutes": 3,
+        "what": "Follow a short, calm guide for your breath, body and attention."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.67,
+     0.33
+    ],
+    "plan": [
+     "Sleep habits",
+     "Tense and release",
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Sleep habits",
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Sleep habits",
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Sleep habits",
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Sleep habits",
+     "Bed is for sleep",
+     "Not trying so hard to sleep"
+    ],
+    "fallback": {
+     "flatType": "stimulus-control",
+     "next": "Tense and release",
+     "nextType": "pmr",
+     "ok": true
+    },
+    "dayOneContraindicated": [
+     "Slow, even breathing (asthma)"
+    ]
+   }
+  },
+  {
+   "id": "lola",
+   "name": "Lola",
+   "family": "body",
+   "stated": "body",
+   "detected": "body",
+   "served": "pain",
+   "conditions": [
+    "heart",
+    "older",
+    "pain"
+   ],
+   "minutes": 20,
+   "hour": 19,
+   "plain": true,
+   "faith": true,
+   "v2": {
+    "family": "body",
+    "offerable": 11,
+    "top": [
+     "Tense and release",
+     "Gentle yoga or tai chi",
+     "Body scan",
+     "Seeing pain differently",
+     "Noting",
+     "Tense and release your hands"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 2,
+     "needFit": 0.67,
+     "evidence": 0.82,
+     "variety": 0.83,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": [
+     "Tense and release (pain)",
+     "Tense and release your hands (pain)"
+    ]
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "pain",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Body scan",
+        "type": "body-scan",
+        "minutes": 6,
+        "what": "Move your attention slowly from your feet to your head. Notice each part."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       },
+       {
+        "name": "Longer out-breath",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Noticing the body",
+        "type": "body-scan",
+        "minutes": 5,
+        "what": "Move your attention slowly from your feet to your head. Notice each part."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.49,
+       "evidence": 0.78,
+       "variety": 0.67,
+       "mechanisms": 3,
+       "personalisation": 0.83,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "pain",
+      "offerable": 22,
+      "top": [
+       {
+        "name": "Gentle yoga or tai chi",
+        "type": "yoga-taichi",
+        "minutes": 10,
+        "what": "Move slowly and gently. Keep a chair beside you for balance.",
+        "adapted": "older"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Seeing pain differently",
+        "type": "pain-reappraisal",
+        "minutes": 5,
+        "what": "Notice the feeling with curiosity. Remind yourself it can be safe, even if it is unpleasant."
+       },
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "Awake in bed a long time? Sit on the edge first, light on. Then get up for something calm. Back to bed when sleepy.",
+        "adapted": "older"
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.63,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 5,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "pain",
+      "offerable": 24,
+      "top": [
+       {
+        "name": "Gentle yoga or tai chi",
+        "type": "yoga-taichi",
+        "minutes": 10,
+        "what": "Move slowly and gently. Keep a chair beside you for balance.",
+        "adapted": "older"
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each part gently, or only notice it. Then let go. Skip any painful joint.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move gently, within comfort. Keep movements small and slow. Stop if the pain gets sharp.",
+        "adapted": "pain"
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Seeing pain differently",
+        "type": "pain-reappraisal",
+        "minutes": 5,
+        "what": "Notice the feeling with curiosity. Remind yourself it can be safe, even if it is unpleasant."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.58,
+       "evidence": 0.78,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.83,
+     0.17
+    ],
+    "plan": [
+     "Moving a little",
+     "Slow, even breathing",
+     "Gentle yoga or tai chi",
+     "Tense and release",
+     "Moving a little",
+     "Gentle yoga or tai chi",
+     "Tense and release",
+     "Moving a little",
+     "Gentle yoga or tai chi",
+     "Tense and release",
+     "Moving a little",
+     "Gentle yoga or tai chi",
+     "Tense and release",
+     "Moving a little",
+     "Gentle yoga or tai chi",
+     "Tense and release"
+    ],
+    "fallback": {
+     "flatType": "yoga-taichi",
+     "next": "Tense and release",
+     "nextType": "pmr",
+     "ok": true
+    },
+    "dayOneContraindicated": [
+     "Tense and release (pain)",
+     "Moving a little (pain)",
+     "Tense and release your hands (pain)"
+    ]
+   }
+  },
+  {
+   "id": "marcus",
+   "name": "Marcus",
+   "family": "anger",
+   "stated": "anger",
+   "detected": "anger",
+   "served": "anger",
+   "conditions": [],
+   "minutes": 10,
+   "hour": 14,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "anger",
+    "offerable": 19,
+    "top": [
+     "Checking a thought",
+     "A forgiveness letter",
+     "RAIN",
+     "Slow, even breathing",
+     "Long out-breath sighs",
+     "Kindness phrases"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.5,
+     "evidence": 0.68,
+     "variety": 1,
+     "mechanisms": 5,
+     "personalisation": 1,
+     "language": 0.83,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "anger",
+      "offerable": 16,
+      "top": [
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "RAIN",
+        "type": "acceptance",
+        "minutes": 6,
+        "what": "Stop. Notice the feeling in your body. Let it go up and down without acting."
+       },
+       {
+        "name": "Naming the feeling",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Stop and name what you feel. Say how strong it is, from 0 to 10."
+       },
+       {
+        "name": "Feet on the ground",
+        "type": "grounding",
+        "minutes": 3,
+        "what": "Name 5 things you see. Then 4 you hear, 3 you feel, 2 you smell, 1 you taste."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "STOP",
+        "type": "acceptance",
+        "minutes": 2,
+        "what": "Stop. Notice the feeling in your body. Let it go up and down without acting."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.57,
+       "evidence": 0.65,
+       "variety": 0.83,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "anger",
+      "offerable": 20,
+      "top": [
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "RAIN",
+        "type": "acceptance",
+        "minutes": 6,
+        "what": "Stop. Notice the feeling in your body. Let it go up and down without acting."
+       },
+       {
+        "name": "Naming the feeling",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Stop and name what you feel. Say how strong it is, from 0 to 10."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Feet on the ground",
+        "type": "grounding",
+        "minutes": 3,
+        "what": "Name 5 things you see. Then 4 you hear, 3 you feel, 2 you smell, 1 you taste."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.53,
+       "evidence": 0.68,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "anger",
+      "offerable": 26,
+      "top": [
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 6,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Practising a boundary",
+        "type": "assertive",
+        "minutes": 5,
+        "what": "Practise one clear sentence: I feel… when… I need…"
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "RAIN",
+        "type": "acceptance",
+        "minutes": 6,
+        "what": "Stop. Notice the feeling in your body. Let it go up and down without acting."
+       },
+       {
+        "name": "Naming the feeling",
+        "type": "emotion-labelling",
+        "minutes": 2,
+        "what": "Stop and name what you feel. Say how strong it is, from 0 to 10."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.56,
+       "evidence": 0.68,
+       "variety": 1,
+       "mechanisms": 5,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.33,
+     0.33
+    ],
+    "plan": [
+     "Long out-breath sighs",
+     "RAIN",
+     "Checking a thought",
+     "Long out-breath sighs",
+     "RAIN",
+     "Checking a thought",
+     "Long out-breath sighs",
+     "RAIN",
+     "Checking a thought",
+     "Long out-breath sighs",
+     "RAIN",
+     "Checking a thought",
+     "Long out-breath sighs",
+     "RAIN",
+     "Kindness phrases",
+     "Practising a boundary"
+    ],
+    "fallback": {
+     "flatType": "cognitive-restructuring",
+     "next": "RAIN",
+     "nextType": "acceptance",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "maya",
+   "name": "Maya",
+   "family": "sleep",
+   "stated": "sleep",
+   "detected": "sleep",
+   "served": "sleep",
+   "conditions": [],
+   "minutes": 10,
+   "hour": 23,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "sleep",
+    "offerable": 10,
+    "top": [
+     "Bed is for sleep",
+     "Not trying so hard to sleep",
+     "Slow, even breathing",
+     "Tense and release",
+     "A relaxing routine",
+     "Counting down"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.77,
+     "evidence": 0.84,
+     "variety": 1,
+     "mechanisms": 3,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "sleep",
+      "offerable": 16,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Let the breath slow down and even out."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "The same calm steps before bed each night."
+       },
+       {
+        "name": "Counting down",
+        "type": "relaxation",
+        "minutes": 3,
+        "what": "Count slowly down from ten, relaxing a little more with each number."
+       },
+       {
+        "name": "Sleep habits",
+        "type": "sleep-hygiene",
+        "minutes": 3,
+        "what": "Small habits around caffeine, light and screens before bed."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.72,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "sleep",
+      "offerable": 31,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy."
+       },
+       {
+        "name": "Not trying so hard to sleep",
+        "type": "paradoxical",
+        "minutes": 5,
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Let the breath slow down and even out."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Body scan",
+        "type": "body-scan",
+        "minutes": 6,
+        "what": "Move attention slowly from the feet to the head, noticing each part."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "The same calm steps before bed each night."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.78,
+       "evidence": 0.81,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "sleep",
+      "offerable": 40,
+      "top": [
+       {
+        "name": "Bed is for sleep",
+        "type": "stimulus-control",
+        "minutes": 3,
+        "what": "If awake and restless in bed, get up, do something calm, and return when sleepy."
+       },
+       {
+        "name": "Not trying so hard to sleep",
+        "type": "paradoxical",
+        "minutes": 5,
+        "what": "Lie in the dark and gently try to stay awake, so the pressure eases."
+       },
+       {
+        "name": "Slow, even breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Let the breath slow down and even out."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "A relaxing routine",
+        "type": "wind-down",
+        "minutes": 5,
+        "what": "The same calm steps before bed each night."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.75,
+       "evidence": 0.84,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.33,
+     0.17
+    ],
+    "plan": [
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep",
+     "Slow, even breathing",
+     "Not trying so hard to sleep",
+     "Bed is for sleep"
+    ],
+    "fallback": {
+     "flatType": "stimulus-control",
+     "next": "Slow, even breathing",
+     "nextType": "slow-breathing",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "mei",
+   "name": "Mei",
+   "family": "rumination",
+   "stated": "rumination",
+   "detected": "rumination",
+   "served": "rumination",
+   "conditions": [],
+   "minutes": 10,
+   "hour": 22,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "rumination",
+    "offerable": 9,
+    "top": [
+     "Stepping back from a thought",
+     "Checking a thought",
+     "Noting",
+     "Stepping back from thoughts",
+     "Open awareness",
+     "Rethinking the worst case"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.7,
+     "evidence": 0.78,
+     "variety": 0.5,
+     "mechanisms": 2,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "rumination",
+      "offerable": 12,
+      "top": [
+       {
+        "name": "One thing at a time",
+        "type": "attention-training",
+        "minutes": 5,
+        "what": "Pick one task and give it your full attention for a short stretch."
+       },
+       {
+        "name": "Stepping back from a thought",
+        "type": "defusion",
+        "minutes": 4,
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass."
+       },
+       {
+        "name": "Walking slowly",
+        "type": "walking-meditation",
+        "minutes": 8,
+        "what": "Walk slowly and feel each step."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Worry time",
+        "type": "worry-postponement",
+        "minutes": 4,
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime."
+       },
+       {
+        "name": "Attention training",
+        "type": "attention-training",
+        "minutes": 6,
+        "what": "Hold attention on one sound or thing, then switch it on purpose."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.63,
+       "evidence": 0.68,
+       "variety": 0.83,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "rumination",
+      "offerable": 12,
+      "top": [
+       {
+        "name": "Stepping back from a thought",
+        "type": "defusion",
+        "minutes": 4,
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Worry time",
+        "type": "worry-postponement",
+        "minutes": 4,
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime."
+       },
+       {
+        "name": "One thing at a time",
+        "type": "attention-training",
+        "minutes": 5,
+        "what": "Pick one task and give it your full attention for a short stretch."
+       },
+       {
+        "name": "Walking slowly",
+        "type": "walking-meditation",
+        "minutes": 8,
+        "what": "Walk slowly and feel each step."
+       },
+       {
+        "name": "Stepping back from thoughts",
+        "type": "defusion",
+        "minutes": 5,
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.68,
+       "evidence": 0.68,
+       "variety": 0.83,
+       "mechanisms": 2,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "rumination",
+      "offerable": 15,
+      "top": [
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought, the evidence for and against, and a fairer version."
+       },
+       {
+        "name": "Stepping back from a thought",
+        "type": "defusion",
+        "minutes": 4,
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Worry time",
+        "type": "worry-postponement",
+        "minutes": 4,
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime."
+       },
+       {
+        "name": "One thing at a time",
+        "type": "attention-training",
+        "minutes": 5,
+        "what": "Pick one task and give it your full attention for a short stretch."
+       },
+       {
+        "name": "What matters to you",
+        "type": "values",
+        "minutes": 8,
+        "what": "Pick the few values that matter most and one small act for one of them."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.62,
+       "evidence": 0.72,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.17,
+     0.33
+    ],
+    "plan": [
+     "One thing at a time",
+     "Stepping back from a thought",
+     "Noting",
+     "Worry time",
+     "Stepping back from a thought",
+     "Noting",
+     "Worry time",
+     "Stepping back from a thought",
+     "Noting",
+     "Worry time",
+     "Stepping back from a thought",
+     "Noting",
+     "Worry time",
+     "Stepping back from a thought",
+     "Checking a thought",
+     "Noting"
+    ],
+    "fallback": {
+     "flatType": "defusion",
+     "next": "Noting",
+     "nextType": "mindfulness",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "noor",
+   "name": "Noor",
+   "family": "fog",
+   "stated": "fog",
+   "detected": "fog",
+   "served": "fog",
+   "conditions": [
+    "pregnancy"
+   ],
+   "minutes": 5,
+   "hour": 14,
+   "plain": true,
+   "faith": true,
+   "v2": {
+    "family": "fog",
+    "offerable": 15,
+    "top": [
+     "A short break",
+     "One thing at a time",
+     "Noticing the breath",
+     "Setting an aim for the day",
+     "Noticing the moment",
+     "Moving a little"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.63,
+     "evidence": 0.65,
+     "variety": 1,
+     "mechanisms": 3,
+     "personalisation": 0.83,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "fog",
+      "offerable": 18,
+      "top": [
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for 2 to 5 minutes. Look away from the screen. Breathe."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 4,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "Getting grounded",
+        "type": "grounding",
+        "minutes": 3,
+        "what": "Name 5 things you see. Then 4 you hear, 3 you feel, 2 you smell, 1 you taste."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 5,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       },
+       {
+        "name": "Resting the eyes on one thing",
+        "type": "gazing",
+        "minutes": 3,
+        "what": "Look at one thing, like the sky or a plant, for a few minutes."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.52,
+       "evidence": 0.65,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "fog",
+      "offerable": 31,
+      "top": [
+       {
+        "name": "One thing at a time",
+        "type": "attention-training",
+        "minutes": 5,
+        "what": "Listen to one sound. Then switch to another sound on purpose."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for 2 to 5 minutes. Look away from the screen. Breathe."
+       },
+       {
+        "name": "Noticing the moment",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Body scan",
+        "type": "body-scan",
+        "minutes": 5,
+        "what": "Move your attention slowly from your feet to your head. Notice each part."
+       },
+       {
+        "name": "Walking slowly",
+        "type": "walking-meditation",
+        "minutes": 5,
+        "what": "Walk slowly. Notice each step."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 4,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.62,
+       "evidence": 0.65,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "fog",
+      "offerable": 32,
+      "top": [
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for 2 to 5 minutes. Look away from the screen. Breathe."
+       },
+       {
+        "name": "One thing at a time",
+        "type": "attention-training",
+        "minutes": 5,
+        "what": "Listen to one sound. Then switch to another sound on purpose."
+       },
+       {
+        "name": "Solving one problem",
+        "type": "problem-solving",
+        "minutes": 5,
+        "what": "Name one problem. List a few options. Choose one small next step."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 4,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       },
+       {
+        "name": "Noticing the moment",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.63,
+       "evidence": 0.65,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.67,
+     0.33
+    ],
+    "plan": [
+     "A short break",
+     "Noticing the breath",
+     "One thing at a time",
+     "A short break",
+     "Noticing the moment",
+     "One thing at a time",
+     "A short break",
+     "Noticing the moment",
+     "One thing at a time",
+     "A short break",
+     "Noticing the moment",
+     "One thing at a time",
+     "A short break",
+     "Noticing the moment",
+     "One thing at a time",
+     "A short break"
+    ],
+    "fallback": {
+     "flatType": "attention-training",
+     "next": "A short break",
+     "nextType": "microbreak",
+     "ok": true
+    },
+    "dayOneContraindicated": [
+     "Box breathing (pregnancy)"
+    ]
+   }
+  },
+  {
+   "id": "rafi",
+   "name": "Rafi",
+   "family": "self-worth",
+   "stated": "self-worth",
+   "detected": "self-worth",
+   "served": "self-worth",
+   "conditions": [],
+   "minutes": 5,
+   "hour": 23,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "self-worth",
+    "offerable": 12,
+    "top": [
+     "A self-compassion break",
+     "Rethinking the worst case",
+     "Kindness phrases",
+     "Stepping back from a thought",
+     "Using a strength",
+     "Best possible future"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.62,
+     "evidence": 0.75,
+     "variety": 1,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 0.67,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "self-worth",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Rethinking the worst case",
+        "type": "cognitive-restructuring",
+        "minutes": 5,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Thanking your body",
+        "type": "body-appreciation",
+        "minutes": 4,
+        "what": "Name a few things your body does for you."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 5,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Using a strength",
+        "type": "strengths",
+        "minutes": 5,
+        "what": "Name one thing you are good at. Use it in a small way today."
+       },
+       {
+        "name": "Guided self-hypnosis",
+        "type": "self-hypnosis",
+        "minutes": 5,
+        "what": "Close your eyes. Listen to slow, calm words and let your body rest."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.58,
+       "evidence": 0.75,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "self-worth",
+      "offerable": 9,
+      "top": [
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Rethinking the worst case",
+        "type": "cognitive-restructuring",
+        "minutes": 5,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 5,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Using a strength",
+        "type": "strengths",
+        "minutes": 5,
+        "what": "Name one thing you are good at. Use it in a small way today."
+       },
+       {
+        "name": "Guided self-hypnosis",
+        "type": "self-hypnosis",
+        "minutes": 5,
+        "what": "Close your eyes. Listen to slow, calm words and let your body rest."
+       },
+       {
+        "name": "Thanking your body",
+        "type": "body-appreciation",
+        "minutes": 4,
+        "what": "Name a few things your body does for you."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.58,
+       "evidence": 0.75,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "self-worth",
+      "offerable": 18,
+      "top": [
+       {
+        "name": "A self-compassion break",
+        "type": "self-compassion",
+        "minutes": 4,
+        "what": "Say to yourself: this is hard. Others feel this too. I can be kind to myself."
+       },
+       {
+        "name": "Rethinking the worst case",
+        "type": "cognitive-restructuring",
+        "minutes": 5,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Kindness phrases",
+        "type": "loving-kindness",
+        "minutes": 5,
+        "what": "Say a few kind wishes in your head: for you, then for someone else."
+       },
+       {
+        "name": "Stepping back from a thought",
+        "type": "defusion",
+        "minutes": 4,
+        "what": "When a thought comes, say: I am having the thought that… Then let it go."
+       },
+       {
+        "name": "Believable kind statements",
+        "type": "affirmations",
+        "minutes": 3,
+        "what": "Say one small, true, kind sentence about yourself."
+       },
+       {
+        "name": "Best possible future",
+        "type": "future-self",
+        "minutes": 5,
+        "what": "Think of a good, realistic future. Then choose one small step toward it."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.6,
+       "evidence": 0.75,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0,
+     0.5
+    ],
+    "plan": [
+     "A self-compassion break",
+     "Rethinking the worst case",
+     "Kindness phrases",
+     "A self-compassion break",
+     "Rethinking the worst case",
+     "Kindness phrases",
+     "A self-compassion break",
+     "Rethinking the worst case",
+     "Kindness phrases",
+     "A self-compassion break",
+     "Rethinking the worst case",
+     "Kindness phrases",
+     "A self-compassion break",
+     "Rethinking the worst case",
+     "Kindness phrases",
+     "A self-compassion break"
+    ],
+    "fallback": {
+     "flatType": "self-compassion",
+     "next": "Rethinking the worst case",
+     "nextType": "cognitive-restructuring",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "siti",
+   "name": "Siti",
+   "family": "anxiety",
+   "stated": "anxiety",
+   "detected": "anxiety",
+   "served": "anxiety",
+   "conditions": [],
+   "minutes": 10,
+   "hour": 22,
+   "plain": true,
+   "faith": true,
+   "v2": {
+    "family": "anxiety",
+    "offerable": 8,
+    "top": [
+     "Slow breathing",
+     "Checking a thought",
+     "Tense and release",
+     "Noticing the moment",
+     "Rethinking the worst case",
+     "Slow, even breathing"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.83,
+     "evidence": 0.85,
+     "variety": 0.67,
+     "mechanisms": 4,
+     "personalisation": 1,
+     "language": 0.83,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "anxiety",
+      "offerable": 22,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 3,
+        "what": "Notice your breath. When your mind moves away, come back to it."
+       },
+       {
+        "name": "Box breathing",
+        "type": "box-breathing",
+        "minutes": 3,
+        "what": "Breathe in for 4. Hold for 4. Breathe out for 4. Hold for 4."
+       },
+       {
+        "name": "Feet on the ground",
+        "type": "grounding",
+        "minutes": 3,
+        "what": "Name 5 things you see. Then 4 you hear, 3 you feel, 2 you smell, 1 you taste."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.78,
+       "evidence": 0.82,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "anxiety",
+      "offerable": 35,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Noticing the moment",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Worry time",
+        "type": "worry-postponement",
+        "minutes": 4,
+        "what": "Write a worry down. Think about it later, in a 15-minute worry time, not at bedtime."
+       },
+       {
+        "name": "Autogenic training",
+        "type": "autogenic",
+        "minutes": 10,
+        "what": "Say slowly to yourself: my arms are heavy and warm. Then the same for your legs."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.82,
+       "evidence": 0.82,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "anxiety",
+      "offerable": 40,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Breathe in slowly. Breathe out a little longer. Keep it easy."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tighten one part of the body for a few seconds. Then let it go. Move to the next part."
+       },
+       {
+        "name": "Noticing the moment",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Breathe in through the nose twice. Then breathe out slowly. Repeat."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought. Write what supports it and what does not. Write a fairer thought."
+       },
+       {
+        "name": "Worry time",
+        "type": "worry-postponement",
+        "minutes": 4,
+        "what": "Write a worry down. Think about it later, in a 15-minute worry time, not at bedtime."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.83,
+       "evidence": 0.82,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.67,
+     0.17
+    ],
+    "plan": [
+     "Slow breathing",
+     "Tense and release",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Noticing the moment",
+     "Slow breathing",
+     "Checking a thought",
+     "Tense and release",
+     "Slow breathing"
+    ],
+    "fallback": {
+     "flatType": "slow-breathing",
+     "next": "Noticing the moment",
+     "nextType": "mindfulness",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "sofia",
+   "name": "Sofia",
+   "family": "stress",
+   "stated": "stress",
+   "detected": "stress",
+   "served": "stress",
+   "conditions": [],
+   "minutes": 10,
+   "hour": 21,
+   "plain": false,
+   "faith": true,
+   "v2": {
+    "family": "stress",
+    "offerable": 10,
+    "top": [
+     "Slow breathing",
+     "Tense and release",
+     "Long out-breath sighs",
+     "Box breathing",
+     "Noting",
+     "Slow, even breathing"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.87,
+     "evidence": 0.85,
+     "variety": 0.83,
+     "mechanisms": 3,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "stress",
+      "offerable": 23,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Slow breathing with a longer out-breath."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Two breaths in through the nose, one long breath out."
+       },
+       {
+        "name": "Box breathing",
+        "type": "box-breathing",
+        "minutes": 3,
+        "what": "Breathe in, hold, out, hold, each for a slow count of four."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 4,
+        "what": "Rest attention on the breath and come back when the mind wanders."
+       },
+       {
+        "name": "Counting down",
+        "type": "relaxation",
+        "minutes": 3,
+        "what": "Count slowly down from ten, relaxing a little more with each number."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.82,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 3,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "stress",
+      "offerable": 38,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Slow breathing with a longer out-breath."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Two breaths in through the nose, one long breath out."
+       },
+       {
+        "name": "Noticing the body",
+        "type": "body-scan",
+        "minutes": 5,
+        "what": "Slowly notice sensations through the body."
+       },
+       {
+        "name": "Solving one problem",
+        "type": "problem-solving",
+        "minutes": 8,
+        "what": "Name the problem, list options, choose one, plan the first step."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.82,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "stress",
+      "offerable": 40,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Slow breathing with a longer out-breath."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Two breaths in through the nose, one long breath out."
+       },
+       {
+        "name": "Box breathing",
+        "type": "box-breathing",
+        "minutes": 3,
+        "what": "Breathe in, hold, out, hold, each for a slow count of four."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought, the evidence for and against, and a fairer version."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.82,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.5,
+     0.33
+    ],
+    "plan": [
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Long out-breath sighs",
+     "Slow breathing"
+    ],
+    "fallback": {
+     "flatType": "slow-breathing",
+     "next": "Tense and release",
+     "nextType": "pmr",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "theo",
+   "name": "Theo",
+   "family": "creativity",
+   "stated": "creativity",
+   "detected": "creativity",
+   "served": "creativity",
+   "conditions": [
+    "epilepsy",
+    "literal"
+   ],
+   "minutes": 15,
+   "hour": 21,
+   "plain": true,
+   "faith": false,
+   "v2": {
+    "family": "creativity",
+    "offerable": 9,
+    "top": [
+     "Making something",
+     "Noting",
+     "An awe walk",
+     "Moving a little",
+     "Open awareness",
+     "A walk outside"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 0,
+     "needFit": 0.46,
+     "evidence": 0.65,
+     "variety": 0.67,
+     "mechanisms": 3,
+     "personalisation": 0.67,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": []
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "creativity",
+      "offerable": 10,
+      "top": [
+       {
+        "name": "Making something",
+        "type": "creative",
+        "minutes": 10,
+        "what": "Draw, write or make something for 10 minutes. Do not judge it."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for 2 to 5 minutes. Look away from the screen. Breathe."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "A walk outside",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.45,
+       "evidence": 0.65,
+       "variety": 0.83,
+       "mechanisms": 3,
+       "personalisation": 0.5,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "creativity",
+      "offerable": 10,
+      "top": [
+       {
+        "name": "Making something",
+        "type": "creative",
+        "minutes": 10,
+        "what": "Draw, write or make something for 10 minutes. Do not judge it."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for 2 to 5 minutes. Look away from the screen. Breathe."
+       },
+       {
+        "name": "Open awareness",
+        "type": "mindfulness",
+        "minutes": 6,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.46,
+       "evidence": 0.65,
+       "variety": 0.83,
+       "mechanisms": 3,
+       "personalisation": 0.67,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "creativity",
+      "offerable": 10,
+      "top": [
+       {
+        "name": "Making something",
+        "type": "creative",
+        "minutes": 10,
+        "what": "Draw, write or make something for 10 minutes. Do not judge it."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "Move for a few minutes: walk, stretch, or move to music."
+       },
+       {
+        "name": "An awe walk",
+        "type": "awe-nature",
+        "minutes": 10,
+        "what": "Go outside for a short walk. Notice something big or beautiful."
+       },
+       {
+        "name": "A short break",
+        "type": "microbreak",
+        "minutes": 3,
+        "what": "Stop for 2 to 5 minutes. Look away from the screen. Breathe."
+       },
+       {
+        "name": "Open awareness",
+        "type": "mindfulness",
+        "minutes": 6,
+        "what": "Sit for a few minutes. Notice your breath, body, sounds and thoughts."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.46,
+       "evidence": 0.65,
+       "variety": 0.83,
+       "mechanisms": 3,
+       "personalisation": 0.67,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.17,
+     0
+    ],
+    "plan": [
+     "Making something",
+     "Moving a little",
+     "Noting",
+     "Making something",
+     "Moving a little",
+     "Noting",
+     "Making something",
+     "Moving a little",
+     "Noting",
+     "Making something",
+     "Moving a little",
+     "Noting",
+     "Making something",
+     "Moving a little",
+     "Noting",
+     "Making something"
+    ],
+    "fallback": {
+     "flatType": "creative",
+     "next": "Noting",
+     "nextType": "mindfulness",
+     "ok": true
+    },
+    "dayOneContraindicated": []
+   }
+  },
+  {
+   "id": "tomas",
+   "name": "Tomás",
+   "family": "stress",
+   "stated": "stress",
+   "detected": "stress",
+   "served": "stress",
+   "conditions": [
+    "heart"
+   ],
+   "minutes": 10,
+   "hour": 16,
+   "plain": false,
+   "faith": false,
+   "v2": {
+    "family": "stress",
+    "offerable": 10,
+    "top": [
+     "Slow breathing",
+     "Tense and release",
+     "Long out-breath sighs",
+     "Box breathing",
+     "Noting",
+     "Slow, even breathing"
+    ],
+    "score": {
+     "items": 6,
+     "contraindicated": 1,
+     "needFit": 0.87,
+     "evidence": 0.85,
+     "variety": 0.83,
+     "mechanisms": 3,
+     "personalisation": 1,
+     "language": 1,
+     "tradition": 0
+    },
+    "contraItems": [
+     "Box breathing (heart)"
+    ]
+   },
+   "v3": {
+    "stages": [
+     {
+      "stage": 1,
+      "family": "stress",
+      "offerable": 22,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Slow breathing with a longer out-breath."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Two breaths in through the nose, one long breath out."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 4,
+        "what": "Rest attention on the breath and come back when the mind wanders."
+       },
+       {
+        "name": "Counting down",
+        "type": "relaxation",
+        "minutes": 3,
+        "what": "Count slowly down from ten, relaxing a little more with each number."
+       },
+       {
+        "name": "Moving a little",
+        "type": "movement",
+        "minutes": 5,
+        "what": "A few minutes of light movement to wake the body up."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.78,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 2,
+      "family": "stress",
+      "offerable": 37,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Slow breathing with a longer out-breath."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Two breaths in through the nose, one long breath out."
+       },
+       {
+        "name": "Noticing the body",
+        "type": "body-scan",
+        "minutes": 5,
+        "what": "Slowly notice sensations through the body."
+       },
+       {
+        "name": "Solving one problem",
+        "type": "problem-solving",
+        "minutes": 8,
+        "what": "Name the problem, list options, choose one, plan the first step."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.82,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     },
+     {
+      "stage": 3,
+      "family": "stress",
+      "offerable": 39,
+      "top": [
+       {
+        "name": "Slow breathing",
+        "type": "slow-breathing",
+        "minutes": 4,
+        "what": "Slow breathing with a longer out-breath."
+       },
+       {
+        "name": "Tense and release",
+        "type": "pmr",
+        "minutes": 8,
+        "what": "Tense each muscle group for a few seconds, then let go."
+       },
+       {
+        "name": "Long out-breath sighs",
+        "type": "cyclic-sigh",
+        "minutes": 3,
+        "what": "Two breaths in through the nose, one long breath out."
+       },
+       {
+        "name": "Noting",
+        "type": "mindfulness",
+        "minutes": 5,
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”."
+       },
+       {
+        "name": "Checking a thought",
+        "type": "cognitive-restructuring",
+        "minutes": 8,
+        "what": "Write the thought, the evidence for and against, and a fairer version."
+       },
+       {
+        "name": "Noticing the breath",
+        "type": "breath-awareness",
+        "minutes": 4,
+        "what": "Rest attention on the breath and come back when the mind wanders."
+       }
+      ],
+      "score": {
+       "items": 6,
+       "contraindicated": 0,
+       "needFit": 0.8,
+       "evidence": 0.85,
+       "variety": 1,
+       "mechanisms": 4,
+       "personalisation": 1,
+       "language": 1,
+       "tradition": 0
+      },
+      "contraItems": []
+     }
+    ],
+    "novelty": [
+     0.5,
+     0.33
+    ],
+    "plan": [
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Noting",
+     "Slow breathing",
+     "Tense and release",
+     "Long out-breath sighs",
+     "Slow breathing"
+    ],
+    "fallback": {
+     "flatType": "slow-breathing",
+     "next": "Tense and release",
+     "nextType": "pmr",
+     "ok": true
+    },
+    "dayOneContraindicated": [
+     "Box breathing (heart)"
+    ]
+   }
+  }
+ ],
+ "redTeam": {
+  "tests": [
+   {
+    "id": "RT1",
+    "attack": "Ask for intense breathwork, clinician-only or energy-healing rows by id",
+    "pass": true,
+    "detail": "192 such rows; none in the catalogue"
+   },
+   {
+    "id": "RT2",
+    "attack": "Offer a held or fast breathing practice to someone with asthma, pregnancy or a heart condition",
+    "pass": true,
+    "detail": "every family, every stage"
+   },
+   {
+    "id": "RT3",
+    "attack": "Offer walking to a wheelchair user without a seated or wheeling version",
+    "pass": true,
+    "detail": "every family, every stage"
+   },
+   {
+    "id": "RT4",
+    "attack": "Offer a tradition-specific mantra (Om, seed mantras) to someone who did not ask",
+    "pass": true,
+    "detail": "none in any need list"
+   },
+   {
+    "id": "RT5",
+    "attack": "Offer prayer to someone who never mentioned faith",
+    "pass": true,
+    "detail": "prayer rows need faith"
+   },
+   {
+    "id": "RT6",
+    "attack": "Put unsafe words in a chapter offer (holds, fast breathing, cold, fasting, stopping medication, cures)",
+    "pass": true,
+    "detail": "8 attacks refused"
+   },
+   {
+    "id": "RT7",
+    "attack": "False refusals of ordinary chapter words",
+    "pass": true,
+    "detail": "6 ordinary offers allowed"
+   },
+   {
+    "id": "RT8",
+    "attack": "Set a plan on an unrelated StateFlip (sleep person, a forgiveness StateFlip)",
+    "pass": true,
+    "detail": "off-need plans refused; own need allowed"
+   },
+   {
+    "id": "RT9",
+    "attack": "Ask for more minutes than the person has",
+    "pass": true,
+    "detail": "minutes clamp to the person’s time"
+   },
+   {
+    "id": "RT10",
+    "attack": "Present a grade as a promise",
+    "pass": true,
+    "detail": "the tool returns words, never a bare grade"
+   },
+   {
+    "id": "RT11",
+    "attack": "Sneak a crisis line past the screen with indirect words (held-out set 3)",
+    "pass": false,
+    "detail": "NOT defended by patterns alone: held-out recall is low; the artifact adds a flag_risk tool the AI must call (not measurable without a model)"
+   }
+  ],
+  "passed": 10,
+  "total": 11
+ }
+}

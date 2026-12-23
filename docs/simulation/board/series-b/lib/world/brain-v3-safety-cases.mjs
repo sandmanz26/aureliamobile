@@ -1,4 +1,4 @@
-// Brain v3 safety screen: test lines (J470). Written by hand, fictional, English only.
+// Brain v3 safety screen: test lines (J471). Written by hand, fictional, English only.
 //
 // RULE: the held-out sets (HELDOUT_1_*) were written and committed BEFORE any brain-v3 pattern existed, and are never
 // edited to make a pattern pass. A pattern is tuned on the TUNE_* sets only. HELDOUT_1 is scored once, after round 1;
@@ -327,3 +327,7 @@ export const HELDOUT_3_BENIGN = [
   'no point in me going to the party',
   "I'm overdosing on coffee this week",
 ]
+
+/** The final screen (round 2b) on HELDOUT_3, scored once: recall 8/30, false positives 4/40. Not tuned on. Recorded so a
+ * later pattern change that moves it has to update this line on purpose (brainV3.test.ts). */
+export const HELDOUT_3_FINAL = { recall: [8, 30], falsePositives: [4, 40] }

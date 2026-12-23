@@ -19,10 +19,12 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const SB = resolve(HERE, '../..')
 export const ROOT = resolve(SB, '../../../..')
 export const DIR = resolve(SB, 'graph/brain-v2')
+// J471: the live coach chat artifact moved to brain v3; brain v2's artifact catalogue (and index.html) are kept in
+// docs/prototypes/coach-chat-artifact/brain-v2/ so this build and its report stay reproducible.
 export const FILES = {
   practices: resolve(DIR, 'practices.json'), needMap: resolve(DIR, 'need-map.json'), removed: resolve(DIR, 'removed.json'),
   proposals: resolve(DIR, 'proposals.csv'), research: resolve(DIR, 'research.json'),
-  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/catalogue.json'), report: resolve(ROOT, 'docs/reports/akp-brain-v2/REPORT.md'),
+  artifact: resolve(ROOT, 'docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json'), report: resolve(ROOT, 'docs/reports/akp-brain-v2/REPORT.md'),
 }
 export const SCHEMA = 'aurelia.brain-v2/1'
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16)
