@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-23 — A short, visual report of the AKP and persona improvements (J476)
+
+- J476: `docs/reports/akp-persona-summary/` (a five-page PDF and its build script). Documents only. Branches: `web_app`, `admin_cms`.
+
 ### 2026-12-23 — Mini backend security hardening: defence in depth, tested, not deployed (U365, J475)
 
 - U365 / J475: `mini-backend/` only, plus the root `.gitignore` (a bare `.env` is now ignored) and `package.json` (`mb:check`, `mb:doctor`, `mb:security`, `mb:redteam`, `mb:db-test`, `mb:report-pdf`; no existing script changed). New: `src/security/` (normalisation and screen folds, redaction, HTTP guards, the per-route guard table, the red-team pack), `src/auth/` (hashed invite codes with lockout, signed tokens with rotation and revocation, RBAC, the admin gate, TOTP), `src/llm/` (prompt boundary, tool allowlist and schemas, output guard, token caps), `src/ratelimit/` (KV sliding windows, circuit breaker), `src/crypto/envelope.ts`, `src/audit/auditLog.ts`, `src/privacy/` (consent per purpose, export and deletion with verification), `src/jobs/retentionExecutor.ts`; `db/security.sql` and `db/tests/rls.sql`; `config/` (config.ts, .env.example); `scripts/`; `SETUP.md`; `security/` (RESEARCH, THREAT-MODEL, DATABASE, HEADERS, SUPPLY-CHAIN, REPORT.md + REPORT.pdf, redteam-results.json). Changed: the coach turn (normalisation, consent fix, hardened screen, PII masking, fenced prompt, tool guard, caps, deadline, output guard, token caps, breaker, safe errors), the prompt (v1.2), `openapi.yaml` (refresh route, delete confirmation, cron bearer), `schema.sql` (invite hashing, sessions, encrypted health notes, the audit chain columns). Nothing deployed or routed; `api/`, `vercel.json`, the app and the build output unchanged. Branches: `web_app`, `admin_cms`. Not `web_prod`, not `mobile_app`, not `storybook`.
