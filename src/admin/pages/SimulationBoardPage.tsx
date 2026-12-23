@@ -75,6 +75,7 @@ import { PersonaPsych, PsychCoverageLine } from './SimulationPsych'
 import { HeaderTrend } from './SimulationTrend'
 import { trendFixture as makeTrendFixture } from '../data/simulation/trendFixture'
 import { BUILD } from '../../lib/build'
+import { IterationSelect } from './SimulationIterationSelect'
 import { ProgressSummarySheet, SummaryButton } from './SimulationSummary'
 import { RELEASES } from '../../versions/releases'
 import { Ablations, ImprovementVerdict, InsightAgentScore, LifeEvents, PoolDiagnosis, ReplyVariety, SafetyLine } from './SimulationThird'
@@ -1384,10 +1385,7 @@ export function SimulationBoardPage() {
         description="10 made-up people use Aurelia, chapter by chapter. Tap anyone to see their chat."
         actions={
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-8">
-            <label className="sr-only" htmlFor="sim-iteration">Iteration</label>
-            <select id="sim-iteration" value={it.id} onChange={(e) => setItId(e.target.value)} className="h-30 w-full min-w-0 max-w-full sm:w-auto rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink">
-              {ITERATIONS.map((x) => <option key={x.id} value={x.id}>{x.label} · {x.ran}</option>)}
-            </select>
+            <IterationSelect value={it.id} onBoard={setItId} />
             <span className="inline-flex items-center gap-4 rounded-full bg-adm-warning/18 px-8 py-2 text-11 font-medium text-adm-ink">
               <Sparkles size={11} aria-hidden="true" /> Simulated · not real users
             </span>
@@ -1410,16 +1408,6 @@ export function SimulationBoardPage() {
             {RELEASES.sim9d && (
               <Link to="/admin/simulation/9d" data-sim9d-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
                 <FlaskConical size={13} aria-hidden="true" /> 9d · prompt-v3
-              </Link>
-            )}
-            {RELEASES.sim9 && (
-              <Link to="/admin/simulation/9" data-sim9-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
-                <FlaskConical size={13} aria-hidden="true" /> 9th · 20 people
-              </Link>
-            )}
-            {RELEASES.sim10 && (
-              <Link to="/admin/simulation/10" data-sim10-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
-                <FlaskConical size={13} aria-hidden="true" /> 10th · asks first
               </Link>
             )}
           </div>

@@ -2,11 +2,14 @@ import {
   ArrowRight, CircleCheck, CircleDollarSign, CircleDot, CirclePause, FlaskConical, Gavel, HeartPulse, Lightbulb, Link2, ListChecks, Route, Scale, Search, ShieldAlert, Sparkles, Triangle, Users, Wrench, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Drawer } from '../components/Drawer'
 import { InfoTip } from './SimulationInfoTip'
 import { SIM_H3, SIM_LABEL, VERDICT_PILL } from './simulationUi'
 import { VERDICT_TEXT, type Mark } from '../data/simulation/verdict'
 import { fmtDelta, fmtValue } from '../data/simulation/trend'
+import { ordinal } from '../data/simulation/iterationCompare'
+import { PAGE_ITERATIONS } from '../data/simulation/pageIterations'
 import {
   MOOD, NEXT_STATUS_TEXT, OPEN_DECISIONS, PLAYED, findings, glance, maxDelta, needsDigest, needsSource, nextDigest, ownerRows, seriesRows, stepKey, stepShort,
   type FindingIcon, type NeedsDigest, type SeriesRow,
@@ -115,12 +118,32 @@ function CoverageLine({ id }: { id: string }) {
 
 /* ------------------------------------------------------------ 1 · the series */
 
+/** J480: the AI-coach iterations (9th, 10th) end the list; an AI judge scored them, so no rule verdict and no bars. */
+function PageRow({ r }: { r: (typeof PAGE_ITERATIONS)[number] }) {
+  return (
+    <li data-sim-summary-page={r.short} className="grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-10 border-t border-adm-line py-10">
+      <span className={`mt-2 inline-flex h-24 min-w-32 items-center justify-center rounded-full px-2 text-11 font-bold tabular-nums ${r.n === PAGE_ITERATIONS[0].n ? GOLD : 'bg-adm-hover text-adm-ink'}`}>{r.short}</span>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-wrap items-start gap-x-10 gap-y-4">
+          <p className="min-w-0 flex-1 basis-[220px] text-13 font-medium leading-[1.45] text-adm-ink">{r.changed}</p>
+          <span className="flex shrink-0 flex-wrap items-center gap-6">
+            <span className={`rounded-full px-8 py-1 text-11 font-semibold ${VERDICT_PILL[r.better ? 'better' : 'not-better']}`}>{r.result}</span>
+            <span className="inline-flex items-center gap-2 text-11 text-adm-muted">AI judge<InfoTip label={`${r.short}: how it was scored`}>An AI coach with AI-played people, scored 1 to 5 by an AI judge. The iterations above use a rule-based coach and paired seeds, so the two groups are not on one scale and this one is not in the trend.</InfoTip></span>
+          </span>
+        </div>
+        <p className="text-11 text-adm-muted">{r.ran}</p>
+        <Link to={r.to} className="u-tap inline-flex w-fit items-center gap-4 text-12 font-semibold text-adm-info-ink hover:underline">Open the {r.short}<ArrowRight size={12} aria-hidden="true" /></Link>
+      </div>
+    </li>
+  )
+}
+
 function SeriesList() {
   return (
     <ol aria-label="Iterations, oldest first" className="flex min-w-0 flex-col">
       {ROWS.map((r, i) => (
         <li key={r.id} data-sim-summary-row={stepKey(r.id)} data-verdict={r.verdict ?? 'baseline'} className={`grid min-w-0 grid-cols-[36px_minmax(0,1fr)] gap-x-10 py-10 ${i ? 'border-t border-adm-line' : ''}`}>
-          <span className={`mt-2 inline-flex h-24 min-w-32 items-center justify-center rounded-full px-2 text-11 font-bold tabular-nums ${i === ROWS.length - 1 ? GOLD : 'bg-adm-hover text-adm-ink'}`} title={r.short}>{stepShort(r.id)}</span>
+          <span className={`mt-2 inline-flex h-24 min-w-32 items-center justify-center rounded-full px-2 text-11 font-bold tabular-nums ${i === ROWS.length - 1 && !PAGE_ITERATIONS.length ? GOLD : 'bg-adm-hover text-adm-ink'}`} title={r.short}>{stepShort(r.id)}</span>
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex min-w-0 flex-wrap items-start gap-x-10 gap-y-4">
               <p className="min-w-0 flex-1 basis-[220px] text-13 font-medium leading-[1.45] text-adm-ink">{r.changed}</p>
@@ -179,6 +202,7 @@ function SeriesList() {
           </div>
         </li>
       ))}
+      {[...PAGE_ITERATIONS].reverse().map((r) => <PageRow key={r.n} r={r} />)}
     </ol>
   )
 }
@@ -255,6 +279,8 @@ export function ProgressSummarySheet({ open, onClose }: { open: boolean; onClose
   const g = useMemo(() => glance(ROWS), [])
   const fs = useMemo(() => findings(ROWS), [])
   const nx = useMemo(() => nextDigest(), [])
+  // J480: the 9th and 10th ran on the AI-coach track, so the next one comes after them; the plan below is the rule-based coach's.
+  const nextShort = PAGE_ITERATIONS.length ? ordinal(PAGE_ITERATIONS[0].n + 1) : nx.short
   const src = needsSource()
   const [digest, setDigest] = useState<NeedsDigest | null>(null)
   const [error, setError] = useState(false)
@@ -296,9 +322,9 @@ export function ProgressSummarySheet({ open, onClose }: { open: boolean; onClose
         {/* At a glance */}
         <ul aria-label="At a glance" className="grid grid-cols-3 gap-8">
           {[
-            { k: 'iterations', label: 'Iterations', value: String(g.iterations), sub: 'run' },
+            { k: 'iterations', label: 'Iterations', value: String(g.iterations + PAGE_ITERATIONS.length), sub: 'run' },
             { k: 'better', label: 'Better', value: `${g.better} / ${g.steps}`, sub: 'steps, own rule' },
-            { k: 'next', label: 'Next', value: `${nx.short}`, sub: `rule v${g.nextRule}` },
+            { k: 'next', label: 'Next', value: nextShort, sub: PAGE_ITERATIONS.length ? 'not planned' : `rule v${g.nextRule}` },
           ].map((t) => (
             <li key={t.k} className="min-w-0 rounded-8 border border-adm-line px-10 py-8" data-sim-summary-glance={t.k}>
               <p className={SIM_LABEL}>{t.label}</p>
@@ -349,23 +375,24 @@ export function ProgressSummarySheet({ open, onClose }: { open: boolean; onClose
         <Section id="next" icon={ArrowRight} title="Next" tip={nx.tip}>
           <div className="flex min-w-0 flex-col gap-10 rounded-12 border border-adm-line px-14 py-12" data-sim-summary-next={nx.status}>
             <p className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <b className="text-15 font-semibold text-adm-ink">Iteration {nx.short}</b>
+              <b className="text-15 font-semibold text-adm-ink">Iteration {nextShort}</b>
               <span className="rounded-full bg-adm-hover px-8 py-1 text-11 font-semibold text-adm-ink-2 ring-1 ring-inset ring-adm-line">{NEXT_STATUS_TEXT[nx.status]}</span>
-              <span className="text-12 text-adm-ink-2">judged by rule v{nx.rule}</span>
-              {nx.ruleUnderpowered && (
+              {!PAGE_ITERATIONS.length && <span className="text-12 text-adm-ink-2">judged by rule v{nx.rule}</span>}
+              {!PAGE_ITERATIONS.length && nx.ruleUnderpowered && (
                 <span className="inline-flex items-center gap-2 rounded-full bg-adm-warning/20 px-8 py-1 text-11 font-semibold text-adm-ink">
                   Underpowered
                   <InfoTip label={`Rule v${nx.rule}: underpowered`}>No seed count met the bar in rule v{nx.rule}’s power check (adopted {nx.adopted}, as pre-registered): safety pauses, counted, hold back most retention gains. Open decision O81.</InfoTip>
                 </span>
               )}
             </p>
+            {PAGE_ITERATIONS.length > 0 && <p className="text-12 text-adm-muted">Kept from the 8th for the rule-based coach, not run:</p>}
             <ul aria-label="Before the next iteration" className="flex flex-col gap-6">
               {nx.plan.map((p) => {
                 const I = PLAN_ICON[p.kind]
                 return (
                   <li key={p.id} data-sim-summary-plan={p.id} className="flex min-w-0 items-start gap-8 text-13">
                     <I size={13} aria-hidden="true" className="mt-3 shrink-0 text-adm-muted" />
-                    <span className="min-w-0 flex-1 text-adm-ink">{p.title} <span className="text-11 text-adm-muted">· {p.when}</span></span>
+                    <span className="min-w-0 flex-1 text-adm-ink">{p.title}{!PAGE_ITERATIONS.length && <span className="text-11 text-adm-muted"> · {p.when}</span>}</span>
                   </li>
                 )
               })}

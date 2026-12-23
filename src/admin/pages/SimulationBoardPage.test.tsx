@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { SimulationBoardPage } from './SimulationBoardPage'
 import { ITERATIONS } from '../data/simulation/simulation'
+import { PAGE_ITERATIONS } from '../data/simulation/pageIterations'
 import { VALUES } from '../data/simulation/iterationValues'
 import { TREND } from '../data/simulation/trend'
 
@@ -13,7 +14,9 @@ describe('SimulationBoardPage', () => {
     expect((screen.getByLabelText('Iteration') as HTMLSelectElement).value).toBe(ITERATIONS[0].id)
     // Series A is deleted (U301); newest first, Iteration 1st (the baseline) last.
     const options = [...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)
-    expect(options).toEqual(ITERATIONS.map((x) => `${x.label} · ${x.ran}`))
+    // J480: the AI-coach iterations (their own pages) lead the same list.
+    expect(PAGE_ITERATIONS.map((x) => x.short)).toEqual(['10th', '9th'])
+    expect(options).toEqual([...PAGE_ITERATIONS, ...ITERATIONS].map((x) => `${x.label} · ${x.ran}`))
     expect(options.at(-1)).toBe('Iteration 1st · 18 Dec 2026 · seed “iter1”')
     expect(options).toContain('Iteration 2nd · 18 Dec 2026 · 20 seeds')
     expect(screen.getByText('Data-source effect')).toBeTruthy()
@@ -419,6 +422,16 @@ describe('SimulationBoardPage', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.activeElement).toBe(btn)
+  })
+
+  it('picking the 10th in the list opens its own page; its row is in the progress summary too (J480)', async () => {
+    const At = () => <p data-testid="at">{useLocation().pathname}</p>
+    render(<MemoryRouter initialEntries={['/admin/simulation?summary=1']}><SimulationBoardPage /><At /></MemoryRouter>)
+    const dlg = await screen.findByRole('dialog', { name: 'Progress summary' })
+    expect([...dlg.querySelectorAll('[data-sim-summary-page]')].map((x) => x.getAttribute('data-sim-summary-page'))).toEqual(['9th', '10th'])
+    expect(dlg.querySelector('[data-sim-summary-glance="next"]')?.textContent).toContain('11th')
+    fireEvent.change(document.querySelector('#sim-iteration')!, { target: { value: '/admin/simulation/10' } })
+    expect(screen.getByTestId('at').textContent).toBe('/admin/simulation/10')
   })
 
   it('progress summary opens from the URL (?summary=1)', async () => {

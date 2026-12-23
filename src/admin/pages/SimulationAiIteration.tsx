@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { PageHeader } from '../components/ui'
+import { IterationSelect } from './SimulationIterationSelect'
 import { DIM_LABEL, askedSameNight, cardNights, clock, face, mergeRuns, move, type ColId, type CrisisAi, type DataAi, type Entry, type Means, type RunAi } from '../data/simulation/iterationAi'
 
 /**
@@ -103,7 +104,8 @@ export function SimulationAiIteration({ data: D, older, title, description, summ
         version={false}
         description={description}
         actions={
-          <div className="flex flex-wrap items-center gap-8">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-8">
+            <IterationSelect value={`/admin/simulation/${parseInt(D.key, 10)}`} />
             <Link to="/admin/simulation" className="inline-flex h-30 items-center gap-4 rounded-8 border border-border-default px-8 text-12 font-medium hover:bg-surface-sunken"><ArrowLeft size={13} aria-hidden="true" /> Simulation Board</Link>
             {others.map((o) => <Link key={o.to} to={o.to} className="inline-flex h-30 items-center rounded-8 border border-border-default px-8 text-12 font-medium hover:bg-surface-sunken">{o.label}</Link>)}
           </div>
