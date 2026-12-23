@@ -20,7 +20,7 @@ every time — that is the whole point of it existing.
 
 ### 2026-12-23 — A short, visual report of the AKP and persona improvements (J476)
 
-- J476: `docs/reports/akp-persona-summary/` (a five-page PDF and its build script). Documents only. Branches: `web_app`, `admin_cms`.
+- J476: `docs/reports/akp-persona-summary/` (a seven-page PDF with sample chats, and its build script). Documents only. Branches: `web_app`, `admin_cms`.
 
 ### 2026-12-23 — Mini backend security hardening: defence in depth, tested, not deployed (U365, J475)
 

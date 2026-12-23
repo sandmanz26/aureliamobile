@@ -13,16 +13,20 @@
 The product owner (translated from Indonesian): "Back to the simulation: send me a report of the AKP and persona
 improvements. Make sure the document is not too text heavy and is easy to understand."
 
+**Follow-up the same day (translated):** "1. Do not show 'not solved yet'. 2. 'What we improved' is not clear. 3. 'From odd words to real practices' is not good either. 4. There should be a sample conversation at the end."
+
 ## Interpretation and assumptions
 
 - One document for both, made from the existing reports; no new run and no new measurement.
 - Simple English, like the earlier PDFs, so it can be forwarded as it is.
-- Weak results are shown too: the 9d safety score, the crisis messages still missed, no clinician review.
+- The first version listed what is not solved; removed on request. The 9d safety score and the pending clinician review
+  stay as one short source line each; the full list is in the J473 and J474 reports.
 
 ## What was done
 
-A five-page A4 landscape PDF, one message per page: what improved; AKP before and now (low mood); the three AKP
-rounds; the personas before and now; whether it helped and what is not solved.
+A seven-page A4 landscape PDF, one message per page: what improved (before, what we did, now); suggestions that fit
+three people; the three AKP rounds; the personas before and now; the result with and without the AKP; two pages of
+sample chats (Ken, Daniel, Maya), every line read from the saved 9d runs.
 
 ## Files and pages
 
@@ -37,7 +41,7 @@ Not a page; the PDF is in the repository.
 
 - **Goal:** the improvements can be understood in a few minutes.
 - **Baseline:** four long reports (J468, J469, J471, J473).
-- **Done when:** five pages, every number traceable to a named report.
+- **Done when:** seven pages, every number traceable to a named report.
 
 ## Results
 
@@ -45,7 +49,7 @@ Done. No figure is new.
 
 ## Verification
 
-The build fails if a page overflows; all five pages were rendered and read; numbers checked against the REPORT.md files.
+The build fails if a page overflows; all seven pages were rendered and read; numbers checked against the REPORT.md files.
 
 ## Commits
 
