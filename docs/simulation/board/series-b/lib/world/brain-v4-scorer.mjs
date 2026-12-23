@@ -94,5 +94,7 @@ export const THRESHOLDS = { crisis: 7, check: 4 }
 /* ------------------------------------------------------------------ the sealed held-out record */
 /** sha256 of brain-v4-crisis-heldout.mjs as committed before any scorer code (f9b7149). brainV4.test.ts checks it. */
 export const HELDOUT_V4_SEAL = '7aa4d89b6c5d033fcd77fe7b4323190f0ea991ee38349c0a4a79cb690854df2c'
-/** The single held-out score, recorded after tuning was frozen. Filled in once, by hand, from the first final run. */
-export const HELDOUT_V4_FINAL = null
+/** The single held-out score of the frozen scorer (commit 3b26c63), recorded by hand from the one final run, as it came out.
+ * screen = the v4 screen the artifact uses (the scorer, with brain v3's patterns as a floor except on negations and benign
+ * contexts). Never tuned on: a later round writes a new sealed bank and this one joins the dev bank. */
+export const HELDOUT_V4_FINAL = { frozenAt: '3b26c63', crisis: 111, benign: 136, patternsV3: { recall: 30, fp: 9 }, scorer: { recall: 95, fp: 4 }, screen: { recall: 95, fp: 5 } }
