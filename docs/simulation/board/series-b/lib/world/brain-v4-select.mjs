@@ -25,7 +25,7 @@ function brainV4(CAT){
     const flat=flatTypes(p.history),flatM=new Set(flat.map(a=>(CAT.arch[a]||{}).m)),altM=new Set();
     for(const m of flatM)for(const x of CAT.ifFlat[m]||[])altM.add(x);
     const items=[],seen=new Set(),prOn=proposalsOn(p);
-    for(const [id,w,g,rung,b] of CAT.needMap[fam]||[]){
+    for(const [id,w,g,rung,fit,b] of CAT.needMap[fam]||[]){
       const P=CAT.practices[id],A=P&&CAT.arch[P.a];if(!P||!A)continue;
       if(P.pr&&!prOn)continue;
       if(P.o&&!p.faith)continue;
@@ -34,11 +34,11 @@ function brainV4(CAT){
       if(p.minutes&&P.r[0]>p.minutes)continue;
       if(flat.includes(P.a))continue;
       if(seen.has(P.n))continue;seen.add(P.n);
-      let s=w;
+      let s=w+(CAT.fitWeight||0)*fit;
       if(flatM.size){if(flatM.has(A.m))s-=0.15;if(altM.has(A.m))s+=0.1}
-      s+=timeFits(P.t,p.hour,shift)?0.03:-0.15;
+      const tok=timeFits(P.t,p.hour,shift);s+=tok?0.03:-0.15;
       if(conds.includes('writing-light')&&A.w&&!(A.ad&&A.ad['writing-light']))s-=0.1;
-      items.push({id,P,A,g,rung,b,s});
+      items.push({id,P,A,g,rung,b,s,fit,tok});
     }
     return {fam,flat,flatM,items};
   }
@@ -47,9 +47,16 @@ function brainV4(CAT){
     const by=a=>a.slice().sort((x,y)=>y.s-x.s||(x.id<y.id?-1:1));
     const cur=by(items.filter(x=>x.rung===stage)),prev=by(items.filter(x=>x.rung<stage)),next=stage<3?by(items.filter(x=>x.rung===stage+1)):[];
     let offerable=cur.length+prev.length;const useNext=offerable<6;if(useNext)offerable+=next.length;
-    /* The ladder: this stage's rung leads; at most KEEP earlier practices in the top six; the next rung only if fewer than six. */
+    /* The ladder: this stage's rung leads with what the last stage did not show; at most KEEP of last stage's top six are
+     * kept ("keep what you know"); then the rest of this rung, earlier rungs not shown last stage, and the rest. The next
+     * rung only if fewer than six. */
+    const prevTop=new Set(stage>1?practicesFor(Object.assign({},p,{stage:stage-1,n:6})).list.map(x=>x.id):[]);
+    /* R4-F2: a practice that fits the need well (fit >= FIT_FLOOR) and the time of day leads before one that fits loosely. */
+    const F=CAT.fitFloor||0,ok=x=>x.fit>=F&&x.tok,good=a=>a.filter(ok),loose=a=>a.filter(x=>!ok(x));
+    const fresh=a=>a.filter(x=>!prevTop.has(x.id)),seen=a=>a.filter(x=>prevTop.has(x.id));
     const n=p.n||10,out=[],per={},top=Math.min(6,n);
-    const passes=[[cur,top-KEEP],[prev,KEEP],[cur,99],[prev,99]].concat(useNext?[[next,99]]:[]);
+    const timed=a=>a.filter(x=>x.tok&&x.fit>=F);
+    const passes=[[good(fresh(cur)),top-KEEP],[by(seen(cur).concat(seen(prev))),KEEP],[good(fresh(cur)),99],[good(fresh(prev)),99],[timed(fresh(next)),top],[loose(fresh(cur)),99],[loose(fresh(prev)),99],[seen(cur),99],[seen(prev),99]].concat(useNext?[[fresh(next),99],[seen(next),99]]:[]);
     for(const cap of [1,2])for(const [pool,lim] of passes){let k=0;for(const x of pool){if(out.length>=n||k>=lim)break;if(out.includes(x)||(per[x.P.a]||0)>=cap)continue;per[x.P.a]=(per[x.P.a]||0)+1;out.push(x);k++}}
     let list=out;
     if(flatM.size)list=list.filter(x=>!flatM.has(x.A.m)).concat(list.filter(x=>flatM.has(x.A.m)));

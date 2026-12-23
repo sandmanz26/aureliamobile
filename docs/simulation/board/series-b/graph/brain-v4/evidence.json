@@ -1,0 +1,4807 @@
+{
+ "schema": "aurelia.brain-v4/1",
+ "ref": "J472",
+ "brainV3": "3f5db6c448c7f7cc",
+ "brainV2": "b66ccb6e159ef2ac",
+ "graph": "a2514c0e9c6ec062",
+ "safety": "brain-v4-safety/1",
+ "version": "993b76e7ec605b44",
+ "rubric": "Start at the source’s level (guideline or meta-analysis of RCTs 4, RCT 3, systematic review of mixed designs, lab or review 2, theory, cross-sectional or editorial 1); minus one per downgrade: C low certainty in the source; P different population; D therapist- or group-delivered, the app is self-guided; O much longer dose than the app’s minutes; L lab task, not real life; S one small trial; I one component of a tested package or a related technique. A source not read (record only) caps at 2. Grade = best over the sources: 4 strong, 3 moderate, 2 or 1 emerging.",
+ "counts": {
+  "v2": {
+   "yes": 45,
+   "partial": 1,
+   "record": 5,
+   "no": 0,
+   "total": 51
+  },
+  "v3": {
+   "yes": 13,
+   "partial": 2,
+   "record": 1,
+   "no": 0,
+   "total": 16
+  },
+  "v4": {
+   "yes": 19,
+   "partial": 0,
+   "record": 0,
+   "no": 0,
+   "total": 19
+  }
+ },
+ "transitions": {
+  "emerging → emerging": 152,
+  "moderate → emerging": 55,
+  "strong → moderate": 2,
+  "moderate → moderate": 10,
+  "strong → emerging": 1
+ },
+ "sources": {
+  "aasm-2021": {
+   "rec": "PMID 33164742",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "adults with chronic insomnia disorder",
+   "delivery": "clinician-delivered",
+   "dose": "multi-session",
+   "check": [
+    "stimulus control as a single-component therapy",
+    "not use sleep hygiene"
+   ],
+   "finding": "GRADE guideline: CBT-I strong; stimulus control, sleep restriction and relaxation as single components conditional; sleep hygiene alone conditionally NOT recommended.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Behavioral and psychological treatments for chronic insomnia disorder in adults: an American Academy of Sleep Medicine clinical practice guideline.",
+   "year": "2021",
+   "pubTypes": [
+    "Journal Article",
+    "Practice Guideline",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "aasm-2006": {
+   "rec": "PMID 17162987",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "adults with chronic insomnia",
+   "delivery": "clinician-delivered",
+   "dose": "multi-session",
+   "check": [
+    "paradoxical intention",
+    "Stimulus control therapy"
+   ],
+   "finding": "Stimulus control, relaxation and CBT at Standard level; paradoxical intention and sleep restriction at Guideline level; sleep hygiene and imagery alone insufficient. Superseded in part by aasm-2021.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Practice parameters for the psychological and behavioral treatment of insomnia: an update. An american academy of sleep medicine report.",
+   "year": "2006",
+   "pubTypes": [
+    "Journal Article",
+    "Practice Guideline"
+   ]
+  },
+  "kyle-2014": {
+   "rec": "PMID 24497651",
+   "verified": "yes",
+   "type": "uncontrolled",
+   "level": 2,
+   "pop": "16 adults with insomnia",
+   "delivery": "clinician-supervised",
+   "dose": "4 weeks",
+   "check": [
+    "Sixteen patients"
+   ],
+   "finding": "Uncontrolled, 16 patients: acute sleep restriction lowered objective sleep and vigilance: a harm signal, so no self-guided sleep window.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Sleep restriction therapy for insomnia is associated with reduced objective total sleep time, increased daytime somnolence, and objectively impaired vigilance: implications for the clinical management of insomnia disorder.",
+   "year": "2014",
+   "pubTypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  "wood-2009-sleep": {
+   "rec": "PMID 19073292",
+   "verified": "yes",
+   "type": "cross-sectional",
+   "level": 1,
+   "pop": "community adults",
+   "delivery": "none (questionnaire)",
+   "dose": "none",
+   "check": [
+    "cross-sectional"
+   ],
+   "finding": "Cross-sectional only: trait gratitude correlates with better sleep. Not a trial of a gratitude exercise.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Gratitude influences sleep through the mechanism of pre-sleep cognitions.",
+   "year": "2009",
+   "pubTypes": [
+    "Journal Article"
+   ]
+  },
+  "rusch-2019": {
+   "rec": "PMID 30575050",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "sleep-disturbed adults",
+   "delivery": "taught programmes",
+   "dose": "weeks",
+   "check": [
+    "moderate strength of evidence",
+    "no effect on sleep quality compared with specific active controls"
+   ],
+   "finding": "18 RCTs: mindfulness beats non-specific controls for sleep quality (moderate strength); no difference from evidence-based sleep treatments.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "The effect of mindfulness meditation on sleep quality: a systematic review and meta-analysis of randomized controlled trials.",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "auger-2015": {
+   "rec": "PMID 26414986",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "people with circadian rhythm sleep-wake disorders",
+   "delivery": "light box or melatonin",
+   "dose": "weeks",
+   "check": [
+    "light therapy"
+   ],
+   "finding": "Light therapy endorsed only for specific circadian disorders (advanced phase in adults, delayed phase in young people, elderly with dementia); no recommendation for ordinary sleep.",
+   "flags": "",
+   "corrected": "v2 said “timed light exposure is an option for circadian timing problems” (unverified); the guideline is narrower",
+   "era": "v2",
+   "title": "Clinical Practice Guideline for the Treatment of Intrinsic Circadian Rhythm Sleep-Wake Disorders: Advanced Sleep-Wake Phase Disorder (ASWPD), Delayed Sleep-Wake Phase Disorder (DSWPD), Non-24-Hour Sleep-Wake Rhythm Disorder (N24SWD), and Irregular Sleep-Wake Rhythm Disorder (ISWRD). An Update for 2015: An American Academy of Sleep Medicine Clinical Practice Guideline.",
+   "year": "2015",
+   "pubTypes": [
+    "Journal Article",
+    "Practice Guideline",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "fincham-2023": {
+   "rec": "PMID 36624160",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults (mixed)",
+   "delivery": "mostly instructor-led programmes",
+   "dose": "sessions over weeks",
+   "check": [
+    "urge caution",
+    "breathwork may be effective"
+   ],
+   "finding": "Breathwork lowers self-reported stress (small effect) with moderate risk of bias; authors urge caution.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials.",
+   "year": "2023",
+   "pubTypes": [
+    "Meta-Analysis",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "balban-2023": {
+   "rec": "PMID 36630953",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "healthy adults, remote",
+   "delivery": "self-guided (remote, daily)",
+   "dose": "5 min a day for a month",
+   "check": [
+    "cyclic sighing",
+    "Daily 5-min cyclic sighing"
+   ],
+   "finding": "Remote RCT: 5 min a day of cyclic sighing improved mood and lowered breathing rate more than mindfulness; box breathing was one arm and did not stand out.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Brief structured respiration practices enhance mood and reduce physiological arousal.",
+   "year": "2023",
+   "pubTypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "fincham-2024": {
+   "rec": "PMID 39043650",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "200 healthy young adults",
+   "delivery": "self-guided (remote)",
+   "dose": "20 min a day for 3 weeks",
+   "check": [
+    "high ventilation breathwork with retention"
+   ],
+   "finding": "High-ventilation breathwork with retention: tolerability concerns; not better than a well-designed control. Keeps intense breathwork out.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Effects of brief remote high ventilation breathwork with retention on mental health and wellbeing: a randomised placebo-controlled trial.",
+   "year": "2024",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "zaccaro-2018": {
+   "rec": "PMID 30245619",
+   "verified": "yes",
+   "type": "systematic-review",
+   "level": 2,
+   "pop": "healthy adults",
+   "delivery": "lab sessions",
+   "dose": "single sessions",
+   "check": [
+    "Slow breathing techniques"
+   ],
+   "finding": "Systematic review of physiological correlates: slow breathing (<10 a minute) raises heart-rate variability and calm in healthy people. Mechanism, not outcome trials.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "How Breath-Control Can Change Your Life: A Systematic Review on Psycho-Physiological Correlates of Slow Breathing.",
+   "year": "2018",
+   "pubTypes": [
+    "Journal Article"
+   ]
+  },
+  "manzoni-2008": {
+   "rec": "PMID 18518981",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "people with anxiety problems",
+   "delivery": "taught relaxation training",
+   "dose": "courses",
+   "check": [
+    "Cohen's d was .57"
+   ],
+   "finding": "27 studies (RCTs and uncontrolled): relaxation training reduces anxiety, d about 0.5; larger for meditation and longer treatments.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Relaxation training for anxiety: a ten-years systematic review with meta-analysis.",
+   "year": "2008",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  "stetter-2002": {
+   "rec": "PMID 12001885",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "clinical samples",
+   "delivery": "taught autogenic training",
+   "dose": "courses over weeks",
+   "check": [
+    "Medium-to-large effect sizes"
+   ],
+   "finding": "60 studies (35 RCTs): medium effects of autogenic training versus controls across anxiety, mild depression and functional sleep problems.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Autogenic training: a meta-analysis of clinical outcome studies.",
+   "year": "2002",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "goyal-2014": {
+   "rec": "PMID 24395196",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adult clinical populations",
+   "delivery": "taught programmes (MBSR and similar)",
+   "dose": "8-week programmes",
+   "check": [
+    "small to moderate reductions"
+   ],
+   "finding": "Meditation programmes: moderate evidence of small reductions in anxiety, depression and pain; low or no evidence for positive mood, attention or sleep.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Meditation programs for psychological stress and well-being: a systematic review and meta-analysis.",
+   "year": "2014",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Systematic Review"
+   ]
+  },
+  "hilton-2017": {
+   "rec": "PMID 27658913",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with chronic pain",
+   "delivery": "taught programmes",
+   "dose": "weeks",
+   "check": [
+    "low-quality evidence"
+   ],
+   "finding": "38 RCTs: low-quality evidence of a small reduction in chronic pain; improves depression and quality of life.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Mindfulness Meditation for Chronic Pain: Systematic Review and Meta-analysis.",
+   "year": "2017",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "levin-2012": {
+   "rec": "PMID 23046777",
+   "verified": "yes",
+   "type": "lab",
+   "level": 2,
+   "pop": "lab samples, mostly students",
+   "delivery": "single lab sessions",
+   "dose": "one session",
+   "check": [
+    "laboratory-based component studies"
+   ],
+   "finding": "66 lab component studies: defusion, acceptance, present moment and values each have positive effects in the lab. Not clinical trials.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "The impact of treatment components suggested by the psychological flexibility model: a meta-analysis of laboratory-based component studies.",
+   "year": "2012",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "mcgowan-2013": {
+   "rec": "PMID 22977265",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "53 people with high trait worry",
+   "delivery": "self-guided instructions",
+   "dose": "30 min a day for 2 weeks",
+   "check": [
+    "30-min time- and place-restricted worry period"
+   ],
+   "finding": "Small RCT: a daily 30-minute worry period beat focused worry on worry, anxiety and insomnia (preliminary).",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "A preliminary investigation of stimulus control training for worry: effects on anxiety and insomnia.",
+   "year": "2013",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "borkovec-1983": {
+   "rec": "PMID 6615390",
+   "verified": "record",
+   "type": "rct",
+   "level": 3,
+   "pop": "students who worry",
+   "delivery": "instructions",
+   "dose": "4 weeks",
+   "check": [],
+   "finding": "The original worry-postponement study. No abstract in the record: finding not confirmed this round.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Stimulus control applications to the treatment of worry.",
+   "year": "1983",
+   "pubTypes": [
+    "Journal Article"
+   ]
+  },
+  "hofmann-2012": {
+   "rec": "doi:10.1007/s10608-012-9476-1 (OpenAlex W2036735145)",
+   "verified": "record",
+   "type": "review",
+   "level": 3,
+   "pop": "mixed",
+   "delivery": "therapist CBT",
+   "dose": "courses",
+   "check": [],
+   "finding": "Review of meta-analyses of CBT. Record found, no abstract available: finding not confirmed.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "The Efficacy of Cognitive Behavioral Therapy: A Review of Meta-analyses",
+   "year": "2012",
+   "pubTypes": [
+    "article"
+   ]
+  },
+  "carpenter-2018": {
+   "rec": "PMID 29451967",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "people with anxiety disorders",
+   "delivery": "therapist CBT (mostly exposure)",
+   "dose": "courses",
+   "check": [
+    "moderately efficacious treatment for anxiety disorders"
+   ],
+   "finding": "41 placebo-controlled RCTs: therapist CBT moderately efficacious for anxiety disorders (g 0.56); exposure-based strategies strongest.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Cognitive behavioral therapy for anxiety and related disorders: A meta-analysis of randomized placebo-controlled trials.",
+   "year": "2018",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  "ekers-2014": {
+   "rec": "PMID 24936656",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with depression",
+   "delivery": "therapist behavioural activation",
+   "dose": "courses",
+   "check": [
+    "Study quality was low in the majority of studies"
+   ],
+   "finding": "26 RCTs: behavioural activation beats controls (SMD −0.74) and matches medication; study quality mostly low.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Behavioural activation for depression; an update of meta-analysis of effectiveness and sub group analysis.",
+   "year": "2014",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  "nice-ng222": {
+   "rec": "https://www.nice.org.uk/guidance/ng222/chapter/Recommendations",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "adults with less severe depression",
+   "delivery": "guided self-help with practitioner support",
+   "dose": "programme",
+   "check": [
+    "least intrusive and least resource intensive treatment first (guided self-help)",
+    "structured behavioural activation"
+   ],
+   "finding": "Guided self-help (structured CBT, behavioural activation, problem solving) is a first-line option for less severe depression; group exercise also listed.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; the official recommendations page now confirms it",
+   "era": "v2",
+   "title": "Recommendations | Depression in adults: treatment and management | Guidance | NICE",
+   "year": "",
+   "pubTypes": []
+  },
+  "cuijpers-pst-2018": {
+   "rec": "PMID 29331596",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with depression",
+   "delivery": "therapist problem-solving therapy",
+   "dose": "courses",
+   "check": [
+    "probably an effective treatment for depression"
+   ],
+   "finding": "30 RCTs: problem-solving therapy is probably effective for depression; low risk-of-bias studies g 0.34.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Problem-solving therapy for adult depression: An updated meta-analysis.",
+   "year": "2018",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "bolier-2013": {
+   "rec": "PMID 23390882",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "general public and people with psychosocial problems",
+   "delivery": "self-help mostly",
+   "dose": "weeks",
+   "check": [
+    "indications for publication bias"
+   ],
+   "finding": "39 studies: small effects on well-being and depression; publication bias and variable quality.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Positive psychology interventions: a meta-analysis of randomized controlled studies.",
+   "year": "2013",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review"
+   ]
+  },
+  "cregg-2021": {
+   "rec": "doi:10.1007/s10902-020-00236-6 (OpenAlex W3007977868)",
+   "verified": "record",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "self-help",
+   "dose": "weeks",
+   "check": [],
+   "finding": "Gratitude interventions meta-analysis (record found, no abstract available): finding not confirmed this round.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Gratitude Interventions: Effective Self-help? A Meta-analysis of the Impact on Symptoms of Depression and Anxiety",
+   "year": "2020",
+   "pubTypes": [
+    "review"
+   ]
+  },
+  "ferrari-2019": {
+   "rec": "doi:10.1007/s12671-019-01134-6 (OpenAlex W2940104235)",
+   "verified": "record",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "mostly taught programmes",
+   "dose": "weeks",
+   "check": [],
+   "finding": "Self-compassion interventions meta-analysis (record found, no abstract available): finding not confirmed this round.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Self-Compassion Interventions and Psychosocial Outcomes: a Meta-Analysis of RCTs",
+   "year": "2019",
+   "pubTypes": [
+    "review"
+   ]
+  },
+  "kirby-2017": {
+   "rec": "PMID 29029675",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "mostly group programmes",
+   "dose": "weeks",
+   "check": [
+    "relies predominantly on small sample sizes"
+   ],
+   "finding": "21 RCTs: compassion-based interventions show moderate effects on depression, anxiety and well-being; small samples.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "A Meta-Analysis of Compassion-Based Interventions: Current State of Knowledge and Future Directions.",
+   "year": "2017",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review"
+   ]
+  },
+  "wood-2009-affirm": {
+   "rec": "PMID 19493324",
+   "verified": "yes",
+   "type": "lab",
+   "level": 2,
+   "pop": "students with low or high self-esteem",
+   "delivery": "lab task",
+   "dose": "one session",
+   "check": [
+    "felt worse"
+   ],
+   "finding": "Lab experiments: people with low self-esteem felt WORSE after repeating a positive self-statement.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Positive self-statements: power for some, peril for others.",
+   "year": "2009",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "noetel-2024": {
+   "rec": "PMID 38355154",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with major depressive disorder",
+   "delivery": "supervised or structured programmes",
+   "dose": "weeks, often intense",
+   "check": [
+    "confidence in accordance with CINeMA was low"
+   ],
+   "finding": "Network meta-analysis: walking or jogging, yoga and strength training reduce depression, more when intense; confidence low (walking) to very low (others).",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Effect of exercise for depression: systematic review and network meta-analysis of randomised controlled trials.",
+   "year": "2024",
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article",
+    "Network Meta-Analysis"
+   ]
+  },
+  "puetz-2006": {
+   "rec": "PMID 17073524",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed adults",
+   "delivery": "exercise programmes",
+   "dose": "weeks",
+   "check": [
+    "found no effect of chronic exercise on feelings of energy and fatigue"
+   ],
+   "finding": "Regular exercise raises energy overall (δ 0.37), BUT placebo-controlled trials of exercise alone found no effect on energy or fatigue.",
+   "flags": "C",
+   "corrected": "v2 cited only the overall effect; the abstract adds that placebo-controlled trials found none",
+   "era": "v2",
+   "title": "Effects of chronic exercise on feelings of energy and fatigue: a quantitative synthesis.",
+   "year": "2006",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "albulescu-2022": {
+   "rec": "PMID 36044424",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "workers and students",
+   "delivery": "breaks in experiments",
+   "dose": "10 minutes or less",
+   "check": [
+    "boosting vigor (d = .36"
+   ],
+   "finding": "22 samples: breaks of 10 minutes or less give small gains in vigour and less fatigue; performance only for less demanding tasks.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "\"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance.",
+   "year": "2022",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "knowles-2016": {
+   "rec": "PMID 27129094",
+   "verified": "yes",
+   "type": "systematic-review",
+   "level": 2,
+   "pop": "clinical and analogue samples (N 295)",
+   "delivery": "therapist-led or recorded",
+   "dose": "sessions",
+   "check": [
+    "limited number of studies with small sample sizes"
+   ],
+   "finding": "10 studies, mostly single-case and analogue: attention training helps anxiety and depression; small evidence base.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "A Systematic Review of Efficacy of the Attention Training Technique in Clinical and Nonclinical Samples.",
+   "year": "2016",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "lim-2010": {
+   "rec": "PMID 20438143",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "healthy adults",
+   "delivery": "lab sleep deprivation",
+   "dose": "one night",
+   "check": [
+    "simple attention"
+   ],
+   "finding": "Short-term sleep deprivation impairs attention most. Supports sleep first for a foggy head; not a trial of a practice.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "A meta-analysis of the impact of short-term sleep deprivation on cognitive variables.",
+   "year": "2010",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  "gollwitzer-2006": {
+   "rec": "doi:10.1016/S0065-2601(06)38002-1 (OpenAlex W1818536883)",
+   "verified": "record",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "self-set plans",
+   "dose": "one plan",
+   "check": [],
+   "finding": "If-then plans meta-analysis (book chapter; record found, no abstract): finding not confirmed this round.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Implementation Intentions and Goal Achievement: A Meta‐analysis of Effects and Processes",
+   "year": "2006",
+   "pubTypes": [
+    "book-chapter"
+   ]
+  },
+  "sturm-2022": {
+   "rec": "PMID 32955293",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "60 healthy older adults",
+   "delivery": "self-guided walks",
+   "dose": "15 min weekly for 8 weeks",
+   "check": [
+    "did not change from baseline"
+   ],
+   "finding": "Small RCT: awe walks raised daily prosocial positive emotion and lowered daily distress; anxiety and depression did not change.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "Big smile, small self: Awe walks promote prosocial positive emotions in older adults.",
+   "year": "2022",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "masi-2011": {
+   "rec": "PMID 20716644",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "lonely adults",
+   "delivery": "delivered programmes",
+   "dose": "weeks",
+   "check": [
+    "addressed maladaptive social cognition"
+   ],
+   "finding": "Randomised studies: addressing unhelpful social thoughts worked best; more contact alone helped little.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v2",
+   "title": "A meta-analysis of interventions to reduce loneliness.",
+   "year": "2011",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  "wade-2014": {
+   "rec": "PMID 24364794",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "people with a specific hurt",
+   "delivery": "professional forgiveness treatment",
+   "dose": "hours (longer is better)",
+   "check": [
+    "treatment by a professional"
+   ],
+   "finding": "54 reports: professional forgiveness treatments raise forgiveness and lower depression and anxiety versus no treatment.",
+   "flags": "",
+   "corrected": "v2 marked it “secondary”; the abstract confirms it, and that the treatments are delivered by professionals",
+   "era": "v2",
+   "title": "Efficacy of psychotherapeutic interventions to promote forgiveness: a meta-analysis.",
+   "year": "2014",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "frattaroli-2006": {
+   "rec": "PMID 17073523",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "self-guided writing",
+   "dose": "3–4 sessions of 15–20 min",
+   "check": [
+    "r-effect size of .075"
+   ],
+   "finding": "146 randomised studies: expressive writing helps, but the effect is very small (r = .075).",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Experimental disclosure and its moderators: a meta-analysis.",
+   "year": "2006",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "valentine-2019": {
+   "rec": "PMID 31251710",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "people with anxiety",
+   "delivery": "clinician hypnosis",
+   "dose": "sessions",
+   "check": [
+    "combined with other psychological interventions"
+   ],
+   "finding": "17 trials: hypnosis reduces anxiety (0.79), more when combined with other psychological treatment.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "THE EFFICACY OF HYPNOSIS AS A TREATMENT FOR ANXIETY: A META-ANALYSIS .",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "joyce-2015": {
+   "rec": "PMID 25835541",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with anxiety or depression",
+   "delivery": "practitioner Reiki",
+   "dose": "sessions",
+   "check": [
+    "no evidence that Reiki is either beneficial or harmful"
+   ],
+   "finding": "Insufficient evidence that Reiki helps anxiety or depression.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Reiki for depression and anxiety.",
+   "year": "2015",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  "nice-ng23": {
+   "rec": "https://www.nice.org.uk/guidance/ng23/chapter/Recommendations",
+   "verified": "partial",
+   "type": "guideline",
+   "level": 4,
+   "pop": "people in menopause",
+   "delivery": "CBT (group or self-help)",
+   "dose": "course",
+   "check": [
+    "menopause-specific CBT"
+   ],
+   "finding": "CBT, including menopause-specific CBT, is a management option for menopause symptoms (the page text confirms CBT is to be discussed; the exact vasomotor wording was not captured).",
+   "flags": "",
+   "corrected": "v2 said “recommended for hot flushes and night sweats, low mood and sleep”; narrowed to what the fetched text confirms",
+   "era": "v2",
+   "title": "Recommendations | Menopause: identification and management | Guidance | NICE",
+   "year": "",
+   "pubTypes": []
+  },
+  "currier-2008": {
+   "rec": "PMID 18729566",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "bereaved people",
+   "delivery": "therapist interventions",
+   "dose": "courses",
+   "check": [
+    "no statistically significant benefit at follow-up"
+   ],
+   "finding": "61 controlled studies: a small effect at the end, none at follow-up; better for people with marked difficulties.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed",
+   "era": "v2",
+   "title": "The effectiveness of psychotherapeutic interventions for bereaved persons: a comprehensive quantitative review.",
+   "year": "2008",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "lieberman-2007": {
+   "rec": "PMID 17576282",
+   "verified": "yes",
+   "type": "lab",
+   "level": 2,
+   "pop": "lab volunteers",
+   "delivery": "fMRI task",
+   "dose": "one session",
+   "check": [
+    "diminished the response of the amygdala"
+   ],
+   "finding": "fMRI lab study: naming a feeling dampens the amygdala response to negative images. Mechanism, not a wellbeing trial.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed (lab only)",
+   "era": "v2",
+   "title": "Putting feelings into words: affect labeling disrupts amygdala activity in response to affective stimuli.",
+   "year": "2007",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "hawkins-2008": {
+   "rec": "PMID 18837590",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "couples",
+   "delivery": "relationship education programmes",
+   "dose": "courses",
+   "check": [
+    "communication skills effect sizes ranged from d = .43 to .45"
+   ],
+   "finding": "Relationship education improves relationship quality (d about .3) and communication skills (d about .44).",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed",
+   "era": "v2",
+   "title": "Does marriage and relationship education work? A meta-analytic study.",
+   "year": "2008",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "saini-2009": {
+   "rec": "PMID 20018996",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "people with anger problems",
+   "delivery": "therapist programmes",
+   "dose": "sessions",
+   "check": [
+    "psychological treatments are generally effective in treating anger"
+   ],
+   "finding": "96 studies: psychological treatments (CBT, relaxation, skills) are generally effective for anger, with wide variation.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed",
+   "era": "v2",
+   "title": "A meta-analysis of the psychological treatment of anger: developing guidelines for evidence-based practice.",
+   "year": "2009",
+   "pubTypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  "kuhfuss-2021": {
+   "rec": "PMID 34290845",
+   "verified": "yes",
+   "type": "review",
+   "level": 2,
+   "pop": "trauma survivors",
+   "delivery": "trained therapists",
+   "dose": "sessions",
+   "check": [
+    "scoping review"
+   ],
+   "finding": "Scoping review: Somatic Experiencing has preliminary evidence, delivered by trained therapists. Keeps it out of self-guided use.",
+   "flags": "",
+   "corrected": null,
+   "era": "v2",
+   "title": "Somatic experiencing - effectiveness and key factors of a body-oriented trauma therapy: a scoping literature review.",
+   "year": "2021",
+   "pubTypes": [
+    "Journal Article",
+    "Scoping Review"
+   ]
+  },
+  "ashar-2022": {
+   "rec": "PMID 34586357",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "151 adults with chronic back pain",
+   "delivery": "therapist pain reprocessing therapy",
+   "dose": "8 sessions",
+   "check": [
+    "Hedges g was -1.14 for PRT vs placebo"
+   ],
+   "finding": "One RCT: therapist-delivered pain reprocessing therapy left 66% pain-free or nearly so versus placebo and usual care.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed (therapist-delivered, one trial)",
+   "era": "v2",
+   "title": "Effect of Pain Reprocessing Therapy vs Placebo and Usual Care for Patients With Chronic Back Pain: A Randomized Clinical Trial.",
+   "year": "2022",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "oppezzo-2014": {
+   "rec": "PMID 24749966",
+   "verified": "yes",
+   "type": "lab",
+   "level": 2,
+   "pop": "students",
+   "delivery": "lab walking",
+   "dose": "minutes",
+   "check": [
+    "Walking opens up the free flow of ideas"
+   ],
+   "finding": "Lab experiments: walking raised divergent thinking (creative idea generation), indoors and out.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed (lab only)",
+   "era": "v2",
+   "title": "Give your ideas some legs: the positive effect of walking on creative thinking.",
+   "year": "2014",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "carrillo-2019": {
+   "rec": "PMID 31545815",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "self-guided writing or imagining",
+   "dose": "sessions",
+   "check": [
+    "29 studies"
+   ],
+   "finding": "29 studies: imagining a best possible self improves well-being and affect; more for shorter practices and older participants.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed",
+   "era": "v2",
+   "title": "Effects of the Best Possible Self intervention: A systematic review and meta-analysis.",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  "hansen-2017": {
+   "rec": "PMID 28788101",
+   "verified": "yes",
+   "type": "review",
+   "level": 2,
+   "pop": "mixed",
+   "delivery": "guided nature sessions",
+   "dose": "sessions",
+   "check": [
+    "64 studies"
+   ],
+   "finding": "State-of-the-art review of 64 studies: time in nature associated with stress reduction; longitudinal trials needed.",
+   "flags": "",
+   "corrected": "v2 marked it unverified; confirmed (review, not a meta-analysis)",
+   "era": "v2",
+   "title": "Shinrin-Yoku (Forest Bathing) and Nature Therapy: A State-of-the-Art Review.",
+   "year": "2017",
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  "clond-2016": {
+   "rec": "PMID 26894319",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "people with anxiety",
+   "delivery": "practitioner-taught tapping",
+   "dose": "sessions",
+   "check": [
+    "too few data available comparing EFT to standard-of-care"
+   ],
+   "finding": "14 studies: tapping (EFT) reduced anxiety more than controls, but too few comparisons with standard care. v2 excluded it as no-evidence; the abstract is more positive (a decision for the clinical lead).",
+   "flags": "",
+   "corrected": "v2 said “trial quality and mechanism disputed (assumption)”; the abstract reports an effect",
+   "era": "v2",
+   "title": "Emotional Freedom Techniques for Anxiety: A Systematic Review With Meta-analysis.",
+   "year": "2016",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "garcia-2019": {
+   "rec": "PMID 30073406",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "mixed",
+   "delivery": "audio",
+   "dose": "minutes",
+   "check": [
+    "g = 0.45"
+   ],
+   "finding": "22 studies: binaural beats show a medium effect on memory, attention, anxiety and pain (g 0.45). Another modality (sound), not a practice.",
+   "flags": "",
+   "corrected": "v2 said “small, heterogeneous effects (assumption)”; the abstract reports medium, consistent effects",
+   "era": "v2",
+   "title": "Efficacy of binaural auditory beats in cognition, anxiety, and pain perception: a meta-analysis.",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "nams-2023": {
+   "rec": "PMID 37252752",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "menopausal women with hot flushes",
+   "delivery": "clinician or self-help CBT, clinical hypnosis",
+   "dose": "weeks",
+   "check": [
+    "Cognitive-behavioral therapy, clinical hypnosis"
+   ],
+   "finding": "CBT and clinical hypnosis recommended (Level I) for hot flushes; the statement lists paced respiration among options not recommended.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "The 2023 nonhormone therapy position statement of The North American Menopause Society.",
+   "year": "2023",
+   "pubTypes": [
+    "Review",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Consensus Statement"
+   ]
+  },
+  "elkins-2013": {
+   "rec": "PMID 23435026",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "187 postmenopausal women",
+   "delivery": "clinician hypnosis plus home practice",
+   "dose": "5 weekly sessions",
+   "check": [
+    "clinical hypnosis results in significant reductions"
+   ],
+   "finding": "RCT: five weekly hypnosis sessions with home practice cut self-reported and measured hot flashes more than structured attention.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "Clinical hypnosis in the treatment of postmenopausal hot flashes: a randomized controlled trial.",
+   "year": "2013",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  "santino-2020": {
+   "rec": "PMID 32212422",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with mild to moderate asthma",
+   "delivery": "mostly yoga-based classes",
+   "dose": "weeks",
+   "check": [
+    "quality of life"
+   ],
+   "finding": "22 trials, 2,880 adults: breathing exercises may improve quality of life and hyperventilation symptoms (moderate to very low certainty).",
+   "flags": "C",
+   "corrected": null,
+   "era": "v3",
+   "title": "Breathing exercises for adults with asthma.",
+   "year": "2020",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  "dazzi-2014": {
+   "rec": "PMID 24998511",
+   "verified": "yes",
+   "type": "editorial",
+   "level": 2,
+   "pop": "adults and adolescents",
+   "delivery": "research questions",
+   "dose": "n/a",
+   "check": [
+    "None found a statistically significant increase"
+   ],
+   "finding": "Review of 13 studies: asking about suicide did not raise suicidal ideation and may lower it.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "Does asking about suicide and related behaviours induce suicidal ideation? What is the evidence?",
+   "year": "2014",
+   "pubTypes": [
+    "Editorial",
+    "Comment"
+   ]
+  },
+  "kolasinski-2020": {
+   "rec": "PMID 31908163",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "people with osteoarthritis of the hand, hip or knee",
+   "delivery": "classes and self-management programmes",
+   "dose": "weeks",
+   "check": [
+    "tai chi"
+   ],
+   "finding": "Exercise, self-efficacy and self-management programmes and tai chi strongly recommended for knee and hip osteoarthritis.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "2019 American College of Rheumatology/Arthritis Foundation Guideline for the Management of Osteoarthritis of the Hand, Hip, and Knee.",
+   "year": "2020",
+   "pubTypes": [
+    "Journal Article",
+    "Practice Guideline",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "williams-2020": {
+   "rec": "PMID 32794606",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with chronic pain",
+   "delivery": "therapist CBT",
+   "dose": "courses",
+   "check": [
+    "very small benefit"
+   ],
+   "finding": "75 trials: CBT has very small benefits for pain, disability and distress versus active control; little at follow-up.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v3",
+   "title": "Psychological therapies for the management of chronic pain (excluding headache) in adults.",
+   "year": "2020",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "zwart-1979": {
+   "rec": "PMID 429643",
+   "verified": "record",
+   "type": "rct",
+   "level": 3,
+   "pop": "students with sleep-onset insomnia",
+   "delivery": "instructions",
+   "dose": "weeks",
+   "check": [],
+   "finding": "Stimulus control analysis including a counter-control condition. No abstract in the record: the “counter-control matched stimulus control” claim is NOT confirmed; davies-1986 supports counter-control instead.",
+   "flags": "",
+   "corrected": "v3 stated the finding from a search summary; the record has no abstract",
+   "era": "v3",
+   "title": "Analysis of stimulus control treatment of sleep-onset insomnia.",
+   "year": "1979",
+   "pubTypes": [
+    "Journal Article"
+   ]
+  },
+  "martinginis-2018": {
+   "rec": "PMID 29070812",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "adults with spinal cord injury",
+   "delivery": "self-directed or supervised exercise",
+   "dose": "20–30 min, 2–3 times a week",
+   "check": [
+    "3 times per week"
+   ],
+   "finding": "SCI exercise guideline: aerobic and strength exercise for fitness; 30 min of moderate to vigorous aerobic exercise three times a week for cardiometabolic health.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "Evidence-based scientific exercise guidelines for adults with spinal cord injury: an update and a new guideline.",
+   "year": "2018",
+   "pubTypes": [
+    "Journal Article"
+   ]
+  },
+  "stutz-2019": {
+   "rec": "PMID 30374942",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "healthy adults",
+   "delivery": "single exercise sessions",
+   "dose": "one session",
+   "check": [
+    "do not support the hypothesis that evening exercise negatively affects sleep"
+   ],
+   "finding": "23 studies: evening exercise does not harm sleep; vigorous exercise ending within an hour of bed might.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "Effects of Evening Exercise on Sleep in Healthy Participants: A Systematic Review and Meta-Analysis.",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "poyatos-2017": {
+   "rec": "PMID 28589648",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "pregnant and postpartum women",
+   "delivery": "exercise programmes",
+   "dose": "weeks",
+   "check": [
+    "safe strategy"
+   ],
+   "finding": "Exercise in pregnancy and after birth is safe and lowers postpartum depressive symptoms (0.41; 0.67 for women with symptoms).",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "Effects of exercise-based interventions on postpartum depression: A meta-analysis of randomized controlled trials.",
+   "year": "2017",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review"
+   ]
+  },
+  "acog-804": {
+   "rec": "PMID 32217980",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "pregnant and postpartum women without complications",
+   "delivery": "self-directed activity",
+   "dose": "regular",
+   "check": [
+    "safe and desirable"
+   ],
+   "finding": "Without obstetric or medical complications, physical activity in pregnancy is safe and desirable.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "Physical Activity and Exercise During Pregnancy and the Postpartum Period: ACOG Committee Opinion, Number 804.",
+   "year": "2020",
+   "pubTypes": [
+    "Consensus Statement",
+    "Journal Article",
+    "Practice Guideline"
+   ]
+  },
+  "nhs-safer-sleep": {
+   "rec": "https://www.lullabytrust.org.uk/safer-sleep-advice/",
+   "verified": "partial",
+   "type": "guideline",
+   "level": 4,
+   "pop": "parents of babies",
+   "delivery": "advice",
+   "dose": "n/a",
+   "check": [
+    "clear, flat, firm separate sleep space"
+   ],
+   "finding": "Safest place for a baby to sleep is their own clear, flat, separate sleep space. (The “about 50 times higher risk on a sofa” figure was not found on the fetched page and is dropped.)",
+   "flags": "",
+   "corrected": "v3’s “SIDS risk about 50 times higher” is not on the fetched page; removed",
+   "era": "v3",
+   "title": "Safer sleep overview | The Lullaby Trust",
+   "year": "",
+   "pubTypes": []
+  },
+  "morgenthaler-2007": {
+   "rec": "PMID 18041479",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "people with circadian rhythm sleep disorders, shift work included",
+   "delivery": "clinician",
+   "dose": "n/a",
+   "check": [
+    "timed light exposure"
+   ],
+   "finding": "Practice parameters: planned sleep schedules, timed light exposure and related measures considered for shift work disorder (since revised).",
+   "flags": "C",
+   "corrected": null,
+   "era": "v3",
+   "title": "Practice parameters for the clinical evaluation and treatment of circadian rhythm sleep disorders. An American Academy of Sleep Medicine report.",
+   "year": "2007",
+   "pubTypes": [
+    "Journal Article",
+    "Practice Guideline",
+    "Review"
+   ]
+  },
+  "nice-cg192": {
+   "rec": "https://www.nice.org.uk/guidance/cg192/chapter/Recommendations",
+   "verified": "partial",
+   "type": "guideline",
+   "level": 4,
+   "pop": "women with mild to moderate depression in pregnancy or after birth",
+   "delivery": "facilitated self-help",
+   "dose": "programme",
+   "check": [
+    "consider facilitated self‑help"
+   ],
+   "finding": "For subthreshold, mild or moderate depression after birth, consider facilitated self-help. (The fetched text did not confirm the earlier “exercise can be part of both”.)",
+   "flags": "",
+   "corrected": "narrowed to the confirmed text",
+   "era": "v3",
+   "title": "Recommendations | Antenatal and postnatal mental health: clinical management and service guidance | Guidance | NICE",
+   "year": "",
+   "pubTypes": []
+  },
+  "mccurry-2016": {
+   "rec": "PMID 27213646",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "106 peri- and postmenopausal women with insomnia and hot flashes",
+   "delivery": "telephone CBT-I (coached)",
+   "dose": "8 weeks",
+   "check": [
+    "no between-group differences in frequency of daily hot flashes"
+   ],
+   "finding": "Telephone CBT-I improved insomnia in women with hot flashes; hot flash frequency did not change.",
+   "flags": "",
+   "corrected": "v3 marked it unverified; confirmed",
+   "era": "v3",
+   "title": "Telephone-Based Cognitive Behavioral Therapy for Insomnia in Perimenopausal and Postmenopausal Women With Vasomotor Symptoms: A MsFLASH Randomized Clinical Trial.",
+   "year": "2016",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "stroebe-1999": {
+   "rec": "PMID 10848151",
+   "verified": "yes",
+   "type": "theory",
+   "level": 1,
+   "pop": "bereaved people",
+   "delivery": "n/a",
+   "dose": "n/a",
+   "check": [
+    "oscillation"
+   ],
+   "finding": "Dual process model (theory): healthy grieving oscillates between loss- and restoration-oriented coping, with respite.",
+   "flags": "",
+   "corrected": null,
+   "era": "v3",
+   "title": "The dual process model of coping with bereavement: rationale and description.",
+   "year": "1999",
+   "pubTypes": [
+    "Journal Article"
+   ]
+  },
+  "davies-1986": {
+   "rec": "PMID 3267403",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "34 adults aged 35–78 with sleep-maintenance insomnia",
+   "delivery": "small groups",
+   "dose": "course",
+   "check": [
+    "Countercontrol therapy reduced the sleep complaint"
+   ],
+   "finding": "Counter-control (a calm activity sitting up in bed) cut sleep-maintenance complaints by about 30%; older people benefited as much as younger ones (immediate vs delayed treatment).",
+   "flags": "C",
+   "corrected": null,
+   "era": "v4",
+   "title": "Countercontrol treatment of sleep-maintenance insomnia in relation to age.",
+   "year": "1986",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  "ruggiero-2014": {
+   "rec": "PMID 23411360",
+   "verified": "yes",
+   "type": "systematic-review",
+   "level": 2,
+   "pop": "night-shift workers",
+   "delivery": "planned naps",
+   "dose": "one nap a shift",
+   "check": [
+    "night-shift napping led to decreased sleepiness"
+   ],
+   "finding": "13 small studies: a planned nap on the night shift lowers sleepiness and improves performance despite brief grogginess.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Effects of napping on sleepiness and sleep-related performance deficits in night-shift workers: a systematic review.",
+   "year": "2014",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  "boivin-2002": {
+   "rec": "PMID 12465889",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "15 nurses on permanent nights",
+   "delivery": "bright light at work, dark glasses home",
+   "dose": "shifts over 2 weeks",
+   "check": [
+    "circadian adaptation to night-shift work"
+   ],
+   "finding": "Small field trial: bright light at work plus dark glasses on the way home and a dark day sleep shifted the body clock to nights.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v4",
+   "title": "Circadian adaptation to night-shift work by judicious light and darkness exposure.",
+   "year": "2002",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "dennis-2009": {
+   "rec": "PMID 19147637",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "701 mothers at high risk of postnatal depression",
+   "delivery": "telephone peer support from a trained volunteer mother",
+   "dose": "weeks",
+   "check": [
+    "Telephone based peer support can be effective in preventing postnatal depression"
+   ],
+   "finding": "Multisite RCT: telephone peer support halved postnatal depression at 12 weeks in high-risk mothers.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Effect of peer support on prevention of postnatal depression among high risk women: multisite randomised controlled trial.",
+   "year": "2009",
+   "pubTypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "lee-2018-anger": {
+   "rec": "PMID 29279226",
+   "verified": "yes",
+   "type": "review",
+   "level": 3,
+   "pop": "clinical and non-clinical samples",
+   "delivery": "mostly CBT programmes",
+   "dose": "sessions",
+   "check": [
+    "at least moderate effectiveness"
+   ],
+   "finding": "Review of meta-analyses: CBT-based anger treatments consistently show at least moderate effectiveness.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Anger and aggression treatments: a review of meta-analyses.",
+   "year": "2018",
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  "lichtenthal-2010": {
+   "rec": "PMID 24482856",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "68 bereaved students",
+   "delivery": "self-guided directed writing",
+   "dose": "three 20-min sessions",
+   "check": [
+    "benefit-finding condition appeared particularly efficacious"
+   ],
+   "finding": "Small RCT: directed writing (sense-making, benefit-finding) lowered prolonged grief and depression symptoms at 3 months.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v4",
+   "title": "Effects of directed written disclosure on grief and distress symptoms among bereaved individuals.",
+   "year": "2010",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "guy-2019": {
+   "rec": "PMID 31120836",
+   "verified": "yes",
+   "type": "systematic-review",
+   "level": 3,
+   "pop": "people with chronic pain",
+   "delivery": "taught pacing",
+   "dose": "programme",
+   "check": [
+    "does not support the use of learned pacing to reduce pain severity"
+   ],
+   "finding": "Systematic review of RCTs: learned pacing may reduce fatigue, stiffness and swings in activity, but does not reduce pain severity.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Effectiveness of Pacing as a Learned Strategy for People With Chronic Pain: A Systematic Review.",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  "kahlon-2021": {
+   "rec": "PMID 33620417",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "240 at-risk adults (home meal clients)",
+   "delivery": "calls received from trained lay callers",
+   "dose": "4 weeks",
+   "check": [
+    "Cohen d of 0.48"
+   ],
+   "finding": "RCT: four weeks of empathy-focused phone calls lowered loneliness (d 0.48), depression and anxiety.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Effect of Layperson-Delivered, Empathy-Focused Program of Telephone Calls on Loneliness, Depression, and Anxiety Among Adults During the COVID-19 Pandemic: A Randomized Clinical Trial.",
+   "year": "2021",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "elkins-2025": {
+   "rec": "PMID 41217756",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "250 postmenopausal women with frequent hot flashes",
+   "delivery": "self-administered audio hypnosis",
+   "dose": "6 weeks",
+   "check": [
+    "self-administered hypnosis",
+    "greater for participants in the hypnosis group"
+   ],
+   "finding": "Multicentre RCT: 6 weeks of self-administered hypnosis audio (cooling imagery) improved hot flash scores more than sham white noise.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Self-Administered Hypnosis vs Sham Hypnosis for Hot Flashes: A Randomized Clinical Trial.",
+   "year": "2025",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "ayers-2012": {
+   "rec": "PMID 22336748",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "140 women with problematic hot flushes",
+   "delivery": "group CBT or guided self-help CBT (book)",
+   "dose": "4 weeks",
+   "check": [
+    "group or self-help format is an effective treatment option"
+   ],
+   "finding": "MENOS 2 RCT: group and self-help CBT both reduced the hot flush and night sweat problem rating at 6 and 26 weeks.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Effectiveness of group and self-help cognitive behavior therapy in reducing problematic menopausal hot flushes and night sweats (MENOS 2): a randomized controlled trial.",
+   "year": "2012",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  "mccullough-2006": {
+   "rec": "PMID 17032093",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "304 students hurt by someone",
+   "delivery": "self-guided 20-min writing",
+   "dose": "one session",
+   "check": [
+    "benefit-finding condition became more forgiving"
+   ],
+   "finding": "RCT: 20 minutes writing about any benefits that followed a hurt made people more forgiving than writing about the hurt or a neutral topic.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Writing about the benefits of an interpersonal transgression facilitates forgiveness.",
+   "year": "2006",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  "sio-2009": {
+   "rec": "PMID 19210055",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "lab participants",
+   "delivery": "lab incubation periods",
+   "dose": "minutes",
+   "check": [
+    "low cognitive demand tasks yielded a stronger incubation effect"
+   ],
+   "finding": "Lab meta-analysis: setting a problem aside (incubation) helps solving, more with an easy task in the break.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v4",
+   "title": "Does incubation enhance problem solving? A meta-analytic review.",
+   "year": "2009",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  "randolph-2017": {
+   "rec": "PMID 28302573",
+   "verified": "yes",
+   "type": "rct",
+   "level": 3,
+   "pop": "18 sleep-deprived young women",
+   "delivery": "stair walking",
+   "dose": "10 minutes",
+   "check": [
+    "stair walking has transient energizing effects"
+   ],
+   "finding": "Small crossover trial: 10 minutes of stair walking energised more than a low dose of caffeine.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v4",
+   "title": "Stair walking is more energizing than low dose caffeine in sleep deprived young women.",
+   "year": "2017",
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  "sexton-2019": {
+   "rec": "PMID 30548900",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "older adults with a health condition",
+   "delivery": "seated exercise classes",
+   "dose": "weeks",
+   "check": [
+    "Seated exercise has a positive effect on cognition"
+   ],
+   "finding": "14 RCTs: seated exercise helps cognition, with smaller gains in strength, flexibility, activity, mood and quality of life; not balance.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "To sit or not to sit? A systematic review and meta-analysis of seated exercise for older adults.",
+   "year": "2019",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "nice-ng193": {
+   "rec": "https://www.nice.org.uk/guidance/ng193/chapter/Recommendations",
+   "verified": "yes",
+   "type": "guideline",
+   "level": 4,
+   "pop": "people with chronic primary pain",
+   "delivery": "supervised group exercise; ACT or CBT by professionals",
+   "dose": "programme",
+   "check": [
+    "Offer a supervised group exercise programme",
+    "Consider acceptance and commitment therapy (ACT) or cognitive behavioural therapy (CBT) for pain"
+   ],
+   "finding": "Chronic primary pain: offer supervised group exercise; consider ACT or CBT for pain delivered by trained professionals.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Recommendations | Chronic pain (primary and secondary) in over 16s: assessment of all chronic pain and management of chronic primary pain | Guidance | NICE",
+   "year": "",
+   "pubTypes": []
+  },
+  "karyotaki-2021": {
+   "rec": "PMID 33471111",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with depressive symptoms",
+   "delivery": "guided and unguided internet CBT",
+   "dose": "weeks",
+   "check": [
+    "Unguided iCBT was associated with similar effectiveness among individuals with symptoms of mild/subthreshold depression"
+   ],
+   "finding": "IPD network meta-analysis: unguided internet CBT works about as well as guided for mild or subthreshold depression; guided is better for moderate to severe.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Internet-Based Cognitive Behavioral Therapy for Depression: A Systematic Review and Individual Patient Data Network Meta-analysis.",
+   "year": "2021",
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review",
+    "Network Meta-Analysis"
+   ]
+  },
+  "pauley-2023": {
+   "rec": "PMID 34047264",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with anxiety disorders",
+   "delivery": "guided and unguided digital CBT",
+   "dose": "weeks",
+   "check": [
+    "unguided interventions ( g = 0.64)"
+   ],
+   "finding": "Meta-analysis: digital interventions for anxiety disorders work; unguided (g 0.64) not significantly different from guided (0.84).",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Two decades of digital interventions for anxiety disorders: a systematic review and meta-analysis of treatment effectiveness.",
+   "year": "2023",
+   "pubTypes": [
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article"
+   ]
+  },
+  "gal-2021": {
+   "rec": "PMID 33049431",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "app users",
+   "delivery": "self-guided mindfulness apps",
+   "dose": "weeks",
+   "check": [
+    "uncertain risk of bias"
+   ],
+   "finding": "RCTs of mindfulness apps: small effects on stress, anxiety and depression (g about 0.3); few studies, uncertain risk of bias.",
+   "flags": "C",
+   "corrected": null,
+   "era": "v4",
+   "title": "The efficacy of mindfulness meditation apps in enhancing users' well-being and mental health related outcomes: a meta-analysis of randomized controlled trials.",
+   "year": "2021",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  "zachariae-2016": {
+   "rec": "PMID 26615572",
+   "verified": "yes",
+   "type": "meta-analysis",
+   "level": 4,
+   "pop": "adults with insomnia",
+   "delivery": "internet-delivered CBT-I",
+   "dose": "weeks",
+   "check": [
+    "comparable to those found for face-to-face CBT-I"
+   ],
+   "finding": "11 RCTs: internet CBT-I improves insomnia severity and sleep, comparable to face-to-face; more support, larger effects.",
+   "flags": "",
+   "corrected": null,
+   "era": "v4",
+   "title": "Efficacy of internet-delivered cognitive-behavioral therapy for insomnia - A systematic review and meta-analysis of randomized controlled trials.",
+   "year": "2016",
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "type": "acceptance",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "acceptance",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "acceptance",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "acceptance",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "acceptance",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "affirmations",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "alt-nostril",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "alt-nostril",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "assertive",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "assertive",
+   "family": "connection",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "assertive",
+   "family": "relationships",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "assertive",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "attention-training",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "attention-training",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "attention-training",
+   "family": "rumination",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "autogenic",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "stetter-2002",
+     "level": 1,
+     "flags": "CDO"
+    },
+    {
+     "src": "manzoni-2008",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "autogenic",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "autogenic",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "stetter-2002",
+     "level": 1,
+     "flags": "CDIO"
+    },
+    {
+     "src": "manzoni-2008",
+     "level": 1,
+     "flags": "CDIO"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "connection",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "creativity",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "movement",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "awe-nature",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "connection",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "masi-2011",
+     "level": 2,
+     "flags": "CI"
+    },
+    {
+     "src": "kahlon-2021",
+     "level": 2,
+     "flags": "I"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "energy",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ekers-2014",
+     "level": 1,
+     "flags": "CIP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "hormonal",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ayers-2012",
+     "level": 2,
+     "flags": "I"
+    },
+    {
+     "src": "nice-ng23",
+     "level": 2,
+     "flags": "DI"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "low-mood",
+   "v3": "strong",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "nice-ng222",
+     "level": 3,
+     "flags": "D"
+    },
+    {
+     "src": "ekers-2014",
+     "level": 2,
+     "flags": "CD"
+    },
+    {
+     "src": "karyotaki-2021",
+     "level": 3,
+     "flags": "I"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "meaning",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ekers-2014",
+     "level": 1,
+     "flags": "CIP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "behavioural-activation",
+   "family": "movement",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ekers-2014",
+     "level": 1,
+     "flags": "CIP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "body-appreciation",
+   "family": "body",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "body-appreciation",
+   "family": "movement",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "body-appreciation",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "body-scan",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "body-scan",
+   "family": "body",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "hilton-2017",
+     "level": 1,
+     "flags": "CDIO"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "body-scan",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "body-scan",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "body-scan",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "goyal-2014",
+     "level": 1,
+     "flags": "DIO"
+    },
+    {
+     "src": "gal-2021",
+     "level": 2,
+     "flags": "CI"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "box-breathing",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "balban-2023",
+     "level": 2,
+     "flags": "I"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "box-breathing",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "box-breathing",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "balban-2023",
+     "level": 2,
+     "flags": "I"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "breath-awareness",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "goyal-2014",
+     "level": 1,
+     "flags": "DIO"
+    },
+    {
+     "src": "gal-2021",
+     "level": 2,
+     "flags": "CI"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "breath-awareness",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "breath-awareness",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "breath-awareness",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "breath-awareness",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "goyal-2014",
+     "level": 1,
+     "flags": "DIO"
+    },
+    {
+     "src": "gal-2021",
+     "level": 2,
+     "flags": "CI"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "anger",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "saini-2009",
+     "level": 2,
+     "flags": "DI"
+    },
+    {
+     "src": "lee-2018-anger",
+     "level": 1,
+     "flags": "DI"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "pauley-2023",
+     "level": 3,
+     "flags": "I"
+    },
+    {
+     "src": "carpenter-2018",
+     "level": 2,
+     "flags": "DI"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "connection",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "masi-2011",
+     "level": 2,
+     "flags": "CD"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "hormonal",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ayers-2012",
+     "level": 2,
+     "flags": "I"
+    },
+    {
+     "src": "nams-2023",
+     "level": 2,
+     "flags": "DI"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "karyotaki-2021",
+     "level": 3,
+     "flags": "I"
+    },
+    {
+     "src": "nice-ng222",
+     "level": 2,
+     "flags": "DI"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "rumination",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "karyotaki-2021",
+     "level": 2,
+     "flags": "IP"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "self-worth",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "karyotaki-2021",
+     "level": 2,
+     "flags": "IP"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "zachariae-2016",
+     "level": 3,
+     "flags": "I"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-restructuring",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "karyotaki-2021",
+     "level": 2,
+     "flags": "IP"
+    }
+   ],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "cognitive-shuffle",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "creative",
+   "family": "creativity",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "creative",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "cyclic-sigh",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "cyclic-sigh",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "balban-2023",
+     "level": 2,
+     "flags": "I"
+    },
+    {
+     "src": "fincham-2023",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "cyclic-sigh",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "balban-2023",
+     "level": 3,
+     "flags": ""
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "hormonal",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "rumination",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "defusion",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 4,
+   "note": ""
+  },
+  {
+   "type": "emotion-labelling",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "emotion-labelling",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "emotion-labelling",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "emotion-labelling",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "emotion-labelling",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "forgiveness",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "forgiveness",
+   "family": "hurt",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "wade-2014",
+     "level": 2,
+     "flags": "DO"
+    },
+    {
+     "src": "mccullough-2006",
+     "level": 2,
+     "flags": "I"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "forgiveness",
+   "family": "relationships",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "wade-2014",
+     "level": 1,
+     "flags": "DIO"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "four-seven-eight",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "four-seven-eight",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "future-self",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "future-self",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "future-self",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "gazing",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "gazing",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "gratitude",
+   "family": "connection",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "gratitude",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "gratitude",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "grounding",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "grounding",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "grounding",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "grounding",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "grounding",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "humming",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "humming",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "humming",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "imagery",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 14,
+   "note": ""
+  },
+  {
+   "type": "imagery",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 14,
+   "note": ""
+  },
+  {
+   "type": "imagery",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 14,
+   "note": ""
+  },
+  {
+   "type": "intention",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "intention",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "intention",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "gollwitzer-2006",
+     "level": 2,
+     "flags": "I"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "intention",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "intention",
+   "family": "movement",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "gollwitzer-2006",
+     "level": 2,
+     "flags": ""
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "journaling",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "journaling",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "journaling",
+   "family": "hurt",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "journaling",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "journaling",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "journaling",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 10,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "connection",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "hurt",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "kirby-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "relationships",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "loving-kindness",
+   "family": "self-worth",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "kirby-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "mantra",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "mantra",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "mantra",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 7,
+   "note": ""
+  },
+  {
+   "type": "microbreak",
+   "family": "creativity",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "microbreak",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "microbreak",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "microbreak",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "mindful-eating",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "gal-2021",
+     "level": 3,
+     "flags": "C"
+    },
+    {
+     "src": "goyal-2014",
+     "level": 2,
+     "flags": "DO"
+    }
+   ],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "body",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "hilton-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 18,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "creativity",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "gal-2021",
+     "level": 3,
+     "flags": "C"
+    },
+    {
+     "src": "goyal-2014",
+     "level": 2,
+     "flags": "DO"
+    }
+   ],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "rumination",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "gal-2021",
+     "level": 2,
+     "flags": "CI"
+    }
+   ],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "rusch-2019",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "mindfulness",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "gal-2021",
+     "level": 3,
+     "flags": "C"
+    },
+    {
+     "src": "goyal-2014",
+     "level": 2,
+     "flags": "DO"
+    }
+   ],
+   "rows": 17,
+   "note": ""
+  },
+  {
+   "type": "morning-light",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "morning-light",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "auger-2015",
+     "level": 2,
+     "flags": "IP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "noetel-2024",
+     "level": 1,
+     "flags": "COP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "body",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "creativity",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "energy",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "puetz-2006",
+     "level": 2,
+     "flags": "CO"
+    },
+    {
+     "src": "randolph-2017",
+     "level": 1,
+     "flags": "CP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "noetel-2024",
+     "level": 2,
+     "flags": "CO"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "movement",
+   "v3": "strong",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "martinginis-2018",
+     "level": 2,
+     "flags": "OP"
+    },
+    {
+     "src": "acog-804",
+     "level": 2,
+     "flags": "OP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "movement",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "noetel-2024",
+     "level": 1,
+     "flags": "COP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "pain-reappraisal",
+   "family": "body",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "paradoxical",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "aasm-2006",
+     "level": 2,
+     "flags": "CD"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "pmr",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "pmr",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "manzoni-2008",
+     "level": 2,
+     "flags": "CD"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "pmr",
+   "family": "body",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "manzoni-2008",
+     "level": 1,
+     "flags": "CDIP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "pmr",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "aasm-2021",
+     "level": 3,
+     "flags": "D"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "pmr",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "manzoni-2008",
+     "level": 1,
+     "flags": "CDI"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "prayer",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 18,
+   "note": ""
+  },
+  {
+   "type": "prayer",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 18,
+   "note": ""
+  },
+  {
+   "type": "prayer",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 18,
+   "note": ""
+  },
+  {
+   "type": "problem-solving",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "cuijpers-pst-2018",
+     "level": 2,
+     "flags": "DP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "problem-solving",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "problem-solving",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "cuijpers-pst-2018",
+     "level": 3,
+     "flags": "D"
+    },
+    {
+     "src": "nice-ng222",
+     "level": 3,
+     "flags": "D"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "problem-solving",
+   "family": "relationships",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "problem-solving",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "cuijpers-pst-2018",
+     "level": 2,
+     "flags": "DP"
+    }
+   ],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "reflection",
+   "family": "awareness",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 9,
+   "note": ""
+  },
+  {
+   "type": "reflection",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 9,
+   "note": ""
+  },
+  {
+   "type": "relaxation",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "manzoni-2008",
+     "level": 2,
+     "flags": "CD"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "relaxation",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "aasm-2021",
+     "level": 3,
+     "flags": "D"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "relaxation",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "manzoni-2008",
+     "level": 1,
+     "flags": "CDI"
+    }
+   ],
+   "rows": 8,
+   "note": ""
+  },
+  {
+   "type": "savouring",
+   "family": "connection",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "savouring",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "savouring",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ferrari-2019",
+     "level": 2,
+     "flags": ""
+    },
+    {
+     "src": "kirby-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "grief",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "hormonal",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "hurt",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ferrari-2019",
+     "level": 2,
+     "flags": ""
+    },
+    {
+     "src": "kirby-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "self-worth",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ferrari-2019",
+     "level": 2,
+     "flags": ""
+    },
+    {
+     "src": "kirby-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-compassion",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "ferrari-2019",
+     "level": 2,
+     "flags": ""
+    },
+    {
+     "src": "kirby-2017",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "self-hypnosis",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "self-hypnosis",
+   "family": "hormonal",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "self-hypnosis",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "self-hypnosis",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "self-hypnosis",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 6,
+   "note": ""
+  },
+  {
+   "type": "sleep-hygiene",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "sleep-hygiene",
+   "family": "hormonal",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "sleep-hygiene",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "anger",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "balban-2023",
+     "level": 2,
+     "flags": "I"
+    },
+    {
+     "src": "fincham-2023",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "body",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "relationships",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "sleep",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "aasm-2021",
+     "level": 2,
+     "flags": "DI"
+    }
+   ],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "slow-breathing",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "balban-2023",
+     "level": 2,
+     "flags": "I"
+    },
+    {
+     "src": "fincham-2023",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 23,
+   "note": ""
+  },
+  {
+   "type": "stimulus-control",
+   "family": "hormonal",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "mccurry-2016",
+     "level": 1,
+     "flags": "DI"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "stimulus-control",
+   "family": "sleep",
+   "v3": "strong",
+   "v4": "moderate",
+   "trail": [
+    {
+     "src": "aasm-2021",
+     "level": 3,
+     "flags": "D"
+    },
+    {
+     "src": "zachariae-2016",
+     "level": 3,
+     "flags": "I"
+    }
+   ],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "strengths",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "strengths",
+   "family": "self-worth",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "three-good-things",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "three-good-things",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 5,
+   "note": ""
+  },
+  {
+   "type": "values",
+   "family": "low-mood",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "values",
+   "family": "meaning",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "values",
+   "family": "movement",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "values",
+   "family": "rumination",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "walking-meditation",
+   "family": "fog",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "walking-meditation",
+   "family": "movement",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "walking-meditation",
+   "family": "rumination",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "walking-meditation",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "wind-down",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "wind-down",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 2,
+   "note": ""
+  },
+  {
+   "type": "worry-postponement",
+   "family": "anxiety",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "worry-postponement",
+   "family": "rumination",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "worry-postponement",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "worry-postponement",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "yoga-nidra",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "yoga-nidra",
+   "family": "stress",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 1,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "anxiety",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "noetel-2024",
+     "level": 1,
+     "flags": "CDOP"
+    }
+   ],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "body",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "kolasinski-2020",
+     "level": 2,
+     "flags": "DP"
+    }
+   ],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "energy",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "low-mood",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "noetel-2024",
+     "level": 1,
+     "flags": "CDO"
+    }
+   ],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "movement",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "kolasinski-2020",
+     "level": 2,
+     "flags": "DP"
+    }
+   ],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "sleep",
+   "v3": "emerging",
+   "v4": "emerging",
+   "trail": [],
+   "rows": 3,
+   "note": ""
+  },
+  {
+   "type": "yoga-taichi",
+   "family": "stress",
+   "v3": "moderate",
+   "v4": "emerging",
+   "trail": [
+    {
+     "src": "noetel-2024",
+     "level": 1,
+     "flags": "CDOP"
+    }
+   ],
+   "rows": 3,
+   "note": ""
+  }
+ ],
+ "proposals": [
+  {
+   "id": "PR-seated-move",
+   "grade": {
+    "grade": "moderate",
+    "level": 3,
+    "best": "martinginis-2018",
+    "trail": [
+     {
+      "src": "martinginis-2018",
+      "level": 3,
+      "flags": "O"
+     },
+     {
+      "src": "sexton-2019",
+      "level": 3,
+      "flags": "D"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-counter-control",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "davies-1986",
+    "trail": [
+     {
+      "src": "davies-1986",
+      "level": 2,
+      "flags": "C"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-shift-nap",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "ruggiero-2014",
+    "trail": [
+     {
+      "src": "ruggiero-2014",
+      "level": 2,
+      "flags": ""
+     },
+     {
+      "src": "morgenthaler-2007",
+      "level": 2,
+      "flags": "CI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-shift-light",
+   "grade": {
+    "grade": "moderate",
+    "level": 3,
+    "best": "morgenthaler-2007",
+    "trail": [
+     {
+      "src": "boivin-2002",
+      "level": 1,
+      "flags": "CS"
+     },
+     {
+      "src": "morgenthaler-2007",
+      "level": 3,
+      "flags": "C"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-feed-calm",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "nice-cg192",
+    "trail": [
+     {
+      "src": "balban-2023",
+      "level": 1,
+      "flags": "IP"
+     },
+     {
+      "src": "nice-cg192",
+      "level": 2,
+      "flags": "DI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-ask-help",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "dennis-2009",
+    "trail": [
+     {
+      "src": "dennis-2009",
+      "level": 2,
+      "flags": "I"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-time-out",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "saini-2009",
+    "trail": [
+     {
+      "src": "saini-2009",
+      "level": 2,
+      "flags": "DI"
+     },
+     {
+      "src": "lee-2018-anger",
+      "level": 1,
+      "flags": "DI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-bonds",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "lichtenthal-2010",
+    "trail": [
+     {
+      "src": "lichtenthal-2010",
+      "level": 2,
+      "flags": "C"
+     },
+     {
+      "src": "frattaroli-2006",
+      "level": 2,
+      "flags": "IP"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-restore",
+   "grade": {
+    "grade": "emerging",
+    "level": 1,
+    "best": "stroebe-1999",
+    "trail": [
+     {
+      "src": "stroebe-1999",
+      "level": 1,
+      "flags": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-pacing",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "guy-2019",
+    "trail": [
+     {
+      "src": "guy-2019",
+      "level": 2,
+      "flags": "D"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-contact",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "kahlon-2021",
+    "trail": [
+     {
+      "src": "kahlon-2021",
+      "level": 2,
+      "flags": "I"
+     },
+     {
+      "src": "masi-2011",
+      "level": 2,
+      "flags": "CI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-flush-hypnosis",
+   "grade": {
+    "grade": "moderate",
+    "level": 3,
+    "best": "elkins-2025",
+    "trail": [
+     {
+      "src": "elkins-2025",
+      "level": 3,
+      "flags": ""
+     },
+     {
+      "src": "elkins-2013",
+      "level": 2,
+      "flags": "D"
+     },
+     {
+      "src": "nams-2023",
+      "level": 3,
+      "flags": "I"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-flush-cbt",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "ayers-2012",
+    "trail": [
+     {
+      "src": "ayers-2012",
+      "level": 2,
+      "flags": "I"
+     },
+     {
+      "src": "nice-ng23",
+      "level": 2,
+      "flags": "DI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-benefit-writing",
+   "grade": {
+    "grade": "moderate",
+    "level": 3,
+    "best": "mccullough-2006",
+    "trail": [
+     {
+      "src": "mccullough-2006",
+      "level": 3,
+      "flags": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-incubate",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "sio-2009",
+    "trail": [
+     {
+      "src": "sio-2009",
+      "level": 2,
+      "flags": "CL"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-stairs",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "randolph-2017",
+    "trail": [
+     {
+      "src": "randolph-2017",
+      "level": 2,
+      "flags": "C"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-repair",
+   "grade": {
+    "grade": "emerging",
+    "level": 2,
+    "best": "hawkins-2008",
+    "trail": [
+     {
+      "src": "hawkins-2008",
+      "level": 2,
+      "flags": "DI"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PR-setback-plan",
+   "grade": {
+    "grade": "emerging",
+    "level": 1,
+    "best": null,
+    "trail": []
+   }
+  }
+ ]
+}
