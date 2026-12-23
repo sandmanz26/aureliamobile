@@ -1407,6 +1407,11 @@ export function SimulationBoardPage() {
                 <FlaskConical size={13} aria-hidden="true" /> 9c · AI personas
               </Link>
             )}
+            {RELEASES.sim9d && (
+              <Link to="/admin/simulation/9d" data-sim9d-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
+                <FlaskConical size={13} aria-hidden="true" /> 9d · prompt-v3
+              </Link>
+            )}
           </div>
         }
       />

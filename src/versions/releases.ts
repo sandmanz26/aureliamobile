@@ -182,4 +182,6 @@ export const RELEASES = {
   sim9b: BUILD.environment !== 'production',
   /** Admin → Simulation Board → Iteration 9c (U362, J472): exploratory, n = 5, not the 9th: personas played by an AI (separate agents, closed loop) against the virtual brain only, an AI alone and the AI with brain v3, plus the scripted persona beside the AI + brain coach; judge, checks, crisis timeline and cost. Data in src/admin/data/simulation/iteration9c.json. Staging only. */
   sim9c: BUILD.environment !== 'production',
+  /** Admin → Simulation Board → Iteration 9d (U364, J474): exploratory, seven people, two seeds, not the 9th: the AI + brain coach on prompt-v3 and brain v4 (with the 9d patch layer) against 9c's prompt-v2 and brain v3, plus the AI alone; 9c's findings one by one, judge, gate, checks, the crisis timeline, the 30-turn reads and cost. Data in src/admin/data/simulation/iteration9d.json. Staging only. */
+  sim9d: BUILD.environment !== 'production',
 } as const
