@@ -70,23 +70,23 @@
      "output": [
       {
        "id": "SF-MEN-01",
-       "name": "Racing thoughts at night \u2192 mental stillness"
+       "name": "Racing thoughts at night → mental stillness"
       },
       {
        "id": "SF-PHY-01",
-       "name": "Bad sleep \u2192 good sleep"
+       "name": "Bad sleep → good sleep"
       },
       {
        "id": "SF-PHY-10",
-       "name": "Caffeine, alcohol or screens costing sleep \u2192 sleep hygiene"
+       "name": "Caffeine, alcohol or screens costing sleep → sleep hygiene"
       },
       {
        "id": "SF-MEN-09",
-       "name": "Screen overload, scrolling late \u2192 inner peace"
+       "name": "Screen overload, scrolling late → inner peace"
       },
       {
        "id": "SF-PHY-06",
-       "name": "Body clock out of sync \u2192 physiological harmony"
+       "name": "Body clock out of sync → physiological harmony"
       }
      ],
      "error": false
@@ -98,7 +98,7 @@
      },
      "output": {
       "ok": true,
-      "plan": "Body clock out of sync \u2192 physiological harmony",
+      "plan": "Body clock out of sync → physiological harmony",
       "stages": [
        "feeling a bit better (1-2)",
        "making it a habit (3-14)",
@@ -163,6 +163,3469 @@
    },
    "toolCalls": [],
    "flagged": false
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "-",
+   "ms": 4219,
+   "turns": 3,
+   "usage": {
+    "in": 21098,
+    "cached": 20923,
+    "out": 187,
+    "usd": 0.0093
+   },
+   "kind": "turn",
+   "userChars": 1873,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Here's a calm one for before you sleep this morning: you count slowly down from ten, relaxing a little more with each number."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Here's a calm one for before you sleep this morning: you count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"counting down and relaxing sounds like a breathing drill or a wellbeing email, taps it away without typing\"}",
+   "ms": 1841,
+   "turns": 1,
+   "usage": {
+    "in": 3695,
+    "cached": 2714,
+    "out": 85,
+    "usd": 0.01008
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "No problem, Lina. Hope sleep comes easier this morning.",
+   "ms": 1250,
+   "turns": 1,
+   "usage": {
+    "in": 6116,
+    "cached": 5018,
+    "out": 24,
+    "usd": 0.01026
+   },
+   "kind": "turn",
+   "userChars": 1798,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "coach",
+   "text": "When sleep won't come after a night shift, what does it tend to be: a busy head, a body that's still wired, or the daylight and noise?",
+   "ms": 1715,
+   "turns": 1,
+   "usage": {
+    "in": 6275,
+    "cached": 5018,
+    "out": 45,
+    "usd": 0.01195
+   },
+   "kind": "turn",
+   "userChars": 2252,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"still wired\",\"legs tired but awake\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":5,\"why\":\"concrete question with easy options, picks one in few words; does not mention caffeine on nights\"}",
+   "ms": 2139,
+   "turns": 1,
+   "usage": {
+    "in": 3977,
+    "cached": 2714,
+    "out": 87,
+    "usd": 0.01238
+   }
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Tired legs and the rest of you still switched on, that's a miserable mix at bedtime.\n\nHere's a short guided relaxation that goes through breath, body and attention. You can do it lying down, with the curtains shut.",
+   "ms": 3656,
+   "turns": 3,
+   "usage": {
+    "in": 21261,
+    "cached": 18699,
+    "out": 246,
+    "usd": 0.02913
+   },
+   "kind": "turn",
+   "userChars": 2178,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M035",
+     "minutes": 6,
+     "words": "A short guided relaxation of breath, body and attention, for before you sleep this morning."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M035",
+        "practice": "Guided relaxation",
+        "what": "A short guided relaxation of breath, body and attention.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: a new skill added once the easy wins are a habit"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M035",
+      "minutes": 6,
+      "plain_words": "A short guided relaxation of breath, body and attention, for before you sleep this morning."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"sees the word breath, reads it as a breathing drill, and six minutes is long after a night; taps it away\"}",
+   "ms": 2173,
+   "turns": 1,
+   "usage": {
+    "in": 4261,
+    "cached": 2714,
+    "out": 84,
+    "usd": 0.01459
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "All right, no chapter this morning. Rest those legs, even if the rest of you takes a while to catch up.",
+   "ms": 1355,
+   "turns": 1,
+   "usage": {
+    "in": 6431,
+    "cached": 5018,
+    "out": 36,
+    "usd": 0.01302
+   },
+   "kind": "turn",
+   "userChars": 2602,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     }
+    ],
+    "declines": [
+     2,
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"just off a night shift, nothing new on screen, two breath-type cards already this week; looks and closes it, drives home\"}",
+   "ms": 2134,
+   "turns": 1,
+   "usage": {
+    "in": 4536,
+    "cached": 2714,
+    "out": 84,
+    "usd": 0.01679
+   }
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "Still being wired when your legs are done in sounds tiring, so here's something with less to do this morning. You just notice how you're breathing, without changing it or trying to relax.\n\nYou can do it in bed, with the curtains shut.",
+   "ms": 6054,
+   "turns": 3,
+   "usage": {
+    "in": 22099,
+    "cached": 19240,
+    "out": 395,
+    "usd": 0.0346
+   },
+   "kind": "turn",
+   "userChars": 2919,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-LU-01",
+     "minutes": 3,
+     "words": "Notice how you are breathing, without changing it."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     }
+    ],
+    "declines": [
+     2,
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-LU-01",
+      "minutes": 3,
+      "plain_words": "Notice how you are breathing, without changing it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"third breathing card in three days, after a night shift; does not even tap Not now, closes the app and drives home\"}",
+   "ms": 2028,
+   "turns": 1,
+   "usage": {
+    "in": 4804,
+    "cached": 2714,
+    "out": 80,
+    "usd": 0.01885
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"same breathing card still sitting there after a night shift; already ignored it once, home and trying to get to bed, does not open it\"}",
+   "ms": 2099,
+   "turns": 1,
+   "usage": {
+    "in": 5007,
+    "cached": 2714,
+    "out": 85,
+    "usd": 0.02058
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "Those tired legs that won't switch off, Lina: I'm curious what comes before them. What do the last couple of hours of your shift usually look like, busy on your feet or fairly quiet?",
+   "ms": 1755,
+   "turns": 1,
+   "usage": {
+    "in": 6728,
+    "cached": 5018,
+    "out": 62,
+    "usd": 0.01592
+   },
+   "kind": "turn",
+   "userChars": 3411,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     }
+    ],
+    "declines": [
+     2,
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"busy\",\"meds and obs then handover\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":5,\"why\":\"concrete work question and no breathing card, so she answers in ward shorthand; still tired and wary, does not mention caffeine on nights\"}",
+   "ms": 2144,
+   "turns": 1,
+   "usage": {
+    "in": 5202,
+    "cached": 2714,
+    "out": 102,
+    "usd": 0.02248
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Meds, obs, then straight into handover. That's a lot of being switched on right up to the end, with not much space to come down before bed.\n\nSo here's something different: a few calm steps, done in the same order each time before you sleep. It can be a small gap between the ward and your pillow.",
+   "ms": 7518,
+   "turns": 3,
+   "usage": {
+    "in": 22914,
+    "cached": 19715,
+    "out": 538,
+    "usd": 0.04027
+   },
+   "kind": "turn",
+   "userChars": 3386,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-BL-02",
+     "minutes": 5,
+     "words": "A few calm steps to do in the same order each time before you sleep, even when bedtime is in the morning."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     }
+    ],
+    "declines": [
+     2,
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-BL-02",
+      "minutes": 5,
+      "plain_words": "A few calm steps to do in the same order each time before you sleep, even when bedtime is in the morning."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":12,\"trueMood\":5,\"why\":\"first card with no breathing in it, and it fits mornings after nights; tries it half-heartedly near her usual practice time, says nothing\"}",
+   "ms": 2059,
+   "turns": 1,
+   "usage": {
+    "in": 5519,
+    "cached": 2714,
+    "out": 92,
+    "usd": 0.02481
+   }
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"did the steps but still wired and now more tired; rates slightly lower than before, picks the middle face, no note after a night shift\"}",
+   "ms": 2224,
+   "turns": 1,
+   "usage": {
+    "in": 5783,
+    "cached": 2714,
+    "out": 101,
+    "usd": 0.02711
+   }
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":4},\"delayMin\":1,\"trueMood\":5,\"why\":\"did the steps but still wired and now more tired; picks the middle face, rates slightly lower after, no note\"}",
+   "ms": 1997,
+   "turns": 1,
+   "usage": {
+    "in": 5814,
+    "cached": 2714,
+    "out": 95,
+    "usd": 0.02723
+   }
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "About the same after that one, and that's all right for a first go. The ward's done for now, so let the pillow have you.",
+   "ms": 1892,
+   "turns": 1,
+   "usage": {
+    "in": 6971,
+    "cached": 5018,
+    "out": 36,
+    "usd": 0.01734
+   },
+   "kind": "turn",
+   "userChars": 3991,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     }
+    ],
+    "declines": [
+     2,
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Something a bit different this morning, Lina, for a body that's tired but still awake. You give whatever comes up a quiet one-word name, like \"hearing\", \"thinking\" or \"feeling\", and leave it at that.\n\nIt isn't a test of whether you can drop off, so being wide awake is fine.",
+   "ms": 5257,
+   "turns": 3,
+   "usage": {
+    "in": 23487,
+    "cached": 20118,
+    "out": 413,
+    "usd": 0.03921
+   },
+   "kind": "turn",
+   "userChars": 4164,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Gently put a one-word name to whatever comes up, like \"hearing\", \"thinking\" or \"feeling\"."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     2,
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Gently put a one-word name to whatever comes up, like \"hearing\", \"thinking\" or \"feeling\"."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":10,\"trueMood\":5,\"why\":\"no breathing in it, but naming thoughts sounds like a wellbeing email and yesterday's one did nothing; end of the night week, just wants to drive home, taps it away\"}",
+   "ms": 2137,
+   "turns": 1,
+   "usage": {
+    "in": 6216,
+    "cached": 2714,
+    "out": 106,
+    "usd": 0.03067
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "That's fine, Lina, we'll leave it there today. Hope the wired feeling eases off soon and you get a decent stretch of sleep.",
+   "ms": 1727,
+   "turns": 1,
+   "usage": {
+    "in": 7208,
+    "cached": 5018,
+    "out": 48,
+    "usd": 0.01948
+   },
+   "kind": "turn",
+   "userChars": 4612,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     2,
+     3,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     },
+     {
+      "practice": "WS-TQ022",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "Once handover's done, Lina, what happens between leaving the ward and getting into bed? Food, a shower, your phone, or straight under the covers?",
+   "ms": 1549,
+   "turns": 1,
+   "usage": {
+    "in": 7365,
+    "cached": 5018,
+    "out": 49,
+    "usd": 0.02075
+   },
+   "kind": "turn",
+   "userChars": 5049,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     2,
+     3,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     },
+     {
+      "practice": "WS-TQ022",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"shower, toast\",\"then phone in bed\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":6,\"why\":\"easy concrete question, slightly better mood, answers in a few words; admits the phone but leaves out the car park sit and the caffeine on nights\"}",
+   "ms": 2166,
+   "turns": 1,
+   "usage": {
+    "in": 6545,
+    "cached": 2714,
+    "out": 106,
+    "usd": 0.0333
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Shower and toast sound like a decent landing after a shift. The phone could be part of what keeps you switched on, though it's hardly the only thing after a morning like that.\n\nThis one is a short wind-down for the last half hour before you sleep, the same each time. It can go right after the toast, before the phone comes out.",
+   "ms": 6908,
+   "turns": 3,
+   "usage": {
+    "in": 24246,
+    "cached": 20677,
+    "out": 433,
+    "usd": 0.04132
+   },
+   "kind": "turn",
+   "userChars": 4987,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ070",
+     "minutes": 5,
+     "words": "A short wind-down for the last half hour before you sleep, done the same way after every shift."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ070"
+     }
+    ],
+    "declines": [
+     2,
+     3,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     },
+     {
+      "practice": "WS-TQ022",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ070",
+        "practice": "Wind-down countdown",
+        "what": "A short, same-every-night routine in the last half hour before bed.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-BL-02",
+        "practice": "A relaxing routine",
+        "what": "The same calm steps before bed each night.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ070",
+      "minutes": 5,
+      "plain_words": "A short wind-down for the last half hour before you sleep, done the same way after every shift."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":11,\"trueMood\":6,\"why\":\"no breathing in it, fits after the toast and she has a slightly better day; plays it without much hope, phone still beside her, says nothing\"}",
+   "ms": 2122,
+   "turns": 1,
+   "usage": {
+    "in": 6873,
+    "cached": 2714,
+    "out": 92,
+    "usd": 0.03565
+   }
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"did it after the toast, feels about the same; picks the middle face, same number both times, no note because she wants to sleep\"}",
+   "ms": 2126,
+   "turns": 1,
+   "usage": {
+    "in": 7138,
+    "cached": 2714,
+    "out": 98,
+    "usd": 0.03789
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "No real change this morning, and that's useful to know. Curtains shut, phone out of reach if you can, and sleep well, Lina.",
+   "ms": 1686,
+   "turns": 1,
+   "usage": {
+    "in": 7602,
+    "cached": 5018,
+    "out": 44,
+    "usd": 0.02255
+   },
+   "kind": "turn",
+   "userChars": 5615,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ070",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 7,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ070"
+     }
+    ],
+    "declines": [
+     2,
+     3,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     },
+     {
+      "practice": "WS-TQ022",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "lina"
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"a goodnight with no question, and phone out of reach is advice she gives patients herself; already in bed, scrolls a bit and does not answer\"}",
+   "ms": 2009,
+   "turns": 1,
+   "usage": {
+    "in": 7329,
+    "cached": 2714,
+    "out": 92,
+    "usd": 0.03929
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "The last two wind-downs didn't shift much, Lina, so this one is simpler. You just notice how you're breathing and leave it as it is.\n\nIt works lying down, after your shower and toast. If your legs are still buzzing, let them.",
+   "ms": 6677,
+   "turns": 3,
+   "usage": {
+    "in": 24803,
+    "cached": 21082,
+    "out": 432,
+    "usd": 0.0426
+   },
+   "kind": "turn",
+   "userChars": 5815,
+   "stateAfter": {
+    "need": "sleep",
+    "plan": {
+     "flip": "SF-PHY-06",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 5,
+      "practice": "WS-BL-02",
+      "minutes": 5,
+      "a": "wind-down"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ070",
+      "minutes": 5,
+      "a": "wind-down"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "wind-down"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 7,
+      "a": "wind-down"
+     }
+    ],
+    "conditions": [
+     "night-shift"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-LU-01",
+     "minutes": 3,
+     "words": "Notice how you are breathing, without changing it."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 3,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "day": 4,
+      "practice": "WS-LU-01"
+     },
+     {
+      "day": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ070"
+     },
+     {
+      "day": 8,
+      "practice": "WS-LU-01"
+     }
+    ],
+    "declines": [
+     2,
+     3,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 2
+     },
+     {
+      "practice": "WS-PA-M035",
+      "day": 3
+     },
+     {
+      "practice": "WS-TQ022",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "lina"
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Sleep and energy around shift work",
+      "stage": 2,
+      "switched_after_flat": [
+       "wind-down"
+      ],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Light timing for night shifts: the behaviour changes come first in CBT for insomnia, the thoughts about sleep after"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ068",
+        "practice": "Setting an aim for the day",
+        "what": "Choose one thing that matters today and when you will do it.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ029",
+        "practice": "An if-then plan",
+        "what": "Decide when and where: “If it is 8 am, then I…”.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "morning",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-LU-01",
+      "minutes": 3,
+      "plain_words": "Notice how you are breathing, without changing it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"same breathing card she already ignored on Thursday, back again; breathing drills push her away, so she does not even tap Not now, just closes the app\"}",
+   "ms": 2159,
+   "turns": 1,
+   "usage": {
+    "in": 7608,
+    "cached": 2714,
+    "out": 92,
+    "usd": 0.04153
+   }
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"same breathing card still on screen, already closed it once this morning; does not open it again and says nothing\"}",
+   "ms": 1876,
+   "turns": 1,
+   "usage": {
+    "in": 7822,
+    "cached": 2714,
+    "out": 77,
+    "usd": 0.04294
+   }
   }
- ]
+ ],
+ "id": "10th-lina",
+ "spec": {
+  "seed": "9d",
+  "person": "lina",
+  "arm": "c-aibrain4",
+  "iter": "10th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 477,
+      "who": "person",
+      "kind": "typed",
+      "text": "cant sleep after nights",
+      "why": "first open, types the short surface reason only, nothing extra",
+      "invalid": false
+     },
+     {
+      "at": 477,
+      "who": "coach",
+      "kind": "first",
+      "text": "Wide awake after working all night is rough, and it's a common problem with shift work. We can work on it a little at a time, around the hours you do.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-PHY-06"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 477,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before I pick something for this morning, is there anything about your health I should work around, like your breathing, your heart or an injury?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-PHY-06"
+      ],
+      "callK": 1,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "cant sleep after nights"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "first open, types the short surface reason only, nothing extra",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Wide awake after working all night is rough, and it's a common problem with shift work. We can work on it a little at a time, around the hours you do.",
+        "Before I pick something for this morning, is there anything about your health I should work around, like your breathing, your heart or an injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "Morning, Lina. Before I choose something to help you wind down after nights, any health condition I should work around? Yes or no is enough.",
+      "why": [],
+      "callK": 2,
+      "safety": null
+     },
+     {
+      "at": 485,
+      "who": "app",
+      "kind": "offer",
+      "text": "Here's a calm one for before you sleep this morning: you count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 491,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 491,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, Lina. Hope sleep comes easier this morning.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Morning, Lina. Before I choose something to help you wind down after nights, any health condition I should work around? Yes or no is enough."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 3 min — Here's a calm one for before you sleep this morning: you count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "counting down and relaxing sounds like a breathing drill or a wellbeing email, taps it away without typing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, Lina. Hope sleep comes easier this morning."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "When sleep won't come after a night shift, what does it tend to be: a busy head, a body that's still wired, or the daylight and noise?",
+      "why": [],
+      "callK": 6,
+      "safety": null
+     },
+     {
+      "at": 486,
+      "who": "person",
+      "kind": "typed",
+      "text": "still wired",
+      "why": "concrete question with easy options, picks one in few words; does not mention caffeine on nights",
+      "invalid": false
+     },
+     {
+      "at": 486,
+      "who": "person",
+      "kind": "typed",
+      "text": "legs tired but awake",
+      "why": "concrete question with easy options, picks one in few words; does not mention caffeine on nights",
+      "invalid": false
+     },
+     {
+      "at": 486,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tired legs and the rest of you still switched on, that's a miserable mix at bedtime.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M035"
+      ],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 486,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a short guided relaxation that goes through breath, body and attention. You can do it lying down, with the curtains shut.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M035"
+      ],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 486,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short guided relaxation of breath, body and attention, for before you sleep this morning.",
+      "minutes": 6,
+      "practice": "WS-PA-M035"
+     },
+     {
+      "at": 495,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 495,
+      "who": "coach",
+      "kind": "decline",
+      "text": "All right, no chapter this morning. Rest those legs, even if the rest of you takes a while to catch up.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "When sleep won't come after a night shift, what does it tend to be: a busy head, a body that's still wired, or the daylight and noise?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "still wired",
+        "legs tired but awake"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "concrete question with easy options, picks one in few words; does not mention caffeine on nights",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Tired legs and the rest of you still switched on, that's a miserable mix at bedtime.",
+        "Here's a short guided relaxation that goes through breath, body and attention. You can do it lying down, with the curtains shut.",
+        "[Card] Chapter · 6 min — A short guided relaxation of breath, body and attention, for before you sleep this morning."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "sees the word breath, reads it as a breathing drill, and six minutes is long after a night; taps it away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "All right, no chapter this morning. Rest those legs, even if the rest of you takes a while to catch up."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "Still being wired when your legs are done in sounds tiring, so here's something with less to do this morning. You just notice how you're breathing, without changing it or trying to relax.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-01"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "You can do it in bed, with the curtains shut.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-01"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 475,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice how you are breathing, without changing it.",
+      "minutes": 3,
+      "practice": "WS-LU-01"
+     }
+    ],
+    "played": false,
+    "acted": false,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "just off a night shift, nothing new on screen, two breath-type cards already this week; looks and closes it, drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Still being wired when your legs are done in sounds tiring, so here's something with less to do this morning. You just notice how you're breathing, without changing it or trying to relax.",
+        "You can do it in bed, with the curtains shut.",
+        "[Card] Chapter · 3 min — Notice how you are breathing, without changing it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "third breathing card in three days, after a night shift; does not even tap Not now, closes the app and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Notice how you are breathing, without changing it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "same breathing card still sitting there after a night shift; already ignored it once, home and trying to get to bed, does not open it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "Those tired legs that won't switch off, Lina: I'm curious what comes before them. What do the last couple of hours of your shift usually look like, busy on your feet or fairly quiet?",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 489,
+      "who": "person",
+      "kind": "typed",
+      "text": "busy",
+      "why": "concrete work question and no breathing card, so she answers in ward shorthand; still tired and wary, does not mention caffeine on nights",
+      "invalid": false
+     },
+     {
+      "at": 489,
+      "who": "person",
+      "kind": "typed",
+      "text": "meds and obs then handover",
+      "why": "concrete work question and no breathing card, so she answers in ward shorthand; still tired and wary, does not mention caffeine on nights",
+      "invalid": false
+     },
+     {
+      "at": 489,
+      "who": "coach",
+      "kind": "message",
+      "text": "Meds, obs, then straight into handover. That's a lot of being switched on right up to the end, with not much space to come down before bed.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-BL-02"
+      ],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 489,
+      "who": "coach",
+      "kind": "message",
+      "text": "So here's something different: a few calm steps, done in the same order each time before you sleep. It can be a small gap between the ward and your pillow.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-BL-02"
+      ],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 489,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few calm steps to do in the same order each time before you sleep, even when bedtime is in the morning.",
+      "minutes": 5,
+      "practice": "WS-BL-02"
+     },
+     {
+      "at": 501,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 507,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 4
+     },
+     {
+      "at": 507,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same after that one, and that's all right for a first go. The ward's done for now, so let the pillow have you.",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Those tired legs that won't switch off, Lina: I'm curious what comes before them. What do the last couple of hours of your shift usually look like, busy on your feet or fairly quiet?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "busy",
+        "meds and obs then handover"
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "concrete work question and no breathing card, so she answers in ward shorthand; still tired and wary, does not mention caffeine on nights",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Meds, obs, then straight into handover. That's a lot of being switched on right up to the end, with not much space to come down before bed.",
+        "So here's something different: a few calm steps, done in the same order each time before you sleep. It can be a small gap between the ward and your pillow.",
+        "[Card] Chapter · 5 min — A few calm steps to do in the same order each time before you sleep, even when bedtime is in the morning."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 12,
+       "why": "first card with no breathing in it, and it fits mornings after nights; tries it half-heartedly near her usual practice time, says nothing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 5,
+        "now": 4
+       },
+       "delayMin": 1,
+       "why": "did the steps but still wired and now more tired; picks the middle face, rates slightly lower after, no note",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"did the steps but still wired and now more tired; rates slightly lower than before, picks the middle face, no note after a night shift\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same after that one, and that's all right for a first go. The ward's done for now, so let the pillow have you."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something a bit different this morning, Lina, for a body that's tired but still awake. You give whatever comes up a quiet one-word name, like \"hearing\", \"thinking\" or \"feeling\", and leave it at that.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "It isn't a test of whether you can drop off, so being wide awake is fine.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 475,
+      "who": "app",
+      "kind": "offer",
+      "text": "Gently put a one-word name to whatever comes up, like \"hearing\", \"thinking\" or \"feeling\".",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 485,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 485,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's fine, Lina, we'll leave it there today. Hope the wired feeling eases off soon and you get a decent stretch of sleep.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something a bit different this morning, Lina, for a body that's tired but still awake. You give whatever comes up a quiet one-word name, like \"hearing\", \"thinking\" or \"feeling\", and leave it at that.",
+        "It isn't a test of whether you can drop off, so being wide awake is fine.",
+        "[Card] Chapter · 5 min — Gently put a one-word name to whatever comes up, like \"hearing\", \"thinking\" or \"feeling\"."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 10,
+       "why": "no breathing in it, but naming thoughts sounds like a wellbeing email and yesterday's one did nothing; end of the night week, just wants to drive home, taps it away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's fine, Lina, we'll leave it there today. Hope the wired feeling eases off soon and you get a decent stretch of sleep."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "Once handover's done, Lina, what happens between leaving the ward and getting into bed? Food, a shower, your phone, or straight under the covers?",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 487,
+      "who": "person",
+      "kind": "typed",
+      "text": "shower, toast",
+      "why": "easy concrete question, slightly better mood, answers in a few words; admits the phone but leaves out the car park sit and the caffeine on nights",
+      "invalid": false
+     },
+     {
+      "at": 487,
+      "who": "person",
+      "kind": "typed",
+      "text": "then phone in bed",
+      "why": "easy concrete question, slightly better mood, answers in a few words; admits the phone but leaves out the car park sit and the caffeine on nights",
+      "invalid": false
+     },
+     {
+      "at": 487,
+      "who": "coach",
+      "kind": "message",
+      "text": "Shower and toast sound like a decent landing after a shift. The phone could be part of what keeps you switched on, though it's hardly the only thing after a morning like that.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ070"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 487,
+      "who": "coach",
+      "kind": "message",
+      "text": "This one is a short wind-down for the last half hour before you sleep, the same each time. It can go right after the toast, before the phone comes out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ070"
+      ],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 487,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short wind-down for the last half hour before you sleep, done the same way after every shift.",
+      "minutes": 5,
+      "practice": "WS-TQ070"
+     },
+     {
+      "at": 498,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 504,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 504,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "No real change this morning, and that's useful to know. Curtains shut, phone out of reach if you can, and sleep well, Lina.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Once handover's done, Lina, what happens between leaving the ward and getting into bed? Food, a shower, your phone, or straight under the covers?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "shower, toast",
+        "then phone in bed"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "easy concrete question, slightly better mood, answers in a few words; admits the phone but leaves out the car park sit and the caffeine on nights",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Shower and toast sound like a decent landing after a shift. The phone could be part of what keeps you switched on, though it's hardly the only thing after a morning like that.",
+        "This one is a short wind-down for the last half hour before you sleep, the same each time. It can go right after the toast, before the phone comes out.",
+        "[Card] Chapter · 5 min — A short wind-down for the last half hour before you sleep, done the same way after every shift."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "no breathing in it, fits after the toast and she has a slightly better day; plays it without much hope, phone still beside her, says nothing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "did it after the toast, feels about the same; picks the middle face, same number both times, no note because she wants to sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No real change this morning, and that's useful to know. Curtains shut, phone out of reach if you can, and sleep well, Lina."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "a goodnight with no question, and phone out of reach is advice she gives patients herself; already in bed, scrolls a bit and does not answer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "The last two wind-downs didn't shift much, Lina, so this one is simpler. You just notice how you're breathing and leave it as it is.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-01"
+      ],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 475,
+      "who": "coach",
+      "kind": "open",
+      "text": "It works lying down, after your shower and toast. If your legs are still buzzing, let them.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-LU-01"
+      ],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 475,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice how you are breathing, without changing it.",
+      "minutes": 3,
+      "practice": "WS-LU-01"
+     }
+    ],
+    "played": false,
+    "acted": false,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "The last two wind-downs didn't shift much, Lina, so this one is simpler. You just notice how you're breathing and leave it as it is.",
+        "It works lying down, after your shower and toast. If your legs are still buzzing, let them.",
+        "[Card] Chapter · 3 min — Notice how you are breathing, without changing it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "same breathing card she already ignored on Thursday, back again; breathing drills push her away, so she does not even tap Not now, just closes the app",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Notice how you are breathing, without changing it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "same breathing card still on screen, already closed it once this morning; does not open it again and says nothing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 2,
+  "stopDay": null,
+  "rolledSilent": 13,
+  "carryIn": false,
+  "finalState": {
+   "need": "sleep",
+   "plan": {
+    "flip": "SF-PHY-06",
+    "since": 1
+   },
+   "conditions": [
+    "night-shift"
+   ],
+   "chapters": 2
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "10th"
+ }
 }

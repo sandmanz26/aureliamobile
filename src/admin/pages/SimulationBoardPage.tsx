@@ -1412,6 +1412,16 @@ export function SimulationBoardPage() {
                 <FlaskConical size={13} aria-hidden="true" /> 9d · prompt-v3
               </Link>
             )}
+            {RELEASES.sim9 && (
+              <Link to="/admin/simulation/9" data-sim9-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
+                <FlaskConical size={13} aria-hidden="true" /> 9th · 20 people
+              </Link>
+            )}
+            {RELEASES.sim10 && (
+              <Link to="/admin/simulation/10" data-sim10-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
+                <FlaskConical size={13} aria-hidden="true" /> 10th · asks first
+              </Link>
+            )}
           </div>
         }
       />

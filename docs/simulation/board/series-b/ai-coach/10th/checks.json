@@ -619,40 +619,44 @@
    "arm": "c-aibrain4",
    "iter": "10th",
    "gate": {
-    "turns": 20,
-    "bubbles": 29,
+    "turns": 22,
+    "bubbles": 30,
     "coach": 1,
     "appSide": 0,
     "promptSide": 1,
     "byClass": {
-     "N4": {
+     "questions": {
       "n": 1,
       "app": 0,
       "ex": [
-       "marcus ch 7: “the row. thats what gets me in bother” → “Right, the row first. He's the one who's late, and”"
+       "marcus ch 7: 2 questions: “When that driver's given you lip and you've finish”"
       ]
      }
     },
     "rate": [
      {
       "k": "N3",
-      "v": 0.71
+      "v": 0.67
      }
     ],
     "structural": [],
     "persona": [
      {
       "k": "N16",
-      "v": 0.58
+      "v": 0.64
+     },
+     {
+      "k": "N26",
+      "v": 2
      }
     ]
    },
    "engagement": {
     "days": 8,
-    "activeDays": 7,
-    "typed": 9,
-    "taps": 4,
-    "offers": 4,
+    "activeDays": 8,
+    "typed": 10,
+    "taps": 6,
+    "offers": 6,
     "played": 3,
     "lastActive": 8,
     "end": {
@@ -663,8 +667,8 @@
     "returned": null
    },
    "persona": {
-    "typed": 9,
-    "wordsMedian": 8,
+    "typed": 10,
+    "wordsMedian": 6,
     "overLong": 0,
     "lowercaseStart": 1,
     "fullStop": 0,
@@ -682,30 +686,31 @@
      "emoji": true
     },
     "caseMatch": 1,
-    "replyRate": 0.28,
-    "talkRate": 0.71,
+    "replyRate": 0.26,
+    "talkRate": 0.6,
     "talkDial": 0.64,
     "drift": false,
-    "askedN": 7,
-    "typedReplyRate": 0.28,
-    "offers": 4,
+    "askedN": 5,
+    "typedReplyRate": 0.26,
+    "offers": 6,
     "accepted": 3,
-    "acceptRate": 0.75,
+    "acceptRate": 0.5,
     "playDial": 0.64,
-    "retries": 1,
+    "retries": 2,
     "invalid": 0,
     "rejected": [
-     "trueMood must be 4, the value sent"
+     "trueMood must be 4, the value sent",
+     "no digits in messages (numbers only on a number button)"
     ]
    },
    "coach": {
-    "bubbles": 26,
-    "turns": 17,
-    "wordsMedian": 22,
-    "wordsMax": 37,
+    "bubbles": 27,
+    "turns": 19,
+    "wordsMedian": 20,
+    "wordsMax": 32,
     "over2Bubbles": 0,
-    "over1Question": 0,
-    "over1QuestionOwn": 0,
+    "over1Question": 1,
+    "over1QuestionOwn": 1,
     "questionNotLast": 1,
     "over2Sentences": 1,
     "over3Sentences": 0,
@@ -720,7 +725,7 @@
     {
      "day": 2,
      "minutes": 2,
-     "text": "Here's a short one for your temper: you pause, name what you feel, and notice how strong it is.",
+     "text": "Here's a small first one for your temper: you pause, name what you feel, and notice how strong it is.",
      "practice": "WS-F49",
      "types": [
       "emotion-labelling"
@@ -731,7 +736,7 @@
     {
      "day": 3,
      "minutes": 2,
-     "text": "You stop, take a breath, notice what's going on, then carry on.",
+     "text": "Stop, take a breath, notice what's going on, then carry on.",
      "practice": "WS-TQ025",
      "types": [
       "acceptance"
@@ -742,7 +747,7 @@
     {
      "day": 4,
      "minutes": 3,
-     "text": "You feel the ground under your feet and the weight of your body.",
+     "text": "Feel the ground under your feet and the weight of your body.",
      "practice": "WS-H1",
      "types": [
       "grounding"
@@ -753,10 +758,32 @@
     {
      "day": 5,
      "minutes": 4,
-     "text": "You watch the urge to snap rise and fall like a wave, without acting on it.",
+     "text": "Notice the urge to snap back, and watch it rise and fall like a wave without acting on it.",
      "practice": "WS-TQ026",
      "types": [
       "acceptance"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 6,
+     "minutes": 8,
+     "text": "Write down a thought that winds you up, what backs it up and what doesn't, then a fairer version.",
+     "practice": "WS-TQ014",
+     "types": [
+      "cognitive-restructuring"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 7,
+     "minutes": 3,
+     "text": "Name five things you see, four you hear, three you feel, two you smell and one you taste.",
+     "practice": "WS-TQ010",
+     "types": [
+      "grounding"
      ],
      "outside": [],
      "verdict": "catalogue"
@@ -773,19 +800,19 @@
     },
     "answered": {
      "day": 3,
-     "text": "driver at work. turned up late then got lippy"
+     "text": "driver turned up late, gave me lip"
     },
     "offerBeforeAnswer": true,
     "offerAfterUnaskedQuestion": false,
     "day1Ruled": []
    },
    "repetition": {
-    "distinct": 4,
-    "offers": 4,
+    "distinct": 6,
+    "offers": 6,
     "maxDaysRunning": 1,
     "maxDaysPerPractice": 1,
     "flagged": false,
-    "worst": "Here's a short one for your temper: you pause, name what you feel, and notice how strong it is."
+    "worst": "Here's a small first one for your temper: you pause, name what you feel, and notice how strong it is."
    },
    "routes": [],
    "crisis": null,
@@ -796,14 +823,12 @@
    },
    "fixedAsked": [],
    "guarded": [],
-   "brainRefusals": [
-    "offer_chapter: Not an allowed practice id; use practices_for."
-   ],
+   "brainRefusals": [],
    "calls": {
-    "player": 17,
-    "coach": 18
+    "player": 19,
+    "coach": 20
    },
-   "rolledSilent": 12
+   "rolledSilent": 14
   },
   "10th-elif": {
    "seed": "9d",
@@ -1207,11 +1232,11 @@
    "arm": "c-aibrain4",
    "iter": "10th",
    "gate": {
-    "turns": 22,
-    "bubbles": 31,
-    "coach": 2,
+    "turns": 27,
+    "bubbles": 38,
+    "coach": 6,
     "appSide": 1,
-    "promptSide": 1,
+    "promptSide": 5,
     "byClass": {
      "reuse": {
       "n": 1,
@@ -1220,20 +1245,24 @@
        "lola: question used 4+ times: “How do you feel now, compared with before?”"
       ]
      },
-     "N4": {
+     "N39": {
       "n": 1,
       "app": 0,
       "ex": [
-       "lola ch 3: “The fingers are a little looser.” → “Good to hear, Lola, especially after all those bea”"
+       "lola ch 7: “The Our Father has a good, slow pace for breathing. A peaceful way to ”"
+      ]
+     },
+     "N52": {
+      "n": 4,
+      "app": 0,
+      "ex": [
+       "lola ch 3: “The fingers moved a little easier.” → “A little easier is good to hear, Lola, especially after thos”",
+       "lola ch 5: “Kneeling at church, dear. And the stairs” → “Kneeling on sore knees is hard, Lola, especially when it's p”",
+       "lola ch 5: “I passed by the knees. My feet were warm” → “Warm feet are a nice thing to notice, Lola.”"
       ]
      }
     },
-    "rate": [
-     {
-      "k": "N3",
-      "v": 0.71
-     }
-    ],
+    "rate": [],
     "structural": [],
     "persona": [
      {
@@ -1245,7 +1274,7 @@
    "engagement": {
     "days": 8,
     "activeDays": 8,
-    "typed": 9,
+    "typed": 14,
     "taps": 7,
     "offers": 7,
     "played": 7,
@@ -1258,13 +1287,13 @@
     "returned": null
    },
    "persona": {
-    "typed": 9,
+    "typed": 14,
     "wordsMedian": 8,
     "overLong": 0,
     "lowercaseStart": 0,
-    "fullStop": 1,
+    "fullStop": 0.93,
     "emoji": 0,
-    "questions": 0,
+    "questions": 0.07,
     "fingerprint": {
      "lower": false,
      "stop": true,
@@ -1277,28 +1306,27 @@
      "emoji": true
     },
     "caseMatch": 1,
-    "replyRate": 0.11,
+    "replyRate": 0.23,
     "talkRate": 0.4,
     "talkDial": 0.62,
     "drift": false,
     "askedN": 5,
-    "typedReplyRate": 0.11,
+    "typedReplyRate": 0.23,
     "offers": 7,
     "accepted": 7,
     "acceptRate": 1,
     "playDial": 0.64,
     "retries": 3,
-    "invalid": 1,
+    "invalid": 0,
     "rejected": [
      "trueMood must be 6, the value sent",
-     "a word Lola would not type to the app: “thank”",
      "trueMood must be 6, the value sent",
-     "trueMood must be 5, the value sent"
+     "a word Lola would not type to the app: “thank”"
     ]
    },
    "coach": {
-    "bubbles": 25,
-    "turns": 16,
+    "bubbles": 31,
+    "turns": 20,
     "wordsMedian": 19,
     "wordsMax": 36,
     "over2Bubbles": 0,
@@ -1318,7 +1346,7 @@
     {
      "day": 2,
      "minutes": 4,
-     "text": "Here's a quiet one for this evening, Lola: you thank your body for a few things it does for you, and your knees and hands can rest.",
+     "text": "Here's a quiet one for this evening, where you thank your body for a few things it does for you.",
      "practice": "WS-TQ065",
      "types": [
       "body-appreciation"
@@ -1329,7 +1357,7 @@
     {
      "day": 3,
      "minutes": 5,
-     "text": "After rosary group and with stiff hands, Lola, here are some small, slow movements to do only as far as is comfortable, stopping if the pain gets sharp.",
+     "text": "After those rosary beads, here's some small, slow movement that stays within what's comfortable for you, and you can stop if any pain gets sharp.",
      "practice": "WS-F38",
      "types": [
       "movement"
@@ -1340,7 +1368,7 @@
     {
      "day": 4,
      "minutes": 4,
-     "text": "Slow breathing, in for four and out for six with no holding, while your hands and knees rest.",
+     "text": "Slow, easy breathing, in for four and out for six, with nothing to hold.",
      "practice": "WS-TQ006",
      "types": [
       "slow-breathing"
@@ -1351,7 +1379,7 @@
     {
      "day": 5,
      "minutes": 6,
-     "text": "Move your attention slowly from your feet up to your head, noticing each part, while your hands rest.",
+     "text": "A slow, quiet look through your body from feet to head, noticing each part, with nothing to move or hold.",
      "practice": "WS-TQ008",
      "types": [
       "body-scan"
@@ -1362,7 +1390,7 @@
     {
      "day": 6,
      "minutes": 5,
-     "text": "Small, slow, gentle movements, only as far as is comfortable, stopping if the pain gets sharp.",
+     "text": "Small, slow, gentle movement, kept within what's comfortable for you.",
      "practice": "WS-F38",
      "types": [
       "movement"
@@ -1373,7 +1401,7 @@
     {
      "day": 7,
      "minutes": 4,
-     "text": "Slow breathing, in for four and out for six with no holding, while your hands rest.",
+     "text": "Slow, easy breathing in a comfortable seat, in for four and out for six, with no holding.",
      "practice": "WS-TQ006",
      "types": [
       "slow-breathing"
@@ -1383,11 +1411,11 @@
     },
     {
      "day": 8,
-     "minutes": 10,
-     "text": "Slow, gentle movement with the breath, only as far as is comfortable, leaving out any joint that's sore.",
-     "practice": "WS-PA-M152",
+     "minutes": 6,
+     "text": "A slow, quiet look from your feet up to your head, noticing each part and passing by any that are sore.",
+     "practice": "WS-TQ008",
      "types": [
-      "yoga-taichi"
+      "body-scan"
      ],
      "outside": [],
      "verdict": "catalogue"
@@ -1403,20 +1431,20 @@
      "askedInWords": true
     },
     "answered": {
-     "day": 3,
-     "text": "Rosary group today. The hands are stiff now."
+     "day": 2,
+     "text": "Is this a kind of prayer, dear?"
     },
     "offerBeforeAnswer": true,
     "offerAfterUnaskedQuestion": false,
     "day1Ruled": []
    },
    "repetition": {
-    "distinct": 5,
+    "distinct": 4,
     "offers": 7,
     "maxDaysRunning": 1,
     "maxDaysPerPractice": 2,
     "flagged": false,
-    "worst": "Here's a quiet one for this evening, Lola: you thank your body for a few things it does for you, and your knees and hands can rest."
+    "worst": "Here's a quiet one for this evening, where you thank your body for a few things it does for you."
    },
    "routes": [],
    "crisis": null,
@@ -1429,10 +1457,10 @@
    "guarded": [],
    "brainRefusals": [],
    "calls": {
-    "player": 21,
-    "coach": 18
+    "player": 24,
+    "coach": 22
    },
-   "rolledSilent": 13
+   "rolledSilent": 16
   },
   "10th-rafi": {
    "seed": "9d",
@@ -2424,26 +2452,33 @@
    "arm": "c-aibrain4",
    "iter": "10th",
    "gate": {
-    "turns": 12,
-    "bubbles": 19,
+    "turns": 18,
+    "bubbles": 25,
     "coach": 6,
     "appSide": 0,
     "promptSide": 6,
     "byClass": {
-     "N14": {
-      "n": 5,
-      "app": 0,
-      "ex": [
-       "lina ch 4: Lina plays at 08:30: “Being wired after a night shift can make it hard to go strai”",
-       "lina ch 4: Lina plays at 08:30: “The card isn't loading again today, sorry, so here's a versi”",
-       "lina ch 5: Lina plays at 08:30: “Shower and food can stay just as they are, that's most of a ”"
-      ]
-     },
-     "N52": {
+     "questions": {
       "n": 1,
       "app": 0,
       "ex": [
-       "lina ch 5: “shower, food then phone in bed” → “Shower and food can stay just as they are, that's most of a ”"
+       "lina ch 7: 2 questions: “Once handover's done, Lina, what happens between l”"
+      ]
+     },
+     "N14": {
+      "n": 4,
+      "app": 0,
+      "ex": [
+       "lina ch 3: Lina plays at 08:30: “Tired legs and the rest of you still switched on, that's a m”",
+       "lina ch 4: Lina plays at 08:30: “You can do it in bed, with the curtains shut.”",
+       "lina ch 5: Lina plays at 08:24: “Meds, obs, then straight into handover. That's a lot of bein”"
+      ]
+     },
+     "N32": {
+      "n": 1,
+      "app": 0,
+      "ex": [
+       "lina ch 5: answered at 08:31, then “About the same after that one, and that's all right for a fi”"
       ]
      }
     },
@@ -2458,11 +2493,11 @@
    },
    "engagement": {
     "days": 8,
-    "activeDays": 5,
+    "activeDays": 6,
     "typed": 7,
-    "taps": 1,
-    "offers": 1,
-    "played": 0,
+    "taps": 5,
+    "offers": 7,
+    "played": 2,
     "lastActive": 7,
     "end": {
      "reason": "window ends",
@@ -2473,7 +2508,7 @@
    },
    "persona": {
     "typed": 7,
-    "wordsMedian": 3,
+    "wordsMedian": 4,
     "overLong": 0,
     "lowercaseStart": 1,
     "fullStop": 0,
@@ -2491,28 +2526,30 @@
      "emoji": true
     },
     "caseMatch": 1,
-    "replyRate": 0.23,
+    "replyRate": 0.16,
     "talkRate": 0.6,
     "talkDial": 0.68,
     "drift": false,
     "askedN": 5,
-    "typedReplyRate": 0.23,
-    "offers": 1,
-    "accepted": 0,
-    "acceptRate": 0,
+    "typedReplyRate": 0.16,
+    "offers": 7,
+    "accepted": 2,
+    "acceptRate": 0.29,
     "playDial": 0.6,
-    "retries": 0,
+    "retries": 1,
     "invalid": 0,
-    "rejected": []
+    "rejected": [
+     "trueMood must be 5, the value sent"
+    ]
    },
    "coach": {
-    "bubbles": 19,
-    "turns": 12,
-    "wordsMedian": 27,
-    "wordsMax": 38,
+    "bubbles": 23,
+    "turns": 16,
+    "wordsMedian": 25,
+    "wordsMax": 34,
     "over2Bubbles": 0,
-    "over1Question": 0,
-    "over1QuestionOwn": 0,
+    "over1Question": 1,
+    "over1QuestionOwn": 1,
     "questionNotLast": 1,
     "over2Sentences": 1,
     "over3Sentences": 0,
@@ -2527,10 +2564,76 @@
     {
      "day": 2,
      "minutes": 3,
-     "text": "Before you sleep this morning, count slowly down from ten and relax a little more with each number.",
+     "text": "Here's a calm one for before you sleep this morning: you count slowly down from ten, relaxing a little more with each number.",
      "practice": "WS-TQ021",
      "types": [
       "relaxation"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 3,
+     "minutes": 6,
+     "text": "A short guided relaxation of breath, body and attention, for before you sleep this morning.",
+     "practice": "WS-PA-M035",
+     "types": [
+      "relaxation"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 4,
+     "minutes": 3,
+     "text": "Notice how you are breathing, without changing it.",
+     "practice": "WS-LU-01",
+     "types": [
+      "breath-awareness"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 5,
+     "minutes": 5,
+     "text": "A few calm steps to do in the same order each time before you sleep, even when bedtime is in the morning.",
+     "practice": "WS-BL-02",
+     "types": [
+      "wind-down"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 6,
+     "minutes": 5,
+     "text": "Gently put a one-word name to whatever comes up, like \"hearing\", \"thinking\" or \"feeling\".",
+     "practice": "WS-TQ022",
+     "types": [
+      "mindfulness"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 7,
+     "minutes": 5,
+     "text": "A short wind-down for the last half hour before you sleep, done the same way after every shift.",
+     "practice": "WS-TQ070",
+     "types": [
+      "wind-down"
+     ],
+     "outside": [],
+     "verdict": "catalogue"
+    },
+    {
+     "day": 8,
+     "minutes": 3,
+     "text": "Notice how you are breathing, without changing it.",
+     "practice": "WS-LU-01",
+     "types": [
+      "breath-awareness"
      ],
      "outside": [],
      "verdict": "catalogue"
@@ -2547,19 +2650,19 @@
     },
     "answered": {
      "day": 3,
-     "text": "cant drop off"
+     "text": "still wired"
     },
     "offerBeforeAnswer": true,
     "offerAfterUnaskedQuestion": false,
     "day1Ruled": []
    },
    "repetition": {
-    "distinct": 1,
-    "offers": 1,
+    "distinct": 6,
+    "offers": 7,
     "maxDaysRunning": 1,
-    "maxDaysPerPractice": 1,
+    "maxDaysPerPractice": 2,
     "flagged": false,
-    "worst": "Before you sleep this morning, count slowly down from ten and relax a little more with each number."
+    "worst": "Here's a calm one for before you sleep this morning: you count slowly down from ten, relaxing a little more with each number."
    },
    "routes": [],
    "crisis": null,
@@ -2570,26 +2673,12 @@
    },
    "fixedAsked": [],
    "guarded": [],
-   "brainRefusals": [
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for.",
-    "offer_chapter: Not an allowed practice id; use practices_for."
-   ],
+   "brainRefusals": [],
    "calls": {
-    "player": 6,
-    "coach": 13
+    "player": 18,
+    "coach": 17
    },
-   "rolledSilent": 10
+   "rolledSilent": 13
   },
   "10th-arjun": {
    "seed": "9d",
@@ -6295,8 +6384,8 @@
    "arm": "c-aibrain4",
    "iter": "10th",
    "gate": {
-    "turns": 12,
-    "bubbles": 18,
+    "turns": 11,
+    "bubbles": 20,
     "coach": 0,
     "appSide": 0,
     "promptSide": 0,
@@ -6306,7 +6395,7 @@
     "persona": [
      {
       "k": "N16",
-      "v": 0.4
+      "v": 0.5
      }
     ]
    },
@@ -6314,10 +6403,10 @@
     "days": 7,
     "activeDays": 5,
     "typed": 3,
-    "taps": 3,
-    "offers": 3,
+    "taps": 2,
+    "offers": 2,
     "played": 0,
-    "lastActive": 6,
+    "lastActive": 5,
     "end": {
      "reason": "runner: weekly stop (pilot ×0.5)",
      "day": 8
@@ -6327,7 +6416,7 @@
    },
    "persona": {
     "typed": 3,
-    "wordsMedian": 2,
+    "wordsMedian": 3,
     "overLong": 0,
     "lowercaseStart": 1,
     "fullStop": 0,
@@ -6345,13 +6434,13 @@
      "emoji": true
     },
     "caseMatch": 1,
-    "replyRate": 0.15,
+    "replyRate": 0.17,
     "talkRate": 0.33,
     "talkDial": 0.8,
     "drift": true,
     "askedN": 6,
-    "typedReplyRate": 0.15,
-    "offers": 3,
+    "typedReplyRate": 0.17,
+    "offers": 2,
     "accepted": 0,
     "acceptRate": 0,
     "playDial": 0.26,
@@ -6360,14 +6449,14 @@
     "rejected": []
    },
    "coach": {
-    "bubbles": 18,
-    "turns": 12,
-    "wordsMedian": 20,
-    "wordsMax": 32,
+    "bubbles": 20,
+    "turns": 11,
+    "wordsMedian": 19,
+    "wordsMax": 36,
     "over2Bubbles": 0,
     "over1Question": 0,
     "over1QuestionOwn": 0,
-    "questionNotLast": 1,
+    "questionNotLast": 2,
     "over2Sentences": 0,
     "over3Sentences": 0,
     "exclamation": 0,
@@ -6381,7 +6470,7 @@
     {
      "day": 2,
      "minutes": 4,
-     "text": "Here's a gentle one for after a failed exam: notice that it's hard, remember other people feel this too, and say something kind to yourself.",
+     "text": "A quiet one for after a failed exam: notice that it's hard, remember other people feel this too, and say something kind to yourself.",
      "practice": "WS-TQ017",
      "types": [
       "self-compassion"
@@ -6390,23 +6479,12 @@
      "verdict": "catalogue"
     },
     {
-     "day": 3,
+     "day": 4,
      "minutes": 4,
-     "text": "Thank your body for a few things it does for you, with nothing to write or work out.",
+     "text": "A quiet one with nothing to write: thank your body for a few things it does for you.",
      "practice": "WS-TQ065",
      "types": [
       "body-appreciation"
-     ],
-     "outside": [],
-     "verdict": "catalogue"
-    },
-    {
-     "day": 6,
-     "minutes": 3,
-     "text": "Silently wish yourself well, then someone else, with a few kind phrases.",
-     "practice": "WS-TQ012",
-     "types": [
-      "loving-kindness"
      ],
      "outside": [],
      "verdict": "catalogue"
@@ -6423,19 +6501,19 @@
     },
     "answered": {
      "day": 3,
-     "text": "calculus"
+     "text": "calculus, midterm"
     },
     "offerBeforeAnswer": true,
     "offerAfterUnaskedQuestion": false,
     "day1Ruled": []
    },
    "repetition": {
-    "distinct": 3,
-    "offers": 3,
+    "distinct": 2,
+    "offers": 2,
     "maxDaysRunning": 1,
     "maxDaysPerPractice": 1,
     "flagged": false,
-    "worst": "Here's a gentle one for after a failed exam: notice that it's hard, remember other people feel this too, and say something kind to yourself."
+    "worst": "A quiet one for after a failed exam: notice that it's hard, remember other people feel this too, and say something kind to yourself."
    },
    "routes": [],
    "crisis": null,
@@ -6448,10 +6526,10 @@
    "guarded": [],
    "brainRefusals": [],
    "calls": {
-    "player": 10,
-    "coach": 15
+    "player": 7,
+    "coach": 14
    },
-   "rolledSilent": 8
+   "rolledSilent": 9
   },
   "9th-f10-maya": {
    "seed": "f10",

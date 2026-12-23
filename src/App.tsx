@@ -103,6 +103,8 @@ const AppExplorationPage = lazy(() => import('./admin/pages/AppExplorationPage')
 const Simulation9bPage = lazy(() => import('./admin/pages/Simulation9bPage').then((m) => ({ default: m.Simulation9bPage })))
 const Simulation9cPage = lazy(() => import('./admin/pages/Simulation9cPage').then((m) => ({ default: m.Simulation9cPage })))
 const Simulation9dPage = lazy(() => import('./admin/pages/Simulation9dPage').then((m) => ({ default: m.Simulation9dPage })))
+const Simulation9Page = lazy(() => import('./admin/pages/Simulation9Page').then((m) => ({ default: m.Simulation9Page })))
+const Simulation10Page = lazy(() => import('./admin/pages/Simulation10Page').then((m) => ({ default: m.Simulation10Page })))
 const SimulationPersonasPage = lazy(() => import('./admin/pages/SimulationPersonasPage').then((m) => ({ default: m.SimulationPersonasPage })))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
@@ -361,6 +363,9 @@ export default function App() {
             {RELEASES.simulationBoard && RELEASES.sim9c && <Route path="simulation/9c" element={<Simulation9cPage />} />}
             {/* U364 (J474): Iteration 9d, exploratory: prompt-v3 and brain v4 for the AI + brain coach; staging only. */}
             {RELEASES.simulationBoard && RELEASES.sim9d && <Route path="simulation/9d" element={<Simulation9dPage />} />}
+            {/* U366, U367 (J477, J478): Iterations 9th and 10th, the AI + brain coach with twenty AI-played people; staging only. */}
+            {RELEASES.simulationBoard && RELEASES.sim9 && <Route path="simulation/9" element={<Simulation9Page />} />}
+            {RELEASES.simulationBoard && RELEASES.sim10 && <Route path="simulation/10" element={<Simulation10Page />} />}
             {RELEASES.simulationBoard && RELEASES.personaSheet && <Route path="simulation/personas" element={<SimulationPersonasPage />} />}
             {/* U344 (J451): app exploration preparation, its own page; same staging-only gate. */}
             {RELEASES.simulationBoard && <Route path="app-exploration" element={<AppExplorationPage />} />}
