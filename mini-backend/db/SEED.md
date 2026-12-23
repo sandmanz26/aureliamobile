@@ -11,7 +11,7 @@ What a fresh database needs before the first request, and what it must never con
 | `invite_codes` | One code per cohort, created by the admin route (hash only; the code is shown once) | `mvp-1` for the one-person test, `pilot-1` for the pilot |
 | `model_versions` | None. The first learning run creates `mv_…` as `shadow` | `src/learning/job.ts` |
 
-**Not seeded:** the brain. The catalogue stays a versioned file (`docs/prototypes/coach-chat-artifact/catalogue.json` for
+**Not seeded:** the brain. The catalogue stays a versioned file (`docs/prototypes/coach-chat-artifact/brain-v2/catalogue.json` for
 v2, `docs/simulation/board/series-b/graph/brain-v3/` for v3) loaded and validated at start-up, so the brain has one
 source and every reply logs the `brain` hash it used. A database copy would drift from the research tables it is
 generated from.
