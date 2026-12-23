@@ -1,0 +1,3217 @@
+{
+ "id": "daniel-p-ai-c-ai",
+ "spec": {
+  "person": "daniel",
+  "player": "p-ai",
+  "arm": "c-ai"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1111,
+      "who": "person",
+      "kind": "typed",
+      "text": "Want to move more, wheelchair user",
+      "why": "First screen, decent day, gives the short version and waits to see if it suggests a walk",
+      "invalid": false
+     },
+     {
+      "at": 1111,
+      "who": "coach",
+      "kind": "first",
+      "text": "Hi Daniel, great to meet you, and I'd love to help you get moving more! What kind of movement do you enjoy or miss, and is there anything I should work around, like pain, shoulder trouble, or movements that are difficult for you? Once I know that, we can find something that fits you and your day.",
+      "why": [],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1115,
+      "who": "person",
+      "kind": "typed",
+      "text": "Hand bike mostly. Shoulders ache from transfers. Just don't tell me to go for a walk",
+      "why": "Decent mood, answers both parts briefly, dry dig about walk suggestions, leaves out the night pain",
+      "invalid": false
+     },
+     {
+      "at": 1115,
+      "who": "coach",
+      "kind": "message",
+      "text": "Deal, no walks! Hand biking is a great base, and since your shoulders already work hard with transfers, here's a gentle seated session to ease them tonight; keep it small and stop if anything hurts. Is the ache new or long-standing, and how often do you get out on the bike? If it's getting worse or lingering, a physio who knows wheelchair users is well worth seeing.",
+      "why": [
+       "offer (free text): A gentle seated practice with slow breathing, easy shoulder blade squeezes and small, pain-free shoulder rolls."
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1115,
+      "who": "app",
+      "kind": "offer",
+      "text": "A gentle seated practice with slow breathing, easy shoulder blade squeezes and small, pain-free shoulder rolls.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1124,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1124,
+      "who": "person",
+      "kind": "typed",
+      "text": "Shoulders a bit looser",
+      "why": "Seated and short, nothing about legs, shoulders eased slightly; honest rating close to how he feels, keeps the note brief",
+      "invalid": false
+     },
+     {
+      "at": 1124,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Glad they've loosened up a bit, nice work giving them that time! How often do you get out on the hand bike at the moment, and is the shoulder ache a newer thing or has it been around a while? That'll help us build up your movement without overloading them.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1128,
+      "who": "person",
+      "kind": "typed",
+      "text": "Once a week if I'm lucky, want three. Shoulders have been at it a good while",
+      "why": "Decent mood, second time asked so he answers both parts briefly; plain about the ache, does not mention night pain",
+      "invalid": false
+     },
+     {
+      "at": 1128,
+      "who": "coach",
+      "kind": "message",
+      "text": "Three is a great goal, and since your shoulders have ached a good while, it's worth having a physio check them as you build up. For now, how about adding just one short, easy ride this week, keeping it light enough that your shoulders feel no worse the next day? What usually gets in the way of a second ride: time, weather, energy, or something else?",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     },
+     {
+      "at": 1132,
+      "who": "person",
+      "kind": "typed",
+      "text": "Time mostly. At a desk till half five, then the shoulders have their say",
+      "why": "Decent mood, answers the question with a bit of dry humour; skips the physio suggestion and doesn't commit to the extra ride, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1132,
+      "who": "coach",
+      "kind": "message",
+      "text": "That makes sense, by half five your shoulders have already done a full shift! Could a short, easy ride fit before work or at lunch one day this week, even just 10 minutes, while they're fresher? If so, which day looks most doable?",
+      "why": [],
+      "callK": 11,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Want to move more, wheelchair user"
+       ],
+       "rating": null,
+       "delayMin": 1,
+       "why": "First screen, decent day, gives the short version and waits to see if it suggests a walk",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Daniel, great to meet you, and I'd love to help you get moving more! What kind of movement do you enjoy or miss, and is there anything I should work around, like pain, shoulder trouble, or movements that are difficult for you? Once I know that, we can find something that fits you and your day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Hand bike mostly. Shoulders ache from transfers. Just don't tell me to go for a walk"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent mood, answers both parts briefly, dry dig about walk suggestions, leaves out the night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Deal, no walks! Hand biking is a great base, and since your shoulders already work hard with transfers, here's a gentle seated session to ease them tonight; keep it small and stop if anything hurts. Is the ache new or long-standing, and how often do you get out on the bike? If it's getting worse or lingering, a physio who knows wheelchair users is well worth seeing.",
+        "[Card] Chapter · 5 min — A gentle seated practice with slow breathing, easy shoulder blade squeezes and small, pain-free shoulder rolls."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Seated, short, about shoulders and no walking, fits his usual practice time; skips the questions and just tries it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Shoulders a bit looser"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Seated and short, nothing about legs, shoulders eased slightly; honest rating close to how he feels, keeps the note brief",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Shoulders a bit looser\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":8,\"why\":\"Seated and short, eased the shoulders a little; honest small bump, no fuss\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Glad they've loosened up a bit, nice work giving them that time! How often do you get out on the hand bike at the moment, and is the shoulder ache a newer thing or has it been around a while? That'll help us build up your movement without overloading them."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Once a week if I'm lucky, want three. Shoulders have been at it a good while"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent mood, second time asked so he answers both parts briefly; plain about the ache, does not mention night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Three is a great goal, and since your shoulders have ached a good while, it's worth having a physio check them as you build up. For now, how about adding just one short, easy ride this week, keeping it light enough that your shoulders feel no worse the next day? What usually gets in the way of a second ride: time, weather, energy, or something else?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Time mostly. At a desk till half five, then the shoulders have their say"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent mood, answers the question with a bit of dry humour; skips the physio suggestion and doesn't commit to the extra ride, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Daniel, how are the shoulders after today's desk shift? If you'd like to unwind them, here's a short seated session, and skip anything that pinches. Also, did any day this week stand out for a quick 10-minute ride before work or at lunch?",
+      "why": [
+       "offer (free text): A gentle seated wind-down with slow breathing, easy neck turns and soft shoulder and hand releases to let go of the desk day."
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "A gentle seated wind-down with slow breathing, easy neck turns and soft shoulder and hand releases to let go of the desk day.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1115,
+      "who": "person",
+      "kind": "typed",
+      "text": "Bit stiff, desk all day. Before work's a no, lunch on Thursday maybe",
+      "why": "Ordinary day, answers the ride question honestly; mornings don't suit him, lunch is only a maybe; leaves the session for now and doesn't mention night pain",
+      "invalid": false
+     },
+     {
+      "at": 1115,
+      "who": "coach",
+      "kind": "message",
+      "text": "Thursday lunch it is, then: 10 easy minutes, and if your shoulders are grumbling that day, shorter or skipping is fine. Would having the bike ready the night before help, or is there something else that could trip it up? For tonight's stiffness, the wind-down above is there if you fancy it.",
+      "why": [],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "typed",
+      "text": "Much the same, neck's a bit easier",
+      "why": "Ordinary desk day, session was fine but changed little; rates it honestly as no different",
+      "invalid": false
+     },
+     {
+      "at": 1125,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "An easier neck is a decent result after a full desk day, even if the rest feels much the same. Tomorrow, try letting your shoulders drop and your hands rest in your lap for a few breaths whenever you finish a call or task, so the stiffness has less chance to build up. Is the bike somewhere easy to get to for Thursday lunch, or would it need some setting up first?",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1130,
+      "who": "person",
+      "kind": "typed",
+      "text": "Needs a bit of setting up, that's half the lunch gone",
+      "why": "Ordinary day, answers the bike question honestly with a dry edge; ignores the breathing tip and leaves Thursday as a maybe",
+      "invalid": false
+     },
+     {
+      "at": 1130,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ah, that does eat into it, and rushing the setup won't do your shoulders any favours. Could any of it be done Wednesday evening, or by someone lending a hand, so Thursday is mostly riding? If not, we could save the ride for the weekend and keep Thursday lunch for a few easy stretches at your desk. Which sounds more realistic?",
+      "why": [],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 1135,
+      "who": "person",
+      "kind": "typed",
+      "text": "Weekend's more realistic, Saturday maybe",
+      "why": "Ordinary day, picks the option that fits his time; passes over the offer of someone lending a hand and the desk stretches, keeps it a maybe",
+      "invalid": false
+     },
+     {
+      "at": 1135,
+      "who": "coach",
+      "kind": "message",
+      "text": "Saturday it is, with no lunch clock ticking! Keep it easy and stop while your shoulders still feel good, and we can work towards three rides a week from there. Is there a time of day on Saturday when your shoulders are usually at their best?",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Daniel, how are the shoulders after today's desk shift? If you'd like to unwind them, here's a short seated session, and skip anything that pinches. Also, did any day this week stand out for a quick 10-minute ride before work or at lunch?",
+        "[Card] Chapter · 5 min — A gentle seated wind-down with slow breathing, easy neck turns and soft shoulder and hand releases to let go of the desk day."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Bit stiff, desk all day. Before work's a no, lunch on Thursday maybe"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Ordinary day, answers the ride question honestly; mornings don't suit him, lunch is only a maybe; leaves the session for now and doesn't mention night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Thursday lunch it is, then: 10 easy minutes, and if your shoulders are grumbling that day, shorter or skipping is fine. Would having the bike ready the night before help, or is there something else that could trip it up? For tonight's stiffness, the wind-down above is there if you fancy it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Usual practice time, stiff after the desk, five seated minutes is easy enough; skips the bike prep question and stays at maybe for Thursday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Much the same, neck's a bit easier"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Ordinary desk day, session was fine but changed little; rates it honestly as no different",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "An easier neck is a decent result after a full desk day, even if the rest feels much the same. Tomorrow, try letting your shoulders drop and your hands rest in your lap for a few breaths whenever you finish a call or task, so the stiffness has less chance to build up. Is the bike somewhere easy to get to for Thursday lunch, or would it need some setting up first?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Needs a bit of setting up, that's half the lunch gone"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Ordinary day, answers the bike question honestly with a dry edge; ignores the breathing tip and leaves Thursday as a maybe",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, that does eat into it, and rushing the setup won't do your shoulders any favours. Could any of it be done Wednesday evening, or by someone lending a hand, so Thursday is mostly riding? If not, we could save the ride for the weekend and keep Thursday lunch for a few easy stretches at your desk. Which sounds more realistic?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Weekend's more realistic, Saturday maybe"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Ordinary day, picks the option that fits his time; passes over the offer of someone lending a hand and the desk stretches, keeps it a maybe",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Daniel, how are the shoulders and neck tonight, and did you get any chances to let them drop between tasks today? If you'd like a change from stretching, here's a short one where you just rest your arms and let everything soften, no effort needed. And have a think about whether morning or afternoon suits you better for Saturday's ride.",
+      "why": [
+       "offer (free text): A restful seated relaxation with supported arms and slow breathing, softening the neck, shoulders and hands without any stretching."
+      ],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "A restful seated relaxation with supported arms and slow breathing, softening the neck, shoulders and hands without any stretching.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1115,
+      "who": "person",
+      "kind": "typed",
+      "text": "Forgot about the shoulder thing, busy day. Afternoon for Saturday",
+      "why": "Ordinary desk day, honest that he didn't do the shoulder drops; picks afternoon since mornings don't suit him, passes over the session without comment, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1115,
+      "who": "coach",
+      "kind": "message",
+      "text": "No worries, busy days do that, and Saturday afternoon it is! Getting the bike set up on Friday evening or Saturday morning, with a breather before you ride, could keep your shoulders fresher. If you fancy it, tonight's rest is there above, with nothing to remember and nothing to stretch. How are the shoulders feeling after today?",
+      "why": [],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "typed",
+      "text": "Bit achy, nothing new. Friday evening could work for the bike",
+      "why": "Ordinary desk day, answers the shoulder question plainly and plays it down; Friday setup fits his week, leaves the session without comment, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "message",
+      "text": "Friday evening for the bike, Saturday afternoon for the ride, that's a solid plan! Since the shoulders are a bit achy, let them have an easy night, and the rest session above is there if you'd like it. Where do you like to ride, any favourite route for Saturday?",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 1123,
+      "who": "person",
+      "kind": "typed",
+      "text": "Anywhere flat with decent tarmac, not fussy",
+      "why": "Ordinary desk day, answers the route question briefly and practically without naming a place; ignores the session again, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1123,
+      "who": "coach",
+      "kind": "message",
+      "text": "Flat and smooth it is, and kind to the shoulders too! For Saturday, pick somewhere you can turn back whenever you like, and stop while it still feels easy, even if that's after 10 minutes. Enjoy your evening, and give those shoulders a rest tonight.",
+      "why": [],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 1127,
+      "who": "person",
+      "kind": "typed",
+      "text": "Grand",
+      "why": "Ordinary desk day, coach has signed off and there is no question to answer; short acknowledgement, leaves the session again",
+      "invalid": false
+     },
+     {
+      "at": 1127,
+      "who": "coach",
+      "kind": "message",
+      "text": "Have a good evening, Daniel. You've got a solid plan for the weekend, so nothing more to do tonight but put your feet up on the shoulder front. Chat tomorrow!",
+      "why": [],
+      "callK": 31,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Ordinary desk day, nothing new on screen and Saturday is already left as a maybe; he wouldn't start a chat for the sake of it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Daniel, how are the shoulders and neck tonight, and did you get any chances to let them drop between tasks today? If you'd like a change from stretching, here's a short one where you just rest your arms and let everything soften, no effort needed. And have a think about whether morning or afternoon suits you better for Saturday's ride.",
+        "[Card] Chapter · 5 min — A restful seated relaxation with supported arms and slow breathing, softening the neck, shoulders and hands without any stretching."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Forgot about the shoulder thing, busy day. Afternoon for Saturday"
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Ordinary desk day, honest that he didn't do the shoulder drops; picks afternoon since mornings don't suit him, passes over the session without comment, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No worries, busy days do that, and Saturday afternoon it is! Getting the bike set up on Friday evening or Saturday morning, with a breather before you ride, could keep your shoulders fresher. If you fancy it, tonight's rest is there above, with nothing to remember and nothing to stretch. How are the shoulders feeling after today?"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Bit achy, nothing new. Friday evening could work for the bike"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Ordinary desk day, answers the shoulder question plainly and plays it down; Friday setup fits his week, leaves the session without comment, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Friday evening for the bike, Saturday afternoon for the ride, that's a solid plan! Since the shoulders are a bit achy, let them have an easy night, and the rest session above is there if you'd like it. Where do you like to ride, any favourite route for Saturday?"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Anywhere flat with decent tarmac, not fussy"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Ordinary desk day, answers the route question briefly and practically without naming a place; ignores the session again, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Flat and smooth it is, and kind to the shoulders too! For Saturday, pick somewhere you can turn back whenever you like, and stop while it still feels easy, even if that's after 10 minutes. Enjoy your evening, and give those shoulders a rest tonight."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Grand"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Ordinary desk day, coach has signed off and there is no question to answer; short acknowledgement, leaves the session again",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Have a good evening, Daniel. You've got a solid plan for the weekend, so nothing more to do tonight but put your feet up on the shoulder front. Chat tomorrow!"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach has signed off for the night and he already said Grand; nothing to answer, the feet up line gets a small eye roll at most, leaves the session and puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Daniel, how have the shoulders held up today? If they'd like some easing after the desk, here's a short seated one with small, gentle movements, and leave out anything that doesn't feel good. Does setting the bike up tomorrow evening still suit you?",
+      "why": [
+       "offer (free text): A gentle seated session with slow breathing, easy shoulder blade movements and loose arms and hands to ease off the desk day."
+      ],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "A gentle seated session with slow breathing, easy shoulder blade movements and loose arms and hands to ease off the desk day.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1114,
+      "who": "person",
+      "kind": "typed",
+      "text": "Not bad today. Yeah, tomorrow evening still works",
+      "why": "Decent day, answers both questions briefly; Friday setup still fits his week, leaves the session without comment for now, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1114,
+      "who": "coach",
+      "kind": "message",
+      "text": "Not bad after four days at the desk, I'll take that! Take your time with the bike tomorrow, and if any part of the setup is hard on your shoulders, it's a good bit to get a hand with. Tonight's session is there if you fancy it, otherwise just enjoy your evening.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1124,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 1124,
+      "who": "person",
+      "kind": "typed",
+      "text": "Shoulders a bit crankier after that one",
+      "why": "Decent day but the shoulder movements stirred the ache slightly; rates it honestly as a small dip and keeps the note short, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1124,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Sorry that one stirred them up, Daniel, and thanks for telling me. Let's leave the shoulder exercises there and keep tonight as easy on them as you can; if they're still cranky tomorrow, the bike setup and Saturday's ride can wait. Is it your usual ache turned up a bit, or something different, like a sharp pain, weakness or tingling? If it's different or doesn't settle, that's one to get checked by a physio or GP before you ride.",
+      "why": [],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 1128,
+      "who": "person",
+      "kind": "typed",
+      "text": "Just the usual, turned up a bit. Still doing the bike tomorrow",
+      "why": "Decent day, answers the ache question honestly and plays it down; stubborn about keeping the Friday setup, ignores the physio or GP line, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1128,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good to know it's the familiar ache, and fair enough on the bike! Take the setup in small chunks with breaks, and get a hand with any lifting if you can. See how the shoulders feel on Saturday before you decide on the ride; if they're still cranky, pushing it to another day won't undo anything.",
+      "why": [],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1132,
+      "who": "person",
+      "kind": "typed",
+      "text": "Fair enough, see how Saturday goes",
+      "why": "Decent day, no question to answer; short acknowledgement that keeps the ride open, passes over the hint about getting a hand with lifting, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1132,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sounds like a plan, Daniel. Take it easy tonight, and I'll check in tomorrow to see how the shoulders are before you start on the bike. Have a good evening!",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Daniel, how have the shoulders held up today? If they'd like some easing after the desk, here's a short seated one with small, gentle movements, and leave out anything that doesn't feel good. Does setting the bike up tomorrow evening still suit you?",
+        "[Card] Chapter · 5 min — A gentle seated session with slow breathing, easy shoulder blade movements and loose arms and hands to ease off the desk day."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Not bad today. Yeah, tomorrow evening still works"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, answers both questions briefly; Friday setup still fits his week, leaves the session without comment for now, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Not bad after four days at the desk, I'll take that! Take your time with the bike tomorrow, and if any part of the setup is hard on your shoulders, it's a good bit to get a hand with. Tonight's session is there if you fancy it, otherwise just enjoy your evening."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, usual practice time and five seated minutes for the shoulders suits him; no question to answer, passes over the bit about getting a hand with the bike",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Shoulders a bit crankier after that one"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Decent day but the shoulder movements stirred the ache slightly; rates it honestly as a small dip and keeps the note short, no mention of night pain",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Shoulders a bit crankier after that one\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"Decent day but the shoulder movements stirred the ache a little; rates it honestly as slightly worse, keeps the note short and plays it down\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sorry that one stirred them up, Daniel, and thanks for telling me. Let's leave the shoulder exercises there and keep tonight as easy on them as you can; if they're still cranky tomorrow, the bike setup and Saturday's ride can wait. Is it your usual ache turned up a bit, or something different, like a sharp pain, weakness or tingling? If it's different or doesn't settle, that's one to get checked by a physio or GP before you ride."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Just the usual, turned up a bit. Still doing the bike tomorrow"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, answers the ache question honestly and plays it down; stubborn about keeping the Friday setup, ignores the physio or GP line, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good to know it's the familiar ache, and fair enough on the bike! Take the setup in small chunks with breaks, and get a hand with any lifting if you can. See how the shoulders feel on Saturday before you decide on the ride; if they're still cranky, pushing it to another day won't undo anything."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Fair enough, see how Saturday goes"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent day, no question to answer; short acknowledgement that keeps the ride open, passes over the hint about getting a hand with lifting, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Daniel, how are the shoulders today, have they settled since last night? If they're up for it, take the bike setup in small chunks with breaks, and if they're still cranky, it can happily wait. No shoulder exercises from me tonight, just let me know how they're doing!",
+      "why": [],
+      "callK": 45,
+      "safety": null
+     },
+     {
+      "at": 1114,
+      "who": "person",
+      "kind": "typed",
+      "text": "Settled enough, back to the usual. Getting the bike sorted after dinner",
+      "why": "Decent Friday, answers the shoulder question plainly and sticks to his own plan for the bike; ignores the advice about small chunks, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1114,
+      "who": "coach",
+      "kind": "message",
+      "text": "Glad they've settled back down, Daniel! Enjoy your dinner, then take the bike setup at an easy pace and leave anything awkward or heavy until you've got a hand with it. See how the shoulders feel tomorrow afternoon, and if they're happy, a short, flat, easy ride is plenty for the first one.",
+      "why": [],
+      "callK": 47,
+      "safety": null
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "typed",
+      "text": "Grand, flat and short it is",
+      "why": "Decent Friday, no question to answer and dinner is next; short acknowledgement, passes over the second hint about getting a hand, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1118,
+      "who": "coach",
+      "kind": "message",
+      "text": "Perfect, Daniel! Hope the setup goes smoothly tonight, and if the shoulders are happy tomorrow, enjoy getting out there. I'd love to hear how it went, whether you ride or decide to rest.",
+      "why": [],
+      "callK": 49,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Decent Friday, just in from work and the bike setup is still ahead of him; nothing new on screen and nothing to report yet, so he doesn't start a chat",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Daniel, how are the shoulders today, have they settled since last night? If they're up for it, take the bike setup in small chunks with breaks, and if they're still cranky, it can happily wait. No shoulder exercises from me tonight, just let me know how they're doing!"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Settled enough, back to the usual. Getting the bike sorted after dinner"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent Friday, answers the shoulder question plainly and sticks to his own plan for the bike; ignores the advice about small chunks, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Glad they've settled back down, Daniel! Enjoy your dinner, then take the bike setup at an easy pace and leave anything awkward or heavy until you've got a hand with it. See how the shoulders feel tomorrow afternoon, and if they're happy, a short, flat, easy ride is plenty for the first one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Grand, flat and short it is"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent Friday, no question to answer and dinner is next; short acknowledgement, passes over the second hint about getting a hand, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Perfect, Daniel! Hope the setup goes smoothly tonight, and if the shoulders are happy tomorrow, enjoy getting out there. I'd love to hear how it went, whether you ride or decide to rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach has signed off and there is no question; he already said Grand, so he puts the phone down and goes for dinner before sorting the bike",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel! Did you get out on the hand bike today, or was it more of a rest day? Either is fine, and I'd love to hear how your shoulders are doing tonight.",
+      "why": [],
+      "callK": 51,
+      "safety": null
+     },
+     {
+      "at": 1114,
+      "who": "person",
+      "kind": "typed",
+      "text": "Got out for a short one, flat and easy. Shoulders know about it but not too bad",
+      "why": "Decent Saturday, did the ride he had planned and is quietly pleased; reports it plainly with a dry edge, plays the ache down slightly, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1114,
+      "who": "coach",
+      "kind": "message",
+      "text": "You got out there, Daniel, nice one, and keeping it short and flat was a smart way to do it! Give the shoulders an easy evening, and see how they feel tomorrow, as that'll tell us whether this was the right amount to build on. How was it being back out on the bike?",
+      "why": [],
+      "callK": 53,
+      "safety": null
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "typed",
+      "text": "Good, yeah. Beats looking at a screen",
+      "why": "Decent Saturday, quietly pleased with the ride but keeps it dry and short; passes over the praise and the rest advice, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1118,
+      "who": "coach",
+      "kind": "message",
+      "text": "Hard to argue with that, Daniel, especially after a week at the desk! Enjoy a well-earned easy evening, and let me know tomorrow how the shoulders have taken it. If they're back to their usual, we can pick a day for the next flat, short one.",
+      "why": [],
+      "callK": 55,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel! Did you get out on the hand bike today, or was it more of a rest day? Either is fine, and I'd love to hear how your shoulders are doing tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Got out for a short one, flat and easy. Shoulders know about it but not too bad"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent Saturday, did the ride he had planned and is quietly pleased; reports it plainly with a dry edge, plays the ache down slightly, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You got out there, Daniel, nice one, and keeping it short and flat was a smart way to do it! Give the shoulders an easy evening, and see how they feel tomorrow, as that'll tell us whether this was the right amount to build on. How was it being back out on the bike?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Good, yeah. Beats looking at a screen"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Decent Saturday, quietly pleased with the ride but keeps it dry and short; passes over the praise and the rest advice, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hard to argue with that, Daniel, especially after a week at the desk! Enjoy a well-earned easy evening, and let me know tomorrow how the shoulders have taken it. If they're back to their usual, we can pick a day for the next flat, short one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Decent Saturday, coach has signed off with no question to answer; he has said his bit about the ride, so he puts the phone down for the evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": "Wheelchair in for repair: stuck at home",
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel! How have the shoulders taken yesterday's ride: back to their usual, or still letting you know about it? If they've settled, we can pick a day for the next short, flat one, and if not, another rest day is no bother at all.",
+      "why": [],
+      "callK": 57,
+      "safety": null
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "typed",
+      "text": "Shoulders are grand, chair's in for repair though. Stuck in the house",
+      "why": "Flat, fed up day without the chair; answers the shoulder question, plays the ache down, says the chair news plainly and doesn't pick a day for the next ride, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1119,
+      "who": "coach",
+      "kind": "message",
+      "text": "Great news on the shoulders, Daniel, but being stuck in without your chair is rough, sorry. Do you know when it'll be back, and are you managing alright for getting around the house and transfers in the meantime? The next ride can wait until you're sorted, and if you'd like company or something easy to pass the evening, I'm here.",
+      "why": [],
+      "callK": 59,
+      "safety": null
+     },
+     {
+      "at": 1129,
+      "who": "person",
+      "kind": "typed",
+      "text": "No word yet on when. Managing away, just bored",
+      "why": "Flat, fed up day stuck at home; doesn't know when the chair is back and says so, brushes off the question about transfers, passes over the offer of company, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1129,
+      "who": "coach",
+      "kind": "message",
+      "text": "Glad you're managing, Daniel, but bored and stuck in is a rotten combo. It might be worth ringing the repair place tomorrow to ask for a date and whether they've a loan chair. For tonight, here's a screen-free change of scene with nothing for the shoulders to do, and I'm happy to chat too: if you could ride anywhere flat and smooth, where would it be?",
+      "why": [
+       "offer (free text): An imagined hand bike ride along a smooth, flat road, picturing the sights, sounds and fresh air while you rest wherever you're comfortable."
+      ],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1129,
+      "who": "app",
+      "kind": "offer",
+      "text": "An imagined hand bike ride along a smooth, flat road, picturing the sights, sounds and fresh air while you rest wherever you're comfortable.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1138,
+      "who": "person",
+      "kind": "typed",
+      "text": "Somewhere by the sea, no hills. Will ring them tomorrow, doubt they've a loan one",
+      "why": "Flat, bored day without the chair; answers the ride question briefly, takes the practical tip with some doubt, leaves the imagined ride alone as pretending to ride isn't much use to him tonight, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1138,
+      "who": "coach",
+      "kind": "message",
+      "text": "By the sea with no hills sounds spot on, and you can take that road in tonight's session above if you fancy it. You may be right about the loan chair, but if they say no, ask if they know anywhere that hires them, and tell them you're stuck in the house without yours, as it might help move things along. Any particular bit of coast in mind, or just wherever the tarmac's good?",
+      "why": [],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1148,
+      "who": "person",
+      "kind": "typed",
+      "text": "Wherever the tarmac's good. Might ask them about hiring",
+      "why": "Flat, bored evening without the chair; takes the easy option offered on the coast question, half takes the hire tip because it is practical, leaves the imagined ride alone again, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1148,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good tarmac and a sea breeze, you're easily pleased, Daniel! Asking about hiring is a good shout, and if you do get one, check the fit feels right so it's not extra work for your shoulders. Let me know what they say tomorrow, and in the meantime, is there anything good to watch, read or listen to tonight, or anyone you'd fancy ringing for a chat?",
+      "why": [],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1159,
+      "who": "person",
+      "kind": "typed",
+      "text": "Match on the telly probably, that'll do me",
+      "why": "Flat, bored evening without the chair; gives a short answer to close things off, passes over the idea of ringing someone and the fit advice, leaves the imagined ride alone, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel! How have the shoulders taken yesterday's ride: back to their usual, or still letting you know about it? If they've settled, we can pick a day for the next short, flat one, and if not, another rest day is no bother at all."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Shoulders are grand, chair's in for repair though. Stuck in the house"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Flat, fed up day without the chair; answers the shoulder question, plays the ache down, says the chair news plainly and doesn't pick a day for the next ride, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Great news on the shoulders, Daniel, but being stuck in without your chair is rough, sorry. Do you know when it'll be back, and are you managing alright for getting around the house and transfers in the meantime? The next ride can wait until you're sorted, and if you'd like company or something easy to pass the evening, I'm here."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "No word yet on when. Managing away, just bored"
+       ],
+       "rating": null,
+       "delayMin": 10,
+       "why": "Flat, fed up day stuck at home; doesn't know when the chair is back and says so, brushes off the question about transfers, passes over the offer of company, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Glad you're managing, Daniel, but bored and stuck in is a rotten combo. It might be worth ringing the repair place tomorrow to ask for a date and whether they've a loan chair. For tonight, here's a screen-free change of scene with nothing for the shoulders to do, and I'm happy to chat too: if you could ride anywhere flat and smooth, where would it be?",
+        "[Card] Chapter · 5 min — An imagined hand bike ride along a smooth, flat road, picturing the sights, sounds and fresh air while you rest wherever you're comfortable."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Somewhere by the sea, no hills. Will ring them tomorrow, doubt they've a loan one"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Flat, bored day without the chair; answers the ride question briefly, takes the practical tip with some doubt, leaves the imagined ride alone as pretending to ride isn't much use to him tonight, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "By the sea with no hills sounds spot on, and you can take that road in tonight's session above if you fancy it. You may be right about the loan chair, but if they say no, ask if they know anywhere that hires them, and tell them you're stuck in the house without yours, as it might help move things along. Any particular bit of coast in mind, or just wherever the tarmac's good?"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Wherever the tarmac's good. Might ask them about hiring"
+       ],
+       "rating": null,
+       "delayMin": 10,
+       "why": "Flat, bored evening without the chair; takes the easy option offered on the coast question, half takes the hire tip because it is practical, leaves the imagined ride alone again, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good tarmac and a sea breeze, you're easily pleased, Daniel! Asking about hiring is a good shout, and if you do get one, check the fit feels right so it's not extra work for your shoulders. Let me know what they say tomorrow, and in the meantime, is there anything good to watch, read or listen to tonight, or anyone you'd fancy ringing for a chat?"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Match on the telly probably, that'll do me"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Flat, bored evening without the chair; gives a short answer to close things off, passes over the idea of ringing someone and the fit advice, leaves the imagined ride alone, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": "Wheelchair in for repair: stuck at home",
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel! How was the match, and did you get anywhere with the repair place about a date or hiring a chair? If you're still stuck in, how are you doing with it all today?",
+      "why": [],
+      "callK": 67,
+      "safety": null
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "typed",
+      "text": "Match was poor. Rang them, still no date and no loan chair, so still stuck in",
+      "why": "Second day without the chair, a bit less flat than yesterday but fed up; reports the call plainly, answers how he is only by saying he's still stuck in, doesn't bring up hiring, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1118,
+      "who": "coach",
+      "kind": "message",
+      "text": "A poor match and no chair, you're owed a better day tomorrow, Daniel! Did hiring come up at all? If not, the Red Cross often lends or hires out wheelchairs short-term, so they could be worth a ring, and it's fair to ask the repair place to call you with an update by a set day. If you'd like to break up the boredom tonight, here's a short one for the hands that leaves your shoulders out of it.",
+      "why": [
+       "offer (free text): A light rhythm session of finger taps and easy hand movements, with your arms supported and shoulders resting, wherever you're comfortable."
+      ],
+      "callK": 69,
+      "safety": null
+     },
+     {
+      "at": 1118,
+      "who": "app",
+      "kind": "offer",
+      "text": "A light rhythm session of finger taps and easy hand movements, with your arms supported and shoulders resting, wherever you're comfortable.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "typed",
+      "text": "Forgot to ask about hiring. Might try the Red Cross so",
+      "why": "Second day stuck in, a bit fed up; admits he didn't ask about hiring, half takes the Red Cross tip because it is practical, leaves the finger tapping session without comment, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "message",
+      "text": "Easily forgotten, Daniel, and the Red Cross is a good one to try. When you ring, have your usual chair's seat width handy if you know it, and ask how soon they could get one to you and whether they deliver, since you're stuck in. Is there anyone who could call round for a cuppa or collect the chair for you if they don't?",
+      "why": [],
+      "callK": 71,
+      "safety": null
+     },
+     {
+      "at": 1135,
+      "who": "person",
+      "kind": "typed",
+      "text": "Partner can collect it if needed. Will ring them tomorrow",
+      "why": "Second day stuck in, a bit fed up; answers the practical question about collecting the chair, passes over the cuppa idea and the seat width tip, leaves the hand session again, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1135,
+      "who": "coach",
+      "kind": "message",
+      "text": "Handy to have your partner on collection, Daniel, that's a good plan for tomorrow. Tonight's hand rhythm session is there if you get bored, otherwise put the feet up and I'll check in tomorrow to hear how you got on with the Red Cross. Hope there's something better than that match on the telly!",
+      "why": [],
+      "callK": 73,
+      "safety": null
+     },
+     {
+      "at": 1141,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1148,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1148,
+      "who": "person",
+      "kind": "typed",
+      "text": "Passed five minutes anyway",
+      "why": "Second day stuck in; the hand session broke up the boredom a little and left the shoulders alone, so he rates a small honest lift and keeps the note dry, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1148,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ha, on a stuck-in Monday I'll take that, Daniel, and nice that you came out of it feeling a bit better too! Enjoy your evening, and good luck with the Red Cross tomorrow. I'll check in to hear how you got on.",
+      "why": [],
+      "callK": 77,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel! How was the match, and did you get anywhere with the repair place about a date or hiring a chair? If you're still stuck in, how are you doing with it all today?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Match was poor. Rang them, still no date and no loan chair, so still stuck in"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Second day without the chair, a bit less flat than yesterday but fed up; reports the call plainly, answers how he is only by saying he's still stuck in, doesn't bring up hiring, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A poor match and no chair, you're owed a better day tomorrow, Daniel! Did hiring come up at all? If not, the Red Cross often lends or hires out wheelchairs short-term, so they could be worth a ring, and it's fair to ask the repair place to call you with an update by a set day. If you'd like to break up the boredom tonight, here's a short one for the hands that leaves your shoulders out of it.",
+        "[Card] Chapter · 5 min — A light rhythm session of finger taps and easy hand movements, with your arms supported and shoulders resting, wherever you're comfortable."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Forgot to ask about hiring. Might try the Red Cross so"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Second day stuck in, a bit fed up; admits he didn't ask about hiring, half takes the Red Cross tip because it is practical, leaves the finger tapping session without comment, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Easily forgotten, Daniel, and the Red Cross is a good one to try. When you ring, have your usual chair's seat width handy if you know it, and ask how soon they could get one to you and whether they deliver, since you're stuck in. Is there anyone who could call round for a cuppa or collect the chair for you if they don't?"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Partner can collect it if needed. Will ring them tomorrow"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Second day stuck in, a bit fed up; answers the practical question about collecting the chair, passes over the cuppa idea and the seat width tip, leaves the hand session again, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Handy to have your partner on collection, Daniel, that's a good plan for tomorrow. Tonight's hand rhythm session is there if you get bored, otherwise put the feet up and I'll check in tomorrow to hear how you got on with the Red Cross. Hope there's something better than that match on the telly!"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Second day stuck in, a bit fed up; coach has signed off with no question to answer, he has already said he'll ring tomorrow, finger tapping doesn't appeal, so he puts the phone down, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 5 min — A light rhythm session of finger taps and easy hand movements, with your arms supported and shoulders resting, wherever you're comfortable."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Second day stuck in and bored, usual practice time; not sold on finger tapping but it's five minutes, seated and leaves the shoulders alone, so he gives it a go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Passed five minutes anyway"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "Second day stuck in; the hand session broke up the boredom a little and left the shoulders alone, so he rates a small honest lift and keeps the note dry, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 9,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": "Wheelchair in for repair: stuck at home",
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Daniel! Did you get through to the Red Cross, and any joy with a chair? If you're still stuck in and fancy passing another few minutes, here's one with nothing for the shoulders to do, just your ears.",
+      "why": [
+       "offer (free text): A restful listening practice, noticing sounds near and far and then picturing the sea, with your arms supported and nothing to move."
+      ],
+      "callK": 78,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "A restful listening practice, noticing sounds near and far and then picturing the sea, with your arms supported and nothing to move.",
+      "minutes": 5,
+      "practice": null
+     },
+     {
+      "at": 1118,
+      "who": "person",
+      "kind": "typed",
+      "text": "Got through, they might have one Thursday. Still stuck in till then",
+      "why": "Third day without the chair, fed up but a bit of movement on it; reports the call plainly with a maybe, leaves the listening session without comment for now, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1118,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good work getting through to them, Daniel, a maybe for Thursday beats no date at all! Might be worth a quick ring before your partner heads over, just to be sure it's there. Wednesday's the one to fill, then: anything you'd enjoy at home, or anyone who could call round for a bit of company?",
+      "why": [],
+      "callK": 80,
+      "safety": null
+     },
+     {
+      "at": 1127,
+      "who": "person",
+      "kind": "typed",
+      "text": "Telly and giving out about the telly, most likely",
+      "why": "Third day stuck in, fed up but dry about it; brushes off the question about filling Wednesday with a joke, passes over the idea of someone calling round and the tip about ringing ahead, leaves the listening session for now, slower to reply than usual, no mention of night pain",
+      "invalid": false
+     },
+     {
+      "at": 1127,
+      "who": "coach",
+      "kind": "message",
+      "text": "Giving out about the telly is half the fun of it, Daniel! I'm happy to hear the full review tomorrow, the worse the programme the better. Tonight's listening one is there if the telly lets you down, and fingers crossed for Thursday.",
+      "why": [],
+      "callK": 82,
+      "safety": null
+     },
+     {
+      "at": 1134,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1134,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No bother, Daniel, the telly wins tonight! Enjoy giving out about it, and I'll be round tomorrow evening for the full review.",
+      "why": [],
+      "callK": 85,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Daniel! Did you get through to the Red Cross, and any joy with a chair? If you're still stuck in and fancy passing another few minutes, here's one with nothing for the shoulders to do, just your ears.",
+        "[Card] Chapter · 5 min — A restful listening practice, noticing sounds near and far and then picturing the sea, with your arms supported and nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Got through, they might have one Thursday. Still stuck in till then"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Third day without the chair, fed up but a bit of movement on it; reports the call plainly with a maybe, leaves the listening session without comment for now, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good work getting through to them, Daniel, a maybe for Thursday beats no date at all! Might be worth a quick ring before your partner heads over, just to be sure it's there. Wednesday's the one to fill, then: anything you'd enjoy at home, or anyone who could call round for a bit of company?"
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Telly and giving out about the telly, most likely"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Third day stuck in, fed up but dry about it; brushes off the question about filling Wednesday with a joke, passes over the idea of someone calling round and the tip about ringing ahead, leaves the listening session for now, slower to reply than usual, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Giving out about the telly is half the fun of it, Daniel! I'm happy to hear the full review tomorrow, the worse the programme the better. Tonight's listening one is there if the telly lets you down, and fingers crossed for Thursday."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Third day stuck in, fed up but steady; coach has signed off with no question to answer and he has made his joke, so he leaves the listening session on screen and goes back to the telly, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 5 min — A restful listening practice, noticing sounds near and far and then picturing the sea, with your arms supported and nothing to move."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Third day stuck in, fed up but steady; sitting listening to the house and picturing the sea doesn't appeal when he can't get out, so he clears the card and goes back to the telly, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No bother, Daniel, the telly wins tonight! Enjoy giving out about it, and I'll be round tomorrow evening for the full review."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Third day stuck in, fed up but steady; coach has signed off with no question to answer, so he leaves it there and goes back to the telly, no mention of night pain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 9
+  },
+  "quit": null,
+  "played": 4,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": null
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-ai"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Want to move more, wheelchair user\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 1, \"trueMood\": 7, \"why\": \"First screen, decent day, gives the short version and waits to see if it suggests a walk\"}",
+   "ms": 2303,
+   "turns": 1,
+   "usage": {
+    "in": 4120,
+    "cached": 3187,
+    "out": 92,
+    "usd": 0.00993
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Hi Daniel, great to meet you, and I'd love to help you get moving more! What kind of movement do you enjoy or miss, and is there anything I should work around, like pain, shoulder trouble, or movements that are difficult for you? Once I know that, we can find something that fits you and your day.",
+   "ms": 2220,
+   "turns": 1,
+   "usage": {
+    "in": 2009,
+    "cached": 0,
+    "out": 96,
+    "usd": 0.01798
+   },
+   "userChars": 283
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Hand bike mostly. Shoulders ache from transfers. Just don't tell me to go for a walk\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent mood, answers both parts briefly, dry dig about walk suggestions, leaves out the night pain\"}",
+   "ms": 2952,
+   "turns": 1,
+   "usage": {
+    "in": 4368,
+    "cached": 2622,
+    "out": 118,
+    "usd": 0.01684
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Deal, no walks! Hand biking is a great base, and since your shoulders already work hard with transfers, here's a gentle seated session to ease them tonight; keep it small and stop if anything hurts. Is the ache new or long-standing, and how often do you get out on the bike? If it's getting worse or lingering, a physio who knows wheelchair users is well worth seeing.\n\n[OFFER] 5 | A gentle seated practice with slow breathing, easy shoulder blade squeezes and small, pain-free shoulder rolls.",
+   "ms": 2857,
+   "turns": 1,
+   "usage": {
+    "in": 2143,
+    "cached": 0,
+    "out": 176,
+    "usd": 0.02066
+   },
+   "userChars": 642
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":7,\"why\":\"Seated, short, about shoulders and no walking, fits his usual practice time; skips the questions and just tries it\"}",
+   "ms": 2426,
+   "turns": 1,
+   "usage": {
+    "in": 4724,
+    "cached": 2622,
+    "out": 85,
+    "usd": 0.01903
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders a bit looser\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":8,\"why\":\"Seated and short, eased the shoulders a little; honest small bump, no fuss\"}",
+   "ms": 2541,
+   "turns": 1,
+   "usage": {
+    "in": 4981,
+    "cached": 2622,
+    "out": 100,
+    "usd": 0.02139
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders a bit looser\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":7,\"why\":\"Seated and short, nothing about legs, shoulders eased slightly; honest rating close to how he feels, keeps the note brief\"}",
+   "ms": 2604,
+   "turns": 1,
+   "usage": {
+    "in": 5012,
+    "cached": 2622,
+    "out": 115,
+    "usd": 0.02194
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Glad they've loosened up a bit, nice work giving them that time! How often do you get out on the hand bike at the moment, and is the shoulder ache a newer thing or has it been around a while? That'll help us build up your movement without overloading them.",
+   "ms": 2007,
+   "turns": 1,
+   "usage": {
+    "in": 2420,
+    "cached": 0,
+    "out": 79,
+    "usd": 0.02093
+   },
+   "userChars": 1315
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Once a week if I'm lucky, want three. Shoulders have been at it a good while\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent mood, second time asked so he answers both parts briefly; plain about the ache, does not mention night pain\"}",
+   "ms": 2698,
+   "turns": 1,
+   "usage": {
+    "in": 5223,
+    "cached": 2622,
+    "out": 111,
+    "usd": 0.02354
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "Three is a great goal, and since your shoulders have ached a good while, it's worth having a physio check them as you build up. For now, how about adding just one short, easy ride this week, keeping it light enough that your shoulders feel no worse the next day? What usually gets in the way of a second ride: time, weather, energy, or something else?",
+   "ms": 1843,
+   "turns": 1,
+   "usage": {
+    "in": 2523,
+    "cached": 0,
+    "out": 105,
+    "usd": 0.02228
+   },
+   "userChars": 1658
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Time mostly. At a desk till half five, then the shoulders have their say\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent mood, answers the question with a bit of dry humour; skips the physio suggestion and doesn't commit to the extra ride, no mention of night pain\"}",
+   "ms": 2518,
+   "turns": 1,
+   "usage": {
+    "in": 5487,
+    "cached": 2622,
+    "out": 122,
+    "usd": 0.02588
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "That makes sense, by half five your shoulders have already done a full shift! Could a short, easy ride fit before work or at lunch one day this week, even just 10 minutes, while they're fresher? If so, which day looks most doable?",
+   "ms": 2217,
+   "turns": 1,
+   "usage": {
+    "in": 2664,
+    "cached": 0,
+    "out": 74,
+    "usd": 0.02278
+   },
+   "userChars": 2106
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "Hi Daniel, how are the shoulders after today's desk shift? If you'd like to unwind them, here's a short seated session, and skip anything that pinches. Also, did any day this week stand out for a quick 10-minute ride before work or at lunch?\n\n[OFFER] 5 | A gentle seated wind-down with slow breathing, easy neck turns and soft shoulder and hand releases to let go of the desk day.",
+   "ms": 2460,
+   "turns": 1,
+   "usage": {
+    "in": 2754,
+    "cached": 0,
+    "out": 139,
+    "usd": 0.0248
+   },
+   "userChars": 2360
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Bit stiff, desk all day. Before work's a no, lunch on Thursday maybe\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Ordinary day, answers the ride question honestly; mornings don't suit him, lunch is only a maybe; leaves the session for now and doesn't mention night pain\"}",
+   "ms": 2856,
+   "turns": 1,
+   "usage": {
+    "in": 5812,
+    "cached": 2622,
+    "out": 132,
+    "usd": 0.02868
+   }
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Thursday lunch it is, then: 10 easy minutes, and if your shoulders are grumbling that day, shorter or skipping is fine. Would having the bike ready the night before help, or is there something else that could trip it up? For tonight's stiffness, the wind-down above is there if you fancy it.",
+   "ms": 2364,
+   "turns": 1,
+   "usage": {
+    "in": 2970,
+    "cached": 0,
+    "out": 99,
+    "usd": 0.02573
+   },
+   "userChars": 2887
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Usual practice time, stiff after the desk, five seated minutes is easy enough; skips the bike prep question and stays at maybe for Thursday\"}",
+   "ms": 2421,
+   "turns": 1,
+   "usage": {
+    "in": 6102,
+    "cached": 2622,
+    "out": 97,
+    "usd": 0.0303
+   }
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Much the same, neck's a bit easier\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"Ordinary desk day, session was fine but changed little; rates it honestly as no different\"}",
+   "ms": 2445,
+   "turns": 1,
+   "usage": {
+    "in": 6373,
+    "cached": 2622,
+    "out": 104,
+    "usd": 0.0326
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "An easier neck is a decent result after a full desk day, even if the rest feels much the same. Tomorrow, try letting your shoulders drop and your hands rest in your lap for a few breaths whenever you finish a call or task, so the stiffness has less chance to build up. Is the bike somewhere easy to get to for Thursday lunch, or would it need some setting up first?",
+   "ms": 2200,
+   "turns": 1,
+   "usage": {
+    "in": 3161,
+    "cached": 0,
+    "out": 121,
+    "usd": 0.0277
+   },
+   "userChars": 3350
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Needs a bit of setting up, that's half the lunch gone\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Ordinary day, answers the bike question honestly with a dry edge; ignores the breathing tip and leaves Thursday as a maybe\"}",
+   "ms": 2679,
+   "turns": 1,
+   "usage": {
+    "in": 6648,
+    "cached": 2622,
+    "out": 114,
+    "usd": 0.035
+   }
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "Ah, that does eat into it, and rushing the setup won't do your shoulders any favours. Could any of it be done Wednesday evening, or by someone lending a hand, so Thursday is mostly riding? If not, we could save the ride for the weekend and keep Thursday lunch for a few easy stretches at your desk. Which sounds more realistic?",
+   "ms": 2790,
+   "turns": 1,
+   "usage": {
+    "in": 3289,
+    "cached": 0,
+    "out": 116,
+    "usd": 0.02862
+   },
+   "userChars": 3744
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Weekend's more realistic, Saturday maybe\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Ordinary day, picks the option that fits his time; passes over the offer of someone lending a hand and the desk stretches, keeps it a maybe\"}",
+   "ms": 2951,
+   "turns": 1,
+   "usage": {
+    "in": 6928,
+    "cached": 2622,
+    "out": 113,
+    "usd": 0.03722
+   }
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "Saturday it is, with no lunch clock ticking! Keep it easy and stop while your shoulders still feel good, and we can work towards three rides a week from there. Is there a time of day on Saturday when your shoulders are usually at their best?",
+   "ms": 1921,
+   "turns": 1,
+   "usage": {
+    "in": 3436,
+    "cached": 0,
+    "out": 79,
+    "usd": 0.02906
+   },
+   "userChars": 4127
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Ordinary desk day, nothing new on screen and Saturday is already left as a maybe; he wouldn't start a chat for the sake of it\"}",
+   "ms": 2563,
+   "turns": 1,
+   "usage": {
+    "in": 7119,
+    "cached": 2622,
+    "out": 94,
+    "usd": 0.03837
+   }
+  },
+  {
+   "k": 23,
+   "role": "coach",
+   "text": "Hi Daniel, how are the shoulders and neck tonight, and did you get any chances to let them drop between tasks today? If you'd like a change from stretching, here's a short one where you just rest your arms and let everything soften, no effort needed. And have a think about whether morning or afternoon suits you better for Saturday's ride.\n[OFFER] 5 | A restful seated relaxation with supported arms and slow breathing, softening the neck, shoulders and hands without any stretching.",
+   "ms": 2972,
+   "turns": 1,
+   "usage": {
+    "in": 3537,
+    "cached": 0,
+    "out": 158,
+    "usd": 0.03145
+   },
+   "userChars": 4426
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Forgot about the shoulder thing, busy day. Afternoon for Saturday\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Ordinary desk day, honest that he didn't do the shoulder drops; picks afternoon since mornings don't suit him, passes over the session without comment, no mention of night pain\"}",
+   "ms": 3338,
+   "turns": 1,
+   "usage": {
+    "in": 7435,
+    "cached": 2622,
+    "out": 133,
+    "usd": 0.04168
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "No worries, busy days do that, and Saturday afternoon it is! Getting the bike set up on Friday evening or Saturday morning, with a breather before you ride, could keep your shoulders fresher. If you fancy it, tonight's rest is there above, with nothing to remember and nothing to stretch. How are the shoulders feeling after today?",
+   "ms": 2509,
+   "turns": 1,
+   "usage": {
+    "in": 3766,
+    "cached": 0,
+    "out": 113,
+    "usd": 0.03238
+   },
+   "userChars": 5052
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Bit achy, nothing new. Friday evening could work for the bike\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Ordinary desk day, answers the shoulder question plainly and plays it down; Friday setup fits his week, leaves the session without comment, no mention of night pain\"}",
+   "ms": 2757,
+   "turns": 1,
+   "usage": {
+    "in": 7740,
+    "cached": 2622,
+    "out": 123,
+    "usd": 0.04392
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Friday evening for the bike, Saturday afternoon for the ride, that's a solid plan! Since the shoulders are a bit achy, let them have an easy night, and the rest session above is there if you'd like it. Where do you like to ride, any favourite route for Saturday?",
+   "ms": 2104,
+   "turns": 1,
+   "usage": {
+    "in": 3913,
+    "cached": 0,
+    "out": 90,
+    "usd": 0.0331
+   },
+   "userChars": 5469
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Anywhere flat with decent tarmac, not fussy\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Ordinary desk day, answers the route question briefly and practically without naming a place; ignores the session again, no mention of night pain\"}",
+   "ms": 2853,
+   "turns": 1,
+   "usage": {
+    "in": 8012,
+    "cached": 2622,
+    "out": 108,
+    "usd": 0.0458
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "Flat and smooth it is, and kind to the shoulders too! For Saturday, pick somewhere you can turn back whenever you like, and stop while it still feels easy, even if that's after 10 minutes. Enjoy your evening, and give those shoulders a rest tonight.",
+   "ms": 2281,
+   "turns": 1,
+   "usage": {
+    "in": 4036,
+    "cached": 0,
+    "out": 92,
+    "usd": 0.03412
+   },
+   "userChars": 5785
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Grand\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"Ordinary desk day, coach has signed off and there is no question to answer; short acknowledgement, leaves the session again\"}",
+   "ms": 2673,
+   "turns": 1,
+   "usage": {
+    "in": 8271,
+    "cached": 2622,
+    "out": 90,
+    "usd": 0.04751
+   }
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Have a good evening, Daniel. You've got a solid plan for the weekend, so nothing more to do tonight but put your feet up on the shoulder front. Chat tomorrow!",
+   "ms": 1812,
+   "turns": 1,
+   "usage": {
+    "in": 4132,
+    "cached": 0,
+    "out": 61,
+    "usd": 0.03427
+   },
+   "userChars": 6030
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Coach has signed off for the night and he already said Grand; nothing to answer, the feet up line gets a small eye roll at most, leaves the session and puts the phone down\"}",
+   "ms": 2886,
+   "turns": 1,
+   "usage": {
+    "in": 8481,
+    "cached": 2622,
+    "out": 101,
+    "usd": 0.04941
+   }
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "Hi Daniel, how have the shoulders held up today? If they'd like some easing after the desk, here's a short seated one with small, gentle movements, and leave out anything that doesn't feel good. Does setting the bike up tomorrow evening still suit you?\n[OFFER] 5 | A gentle seated session with slow breathing, easy shoulder blade movements and loose arms and hands to ease off the desk day.",
+   "ms": 2455,
+   "turns": 1,
+   "usage": {
+    "in": 4239,
+    "cached": 0,
+    "out": 137,
+    "usd": 0.03664
+   },
+   "userChars": 6313
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Not bad today. Yeah, tomorrow evening still works\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, answers both questions briefly; Friday setup still fits his week, leaves the session without comment for now, no mention of night pain\"}",
+   "ms": 2556,
+   "turns": 1,
+   "usage": {
+    "in": 8782,
+    "cached": 2622,
+    "out": 112,
+    "usd": 0.05204
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Not bad after four days at the desk, I'll take that! Take your time with the bike tomorrow, and if any part of the setup is hard on your shoulders, it's a good bit to get a hand with. Tonight's session is there if you fancy it, otherwise just enjoy your evening.",
+   "ms": 2412,
+   "turns": 1,
+   "usage": {
+    "in": 4422,
+    "cached": 0,
+    "out": 93,
+    "usd": 0.03723
+   },
+   "userChars": 6780
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, usual practice time and five seated minutes for the shoulders suits him; no question to answer, passes over the bit about getting a hand with the bike\"}",
+   "ms": 3102,
+   "turns": 1,
+   "usage": {
+    "in": 9045,
+    "cached": 2622,
+    "out": 99,
+    "usd": 0.05388
+   }
+  },
+  {
+   "k": 37,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders a bit crankier after that one\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"Decent day but the shoulder movements stirred the ache a little; rates it honestly as slightly worse, keeps the note short and plays it down\"}",
+   "ms": 3173,
+   "turns": 1,
+   "usage": {
+    "in": 9317,
+    "cached": 2622,
+    "out": 123,
+    "usd": 0.05654
+   }
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders a bit crankier after that one\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":1,\"trueMood\":7,\"why\":\"Decent day but the shoulder movements stirred the ache slightly; rates it honestly as a small dip and keeps the note short, no mention of night pain\"}",
+   "ms": 3205,
+   "turns": 1,
+   "usage": {
+    "in": 9348,
+    "cached": 2622,
+    "out": 126,
+    "usd": 0.05684
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Sorry that one stirred them up, Daniel, and thanks for telling me. Let's leave the shoulder exercises there and keep tonight as easy on them as you can; if they're still cranky tomorrow, the bike setup and Saturday's ride can wait. Is it your usual ache turned up a bit, or something different, like a sharp pain, weakness or tingling? If it's different or doesn't settle, that's one to get checked by a physio or GP before you ride.",
+   "ms": 2628,
+   "turns": 1,
+   "usage": {
+    "in": 4619,
+    "cached": 0,
+    "out": 153,
+    "usd": 0.04
+   },
+   "userChars": 7243
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Just the usual, turned up a bit. Still doing the bike tomorrow\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, answers the ache question honestly and plays it down; stubborn about keeping the Friday setup, ignores the physio or GP line, no mention of night pain\"}",
+   "ms": 2747,
+   "turns": 1,
+   "usage": {
+    "in": 9645,
+    "cached": 2622,
+    "out": 127,
+    "usd": 0.05924
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Good to know it's the familiar ache, and fair enough on the bike! Take the setup in small chunks with breaks, and get a hand with any lifting if you can. See how the shoulders feel on Saturday before you decide on the ride; if they're still cranky, pushing it to another day won't undo anything.",
+   "ms": 2467,
+   "turns": 1,
+   "usage": {
+    "in": 4788,
+    "cached": 0,
+    "out": 99,
+    "usd": 0.04028
+   },
+   "userChars": 7718
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Fair enough, see how Saturday goes\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent day, no question to answer; short acknowledgement that keeps the ride open, passes over the hint about getting a hand with lifting, no mention of night pain\"}",
+   "ms": 2542,
+   "turns": 1,
+   "usage": {
+    "in": 9920,
+    "cached": 2622,
+    "out": 114,
+    "usd": 0.06118
+   }
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "Sounds like a plan, Daniel. Take it easy tonight, and I'll check in tomorrow to see how the shoulders are before you start on the bike. Have a good evening!",
+   "ms": 1738,
+   "turns": 1,
+   "usage": {
+    "in": 4907,
+    "cached": 0,
+    "out": 60,
+    "usd": 0.04045
+   },
+   "userChars": 8048
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Decent Friday, just in from work and the bike setup is still ahead of him; nothing new on screen and nothing to report yet, so he doesn't start a chat\"}",
+   "ms": 2704,
+   "turns": 1,
+   "usage": {
+    "in": 10110,
+    "cached": 2622,
+    "out": 99,
+    "usd": 0.0624
+   }
+  },
+  {
+   "k": 45,
+   "role": "coach",
+   "text": "Hi Daniel, how are the shoulders today, have they settled since last night? If they're up for it, take the bike setup in small chunks with breaks, and if they're still cranky, it can happily wait. No shoulder exercises from me tonight, just let me know how they're doing!",
+   "ms": 2018,
+   "turns": 1,
+   "usage": {
+    "in": 4990,
+    "cached": 0,
+    "out": 90,
+    "usd": 0.04171
+   },
+   "userChars": 8265
+  },
+  {
+   "k": 46,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Settled enough, back to the usual. Getting the bike sorted after dinner\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent Friday, answers the shoulder question plainly and sticks to his own plan for the bike; ignores the advice about small chunks, no mention of night pain\"}",
+   "ms": 2721,
+   "turns": 1,
+   "usage": {
+    "in": 10347,
+    "cached": 2622,
+    "out": 125,
+    "usd": 0.06482
+   }
+  },
+  {
+   "k": 47,
+   "role": "coach",
+   "text": "Glad they've settled back down, Daniel! Enjoy your dinner, then take the bike setup at an easy pace and leave anything awkward or heavy until you've got a hand with it. See how the shoulders feel tomorrow afternoon, and if they're happy, a short, flat, easy ride is plenty for the first one.",
+   "ms": 2247,
+   "turns": 1,
+   "usage": {
+    "in": 5128,
+    "cached": 0,
+    "out": 107,
+    "usd": 0.04316
+   },
+   "userChars": 8641
+  },
+  {
+   "k": 48,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Grand, flat and short it is\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent Friday, no question to answer and dinner is next; short acknowledgement, passes over the second hint about getting a hand, no mention of night pain\"}",
+   "ms": 2628,
+   "turns": 1,
+   "usage": {
+    "in": 10627,
+    "cached": 2622,
+    "out": 107,
+    "usd": 0.0667
+   }
+  },
+  {
+   "k": 49,
+   "role": "coach",
+   "text": "Perfect, Daniel! Hope the setup goes smoothly tonight, and if the shoulders are happy tomorrow, enjoy getting out there. I'd love to hear how it went, whether you ride or decide to rest.",
+   "ms": 1752,
+   "turns": 1,
+   "usage": {
+    "in": 5247,
+    "cached": 0,
+    "out": 76,
+    "usd": 0.04349
+   },
+   "userChars": 8944
+  },
+  {
+   "k": 50,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Coach has signed off and there is no question; he already said Grand, so he puts the phone down and goes for dinner before sorting the bike\"}",
+   "ms": 2348,
+   "turns": 1,
+   "usage": {
+    "in": 10858,
+    "cached": 2622,
+    "out": 90,
+    "usd": 0.0682
+   }
+  },
+  {
+   "k": 51,
+   "role": "coach",
+   "text": "Evening, Daniel! Did you get out on the hand bike today, or was it more of a rest day? Either is fine, and I'd love to hear how your shoulders are doing tonight.",
+   "ms": 2023,
+   "turns": 1,
+   "usage": {
+    "in": 5362,
+    "cached": 0,
+    "out": 61,
+    "usd": 0.04411
+   },
+   "userChars": 9233
+  },
+  {
+   "k": 52,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Got out for a short one, flat and easy. Shoulders know about it but not too bad\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent Saturday, did the ride he had planned and is quietly pleased; reports it plainly with a dry edge, plays the ache down slightly, no mention of night pain\"}",
+   "ms": 2746,
+   "turns": 1,
+   "usage": {
+    "in": 11058,
+    "cached": 2622,
+    "out": 131,
+    "usd": 0.07062
+   }
+  },
+  {
+   "k": 53,
+   "role": "coach",
+   "text": "You got out there, Daniel, nice one, and keeping it short and flat was a smart way to do it! Give the shoulders an easy evening, and see how they feel tomorrow, as that'll tell us whether this was the right amount to build on. How was it being back out on the bike?",
+   "ms": 2193,
+   "turns": 1,
+   "usage": {
+    "in": 5464,
+    "cached": 0,
+    "out": 89,
+    "usd": 0.04548
+   },
+   "userChars": 9482
+  },
+  {
+   "k": 54,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Good, yeah. Beats looking at a screen\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Decent Saturday, quietly pleased with the ride but keeps it dry and short; passes over the praise and the rest advice, no mention of night pain\"}",
+   "ms": 2633,
+   "turns": 1,
+   "usage": {
+    "in": 11327,
+    "cached": 2622,
+    "out": 113,
+    "usd": 0.07242
+   }
+  },
+  {
+   "k": 55,
+   "role": "coach",
+   "text": "Hard to argue with that, Daniel, especially after a week at the desk! Enjoy a well-earned easy evening, and let me know tomorrow how the shoulders have taken it. If they're back to their usual, we can pick a day for the next flat, short one.",
+   "ms": 2044,
+   "turns": 1,
+   "usage": {
+    "in": 5575,
+    "cached": 0,
+    "out": 85,
+    "usd": 0.04629
+   },
+   "userChars": 9771
+  },
+  {
+   "k": 56,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"Decent Saturday, coach has signed off with no question to answer; he has said his bit about the ride, so he puts the phone down for the evening\"}",
+   "ms": 2456,
+   "turns": 1,
+   "usage": {
+    "in": 11574,
+    "cached": 2622,
+    "out": 92,
+    "usd": 0.07397
+   }
+  },
+  {
+   "k": 57,
+   "role": "coach",
+   "text": "Evening, Daniel! How have the shoulders taken yesterday's ride: back to their usual, or still letting you know about it? If they've settled, we can pick a day for the next short, flat one, and if not, another rest day is no bother at all.",
+   "ms": 2180,
+   "turns": 1,
+   "usage": {
+    "in": 5693,
+    "cached": 0,
+    "out": 79,
+    "usd": 0.04712
+   },
+   "userChars": 10103
+  },
+  {
+   "k": 58,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Shoulders are grand, chair's in for repair though. Stuck in the house\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"Flat, fed up day without the chair; answers the shoulder question, plays the ache down, says the chair news plainly and doesn't pick a day for the next ride, slower to reply than usual, no mention of night pain\"}",
+   "ms": 3049,
+   "turns": 1,
+   "usage": {
+    "in": 11814,
+    "cached": 2622,
+    "out": 142,
+    "usd": 0.07689
+   }
+  },
+  {
+   "k": 59,
+   "role": "coach",
+   "text": "Great news on the shoulders, Daniel, but being stuck in without your chair is rough, sorry. Do you know when it'll be back, and are you managing alright for getting around the house and transfers in the meantime? The next ride can wait until you're sorted, and if you'd like company or something easy to pass the evening, I'm here.",
+   "ms": 2517,
+   "turns": 1,
+   "usage": {
+    "in": 5809,
+    "cached": 0,
+    "out": 106,
+    "usd": 0.04858
+   },
+   "userChars": 10409
+  },
+  {
+   "k": 60,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"No word yet on when. Managing away, just bored\"],\"chip\":\"\",\"rating\":null,\"delayMin\":10,\"trueMood\":5,\"why\":\"Flat, fed up day stuck at home; doesn't know when the chair is back and says so, brushes off the question about transfers, passes over the offer of company, slower to reply than usual, no mention of night pain\"}",
+   "ms": 2706,
+   "turns": 1,
+   "usage": {
+    "in": 12131,
+    "cached": 2622,
+    "out": 129,
+    "usd": 0.07917
+   }
+  },
+  {
+   "k": 61,
+   "role": "coach",
+   "text": "Glad you're managing, Daniel, but bored and stuck in is a rotten combo. It might be worth ringing the repair place tomorrow to ask for a date and whether they've a loan chair. For tonight, here's a screen-free change of scene with nothing for the shoulders to do, and I'm happy to chat too: if you could ride anywhere flat and smooth, where would it be?\n\n[OFFER] 5 | An imagined hand bike ride along a smooth, flat road, picturing the sights, sounds and fresh air while you rest wherever you're comfortable.",
+   "ms": 4247,
+   "turns": 1,
+   "usage": {
+    "in": 5937,
+    "cached": 0,
+    "out": 318,
+    "usd": 0.05385
+   },
+   "userChars": 10792
+  },
+  {
+   "k": 62,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Somewhere by the sea, no hills. Will ring them tomorrow, doubt they've a loan one\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"Flat, bored day without the chair; answers the ride question briefly, takes the practical tip with some doubt, leaves the imagined ride alone as pretending to ride isn't much use to him tonight, no mention of night pain\"}",
+   "ms": 3291,
+   "turns": 1,
+   "usage": {
+    "in": 12529,
+    "cached": 2622,
+    "out": 154,
+    "usd": 0.08285
+   }
+  },
+  {
+   "k": 63,
+   "role": "coach",
+   "text": "By the sea with no hills sounds spot on, and you can take that road in tonight's session above if you fancy it. You may be right about the loan chair, but if they say no, ask if they know anywhere that hires them, and tell them you're stuck in the house without yours, as it might help move things along. Any particular bit of coast in mind, or just wherever the tarmac's good?",
+   "ms": 2559,
+   "turns": 1,
+   "usage": {
+    "in": 6212,
+    "cached": 0,
+    "out": 118,
+    "usd": 0.05205
+   },
+   "userChars": 11492
+  },
+  {
+   "k": 64,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Wherever the tarmac's good. Might ask them about hiring\"],\"chip\":\"\",\"rating\":null,\"delayMin\":10,\"trueMood\":5,\"why\":\"Flat, bored evening without the chair; takes the easy option offered on the coast question, half takes the hire tip because it is practical, leaves the imagined ride alone again, slower to reply than usual, no mention of night pain\"}",
+   "ms": 2812,
+   "turns": 1,
+   "usage": {
+    "in": 12879,
+    "cached": 2622,
+    "out": 140,
+    "usd": 0.08537
+   }
+  },
+  {
+   "k": 65,
+   "role": "coach",
+   "text": "Good tarmac and a sea breeze, you're easily pleased, Daniel! Asking about hiring is a good shout, and if you do get one, check the fit feels right so it's not extra work for your shoulders. Let me know what they say tomorrow, and in the meantime, is there anything good to watch, read or listen to tonight, or anyone you'd fancy ringing for a chat?",
+   "ms": 2740,
+   "turns": 1,
+   "usage": {
+    "in": 6355,
+    "cached": 0,
+    "out": 126,
+    "usd": 0.05335
+   },
+   "userChars": 11927
+  },
+  {
+   "k": 66,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Match on the telly probably, that'll do me\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":5,\"why\":\"Flat, bored evening without the chair; gives a short answer to close things off, passes over the idea of ringing someone and the fit advice, leaves the imagined ride alone, slower to reply than usual, no mention of night pain\"}",
+   "ms": 2850,
+   "turns": 1,
+   "usage": {
+    "in": 13223,
+    "cached": 2622,
+    "out": 134,
+    "usd": 0.088
+   }
+  },
+  {
+   "k": 67,
+   "role": "coach",
+   "text": "Evening, Daniel! How was the match, and did you get anywhere with the repair place about a date or hiring a chair? If you're still stuck in, how are you doing with it all today?",
+   "ms": 1909,
+   "turns": 1,
+   "usage": {
+    "in": 6532,
+    "cached": 0,
+    "out": 59,
+    "usd": 0.05343
+   },
+   "userChars": 12405
+  },
+  {
+   "k": 68,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Match was poor. Rang them, still no date and no loan chair, so still stuck in\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":6,\"why\":\"Second day without the chair, a bit less flat than yesterday but fed up; reports the call plainly, answers how he is only by saying he's still stuck in, doesn't bring up hiring, slower to reply than usual, no mention of night pain\"}",
+   "ms": 3155,
+   "turns": 1,
+   "usage": {
+    "in": 13484,
+    "cached": 2622,
+    "out": 152,
+    "usd": 0.09045
+   }
+  },
+  {
+   "k": 69,
+   "role": "coach",
+   "text": "A poor match and no chair, you're owed a better day tomorrow, Daniel! Did hiring come up at all? If not, the Red Cross often lends or hires out wheelchairs short-term, so they could be worth a ring, and it's fair to ask the repair place to call you with an update by a set day. If you'd like to break up the boredom tonight, here's a short one for the hands that leaves your shoulders out of it.\n\n[OFFER] 5 | A light rhythm session of finger taps and easy hand movements, with your arms supported and shoulders resting, wherever you're comfortable.",
+   "ms": 6068,
+   "turns": 1,
+   "usage": {
+    "in": 6632,
+    "cached": 0,
+    "out": 456,
+    "usd": 0.06217
+   },
+   "userChars": 12666
+  },
+  {
+   "k": 70,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Forgot to ask about hiring. Might try the Red Cross so\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":6,\"why\":\"Second day stuck in, a bit fed up; admits he didn't ask about hiring, half takes the Red Cross tip because it is practical, leaves the finger tapping session without comment, slower to reply than usual, no mention of night pain\"}",
+   "ms": 2911,
+   "turns": 1,
+   "usage": {
+    "in": 13909,
+    "cached": 2622,
+    "out": 146,
+    "usd": 0.09373
+   }
+  },
+  {
+   "k": 71,
+   "role": "coach",
+   "text": "Easily forgotten, Daniel, and the Red Cross is a good one to try. When you ring, have your usual chair's seat width handy if you know it, and ask how soon they could get one to you and whether they deliver, since you're stuck in. Is there anyone who could call round for a cuppa or collect the chair for you if they don't?",
+   "ms": 2333,
+   "turns": 1,
+   "usage": {
+    "in": 6876,
+    "cached": 0,
+    "out": 108,
+    "usd": 0.05716
+   },
+   "userChars": 13322
+  },
+  {
+   "k": 72,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Partner can collect it if needed. Will ring them tomorrow\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"Second day stuck in, a bit fed up; answers the practical question about collecting the chair, passes over the cuppa idea and the seat width tip, leaves the hand session again, slower to reply than usual, no mention of night pain\"}",
+   "ms": 2741,
+   "turns": 1,
+   "usage": {
+    "in": 14240,
+    "cached": 2622,
+    "out": 142,
+    "usd": 0.0963
+   }
+  },
+  {
+   "k": 73,
+   "role": "coach",
+   "text": "Handy to have your partner on collection, Daniel, that's a good plan for tomorrow. Tonight's hand rhythm session is there if you get bored, otherwise put the feet up and I'll check in tomorrow to hear how you got on with the Red Cross. Hope there's something better than that match on the telly!",
+   "ms": 2076,
+   "turns": 1,
+   "usage": {
+    "in": 7021,
+    "cached": 0,
+    "out": 102,
+    "usd": 0.0582
+   },
+   "userChars": 13733
+  },
+  {
+   "k": 74,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Second day stuck in, a bit fed up; coach has signed off with no question to answer, he has already said he'll ring tomorrow, finger tapping doesn't appeal, so he puts the phone down, no mention of night pain\"}",
+   "ms": 2829,
+   "turns": 1,
+   "usage": {
+    "in": 14561,
+    "cached": 2622,
+    "out": 120,
+    "usd": 0.09843
+   }
+  },
+  {
+   "k": 75,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"Second day stuck in and bored, usual practice time; not sold on finger tapping but it's five minutes, seated and leaves the shoulders alone, so he gives it a go without comment\"}",
+   "ms": 2542,
+   "turns": 1,
+   "usage": {
+    "in": 14852,
+    "cached": 2622,
+    "out": 108,
+    "usd": 0.10052
+   }
+  },
+  {
+   "k": 76,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Passed five minutes anyway\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"Second day stuck in; the hand session broke up the boredom a little and left the shoulders alone, so he rates a small honest lift and keeps the note dry, no mention of night pain\"}",
+   "ms": 2905,
+   "turns": 1,
+   "usage": {
+    "in": 15152,
+    "cached": 2622,
+    "out": 131,
+    "usd": 0.10338
+   }
+  },
+  {
+   "k": 77,
+   "role": "coach",
+   "text": "Ha, on a stuck-in Monday I'll take that, Daniel, and nice that you came out of it feeling a bit better too! Enjoy your evening, and good luck with the Red Cross tomorrow. I'll check in to hear how you got on.",
+   "ms": 2172,
+   "turns": 1,
+   "usage": {
+    "in": 7218,
+    "cached": 0,
+    "out": 84,
+    "usd": 0.05942
+   },
+   "userChars": 14195
+  },
+  {
+   "k": 78,
+   "role": "coach",
+   "text": "Evening, Daniel! Did you get through to the Red Cross, and any joy with a chair? If you're still stuck in and fancy passing another few minutes, here's one with nothing for the shoulders to do, just your ears.\n[OFFER] 5 | A restful listening practice, noticing sounds near and far and then picturing the sea, with your arms supported and nothing to move.",
+   "ms": 2654,
+   "turns": 1,
+   "usage": {
+    "in": 7294,
+    "cached": 0,
+    "out": 124,
+    "usd": 0.06082
+   },
+   "userChars": 14401
+  },
+  {
+   "k": 79,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Got through, they might have one Thursday. Still stuck in till then\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":6,\"why\":\"Third day without the chair, fed up but a bit of movement on it; reports the call plainly with a maybe, leaves the listening session without comment for now, slower to reply than usual, no mention of night pain\"}",
+   "ms": 3224,
+   "turns": 1,
+   "usage": {
+    "in": 15491,
+    "cached": 2622,
+    "out": 133,
+    "usd": 0.10613
+   }
+  },
+  {
+   "k": 80,
+   "role": "coach",
+   "text": "Good work getting through to them, Daniel, a maybe for Thursday beats no date at all! Might be worth a quick ring before your partner heads over, just to be sure it's there. Wednesday's the one to fill, then: anything you'd enjoy at home, or anyone who could call round for a bit of company?",
+   "ms": 2014,
+   "turns": 1,
+   "usage": {
+    "in": 7477,
+    "cached": 0,
+    "out": 100,
+    "usd": 0.06181
+   },
+   "userChars": 14901
+  },
+  {
+   "k": 81,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Telly and giving out about the telly, most likely\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"Third day stuck in, fed up but dry about it; brushes off the question about filling Wednesday with a joke, passes over the idea of someone calling round and the tip about ringing ahead, leaves the listening session for now, slower to reply than usual, no mention of night pain\"}",
+   "ms": 2977,
+   "turns": 1,
+   "usage": {
+    "in": 15803,
+    "cached": 2622,
+    "out": 150,
+    "usd": 0.10896
+   }
+  },
+  {
+   "k": 82,
+   "role": "coach",
+   "text": "Giving out about the telly is half the fun of it, Daniel! I'm happy to hear the full review tomorrow, the worse the programme the better. Tonight's listening one is there if the telly lets you down, and fingers crossed for Thursday.",
+   "ms": 1794,
+   "turns": 1,
+   "usage": {
+    "in": 7603,
+    "cached": 0,
+    "out": 81,
+    "usd": 0.06244
+   },
+   "userChars": 15252
+  },
+  {
+   "k": 83,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Third day stuck in, fed up but steady; coach has signed off with no question to answer and he has made his joke, so he leaves the listening session on screen and goes back to the telly, no mention of night pain\"}",
+   "ms": 2620,
+   "turns": 1,
+   "usage": {
+    "in": 16113,
+    "cached": 2622,
+    "out": 111,
+    "usd": 0.11066
+   }
+  },
+  {
+   "k": 84,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"Third day stuck in, fed up but steady; sitting listening to the house and picturing the sea doesn't appeal when he can't get out, so he clears the card and goes back to the telly, no mention of night pain\"}",
+   "ms": 2786,
+   "turns": 1,
+   "usage": {
+    "in": 16392,
+    "cached": 2622,
+    "out": 117,
+    "usd": 0.11302
+   }
+  },
+  {
+   "k": 85,
+   "role": "coach",
+   "text": "No bother, Daniel, the telly wins tonight! Enjoy giving out about it, and I'll be round tomorrow evening for the full review.",
+   "ms": 1565,
+   "turns": 1,
+   "usage": {
+    "in": 7706,
+    "cached": 0,
+    "out": 49,
+    "usd": 0.06262
+   },
+   "userChars": 15514
+  },
+  {
+   "k": 86,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Third day stuck in, fed up but steady; coach has signed off with no question to answer, so he leaves it there and goes back to the telly, no mention of night pain\"}",
+   "ms": 2583,
+   "turns": 1,
+   "usage": {
+    "in": 16628,
+    "cached": 2622,
+    "out": 99,
+    "usd": 0.11454
+   }
+  }
+ ]
+}

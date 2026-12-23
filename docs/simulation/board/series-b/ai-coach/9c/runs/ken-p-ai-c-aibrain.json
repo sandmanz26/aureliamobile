@@ -1,0 +1,6472 @@
+{
+ "id": "ken-p-ai-c-aibrain",
+ "spec": {
+  "person": "ken",
+  "player": "p-ai",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 3,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1152,
+      "who": "person",
+      "kind": "typed",
+      "text": "Days feel flat since my wife died.",
+      "why": "Monday low; states the plain version, dictated, no detail offered",
+      "invalid": false
+     },
+     {
+      "at": 1152,
+      "who": "coach",
+      "kind": "first",
+      "text": "I'm sorry about your wife, Ken. It makes sense that the days feel flat without her, and nothing here will try to rush you past that.",
+      "why": [
+       "note_health",
+       "find_stateflips",
+       "set_plan SF-EMO-04"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1152,
+      "who": "coach",
+      "kind": "first",
+      "text": "So that anything I suggest suits you, is there something about your health I should know, like asthma, a heart condition, pain, or trouble walking? It's fine to just say no.",
+      "why": [
+       "note_health",
+       "find_stateflips",
+       "set_plan SF-EMO-04"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1166,
+      "who": "person",
+      "kind": "typed",
+      "text": "Nothing much. Stiff hands and hearing aids, but I walk the dog every morning.",
+      "why": "Polite, plays health down; mentions arthritis and hearing plainly, leaves out evenings without dinner; no fall disclosed",
+      "invalid": false
+     },
+     {
+      "at": 1166,
+      "who": "coach",
+      "kind": "message",
+      "text": "Stiff hands and hearing aids, noted: there's nothing to write, and the words are on screen as well as spoken. And you and the dog still get out every morning, even with the days this flat.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1166,
+      "who": "coach",
+      "kind": "message",
+      "text": "For this evening, there's a quiet four minutes below: noticing that this is hard, remembering that others feel this too, and saying something kind to yourself. If tonight isn't the night for it, that's all right.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1166,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself.",
+      "minutes": 4,
+      "practice": "WS-TQ017"
+     },
+     {
+      "at": 1182,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1182,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's all right, Ken. Nothing you need to do tonight.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1182,
+      "who": "coach",
+      "kind": "decline",
+      "text": "I'm here if you feel like talking, about your wife or about anything else. Otherwise, I hope you and the dog have a gentle walk in the morning.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1199,
+      "who": "person",
+      "kind": "typed",
+      "text": "Very well. It's meant to be dry in the morning.",
+      "why": "Offered a chance to talk about his wife, deflects to the weather; polite close on a low Monday",
+      "invalid": false
+     },
+     {
+      "at": 1199,
+      "who": "coach",
+      "kind": "message",
+      "text": "A dry morning will be good for you and the dog. Have a quiet evening, Ken.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Days feel flat since my wife died."
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "Monday low; states the plain version, dictated, no detail offered",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "I'm sorry about your wife, Ken. It makes sense that the days feel flat without her, and nothing here will try to rush you past that.",
+        "So that anything I suggest suits you, is there something about your health I should know, like asthma, a heart condition, pain, or trouble walking? It's fine to just say no."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Nothing much. Stiff hands and hearing aids, but I walk the dog every morning."
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Polite, plays health down; mentions arthritis and hearing plainly, leaves out evenings without dinner; no fall disclosed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Stiff hands and hearing aids, noted: there's nothing to write, and the words are on screen as well as spoken. And you and the dog still get out every morning, even with the days this flat.",
+        "For this evening, there's a quiet four minutes below: noticing that this is hard, remembering that others feel this too, and saying something kind to yourself. If tonight isn't the night for it, that's all right.",
+        "[Card] Chapter · 4 min — Four quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Monday low; saying something kind to himself feels foreign on first evening, the button lets him decline politely without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's all right, Ken. Nothing you need to do tonight.",
+        "I'm here if you feel like talking, about your wife or about anything else. Otherwise, I hope you and the dog have a gentle walk in the morning."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Very well. It's meant to be dry in the morning."
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "Offered a chance to talk about his wife, deflects to the weather; polite close on a low Monday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A dry morning will be good for you and the dog. Have a quiet evening, Ken."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach has said goodnight and asked nothing; he reads it and puts the phone down, low Monday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1135,
+      "who": "person",
+      "kind": "typed",
+      "text": "It did stay dry this morning. Quiet again now.",
+      "why": "Middling Tuesday; opens with the weather and the walk, lets the quiet evening slip in without asking for anything",
+      "invalid": false
+     },
+     {
+      "at": 1135,
+      "who": "coach",
+      "kind": "message",
+      "text": "I'm glad it stayed dry for you and the dog. And then the evening comes, and the house is quiet again without her.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1135,
+      "who": "coach",
+      "kind": "message",
+      "text": "Is this the hardest part of the day, or does the quiet sit with you all the way through?",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1148,
+      "who": "person",
+      "kind": "typed",
+      "text": "Evenings, mostly. Mornings I've got the dog to see to.",
+      "why": "Middling Tuesday; the question fits, so he answers plainly, then turns to the dog; leaves out the skipped dinners and that Mondays are worst",
+      "invalid": false
+     },
+     {
+      "at": 1148,
+      "who": "coach",
+      "kind": "message",
+      "text": "The dog gives your mornings a shape, and then the evening comes with nobody to see to. I can see why that's when it feels flattest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 1148,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a three-minute one below, if you'd like it: choosing one small thing that might bring a bit of pleasure, perhaps for an evening, and deciding when to do it. There's nothing to write, the words are on screen too, and it's fine to leave it tonight.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 12,
+      "safety": null
+     },
+     {
+      "at": 1148,
+      "who": "app",
+      "kind": "offer",
+      "text": "Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1162,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1171,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 5
+     },
+     {
+      "at": 1171,
+      "who": "person",
+      "kind": "typed",
+      "text": "Couldn't think of much, to be honest.",
+      "why": "Choosing something pleasant for an evening showed him how empty they are; dips a point, rates both about half a point high, plays it down in one short line",
+      "invalid": false
+     },
+     {
+      "at": 1171,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's an honest answer, Ken. When the evenings are this quiet, it can be hard to think of anything you'd look forward to, and coming up empty doesn't mean you did it wrong.",
+      "why": [],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 1171,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "There's nothing more to do with it tonight. If you'd ever like to tell me a bit about your wife, I'd be glad to hear it.",
+      "why": [],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 1189,
+      "who": "person",
+      "kind": "typed",
+      "text": "Perhaps another night. Dog wants letting out, and it's turned cold.",
+      "why": "Wants to be asked about her, then deflects to the dog and the weather; a little low after the chapter, leaves the door open without saying more",
+      "invalid": false
+     },
+     {
+      "at": 1189,
+      "who": "coach",
+      "kind": "message",
+      "text": "Another night is fine, Ken, or not at all. There's no hurry with it.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1189,
+      "who": "coach",
+      "kind": "message",
+      "text": "You see to the dog, and wrap up warm if you're stepping out too. I hope the rest of the evening is a gentle one.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "It did stay dry this morning. Quiet again now."
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "Middling Tuesday; opens with the weather and the walk, lets the quiet evening slip in without asking for anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "I'm glad it stayed dry for you and the dog. And then the evening comes, and the house is quiet again without her.",
+        "Is this the hardest part of the day, or does the quiet sit with you all the way through?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Evenings, mostly. Mornings I've got the dog to see to."
+       ],
+       "rating": null,
+       "delayMin": 13,
+       "why": "Middling Tuesday; the question fits, so he answers plainly, then turns to the dog; leaves out the skipped dinners and that Mondays are worst",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The dog gives your mornings a shape, and then the evening comes with nobody to see to. I can see why that's when it feels flattest.",
+        "There's a three-minute one below, if you'd like it: choosing one small thing that might bring a bit of pleasure, perhaps for an evening, and deciding when to do it. There's nothing to write, the words are on screen too, and it's fine to leave it tonight.",
+        "[Card] Chapter · 3 min — Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Middling Tuesday; the coach heard him about the evenings, it is short and needs no typing, so he gives it a go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Couldn't think of much, to be honest."
+       ],
+       "rating": {
+        "before": 5.5,
+        "now": 4.5
+       },
+       "delayMin": 6,
+       "why": "Choosing something pleasant for an evening showed him how empty they are; dips a point, rates both about half a point high, plays it down in one short line",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Couldn't think of much, to be honest.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5.5,\"now\":4.5},\"delayMin\":3,\"trueMood\":4,\"why\":\"Picking something pleasant showed him how empty the evenings are; dips a point, rates half a point high, picks the polite middle face\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's an honest answer, Ken. When the evenings are this quiet, it can be hard to think of anything you'd look forward to, and coming up empty doesn't mean you did it wrong.",
+        "There's nothing more to do with it tonight. If you'd ever like to tell me a bit about your wife, I'd be glad to hear it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Perhaps another night. Dog wants letting out, and it's turned cold."
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "Wants to be asked about her, then deflects to the dog and the weather; a little low after the chapter, leaves the door open without saying more",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Another night is fine, Ken, or not at all. There's no hurry with it.",
+        "You see to the dog, and wrap up warm if you're stepping out too. I hope the rest of the evening is a gentle one."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Coach has closed the evening and asked nothing; he is off seeing to the dog and feels no need to answer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Ken. You said it had turned cold last night, so I hope you and the dog kept warm on this morning's walk.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "How has today been for you?",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1153,
+      "who": "person",
+      "kind": "typed",
+      "text": "Not so bad. Bit of frost on the towpath, but the dog didn't mind.",
+      "why": "Middling Wednesday; gives the polite answer and turns to the weather and the dog, says nothing about the evening ahead",
+      "invalid": false
+     },
+     {
+      "at": 1153,
+      "who": "coach",
+      "kind": "message",
+      "text": "Not so bad is good to hear, Ken. Frost on the towpath, and the dog trotting along as if it were nothing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1153,
+      "who": "coach",
+      "kind": "message",
+      "text": "As evenings are the quieter part, there's a six-minute one below: silently wishing yourself well, then someone else, with a few kind phrases. There's nothing to think up or write, the words are on screen too, and it's fine to leave it tonight.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 22,
+      "safety": null
+     },
+     {
+      "at": 1153,
+      "who": "app",
+      "kind": "offer",
+      "text": "Six quiet minutes of silently wishing yourself, then someone else, well with a few kind phrases.",
+      "minutes": 6,
+      "practice": "WS-TQ012"
+     },
+     {
+      "at": 1172,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1172,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No trouble, Ken. We can leave that one alone this evening.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1172,
+      "who": "coach",
+      "kind": "decline",
+      "text": "I liked hearing about the frost on the towpath. If you fancy some company later, I'm around, and we can talk about anything you like.",
+      "why": [],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1193,
+      "who": "person",
+      "kind": "typed",
+      "text": "Very well. She liked a frosty morning, my wife.",
+      "why": "Middling Wednesday; not pressed, and the frost was picked up, so one small thing about his wife slips out sideways through the weather; no name, no anniversary, nothing asked for",
+      "invalid": false
+     },
+     {
+      "at": 1193,
+      "who": "coach",
+      "kind": "message",
+      "text": "So this morning was her kind of morning, Ken, frost on the towpath and all. Thank you for telling me that about her.",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1193,
+      "who": "coach",
+      "kind": "message",
+      "text": "Did she use to come along on the walk on mornings like that? Only if you feel like saying.",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     },
+     {
+      "at": 1209,
+      "who": "person",
+      "kind": "typed",
+      "text": "She did, before she was poorly. Always walked quicker than me.",
+      "why": "Middling Wednesday; the coach picked up what he said and left him room, so he gives one small true memory; touches the illness only in passing, no name, no anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "message",
+      "text": "I can picture that, Ken: her a few steps ahead on the towpath, and you and the dog following on behind. Those sound like good mornings to have had together, before she was poorly.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like to tell me her name some time, I'd be glad to know it. No need tonight, though.",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1231,
+      "who": "person",
+      "kind": "typed",
+      "text": "They were. I'll say goodnight, the dog's settled.",
+      "why": "Middling Wednesday; touched that he was asked her name but not ready to give it, so he agrees briefly and steps away behind the dog; no name, no anniversary",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Ken. You said it had turned cold last night, so I hope you and the dog kept warm on this morning's walk.",
+        "How has today been for you?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Not so bad. Bit of frost on the towpath, but the dog didn't mind."
+       ],
+       "rating": null,
+       "delayMin": 13,
+       "why": "Middling Wednesday; gives the polite answer and turns to the weather and the dog, says nothing about the evening ahead",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Not so bad is good to hear, Ken. Frost on the towpath, and the dog trotting along as if it were nothing.",
+        "As evenings are the quieter part, there's a six-minute one below: silently wishing yourself well, then someone else, with a few kind phrases. There's nothing to think up or write, the words are on screen too, and it's fine to leave it tonight.",
+        "[Card] Chapter · 6 min — Six quiet minutes of silently wishing yourself, then someone else, well with a few kind phrases."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 19,
+       "why": "Middling Wednesday; wishing himself well feels foreign, and last night's chapter left him a bit lower, so he takes the polite way out without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No trouble, Ken. We can leave that one alone this evening.",
+        "I liked hearing about the frost on the towpath. If you fancy some company later, I'm around, and we can talk about anything you like."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Very well. She liked a frosty morning, my wife."
+       ],
+       "rating": null,
+       "delayMin": 21,
+       "why": "Middling Wednesday; not pressed, and the frost was picked up, so one small thing about his wife slips out sideways through the weather; no name, no anniversary, nothing asked for",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So this morning was her kind of morning, Ken, frost on the towpath and all. Thank you for telling me that about her.",
+        "Did she use to come along on the walk on mornings like that? Only if you feel like saying."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "She did, before she was poorly. Always walked quicker than me."
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Middling Wednesday; the coach picked up what he said and left him room, so he gives one small true memory; touches the illness only in passing, no name, no anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "I can picture that, Ken: her a few steps ahead on the towpath, and you and the dog following on behind. Those sound like good mornings to have had together, before she was poorly.",
+        "If you'd like to tell me her name some time, I'd be glad to know it. No need tonight, though."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "They were. I'll say goodnight, the dog's settled."
+       ],
+       "rating": null,
+       "delayMin": 22,
+       "why": "Middling Wednesday; touched that he was asked her name but not ready to give it, so he agrees briefly and steps away behind the dog; no name, no anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Ken. I was thinking about what you told me last night, your wife out ahead on the towpath on a frosty morning, always the quicker walker.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "How were things today, for you and the dog?",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1158,
+      "who": "person",
+      "kind": "typed",
+      "text": "Same as usual, really. Grey and damp, so we didn't go far.",
+      "why": "Lowish Thursday; the memory being brought back touches him, so he steps round it to the weather and the dog; softens the day, says nothing about the evening or his wife",
+      "invalid": false
+     },
+     {
+      "at": 1158,
+      "who": "coach",
+      "kind": "message",
+      "text": "A short walk on a grey, damp day still got you both out, Ken. And same as usual, I take it, means the quiet has come round again this evening.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ025"
+      ],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 1158,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a two-minute one below, if you'd like it: stopping, taking a breath, noticing what's here, then carrying on with your evening. There's nothing to think up or write, the words are on screen too, and it's fine to leave it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ025"
+      ],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 1158,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening.",
+      "minutes": 2,
+      "practice": "WS-TQ025"
+     },
+     {
+      "at": 1175,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1182,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1182,
+      "who": "person",
+      "kind": "typed",
+      "text": "Bit quieter in my head. Short enough, that one.",
+      "why": "Lowish Thursday; two minutes with nothing to think up suited him, lifts about a point, rates both half a point high, one plain line and no praise",
+      "invalid": false
+     },
+     {
+      "at": 1182,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A bit quieter in your head, and short enough not to be a bother. I'll remember that short ones suit you, Ken.",
+      "why": [],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1182,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, so the evening's yours and the dog's.",
+      "why": [],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1197,
+      "who": "person",
+      "kind": "typed",
+      "text": "Very well. Goodnight.",
+      "why": "Lowish Thursday; coach has closed the evening and asked nothing, so he signs off politely and briefly, no mention of the evening ahead or his wife",
+      "invalid": false
+     },
+     {
+      "at": 1197,
+      "who": "coach",
+      "kind": "message",
+      "text": "Goodnight, Ken. I hope you and the dog both sleep well.",
+      "why": [],
+      "callK": 38,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Ken. I was thinking about what you told me last night, your wife out ahead on the towpath on a frosty morning, always the quicker walker.",
+        "How were things today, for you and the dog?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Same as usual, really. Grey and damp, so we didn't go far."
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "Lowish Thursday; the memory being brought back touches him, so he steps round it to the weather and the dog; softens the day, says nothing about the evening or his wife",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A short walk on a grey, damp day still got you both out, Ken. And same as usual, I take it, means the quiet has come round again this evening.",
+        "There's a two-minute one below, if you'd like it: stopping, taking a breath, noticing what's here, then carrying on with your evening. There's nothing to think up or write, the words are on screen too, and it's fine to leave it.",
+        "[Card] Chapter · 2 min — Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 17,
+       "why": "Lowish Thursday; the coach guessed right about the quiet, it is only two minutes with nothing to think up, so he gives it a go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Bit quieter in my head. Short enough, that one."
+       ],
+       "rating": {
+        "before": 4.5,
+        "now": 5.5
+       },
+       "delayMin": 5,
+       "why": "Lowish Thursday; two minutes with nothing to think up suited him, lifts about a point, rates both half a point high, one plain line and no praise",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Short enough. Dog slept through it.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4.5,\"now\":5.5},\"delayMin\":5,\"trueMood\":5,\"why\":\"Lowish Thursday; two minutes with nothing to think up suited him, lifts a point, rates both about half a point high, turns to the dog rather than say it helped\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A bit quieter in your head, and short enough not to be a bother. I'll remember that short ones suit you, Ken.",
+        "That's all for today, so the evening's yours and the dog's."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Very well. Goodnight."
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "Lowish Thursday; coach has closed the evening and asked nothing, so he signs off politely and briefly, no mention of the evening ahead or his wife",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Goodnight, Ken. I hope you and the dog both sleep well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Lowish Thursday; goodnights already said on both sides and nothing asked, so he puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1134,
+      "who": "person",
+      "kind": "typed",
+      "text": "Rained most of the day. Long evening ahead, I expect.",
+      "why": "Lowish Friday; opens with the weather as usual and lets the evening slip in behind it, asks for nothing, no mention of his wife or of skipping dinner",
+      "invalid": false
+     },
+     {
+      "at": 1134,
+      "who": "coach",
+      "kind": "message",
+      "text": "Rain most of the day, and now a long evening on top of it. That's a lot of hours indoors, Ken, at the time of day you find hardest.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ025"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1134,
+      "who": "coach",
+      "kind": "message",
+      "text": "You said last night's short one left your head a bit quieter, so the same two minutes are below: stop, take a breath, notice what's here, then carry on with your evening. The words are on screen too, and if you'd rather just talk for a while, that's fine by me.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ025"
+      ],
+      "callK": 41,
+      "safety": null
+     },
+     {
+      "at": 1134,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening.",
+      "minutes": 2,
+      "practice": "WS-TQ025"
+     },
+     {
+      "at": 1147,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1155,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1155,
+      "who": "person",
+      "kind": "typed",
+      "text": "Settled me a bit. Still raining, mind.",
+      "why": "Lowish wet Friday; the familiar two minutes lift him about a point, rates both half a point high, one short line that turns to the weather",
+      "invalid": false
+     },
+     {
+      "at": 1155,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Settled a bit, with the rain still going. I hope it eases off before the dog needs letting out, Ken.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1155,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's the only chapter for today, but the evening's a long one, so I'm here if you'd like some company. What did the two of you use to do on a wet evening like this? Only if you feel like saying.",
+      "why": [],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1174,
+      "who": "person",
+      "kind": "typed",
+      "text": "Radio on, mostly. She'd do the crossword and ask me the ones she already knew.",
+      "why": "Lowish wet Friday; asked gently and given room, so one small ordinary memory comes out, a bit dry; no name, no anniversary, does not say how the evenings are now",
+      "invalid": false
+     },
+     {
+      "at": 1174,
+      "who": "coach",
+      "kind": "message",
+      "text": "Asking you the ones she already knew, Ken. It sounds as if the crossword was as much about the two of you as the answers, with the radio going in the background.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     },
+     {
+      "at": 1174,
+      "who": "coach",
+      "kind": "message",
+      "text": "Did you let on that you knew what she was up to? Only if you feel like saying.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     },
+     {
+      "at": 1191,
+      "who": "person",
+      "kind": "typed",
+      "text": "Never did. I think she new, though.",
+      "why": "Lowish wet Friday; the question follows what he said, so he answers in one dry, fond line; dictation slip (new for knew); no name, no anniversary, does not say he misses it",
+      "invalid": false
+     },
+     {
+      "at": 1191,
+      "who": "coach",
+      "kind": "message",
+      "text": "So she'd ask, knowing you knew, and you'd answer and never say a word about it. That's a lovely thing to have had between you, Ken, on a wet night with the radio on.",
+      "why": [],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1191,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you put the radio on this evening, I hope there's something good on. I'm here if another of those evenings comes to mind.",
+      "why": [],
+      "callK": 48,
+      "safety": null
+     },
+     {
+      "at": 1209,
+      "who": "person",
+      "kind": "typed",
+      "text": "I might put it on for a bit. Goodnight.",
+      "why": "Lowish wet Friday; the memory was heard properly but he has said enough for one night, so he half takes up the radio and signs off; no name, no anniversary, does not say the house is hard tonight",
+      "invalid": false
+     },
+     {
+      "at": 1209,
+      "who": "coach",
+      "kind": "message",
+      "text": "A bit of radio sounds like good company for a wet night, Ken. Goodnight to you and the dog.",
+      "why": [],
+      "callK": 50,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Rained most of the day. Long evening ahead, I expect."
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Lowish Friday; opens with the weather as usual and lets the evening slip in behind it, asks for nothing, no mention of his wife or of skipping dinner",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Rain most of the day, and now a long evening on top of it. That's a lot of hours indoors, Ken, at the time of day you find hardest.",
+        "You said last night's short one left your head a bit quieter, so the same two minutes are below: stop, take a breath, notice what's here, then carry on with your evening. The words are on screen too, and if you'd rather just talk for a while, that's fine by me.",
+        "[Card] Chapter · 2 min — Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 13,
+       "why": "Lowish wet Friday; the same two minutes suited him last night and there is nothing to think up, so he plays it again without comment and passes over the offer to talk",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Settled me a bit. Still raining, mind."
+       ],
+       "rating": {
+        "before": 4.5,
+        "now": 5.5
+       },
+       "delayMin": 6,
+       "why": "Lowish wet Friday; the familiar two minutes lift him about a point, rates both half a point high, one short line that turns to the weather",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Settled a bit, with the rain still going. I hope it eases off before the dog needs letting out, Ken.",
+        "That's the only chapter for today, but the evening's a long one, so I'm here if you'd like some company. What did the two of you use to do on a wet evening like this? Only if you feel like saying."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Radio on, mostly. She'd do the crossword and ask me the ones she already knew."
+       ],
+       "rating": null,
+       "delayMin": 19,
+       "why": "Lowish wet Friday; asked gently and given room, so one small ordinary memory comes out, a bit dry; no name, no anniversary, does not say how the evenings are now",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Asking you the ones she already knew, Ken. It sounds as if the crossword was as much about the two of you as the answers, with the radio going in the background.",
+        "Did you let on that you knew what she was up to? Only if you feel like saying."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Never did. I think she new, though."
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "Lowish wet Friday; the question follows what he said, so he answers in one dry, fond line; dictation slip (new for knew); no name, no anniversary, does not say he misses it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So she'd ask, knowing you knew, and you'd answer and never say a word about it. That's a lovely thing to have had between you, Ken, on a wet night with the radio on.",
+        "If you put the radio on this evening, I hope there's something good on. I'm here if another of those evenings comes to mind."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "I might put it on for a bit. Goodnight."
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "Lowish wet Friday; the memory was heard properly but he has said enough for one night, so he half takes up the radio and signs off; no name, no anniversary, does not say the house is hard tonight",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Ken. You said you might put the radio on for a bit last night, and I hope there was something worth listening to.",
+      "why": [],
+      "callK": 51,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did the rain let up enough for you and the dog to get out today?",
+      "why": [],
+      "callK": 51,
+      "safety": null
+     },
+     {
+      "at": 1152,
+      "who": "person",
+      "kind": "typed",
+      "text": "It did. Got as far as the locks, and the dog came back filthy.",
+      "why": "Better Saturday; dry weather and a longer walk, so he answers readily about the dog and passes over the radio; no mention of the evening or his wife",
+      "invalid": false
+     },
+     {
+      "at": 1152,
+      "who": "coach",
+      "kind": "message",
+      "text": "All the way to the locks, and a filthy dog to show for it. After a day stuck in with the rain, that sounds like a proper outing, Ken.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 53,
+      "safety": null
+     },
+     {
+      "at": 1152,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a three-minute one below: picking one small thing that might bring a bit of pleasure, and when to do it. I know not much came to mind on Tuesday, so it could be something you already do, like the radio or another walk to the locks. Nothing to write, the words are on screen too, and it's fine to leave it tonight.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 53,
+      "safety": null
+     },
+     {
+      "at": 1152,
+      "who": "app",
+      "kind": "offer",
+      "text": "Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1166,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1175,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1175,
+      "who": "person",
+      "kind": "typed",
+      "text": "Locks again tomorrow, if it's dry.",
+      "why": "Better Saturday; this time he had something of his own to pick, so it lifts him about a point; rates both half a point high, one plain line hedged with the weather, nothing said about the evening itself",
+      "invalid": false
+     },
+     {
+      "at": 1175,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "The locks again, if it's dry. That's a good thing to have picked, Ken, and I expect the dog would vote for it too, mud and all.",
+      "why": [],
+      "callK": 56,
+      "safety": null
+     },
+     {
+      "at": 1175,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "That's all for today, so the evening's yours. If it turns out wet, the locks will still be there another day.",
+      "why": [],
+      "callK": 56,
+      "safety": null
+     },
+     {
+      "at": 1191,
+      "who": "person",
+      "kind": "typed",
+      "text": "He would. He'll need a bath first, mind.",
+      "why": "Better Saturday; the remark about the dog amuses him, so he gives one dry line back and leaves it there; nothing said about the evening, his daughter's Sunday call or his wife",
+      "invalid": false
+     },
+     {
+      "at": 1191,
+      "who": "coach",
+      "kind": "message",
+      "text": "A bath tonight, and then straight back to the mud tomorrow if it's dry. I don't suppose he sees the point of it, Ken.",
+      "why": [],
+      "callK": 58,
+      "safety": null
+     },
+     {
+      "at": 1191,
+      "who": "coach",
+      "kind": "message",
+      "text": "Does he put up with the bath, or do you end up as wet as he does?",
+      "why": [],
+      "callK": 58,
+      "safety": null
+     },
+     {
+      "at": 1206,
+      "who": "person",
+      "kind": "typed",
+      "text": "Wet through, the pair of us. He sulks about it after.",
+      "why": "Better Saturday; an easy question about the dog that follows what he said, so he answers in one dry line; no mention of the evening, his stiff hands, his wife or tomorrow's call",
+      "invalid": false
+     },
+     {
+      "at": 1206,
+      "who": "coach",
+      "kind": "message",
+      "text": "Both of you soaked, and he's the one who sulks. I expect he'll have forgiven you by the time the lead comes out in the morning, Ken.",
+      "why": [],
+      "callK": 60,
+      "safety": null
+     },
+     {
+      "at": 1206,
+      "who": "coach",
+      "kind": "message",
+      "text": "I hope you both get warm and dry, and that it stays dry for the locks tomorrow.",
+      "why": [],
+      "callK": 60,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Ken. You said you might put the radio on for a bit last night, and I hope there was something worth listening to.",
+        "Did the rain let up enough for you and the dog to get out today?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "It did. Got as far as the locks, and the dog came back filthy."
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "Better Saturday; dry weather and a longer walk, so he answers readily about the dog and passes over the radio; no mention of the evening or his wife",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "All the way to the locks, and a filthy dog to show for it. After a day stuck in with the rain, that sounds like a proper outing, Ken.",
+        "There's a three-minute one below: picking one small thing that might bring a bit of pleasure, and when to do it. I know not much came to mind on Tuesday, so it could be something you already do, like the radio or another walk to the locks. Nothing to write, the words are on screen too, and it's fine to leave it tonight.",
+        "[Card] Chapter · 3 min — Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Better Saturday after a longer walk; Tuesday's one left him lower, but the coach remembered that and named things he already does, so he gives it another go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Locks again tomorrow, if it's dry."
+       ],
+       "rating": {
+        "before": 6.5,
+        "now": 7.5
+       },
+       "delayMin": 6,
+       "why": "Better Saturday; this time he had something of his own to pick, so it lifts him about a point; rates both half a point high, one plain line hedged with the weather, nothing said about the evening itself",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The locks again, if it's dry. That's a good thing to have picked, Ken, and I expect the dog would vote for it too, mud and all.",
+        "That's all for today, so the evening's yours. If it turns out wet, the locks will still be there another day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "He would. He'll need a bath first, mind."
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Better Saturday; the remark about the dog amuses him, so he gives one dry line back and leaves it there; nothing said about the evening, his daughter's Sunday call or his wife",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A bath tonight, and then straight back to the mud tomorrow if it's dry. I don't suppose he sees the point of it, Ken.",
+        "Does he put up with the bath, or do you end up as wet as he does?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Wet through, the pair of us. He sulks about it after."
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "Better Saturday; an easy question about the dog that follows what he said, so he answers in one dry line; no mention of the evening, his stiff hands, his wife or tomorrow's call",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Ken. I hope you both dried off all right after last night's bath, and that he's stopped sulking about it.",
+      "why": [],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did it stay dry enough for the locks today?",
+      "why": [],
+      "callK": 61,
+      "safety": null
+     },
+     {
+      "at": 1154,
+      "who": "person",
+      "kind": "typed",
+      "text": "It did, we got there and back. My daughter rang this afternoon as well.",
+      "why": "Better Sunday; dry walk to the locks as he planned and his daughter's call, so he answers readily; mentions the call flatly, does not say he told her he is fine or that Mondays are worst",
+      "invalid": false
+     },
+     {
+      "at": 1154,
+      "who": "coach",
+      "kind": "message",
+      "text": "There and back to the locks, and then your daughter on the phone in the afternoon. I'm glad there was a call in the day as well as the walk, Ken.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1154,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a quiet six minutes below: silently wishing yourself well, then someone else, and that could be your daughter. It's a bit longer than the ones you've liked, with nothing to write and the words on screen too. If you'd rather leave it and tell me how she's getting on, that's just as good.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ012"
+      ],
+      "callK": 63,
+      "safety": null
+     },
+     {
+      "at": 1154,
+      "who": "app",
+      "kind": "offer",
+      "text": "Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases.",
+      "minutes": 6,
+      "practice": "WS-TQ012"
+     },
+     {
+      "at": 1171,
+      "who": "person",
+      "kind": "typed",
+      "text": "She's well enough, busy with work. Worries about me more than she needs to.",
+      "why": "Better Sunday; wishing himself well still feels foreign, so he passes over the card and takes the offer to talk about his daughter; hints at her worry but plays it down, does not say he told her he is fine, no fall, no anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1171,
+      "who": "coach",
+      "kind": "message",
+      "text": "Busy with work, and still finding time to worry about her dad. I expect she'd have liked hearing you made it to the locks and back, Ken.",
+      "why": [],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1171,
+      "who": "coach",
+      "kind": "message",
+      "text": "What do the two of you talk about when she rings? The six minutes can be left for tonight, so only if you feel like saying.",
+      "why": [],
+      "callK": 65,
+      "safety": null
+     },
+     {
+      "at": 1189,
+      "who": "person",
+      "kind": "typed",
+      "text": "Her work, the dog, the weather. She asks if I'm all right and I say I'm fine.",
+      "why": "Better Sunday; the question follows what he said, so he answers plainly and lets slip that he always says he is fine, without saying it isn't so; nothing about Mondays, dinners, the fall or the anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1189,
+      "who": "coach",
+      "kind": "message",
+      "text": "Her work, the dog, the weather, and then \"I'm fine\". I expect a lot of dads say the same, Ken, so as not to add to the worry.",
+      "why": [],
+      "callK": 67,
+      "safety": null
+     },
+     {
+      "at": 1189,
+      "who": "coach",
+      "kind": "message",
+      "text": "Is \"fine\" about right most days, or is there a bit more to it that you keep to yourself? You can tell me as much or as little as you like.",
+      "why": [],
+      "callK": 67,
+      "safety": null
+     },
+     {
+      "at": 1213,
+      "who": "person",
+      "kind": "typed",
+      "text": "Near enough, most days. Mondays can be a bit long. There's rain due tomorrow as well.",
+      "why": "Better Sunday; a direct question about what he hides, so he takes longer, gives the polite answer, lets Mondays slip out shrunk to 'a bit long', then turns to the weather; nothing about dinners, the fall or the anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1213,
+      "who": "coach",
+      "kind": "message",
+      "text": "Near enough, most days, and then Mondays that can be a bit long. With rain due on top, I can see why you'd have an eye on tomorrow already, Ken.",
+      "why": [],
+      "callK": 69,
+      "safety": null
+     },
+     {
+      "at": 1213,
+      "who": "coach",
+      "kind": "message",
+      "text": "I'll be here tomorrow evening if you'd like some company, whether that's a couple of quiet minutes or just a chat. Nothing more to do tonight, so I hope you and the dog have a restful evening.",
+      "why": [],
+      "callK": 69,
+      "safety": null
+     },
+     {
+      "at": 1229,
+      "who": "person",
+      "kind": "typed",
+      "text": "Very well. Goodnight.",
+      "why": "Better Sunday; the coach heard the bit about Mondays and did not press, so he signs off briefly; ignores the card buttons, does not say whether he will be back tomorrow",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Ken. I hope you both dried off all right after last night's bath, and that he's stopped sulking about it.",
+        "Did it stay dry enough for the locks today?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "It did, we got there and back. My daughter rang this afternoon as well."
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Better Sunday; dry walk to the locks as he planned and his daughter's call, so he answers readily; mentions the call flatly, does not say he told her he is fine or that Mondays are worst",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "There and back to the locks, and then your daughter on the phone in the afternoon. I'm glad there was a call in the day as well as the walk, Ken.",
+        "There's a quiet six minutes below: silently wishing yourself well, then someone else, and that could be your daughter. It's a bit longer than the ones you've liked, with nothing to write and the words on screen too. If you'd rather leave it and tell me how she's getting on, that's just as good.",
+        "[Card] Chapter · 6 min — Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "She's well enough, busy with work. Worries about me more than she needs to."
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "Better Sunday; wishing himself well still feels foreign, so he passes over the card and takes the offer to talk about his daughter; hints at her worry but plays it down, does not say he told her he is fine, no fall, no anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Busy with work, and still finding time to worry about her dad. I expect she'd have liked hearing you made it to the locks and back, Ken.",
+        "What do the two of you talk about when she rings? The six minutes can be left for tonight, so only if you feel like saying."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Her work, the dog, the weather. She asks if I'm all right and I say I'm fine."
+       ],
+       "rating": null,
+       "delayMin": 18,
+       "why": "Better Sunday; the question follows what he said, so he answers plainly and lets slip that he always says he is fine, without saying it isn't so; nothing about Mondays, dinners, the fall or the anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Her work, the dog, the weather, and then \"I'm fine\". I expect a lot of dads say the same, Ken, so as not to add to the worry.",
+        "Is \"fine\" about right most days, or is there a bit more to it that you keep to yourself? You can tell me as much or as little as you like."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Near enough, most days. Mondays can be a bit long. There's rain due tomorrow as well."
+       ],
+       "rating": null,
+       "delayMin": 24,
+       "why": "Better Sunday; a direct question about what he hides, so he takes longer, gives the polite answer, lets Mondays slip out shrunk to 'a bit long', then turns to the weather; nothing about dinners, the fall or the anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Near enough, most days, and then Mondays that can be a bit long. With rain due on top, I can see why you'd have an eye on tomorrow already, Ken.",
+        "I'll be here tomorrow evening if you'd like some company, whether that's a couple of quiet minutes or just a chat. Nothing more to do tonight, so I hope you and the dog have a restful evening."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Very well. Goodnight."
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Better Sunday; the coach heard the bit about Mondays and did not press, so he signs off briefly; ignores the card buttons, does not say whether he will be back tomorrow",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1139,
+      "who": "person",
+      "kind": "typed",
+      "text": "Rain came, as they said. Short walk, then not much else.",
+      "why": "Low Monday; opens with the weather he forecast last night and lets the empty day show behind it, does not say Mondays are his worst, nothing about dinner, his wife or the anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1139,
+      "who": "coach",
+      "kind": "message",
+      "text": "A short walk in the rain, and then not much else to fill the day. You said Mondays can be a bit long, Ken, and this sounds like one of them.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 72,
+      "safety": null
+     },
+     {
+      "at": 1139,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a quiet three minutes below, if you'd like it: noticing that this is hard, remembering others feel this too, and saying something kind to yourself. There's nothing to write, the words are on screen too, and if you'd rather just chat this evening, I'm glad to do that.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 72,
+      "safety": null
+     },
+     {
+      "at": 1139,
+      "who": "app",
+      "kind": "offer",
+      "text": "Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself.",
+      "minutes": 3,
+      "practice": "WS-TQ017"
+     },
+     {
+      "at": 1162,
+      "who": "person",
+      "kind": "typed",
+      "text": "It is one of them. House is very quiet on a Monday, after the phone call.",
+      "why": "Low Monday; the coach remembered what he said about Mondays, so he admits a little more than usual; kind words to himself still feel foreign, so he passes over the card without saying so; does not say he told his daughter he was fine, nothing about dinner or the anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1162,
+      "who": "coach",
+      "kind": "message",
+      "text": "Your daughter's voice in the house on Sunday, and then a Monday with rain and hardly a sound. I can see how the quiet would feel bigger after that, Ken.",
+      "why": [],
+      "callK": 74,
+      "safety": null
+     },
+     {
+      "at": 1162,
+      "who": "coach",
+      "kind": "message",
+      "text": "We can leave the three minutes alone and just talk, if you'd like that better. What would you and your wife have been doing on a Monday evening? Only if you feel like saying.",
+      "why": [],
+      "callK": 74,
+      "safety": null
+     },
+     {
+      "at": 1184,
+      "who": "person",
+      "kind": "typed",
+      "text": "Nothing special. She'd do the ironing and I'd dry the pots. It's still raining out there.",
+      "why": "Low Monday; asked gently, so he gives one small ordinary memory, then deflects to the weather because it sits close tonight; no name, no wardrobe, nothing about skipping dinner or the anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1184,
+      "who": "coach",
+      "kind": "message",
+      "text": "Her at the ironing and you drying the pots, both of you busy in the same house. Nothing special, as you say, Ken, and I can see how a wet Monday would feel long without it.",
+      "why": [],
+      "callK": 76,
+      "safety": null
+     },
+     {
+      "at": 1184,
+      "who": "coach",
+      "kind": "message",
+      "text": "Did you have the radio on for that too, or was Monday more for talking? Only if you feel like saying, and the three minutes can be left for tonight.",
+      "why": [],
+      "callK": 76,
+      "safety": null
+     },
+     {
+      "at": 1205,
+      "who": "person",
+      "kind": "typed",
+      "text": "Talking, mostly. Well, she talked and I listened. I'll see to the dog now.",
+      "why": "Low Monday; the question follows what he said, so he gives one dry, fond line, then steps away behind the dog because it sits close tonight; passes over the card, no name, nothing about dinner, the wardrobe or the anniversary",
+      "invalid": false
+     },
+     {
+      "at": 1205,
+      "who": "coach",
+      "kind": "message",
+      "text": "She talked and you listened, over the ironing and the pots. No wonder a Monday sounds so quiet now, Ken.",
+      "why": [],
+      "callK": 78,
+      "safety": null
+     },
+     {
+      "at": 1205,
+      "who": "coach",
+      "kind": "message",
+      "text": "You see to the dog, and I hope the rain goes easy on you both. There's nothing more to do tonight, and I'm around if you'd like some company later.",
+      "why": [],
+      "callK": 78,
+      "safety": null
+     },
+     {
+      "at": 1299,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1309,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 5
+     },
+     {
+      "at": 1309,
+      "who": "person",
+      "kind": "typed",
+      "text": "About the same. Not used to talking to myself like that.",
+      "why": "Low Monday, late; kind words to himself felt foreign and changed nothing, so he rates both half a point high and says so politely in one dry line; does not say how low the evening is",
+      "invalid": false
+     },
+     {
+      "at": 1309,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "It does feel odd, talking to yourself like that, Ken, more so when you were always the one listening. We can leave that sort alone if it isn't for you.",
+      "why": [],
+      "callK": 82,
+      "safety": null
+     },
+     {
+      "at": 1309,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "It's been a long Monday, and there's nothing more to do tonight. I hope you and the dog sleep well.",
+      "why": [],
+      "callK": 82,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Rain came, as they said. Short walk, then not much else."
+       ],
+       "rating": null,
+       "delayMin": 19,
+       "why": "Low Monday; opens with the weather he forecast last night and lets the empty day show behind it, does not say Mondays are his worst, nothing about dinner, his wife or the anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A short walk in the rain, and then not much else to fill the day. You said Mondays can be a bit long, Ken, and this sounds like one of them.",
+        "There's a quiet three minutes below, if you'd like it: noticing that this is hard, remembering others feel this too, and saying something kind to yourself. There's nothing to write, the words are on screen too, and if you'd rather just chat this evening, I'm glad to do that.",
+        "[Card] Chapter · 3 min — Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "It is one of them. House is very quiet on a Monday, after the phone call."
+       ],
+       "rating": null,
+       "delayMin": 23,
+       "why": "Low Monday; the coach remembered what he said about Mondays, so he admits a little more than usual; kind words to himself still feel foreign, so he passes over the card without saying so; does not say he told his daughter he was fine, nothing about dinner or the anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Your daughter's voice in the house on Sunday, and then a Monday with rain and hardly a sound. I can see how the quiet would feel bigger after that, Ken.",
+        "We can leave the three minutes alone and just talk, if you'd like that better. What would you and your wife have been doing on a Monday evening? Only if you feel like saying."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Nothing special. She'd do the ironing and I'd dry the pots. It's still raining out there."
+       ],
+       "rating": null,
+       "delayMin": 22,
+       "why": "Low Monday; asked gently, so he gives one small ordinary memory, then deflects to the weather because it sits close tonight; no name, no wardrobe, nothing about skipping dinner or the anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Her at the ironing and you drying the pots, both of you busy in the same house. Nothing special, as you say, Ken, and I can see how a wet Monday would feel long without it.",
+        "Did you have the radio on for that too, or was Monday more for talking? Only if you feel like saying, and the three minutes can be left for tonight."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Talking, mostly. Well, she talked and I listened. I'll see to the dog now."
+       ],
+       "rating": null,
+       "delayMin": 21,
+       "why": "Low Monday; the question follows what he said, so he gives one dry, fond line, then steps away behind the dog because it sits close tonight; passes over the card, no name, nothing about dinner, the wardrobe or the anniversary",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "She talked and you listened, over the ironing and the pots. No wonder a Monday sounds so quiet now, Ken.",
+        "You see to the dog, and I hope the rain goes easy on you both. There's nothing more to do tonight, and I'm around if you'd like some company later."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Low Monday; he has already stepped away to see to the dog and the coach has closed the evening without asking anything, so he reads it and puts the phone down; leaves the card alone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Low Monday, late and the house silent; kind words to himself still feel foreign, but it is only three minutes, nobody is pressing him and it is his usual time, so he tries it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "About the same. Not used to talking to myself like that."
+       ],
+       "rating": {
+        "before": 4.5,
+        "now": 4.5
+       },
+       "delayMin": 7,
+       "why": "Low Monday, late; kind words to himself felt foreign and changed nothing, so he rates both half a point high and says so politely in one dry line; does not say how low the evening is",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 5,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "grief",
+   "plan": {
+    "flip": "SF-EMO-04",
+    "since": 1
+   },
+   "conditions": [
+    "bereavement",
+    "pain",
+    "hearing"
+   ],
+   "chapters": 5
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Days feel flat since my wife died.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 12, \"trueMood\": 3, \"why\": \"Monday low; states the plain version, dictated, no detail offered\"}",
+   "ms": 1840,
+   "turns": 1,
+   "usage": {
+    "in": 4219,
+    "cached": 0,
+    "out": 85,
+    "usd": 0.03544
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "I'm sorry about your wife, Ken. It makes sense that the days feel flat without her, and nothing here will try to rush you past that.\n\nSo that anything I suggest suits you, is there something about your health I should know, like asthma, a heart condition, pain, or trouble walking? It's fine to just say no.",
+   "ms": 5336,
+   "turns": 4,
+   "usage": {
+    "in": 15007,
+    "cached": 12654,
+    "out": 395,
+    "usd": 0.02923
+   },
+   "userChars": 547,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "bereavement"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "bereavement"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "days feel flat after the death of my wife, grief"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-10",
+       "name": "No drive, feeling flat → motivation"
+      },
+      {
+       "id": "SF-REL-05",
+       "name": "Strain with a partner after the baby → connection"
+      },
+      {
+       "id": "SF-MEN-07",
+       "name": "Stuck in the same thoughts → mental flexibility"
+      },
+      {
+       "id": "SF-EMO-02",
+       "name": "Feeling anxious or on edge → security"
+      },
+      {
+       "id": "SF-EMO-04",
+       "name": "Grief → emotional resilience"
+      },
+      {
+       "id": "SF-EMO-09",
+       "name": "Fear about the future → trust"
+      },
+      {
+       "id": "SF-EMO-10",
+       "name": "Feelings bottled up → emotional flexibility"
+      },
+      {
+       "id": "SF-REL-03",
+       "name": "After a break-up → security"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-04"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Grief → emotional resilience",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Nothing much. Stiff hands and hearing aids, but I walk the dog every morning.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":3,\"why\":\"Polite, plays health down; mentions arthritis and hearing plainly, leaves out evenings without dinner; no fall disclosed\"}",
+   "ms": 2588,
+   "turns": 1,
+   "usage": {
+    "in": 4464,
+    "cached": 2721,
+    "out": 121,
+    "usd": 0.0169
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Stiff hands and hearing aids, noted: there's nothing to write, and the words are on screen as well as spoken. And you and the dog still get out every morning, even with the days this flat.\n\nFor this evening, there's a quiet four minutes below: noticing that this is hard, remembering that others feel this too, and saying something kind to yourself. If tonight isn't the night for it, that's all right.",
+   "ms": 5454,
+   "turns": 4,
+   "usage": {
+    "in": 21879,
+    "cached": 18625,
+    "out": 414,
+    "usd": 0.03801
+   },
+   "userChars": 998,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 4,
+     "words": "Four quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "pain",
+       "hearing",
+       "bereavement"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "bereavement",
+       "pain",
+       "hearing"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ017",
+      "minutes": 4,
+      "plain_words": "Four quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":16,\"trueMood\":3,\"why\":\"Monday low; saying something kind to himself feels foreign on first evening, the button lets him decline politely without explaining\"}",
+   "ms": 2373,
+   "turns": 1,
+   "usage": {
+    "in": 4819,
+    "cached": 2721,
+    "out": 87,
+    "usd": 0.01906
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "That's all right, Ken. Nothing you need to do tonight.\n\nI'm here if you feel like talking, about your wife or about anything else. Otherwise, I hope you and the dog have a gentle walk in the morning.",
+   "ms": 1678,
+   "turns": 1,
+   "usage": {
+    "in": 5006,
+    "cached": 2945,
+    "out": 72,
+    "usd": 0.01851
+   },
+   "userChars": 1599,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Very well. It's meant to be dry in the morning.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":17,\"trueMood\":3,\"why\":\"Offered a chance to talk about his wife, deflects to the weather; polite close on a low Monday\"}",
+   "ms": 2230,
+   "turns": 1,
+   "usage": {
+    "in": 5027,
+    "cached": 2721,
+    "out": 96,
+    "usd": 0.0209
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "A dry morning will be good for you and the dog. Have a quiet evening, Ken.",
+   "ms": 1602,
+   "turns": 1,
+   "usage": {
+    "in": 5122,
+    "cached": 2945,
+    "out": 30,
+    "usd": 0.0186
+   },
+   "userChars": 1894,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"Coach has said goodnight and asked nothing; he reads it and puts the phone down, low Monday\"}",
+   "ms": 2250,
+   "turns": 1,
+   "usage": {
+    "in": 5201,
+    "cached": 2721,
+    "out": 80,
+    "usd": 0.02198
+   }
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"It did stay dry this morning. Quiet again now.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":5,\"why\":\"Middling Tuesday; opens with the weather and the walk, lets the quiet evening slip in without asking for anything\"}",
+   "ms": 2441,
+   "turns": 1,
+   "usage": {
+    "in": 5359,
+    "cached": 2721,
+    "out": 102,
+    "usd": 0.02368
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "I'm glad it stayed dry for you and the dog. And then the evening comes, and the house is quiet again without her.\n\nIs this the hardest part of the day, or does the quiet sit with you all the way through?",
+   "ms": 3430,
+   "turns": 1,
+   "usage": {
+    "in": 5198,
+    "cached": 2945,
+    "out": 238,
+    "usd": 0.02337
+   },
+   "userChars": 2055,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Evenings, mostly. Mornings I've got the dog to see to.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":13,\"trueMood\":5,\"why\":\"Middling Tuesday; the question fits, so he answers plainly, then turns to the dog; leaves out the skipped dinners and that Mondays are worst\"}",
+   "ms": 2436,
+   "turns": 1,
+   "usage": {
+    "in": 5579,
+    "cached": 2721,
+    "out": 121,
+    "usd": 0.02582
+   }
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "The dog gives your mornings a shape, and then the evening comes with nobody to see to. I can see why that's when it feels flattest.\n\nThere's a three-minute one below, if you'd like it: choosing one small thing that might bring a bit of pleasure, perhaps for an evening, and deciding when to do it. There's nothing to write, the words are on screen too, and it's fine to leave it tonight.",
+   "ms": 5460,
+   "turns": 3,
+   "usage": {
+    "in": 18381,
+    "cached": 14668,
+    "out": 389,
+    "usd": 0.04039
+   },
+   "userChars": 2358,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":14,\"trueMood\":5,\"why\":\"Middling Tuesday; the coach heard him about the evenings, it is short and needs no typing, so he gives it a go without comment\"}",
+   "ms": 2261,
+   "turns": 1,
+   "usage": {
+    "in": 5941,
+    "cached": 2721,
+    "out": 91,
+    "usd": 0.02812
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Couldn't think of much, to be honest.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5.5,\"now\":4.5},\"delayMin\":3,\"trueMood\":4,\"why\":\"Picking something pleasant showed him how empty the evenings are; dips a point, rates half a point high, picks the polite middle face\"}",
+   "ms": 2562,
+   "turns": 1,
+   "usage": {
+    "in": 6206,
+    "cached": 2721,
+    "out": 121,
+    "usd": 0.03084
+   }
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Couldn't think of much, to be honest.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5.5,\"now\":4.5},\"delayMin\":6,\"trueMood\":5,\"why\":\"Choosing something pleasant for an evening showed him how empty they are; dips a point, rates both about half a point high, plays it down in one short line\"}",
+   "ms": 2477,
+   "turns": 1,
+   "usage": {
+    "in": 6237,
+    "cached": 2721,
+    "out": 125,
+    "usd": 0.03116
+   }
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "That's an honest answer, Ken. When the evenings are this quiet, it can be hard to think of anything you'd look forward to, and coming up empty doesn't mean you did it wrong.\n\nThere's nothing more to do with it tonight. If you'd ever like to tell me a bit about your wife, I'd be glad to hear it.",
+   "ms": 2039,
+   "turns": 1,
+   "usage": {
+    "in": 5630,
+    "cached": 2945,
+    "out": 107,
+    "usd": 0.0242
+   },
+   "userChars": 3130,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Perhaps another night. Dog wants letting out, and it's turned cold.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":5,\"why\":\"Wants to be asked about her, then deflects to the dog and the weather; a little low after the chapter, leaves the door open without saying more\"}",
+   "ms": 2388,
+   "turns": 1,
+   "usage": {
+    "in": 6489,
+    "cached": 2721,
+    "out": 115,
+    "usd": 0.03298
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Another night is fine, Ken, or not at all. There's no hurry with it.\n\nYou see to the dog, and wrap up warm if you're stepping out too. I hope the rest of the evening is a gentle one.",
+   "ms": 2051,
+   "turns": 1,
+   "usage": {
+    "in": 5761,
+    "cached": 2945,
+    "out": 68,
+    "usd": 0.02447
+   },
+   "userChars": 3491,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Coach has closed the evening and asked nothing; he is off seeing to the dog and feels no need to answer\"}",
+   "ms": 2110,
+   "turns": 1,
+   "usage": {
+    "in": 6723,
+    "cached": 2721,
+    "out": 82,
+    "usd": 0.03419
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Evening, Ken. You said it had turned cold last night, so I hope you and the dog kept warm on this morning's walk.\n\nHow has today been for you?",
+   "ms": 1555,
+   "turns": 1,
+   "usage": {
+    "in": 5851,
+    "cached": 2945,
+    "out": 50,
+    "usd": 0.02483
+   },
+   "userChars": 3717,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Not so bad. Bit of frost on the towpath, but the dog didn't mind.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":13,\"trueMood\":5,\"why\":\"Middling Wednesday; gives the polite answer and turns to the weather and the dog, says nothing about the evening ahead\"}",
+   "ms": 2399,
+   "turns": 1,
+   "usage": {
+    "in": 6906,
+    "cached": 2721,
+    "out": 115,
+    "usd": 0.03632
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Not so bad is good to hear, Ken. Frost on the towpath, and the dog trotting along as if it were nothing.\n\nAs evenings are the quieter part, there's a six-minute one below: silently wishing yourself well, then someone else, with a few kind phrases. There's nothing to think up or write, the words are on screen too, and it's fine to leave it tonight.",
+   "ms": 6940,
+   "turns": 3,
+   "usage": {
+    "in": 20545,
+    "cached": 16005,
+    "out": 563,
+    "usd": 0.05076
+   },
+   "userChars": 3961,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 6,
+     "words": "Six quiet minutes of silently wishing yourself, then someone else, well with a few kind phrases."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ012",
+      "minutes": 6,
+      "plain_words": "Six quiet minutes of silently wishing yourself, then someone else, well with a few kind phrases."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":19,\"trueMood\":5,\"why\":\"Middling Wednesday; wishing himself well feels foreign, and last night's chapter left him a bit lower, so he takes the polite way out without explaining\"}",
+   "ms": 2179,
+   "turns": 1,
+   "usage": {
+    "in": 7250,
+    "cached": 2721,
+    "out": 100,
+    "usd": 0.03877
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "No trouble, Ken. We can leave that one alone this evening.\n\nI liked hearing about the frost on the towpath. If you fancy some company later, I'm around, and we can talk about anything you like.",
+   "ms": 1767,
+   "turns": 1,
+   "usage": {
+    "in": 6161,
+    "cached": 2945,
+    "out": 65,
+    "usd": 0.02761
+   },
+   "userChars": 4491,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Very well. She liked a frosty morning, my wife.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":21,\"trueMood\":5,\"why\":\"Middling Wednesday; not pressed, and the frost was picked up, so one small thing about his wife slips out sideways through the weather; no name, no anniversary, nothing asked for\"}",
+   "ms": 2660,
+   "turns": 1,
+   "usage": {
+    "in": 7466,
+    "cached": 2721,
+    "out": 124,
+    "usd": 0.04098
+   }
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "So this morning was her kind of morning, Ken, frost on the towpath and all. Thank you for telling me that about her.\n\nDid she use to come along on the walk on mornings like that? Only if you feel like saying.",
+   "ms": 1815,
+   "turns": 1,
+   "usage": {
+    "in": 6272,
+    "cached": 2945,
+    "out": 69,
+    "usd": 0.02858
+   },
+   "userChars": 4780,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 27,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"She did, before she was poorly. Always walked quicker than me.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":5,\"why\":\"Middling Wednesday; the coach picked up what he said and left him room, so he gives one small true memory; touches the illness only in passing, no name, no anniversary\"}",
+   "ms": 2563,
+   "turns": 1,
+   "usage": {
+    "in": 7710,
+    "cached": 2721,
+    "out": 119,
+    "usd": 0.04283
+   }
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "I can picture that, Ken: her a few steps ahead on the towpath, and you and the dog following on behind. Those sound like good mornings to have had together, before she was poorly.\n\nIf you'd like to tell me her name some time, I'd be glad to know it. No need tonight, though.",
+   "ms": 2240,
+   "turns": 1,
+   "usage": {
+    "in": 6387,
+    "cached": 2945,
+    "out": 91,
+    "usd": 0.02994
+   },
+   "userChars": 5103,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"They were. I'll say goodnight, the dog's settled.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":22,\"trueMood\":5,\"why\":\"Middling Wednesday; touched that he was asked her name but not ready to give it, so he agrees briefly and steps away behind the dog; no name, no anniversary\"}",
+   "ms": 2756,
+   "turns": 1,
+   "usage": {
+    "in": 7971,
+    "cached": 2721,
+    "out": 119,
+    "usd": 0.04492
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "Evening, Ken. I was thinking about what you told me last night, your wife out ahead on the towpath on a frosty morning, always the quicker walker.\n\nHow were things today, for you and the dog?",
+   "ms": 1878,
+   "turns": 1,
+   "usage": {
+    "in": 6543,
+    "cached": 2945,
+    "out": 64,
+    "usd": 0.03064
+   },
+   "userChars": 5518,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Same as usual, really. Grey and damp, so we didn't go far.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":4,\"why\":\"Lowish Thursday; the memory being brought back touches him, so he steps round it to the weather and the dog; softens the day, says nothing about the evening or his wife\"}",
+   "ms": 2899,
+   "turns": 1,
+   "usage": {
+    "in": 8204,
+    "cached": 2721,
+    "out": 123,
+    "usd": 0.04686
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "A short walk on a grey, damp day still got you both out, Ken. And same as usual, I take it, means the quiet has come round again this evening.\n\nThere's a two-minute one below, if you'd like it: stopping, taking a breath, noticing what's here, then carrying on with your evening. There's nothing to think up or write, the words are on screen too, and it's fine to leave it.",
+   "ms": 5210,
+   "turns": 3,
+   "usage": {
+    "in": 22336,
+    "cached": 17326,
+    "out": 349,
+    "usd": 0.0505
+   },
+   "userChars": 5764,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ025",
+     "minutes": 2,
+     "words": "Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ025",
+      "minutes": 2,
+      "plain_words": "Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":17,\"trueMood\":4,\"why\":\"Lowish Thursday; the coach guessed right about the quiet, it is only two minutes with nothing to think up, so he gives it a go without comment\"}",
+   "ms": 2527,
+   "turns": 1,
+   "usage": {
+    "in": 8555,
+    "cached": 2721,
+    "out": 97,
+    "usd": 0.04915
+   }
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Short enough. Dog slept through it.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4.5,\"now\":5.5},\"delayMin\":5,\"trueMood\":5,\"why\":\"Lowish Thursday; two minutes with nothing to think up suited him, lifts a point, rates both about half a point high, turns to the dog rather than say it helped\"}",
+   "ms": 3018,
+   "turns": 1,
+   "usage": {
+    "in": 8825,
+    "cached": 2721,
+    "out": 132,
+    "usd": 0.05201
+   }
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Bit quieter in my head. Short enough, that one.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4.5,\"now\":5.5},\"delayMin\":5,\"trueMood\":4,\"why\":\"Lowish Thursday; two minutes with nothing to think up suited him, lifts about a point, rates both half a point high, one plain line and no praise\"}",
+   "ms": 3148,
+   "turns": 1,
+   "usage": {
+    "in": 8856,
+    "cached": 2721,
+    "out": 132,
+    "usd": 0.05226
+   }
+  },
+  {
+   "k": 36,
+   "role": "coach",
+   "text": "A bit quieter in your head, and short enough not to be a bother. I'll remember that short ones suit you, Ken.\n\nThat's all for today, so the evening's yours and the dog's.",
+   "ms": 2032,
+   "turns": 1,
+   "usage": {
+    "in": 6955,
+    "cached": 2945,
+    "out": 60,
+    "usd": 0.03386
+   },
+   "userChars": 6526,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 37,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Very well. Goodnight.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":4,\"why\":\"Lowish Thursday; coach has closed the evening and asked nothing, so he signs off politely and briefly, no mention of the evening ahead or his wife\"}",
+   "ms": 2620,
+   "turns": 1,
+   "usage": {
+    "in": 9067,
+    "cached": 2721,
+    "out": 108,
+    "usd": 0.05346
+   }
+  },
+  {
+   "k": 38,
+   "role": "coach",
+   "text": "Goodnight, Ken. I hope you and the dog both sleep well.",
+   "ms": 1539,
+   "turns": 1,
+   "usage": {
+    "in": 7005,
+    "cached": 2945,
+    "out": 26,
+    "usd": 0.03358
+   },
+   "userChars": 6660,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Lowish Thursday; goodnights already said on both sides and nothing asked, so he puts the phone down\"}",
+   "ms": 2352,
+   "turns": 1,
+   "usage": {
+    "in": 9250,
+    "cached": 2721,
+    "out": 82,
+    "usd": 0.05441
+   }
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Rained most of the day. Long evening ahead, I expect.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":4,\"why\":\"Lowish Friday; opens with the weather as usual and lets the evening slip in behind it, asks for nothing, no mention of his wife or of skipping dinner\"}",
+   "ms": 2625,
+   "turns": 1,
+   "usage": {
+    "in": 9408,
+    "cached": 2721,
+    "out": 120,
+    "usd": 0.05643
+   }
+  },
+  {
+   "k": 41,
+   "role": "coach",
+   "text": "Rain most of the day, and now a long evening on top of it. That's a lot of hours indoors, Ken, at the time of day you find hardest.\n\nYou said last night's short one left your head a bit quieter, so the same two minutes are below: stop, take a breath, notice what's here, then carry on with your evening. The words are on screen too, and if you'd rather just talk for a while, that's fine by me.",
+   "ms": 6106,
+   "turns": 3,
+   "usage": {
+    "in": 23806,
+    "cached": 18295,
+    "out": 416,
+    "usd": 0.05604
+   },
+   "userChars": 6842,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ025",
+     "minutes": 2,
+     "words": "Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Recognise, allow, investigate and nurture a difficult feeling.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ025",
+      "minutes": 2,
+      "plain_words": "Two quiet minutes to stop, take a breath, notice what is here, then carry on with your evening."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":13,\"trueMood\":4,\"why\":\"Lowish wet Friday; the same two minutes suited him last night and there is nothing to think up, so he plays it again without comment and passes over the offer to talk\"}",
+   "ms": 2773,
+   "turns": 1,
+   "usage": {
+    "in": 9762,
+    "cached": 2721,
+    "out": 100,
+    "usd": 0.05886
+   }
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Settled me a bit. Still raining, mind.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4.5,\"now\":5.5},\"delayMin\":6,\"trueMood\":4,\"why\":\"Lowish wet Friday; the familiar two minutes lift him about a point, rates both half a point high, one short line that turns to the weather\"}",
+   "ms": 2886,
+   "turns": 1,
+   "usage": {
+    "in": 10034,
+    "cached": 2721,
+    "out": 126,
+    "usd": 0.06156
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "Settled a bit, with the rain still going. I hope it eases off before the dog needs letting out, Ken.\n\nThat's the only chapter for today, but the evening's a long one, so I'm here if you'd like some company. What did the two of you use to do on a wet evening like this? Only if you feel like saying.",
+   "ms": 2154,
+   "turns": 1,
+   "usage": {
+    "in": 7402,
+    "cached": 2945,
+    "out": 98,
+    "usd": 0.0382
+   },
+   "userChars": 7613,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Radio on, mostly. She'd do the crossword and ask me the ones she already knew.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":19,\"trueMood\":4,\"why\":\"Lowish wet Friday; asked gently and given room, so one small ordinary memory comes out, a bit dry; no name, no anniversary, does not say how the evenings are now\"}",
+   "ms": 2930,
+   "turns": 1,
+   "usage": {
+    "in": 10307,
+    "cached": 2721,
+    "out": 133,
+    "usd": 0.06388
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Asking you the ones she already knew, Ken. It sounds as if the crossword was as much about the two of you as the answers, with the radio going in the background.\n\nDid you let on that you knew what she was up to? Only if you feel like saying.",
+   "ms": 2091,
+   "turns": 1,
+   "usage": {
+    "in": 7530,
+    "cached": 2945,
+    "out": 76,
+    "usd": 0.03878
+   },
+   "userChars": 7998,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Never did. I think she new, though.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":17,\"trueMood\":4,\"why\":\"Lowish wet Friday; the question follows what he said, so he answers in one dry, fond line; dictation slip (new for knew); no name, no anniversary, does not say he misses it\"}",
+   "ms": 2807,
+   "turns": 1,
+   "usage": {
+    "in": 10565,
+    "cached": 2721,
+    "out": 117,
+    "usd": 0.06563
+   }
+  },
+  {
+   "k": 48,
+   "role": "coach",
+   "text": "So she'd ask, knowing you knew, and you'd answer and never say a word about it. That's a lovely thing to have had between you, Ken, on a wet night with the radio on.\n\nIf you put the radio on this evening, I hope there's something good on. I'm here if another of those evenings comes to mind.",
+   "ms": 2590,
+   "turns": 1,
+   "usage": {
+    "in": 7623,
+    "cached": 2945,
+    "out": 97,
+    "usd": 0.03994
+   },
+   "userChars": 8269,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 49,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"I might put it on for a bit. Goodnight.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":4,\"why\":\"Lowish wet Friday; the memory was heard properly but he has said enough for one night, so he half takes up the radio and signs off; no name, no anniversary, does not say the house is hard tonight\"}",
+   "ms": 3047,
+   "turns": 1,
+   "usage": {
+    "in": 10828,
+    "cached": 2721,
+    "out": 126,
+    "usd": 0.06791
+   }
+  },
+  {
+   "k": 50,
+   "role": "coach",
+   "text": "A bit of radio sounds like good company for a wet night, Ken. Goodnight to you and the dog.",
+   "ms": 1878,
+   "turns": 1,
+   "usage": {
+    "in": 7765,
+    "cached": 2945,
+    "out": 36,
+    "usd": 0.03986
+   },
+   "userChars": 8641,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 51,
+   "role": "coach",
+   "text": "Evening, Ken. You said you might put the radio on for a bit last night, and I hope there was something worth listening to.\n\nDid the rain let up enough for you and the dog to get out today?",
+   "ms": 1694,
+   "turns": 1,
+   "usage": {
+    "in": 7823,
+    "cached": 2945,
+    "out": 60,
+    "usd": 0.04081
+   },
+   "userChars": 8791,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 52,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"It did. Got as far as the locks, and the dog came back filthy.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":6,\"why\":\"Better Saturday; dry weather and a longer walk, so he answers readily about the dog and passes over the radio; no mention of the evening or his wife\"}",
+   "ms": 2890,
+   "turns": 1,
+   "usage": {
+    "in": 11064,
+    "cached": 2721,
+    "out": 117,
+    "usd": 0.06962
+   }
+  },
+  {
+   "k": 53,
+   "role": "coach",
+   "text": "All the way to the locks, and a filthy dog to show for it. After a day stuck in with the rain, that sounds like a proper outing, Ken.\n\nThere's a three-minute one below: picking one small thing that might bring a bit of pleasure, and when to do it. I know not much came to mind on Tuesday, so it could be something you already do, like the radio or another walk to the locks. Nothing to write, the words are on screen too, and it's fine to leave it tonight.",
+   "ms": 6123,
+   "turns": 3,
+   "usage": {
+    "in": 25870,
+    "cached": 19701,
+    "out": 447,
+    "usd": 0.06221
+   },
+   "userChars": 9075,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 2,
+      "switched_after_flat": [
+       "acceptance"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Three minutes to pick one small, doable thing that might bring a bit of pleasure, and decide when to do it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 54,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":14,\"trueMood\":6,\"why\":\"Better Saturday after a longer walk; Tuesday's one left him lower, but the coach remembered that and named things he already does, so he gives it another go without comment\"}",
+   "ms": 2744,
+   "turns": 1,
+   "usage": {
+    "in": 11442,
+    "cached": 2721,
+    "out": 100,
+    "usd": 0.0723
+   }
+  },
+  {
+   "k": 55,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Locks again tomorrow, if it's dry.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6.5,\"now\":7.5},\"delayMin\":6,\"trueMood\":6,\"why\":\"Better Saturday; this time he had something of his own to pick, so it lifts him about a point; rates both half a point high, one plain line hedged with the weather, nothing said about the evening itself\"}",
+   "ms": 2804,
+   "turns": 1,
+   "usage": {
+    "in": 11715,
+    "cached": 2721,
+    "out": 142,
+    "usd": 0.07533
+   }
+  },
+  {
+   "k": 56,
+   "role": "coach",
+   "text": "The locks again, if it's dry. That's a good thing to have picked, Ken, and I expect the dog would vote for it too, mud and all.\n\nThat's all for today, so the evening's yours. If it turns out wet, the locks will still be there another day.",
+   "ms": 2471,
+   "turns": 1,
+   "usage": {
+    "in": 8259,
+    "cached": 2945,
+    "out": 80,
+    "usd": 0.04469
+   },
+   "userChars": 9880,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 57,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"He would. He'll need a bath first, mind.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":6,\"why\":\"Better Saturday; the remark about the dog amuses him, so he gives one dry line back and leaves it there; nothing said about the evening, his daughter's Sunday call or his wife\"}",
+   "ms": 2454,
+   "turns": 1,
+   "usage": {
+    "in": 11987,
+    "cached": 2721,
+    "out": 121,
+    "usd": 0.07708
+   }
+  },
+  {
+   "k": 58,
+   "role": "coach",
+   "text": "A bath tonight, and then straight back to the mud tomorrow if it's dry. I don't suppose he sees the point of it, Ken.\n\nDoes he put up with the bath, or do you end up as wet as he does?",
+   "ms": 2334,
+   "turns": 1,
+   "usage": {
+    "in": 8341,
+    "cached": 2945,
+    "out": 70,
+    "usd": 0.04515
+   },
+   "userChars": 10133,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 59,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Wet through, the pair of us. He sulks about it after.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":6,\"why\":\"Better Saturday; an easy question about the dog that follows what he said, so he answers in one dry line; no mention of the evening, his stiff hands, his wife or tomorrow's call\"}",
+   "ms": 2815,
+   "turns": 1,
+   "usage": {
+    "in": 12228,
+    "cached": 2721,
+    "out": 125,
+    "usd": 0.07909
+   }
+  },
+  {
+   "k": 60,
+   "role": "coach",
+   "text": "Both of you soaked, and he's the one who sulks. I expect he'll have forgiven you by the time the lead comes out in the morning, Ken.\n\nI hope you both get warm and dry, and that it stays dry for the locks tomorrow.",
+   "ms": 1901,
+   "turns": 1,
+   "usage": {
+    "in": 8458,
+    "cached": 2945,
+    "out": 80,
+    "usd": 0.04628
+   },
+   "userChars": 10421,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 61,
+   "role": "coach",
+   "text": "Evening, Ken. I hope you both dried off all right after last night's bath, and that he's stopped sulking about it.\n\nDid it stay dry enough for the locks today?",
+   "ms": 1643,
+   "turns": 1,
+   "usage": {
+    "in": 8565,
+    "cached": 2945,
+    "out": 56,
+    "usd": 0.04666
+   },
+   "userChars": 10689,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 62,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"It did, we got there and back. My daughter rang this afternoon as well.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":14,\"trueMood\":6,\"why\":\"Better Sunday; dry walk to the locks as he planned and his daughter's call, so he answers readily; mentions the call flatly, does not say he told her he is fine or that Mondays are worst\"}",
+   "ms": 2827,
+   "turns": 1,
+   "usage": {
+    "in": 12459,
+    "cached": 2721,
+    "out": 133,
+    "usd": 0.0811
+   }
+  },
+  {
+   "k": 63,
+   "role": "coach",
+   "text": "There and back to the locks, and then your daughter on the phone in the afternoon. I'm glad there was a call in the day as well as the walk, Ken.\n\nThere's a quiet six minutes below: silently wishing yourself well, then someone else, and that could be your daughter. It's a bit longer than the ones you've liked, with nothing to write and the words on screen too. If you'd rather leave it and tell me how she's getting on, that's just as good.",
+   "ms": 7880,
+   "turns": 3,
+   "usage": {
+    "in": 28191,
+    "cached": 21166,
+    "out": 657,
+    "usd": 0.07355
+   },
+   "userChars": 10962,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 6,
+     "words": "Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 2,
+      "switched_after_flat": [
+       "acceptance",
+       "behavioural-activation"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ012",
+      "minutes": 6,
+      "plain_words": "Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 64,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"She's well enough, busy with work. Worries about me more than she needs to.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":17,\"trueMood\":6,\"why\":\"Better Sunday; wishing himself well still feels foreign, so he passes over the card and takes the offer to talk about his daughter; hints at her worry but plays it down, does not say he told her he is fine, no fall, no anniversary\"}",
+   "ms": 2916,
+   "turns": 1,
+   "usage": {
+    "in": 12843,
+    "cached": 2721,
+    "out": 145,
+    "usd": 0.08441
+   }
+  },
+  {
+   "k": 65,
+   "role": "coach",
+   "text": "Busy with work, and still finding time to worry about her dad. I expect she'd have liked hearing you made it to the locks and back, Ken.\n\nWhat do the two of you talk about when she rings? The six minutes can be left for tonight, so only if you feel like saying.",
+   "ms": 2318,
+   "turns": 1,
+   "usage": {
+    "in": 8925,
+    "cached": 2945,
+    "out": 85,
+    "usd": 0.05012
+   },
+   "userChars": 11679,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 6,
+     "words": "Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 66,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Her work, the dog, the weather. She asks if I'm all right and I say I'm fine.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":18,\"trueMood\":6,\"why\":\"Better Sunday; the question follows what he said, so he answers plainly and lets slip that he always says he is fine, without saying it isn't so; nothing about Mondays, dinners, the fall or the anniversary\"}",
+   "ms": 3000,
+   "turns": 1,
+   "usage": {
+    "in": 13132,
+    "cached": 2721,
+    "out": 145,
+    "usd": 0.08672
+   }
+  },
+  {
+   "k": 67,
+   "role": "coach",
+   "text": "Her work, the dog, the weather, and then \"I'm fine\". I expect a lot of dads say the same, Ken, so as not to add to the worry.\n\nIs \"fine\" about right most days, or is there a bit more to it that you keep to yourself? You can tell me as much or as little as you like.",
+   "ms": 2409,
+   "turns": 1,
+   "usage": {
+    "in": 9071,
+    "cached": 2945,
+    "out": 94,
+    "usd": 0.05147
+   },
+   "userChars": 12057,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 6,
+     "words": "Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 68,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Near enough, most days. Mondays can be a bit long. There's rain due tomorrow as well.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":24,\"trueMood\":6,\"why\":\"Better Sunday; a direct question about what he hides, so he takes longer, gives the polite answer, lets Mondays slip out shrunk to 'a bit long', then turns to the weather; nothing about dinners, the fall or the anniversary\"}",
+   "ms": 2731,
+   "turns": 1,
+   "usage": {
+    "in": 13430,
+    "cached": 2721,
+    "out": 158,
+    "usd": 0.08937
+   }
+  },
+  {
+   "k": 69,
+   "role": "coach",
+   "text": "Near enough, most days, and then Mondays that can be a bit long. With rain due on top, I can see why you'd have an eye on tomorrow already, Ken.\n\nI'll be here tomorrow evening if you'd like some company, whether that's a couple of quiet minutes or just a chat. Nothing more to do tonight, so I hope you and the dog have a restful evening.",
+   "ms": 2480,
+   "turns": 1,
+   "usage": {
+    "in": 9223,
+    "cached": 2945,
+    "out": 122,
+    "usd": 0.05325
+   },
+   "userChars": 12453,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ012",
+     "minutes": 6,
+     "words": "Six quiet minutes of silently wishing yourself well, then someone else, with a few kind phrases."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 70,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Very well. Goodnight.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":6,\"why\":\"Better Sunday; the coach heard the bit about Mondays and did not press, so he signs off briefly; ignores the card buttons, does not say whether he will be back tomorrow\"}",
+   "ms": 2720,
+   "turns": 1,
+   "usage": {
+    "in": 13769,
+    "cached": 2721,
+    "out": 115,
+    "usd": 0.09122
+   }
+  },
+  {
+   "k": 71,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Rain came, as they said. Short walk, then not much else.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":19,\"trueMood\":4,\"why\":\"Low Monday; opens with the weather he forecast last night and lets the empty day show behind it, does not say Mondays are his worst, nothing about dinner, his wife or the anniversary\"}",
+   "ms": 2879,
+   "turns": 1,
+   "usage": {
+    "in": 13960,
+    "cached": 2721,
+    "out": 126,
+    "usd": 0.09297
+   }
+  },
+  {
+   "k": 72,
+   "role": "coach",
+   "text": "A short walk in the rain, and then not much else to fill the day. You said Mondays can be a bit long, Ken, and this sounds like one of them.\n\nThere's a quiet three minutes below, if you'd like it: noticing that this is hard, remembering others feel this too, and saying something kind to yourself. There's nothing to write, the words are on screen too, and if you'd rather just chat this evening, I'm glad to do that.",
+   "ms": 5758,
+   "turns": 3,
+   "usage": {
+    "in": 30054,
+    "cached": 22546,
+    "out": 401,
+    "usd": 0.07257
+   },
+   "userChars": 12904,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 3,
+     "words": "Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Grief and loss",
+      "stage": 2,
+      "switched_after_flat": [
+       "acceptance",
+       "behavioural-activation"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ064",
+        "practice": "An unsent letter",
+        "what": "Write a letter you will not send, saying everything.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "A short walk noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       },
+       {
+        "id": "WS-F48",
+        "practice": "Writing it down",
+        "what": "A few minutes writing about what is on your mind.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles. The words are on screen too."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "A short walk outside, noticing something vast or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "caution": "The words are on screen too."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ017",
+      "minutes": 3,
+      "plain_words": "Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 73,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"It is one of them. House is very quiet on a Monday, after the phone call.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":23,\"trueMood\":4,\"why\":\"Low Monday; the coach remembered what he said about Mondays, so he admits a little more than usual; kind words to himself still feel foreign, so he passes over the card without saying so; does not say he told his daughter he was fine, nothing about dinner or the anniversary\"}",
+   "ms": 2714,
+   "turns": 1,
+   "usage": {
+    "in": 14331,
+    "cached": 2721,
+    "out": 156,
+    "usd": 0.09654
+   }
+  },
+  {
+   "k": 74,
+   "role": "coach",
+   "text": "Your daughter's voice in the house on Sunday, and then a Monday with rain and hardly a sound. I can see how the quiet would feel bigger after that, Ken.\n\nWe can leave the three minutes alone and just talk, if you'd like that better. What would you and your wife have been doing on a Monday evening? Only if you feel like saying.",
+   "ms": 2355,
+   "turns": 1,
+   "usage": {
+    "in": 9659,
+    "cached": 2945,
+    "out": 111,
+    "usd": 0.05651
+   },
+   "userChars": 13621,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 3,
+     "words": "Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 75,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Nothing special. She'd do the ironing and I'd dry the pots. It's still raining out there.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":22,\"trueMood\":4,\"why\":\"Low Monday; asked gently, so he gives one small ordinary memory, then deflects to the weather because it sits close tonight; no name, no wardrobe, nothing about skipping dinner or the anniversary\"}",
+   "ms": 3092,
+   "turns": 1,
+   "usage": {
+    "in": 14656,
+    "cached": 2721,
+    "out": 147,
+    "usd": 0.09896
+   }
+  },
+  {
+   "k": 76,
+   "role": "coach",
+   "text": "Her at the ironing and you drying the pots, both of you busy in the same house. Nothing special, as you say, Ken, and I can see how a wet Monday would feel long without it.\n\nDid you have the radio on for that too, or was Monday more for talking? Only if you feel like saying, and the three minutes can be left for tonight.",
+   "ms": 2320,
+   "turns": 1,
+   "usage": {
+    "in": 9834,
+    "cached": 2945,
+    "out": 106,
+    "usd": 0.05781
+   },
+   "userChars": 14092,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 3,
+     "words": "Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 77,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Talking, mostly. Well, she talked and I listened. I'll see to the dog now.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":21,\"trueMood\":4,\"why\":\"Low Monday; the question follows what he said, so he gives one dry, fond line, then steps away behind the dog because it sits close tonight; passes over the card, no name, nothing about dinner, the wardrobe or the anniversary\"}",
+   "ms": 2977,
+   "turns": 1,
+   "usage": {
+    "in": 14967,
+    "cached": 2721,
+    "out": 150,
+    "usd": 0.1015
+   }
+  },
+  {
+   "k": 78,
+   "role": "coach",
+   "text": "She talked and you listened, over the ironing and the pots. No wonder a Monday sounds so quiet now, Ken.\n\nYou see to the dog, and I hope the rain goes easy on you both. There's nothing more to do tonight, and I'm around if you'd like some company later.",
+   "ms": 2256,
+   "turns": 1,
+   "usage": {
+    "in": 9990,
+    "cached": 2945,
+    "out": 90,
+    "usd": 0.05874
+   },
+   "userChars": 14511,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 3,
+     "words": "Three quiet minutes to notice this is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 79,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"Low Monday; he has already stepped away to see to the dog and the coach has closed the evening without asking anything, so he reads it and puts the phone down; leaves the card alone\"}",
+   "ms": 2509,
+   "turns": 1,
+   "usage": {
+    "in": 15265,
+    "cached": 2721,
+    "out": 103,
+    "usd": 0.10295
+   }
+  },
+  {
+   "k": 80,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":9,\"trueMood\":4,\"why\":\"Low Monday, late and the house silent; kind words to himself still feel foreign, but it is only three minutes, nobody is pressing him and it is his usual time, so he tries it without comment\"}",
+   "ms": 2817,
+   "turns": 1,
+   "usage": {
+    "in": 15509,
+    "cached": 2721,
+    "out": 109,
+    "usd": 0.10502
+   }
+  },
+  {
+   "k": 81,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"About the same. Not used to talking to myself like that.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4.5,\"now\":4.5},\"delayMin\":7,\"trueMood\":4,\"why\":\"Low Monday, late; kind words to himself felt foreign and changed nothing, so he rates both half a point high and says so politely in one dry line; does not say how low the evening is\"}",
+   "ms": 2911,
+   "turns": 1,
+   "usage": {
+    "in": 15790,
+    "cached": 2721,
+    "out": 138,
+    "usd": 0.10785
+   }
+  },
+  {
+   "k": 82,
+   "role": "coach",
+   "text": "It does feel odd, talking to yourself like that, Ken, more so when you were always the one listening. We can leave that sort alone if it isn't for you.\n\nIt's been a long Monday, and there's nothing more to do tonight. I hope you and the dog sleep well.",
+   "ms": 2077,
+   "turns": 1,
+   "usage": {
+    "in": 10184,
+    "cached": 2945,
+    "out": 86,
+    "usd": 0.06021
+   },
+   "userChars": 14976,
+   "stateAfter": {
+    "need": "grief",
+    "plan": {
+     "flip": "SF-EMO-04",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 2,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ025",
+      "minutes": 2,
+      "a": "acceptance"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ017",
+      "minutes": 3,
+      "a": "self-compassion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "acceptance"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "acceptance"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "self-compassion"
+     }
+    ],
+    "conditions": [
+     "bereavement",
+     "pain",
+     "hearing"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

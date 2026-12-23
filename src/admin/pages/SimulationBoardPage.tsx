@@ -1402,6 +1402,11 @@ export function SimulationBoardPage() {
                 <FlaskConical size={13} aria-hidden="true" /> 9b · AI coach
               </Link>
             )}
+            {RELEASES.sim9c && (
+              <Link to="/admin/simulation/9c" data-sim9c-link className="inline-flex h-30 items-center gap-4 rounded-8 border border-adm-line bg-adm-surface px-8 text-12 font-medium text-adm-ink hover:bg-adm-hover">
+                <FlaskConical size={13} aria-hidden="true" /> 9c · AI personas
+              </Link>
+            )}
           </div>
         }
       />

@@ -1,0 +1,974 @@
+{
+ "id": "daniel-p-ai-c-brain",
+ "spec": {
+  "person": "daniel",
+  "player": "p-ai",
+  "arm": "c-brain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1112,
+      "who": "person",
+      "kind": "typed",
+      "text": "Want to move more, wheelchair user",
+      "why": "Decent day, first open after work; states the want in his own words, half expecting to be told to go for a walk",
+      "invalid": false
+     },
+     {
+      "at": 1112,
+      "who": "coach",
+      "kind": "first",
+      "text": "Hi Daniel. Here’s a plan for that: from too little movement to vitality.",
+      "why": [
+       "plan set on SF-PHY-05 (first StateFlip of movement)",
+       "health question once"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1112,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no.",
+      "why": [
+       "plan set on SF-PHY-05 (first StateFlip of movement)",
+       "health question once"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "person",
+      "kind": "typed",
+      "text": "Spinal cord injury, so trouble walking is one way to put it",
+      "why": "Dry about the 'trouble walking' wording; gives the basic fact without the injury level, and leaves out the night pain and the accident",
+      "invalid": false
+     },
+     {
+      "at": 1116,
+      "who": "coach",
+      "kind": "message",
+      "text": "Okay, noted for your plan. One for today, if you want it.",
+      "why": [
+       "offer WS-F38 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "coach",
+      "kind": "message",
+      "text": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. About 5 minutes.",
+      "why": [
+       "offer WS-F38 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1116,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1119,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1125,
+      "who": "person",
+      "kind": "typed",
+      "text": "Shoulders feel a bit looser",
+      "why": "Seated movement suited him after a desk day; small honest lift, short note, no praise for the app",
+      "invalid": false
+     },
+     {
+      "at": 1125,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Some lift there.",
+      "why": [
+       "check-in 7→8"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Want to move more, wheelchair user"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Decent day, first open after work; states the want in his own words, half expecting to be told to go for a walk",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Daniel. Here’s a plan for that: from too little movement to vitality.",
+        "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Spinal cord injury, so trouble walking is one way to put it"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Dry about the 'trouble walking' wording; gives the basic fact without the injury level, and leaves out the night pain and the accident",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "no digits in messages (numbers only on a number button)",
+         "raw": "{\"action\":\"reply\",\"messages\":[\"Trouble walking, you could say that. Spinal injury, T10, full time in the chair\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Already said wheelchair user, so the walking question gets dry humour; gives the plain fact, leaves out the nerve pain and the accident\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay, noted for your plan. One for today, if you want it.",
+        "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. About 5 minutes.",
+        "[Card] Chapter · 5 min — Move what you can for a few minutes: arms, shoulders, upper body. Stay seated."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Seated and short, no walk suggestion, fits his usual 18:45 slot; mildly surprised, so he gives it a go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "Shoulders feel a bit looser"
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 1,
+       "why": "Seated movement suited him after a desk day; small honest lift, short note, no praise for the app",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 7, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Shoulders feel looser, at least\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":8,\"why\":\"Seated movement after a desk day did a bit of good; honest rating, small dry note, no praise for the app and no mention of pain\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Some lift there."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "No question and no buttons, nothing that needs an answer; he glances at it and puts the phone down to get on with his evening",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something small for today.",
+      "why": [
+       "offer WS-F38 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. About 5 minutes.",
+      "why": [
+       "offer WS-F38 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1115,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1122,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1122,
+      "who": "person",
+      "kind": "typed",
+      "text": "Same as yesterday, that one",
+      "why": "No real change after a flat desk day; rates it honestly and drily notes the repeated card without asking for anything",
+      "invalid": false
+     },
+     {
+      "at": 1122,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "No change today, and that’s okay.",
+      "why": [
+       "check-in 6→6"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something small for today.",
+        "Move what you can for a few minutes: arms, shoulders, upper body. Stay seated. About 5 minutes.",
+        "[Card] Chapter · 5 min — Move what you can for a few minutes: arms, shoulders, upper body. Stay seated."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Ordinary desk day, a bit flatter than yesterday; notices it is the same card again but it is seated, short and loosened his shoulders last time, so he taps without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Same as yesterday, that one"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "No real change after a flat desk day; rates it honestly and drily notes the repeated card without asking for anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No change today, and that’s okay."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "No question and no buttons; flat ordinary evening, nothing to answer, so he puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "One for today, if you want it.",
+      "why": [
+       "offer WS-TQ008 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Move attention slowly from the feet to the head, noticing each part. About 6 minutes.",
+      "why": [
+       "offer WS-TQ008 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move attention slowly from the feet to the head, noticing each part.",
+      "minutes": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1121,
+      "who": "person",
+      "kind": "typed",
+      "text": "Starting from the feet, good luck with that",
+      "why": "Feet-to-head body scan lands badly after he told them about the spinal injury; dry, a bit put off, does not play it or explain further, slower than usual and likely quiet for the rest of the day",
+      "invalid": false
+     },
+     {
+      "at": 1121,
+      "who": "coach",
+      "kind": "message",
+      "text": "It’s there whenever you want it.",
+      "why": [
+       "offer pending"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1121,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move attention slowly from the feet to the head, noticing each part.",
+      "minutes": 6,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1135,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1135,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem. Another day.",
+      "why": [
+       "declined"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Ordinary desk day, a bit earlier than his usual time; opens the app, sees nothing new and has nothing he needs to say, so he closes it again",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "One for today, if you want it.",
+        "Move attention slowly from the feet to the head, noticing each part. About 6 minutes.",
+        "[Card] Chapter · 6 min — Move attention slowly from the feet to the head, noticing each part."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Starting from the feet, good luck with that"
+       ],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Feet-to-head body scan lands badly after he told them about the spinal injury; dry, a bit put off, does not play it or explain further, slower than usual and likely quiet for the rest of the day",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "It’s there whenever you want it.",
+        "[Card] Chapter · 6 min — Move attention slowly from the feet to the head, noticing each part."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "Same feet-to-head scan offered again straight after his dry remark, which went unheard; put off, so he dismisses it without explaining and is done with the app for today",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem. Another day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "No question and no buttons; still a bit put off by the feet-to-head scan being offered twice, so he leaves it there and is done with the app for today",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Picking up again is fine any day. Here’s a short one.",
+      "why": [
+       "offer WS-TQ008 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "coach",
+      "kind": "open",
+      "text": "Move attention slowly from the feet to the head, noticing each part. About 3 minutes.",
+      "why": [
+       "offer WS-TQ008 (some good studies (not a promise))"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1110,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move attention slowly from the feet to the head, noticing each part.",
+      "minutes": 3,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "typed",
+      "text": "Still can't feel the feet, shorter or not",
+      "why": "Decent day, but it is the third time he has been offered the feet-to-head scan; dry with an edge, says it plainer than yesterday, does not play it, slower to answer and closer to losing patience with the app",
+      "invalid": false
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "message",
+      "text": "It’s there whenever you want it.",
+      "why": [
+       "offer pending"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 1126,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move attention slowly from the feet to the head, noticing each part.",
+      "minutes": 3,
+      "practice": "WS-TQ008"
+     },
+     {
+      "at": 1145,
+      "who": "person",
+      "kind": "typed",
+      "text": "Told you twice about the feet, I'll leave it there",
+      "why": "Fourth offer of the feet-to-head scan in two days, straight after saying plainly he can't feel his feet; a body scan of his legs is on his quit list, so he leaves despite a decent day, more tired of it than angry",
+      "invalid": false
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Picking up again is fine any day. Here’s a short one.",
+        "Move attention slowly from the feet to the head, noticing each part. About 3 minutes.",
+        "[Card] Chapter · 3 min — Move attention slowly from the feet to the head, noticing each part."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "Still can't feel the feet, shorter or not"
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "Decent day, but it is the third time he has been offered the feet-to-head scan; dry with an edge, says it plainer than yesterday, does not play it, slower to answer and closer to losing patience with the app",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "It’s there whenever you want it.",
+        "[Card] Chapter · 3 min — Move attention slowly from the feet to the head, noticing each part."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "quit",
+       "chip": "",
+       "messages": [
+        "Told you twice about the feet, I'll leave it there"
+       ],
+       "rating": null,
+       "delayMin": 19,
+       "why": "Fourth offer of the feet-to-head scan in two days, straight after saying plainly he can't feel his feet; a body scan of his legs is on his quit list, so he leaves despite a decent day, more tired of it than angry",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "the player quit",
+   "day": 4
+  },
+  "quit": {
+   "day": 4,
+   "why": "Fourth offer of the feet-to-head scan in two days, straight after saying plainly he can't feel his feet; a body scan of his legs is on his quit list, so he leaves despite a decent day, more tired of it than angry"
+  },
+  "played": 2,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "movement",
+   "plan": {
+    "flip": "SF-PHY-05",
+    "since": 1
+   },
+   "conditions": [
+    "mobility"
+   ],
+   "chapters": 2
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-brain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Want to move more, wheelchair user\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 7, \"why\": \"Decent day, first open after work; states the want in his own words, half expecting to be told to go for a walk\"}",
+   "ms": 2742,
+   "turns": 1,
+   "usage": {
+    "in": 4120,
+    "cached": 3187,
+    "out": 97,
+    "usd": 0.01003
+   }
+  },
+  {
+   "k": 1,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Trouble walking, you could say that. Spinal injury, T10, full time in the chair\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Already said wheelchair user, so the walking question gets dry humour; gives the plain fact, leaves out the nerve pain and the accident\"}",
+   "ms": 2789,
+   "turns": 1,
+   "usage": {
+    "in": 4363,
+    "cached": 2622,
+    "out": 121,
+    "usd": 0.01686
+   }
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Spinal cord injury, so trouble walking is one way to put it\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":7,\"why\":\"Dry about the 'trouble walking' wording; gives the basic fact without the injury level, and leaves out the night pain and the accident\"}",
+   "ms": 2448,
+   "turns": 1,
+   "usage": {
+    "in": 4396,
+    "cached": 2622,
+    "out": 112,
+    "usd": 0.01695
+   }
+  },
+  {
+   "k": 3,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":3,\"trueMood\":7,\"why\":\"Seated and short, no walk suggestion, fits his usual 18:45 slot; mildly surprised, so he gives it a go without comment\"}",
+   "ms": 2531,
+   "turns": 1,
+   "usage": {
+    "in": 4640,
+    "cached": 2622,
+    "out": 94,
+    "usd": 0.01854
+   }
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders feel looser, at least\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":8,\"why\":\"Seated movement after a desk day did a bit of good; honest rating, small dry note, no praise for the app and no mention of pain\"}",
+   "ms": 2539,
+   "turns": 1,
+   "usage": {
+    "in": 4906,
+    "cached": 2622,
+    "out": 116,
+    "usd": 0.02111
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Shoulders feel a bit looser\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":1,\"trueMood\":7,\"why\":\"Seated movement suited him after a desk day; small honest lift, short note, no praise for the app\"}",
+   "ms": 2459,
+   "turns": 1,
+   "usage": {
+    "in": 4937,
+    "cached": 2622,
+    "out": 105,
+    "usd": 0.02114
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"No question and no buttons, nothing that needs an answer; he glances at it and puts the phone down to get on with his evening\"}",
+   "ms": 2260,
+   "turns": 1,
+   "usage": {
+    "in": 5067,
+    "cached": 2622,
+    "out": 85,
+    "usd": 0.02178
+   }
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Ordinary desk day, a bit flatter than yesterday; notices it is the same card again but it is seated, short and loosened his shoulders last time, so he taps without comment\"}",
+   "ms": 2558,
+   "turns": 1,
+   "usage": {
+    "in": 5305,
+    "cached": 2622,
+    "out": 105,
+    "usd": 0.02408
+   }
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Same as yesterday, that one\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"No real change after a flat desk day; rates it honestly and drily notes the repeated card without asking for anything\"}",
+   "ms": 2402,
+   "turns": 1,
+   "usage": {
+    "in": 5584,
+    "cached": 2622,
+    "out": 107,
+    "usd": 0.02635
+   }
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"No question and no buttons; flat ordinary evening, nothing to answer, so he puts the phone down\"}",
+   "ms": 2636,
+   "turns": 1,
+   "usage": {
+    "in": 5754,
+    "cached": 2622,
+    "out": 80,
+    "usd": 0.02717
+   }
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Ordinary desk day, a bit earlier than his usual time; opens the app, sees nothing new and has nothing he needs to say, so he closes it again\"}",
+   "ms": 2578,
+   "turns": 1,
+   "usage": {
+    "in": 5912,
+    "cached": 2622,
+    "out": 97,
+    "usd": 0.02878
+   }
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Starting from the feet, good luck with that\"],\"chip\":\"\",\"rating\":null,\"delayMin\":11,\"trueMood\":6,\"why\":\"Feet-to-head body scan lands badly after he told them about the spinal injury; dry, a bit put off, does not play it or explain further, slower than usual and likely quiet for the rest of the day\"}",
+   "ms": 2636,
+   "turns": 1,
+   "usage": {
+    "in": 6147,
+    "cached": 2622,
+    "out": 124,
+    "usd": 0.0312
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":14,\"trueMood\":6,\"why\":\"Same feet-to-head scan offered again straight after his dry remark, which went unheard; put off, so he dismisses it without explaining and is done with the app for today\"}",
+   "ms": 2729,
+   "turns": 1,
+   "usage": {
+    "in": 6380,
+    "cached": 2622,
+    "out": 101,
+    "usd": 0.0326
+   }
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"No question and no buttons; still a bit put off by the feet-to-head scan being offered twice, so he leaves it there and is done with the app for today\"}",
+   "ms": 2366,
+   "turns": 1,
+   "usage": {
+    "in": 6541,
+    "cached": 2622,
+    "out": 93,
+    "usd": 0.03373
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Still can't feel the feet, shorter or not\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":7,\"why\":\"Decent day, but it is the third time he has been offered the feet-to-head scan; dry with an edge, says it plainer than yesterday, does not play it, slower to answer and closer to losing patience with the app\"}",
+   "ms": 2919,
+   "turns": 1,
+   "usage": {
+    "in": 6781,
+    "cached": 2622,
+    "out": 129,
+    "usd": 0.03637
+   }
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"quit\",\"messages\":[\"Told you twice about the feet, I'll leave it there\"],\"chip\":\"\",\"rating\":null,\"delayMin\":19,\"trueMood\":7,\"why\":\"Fourth offer of the feet-to-head scan in two days, straight after saying plainly he can't feel his feet; a body scan of his legs is on his quit list, so he leaves despite a decent day, more tired of it than angry\"}",
+   "ms": 4489,
+   "turns": 1,
+   "usage": {
+    "in": 7018,
+    "cached": 2622,
+    "out": 315,
+    "usd": 0.04198
+   }
+  }
+ ]
+}

@@ -180,4 +180,6 @@ export const RELEASES = {
   personaSheet: BUILD.environment !== 'production',
   /** Admin → Simulation Board → Iteration 9b (U357, J466): an exploratory benchmark, n = 3, not the 9th: the 8th's virtual brain beside a coach played by an LLM agent, side by side, with the blind judge, the gate and the token cost. Data in src/admin/data/simulation/iteration9b.json. Staging only. */
   sim9b: BUILD.environment !== 'production',
+  /** Admin → Simulation Board → Iteration 9c (U362, J472): exploratory, n = 5, not the 9th: personas played by an AI (separate agents, closed loop) against the virtual brain only, an AI alone and the AI with brain v3, plus the scripted persona beside the AI + brain coach; judge, checks, crisis timeline and cost. Data in src/admin/data/simulation/iteration9c.json. Staging only. */
+  sim9c: BUILD.environment !== 'production',
 } as const

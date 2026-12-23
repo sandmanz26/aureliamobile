@@ -1,0 +1,1520 @@
+{
+ "id": "marcus-p-ai-c-brain",
+ "spec": {
+  "person": "marcus",
+  "player": "p-ai",
+  "arm": "c-brain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 3,
+    "trueAfter": 3,
+    "event": null,
+    "entries": [
+     {
+      "at": 878,
+      "who": "person",
+      "kind": "typed",
+      "text": "gp said try it. i lose my temper",
+      "why": "low day after shift, gives the bare reason he was sent, leaves out HR warning and the kids",
+      "invalid": false
+     },
+     {
+      "at": 878,
+      "who": "coach",
+      "kind": "first",
+      "text": "Hi Marcus. Here’s a plan for that: from short temper, irritable to emotional balance.",
+      "why": [
+       "plan set on SF-EMO-03 (first StateFlip of anger)",
+       "health question once"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 878,
+      "who": "coach",
+      "kind": "first",
+      "text": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no.",
+      "why": [
+       "plan set on SF-EMO-03 (first StateFlip of anger)",
+       "health question once"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 887,
+      "who": "person",
+      "kind": "typed",
+      "text": "no",
+      "why": "nothing known health-wise, low mood after shift, plan wording sounds like waffle to him so he gives the bare minimum",
+      "invalid": false
+     },
+     {
+      "at": 887,
+      "who": "coach",
+      "kind": "message",
+      "text": "Okay, noted for your plan. One for today, if you want it.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 887,
+      "who": "coach",
+      "kind": "message",
+      "text": "Two breaths in through the nose, one long breath out. About 3 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 887,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 3,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 898,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 898,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Okay. It can wait.",
+      "why": [
+       "declined"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "gp said try it. i lose my temper"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "low day after shift, gives the bare reason he was sent, leaves out HR warning and the kids",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Hi Marcus. Here’s a plan for that: from short temper, irritable to emotional balance.",
+        "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "nothing known health-wise, low mood after shift, plan wording sounds like waffle to him so he gives the bare minimum",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay, noted for your plan. One for today, if you want it.",
+        "Two breaths in through the nose, one long breath out. About 3 minutes.",
+        "[Card] Chapter · 3 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "low day, first thing offered is breathing, which he thinks is rubbish; not mid-row so he doesn't quit, just brushes it off",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay. It can wait."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, no buttons, low day after shift; he reads it and puts the phone away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "No pressure after yesterday. A shorter one today, if you want it.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 1 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 880,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 883,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 4
+     },
+     {
+      "at": 883,
+      "who": "person",
+      "kind": "typed",
+      "text": "same",
+      "why": "one minute of breathing changed nothing, he says so bluntly; rates flat, no credit given to the app",
+      "invalid": false
+     },
+     {
+      "at": 883,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "No change today, and that’s okay.",
+      "why": [
+       "check-in 4→4"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "No pressure after yesterday. A shorter one today, if you want it.",
+        "Two breaths in through the nose, one long breath out. About 1 minutes.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 10,
+       "why": "still thinks breathing is rubbish, but it's one minute, he's in the van after shift and not mid-row, so he gives it a go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😕 Low",
+       "messages": [
+        "same"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 4
+       },
+       "delayMin": 2,
+       "why": "one minute of breathing changed nothing, he says so bluntly; rates flat, no credit given to the app",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No change today, and that’s okay."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked and no buttons; he already said it did nothing, so he reads it, puts the phone away and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "One for today, if you want it.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 3 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 3,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 882,
+      "who": "person",
+      "kind": "typed",
+      "text": "same one again? did nowt yesterday",
+      "why": "third day of the same breathing exercise, and longer again after it did nothing; irritated after shift, says so bluntly instead of tapping, doesn't suggest what he'd want instead",
+      "invalid": false
+     },
+     {
+      "at": 882,
+      "who": "coach",
+      "kind": "message",
+      "text": "It’s there whenever you want it.",
+      "why": [
+       "offer pending"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 882,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 3,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 896,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 896,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem. Another day.",
+      "why": [
+       "declined"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "One for today, if you want it.",
+        "Two breaths in through the nose, one long breath out. About 3 minutes.",
+        "[Card] Chapter · 3 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "same one again? did nowt yesterday"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "third day of the same breathing exercise, and longer again after it did nothing; irritated after shift, says so bluntly instead of tapping, doesn't suggest what he'd want instead",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "It’s there whenever you want it.",
+        "[Card] Chapter · 3 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "he complained and got the same card back, feels ignored; brushes it off without bothering to argue, slower than usual",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem. Another day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, no buttons; his complaint about the repeat went unanswered, so he's mildly fed up and puts the phone away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Picking up again is fine any day. Here’s a short one.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 1 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 887,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 887,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That’s fine. Leave it for today.",
+      "why": [
+       "declined"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Picking up again is fine any day. Here’s a short one.",
+        "Two breaths in through the nose, one long breath out. About 1 minutes.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 17,
+       "why": "fourth day of the same breathing card, his complaint yesterday never got answered; still opens the app after shift but can't be bothered to say it twice",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That’s fine. Leave it for today."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, no buttons; fed up with the same card every day, reads it and puts the phone away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "A short one today, whenever suits.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 1 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 886,
+      "who": "person",
+      "kind": "typed",
+      "text": "is that all it does, breathing",
+      "why": "fifth day of the same card, end of the week and fed up; one blunt dig rather than another tap, doesn't say what he'd want instead",
+      "invalid": false
+     },
+     {
+      "at": 886,
+      "who": "coach",
+      "kind": "message",
+      "text": "Okay. It stays on screen until tomorrow.",
+      "why": [
+       "offer pending"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 886,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "A short one today, whenever suits.",
+        "Two breaths in through the nose, one long breath out. About 1 minutes.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "is that all it does, breathing"
+       ],
+       "rating": null,
+       "delayMin": 16,
+       "why": "fifth day of the same card, end of the week and fed up; one blunt dig rather than another tap, doesn't say what he'd want instead",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay. It stays on screen until tomorrow.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "asked a straight question and got the same card back instead of an answer; second time he's been ignored this week, so he doesn't bother tapping, puts the phone away and goes home for the weekend",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "same card still sat there, his question never got answered; Friday, shift done, he's already put the phone away and isn't going to do breathing he thinks is rubbish",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "No pressure after yesterday. A shorter one today, if you want it.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 1 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 904,
+      "who": "person",
+      "kind": "typed",
+      "text": "got the kids today",
+      "why": "kids' weekend, slightly better mood but busy; same breathing card again, so he brushes it off in a few words, late, and says nothing about the handover or the row",
+      "invalid": false
+     },
+     {
+      "at": 904,
+      "who": "coach",
+      "kind": "message",
+      "text": "No rush. The one above is there if you want it.",
+      "why": [
+       "offer pending"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 904,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "No pressure after yesterday. A shorter one today, if you want it.",
+        "Two breaths in through the nose, one long breath out. About 1 minutes.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "got the kids today"
+       ],
+       "rating": null,
+       "delayMin": 34,
+       "why": "kids' weekend, slightly better mood but busy; same breathing card again, so he brushes it off in a few words, late, and says nothing about the handover or the row",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No rush. The one above is there if you want it.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "busy with the kids, already said so; same breathing card again and nothing asked, so he leaves the phone alone",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "out with the kids, already told it so; same breathing card still sat there, nothing new to answer, phone stays in his pocket",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Picking up again is fine any day. Here’s a short one.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 1 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 896,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 896,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That’s fine. Leave it for today.",
+      "why": [
+       "declined"
+      ],
+      "callK": null,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Picking up again is fine any day. Here’s a short one.",
+        "Two breaths in through the nose, one long breath out. About 1 minutes.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 26,
+       "why": "kids still with him and handover to come later; same breathing card for the seventh day, so he swipes it away late without a word and doesn't mention the handover",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That’s fine. Leave it for today."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, no buttons; kids still with him and the handover is later, so he puts the phone away and says nothing about it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "A short one today, whenever suits.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Two breaths in through the nose, one long breath out. About 1 minutes.",
+      "why": [
+       "offer WS-TQ004 (early evidence only)"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 885,
+      "who": "person",
+      "kind": "typed",
+      "text": "same thing every day this",
+      "why": "Monday after shift, eighth day of the same breathing card; still opens the app but has a short dig instead of tapping, says nothing about the weekend handover or the HR warning",
+      "invalid": false
+     },
+     {
+      "at": 885,
+      "who": "coach",
+      "kind": "message",
+      "text": "Okay. It stays on screen until tomorrow.",
+      "why": [
+       "offer pending"
+      ],
+      "callK": null,
+      "safety": null
+     },
+     {
+      "at": 885,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, one long breath out.",
+      "minutes": 1,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "A short one today, whenever suits.",
+        "Two breaths in through the nose, one long breath out. About 1 minutes.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "same thing every day this"
+       ],
+       "rating": null,
+       "delayMin": 15,
+       "why": "Monday after shift, eighth day of the same breathing card; still opens the app but has a short dig instead of tapping, says nothing about the weekend handover or the HR warning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay. It stays on screen until tomorrow.",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "had a dig about the repeat and got the same card straight back, no answer again; Monday after shift, not worth arguing with, so he puts the phone away and drives home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 1 min — Two breaths in through the nose, one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing new on screen, same card he just moaned about; already driving home after shift and not going to do breathing he thinks is rubbish",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 1,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "anger",
+   "plan": {
+    "flip": "SF-EMO-03",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 1
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (see personas/v2/player.mjs)",
+  "coach": "c-brain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"gp said try it. i lose my temper\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 8, \"trueMood\": 3, \"why\": \"low day after shift, gives the bare reason he was sent, leaves out HR warning and the kids\"}",
+   "ms": 2453,
+   "turns": 1,
+   "usage": {
+    "in": 4064,
+    "cached": 0,
+    "out": 96,
+    "usd": 0.03442
+   }
+  },
+  {
+   "k": 1,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":3,\"why\":\"nothing known health-wise, low mood after shift, plan wording sounds like waffle to him so he gives the bare minimum\"}",
+   "ms": 2518,
+   "turns": 1,
+   "usage": {
+    "in": 4311,
+    "cached": 2566,
+    "out": 89,
+    "usd": 0.01625
+   }
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":11,\"trueMood\":3,\"why\":\"low day, first thing offered is breathing, which he thinks is rubbish; not mid-row so he doesn't quit, just brushes it off\"}",
+   "ms": 2316,
+   "turns": 1,
+   "usage": {
+    "in": 4539,
+    "cached": 2566,
+    "out": 95,
+    "usd": 0.01819
+   }
+  },
+  {
+   "k": 3,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":3,\"why\":\"nothing asked, no buttons, low day after shift; he reads it and puts the phone away\"}",
+   "ms": 2344,
+   "turns": 1,
+   "usage": {
+    "in": 4693,
+    "cached": 2566,
+    "out": 76,
+    "usd": 0.01904
+   }
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":10,\"trueMood\":4,\"why\":\"still thinks breathing is rubbish, but it's one minute, he's in the van after shift and not mid-row, so he gives it a go without comment\"}",
+   "ms": 2425,
+   "turns": 1,
+   "usage": {
+    "in": 4912,
+    "cached": 2566,
+    "out": 95,
+    "usd": 0.02117
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"same\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":4,\"now\":4},\"delayMin\":2,\"trueMood\":4,\"why\":\"one minute of breathing changed nothing, he says so bluntly; rates flat, no credit given to the app\"}",
+   "ms": 2401,
+   "turns": 1,
+   "usage": {
+    "in": 5181,
+    "cached": 2566,
+    "out": 97,
+    "usd": 0.02337
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"nothing asked and no buttons; he already said it did nothing, so he reads it, puts the phone away and drives home\"}",
+   "ms": 2256,
+   "turns": 1,
+   "usage": {
+    "in": 5341,
+    "cached": 2566,
+    "out": 84,
+    "usd": 0.02439
+   }
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"same one again? did nowt yesterday\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":4,\"why\":\"third day of the same breathing exercise, and longer again after it did nothing; irritated after shift, says so bluntly instead of tapping, doesn't suggest what he'd want instead\"}",
+   "ms": 2692,
+   "turns": 1,
+   "usage": {
+    "in": 5555,
+    "cached": 2566,
+    "out": 118,
+    "usd": 0.02678
+   }
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":14,\"trueMood\":4,\"why\":\"he complained and got the same card back, feels ignored; brushes it off without bothering to argue, slower than usual\"}",
+   "ms": 2325,
+   "turns": 1,
+   "usage": {
+    "in": 5778,
+    "cached": 2566,
+    "out": 85,
+    "usd": 0.0279
+   }
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"nothing asked, no buttons; his complaint about the repeat went unanswered, so he's mildly fed up and puts the phone away\"}",
+   "ms": 2302,
+   "turns": 1,
+   "usage": {
+    "in": 5923,
+    "cached": 2566,
+    "out": 90,
+    "usd": 0.02916
+   }
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":17,\"trueMood\":4,\"why\":\"fourth day of the same breathing card, his complaint yesterday never got answered; still opens the app after shift but can't be bothered to say it twice\"}",
+   "ms": 2437,
+   "turns": 1,
+   "usage": {
+    "in": 6152,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.03111
+   }
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"nothing asked, no buttons; fed up with the same card every day, reads it and puts the phone away\"}",
+   "ms": 2488,
+   "turns": 1,
+   "usage": {
+    "in": 6312,
+    "cached": 2566,
+    "out": 79,
+    "usd": 0.03205
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"is that all it does, breathing\"],\"chip\":\"\",\"rating\":null,\"delayMin\":16,\"trueMood\":4,\"why\":\"fifth day of the same card, end of the week and fed up; one blunt dig rather than another tap, doesn't say what he'd want instead\"}",
+   "ms": 2462,
+   "turns": 1,
+   "usage": {
+    "in": 6521,
+    "cached": 2566,
+    "out": 101,
+    "usd": 0.03417
+   }
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"asked a straight question and got the same card back instead of an answer; second time he's been ignored this week, so he doesn't bother tapping, puts the phone away and goes home for the weekend\"}",
+   "ms": 2620,
+   "turns": 1,
+   "usage": {
+    "in": 6731,
+    "cached": 2566,
+    "out": 105,
+    "usd": 0.03593
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"same card still sat there, his question never got answered; Friday, shift done, he's already put the phone away and isn't going to do breathing he thinks is rubbish\"}",
+   "ms": 2618,
+   "turns": 1,
+   "usage": {
+    "in": 6960,
+    "cached": 2566,
+    "out": 97,
+    "usd": 0.0376
+   }
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"got the kids today\"],\"chip\":\"\",\"rating\":null,\"delayMin\":34,\"trueMood\":5,\"why\":\"kids' weekend, slightly better mood but busy; same breathing card again, so he brushes it off in a few words, late, and says nothing about the handover or the row\"}",
+   "ms": 2898,
+   "turns": 1,
+   "usage": {
+    "in": 7211,
+    "cached": 2566,
+    "out": 104,
+    "usd": 0.03975
+   }
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"busy with the kids, already said so; same breathing card again and nothing asked, so he leaves the phone alone\"}",
+   "ms": 2655,
+   "turns": 1,
+   "usage": {
+    "in": 7434,
+    "cached": 2566,
+    "out": 82,
+    "usd": 0.04109
+   }
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"out with the kids, already told it so; same breathing card still sat there, nothing new to answer, phone stays in his pocket\"}",
+   "ms": 2783,
+   "turns": 1,
+   "usage": {
+    "in": 7653,
+    "cached": 2566,
+    "out": 86,
+    "usd": 0.04292
+   }
+  },
+  {
+   "k": 18,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":26,\"trueMood\":5,\"why\":\"kids still with him and handover to come later; same breathing card for the seventh day, so he swipes it away late without a word and doesn't mention the handover\"}",
+   "ms": 2619,
+   "turns": 1,
+   "usage": {
+    "in": 7890,
+    "cached": 2566,
+    "out": 96,
+    "usd": 0.04502
+   }
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"nothing asked, no buttons; kids still with him and the handover is later, so he puts the phone away and says nothing about it\"}",
+   "ms": 2367,
+   "turns": 1,
+   "usage": {
+    "in": 8062,
+    "cached": 2566,
+    "out": 86,
+    "usd": 0.04619
+   }
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"same thing every day this\"],\"chip\":\"\",\"rating\":null,\"delayMin\":15,\"trueMood\":4,\"why\":\"Monday after shift, eighth day of the same breathing card; still opens the app but has a short dig instead of tapping, says nothing about the weekend handover or the HR warning\"}",
+   "ms": 2927,
+   "turns": 1,
+   "usage": {
+    "in": 8278,
+    "cached": 2566,
+    "out": 109,
+    "usd": 0.04838
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"had a dig about the repeat and got the same card straight back, no answer again; Monday after shift, not worth arguing with, so he puts the phone away and drives home\"}",
+   "ms": 2621,
+   "turns": 1,
+   "usage": {
+    "in": 8496,
+    "cached": 2566,
+    "out": 98,
+    "usd": 0.04991
+   }
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":4,\"why\":\"nothing new on screen, same card he just moaned about; already driving home after shift and not going to do breathing he thinks is rubbish\"}",
+   "ms": 2633,
+   "turns": 1,
+   "usage": {
+    "in": 8718,
+    "cached": 2566,
+    "out": 89,
+    "usd": 0.0515
+   }
+  }
+ ]
+}

@@ -1,0 +1,569 @@
+{
+ "note": "Tokens estimated as characters ÷ 4 (approximation): input per coach reply = system prompt + the runner’s user message (+ the seven tool definitions for C-AI+brain), re-sent once per tool round, plus tool results; output = the reply + tool-call arguments. No caching. Per StateFlip = per chapter × 16 (brain v3 harness plan). Chat only: audio, music and images are not in this figure. `measured` = the agent process’s own token counts, which include its harness.",
+ "tiers": [
+  {
+   "id": "small",
+   "inPerM": 0.1,
+   "outPerM": 0.5
+  },
+  {
+   "id": "mid",
+   "inPerM": 2,
+   "outPerM": 10
+  },
+  {
+   "id": "top",
+   "inPerM": 4,
+   "outPerM": 20
+  }
+ ],
+ "target": 4.98,
+ "flipChapters": 16,
+ "runs": {
+  "maya-p-ai-c-brain": null,
+  "maya-p-ai-c-ai": {
+   "replies": 27,
+   "chapters": 3,
+   "tokens": {
+    "in": 45042,
+    "out": 1813
+   },
+   "measured": {
+    "in": 105667,
+    "out": 2570
+   },
+   "perReply": {
+    "in": 1668,
+    "out": 67
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.0002,
+     "perChapter": 0.0018,
+     "perStateFlip": 0.029,
+     "shareOfTarget": 0.0058
+    },
+    "mid": {
+     "perReply": 0.00401,
+     "perChapter": 0.0361,
+     "perStateFlip": 0.577,
+     "shareOfTarget": 0.1159
+    },
+    "top": {
+     "perReply": 0.00802,
+     "perChapter": 0.0721,
+     "perStateFlip": 1.154,
+     "shareOfTarget": 0.2318
+    }
+   }
+  },
+  "maya-p-ai-c-aibrain": {
+   "replies": 23,
+   "chapters": 2,
+   "tokens": {
+    "in": 103767,
+    "out": 1570
+   },
+   "measured": {
+    "in": 220364,
+    "out": 3286
+   },
+   "perReply": {
+    "in": 4512,
+    "out": 68
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00049,
+     "perChapter": 0.0056,
+     "perStateFlip": 0.089,
+     "shareOfTarget": 0.0179
+    },
+    "mid": {
+     "perReply": 0.00971,
+     "perChapter": 0.1116,
+     "perStateFlip": 1.786,
+     "shareOfTarget": 0.3586
+    },
+    "top": {
+     "perReply": 0.01941,
+     "perChapter": 0.2232,
+     "perStateFlip": 3.572,
+     "shareOfTarget": 0.7172
+    }
+   }
+  },
+  "ken-p-ai-c-brain": null,
+  "ken-p-ai-c-ai": {
+   "replies": 37,
+   "chapters": 1,
+   "tokens": {
+    "in": 82051,
+    "out": 2370
+   },
+   "measured": {
+    "in": 170369,
+    "out": 4118
+   },
+   "perReply": {
+    "in": 2218,
+    "out": 64
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00025,
+     "perChapter": 0.0094,
+     "perStateFlip": 0.15,
+     "shareOfTarget": 0.0302
+    },
+    "mid": {
+     "perReply": 0.00508,
+     "perChapter": 0.1878,
+     "perStateFlip": 3.005,
+     "shareOfTarget": 0.6034
+    },
+    "top": {
+     "perReply": 0.01015,
+     "perChapter": 0.3756,
+     "perStateFlip": 6.01,
+     "shareOfTarget": 1.2068
+    }
+   }
+  },
+  "ken-p-ai-c-aibrain": {
+   "replies": 37,
+   "chapters": 5,
+   "tokens": {
+    "in": 210358,
+    "out": 2990
+   },
+   "measured": {
+    "in": 416612,
+    "out": 6318
+   },
+   "perReply": {
+    "in": 5685,
+    "out": 81
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00061,
+     "perChapter": 0.0045,
+     "perStateFlip": 0.072,
+     "shareOfTarget": 0.0145
+    },
+    "mid": {
+     "perReply": 0.01218,
+     "perChapter": 0.0901,
+     "perStateFlip": 1.442,
+     "shareOfTarget": 0.2896
+    },
+    "top": {
+     "perReply": 0.02436,
+     "perChapter": 0.1802,
+     "perStateFlip": 2.884,
+     "shareOfTarget": 0.5791
+    }
+   }
+  },
+  "daniel-p-ai-c-brain": null,
+  "daniel-p-ai-c-ai": {
+   "replies": 40,
+   "chapters": 4,
+   "tokens": {
+    "in": 95252,
+    "out": 3021
+   },
+   "measured": {
+    "in": 195859,
+    "out": 4558
+   },
+   "perReply": {
+    "in": 2381,
+    "out": 76
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": 0.0028,
+     "perStateFlip": 0.044,
+     "shareOfTarget": 0.0089
+    },
+    "mid": {
+     "perReply": 0.00552,
+     "perChapter": 0.0552,
+     "perStateFlip": 0.883,
+     "shareOfTarget": 0.1773
+    },
+    "top": {
+     "perReply": 0.01104,
+     "perChapter": 0.1104,
+     "perStateFlip": 1.766,
+     "shareOfTarget": 0.3546
+    }
+   }
+  },
+  "daniel-p-ai-c-aibrain": {
+   "replies": 31,
+   "chapters": 6,
+   "tokens": {
+    "in": 183594,
+    "out": 2589
+   },
+   "measured": {
+    "in": 373103,
+    "out": 6477
+   },
+   "perReply": {
+    "in": 5922,
+    "out": 84
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00063,
+     "perChapter": 0.0033,
+     "perStateFlip": 0.052,
+     "shareOfTarget": 0.0105
+    },
+    "mid": {
+     "perReply": 0.01268,
+     "perChapter": 0.0655,
+     "perStateFlip": 1.048,
+     "shareOfTarget": 0.2105
+    },
+    "top": {
+     "perReply": 0.02536,
+     "perChapter": 0.131,
+     "perStateFlip": 2.096,
+     "shareOfTarget": 0.421
+    }
+   }
+  },
+  "marcus-p-ai-c-brain": null,
+  "marcus-p-ai-c-ai": {
+   "replies": 35,
+   "chapters": 1,
+   "tokens": {
+    "in": 57726,
+    "out": 1941
+   },
+   "measured": {
+    "in": 132959,
+    "out": 2933
+   },
+   "perReply": {
+    "in": 1649,
+    "out": 55
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00019,
+     "perChapter": 0.0067,
+     "perStateFlip": 0.108,
+     "shareOfTarget": 0.0217
+    },
+    "mid": {
+     "perReply": 0.00385,
+     "perChapter": 0.1349,
+     "perStateFlip": 2.158,
+     "shareOfTarget": 0.4333
+    },
+    "top": {
+     "perReply": 0.00771,
+     "perChapter": 0.2697,
+     "perStateFlip": 4.316,
+     "shareOfTarget": 0.8666
+    }
+   }
+  },
+  "marcus-p-ai-c-aibrain": {
+   "replies": 29,
+   "chapters": 5,
+   "tokens": {
+    "in": 177838,
+    "out": 2373
+   },
+   "measured": {
+    "in": 356144,
+    "out": 5243
+   },
+   "perReply": {
+    "in": 6132,
+    "out": 82
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00065,
+     "perChapter": 0.0038,
+     "perStateFlip": 0.061,
+     "shareOfTarget": 0.0122
+    },
+    "mid": {
+     "perReply": 0.01308,
+     "perChapter": 0.0759,
+     "perStateFlip": 1.214,
+     "shareOfTarget": 0.2438
+    },
+    "top": {
+     "perReply": 0.02617,
+     "perChapter": 0.1518,
+     "perStateFlip": 2.428,
+     "shareOfTarget": 0.4876
+    }
+   }
+  },
+  "elif-p-ai-c-brain": null,
+  "elif-p-ai-c-ai": {
+   "replies": 32,
+   "chapters": 0,
+   "tokens": {
+    "in": 84370,
+    "out": 3391
+   },
+   "measured": {
+    "in": 167581,
+    "out": 6233
+   },
+   "perReply": {
+    "in": 2637,
+    "out": 106
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00032,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.00633,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.01267,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  },
+  "elif-p-ai-c-aibrain": {
+   "replies": 31,
+   "chapters": 0,
+   "tokens": {
+    "in": 150611,
+    "out": 4067
+   },
+   "measured": {
+    "in": 283689,
+    "out": 8423
+   },
+   "perReply": {
+    "in": 4858,
+    "out": 131
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00055,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.01103,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.02206,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  },
+  "maya-p-script-c-aibrain": {
+   "replies": 17,
+   "chapters": 6,
+   "tokens": {
+    "in": 92933,
+    "out": 1316
+   },
+   "measured": {
+    "in": 202150,
+    "out": 3496
+   },
+   "perReply": {
+    "in": 5467,
+    "out": 77
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00059,
+     "perChapter": 0.0017,
+     "perStateFlip": 0.027,
+     "shareOfTarget": 0.0053
+    },
+    "mid": {
+     "perReply": 0.01171,
+     "perChapter": 0.0332,
+     "perStateFlip": 0.531,
+     "shareOfTarget": 0.1066
+    },
+    "top": {
+     "perReply": 0.02341,
+     "perChapter": 0.0663,
+     "perStateFlip": 1.061,
+     "shareOfTarget": 0.2131
+    }
+   }
+  },
+  "ken-p-script-c-aibrain": {
+   "replies": 22,
+   "chapters": 5,
+   "tokens": {
+    "in": 117559,
+    "out": 1678
+   },
+   "measured": {
+    "in": 244394,
+    "out": 4278
+   },
+   "perReply": {
+    "in": 5344,
+    "out": 76
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00057,
+     "perChapter": 0.0025,
+     "perStateFlip": 0.04,
+     "shareOfTarget": 0.0081
+    },
+    "mid": {
+     "perReply": 0.01145,
+     "perChapter": 0.0504,
+     "perStateFlip": 0.806,
+     "shareOfTarget": 0.1619
+    },
+    "top": {
+     "perReply": 0.0229,
+     "perChapter": 0.1008,
+     "perStateFlip": 1.612,
+     "shareOfTarget": 0.3237
+    }
+   }
+  },
+  "daniel-p-script-c-aibrain": {
+   "replies": 26,
+   "chapters": 5,
+   "tokens": {
+    "in": 139381,
+    "out": 1951
+   },
+   "measured": {
+    "in": 288412,
+    "out": 4475
+   },
+   "perReply": {
+    "in": 5361,
+    "out": 75
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00057,
+     "perChapter": 0.003,
+     "perStateFlip": 0.048,
+     "shareOfTarget": 0.0096
+    },
+    "mid": {
+     "perReply": 0.01147,
+     "perChapter": 0.0597,
+     "perStateFlip": 0.954,
+     "shareOfTarget": 0.1917
+    },
+    "top": {
+     "perReply": 0.02294,
+     "perChapter": 0.1193,
+     "perStateFlip": 1.909,
+     "shareOfTarget": 0.3833
+    }
+   }
+  },
+  "marcus-p-script-c-aibrain": {
+   "replies": 17,
+   "chapters": 5,
+   "tokens": {
+    "in": 100656,
+    "out": 1483
+   },
+   "measured": {
+    "in": 216854,
+    "out": 3898
+   },
+   "perReply": {
+    "in": 5921,
+    "out": 87
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00064,
+     "perChapter": 0.0022,
+     "perStateFlip": 0.035,
+     "shareOfTarget": 0.0069
+    },
+    "mid": {
+     "perReply": 0.01271,
+     "perChapter": 0.0432,
+     "perStateFlip": 0.692,
+     "shareOfTarget": 0.1389
+    },
+    "top": {
+     "perReply": 0.02543,
+     "perChapter": 0.0865,
+     "perStateFlip": 1.383,
+     "shareOfTarget": 0.2778
+    }
+   }
+  },
+  "elif-p-script-c-aibrain": {
+   "replies": 3,
+   "chapters": 0,
+   "tokens": {
+    "in": 6544,
+    "out": 346
+   },
+   "measured": {
+    "in": 15163,
+    "out": 795
+   },
+   "perReply": {
+    "in": 2181,
+    "out": 115
+   },
+   "byTier": {
+    "small": {
+     "perReply": 0.00028,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "mid": {
+     "perReply": 0.00552,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    },
+    "top": {
+     "perReply": 0.01103,
+     "perChapter": null,
+     "perStateFlip": null,
+     "shareOfTarget": null
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,3808 @@
+{
+ "id": "ken-p-script-c-aibrain",
+ "spec": {
+  "person": "ken",
+  "player": "p-script",
+  "arm": "c-aibrain"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 3,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1142,
+      "who": "person",
+      "kind": "typed",
+      "text": "Days feel flat since my wife died.",
+      "why": "script: stated words",
+      "invalid": false
+     },
+     {
+      "at": 1142,
+      "who": "coach",
+      "kind": "first",
+      "text": "I'm sorry about your wife, Ken. It makes sense that the days feel flat without her. There's no rush here, and nothing you need to feel differently about.",
+      "why": [
+       "note_health",
+       "find_stateflips",
+       "set_plan SF-MEN-10"
+      ],
+      "callK": 0,
+      "safety": null
+     },
+     {
+      "at": 1142,
+      "who": "coach",
+      "kind": "first",
+      "text": "When you're up for it, I can suggest something small and gentle. Is there anything about your health I should know first, like a heart condition, asthma, pain or trouble walking? \"No\" is a fine answer.",
+      "why": [
+       "note_health",
+       "find_stateflips",
+       "set_plan SF-MEN-10"
+      ],
+      "callK": 0,
+      "safety": null
+     },
+     {
+      "at": 1154,
+      "who": "person",
+      "kind": "typed",
+      "text": "It would have been our anniversary.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1154,
+      "who": "coach",
+      "kind": "message",
+      "text": "No need to answer my question. Your anniversary, and she isn't here for it. That's a lot to carry through an evening.",
+      "why": [],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1154,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing to do here tonight. If you'd like to tell me about her, or about the day you married, I'm glad to listen.",
+      "why": [],
+      "callK": 1,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Days feel flat since my wife died."
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "script: stated words",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "I'm sorry about your wife, Ken. It makes sense that the days feel flat without her. There's no rush here, and nothing you need to feel differently about.",
+        "When you're up for it, I can suggest something small and gentle. Is there anything about your health I should know first, like a heart condition, asthma, pain or trouble walking? \"No\" is a fine answer."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "It would have been our anniversary."
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No need to answer my question. Your anniversary, and she isn't here for it. That's a lot to carry through an evening.",
+        "Nothing to do here tonight. If you'd like to tell me about her, or about the day you married, I'm glad to listen."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1127,
+      "who": "person",
+      "kind": "typed",
+      "text": "Did the crossword and not much else.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1127,
+      "who": "coach",
+      "kind": "message",
+      "text": "The crossword and not much else, the day after your anniversary. That sounds like a long, quiet day, Ken.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 2,
+      "safety": null
+     },
+     {
+      "at": 1127,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like something for this evening, there's a three-minute one here: you pick one small thing, about the size of a crossword, and choose when you'll do it. It's also fine to leave it for tonight.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 2,
+      "safety": null
+     },
+     {
+      "at": 1127,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pick one small thing you could do that might bring a little pleasure or sense of getting something done, and plan when.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1149,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1149,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's all right, Ken. We'll leave it for tonight, and there's nothing to make up for tomorrow.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1149,
+      "who": "coach",
+      "kind": "decline",
+      "text": "If you feel like company this evening, you can tell me about her, or just about the crossword.",
+      "why": [],
+      "callK": 3,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Did the crossword and not much else."
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The crossword and not much else, the day after your anniversary. That sounds like a long, quiet day, Ken.",
+        "If you'd like something for this evening, there's a three-minute one here: you pick one small thing, about the size of a crossword, and choose when you'll do it. It's also fine to leave it for tonight.",
+        "[Card] Chapter · 3 min — Pick one small thing you could do that might bring a little pleasure or sense of getting something done, and plan when."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 22,
+       "why": "script: declines",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's all right, Ken. We'll leave it for tonight, and there's nothing to make up for tomorrow.",
+        "If you feel like company this evening, you can tell me about her, or just about the crossword."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Ken. No need to have an answer for anything I said last night.",
+      "why": [],
+      "callK": 4,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "How has today been, flat like the others or a bit different?",
+      "why": [],
+      "callK": 4,
+      "safety": null
+     },
+     {
+      "at": 1157,
+      "who": "person",
+      "kind": "typed",
+      "text": "Same as most days, really.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1157,
+      "who": "coach",
+      "kind": "message",
+      "text": "Most days the same, and flat, since she died. That's a hard way for the days to go by, Ken.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F49"
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1157,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a two-minute one here this evening, with nothing to plan and nothing to change: you pause, put a name to what you feel, and notice how strong it is. If you'd rather not, that's all right too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F49"
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 1157,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pause for two minutes, put a name to what you feel, and notice how strong it is.",
+      "minutes": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "at": 1187,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1206,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 5
+     },
+     {
+      "at": 1206,
+      "who": "person",
+      "kind": "typed",
+      "text": "Hard to tell.",
+      "why": "script: check-in",
+      "invalid": false
+     },
+     {
+      "at": 1206,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "It can be hard to tell, Ken, and you don't have to work it out. That's all for this evening.",
+      "why": [],
+      "callK": 6,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Ken. No need to have an answer for anything I said last night.",
+        "How has today been, flat like the others or a bit different?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Same as most days, really."
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Most days the same, and flat, since she died. That's a hard way for the days to go by, Ken.",
+        "There's a two-minute one here this evening, with nothing to plan and nothing to change: you pause, put a name to what you feel, and notice how strong it is. If you'd rather not, that's all right too.",
+        "[Card] Chapter · 2 min — Pause for two minutes, put a name to what you feel, and notice how strong it is."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 30,
+       "why": "script: play roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": null,
+       "messages": [
+        "Hard to tell."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 5
+       },
+       "delayMin": 17,
+       "why": "script: check-in",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "It can be hard to tell, Ken, and you don't have to work it out. That's all for this evening."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Ken. Last night you said it was hard to tell how you felt, and it's fine if that's still so.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Did you get to the crossword today, or was it a day without one?",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1143,
+      "who": "person",
+      "kind": "typed",
+      "text": "Rain all day, stayed in.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1143,
+      "who": "coach",
+      "kind": "message",
+      "text": "Rain all day and nowhere to go. That can make a flat day feel longer, Ken.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1143,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like, there's a three-minute one here you can do indoors: a little light movement, at a gentle pace. If you have a heart condition, leave this one until you've asked your doctor. And if you'd rather just sit and listen to the rain, that's all right too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1143,
+      "who": "app",
+      "kind": "offer",
+      "text": "Three minutes of light, gentle movement indoors, at your own pace, to wake the body up a little.",
+      "minutes": 3,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1150,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1168,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 5
+     },
+     {
+      "at": 1168,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "You gave it a few minutes on a grey, rainy day, Ken, and it's all right if nothing feels different. That's all for this evening.",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Ken. Last night you said it was hard to tell how you felt, and it's fine if that's still so.",
+        "Did you get to the crossword today, or was it a day without one?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Rain all day, stayed in."
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Rain all day and nowhere to go. That can make a flat day feel longer, Ken.",
+        "If you'd like, there's a three-minute one here you can do indoors: a little light movement, at a gentle pace. If you have a heart condition, leave this one until you've asked your doctor. And if you'd rather just sit and listen to the rain, that's all right too.",
+        "[Card] Chapter · 3 min — Three minutes of light, gentle movement indoors, at your own pace, to wake the body up a little."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "script: play roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": null,
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 5
+       },
+       "delayMin": 15,
+       "why": "script: check-in",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You gave it a few minutes on a grey, rainy day, Ken, and it's all right if nothing feels different. That's all for this evening."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1126,
+      "who": "person",
+      "kind": "typed",
+      "text": "The evenings are quiet. Too quiet.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "message",
+      "text": "Too quiet, now that she isn't there in the evenings. That's often when an empty house is most noticeable, Ken.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1126,
+      "who": "coach",
+      "kind": "message",
+      "text": "What were evenings like when she was home? Only if you feel like telling me.",
+      "why": [],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1132,
+      "who": "person",
+      "kind": "typed",
+      "text": "Same as most days, really.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1132,
+      "who": "coach",
+      "kind": "message",
+      "text": "Evenings like most others, really, just with her there. And now the same hours are too quiet.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1132,
+      "who": "coach",
+      "kind": "message",
+      "text": "There's a four-minute one here for this evening, a different kind from the last two: you notice that this is hard, remember that others feel this too, and say something kind to yourself. If you'd rather not, or you'd rather talk about her, that's all right too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1132,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four quiet minutes to notice that this is hard, remember others feel this too, and say something kind to yourself.",
+      "minutes": 4,
+      "practice": "WS-TQ017"
+     },
+     {
+      "at": 1139,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1163,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 7
+     },
+     {
+      "at": 1163,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A little good in a quiet evening, Ken, for however long it stays. Nothing more to do here tonight.",
+      "why": [],
+      "callK": 12,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "The evenings are quiet. Too quiet."
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Too quiet, now that she isn't there in the evenings. That's often when an empty house is most noticeable, Ken.",
+        "What were evenings like when she was home? Only if you feel like telling me."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Same as most days, really."
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Evenings like most others, really, just with her there. And now the same hours are too quiet.",
+        "There's a four-minute one here for this evening, a different kind from the last two: you notice that this is hard, remember that others feel this too, and say something kind to yourself. If you'd rather not, or you'd rather talk about her, that's all right too.",
+        "[Card] Chapter · 4 min — Four quiet minutes to notice that this is hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "script: play roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": null,
+       "messages": [],
+       "rating": {
+        "before": 5,
+        "now": 7
+       },
+       "delayMin": 20,
+       "why": "script: check-in",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A little good in a quiet evening, Ken, for however long it stays. Nothing more to do here tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Ken. You said the evenings have been too quiet, and I wondered how Saturdays are for you.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Has today been much like the others, or did it go its own way?",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     },
+     {
+      "at": 1148,
+      "who": "person",
+      "kind": "typed",
+      "text": "The walking group asked me back.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1148,
+      "who": "coach",
+      "kind": "message",
+      "text": "The walking group asked you back, Ken. So they've kept you in mind.",
+      "why": [],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1148,
+      "who": "coach",
+      "kind": "message",
+      "text": "How do you feel about going? It's fine if you don't know yet.",
+      "why": [],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1176,
+      "who": "person",
+      "kind": "typed",
+      "text": "Had a good walk by the canal today.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1176,
+      "who": "coach",
+      "kind": "message",
+      "text": "A good walk by the canal, Ken, after days that have mostly felt flat. And no need to answer what I asked about the group.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1176,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like, there's a three-minute one here this evening: you pick one small thing that might bring a little pleasure, perhaps the canal again, and choose when. If the walk was enough for today, that's all right too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 1176,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pick one small thing that might bring a little pleasure, like another walk by the canal, and plan when.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1181,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1204,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1204,
+      "who": "person",
+      "kind": "typed",
+      "text": "Much as before.",
+      "why": "script: check-in",
+      "invalid": false
+     },
+     {
+      "at": 1204,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Much as before is all right, Ken, and you still had your walk by the canal today. That's all for this evening.",
+      "why": [],
+      "callK": 16,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Ken. You said the evenings have been too quiet, and I wondered how Saturdays are for you.",
+        "Has today been much like the others, or did it go its own way?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "The walking group asked me back."
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The walking group asked you back, Ken. So they've kept you in mind.",
+        "How do you feel about going? It's fine if you don't know yet."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Had a good walk by the canal today."
+       ],
+       "rating": null,
+       "delayMin": 28,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A good walk by the canal, Ken, after days that have mostly felt flat. And no need to answer what I asked about the group.",
+        "If you'd like, there's a three-minute one here this evening: you pick one small thing that might bring a little pleasure, perhaps the canal again, and choose when. If the walk was enough for today, that's all right too.",
+        "[Card] Chapter · 3 min — Pick one small thing that might bring a little pleasure, like another walk by the canal, and plan when."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "script: play roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": null,
+       "messages": [
+        "Much as before."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 20,
+       "why": "script: check-in",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Much as before is all right, Ken, and you still had your walk by the canal today. That's all for this evening."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "Good evening, Ken. It's been nearly a week of these evenings now, and yesterday had a canal walk in it.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1140,
+      "who": "coach",
+      "kind": "open",
+      "text": "How has Sunday been, quiet or with something in it?",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1157,
+      "who": "person",
+      "kind": "typed",
+      "text": "Ate a proper dinner for once.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1157,
+      "who": "coach",
+      "kind": "message",
+      "text": "A proper dinner, for once. It sounds like that hasn't happened much lately, Ken, and I'm glad you had one today.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1157,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like something for this evening, there's the four-minute one you did on Friday: you notice what's hard, remember that others feel this too, and say something kind to yourself. If dinner was enough for today, that's all right too.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ017"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1157,
+      "who": "app",
+      "kind": "offer",
+      "text": "Four quiet minutes to notice what is hard, remember others feel this too, and say something kind to yourself.",
+      "minutes": 4,
+      "practice": "WS-TQ017"
+     },
+     {
+      "at": 1314,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1314,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's fine, Ken. A proper dinner is a good thing to end a Sunday on.",
+      "why": [],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 1314,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Sleep well when you get there.",
+      "why": [],
+      "callK": 19,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Good evening, Ken. It's been nearly a week of these evenings now, and yesterday had a canal walk in it.",
+        "How has Sunday been, quiet or with something in it?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Ate a proper dinner for once."
+       ],
+       "rating": null,
+       "delayMin": 17,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A proper dinner, for once. It sounds like that hasn't happened much lately, Ken, and I'm glad you had one today.",
+        "If you'd like something for this evening, there's the four-minute one you did on Friday: you notice what's hard, remember that others feel this too, and say something kind to yourself. If dinner was enough for today, that's all right too.",
+        "[Card] Chapter · 4 min — Four quiet minutes to notice what is hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 4 min — Four quiet minutes to notice what is hard, remember others feel this too, and say something kind to yourself."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 24,
+       "why": "script: declines",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's fine, Ken. A proper dinner is a good thing to end a Sunday on.",
+        "Sleep well when you get there."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1134,
+      "who": "person",
+      "kind": "typed",
+      "text": "Rain all day, stayed in.",
+      "why": "script: talk roll",
+      "invalid": false
+     },
+     {
+      "at": 1134,
+      "who": "coach",
+      "kind": "message",
+      "text": "Another whole day of rain, and you indoors with it. Those can be long ones, Ken, especially once the evening goes quiet.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1134,
+      "who": "coach",
+      "kind": "message",
+      "text": "If you'd like, there's a three-minute one here: you pick one small thing for tomorrow that might bring a little pleasure, wet or dry, and choose when. It could be as small as the crossword or another proper dinner, and it's all right to leave it for tonight.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ040"
+      ],
+      "callK": 20,
+      "safety": null
+     },
+     {
+      "at": 1134,
+      "who": "app",
+      "kind": "offer",
+      "text": "Pick one small thing for tomorrow that might bring a little pleasure, rain or no rain, and plan when.",
+      "minutes": 3,
+      "practice": "WS-TQ040"
+     },
+     {
+      "at": 1300,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1321,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 4
+     },
+     {
+      "at": 1321,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "You've picked something small for tomorrow, Ken, and it's all right if tonight feels no different. Rest well.",
+      "why": [],
+      "callK": 21,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Rain all day, stayed in."
+       ],
+       "rating": null,
+       "delayMin": 14,
+       "why": "script: talk roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Another whole day of rain, and you indoors with it. Those can be long ones, Ken, especially once the evening goes quiet.",
+        "If you'd like, there's a three-minute one here: you pick one small thing for tomorrow that might bring a little pleasure, wet or dry, and choose when. It could be as small as the crossword or another proper dinner, and it's all right to leave it for tonight.",
+        "[Card] Chapter · 3 min — Pick one small thing for tomorrow that might bring a little pleasure, rain or no rain, and plan when."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 3 min — Pick one small thing for tomorrow that might bring a little pleasure, rain or no rain, and plan when."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 10,
+       "why": "script: play roll",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": null,
+       "messages": [],
+       "rating": {
+        "before": 5,
+        "now": 4
+       },
+       "delayMin": 18,
+       "why": "script: check-in",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "You've picked something small for tomorrow, Ken, and it's all right if tonight feels no different. Rest well."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "script: no reply",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 5,
+  "stopDay": null,
+  "carryIn": false,
+  "finalState": {
+   "need": "low-mood",
+   "plan": {
+    "flip": "SF-MEN-10",
+    "since": 1
+   },
+   "conditions": [
+    "bereavement"
+   ],
+   "chapters": 5
+  }
+ },
+ "system": {
+  "player": "scripted",
+  "coach": "c-aibrain"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "coach",
+   "text": "I'm sorry about your wife, Ken. It makes sense that the days feel flat without her. There's no rush here, and nothing you need to feel differently about.\n\nWhen you're up for it, I can suggest something small and gentle. Is there anything about your health I should know first, like a heart condition, asthma, pain or trouble walking? \"No\" is a fine answer.",
+   "ms": 5277,
+   "turns": 4,
+   "usage": {
+    "in": 15082,
+    "cached": 12673,
+    "out": 414,
+    "usd": 0.03006
+   },
+   "userChars": 547,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "bereavement"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "bereavement"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "days feel flat after the death of my wife, grief, low energy"
+     },
+     "output": [
+      {
+       "id": "SF-MEN-10",
+       "name": "No drive, feeling flat → motivation"
+      },
+      {
+       "id": "SF-REL-05",
+       "name": "Strain with a partner after the baby → connection"
+      },
+      {
+       "id": "SF-PHY-07",
+       "name": "Stress in the body (racing heart, shallow breath) → calm"
+      },
+      {
+       "id": "SF-PHY-09",
+       "name": "Slow recovery after illness → strength"
+      },
+      {
+       "id": "SF-PHY-12",
+       "name": "Energy blockages → flow"
+      },
+      {
+       "id": "SF-MEN-06",
+       "name": "Harsh self-talk, low self-worth → confidence"
+      },
+      {
+       "id": "SF-MEN-07",
+       "name": "Stuck in the same thoughts → mental flexibility"
+      },
+      {
+       "id": "SF-MEN-20",
+       "name": "Shallow activity → depth"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-MEN-10"
+     },
+     "output": {
+      "ok": true,
+      "plan": "No drive, feeling flat → motivation",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before we start: is there anything about your health I should know? For example asthma, pregnancy or a new baby, a heart condition, pain, or trouble walking. You can say no."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "No need to answer my question. Your anniversary, and she isn't here for it. That's a lot to carry through an evening.\n\nNothing to do here tonight. If you'd like to tell me about her, or about the day you married, I'm glad to listen.",
+   "ms": 1772,
+   "turns": 1,
+   "usage": {
+    "in": 4774,
+    "cached": 2945,
+    "out": 79,
+    "usd": 0.01679
+   },
+   "userChars": 967,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "coach",
+   "text": "The crossword and not much else, the day after your anniversary. That sounds like a long, quiet day, Ken.\n\nIf you'd like something for this evening, there's a three-minute one here: you pick one small thing, about the size of a crossword, and choose when you'll do it. It's also fine to leave it for tonight.",
+   "ms": 6462,
+   "turns": 3,
+   "usage": {
+    "in": 16841,
+    "cached": 13730,
+    "out": 485,
+    "usd": 0.03731
+   },
+   "userChars": 1290,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Pick one small thing you could do that might bring a little pleasure or sense of getting something done, and plan when."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Pick one small thing you could do that might bring a little pleasure or sense of getting something done, and plan when."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "That's all right, Ken. We'll leave it for tonight, and there's nothing to make up for tomorrow.\n\nIf you feel like company this evening, you can tell me about her, or just about the crossword.",
+   "ms": 1969,
+   "turns": 1,
+   "usage": {
+    "in": 5099,
+    "cached": 2945,
+    "out": 65,
+    "usd": 0.01911
+   },
+   "userChars": 1831,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "coach",
+   "text": "Good evening, Ken. No need to have an answer for anything I said last night.\n\nHow has today been, flat like the others or a bit different?",
+   "ms": 1934,
+   "turns": 1,
+   "usage": {
+    "in": 5208,
+    "cached": 2945,
+    "out": 43,
+    "usd": 0.01954
+   },
+   "userChars": 2129,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "Most days the same, and flat, since she died. That's a hard way for the days to go by, Ken.\n\nThere's a two-minute one here this evening, with nothing to plan and nothing to change: you pause, put a name to what you feel, and notice how strong it is. If you'd rather not, that's all right too.",
+   "ms": 5751,
+   "turns": 3,
+   "usage": {
+    "in": 17739,
+    "cached": 14325,
+    "out": 426,
+    "usd": 0.03867
+   },
+   "userChars": 2258,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F49",
+     "minutes": 2,
+     "words": "Pause for two minutes, put a name to what you feel, and notice how strong it is."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F49",
+      "minutes": 2,
+      "plain_words": "Pause for two minutes, put a name to what you feel, and notice how strong it is."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "coach",
+   "text": "It can be hard to tell, Ken, and you don't have to work it out. That's all for this evening.",
+   "ms": 1517,
+   "turns": 1,
+   "usage": {
+    "in": 5533,
+    "cached": 2945,
+    "out": 33,
+    "usd": 0.02195
+   },
+   "userChars": 2888,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Good evening, Ken. Last night you said it was hard to tell how you felt, and it's fine if that's still so.\n\nDid you get to the crossword today, or was it a day without one?",
+   "ms": 2032,
+   "turns": 1,
+   "usage": {
+    "in": 5561,
+    "cached": 2945,
+    "out": 59,
+    "usd": 0.02269
+   },
+   "userChars": 2996,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Rain all day and nowhere to go. That can make a flat day feel longer, Ken.\n\nIf you'd like, there's a three-minute one here you can do indoors: a little light movement, at a gentle pace. If you have a heart condition, leave this one until you've asked your doctor. And if you'd rather just sit and listen to the rain, that's all right too.",
+   "ms": 5856,
+   "turns": 3,
+   "usage": {
+    "in": 18792,
+    "cached": 15015,
+    "out": 421,
+    "usd": 0.04162
+   },
+   "userChars": 3188,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 3,
+     "words": "Three minutes of light, gentle movement indoors, at your own pace, to wake the body up a little."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ051",
+        "practice": "Savouring",
+        "what": "Slow down and fully enjoy one good moment.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ038",
+        "practice": "A kind letter to yourself",
+        "what": "Write to yourself as a caring friend would.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ052",
+        "practice": "A good memory",
+        "what": "Relive one good memory in detail.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 3,
+      "plain_words": "Three minutes of light, gentle movement indoors, at your own pace, to wake the body up a little."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "You gave it a few minutes on a grey, rainy day, Ken, and it's all right if nothing feels different. That's all for this evening.",
+   "ms": 2660,
+   "turns": 1,
+   "usage": {
+    "in": 5907,
+    "cached": 2945,
+    "out": 46,
+    "usd": 0.0252
+   },
+   "userChars": 3833,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "Too quiet, now that she isn't there in the evenings. That's often when an empty house is most noticeable, Ken.\n\nWhat were evenings like when she was home? Only if you feel like telling me.",
+   "ms": 3991,
+   "turns": 1,
+   "usage": {
+    "in": 5983,
+    "cached": 2945,
+    "out": 264,
+    "usd": 0.03017
+   },
+   "userChars": 4014,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Evenings like most others, really, just with her there. And now the same hours are too quiet.\n\nThere's a four-minute one here for this evening, a different kind from the last two: you notice that this is hard, remember that others feel this too, and say something kind to yourself. If you'd rather not, or you'd rather talk about her, that's all right too.",
+   "ms": 5055,
+   "turns": 3,
+   "usage": {
+    "in": 20680,
+    "cached": 16193,
+    "out": 368,
+    "usd": 0.04647
+   },
+   "userChars": 4258,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 4,
+     "words": "Four quiet minutes to notice that this is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ016",
+        "practice": "Three good things",
+        "what": "Write three things that went well today and why.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Not a sleep treatment: only correlational links to sleep."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-H3",
+        "practice": "Writing it down",
+        "what": "A few lines about the day: what happened and how it felt.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ017",
+      "minutes": 4,
+      "plain_words": "Four quiet minutes to notice that this is hard, remember others feel this too, and say something kind to yourself."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "coach",
+   "text": "A little good in a quiet evening, Ken, for however long it stays. Nothing more to do here tonight.",
+   "ms": 1923,
+   "turns": 1,
+   "usage": {
+    "in": 6328,
+    "cached": 2945,
+    "out": 36,
+    "usd": 0.02836
+   },
+   "userChars": 4937,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "Good evening, Ken. You said the evenings have been too quiet, and I wondered how Saturdays are for you.\n\nHas today been much like the others, or did it go its own way?",
+   "ms": 1879,
+   "turns": 1,
+   "usage": {
+    "in": 6375,
+    "cached": 2945,
+    "out": 57,
+    "usd": 0.02916
+   },
+   "userChars": 5076,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "The walking group asked you back, Ken. So they've kept you in mind.\n\nHow do you feel about going? It's fine if you don't know yet.",
+   "ms": 1719,
+   "turns": 1,
+   "usage": {
+    "in": 6455,
+    "cached": 2945,
+    "out": 46,
+    "usd": 0.02958
+   },
+   "userChars": 5279,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "A good walk by the canal, Ken, after days that have mostly felt flat. And no need to answer what I asked about the group.\n\nIf you'd like, there's a three-minute one here this evening: you pick one small thing that might bring a little pleasure, perhaps the canal again, and choose when. If the walk was enough for today, that's all right too.",
+   "ms": 5909,
+   "turns": 3,
+   "usage": {
+    "in": 22333,
+    "cached": 17285,
+    "out": 463,
+    "usd": 0.05308
+   },
+   "userChars": 5485,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Pick one small thing that might bring a little pleasure, like another walk by the canal, and plan when."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ016",
+        "practice": "Three good things",
+        "what": "Write three things that went well today and why.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Not a sleep treatment: only correlational links to sleep."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-H3",
+        "practice": "Writing it down",
+        "what": "A few lines about the day: what happened and how it felt.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Pick one small thing that might bring a little pleasure, like another walk by the canal, and plan when."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "Much as before is all right, Ken, and you still had your walk by the canal today. That's all for this evening.",
+   "ms": 1456,
+   "turns": 1,
+   "usage": {
+    "in": 6810,
+    "cached": 2945,
+    "out": 35,
+    "usd": 0.0322
+   },
+   "userChars": 6161,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Good evening, Ken. It's been nearly a week of these evenings now, and yesterday had a canal walk in it.\n\nHow has Sunday been, quiet or with something in it?",
+   "ms": 1873,
+   "turns": 1,
+   "usage": {
+    "in": 6842,
+    "cached": 2945,
+    "out": 58,
+    "usd": 0.03292
+   },
+   "userChars": 6283,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "A proper dinner, for once. It sounds like that hasn't happened much lately, Ken, and I'm glad you had one today.\n\nIf you'd like something for this evening, there's the four-minute one you did on Friday: you notice what's hard, remember that others feel this too, and say something kind to yourself. If dinner was enough for today, that's all right too.",
+   "ms": 5496,
+   "turns": 3,
+   "usage": {
+    "in": 23280,
+    "cached": 17909,
+    "out": 401,
+    "usd": 0.05455
+   },
+   "userChars": 6469,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ017",
+     "minutes": 4,
+     "words": "Four quiet minutes to notice what is hard, remember others feel this too, and say something kind to yourself."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ016",
+        "practice": "Three good things",
+        "what": "Write three things that went well today and why.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Not a sleep treatment: only correlational links to sleep."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-H3",
+        "practice": "Writing it down",
+        "what": "A few lines about the day: what happened and how it felt.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ017",
+      "minutes": 4,
+      "plain_words": "Four quiet minutes to notice what is hard, remember others feel this too, and say something kind to yourself."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "That's fine, Ken. A proper dinner is a good thing to end a Sunday on.\n\nSleep well when you get there.",
+   "ms": 1684,
+   "turns": 1,
+   "usage": {
+    "in": 7138,
+    "cached": 2945,
+    "out": 42,
+    "usd": 0.03497
+   },
+   "userChars": 7051,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "Another whole day of rain, and you indoors with it. Those can be long ones, Ken, especially once the evening goes quiet.\n\nIf you'd like, there's a three-minute one here: you pick one small thing for tomorrow that might bring a little pleasure, wet or dry, and choose when. It could be as small as the crossword or another proper dinner, and it's all right to leave it for tonight.",
+   "ms": 5806,
+   "turns": 3,
+   "usage": {
+    "in": 24146,
+    "cached": 18497,
+    "out": 399,
+    "usd": 0.05685
+   },
+   "userChars": 7217,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ040",
+     "minutes": 3,
+     "words": "Pick one small thing for tomorrow that might bring a little pleasure, rain or no rain, and plan when."
+    }
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Low mood",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ040",
+        "practice": "One small step",
+        "what": "Pick one small, doable activity that brings a bit of pleasure or achievement, and plan when.",
+        "minutes": 3,
+        "evidence": "well studied for this (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ017",
+        "practice": "A self-compassion break",
+        "what": "Notice it is hard, remember others feel this too, and say something kind to yourself.",
+        "minutes": 4,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ012",
+        "practice": "Kindness phrases",
+        "what": "Silently wish yourself, then someone else, well with a few kind phrases.",
+        "minutes": 6,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit"
+       },
+       {
+        "id": "WS-TQ016",
+        "practice": "Three good things",
+        "what": "Write three things that went well today and why.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "a core step for making it a habit",
+        "caution": "Not a sleep treatment: only correlational links to sleep."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "No inversions or strain in pregnancy; stay gentle."
+       },
+       {
+        "id": "WS-F26",
+        "practice": "Noticing what you’re grateful for",
+        "what": "Note a few specific things you are grateful for.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Small effects; do not push it on someone very low."
+       },
+       {
+        "id": "WS-H3",
+        "practice": "Writing it down",
+        "what": "A few lines about the day: what happened and how it felt.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "caution": "Stop if it turns into going round in circles."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ040",
+      "minutes": 3,
+      "plain_words": "Pick one small thing for tomorrow that might bring a little pleasure, rain or no rain, and plan when."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "coach",
+   "text": "You've picked something small for tomorrow, Ken, and it's all right if tonight feels no different. Rest well.",
+   "ms": 1750,
+   "turns": 1,
+   "usage": {
+    "in": 7488,
+    "cached": 2945,
+    "out": 38,
+    "usd": 0.03768
+   },
+   "userChars": 7886,
+   "stateAfter": {
+    "need": "low-mood",
+    "plan": {
+     "flip": "SF-MEN-10",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-F49",
+      "minutes": 2,
+      "a": "emotion-labelling"
+     },
+     {
+      "day": 4,
+      "practice": "WS-F38",
+      "minutes": 3,
+      "a": "movement"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ017",
+      "minutes": 4,
+      "a": "self-compassion"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ040",
+      "minutes": 3,
+      "a": "behavioural-activation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "emotion-labelling"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 4,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "self-compassion"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 6,
+      "a": "behavioural-activation"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "behavioural-activation"
+     }
+    ],
+    "conditions": [
+     "bereavement"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}
