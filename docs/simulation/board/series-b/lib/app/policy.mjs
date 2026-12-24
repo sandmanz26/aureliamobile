@@ -79,6 +79,9 @@ export function naturalUseFile(pid) {
   if (!NU.has(pid)) { const f = resolve(NATURAL_USE_DIR, `${pid}.json`); NU.set(pid, existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null) }
   return NU.get(pid)
 }
+/** J492: a person outside the board's ten (persona set v2): their traits and natural-use parameters, given in memory by the
+ * caller. Additive: nothing here changes for a person nobody registers. */
+export function registerPerson(pid, psychRow, naturalUse) { psych().people[pid] = psychRow; NU.set(pid, naturalUse) }
 /** J456's fields in the policy's names. decideMul = (1 + 0.2 z_N) × (1.3 if older), NATURAL-USE.md §2. */
 function fromJ456(f, zN) {
   if (!f) return null
