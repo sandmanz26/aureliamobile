@@ -191,7 +191,8 @@ if (isMain) {
   writeFileSync(resolve(here, 'report.html'), buildHtml(R))
   console.log('wrote report.html')
   if (!process.argv.includes('--html')) {
-    const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
+    const playwright = '/opt/node22/lib/node_modules/playwright/index.mjs' // a variable, so a test that imports this file does not need it (CI has no such path)
+    const { chromium } = await import(/* @vite-ignore */ playwright)
     const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
     const p = await b.newPage({ viewport: { width: 1123, height: 794 } })
     await p.goto(`file://${resolve(here, 'report.html')}`)
