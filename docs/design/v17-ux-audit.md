@@ -67,8 +67,10 @@ Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is
 | A5 | **One onboarding**: Welcome's "Let's begin" goes straight to Tonight's first question |
 | A11 | **Welcome and Start** use the same warm room and the same light, large headings |
 
-Still not done: the chat, the player and the Library keep their Version 16 screens (on the new paper); A12 (imagery in
-the Library); the desktop sidebar still says Create, Discover and Progress; the detail views behind Journey's rows.
+Third cut (J487): the **player** and the **chat**, section 8.
+
+Still not done: the Library keeps its Version 16 screen (on the new paper), with A4 and A12 open; the desktop sidebar
+still says Create, Discover and Progress; the detail views behind Journey's rows; the sheets inside the chat.
 
 ## 6. How we would know
 
@@ -97,3 +99,26 @@ palette for use in bed is a brand decision, listed as an open question, not buil
 
 **Checked.** Body and secondary text on the paper: at least 4.5 to 1. The light is a real button with a name that
 includes the chapter. With reduced motion the caption says "Tap the light to begin", not "Breathe with the light".
+
+## 8. The player and the chat (J487)
+
+**The player is used lying down, in the dark, often with eyes closed.** That decides it:
+
+| The moment | What the screen does |
+| --- | --- |
+| A dark bedroom | A dim, warm room (#24160B to #170E07). No photograph: nothing bright, nothing to look at |
+| Eyes half closed, one thumb | One light, 248px wide, is Play and Pause. Close, Ask and More are 44px and quiet |
+| Trying to slow down | The light breathes while the chapter plays (four seconds in, six out) and rests when paused |
+| Clock-watching keeps people awake | Time is 14px under the bar ("0:16 left"), not the 56px number it was |
+| Stopping early should not feel like failing | Paused: "Finish and say how it felt", and under it "Leave without finishing". No "Discard" |
+
+The brand is light only; the player was already a dark, coloured screen in Version 15, so a night room here follows an
+existing exception and adds no theme. The audio, the ask sheet and the after-chapter step are Version 15's, unchanged.
+
+**The chat** keeps its layout and every behaviour. Only its look changes on v17: the warm room; the person's own words
+in a soft bubble (#FFE9B8) where there was a bright gradient; the coach's words at 17px; round, quiet header buttons; a
+lower, calmer field. The sheets that open from the chat are not restyled.
+
+**Checked.** Driven in the built app: Tonight's light opens the player; Play starts it and the light breathes; Pause
+stops the breathing and shows Finish; Finish opens the chat with the after-chapter message. Cream text on the night room
+is above 7 to 1 by calculation; the smaller grey (#CDBFAE) is above 4.5 to 1.

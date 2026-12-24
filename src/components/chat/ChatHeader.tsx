@@ -91,7 +91,7 @@ export function ChatHeader({
   }, [open])
 
   return (
-    <header className="flex items-center justify-between px-20 py-12">
+    <header data-chat-header="" className="flex items-center justify-between px-20 py-12">
       {/* Opens the mobile drawer, which doesn't exist at lg: — the desktop
           sidebar is already the nav. Hidden rather than left out, since a
           `justify-between` header with only one child left snaps that child

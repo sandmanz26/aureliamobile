@@ -1037,7 +1037,7 @@ export function ChatPage() {
   )
 
   return (
-    <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+    <div data-chat-page="" className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
       <PageMeta title="Aurelia Chat" />
       {summaryOpen && (
         <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />

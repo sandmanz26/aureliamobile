@@ -267,6 +267,7 @@ export function ChatMessageItem({
         // a diagonal gradient, not the flat `brand-default` token, which is
         // one more step removed from either of the gradient's own stops.
         <div
+          data-chat-bubble="user"
           className={`text-style-body-small max-w-[283px] whitespace-pre-line rounded-tl-16 rounded-tr-16 rounded-bl-16 px-17 py-10 text-text-strong ${flash ? 'ring-4 ring-[#FFE270]/60' : ''}`}
           style={{ background: 'linear-gradient(135deg, #FFE270, #FF993B)' }}
         >

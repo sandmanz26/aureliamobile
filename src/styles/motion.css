@@ -529,6 +529,65 @@
 :root[data-ui-version='17'] #root .bg-background-default {
   background-color: #f8f2e8;
 }
+/* v17 (J487): the chat, in the same room. The person's own words sit in a soft warm bubble (the loud gradient is
+   kept for the one action on Tonight); the coach's words are a little larger; the chrome is quiet and round. */
+:root[data-ui-version='17'] [data-chat-page] {
+  background:
+    radial-gradient(120% 40% at 50% 0%, rgba(255, 214, 120, 0.16) 0%, rgba(255, 214, 120, 0) 70%),
+    linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
+}
+:root[data-ui-version='17'] [data-chat-bubble='user'] {
+  background: #ffe9b8 !important;
+  color: #2b1a0b;
+  font-size: 16px;
+  line-height: 24px;
+  border-radius: 24px 24px 8px 24px;
+  padding: 12px 18px;
+}
+:root[data-ui-version='17'] [data-chat-page] .u-message {
+  font-size: 17px;
+  line-height: 26px;
+  color: #2b1a0b;
+}
+:root[data-ui-version='17'] [data-chat-header] button {
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.8);
+  box-shadow: none;
+  border: 1px solid #efe4d3;
+}
+:root[data-ui-version='17'] [data-chat-composer] {
+  height: 60px;
+  border: 1px solid #e9decc;
+  background-color: rgba(255, 255, 255, 0.85);
+}
+:root[data-ui-version='17'] [data-chat-composer] input {
+  font-size: 17px;
+  font-weight: 400;
+  color: #2b1a0b;
+}
+/* v17 (J487): the player is the room at night: dim, warm, no photograph. */
+.v17-night {
+  background:
+    radial-gradient(90% 55% at 50% 40%, rgba(255, 170, 60, 0.16) 0%, rgba(255, 170, 60, 0) 70%),
+    linear-gradient(180deg, #24160b 0%, #170e07 100%);
+}
+.v17-light-xl {
+  width: min(62vw, 248px);
+  height: min(62vw, 248px);
+}
+.v17-light-still .v17-light-core,
+.v17-light-still .v17-light-ring {
+  animation: none;
+}
+.v17-light-still .v17-light-core {
+  filter: saturate(0.8) brightness(0.86);
+}
+.v17-night .v17-light-ring {
+  background: radial-gradient(circle, rgba(255, 190, 80, 0.3) 0%, rgba(255, 190, 80, 0.1) 60%, rgba(255, 190, 80, 0) 72%);
+}
+.v17-night button.v17-light:focus-visible {
+  outline-color: #f6efe4;
+}
 /* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
 :root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) {
   background:

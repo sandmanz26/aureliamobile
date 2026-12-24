@@ -68,6 +68,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
         </div>
       )}
     <form
+      data-chat-composer=""
       onSubmit={submit}
       className="flex h-[75px] items-center gap-14 rounded-full border-[0.5px] border-border-subtle bg-surface-default py-20 pl-19 pr-12"
     >
