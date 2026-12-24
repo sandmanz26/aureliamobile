@@ -122,9 +122,7 @@ down), arrive (five slow notes for a milestone), and the breath (a tone that ris
 
 **Touch.** On phones that support it (Android; iPhones ignore the call) a choice gives a 6 to 16ms vibration.
 
-**Decision for the business owner.** Sound is **on** by default, because a sound that only follows your own tap is
-predictable and the phone's own silent switch and volume apply. The more cautious choice is off by default with the
-switch inviting it. It is one line to change (`sound.ts`, the fallback of `readJson`).
+**Decided (the product owner, 2026-12-24, J490): sound stays on by default.** A sound only follows the person’s own tap, the phone’s silent switch and volume apply, and the switch is on every v18 screen that makes sound. The default is the fallback of `readJson` in `sound.ts`; a test holds it.
 
 ## 6 · The roast log
 

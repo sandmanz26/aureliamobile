@@ -84,7 +84,7 @@ within the rules. Honest note: the number of actions barely changed (9 → 8); t
 
 ## Open questions
 
-- Sound on by default, or off until switched on? (Now: on.)
+- ~~Sound on by default, or off until switched on?~~ Decided in J490: on.
 - "Rather not say" after a chapter does not count the chapter, because the plan counts chapters from check-ins.
 - The stand-in recordings loop, so a chapter cannot end by itself and open the check-in.
 - Dusk for the player: confirm as a brand exception (espresso, not a dark theme).
