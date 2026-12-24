@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Coach chat artifact: the health answer read more strictly (U379, J496)
+
+- `web_app` and `admin_cms` (prototype folder only; the app is unchanged). The private artifact is updated.
+
 ### 2026-12-24 — Simulation Board: Iteration 11th in the whole app (U378, J492)
 
 - `web_app` and `admin_cms`, staging only (`RELEASES.sim11`). New page `/admin/simulation/11`; the 10th’s page says it covers the chat only and links to it. The consumer app, the 1st to 10th and production are unchanged. Not on `mobile_app` or `storybook`.
