@@ -525,6 +525,90 @@
     max-width: 480px;
   }
 }
+/* v17 (J485): one paper for the whole app, so moving between tabs does not change the room. */
+:root[data-ui-version='17'] #root .bg-background-default {
+  background-color: #f8f2e8;
+}
+/* v17 (J485): Tonight. A calm room and one warm light that breathes: four seconds in, six out. */
+.v17-room {
+  background:
+    radial-gradient(120% 55% at 50% 58%, rgba(255, 214, 120, 0.2) 0%, rgba(255, 214, 120, 0) 70%),
+    linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
+}
+.v17-light {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.v17-light-lg {
+  width: min(46vw, 184px);
+  height: min(46vw, 184px);
+}
+.v17-light-sm {
+  width: 48px;
+  height: 48px;
+}
+.v17-light-core {
+  position: relative;
+  display: flex;
+  width: 62%;
+  height: 62%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #2b1a0b;
+  background: radial-gradient(circle at 34% 30%, #fff3c4 0%, #ffd95e 34%, #f2b705 68%, #ff9a2e 100%);
+  box-shadow:
+    0 10px 30px rgba(242, 150, 5, 0.35),
+    inset 0 -6px 14px rgba(255, 136, 27, 0.28);
+  animation: v17-breathe 10s ease-in-out infinite;
+}
+.v17-light-core > svg {
+  margin-left: 4px;
+}
+.v17-light-ring {
+  position: absolute;
+  inset: 8%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 206, 92, 0.34) 0%, rgba(255, 206, 92, 0.12) 60%, rgba(255, 206, 92, 0) 72%);
+  animation: v17-halo 10s ease-in-out infinite;
+}
+.v17-light-ring-2 {
+  inset: -6%;
+  background: radial-gradient(circle, rgba(255, 220, 140, 0.2) 0%, rgba(255, 220, 140, 0.07) 62%, rgba(255, 220, 140, 0) 72%);
+  animation-delay: 0.6s;
+}
+button.v17-light:focus-visible {
+  outline: 3px solid #2b1a0b;
+  outline-offset: 6px;
+}
+button.v17-light:active .v17-light-core {
+  filter: brightness(0.96);
+}
+@keyframes v17-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+  }
+  40% {
+    transform: scale(1.06);
+  }
+}
+@keyframes v17-halo {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  40% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17']) .u-ask-fab,
   :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17']) .u-ask-fab-pill,

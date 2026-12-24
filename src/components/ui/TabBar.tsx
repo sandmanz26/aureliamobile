@@ -68,7 +68,7 @@ export function TabBar() {
       {createPortal(
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-surface-default/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+          className={`fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden ${v17 ? 'bg-[#F6EFE4]/95' : 'border-t border-border-subtle bg-surface-default/95'}`}
         >
           <ul className={`mx-auto grid h-64 max-w-[480px] ${v17 ? 'grid-cols-3' : 'grid-cols-4'}`}>
             {tabs.map((tab) => {
@@ -85,6 +85,8 @@ export function TabBar() {
                   >
                     <span className={on ? (v17 ? 'text-[#2B1A0B]' : 'text-[#FF881B]') : 'text-icon-default'}>{tab.icon(on)}</span>
                     {tab.label}
+                    {/* v17 (J485): the place you are in is marked by a small warm dot, not by colour alone. */}
+                    {v17 && on && <span aria-hidden="true" className="absolute bottom-6 size-4 rounded-full bg-[#F2B705]" />}
                     {tab.id === 'me' && unread && (
                       <span aria-label="Unread notifications" className="absolute right-[calc(50%-16px)] top-10 size-8 rounded-full bg-[#E5484D]" />
                     )}

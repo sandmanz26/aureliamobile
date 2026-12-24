@@ -9,6 +9,7 @@ import { applySample } from '../v15/store'
 import { lineOn } from '../versions/inherits'
 import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../versions/versions'
 import TonightV17 from './TonightV17'
+import { LIGHTER_ASK, greeting, lightCaption } from './tonight'
 
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
 const At = () => { const l = useLocation(); return <p data-testid="at">{l.pathname}:{JSON.stringify(l.state)}</p> }
@@ -61,6 +62,19 @@ describe('design version 17 (J484)', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '  my neck hurts at night ' } })
     fireEvent.click(send)
     expect(screen.getByTestId('at').textContent).toBe('/chat:{"ask":"my neck hurts at night"}')
+  })
+
+  it('the words fit the hour and the person: awake at 3am is met, not corrected; "not tonight" is offered', () => {
+    expect([3, 8, 14, 21].map(greeting)).toEqual(['Still awake. That is okay.', 'Good morning', 'Good afternoon', 'Good evening'])
+    expect(lightCaption(false)).toMatch(/Breathe with the light/)
+    expect(lightCaption(true)).not.toMatch(/Breathe/)
+    applySample('tonight')
+    show()
+    const lighter = screen.getByRole('link', { name: 'Not up to it tonight?' })
+    expect(decodeURIComponent(lighter.getAttribute('href')!.replace(/\+/g, ' '))).toContain(LIGHTER_ASK)
+    // The light is the one action, named for a screen reader with the chapter.
+    expect(document.querySelector('[data-v17-primary]')?.getAttribute('aria-label')).toMatch(/chapter \d+ of \d+/)
+    for (const w of ['streak', 'great job', 'well done', '!']) expect(document.querySelector('[data-v17-tonight]')!.textContent!.toLowerCase()).not.toContain(w)
   })
 
   it('help is always one tap away, and the library is a link, not a tab', () => {

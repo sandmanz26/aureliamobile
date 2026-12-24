@@ -931,7 +931,7 @@ export const UI_VERSIONS: UiVersion[] = [
         {
           id: 17,
           name: 'Version 17',
-          summary: 'A free redesign after a UX audit: the home is Tonight, with one sentence for where you are and one action in thumb reach; three tabs (Tonight, Journey, Me); the library one link away; no floating buttons.',
+          summary: 'A free redesign after a UX audit, for someone who is tired, worried or low: the home is Tonight, a calm room with one warm light to tap; few, large, kind words; three tabs (Tonight, Journey, Me); help always in the same corner.',
           previews: [
             {
               key: 'v17-tonight',
@@ -939,7 +939,7 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v17/before-plan.webp',
               after: '/versions/v17/plan.webp',
               caption: 'The audit: 18 actions and 116 words on the first screen, and the plan was one card among eight blocks. Now one sentence and one Play.',
-              changes: ['Where you are, in one sentence', 'Play at the bottom, in thumb reach', 'No hero, no sample history'],
+              changes: ['One warm light that breathes: tap it to play', 'Where you are, in one sentence', 'Not up to it tonight? is offered'],
             },
             {
               key: 'v17-start',
@@ -947,7 +947,7 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v17/before-new.webp',
               after: '/versions/v17/new.webp',
               caption: 'The first tab was named for a feature (Create). It is now the first question, in the person’s words.',
-              changes: ['What would you like to change?', 'Four choices, one tap each', 'Or say it in your own words'],
+              changes: ['Four choices with an icon each', 'There is no wrong answer', 'Or say it in your own words'],
             },
             {
               key: 'v17-tabs',
@@ -959,7 +959,7 @@ export const UI_VERSIONS: UiVersion[] = [
             },
           ],
           changes: [
-            { group: 'Tonight (the home)', items: ['With a plan: the plan’s name and chapter, one sentence from Aurelia, the next milestone, and one Play at the bottom.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Flat off-white paper, four type sizes, gold only on Play and on progress.'] },
+            { group: 'Tonight (the home)', items: ['With a plan: a greeting for the hour, one sentence from Aurelia, and one warm light to tap. It breathes slowly (four seconds in, six out) and stands still when the phone asks for less motion.', 'Not up to it tonight? opens the chat with a gentler request already written.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Warm paper across the app, light and large type, gold only for the light and for progress. No counts, ranks or praise on the home.'] },
             { group: 'Navigation', items: ['Three tabs: Tonight, Journey (was Progress) and Me.', 'Discover is the Library, one link from Tonight. No floating ask button.'] },
             { group: 'Good to know', items: ['A first cut: Journey, Me, the chat, the player and the Library keep their Version 16 screens; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
           ],

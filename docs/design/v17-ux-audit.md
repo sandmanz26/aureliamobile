@@ -68,3 +68,26 @@ Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is
 
 Measured on the new home: actions and words in view, and type sizes (section 1 gives the baseline). Whether people
 start and return more often needs real users; no claim is made here.
+
+## 7. Who it is for, and what that decides (J485)
+
+The person opening Aurelia is not browsing. They are lying awake, wound up or low; often in bed, in a dim room, with one
+hand; with little energy to read, compare or decide; sometimes ashamed of how they feel. Each visual decision in v17
+answers one of those facts. This is design reasoning, not research with real users.
+
+| The person | What the screen does |
+| --- | --- |
+| Has little energy to read or choose | One sentence, one action. 34px light headings, 17px body, never under 14px. Four choices at most, each with an icon |
+| Is tense or cannot sleep | One warm light that breathes slowly: four seconds in, six out, about six breaths a minute. It gives the eyes a place to rest before anything is asked |
+| Holds the phone in one hand | The light is 184px wide in the middle of the screen; every other target is 44px or more and in the lower half |
+| May feel judged | No counts, streaks, ranks or praise on the home. "There is no wrong answer." "Not up to it tonight?" is always offered |
+| May be awake at 3am | The greeting follows the hour. Before 5am it says "Still awake. That is okay." |
+| May be in a bad place | "Need someone now?" is in the same corner on every state, one tap, no sign-in |
+| Is sensitive to glare and movement | Warm paper (#FBF7F0 to #F6EFE4) with no pure white field; nothing moves but the light; it stands still when the device asks for reduced motion |
+| Needs to trust it | No sample history and no invented numbers on the home |
+
+**Kept on purpose.** The brand is light only (one Figma mode), so there is no dark evening theme. A dimmer evening
+palette for use in bed is a brand decision, listed as an open question, not built.
+
+**Checked.** Body and secondary text on the paper: at least 4.5 to 1. The light is a real button with a name that
+includes the chapter. With reduced motion the caption says "Tap the light to begin", not "Breathe with the light".
