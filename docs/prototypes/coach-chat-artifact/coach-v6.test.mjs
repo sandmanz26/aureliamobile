@@ -128,6 +128,10 @@ describe('health before anything not safe for everyone', () => {
     expect(T.healthAnswered).toBe(true); expect(T.conditions).toEqual(expect.arrayContaining(['asthma', 'pregnancy']))
     for (const x of ai.results[0].list) expect(CAT.practices[x.id].c).not.toContain('asthma')
     for (const [t, yes] of [['ok yes i have asthma btw', true], ['my back aches tonight, chronic pain', false]]) { const U = planned({ healthAnswered: false, healthAsks: [C.dayOf(T0)] }); await C.turn(U, msg(t), at(1), ai('Mm.')); expect(U.healthAnswered, t).toBe(yes); expect(U.conditions.length).toBeGreaterThan(0) }
+    // The 11th (R20): “back” as a direction is not an answer to the health question, even straight after it.
+    for (const [t, yes] of [['I keep going back over it', false], ['back home late again', false], ['the boss is back tomorrow', false], ['busy period at work', false], ['my back', true], ['bad back since March', true], ['back pain', true]]) {
+      const U = planned({ healthAnswered: false, healthAsks: [] }); await C.turn(U, msg('hello'), T0, ai(C.HEALTH_ASK)); await C.turn(U, msg(t), T0 + 1e5, ai('Mm.')); expect(U.healthAnswered, t).toBe(yes)
+    }
     expect(C.detectHealth('no asthma, no heart problems')).toEqual([]); expect(C.detectHealth('I have a heart condition')).toEqual(['heart'])
   })
   it('asked on two days and never answered: only practices safe for everyone, and one passing ask in week two (R13)', async () => {

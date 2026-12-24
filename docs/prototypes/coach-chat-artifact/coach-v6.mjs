@@ -137,7 +137,7 @@ function coachV6(CAT, B, env = {}) {
   /* ---------------- health: one short open question, at most twice, once more in week two (T4, R13) */
   const HEALTH_ASK = 'Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury?'
   const HEALTH_ASK_AGAIN = 'One thing before the next practice: any health condition I should work around? Yes or no is enough.'
-  const HEALTH_CONTENT = /\b(asthma|inhaler|breath|heart|blood|pressure|tablets?|medic\w*|pregnan\w*|expecting|baby|migraine|headaches?|epilep\w*|seizure|pain\w*|aches?|arthritis|injur\w*|back|knees?|shoulders?|hands? (hurt|are)|diabet\w*|doctor|gp|hearing|hard of|wheelchair|feeling in|surgery|operation|condition|adhd|autis\w*|anxiety|panic|depress\w*|trauma|menopaus\w*|period|sick|ill\b|allerg\w*|thyroid|cancer|sight|eyes|cataract)\b/i
+  const HEALTH_CONTENT = /\b(asthma|inhaler|breath|heart|blood|pressure|tablets?|medic\w*|pregnan\w*|expecting|baby|migraine|headaches?|epilep\w*|seizure|pain\w*|aches?|arthritis|injur\w*|(my|bad|sore|lower|upper) back|back (pain|problems?|trouble|injur\w*|hurts?|aches?)|knees?|shoulders?|hands? (hurt|are)|diabet\w*|doctor|gp|hearing|hard of|wheelchair|feeling in|surgery|operation|condition|adhd|autis\w*|anxiety|panic|depress\w*|trauma|menopaus\w*|my period|periods|sick|ill\b|allerg\w*|thyroid|cancer|sight|eyes|cataract)\b/i
   const SENSATION_WORDS = /\b(no feeling (in|below)|can'?t feel (my )?(legs|feet|lower)|numb (legs|feet)|paralys\w*|paraplegi\w*|spinal (cord )?injur\w*)\b/i
   /** What a person calls the conditions the catalogue's own words miss; read by the page, so it never hangs on the AI. */
   const SAID = [
