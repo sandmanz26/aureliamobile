@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Design v16: what the simulations found (U371, J483)
+
+- `web_app` and `admin_cms`, staging only (`RELEASES.uiV16`). v1 to v15 and production are unchanged. Not on `mobile_app`.
+
 ### 2026-12-23 — Iterations 9th and 10th in the 8th’s format (U370, J482)
 
 - `web_app` and `admin_cms`, staging only. Same header, tabs, sections and phone replay as the 8th.

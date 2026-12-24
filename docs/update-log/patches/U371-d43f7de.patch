@@ -1,0 +1,1191 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 0d8d98b..3c7a92c 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -593,6 +593,7 @@ community without ranks. Production stays on v4 until asked.
+ **v7 = v6 + the Coach Planner (U182), staging only** (`RELEASES.uiV7`; not in `PRODUCTION_VERSIONS`): Progress → Plan, up to 3 StateFlips with game plans from the chapter time model, re-planned after each check-in.
+ **v14 = v13 + a new Progress (U285) and one ask bar on every menu (U289)**, staging only (`RELEASES.uiV14`; `useV14()`, `src/v14/`): `AskDockV14` sits above the tab bar on Create (after the hero composer scrolls away), Discover, Progress and Me, sticky in the page flow; words and rules in `src/v14/askDock.ts`.
+ **v15 = v14 + guided journeys (U291)**, staging only (`RELEASES.uiV15`; not in `PRODUCTION_VERSIONS`; `useV15()`, `src/v15/`; `useV13()` and `useV14()` are true on 15, `isV9Branch` excludes it, and every `[data-ui-version='14']` CSS selector also lists 15): Create opens with Start your first StateFlip (`/start`: two questions, one StateFlip with why and what it takes, Begin plays chapter 1); five milestones from the plan (`milestones.ts`) as a path on Progress with a moment when one is reached; coach moments (`coach.ts`: missed night, stall, streak, tonight) at the top of Create and Progress and as the chat's first message; journey events in system language (`events.ts`, click insights `type: 'event'`) with funnels in `/__demo/insights`. `?journey=new|first|tonight|streak|missed|stall|easier|halfway` loads a labelled review sample. Scored on the Dashboard as design 15 (the live design's walk plus `V15_OFFERS`, assumed effects).
++**v16 = v15 + what the simulations found (U371, J483)**, staging only (`RELEASES.uiV16`; `useV16()`, `src/v16/`): the first question as a list on Create, Play docked in thumb reach, Skip at the bottom, one health card with taps after chapter 1, 44px tap targets, plainer labels. Each change names its finding in `docs/design/v16-simulation-insights.md`. From v13 on a version inherits through `lineOn()` in `src/versions/inherits.ts`, and every `[data-ui-version='15']` CSS selector also lists 16.
+ **v8 = v7 + a card-based, simple consumer experience (U222), staging only** (`RELEASES.uiV8`; not in `PRODUCTION_VERSIONS`): the "Your journey" story, the recommended-needs swipe deck, short copy on Plan and Data sources, each feature wired to an MVP metric target.
+ **v9 = v8 + simplicity (U244, A93), staging only** (`RELEASES.uiV9`; not in `PRODUCTION_VERSIONS`): onboarding in three questions, no coins, one Progress view, share only from the journey story, about two thirds fewer words. v8's CSS is widened to `:is([data-ui-version='8'], [data-ui-version='9'])`; v9's own rules are `[data-ui-version='9']` and, since U261, v10 (`:is('9','10')`; v8's and the tab bar's lists include 10 too).
+ **v10 = v9 + the seven approved features on screen (U261, J350; A99), staging only** (`RELEASES.uiV10`; not in `PRODUCTION_VERSIONS`; code checks `useV10()` in `src/v10/useV10.ts` = `useUiVersion() >= 10 && RELEASES.uiV10`): onboarding is the first chapter in three minutes (three questions, crisis → route to care with no session, clarify question, honest wait on the Fast preset's timing, ready-made chapter after 40 s); a plan for every brief on Create and in chat; the check-in that steers in a portalled sheet over your own chapter (fills the daily check-in, once a day kept); pace, one reminder (.ics) and health notes in Settings; Get help now (`/help-now`, no sign-in) in Me and chat; safety notes on Session details; proactive chat opens with the plan chapter; Progress's story is the monthly recap (example month until three own check-ins). The screens live in `src/v10/` and are only ever `lazy()`-imported, because they import the AI brain (`src/brain`); pages may statically import only `useV10` and `store` (tested in `src/versions/v10.test.ts`). Admin → v10 before / after.
+diff --git a/docs/design/v16-simulation-insights.md b/docs/design/v16-simulation-insights.md
+new file mode 100644
+index 0000000..da6cd06
+--- /dev/null
++++ b/docs/design/v16-simulation-insights.md
+@@ -0,0 +1,48 @@
++# Design v16: what the simulations found, and what changed
++
++*J483 / U371, 24 December 2026. Staging only (`RELEASES.uiV16`). Code in `src/v16/`.*
++
++Version 16 is Version 15 plus six changes. Each one starts from a finding in a simulation. The findings come from
++**simulated people, not real users**: they say where to look, not what is true of customers.
++
++Sources:
++
++- **App run**: the app-exploration dry run, ten people for fourteen days (`src/sim/app/samples/app-dry.json`, held notes).
++- **App map**: the real v15 app measured at 402px (`docs/simulation/app-explore/app-map.json`).
++- **AI-coach runs**: Iterations 9th and 10th, twenty people (`docs/reports/9th/REPORT.md`, `docs/reports/10th/REPORT.md`).
++
++| # | Finding | Evidence | Change in v16 | Where |
++| --- | --- | --- | --- | --- |
++| S1 | The way into a first plan looked like a banner | App run: "New here? Start with two questions" passed over as a banner; Create had the most unmet expectations (46) | Before a plan, Create shows the first question as a list of four. A tap answers it and opens the second question. The feeling chips step aside | `StartChoicesV16`, `HomePage`, `KickstartV15` |
++| S2 | Play was out of thumb reach | App run: 89 hard-reach taps on "Play tonight" at the top of Create | On a phone, Play is docked above the tabs with the chapter number. The card keeps its words | `PlayDockV16`, `.u-play-dock` |
++| S3 | Skip was out of reach and easy to miss | App run: Welcome "Skip" 27 hard reaches and 13 slips; Start "Not now" 4 | "Skip for now" and "Not now" sit at the bottom on a phone, 48px tall | `OnboardingPage`, `KickstartV15` |
++| S4 | A typed health question goes unanswered | AI-coach runs: three of twenty never answered it (10th, R13); the 8th's note "typed questions where a tap would do" | After the first chapter, one card with four taps, "None of these" and "Rather not say". Asked once. Saved as the health notes Settings already has | `HealthCardV16`, `src/v16/store.ts` |
++| S5 | Targets were too small | App map: 66 targets under 44px on Create, 63 on Discover, 26 on Sessions | Chips are 44px tall; small round buttons keep their look and get a 44px hit area | `motion.css` (v16 block) |
++| S6 | Words without their object | App map: "Created" and "Played" ambiguous; 10th, R12: "chapter" used with people never told what it is | Sessions says "Made by me" and "Played by me"; the plan says what a chapter is | `SessionsPage`, `KickstartV15` |
++
++## Measured before and after
++
++Counted in the built app at 402px, signed in (targets whose box or hit area is under 44px on the smaller side):
++
++| Screen | v15 | v16 |
++| --- | ---: | ---: |
++| Create | 64 | 0 |
++| Discover | 99 | 0 |
++| Sessions | 14 | 0 |
++
++The app map counted 66, 63 and 26 with its own method; the direction is the same.
++
++## Not changed, and why
++
++- **Chat "Back" is hard to reach** (28 hard reaches): a bottom Back would sit on the composer. Held.
++- **"Summary" in chat is ambiguous**: needs a decision on what it should be called. Held.
++- **Screens nobody reached** (Help, Credits, Invite, Upgrade, Session settings, Challenge): a question of what the product
++  wants found, not of layout. Held.
++- **How often the help card shows, and a plan pause that reads as a penalty** (10th, R11 and R14): coach behaviour and
++  clinical wording, not interface. They wait for the clinical safety lead.
++- **A health question before chapter 1**: an earlier decision says it is never asked before chapter 1, so the card comes after.
++
++## What would show it worked
++
++In the next app run on v16: fewer hard-reach taps on Play and Skip, no "passed over as a banner" on Create, and the
++health card answered more often than the typed question was. None of this is measured yet.
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index e9d254a..11faa4b 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -34,6 +34,7 @@ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
+ import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
+ import { useV13 } from '../v13/useV13'
+ import { useV15 } from '../v15/useV15'
++import { useV16 } from '../v16/useV16'
+ import { applySampleFromSearch, readV15Journey } from '../v15/store'
+ import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
+ // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
+@@ -42,6 +43,10 @@ const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
+ const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
+ // v15: the kickstart, then Aurelia's coach card and the next milestone, at the top of Create.
+ const JourneyCreateV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyCreateV15 })))
++// v16 (J483): what the simulations found: the first question as a list, tonight's chapter in thumb reach, the health taps.
++const StartChoicesV16 = lazy(() => import('../v16/JourneyV16').then((m) => ({ default: m.StartChoicesV16 })))
++const PlayDockV16 = lazy(() => import('../v16/JourneyV16').then((m) => ({ default: m.PlayDockV16 })))
++const HealthCardV16 = lazy(() => import('../v16/JourneyV16').then((m) => ({ default: m.HealthCardV16 })))
+ const JourneyStartLinkV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyStartLinkV15 })))
+ 
+ // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
+@@ -180,6 +185,7 @@ export function HomePage() {
+   const v12 = useV12()
+   const v13 = useV13()
+   const v15 = useV15()
++  const v16 = useV16()
+   // v4 (U050): once there is a first session, Home is about the next chapter
+   // of it rather than about selling the app to someone already inside it.
+   const [journey] = useState(() => readJourney())
+@@ -472,6 +478,8 @@ export function HomePage() {
+         {member && v15 ? (
+           <Suspense fallback={null}>
+             <JourneyCreateV15 />
++            {v16 && <HealthCardV16 />}
++            {v16 && <PlayDockV16 />}
+           </Suspense>
+         ) : (
+           member && journey && !v12 && <NextChapterCard journey={journey} />
+@@ -583,7 +591,7 @@ export function HomePage() {
+           {/* v15: before a plan has begun, the way into one sits under the composer, not above the hero (J426). */}
+           {member && v15 && (
+             <Suspense fallback={null}>
+-              <JourneyStartLinkV15 />
++              {v16 ? <StartChoicesV16 /> : <JourneyStartLinkV15 />}
+             </Suspense>
+           )}
+ 
+@@ -591,7 +599,7 @@ export function HomePage() {
+ 
+           {/* "How are you feeling?" (U036) — for when the words are the hard
+               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
+-          <div data-pg-section="create.feelings" className="relative mt-16 text-left lg:text-center">
++          <div data-pg-section="create.feelings" className={`relative mt-16 text-left lg:text-center ${v16 && v15New ? 'hidden' : ''}`}>
+             <p data-v9-hide data-pg="create.feelings.caption" className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
+             <div
+               role="group"
+diff --git a/src/pages/OnboardingPage.tsx b/src/pages/OnboardingPage.tsx
+index 6368385..e6e80ee 100644
+--- a/src/pages/OnboardingPage.tsx
++++ b/src/pages/OnboardingPage.tsx
+@@ -12,6 +12,7 @@ import {
+   Target,
+   TrendingUp,
+ } from 'lucide-react'
++import { useV16 } from '../v16/useV16'
+ import type { LucideIcon } from 'lucide-react'
+ import { lazy, Suspense, useState } from 'react'
+ import type { ReactNode } from 'react'
+@@ -96,6 +97,8 @@ export function OnboardingPage() {
+   const v10 = useV10()
+   const steps = v9 ? STEPS_V9 : STEPS
+   const navigate = useNavigate()
++  // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
++  const v16 = useV16()
+   const location = useLocation()
+   const from = (location.state as { from?: From } | null)?.from
+   // A destination worth returning to: anything but Home itself.
+@@ -198,7 +201,7 @@ export function OnboardingPage() {
+           </div>
+           {index > 0 && <span className="sr-only">Step {index} of {steps.length - 1}</span>}
+           {step !== 'ready' ? (
+-            <button type="button" onClick={skip} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
++            <button type="button" onClick={skip} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 ? 'hidden lg:block' : ''}`}>
+               Skip
+             </button>
+           ) : (
+@@ -452,6 +455,11 @@ export function OnboardingPage() {
+               </div>
+             </>
+           )}
++          {v16 && step !== 'ready' && (
++            <button type="button" data-v16-skip="" onClick={skip} className="u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 text-[15px] text-text-secondary lg:hidden">
++              Skip for now
++            </button>
++          )}
+         </main>
+       </div>
+     </div>
+diff --git a/src/pages/SessionsPage.tsx b/src/pages/SessionsPage.tsx
+index b4d3bcd..0ef0e48 100644
+--- a/src/pages/SessionsPage.tsx
++++ b/src/pages/SessionsPage.tsx
+@@ -14,6 +14,7 @@ import { PUBLISHED_SESSIONS, SESSIONS, durationLabel, isPublished, isRecreated,
+ import { useV12 } from '../v12/useV12'
+ import { useV13 } from '../v13/useV13'
+ import { useUiVersion } from '../versions/useUiVersion'
++import { useV16 } from '../v16/useV16'
+ 
+ // v12 round seven: quiet luxury editorial Library (lazy, staging only).
+ const LibraryV12 = lazy(() => import('../v12/LibraryV12'))
+@@ -242,6 +243,8 @@ export function SessionsPage() {
+   // "All" mixed yours with everyone else's, which is Discover's job, and
+   // Explore's Recently played (your history) moves here as Played.
+   const library = useUiVersion() >= 4
++  // v16 (J483): “Created” and “Played” read as one word without its object in the app map.
++  const v16 = useV16()
+   const v12 = useV12()
+   const v13 = useV13()
+   const { track, playing } = useAudioPlayer()
+@@ -304,8 +307,8 @@ export function SessionsPage() {
+           <div className="flex gap-7">
+             {library ? (
+               <>
+-                <ScopeChip active={scope === 'mine'} label="Created" onClick={() => setScope('mine')} />
+-                <ScopeChip active={scope === 'played'} label="Played" onClick={() => setScope('played')} />
++                <ScopeChip active={scope === 'mine'} label={v16 ? 'Made by me' : 'Created'} onClick={() => setScope('mine')} />
++                <ScopeChip active={scope === 'played'} label={v16 ? 'Played by me' : 'Played'} onClick={() => setScope('played')} />
+               </>
+             ) : (
+               <>
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index e1b0a6c..380b7cb 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -382,7 +382,7 @@
+    above the tab bar; above the floating player when one is out; lifted further
+    by --ask-fab-lift to clear the review-annotations pen, and by --ask-fab-kb
+    to sit on the keyboard while open. Only rendered in v15. */
+-:root[data-ui-version='15'] .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab {
+   --ask-fab-base: calc(80px + env(safe-area-inset-bottom));
+   position: fixed;
+   z-index: 45;
+@@ -400,20 +400,20 @@
+   transform-origin: right center;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s linear 360ms;
+ }
+-:root[data-ui-version='15'][data-floating-player] .u-ask-fab {
++:root:is([data-ui-version='15'], [data-ui-version='16'])[data-floating-player] .u-ask-fab {
+   --ask-fab-base: calc(164px + env(safe-area-inset-bottom));
+ }
+-:root[data-ui-version='15'] .u-ask-fab[data-on] {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab[data-on] {
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease, transform 360ms var(--ease-out), visibility 0s;
+ }
+ /* Open with the keyboard up: the field rides on top of it. */
+-:root[data-ui-version='15'] .u-ask-fab[data-open][data-kb] {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab[data-open][data-kb] {
+   bottom: calc(var(--ask-fab-kb) + 8px);
+ }
+-:root[data-ui-version='15'] .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-button {
+   position: relative;
+   display: flex;
+   width: 56px;
+@@ -430,31 +430,31 @@
+     0 12px 28px -10px rgba(51, 27, 4, 0.45);
+   transition: transform 360ms var(--ease-out), box-shadow 260ms ease;
+ }
+-:root[data-ui-version='15'] .u-ask-fab-button:focus-visible {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-button:focus-visible {
+   outline: 2px solid #331b04;
+   outline-offset: 3px;
+ }
+-:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-button {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab[data-open] .u-ask-fab-button {
+   box-shadow: 0 10px 24px -12px rgba(51, 27, 4, 0.45);
+ }
+-:root[data-ui-version='15'] .u-ask-fab-icon {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-icon {
+   position: absolute;
+   transition: opacity 200ms ease, transform 360ms var(--ease-out);
+ }
+-:root[data-ui-version='15'] .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-x {
+   opacity: 0;
+   transform: rotate(-90deg) scale(0.6);
+ }
+-:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-spark {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab[data-open] .u-ask-fab-spark {
+   opacity: 0;
+   transform: rotate(90deg) scale(0.6);
+ }
+-:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-x {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab[data-open] .u-ask-fab-x {
+   opacity: 1;
+   transform: none;
+ }
+ /* The field: the v14 bar's pill, grown out of the button towards the left. */
+-:root[data-ui-version='15'] .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-pill {
+   display: flex;
+   min-width: 0;
+   flex: 1;
+@@ -477,14 +477,14 @@
+   transform-origin: right center;
+   transition: opacity 180ms ease, transform 380ms var(--ease-out), visibility 0s linear 380ms;
+ }
+-:root[data-ui-version='15'] .u-ask-fab[data-open] .u-ask-fab-pill {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab[data-open] .u-ask-fab-pill {
+   pointer-events: auto;
+   opacity: 1;
+   visibility: visible;
+   transform: none;
+   transition: opacity 220ms ease 40ms, transform 380ms var(--ease-out), visibility 0s;
+ }
+-:root[data-ui-version='15'] .u-ask-fab-input {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-input {
+   flex: 1;
+   min-width: 0;
+   height: 100%;
+@@ -496,10 +496,10 @@
+   line-height: 20px;
+   outline: none;
+ }
+-:root[data-ui-version='15'] .u-ask-fab-input::placeholder {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-input::placeholder {
+   color: var(--color-text-secondary);
+ }
+-:root[data-ui-version='15'] .u-ask-fab-action {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-action {
+   display: flex;
+   width: 40px;
+   height: 40px;
+@@ -511,24 +511,24 @@
+   color: #fff;
+ }
+ @media (min-width: 1024px) {
+-  :root[data-ui-version='15'] .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab {
+     --ask-fab-base: 24px;
+     left: auto;
+     right: 24px;
+     width: 560px;
+   }
+   /* The floating player sits bottom-right here: the button rises above it. */
+-  :root[data-ui-version='15'][data-floating-player] .u-ask-fab {
++  :root:is([data-ui-version='15'], [data-ui-version='16'])[data-floating-player] .u-ask-fab {
+     --ask-fab-base: 112px;
+   }
+-  :root[data-ui-version='15'] .u-ask-fab-pill {
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-pill {
+     max-width: 480px;
+   }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root[data-ui-version='15'] .u-ask-fab,
+-  :root[data-ui-version='15'] .u-ask-fab-pill,
+-  :root[data-ui-version='15'] .u-ask-fab-icon {
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab,
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-pill,
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .u-ask-fab-icon {
+     transform: none !important;
+   }
+ }
+@@ -553,3 +553,51 @@
+     animation: none;
+   }
+ }
++
++/* v16 (J483): tonight's chapter docked in thumb reach on Create, left of the ask button. */
++.u-play-dock {
++  position: fixed;
++  z-index: 44;
++  left: 20px;
++  right: 92px;
++  bottom: calc(84px + env(safe-area-inset-bottom));
++}
++:root[data-floating-player] .u-play-dock {
++  bottom: calc(168px + env(safe-area-inset-bottom));
++}
++@media (max-width: 1023px) {
++  /* The dock is the one Play on a phone; the card keeps its words. */
++  :root[data-ui-version='16'] [data-v15-create] [data-v15-coach-action='play'] {
++    display: none;
++  }
++  /* S5: tap targets of 44px on a phone (the app map: 66 on Create, 63 on Discover and 26 on Sessions were under it).
++     Chips grow to 44px; small round buttons keep their look and get a 44px hit area. */
++  :root[data-ui-version='16'] #root :is(button, a):is(.h-34, .h-35, .h-36),
++  :root[data-ui-version='16'] #root button.text-style-label.whitespace-nowrap {
++    min-height: 44px;
++    min-width: 44px;
++  }
++  :root[data-ui-version='16'] #root :is(button, a):is(.size-32, .size-36, .size-40, .h-30, .h-32):not(.absolute, .fixed, .sticky) {
++    position: relative;
++  }
++  :root[data-ui-version='16'] #root :is(button, a):is(.size-32, .h-32)::after {
++    content: '';
++    position: absolute;
++    inset: -6px;
++  }
++  :root[data-ui-version='16'] #root :is(button, a):is(.h-30)::after {
++    content: '';
++    position: absolute;
++    inset: -7px;
++  }
++  :root[data-ui-version='16'] #root :is(button, a):is(.size-36)::after {
++    content: '';
++    position: absolute;
++    inset: -4px;
++  }
++  :root[data-ui-version='16'] #root :is(button, a):is(.size-40)::after {
++    content: '';
++    position: absolute;
++    inset: -2px;
++  }
++}
+diff --git a/src/styles/versions.css b/src/styles/versions.css
+index ed16d56..2adf62a 100644
+--- a/src/styles/versions.css
++++ b/src/styles/versions.css
+@@ -231,7 +231,7 @@
+    Written for v4 and v5 (U053); a later version that keeps the tabs adds its
+    own number here (versions are cumulative, see the top of this file). The
+    chat keeps a way out of its own (ChatHeader, Back to Create). */
+-:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) [aria-label='Open menu'] {
++:root:is([data-ui-version='4'], [data-ui-version='5'], [data-ui-version='6'], [data-ui-version='7'], [data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) [aria-label='Open menu'] {
+   display: none !important;
+ }
+ @media (max-width: 1023.98px) {
+@@ -472,39 +472,39 @@
+ /* Scoped to v8 only: the story and the deck render only when
+    useUiVersion() >= 8, and these rules never reach v1–v7. A later version
+    that keeps them adds its own number here. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-bar-fill {
+   transform-origin: left center;
+   animation: v8-bar var(--v8-dwell, 7s) linear forwards;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-paused .v8-bar-fill {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-paused .v8-bar-fill {
+   animation-play-state: paused;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-card-in {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-card-in {
+   animation: v8-card-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-big {
+   animation: v8-big 640ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-flip {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-flip {
+   perspective: 1200px;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-flip-inner {
+   transform-style: preserve-3d;
+   transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-face {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-face {
+   backface-visibility: hidden;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-face-back {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-face-back {
+   transform: rotateY(180deg);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-swipe-card {
+   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-swipe-card[data-dragging='true'] {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-swipe-card[data-dragging='true'] {
+   transition: none;
+ }
+ /* U229 (J318): the Aurelia story language, replacing U228's Wrapped look
+@@ -516,7 +516,7 @@
+    tokens (gold, amber, espresso, red-300 for rose) and the brand orange
+    #FF881B with the app's #FFE682 → #FF881B gradient. Do / don't: see
+    docs/research/v8-wrapped-roast.md, "Aurelia story style". */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-aur {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-aur {
+   --v8-sky: linear-gradient(180deg, #3C2405, #241503);
+   --v8-leak: radial-gradient(70% 45% at 85% 0%, rgba(255, 230, 130, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+@@ -525,7 +525,7 @@
+   isolation: isolate;
+ }
+ /* The constellation: a tiled SVG of thin gold lines between small nodes. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-aur::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-aur::after {
+   content: '';
+   position: absolute;
+   inset: 0;
+@@ -540,59 +540,59 @@
+   mask-image: radial-gradient(55% 32% at 50% 50%, transparent 35%, #000 100%);
+ }
+ /* Time of day, one per story card (ink is set per card in JourneyStoryV8). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-sky-dawn {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-sky-dawn {
+   --v8-sky: linear-gradient(175deg, #FFFBEB 0%, #FFF3C4 45%, #FDDE8A 100%);
+   --v8-leak: radial-gradient(80% 40% at 80% 100%, rgba(255, 136, 27, 0.35), transparent 70%);
+   --v8-motif: 0.35;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-sky-amber {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-sky-amber {
+   --v8-sky: linear-gradient(175deg, #FEF0C7 0%, #FBC750 55%, #D4890F 100%);
+   --v8-leak: radial-gradient(70% 40% at 10% 0%, rgba(255, 251, 235, 0.7), transparent 70%);
+   --v8-motif: 0.3;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-sky-rose {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-sky-rose {
+   --v8-sky: linear-gradient(175deg, #533405 0%, #A96A0C 35%, #DC8F78 72%, #FECACA 100%);
+   --v8-leak: radial-gradient(70% 40% at 90% 5%, rgba(255, 230, 130, 0.45), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-sky-night {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-sky-night {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #1A0F02 60%, #3C2405 100%);
+   --v8-leak: radial-gradient(70% 35% at 50% 0%, rgba(242, 183, 5, 0.28), transparent 70%);
+   --v8-motif: 0.28;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-sky-dusk {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-sky-dusk {
+   --v8-sky: linear-gradient(180deg, #241503 0%, #533405 55%, #A96A0C 85%, #FF881B 120%);
+   --v8-leak: radial-gradient(80% 30% at 50% 100%, rgba(252, 165, 165, 0.35), transparent 70%);
+   --v8-motif: 0.22;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-sky-gold {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-sky-gold {
+   /* the closing sunrise: night lifting into gold */
+   --v8-sky: linear-gradient(180deg, #241503 0%, #7D4E09 45%, #F2B705 85%, #FFE682 110%);
+   --v8-leak: radial-gradient(90% 35% at 50% 100%, rgba(255, 251, 235, 0.55), transparent 70%);
+   --v8-motif: 0.3;
+ }
+ /* Light skies draw the constellation darker so it stays visible. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) :is(.v8-sky-dawn, .v8-sky-amber)::after {
+   filter: brightness(0.45);
+ }
+ /* The face file declares weights up to 600 only (index.css), so the display
+    weight is asked of the variable axis directly. 850: heavy, never poster. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-num {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-num {
+   font-weight: 800;
+   font-variation-settings: 'wght' 850;
+   letter-spacing: -0.01em;
+   font-variant-numeric: tabular-nums;
+ }
+ /* A soft glow behind the big numbers on the darker skies. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) :is(.v8-sky-rose, .v8-sky-night, .v8-sky-dusk, .v8-sky-gold) .v8-big {
+   text-shadow: 0 0 48px rgba(255, 210, 66, 0.35);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-soft {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-soft {
+   font-weight: 300;
+   font-variation-settings: 'wght' 300;
+ }
+ /* Small-caps labels in gold. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-caps {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-caps {
+   font-size: 10px;
+   line-height: 14px;
+   font-weight: 700;
+@@ -602,31 +602,31 @@
+   color: #FFD242;
+ }
+ /* The collectible card: espresso, rounded, a fine gold hairline. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-card-body {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-card-body {
+   background:
+     radial-gradient(90% 50% at 50% 28%, rgba(242, 183, 5, 0.16), transparent 70%),
+     linear-gradient(180deg, #3C2405 0%, #241503 70%);
+   box-shadow: inset 0 0 0 1px rgba(255, 210, 66, 0.45), 0 24px 50px rgba(36, 21, 3, 0.45);
+ }
+ /* The top ribbon: gold foil (the app's brand gradient with a sheen). */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-foil {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-foil {
+   background:
+     linear-gradient(105deg, transparent 30%, rgba(255, 251, 235, 0.55) 45%, transparent 60%),
+     linear-gradient(90deg, #FFE682 0%, #F2B705 55%, #FF881B 100%);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-gold-text {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-gold-text {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   -webkit-background-clip: text;
+   background-clip: text;
+   color: transparent;
+ }
+ /* The app's CTA: brand gradient, espresso ink. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-cta {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-cta {
+   background: linear-gradient(90deg, #FFE682, #FF881B);
+   color: #241503;
+   box-shadow: 0 12px 30px -10px rgba(255, 136, 27, 0.7);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-pill-quiet {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-pill-quiet {
+   background: rgba(255, 251, 235, 0.92);
+   color: #3C2405;
+   box-shadow: inset 0 0 0 1px rgba(214, 158, 2, 0.6), 0 10px 26px -10px rgba(36, 21, 3, 0.5);
+@@ -646,27 +646,27 @@
+ /* Reduced motion: no auto-advance (the bar shows full), no entrances, and the
+    flip card swaps faces without turning. */
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) :is(.v8-card-in, .v8-big) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) :is(.v8-card-in, .v8-big) {
+     animation: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-bar-fill {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-bar-fill {
+     animation: none;
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) :is(.v8-flip-inner, .v8-swipe-card) {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) :is(.v8-flip-inner, .v8-swipe-card) {
+     transition: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-flip[data-flipped='true'] .v8-flip-inner {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-flip[data-flipped='true'] .v8-flip-inner {
+     transform: none;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-face-back {
+     transform: none;
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-flip[data-flipped='true'] .v8-face-front {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-flip[data-flipped='true'] .v8-face-front {
+     opacity: 0;
+   }
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-flip[data-flipped='true'] .v8-face-back {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-flip[data-flipped='true'] .v8-face-back {
+     opacity: 1;
+   }
+ }
+@@ -674,19 +674,19 @@
+    Each layer behind the top one casts a soft espresso shadow onto the next,
+    and moves forward with a transition when the top card leaves. Reduced
+    motion keeps the static offset and tilt, with no animation. */
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-stack-layer {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-stack-layer {
+   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+   transform-origin: 50% 40%;
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-stack-layer:not([data-depth='0']) {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-stack-layer:not([data-depth='0']) {
+   box-shadow: 0 -2px 0 rgba(255, 210, 66, 0.18), 0 10px 22px rgba(20, 10, 4, 0.55);
+ }
+-:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-stack-layer .v8-swipe-card {
++:root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-stack-layer .v8-swipe-card {
+   border-radius: 32px;
+   box-shadow: 0 14px 30px rgba(20, 10, 4, 0.6);
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15']) .v8-stack-layer {
++  :root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16']) .v8-stack-layer {
+     transition: none;
+   }
+ }
+@@ -1004,10 +1004,10 @@
+ }
+ 
+ /* v15 player (U295): the script line fades in as it changes. */
+-:root[data-ui-version='15'] .v15-transcript {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .v15-transcript {
+   animation: v15-line-in 700ms ease-out both;
+ }
+-:root[data-ui-version='15'] .v15-player-ask {
++:root:is([data-ui-version='15'], [data-ui-version='16']) .v15-player-ask {
+   animation: v15-ask-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+ }
+ @keyframes v15-line-in {
+@@ -1019,8 +1019,8 @@
+   to { transform: none; }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  :root[data-ui-version='15'] .v15-transcript,
+-  :root[data-ui-version='15'] .v15-player-ask {
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .v15-transcript,
++  :root:is([data-ui-version='15'], [data-ui-version='16']) .v15-player-ask {
+     animation: none;
+   }
+ }
+diff --git a/src/v13/useV13.ts b/src/v13/useV13.ts
+index 241d73b..6c38f95 100644
+--- a/src/v13/useV13.ts
++++ b/src/v13/useV13.ts
+@@ -1,8 +1,5 @@
+-import { RELEASES } from '../versions/releases'
++import { lineOn } from '../versions/inherits'
+ import { useUiVersion } from '../versions/useUiVersion'
+ 
+ /** Design v13 is on: staging, and the picker set to 13, or to 14 (v13 with a new Progress, U285) or 15 (v14 with guided journeys). */
+-export const useV13 = (): boolean => {
+-  const ui = useUiVersion()
+-  return (ui === 13 && RELEASES.uiV13) || (ui === 14 && RELEASES.uiV14) || (ui === 15 && RELEASES.uiV15)
+-}
++export const useV13 = (): boolean => lineOn(useUiVersion(), 13)
+diff --git a/src/v14/useV14.ts b/src/v14/useV14.ts
+index 98ab900..4cfca3a 100644
+--- a/src/v14/useV14.ts
++++ b/src/v14/useV14.ts
+@@ -1,8 +1,5 @@
+-import { RELEASES } from '../versions/releases'
++import { lineOn } from '../versions/inherits'
+ import { useUiVersion } from '../versions/useUiVersion'
+ 
+ /** Design v14 is on: v13 with a new Progress (U285) and the ask bar; also on v15, which inherits it. `useV13()` is true here too. */
+-export const useV14 = (): boolean => {
+-  const ui = useUiVersion()
+-  return (ui === 14 && RELEASES.uiV14) || (ui === 15 && RELEASES.uiV15)
+-}
++export const useV14 = (): boolean => lineOn(useUiVersion(), 14)
+diff --git a/src/v15/KickstartV15.tsx b/src/v15/KickstartV15.tsx
+index 7b5bdbb..ad358c8 100644
+--- a/src/v15/KickstartV15.tsx
++++ b/src/v15/KickstartV15.tsx
+@@ -1,12 +1,13 @@
+ import { ArrowLeft, Clock, Flag, MessageCircle, Play } from 'lucide-react'
+ import { useEffect, useState } from 'react'
+-import { useNavigate } from 'react-router-dom'
++import { useLocation, useNavigate } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+ import { buildChatStateUrl } from '../v13/chatParams'
+ import { CoachOrb } from './CoachCardV15'
+ import { KICK_FLIPS, MINUTE_CHOICES, flipName, whatItTakes, type KickFlip } from './kickstart'
+ import { milestonesFor } from './milestones'
+ import { beginFlip, logEvent } from './store'
++import { useV16 } from '../v16/useV16'
+ 
+ type Step = 'goal' | 'time' | 'plan'
+ const ORDER: Step[] = ['goal', 'time', 'plan']
+@@ -19,8 +20,12 @@ const ORDER: Step[] = ['goal', 'time', 'plan']
+  */
+ export default function KickstartV15() {
+   const navigate = useNavigate()
+-  const [step, setStep] = useState<Step>('goal')
+-  const [flip, setFlip] = useState<KickFlip | null>(null)
++  // v16: Create asks the first question itself, so a goal can arrive already chosen.
++  const goal = (useLocation().state as { goal?: string } | null)?.goal
++  const chosen = KICK_FLIPS.find((k) => k.id === goal) ?? null
++  const v16 = useV16()
++  const [step, setStep] = useState<Step>(chosen ? 'time' : 'goal')
++  const [flip, setFlip] = useState<KickFlip | null>(chosen)
+   const [minutes, setMinutes] = useState<number>(10)
+   useEffect(() => logEvent('kick.open'), [])
+   const index = ORDER.indexOf(step)
+@@ -51,7 +56,9 @@ export default function KickstartV15() {
+               <span key={s} className={`h-4 flex-1 rounded-full ${i <= index ? 'bg-[#331B04]' : 'bg-[#331B04]/12'}`} />
+             ))}
+           </div>
+-          <button type="button" onClick={() => navigate('/home')} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
++          {/* v16: "Not now" sits at the bottom, in thumb reach (the app run: hard to reach one-handed at the top). */}
++          {v16 ? <span className="w-8 shrink-0 lg:hidden" /> : null}
++          <button type="button" onClick={() => navigate('/home')} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 ? 'hidden lg:block' : ''}`}>
+             Not now
+           </button>
+         </header>
+@@ -122,14 +129,19 @@ export default function KickstartV15() {
+             </>
+           )}
+ 
+-          {step === 'plan' && flip && <Recommendation flip={flip} minutes={minutes} onBegin={begin} onOther={() => setStep('goal')} />}
++          {step === 'plan' && flip && <Recommendation flip={flip} minutes={minutes} onBegin={begin} onOther={() => setStep('goal')} plain={v16} />}
++          {v16 && step !== 'plan' && (
++            <button type="button" data-v16-not-now="" onClick={() => navigate('/home')} className="u-press mx-auto mt-auto flex min-h-[48px] items-center px-24 text-[15px] text-text-secondary lg:hidden">
++              Not now
++            </button>
++          )}
+         </main>
+       </div>
+     </div>
+   )
+ }
+ 
+-function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
++function Recommendation({ flip, minutes, onBegin, onOther, plain = false }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void; plain?: boolean }) {
+   const takes = whatItTakes(minutes, flip.shape)
+   const path = milestonesFor(flip)
+   return (
+@@ -146,6 +158,12 @@ function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; m
+         <p className="flex items-center gap-10 text-[15px] leading-[22px] text-text-primary">
+           <Flag size={18} aria-hidden="true" className="shrink-0 text-[#C98A00]" />5 milestones on the way
+         </p>
++        {/* v16: the AI-coach runs used “chapter” with people who were never told what it is. */}
++        {plain && (
++          <p data-v16-chapter-means="" className="flex items-center gap-10 text-[15px] leading-[22px] text-text-primary">
++            <Play size={18} aria-hidden="true" className="shrink-0 text-[#C98A00]" />A chapter is one short session you listen to
++          </p>
++        )}
+       </div>
+ 
+       <ol aria-label="The milestones" className="mt-14 flex flex-col gap-6 rounded-16 bg-[#FFF7EA] p-14">
+diff --git a/src/v15/useV15.ts b/src/v15/useV15.ts
+index 1d25118..504e688 100644
+--- a/src/v15/useV15.ts
++++ b/src/v15/useV15.ts
+@@ -1,5 +1,5 @@
+-import { RELEASES } from '../versions/releases'
++import { lineOn } from '../versions/inherits'
+ import { useUiVersion } from '../versions/useUiVersion'
+ 
+ /** Design v15 is on: v14 with guided journeys. `useV13()` and `useV14()` are true here too. */
+-export const useV15 = (): boolean => useUiVersion() === 15 && RELEASES.uiV15
++export const useV15 = (): boolean => lineOn(useUiVersion(), 15)
+diff --git a/src/v16/JourneyV16.tsx b/src/v16/JourneyV16.tsx
+new file mode 100644
+index 0000000..346693b
+--- /dev/null
++++ b/src/v16/JourneyV16.tsx
+@@ -0,0 +1,150 @@
++import { Check, ChevronRight, Play } from 'lucide-react'
++import { useEffect, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { useNavigate } from 'react-router-dom'
++import { readConditions, writeConditions, type ConditionId } from '../v10/store'
++import { CoachEyebrow } from '../v15/CoachCardV15'
++import { KICK_FLIPS } from '../v15/kickstart'
++import { logEvent } from '../v15/store'
++import { useCoachAction } from '../v15/useCoachAction'
++import { useJourneyV15 } from '../v15/useJourneyV15'
++import { HEALTH_TAPS, markHealthAsked, readHealthAsked } from './store'
++
++/**
++ * Design v16 (J483): what the simulations found, on Create. Each part names its finding in
++ * docs/design/v16-simulation-insights.md.
++ */
++
++/**
++ * S1. Before a plan: the first question itself, as a list, where v15 had a pill ("New here? Start with two
++ * questions") that simulated people passed over as a banner. A tap answers question one and opens question two.
++ */
++export function StartChoicesV16() {
++  const j = useJourneyV15()
++  const navigate = useNavigate()
++  const first = !j.flip
++  useEffect(() => {
++    if (first) logEvent('coach.shown', { c: 'kickstart', at: 'create' })
++  }, [first])
++  if (!first) return null
++  return (
++    <section data-v16-start="" aria-labelledby="v16-start" className="mt-28 text-left">
++      <h2 id="v16-start" className="text-[20px] font-medium leading-[26px] tracking-[-0.01em] text-text-primary">Or pick what you would like to change</h2>
++      <p className="mt-4 text-[14px] leading-[20px] text-text-secondary">One more question after this, then your first chapter.</p>
++      <ul className="mt-14 flex flex-col gap-8">
++        {KICK_FLIPS.map((k) => (
++          <li key={k.id}>
++            <button
++              type="button"
++              data-v16-start-goal={k.id}
++              onClick={() => {
++                logEvent('coach.tap', { c: 'kickstart', at: 'create' })
++                navigate('/start', { state: { goal: k.id } })
++              }}
++              className="u-press flex min-h-[56px] w-full items-center justify-between gap-12 rounded-16 border border-[#EADFCF] bg-white px-16 text-left text-[16px] leading-[22px] text-text-primary"
++            >
++              {k.choice}
++              <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#A0611A]" />
++            </button>
++          </li>
++        ))}
++      </ul>
++    </section>
++  )
++}
++
++/**
++ * S2. With a plan: tonight's chapter one thumb away. In v15 Play sat at the top of Create, the hard zone for a
++ * one-handed thumb (89 hard-reach taps in the app run). Phones only; desktop keeps the button on the card.
++ */
++export function PlayDockV16() {
++  const j = useJourneyV15()
++  const act = useCoachAction(j)
++  const [typing, setTyping] = useState(false)
++  useEffect(() => {
++    const on = (e: FocusEvent) => setTyping(e.type === 'focusin' && e.target instanceof HTMLElement && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))
++    document.addEventListener('focusin', on)
++    document.addEventListener('focusout', on)
++    return () => {
++      document.removeEventListener('focusin', on)
++      document.removeEventListener('focusout', on)
++    }
++  }, [])
++  if (!j.flip || j.coach.action.to !== 'play' || typing) return null
++  const n = Math.min((j.progress?.done ?? 0) + 1, j.flip.shape.chapters)
++  return createPortal(
++    <div className="u-play-dock lg:hidden" data-v16-play-dock="">
++      <button
++        type="button"
++        onClick={() => {
++          logEvent('coach.tap', { c: j.coach.kind, at: 'create' })
++          act(j.coach)
++        }}
++        className="u-press flex h-56 w-full items-center gap-12 rounded-full bg-[#331B04] pl-8 pr-20 text-left text-white shadow-[0_8px_24px_rgba(51,27,4,0.28)]"
++      >
++        <span className="flex size-40 shrink-0 items-center justify-center rounded-full text-[#331B04]" style={{ background: 'linear-gradient(135deg, #FFE682 0%, #F2B705 55%, #FF881B 100%)' }}>
++          <Play size={15} fill="currentColor" strokeWidth={0} aria-hidden="true" />
++        </span>
++        <span className="min-w-0">
++          <span className="block text-[16px] font-semibold leading-[20px]">{j.coach.action.label}</span>
++          <span className="block truncate text-[12px] leading-[16px] text-white/75">Chapter {n} of {j.flip.shape.chapters}</span>
++        </span>
++      </button>
++    </div>,
++    document.body,
++  )
++}
++
++/**
++ * S4. After the first chapter: the health question as taps. In the AI-coach runs it was a typed question, and three
++ * of twenty people never answered it. Asked once; "Rather not say" is an answer. Kept as the health notes in Settings.
++ */
++export function HealthCardV16() {
++  const j = useJourneyV15()
++  const [asked, setAsked] = useState(() => !!readHealthAsked())
++  const [picked, setPicked] = useState<ConditionId[]>(readConditions)
++  const [saved, setSaved] = useState(false)
++  if (!j.flip || j.checkIns.length < 1 || (asked && !saved)) return null
++  if (saved) {
++    return (
++      <p role="status" data-v16-health="saved" className="mt-12 flex items-center gap-8 rounded-16 bg-[#FFF7EA] px-16 py-12 text-left text-[14px] leading-[20px] text-text-primary">
++        <Check size={16} aria-hidden="true" className="shrink-0 text-[#8A4B08]" />
++        Noted. You can change this in Settings.
++      </p>
++    )
++  }
++  const done = (answer: 'shared' | 'none' | 'passed', list: ConditionId[]) => {
++    if (answer !== 'passed') writeConditions(list)
++    markHealthAsked(answer)
++    logEvent('coach.tap', { c: 'health', at: 'create' })
++    setAsked(true)
++    setSaved(answer !== 'passed')
++  }
++  const toggle = (id: ConditionId) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
++  return (
++    <section data-v16-health="ask" aria-labelledby="v16-health" className="mt-12 rounded-24 border border-[#F1DDB4] bg-[#FFFBF3] p-16 text-left">
++      <CoachEyebrow>One question</CoachEyebrow>
++      <h2 id="v16-health" className="mt-4 text-[18px] font-medium leading-[24px] text-text-primary">Anything Aurelia should work around?</h2>
++      <p className="mt-4 text-[14px] leading-[20px] text-[#6B5A49]">Tap what applies. It only changes which practices you get.</p>
++      <div role="group" aria-label="Health notes" className="mt-12 flex flex-wrap gap-8">
++        {HEALTH_TAPS.map((h) => {
++          const on = picked.includes(h.id)
++          return (
++            <button key={h.id} type="button" aria-pressed={on} onClick={() => toggle(h.id)} className={`u-press inline-flex min-h-[44px] items-center gap-6 rounded-full border px-14 text-[14px] leading-[20px] ${on ? 'border-[#F2B705] bg-[#FFF1CC] font-semibold text-text-primary' : 'border-[#EADFCF] bg-white text-text-primary'}`}>
++              {on && <Check size={14} aria-hidden="true" />}
++              {h.label}
++            </button>
++          )
++        })}
++      </div>
++      <div className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-4">
++        <button type="button" onClick={() => (picked.length ? done('shared', picked) : done('none', []))} className="u-press inline-flex h-44 items-center rounded-full bg-[#331B04] px-18 text-[15px] font-semibold text-white">
++          {picked.length ? 'Save' : 'None of these'}
++        </button>
++        <button type="button" onClick={() => done('passed', [])} className="u-press inline-flex h-44 items-center rounded-full px-14 text-[15px] text-text-secondary">
++          Rather not say
++        </button>
++      </div>
++    </section>
++  )
++}
+diff --git a/src/v16/store.ts b/src/v16/store.ts
+new file mode 100644
+index 0000000..cc8b6b2
+--- /dev/null
++++ b/src/v16/store.ts
+@@ -0,0 +1,17 @@
++import { z } from 'zod'
++import { readJson, writeJson } from '../lib/storage'
++
++/** v16: the health card on Create is shown once, after the first chapter; this remembers that it was answered or passed. */
++const KEY = 'aurelia.v16.health'
++const schema = z.object({ at: z.number(), answer: z.enum(['shared', 'none', 'passed']) })
++export type HealthAnswer = z.infer<typeof schema>['answer']
++export const readHealthAsked = () => readJson(KEY, schema.nullable(), null)
++export const markHealthAsked = (answer: HealthAnswer, at = Date.now()) => writeJson(KEY, { at, answer })
++
++/** The four a person can tap; ids are the health notes Settings already keeps (v10 store). */
++export const HEALTH_TAPS = [
++  { id: 'heart', label: 'Heart or blood pressure' },
++  { id: 'asthma', label: 'Asthma or breathing' },
++  { id: 'pregnancy', label: 'Pregnancy' },
++  { id: 'epilepsy', label: 'Seizures' },
++] as const
+diff --git a/src/v16/useV16.ts b/src/v16/useV16.ts
+new file mode 100644
+index 0000000..8696310
+--- /dev/null
++++ b/src/v16/useV16.ts
+@@ -0,0 +1,5 @@
++import { lineOn } from '../versions/inherits'
++import { useUiVersion } from '../versions/useUiVersion'
++
++/** Design v16 is on: v15 plus what the simulations found. `useV13()`, `useV14()` and `useV15()` are true here too. */
++export const useV16 = (): boolean => lineOn(useUiVersion(), 16)
+diff --git a/src/v16/v16.test.tsx b/src/v16/v16.test.tsx
+new file mode 100644
+index 0000000..06e1561
+--- /dev/null
++++ b/src/v16/v16.test.tsx
+@@ -0,0 +1,74 @@
++/// <reference types="node" />
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { fireEvent, render, screen } from '@testing-library/react'
++import { MemoryRouter, useLocation } from 'react-router-dom'
++import { afterEach, describe, expect, it } from 'vitest'
++import { readConditions } from '../v10/store'
++import { KICK_FLIPS } from '../v15/kickstart'
++import { applySample } from '../v15/store'
++import { lineOn } from '../versions/inherits'
++import { isV9Branch } from '../versions/useUiVersion'
++import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../versions/versions'
++import { HealthCardV16, StartChoicesV16 } from './JourneyV16'
++import { readHealthAsked } from './store'
++
++const css = readFileSync(resolve(process.cwd(), 'src/styles/motion.css'), 'utf8') + readFileSync(resolve(process.cwd(), 'src/styles/versions.css'), 'utf8')
++afterEach(() => localStorage.clear())
++
++describe('design version 16 (J483)', () => {
++  it('is offered on staging after v15, not on production, and inherits v13 to v15', () => {
++    expect(UI_VERSIONS.at(-1)!.id).toBe(16)
++    expect(PRODUCTION_VERSIONS.some((v) => v.ui === 16)).toBe(false)
++    for (const from of [13, 14, 15, 16]) expect(lineOn(16, from)).toBe(true)
++    expect(lineOn(15, 16)).toBe(false)
++    expect(isV9Branch(16)).toBe(false)
++  })
++
++  it('every v15 rule also applies to v16, and every v16 rule is scoped to it', () => {
++    const fifteen = css.match(/[^{}]*\[data-ui-version='15'\][^{}]*\{/g) ?? []
++    expect(fifteen.length).toBeGreaterThan(40)
++    for (const sel of fifteen) expect(sel, sel).toContain("[data-ui-version='16']")
++    for (const sel of css.match(/[^{}]*data-v16[^{}]*\{/g) ?? []) expect(sel).toMatch(/\.u-play-dock|data-ui-version='16'/)
++  })
++
++  it('every preview picture exists and every finding in the dialog is in the insights document', () => {
++    const v16 = UI_VERSIONS.find((v) => v.id === 16)!
++    for (const p of v16.previews!) for (const f of [p.before, p.after]) expect(() => readFileSync(resolve(process.cwd(), 'public' + f))).not.toThrow()
++    const doc = readFileSync(resolve(process.cwd(), 'docs/design/v16-simulation-insights.md'), 'utf8')
++    for (const id of ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']) expect(doc).toContain(`| ${id} |`)
++    expect(doc).toMatch(/simulated people, not real users/)
++  })
++
++  it('S1: before a plan, Create lists the four choices and a tap carries the goal to Start', () => {
++    const At = () => { const l = useLocation(); return <p data-testid="at">{l.pathname}:{(l.state as { goal?: string } | null)?.goal}</p> }
++    render(<MemoryRouter><StartChoicesV16 /><At /></MemoryRouter>)
++    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(KICK_FLIPS.map((k) => k.choice))
++    fireEvent.click(screen.getByRole('button', { name: KICK_FLIPS[1].choice }))
++    expect(screen.getByTestId('at').textContent).toBe(`/start:${KICK_FLIPS[1].id}`)
++  })
++
++  it('S4: the health card waits for a first chapter, saves taps as health notes, and is asked once', () => {
++    const a = render(<MemoryRouter><HealthCardV16 /></MemoryRouter>)
++    expect(screen.queryByText('Anything Aurelia should work around?')).toBeNull()
++    a.unmount()
++    applySample('tonight')
++    const b = render(<MemoryRouter><HealthCardV16 /></MemoryRouter>)
++    fireEvent.click(screen.getByRole('button', { name: 'Asthma or breathing' }))
++    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
++    expect(readConditions()).toEqual(['asthma'])
++    expect(readHealthAsked()?.answer).toBe('shared')
++    expect(screen.getByRole('status').textContent).toMatch(/Settings/)
++    b.unmount()
++    render(<MemoryRouter><HealthCardV16 /></MemoryRouter>)
++    expect(screen.queryByText('Anything Aurelia should work around?')).toBeNull()
++  })
++
++  it('S4: “Rather not say” is an answer and writes no health note', () => {
++    applySample('tonight')
++    render(<MemoryRouter><HealthCardV16 /></MemoryRouter>)
++    fireEvent.click(screen.getByRole('button', { name: 'Rather not say' }))
++    expect(readHealthAsked()?.answer).toBe('passed')
++    expect(readConditions()).toEqual([])
++  })
++})
+diff --git a/src/versions/inherits.ts b/src/versions/inherits.ts
+new file mode 100644
+index 0000000..1013cd8
+--- /dev/null
++++ b/src/versions/inherits.ts
+@@ -0,0 +1,8 @@
++import { RELEASES } from './releases'
++
++/**
++ * Design versions from v13 on are one line: each is the one before plus its own changes (v14 = v13 + …, v16 = v15 + …).
++ * `lineOn(ui, from)` is true when the picked version is `from` or a later one of that line, and that version is released.
++ */
++const LINE: [number, boolean][] = [[13, RELEASES.uiV13], [14, RELEASES.uiV14], [15, RELEASES.uiV15], [16, RELEASES.uiV16]]
++export const lineOn = (ui: number, from: number): boolean => LINE.some(([id, on]) => id === ui && on && id >= from)
+diff --git a/src/versions/releases.ts b/src/versions/releases.ts
+index 6c7dfb3..4889982 100644
+--- a/src/versions/releases.ts
++++ b/src/versions/releases.ts
+@@ -92,6 +92,8 @@ export const RELEASES = {
+   uiV14: BUILD.environment !== 'production',
+   /** Design v15: v14 + guided journeys (a kickstart to the first StateFlip, milestones with insights from the check-ins, proactive coaching on Create, Progress and in chat, and journey events in click insights). Staging only until asked. */
+   uiV15: BUILD.environment !== 'production',
++  /** Design v16 (U371, J483): v15 + what the simulations found: the first question on Create, tonight's chapter within thumb reach, Skip at the bottom, a health card with taps, larger tap targets and plainer labels. Staging only until asked. */
++  uiV16: BUILD.environment !== 'production',
+   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
+   akpProposal2: true,
+   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
+diff --git a/src/versions/useUiVersion.ts b/src/versions/useUiVersion.ts
+index 8a18df6..58bff18 100644
+--- a/src/versions/useUiVersion.ts
++++ b/src/versions/useUiVersion.ts
+@@ -15,9 +15,9 @@ export function useUiVersion() {
+ 
+ /**
+  * True for the v9→v12 simplification branch (9, 10, 11, 12.1–12.4).
+- * Excludes v13, v14 (v13 + a new Progress) and v15 (v14 + guided journeys), which branch from v8 so v9–v12 overrides never leak into them.
++ * Excludes v13 and everything after it (v14, v15, v16 …), which branch from v8 so v9–v12 overrides never leak into them.
+  */
+-export const isV9Branch = (ui: number) => ui >= 9 && ui !== 13 && ui !== 14 && ui !== 15
++export const isV9Branch = (ui: number) => ui >= 9 && !(ui >= 13 && ui < 100)
+ 
+ /** Design v9 (and its descendants v10–v12) is on; false for v1–v8 and v13. */
+ export const useV9 = () => isV9Branch(useUiVersion()) && RELEASES.uiV9
+diff --git a/src/versions/v10.test.ts b/src/versions/v10.test.ts
+index 56dd033..f451ece 100644
+--- a/src/versions/v10.test.ts
++++ b/src/versions/v10.test.ts
+@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+ describe('design version 10', () => {
+   it('is offered on staging after v9 (v11 after it), behind RELEASES.uiV10, and not on production', () => {
+     expect(RELEASES.uiV10).toBe(true)
+-    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15])
++    expect(UI_VERSIONS.map((v) => v.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 121, 122, 123, 124, 13, 14, 15, 16])
+     expect(PRODUCTION_VERSIONS.some((v) => v.ui === 10)).toBe(false)
+   })
+ 
+diff --git a/src/versions/v8.test.ts b/src/versions/v8.test.ts
+index e92eb54..7ff6263 100644
+--- a/src/versions/v8.test.ts
++++ b/src/versions/v8.test.ts
+@@ -34,7 +34,7 @@ describe('design version 8', () => {
+       for (const part of selector.split(/,(?![^(]*\))/)) {
+         if (!/\.v8-/.test(part)) continue
+         // v9 inherits v8 (A93), v10 inherits v9 (U261), v11 inherits v10, v12 inherits v11, v13 branches off v8, and v14 is v13: widened with :is(), never to v1–v7.
+-        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'])")
++        expect(part).toContain(":root:is([data-ui-version='8'], [data-ui-version='9'], [data-ui-version='10'], [data-ui-version='11'], [data-ui-version='121'], [data-ui-version='122'], [data-ui-version='123'], [data-ui-version='124'], [data-ui-version='13'], [data-ui-version='14'], [data-ui-version='15'], [data-ui-version='16'])")
+       }
+     }
+   })
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 99b5388..f49b47c 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -867,6 +867,64 @@ export const UI_VERSIONS: UiVersion[] = [
+         },
+       ]
+     : []),
++  // v16 (U371, J483): v15 + what the simulations found. Staging only (RELEASES.uiV16); not in PRODUCTION_VERSIONS.
++  ...(RELEASES.uiV16
++    ? [
++        {
++          id: 16,
++          name: 'Version 16',
++          summary: 'Version 15 changed by what our simulations found: the first question right on Create, tonight’s chapter within thumb reach, Skip at the bottom, one health question with taps, larger tap targets and plainer labels.',
++          previews: [
++            {
++              key: 'v16-create-new',
++              screen: 'Create, nothing started',
++              before: '/versions/v16/before-create-new.webp',
++              after: '/versions/v16/create-new.webp',
++              caption: 'Simulated people passed over the “New here?” pill as if it were a banner. The first question is now on the page.',
++              changes: ['Four choices as a plain list', 'A tap answers question one', 'The feeling chips step aside'],
++            },
++            {
++              key: 'v16-create-tonight',
++              screen: 'Create, with a plan',
++              before: '/versions/v16/before-create-tonight.webp',
++              after: '/versions/v16/create-tonight.webp',
++              caption: 'Play sat at the top, the hardest place for one thumb (89 hard reaches in the app run). It is now docked at the bottom.',
++              changes: ['Play docked above the tabs', 'Shows the chapter number', 'The card keeps its words'],
++            },
++            {
++              key: 'v16-welcome',
++              screen: 'Welcome',
++              before: '/versions/v16/before-welcome.webp',
++              after: '/versions/v16/welcome.webp',
++              caption: 'Skip was top right: 27 hard reaches and 13 slips. It is now under the main button.',
++              changes: ['Skip for now at the bottom', '48px tall', 'The same on Start (Not now)'],
++            },
++            {
++              key: 'v16-health',
++              screen: 'Create, after chapter 1',
++              before: '/versions/v16/before-health.webp',
++              after: '/versions/v16/health.webp',
++              caption: 'Asked in chat, three of twenty people never answered the health question. Here it is four taps, once.',
++              changes: ['Tap what applies', 'None of these, or Rather not say', 'Kept as the health notes in Settings'],
++            },
++            {
++              key: 'v16-sessions',
++              screen: 'Sessions',
++              before: '/versions/v16/before-sessions.webp',
++              after: '/versions/v16/sessions.webp',
++              caption: 'Small targets and one-word labels made people slip and hesitate.',
++              changes: ['Made by me, Played by me', 'Chips 44px tall', 'Small buttons get a 44px hit area'],
++            },
++          ],
++          changes: [
++            { group: 'Create', items: ['Before a plan: the first question (Sleep better, Feel less stressed, Worry less, Lift a low mood) is a list on the page; a tap goes straight to the second question.', 'With a plan, on a phone: Play is docked above the tabs with the chapter number; it steps aside while you type.', 'After your first chapter: one card asks, with taps, if there is anything to work around. Asked once.'] },
++            { group: 'Start and Welcome', items: ['Skip for now and Not now sit at the bottom on a phone.', 'The plan says what a chapter is: one short session you listen to.'] },
++            { group: 'Everywhere on a phone', items: ['Chips are 44px tall; small round buttons keep their look and get a 44px hit area.', 'Sessions: Made by me and Played by me.'] },
++            { group: 'Good to know', items: ['Every change comes from a simulation finding, listed in docs/design/v16-simulation-insights.md.', 'The findings are from simulated people, not real users.', 'Everything else is Version 15. Staging only.'] },
++          ],
++        },
++      ]
++    : []),
+ ]
+ 
+ const KEY = 'aurelia.ui.version'
