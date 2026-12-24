@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Design v17 reasons PDF (J488)
+
+- Documents only, on `web_app` and `admin_cms`: `docs/reports/v17-design/`. No app code changed.
+
 ### 2026-12-24 — Design v17: the player and the chat (U375, J487)
 
 - `web_app` and `admin_cms`, staging only (v17). v1 to v16 and production are unchanged. Not on `mobile_app`.

@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J487** · updated 23 Dec 2026
+**Covers up to J488** · updated 23 Dec 2026
 
+- **J488 (v17 reasons PDF):** `docs/reports/v17-design/build-pdf.mjs` fails on overflow; its pictures are captures of the built app with the staging bar cut off. When capturing a "before" chat on v16, a Daily check-in sheet opens over it: close it first. A caption must describe what the picture beside it shows.
 - **J487 / U375 (v17 player and chat):** `PlayerPage` picks `PlayerV17`, then `PlayerV15`, then the classic one. The chat is restyled only through `data-chat-*` hooks and CSS scoped to v17 (a test checks the scope), because its components are shared by every version and by the Simulation Board’s phone. A dark player is an existing exception (v15’s was coloured); it is not a dark theme.
 - **J486 / U374 (v17, other screens):** `ProgressV13` mounts `JourneyHomeV17` and `ProfilePage` returns `MeV17` for your own profile; `OnboardingPage` skips its questions on v17 (Tonight asks). Journey and Tonight load lazily: a screenshot taken under three seconds can be blank and is not a bug. A test that reads preview pictures must run after they are written.
 - **J485 / U373 (v17 look):** design for the person, stated in the audit §7: little energy, one hand, in bed, may feel judged. So: one light to tap (`.v17-light`, breathing 10s; global reduced-motion stops it and the caption changes), words by the hour (`src/v17/tonight.ts`), no counts or praise on the home. The brand is light only: no dark theme without a brand decision. `.u-page` adds 30px on top below `lg`; a full-bleed page pulls it back with `-mt-[30px]`.
