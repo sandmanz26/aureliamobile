@@ -197,6 +197,7 @@ days, a crisis line in three places, a library recording to its end, offline, re
 | R27 | The words said "out" while the light breathed in | – (found in this build) | The words stay still; a small In / Out follows the light |
 | R28 | Pausing moved the light | The buttons pushed it up | Their space is always there |
 | R29 | A library recording | Looped for ever too | Plays once: Done, or Play again |
+| R30 | One tap to play | True on sleep and low mood, false on stress and worry: the file was set twice and the play was cancelled. The walk had used only sleep | The file is set once, before play; tested on all four plans |
 
 **Still weak**
 - The bed under the words is a 20-second loop. Ten minutes of it has not been listened to by anyone.
