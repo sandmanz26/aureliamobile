@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Proposal: hire a backend developer or use the mini backend (J493)
+
+- Documents only, on `web_app` and `admin_cms`: `docs/reports/backend-options/`. No app code; nothing changes on staging, production or `mobile_app`.
+
 ### 2026-12-24 — Coach chat artifact: the 10th’s coach on brain v4 (U377, J491)
 
 - `web_app` and `admin_cms`: files under `docs/prototypes/` and one test setting. No app code; nothing changes on staging or production. The artifact itself is updated at the same private link. Not on `mobile_app`.
