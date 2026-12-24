@@ -1,0 +1,462 @@
+diff --git a/docs/design/v17-ux-audit.md b/docs/design/v17-ux-audit.md
+index 215ee8d..006d07b 100644
+--- a/docs/design/v17-ux-audit.md
++++ b/docs/design/v17-ux-audit.md
+@@ -68,3 +68,26 @@ Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is
+ 
+ Measured on the new home: actions and words in view, and type sizes (section 1 gives the baseline). Whether people
+ start and return more often needs real users; no claim is made here.
++
++## 7. Who it is for, and what that decides (J485)
++
++The person opening Aurelia is not browsing. They are lying awake, wound up or low; often in bed, in a dim room, with one
++hand; with little energy to read, compare or decide; sometimes ashamed of how they feel. Each visual decision in v17
++answers one of those facts. This is design reasoning, not research with real users.
++
++| The person | What the screen does |
++| --- | --- |
++| Has little energy to read or choose | One sentence, one action. 34px light headings, 17px body, never under 14px. Four choices at most, each with an icon |
++| Is tense or cannot sleep | One warm light that breathes slowly: four seconds in, six out, about six breaths a minute. It gives the eyes a place to rest before anything is asked |
++| Holds the phone in one hand | The light is 184px wide in the middle of the screen; every other target is 44px or more and in the lower half |
++| May feel judged | No counts, streaks, ranks or praise on the home. "There is no wrong answer." "Not up to it tonight?" is always offered |
++| May be awake at 3am | The greeting follows the hour. Before 5am it says "Still awake. That is okay." |
++| May be in a bad place | "Need someone now?" is in the same corner on every state, one tap, no sign-in |
++| Is sensitive to glare and movement | Warm paper (#FBF7F0 to #F6EFE4) with no pure white field; nothing moves but the light; it stands still when the device asks for reduced motion |
++| Needs to trust it | No sample history and no invented numbers on the home |
++
++**Kept on purpose.** The brand is light only (one Figma mode), so there is no dark evening theme. A dimmer evening
++palette for use in bed is a brand decision, listed as an open question, not built.
++
++**Checked.** Body and secondary text on the paper: at least 4.5 to 1. The light is a real button with a name that
++includes the chapter. With reduced motion the caption says "Tap the light to begin", not "Breathe with the light".
+diff --git a/src/components/ui/TabBar.tsx b/src/components/ui/TabBar.tsx
+index 8187821..32bb6c4 100644
+--- a/src/components/ui/TabBar.tsx
++++ b/src/components/ui/TabBar.tsx
+@@ -68,7 +68,7 @@ export function TabBar() {
+       {createPortal(
+         <nav
+           aria-label="Main"
+-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-surface-default/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
++          className={`fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden ${v17 ? 'bg-[#F6EFE4]/95' : 'border-t border-border-subtle bg-surface-default/95'}`}
+         >
+           <ul className={`mx-auto grid h-64 max-w-[480px] ${v17 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+             {tabs.map((tab) => {
+@@ -85,6 +85,8 @@ export function TabBar() {
+                   >
+                     <span className={on ? (v17 ? 'text-[#2B1A0B]' : 'text-[#FF881B]') : 'text-icon-default'}>{tab.icon(on)}</span>
+                     {tab.label}
++                    {/* v17 (J485): the place you are in is marked by a small warm dot, not by colour alone. */}
++                    {v17 && on && <span aria-hidden="true" className="absolute bottom-6 size-4 rounded-full bg-[#F2B705]" />}
+                     {tab.id === 'me' && unread && (
+                       <span aria-label="Unread notifications" className="absolute right-[calc(50%-16px)] top-10 size-8 rounded-full bg-[#E5484D]" />
+                     )}
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 2acc3c4..c844023 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -525,6 +525,90 @@
+     max-width: 480px;
+   }
+ }
++/* v17 (J485): one paper for the whole app, so moving between tabs does not change the room. */
++:root[data-ui-version='17'] #root .bg-background-default {
++  background-color: #f8f2e8;
++}
++/* v17 (J485): Tonight. A calm room and one warm light that breathes: four seconds in, six out. */
++.v17-room {
++  background:
++    radial-gradient(120% 55% at 50% 58%, rgba(255, 214, 120, 0.2) 0%, rgba(255, 214, 120, 0) 70%),
++    linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
++}
++.v17-light {
++  position: relative;
++  display: flex;
++  flex-shrink: 0;
++  align-items: center;
++  justify-content: center;
++  border-radius: 9999px;
++}
++.v17-light-lg {
++  width: min(46vw, 184px);
++  height: min(46vw, 184px);
++}
++.v17-light-sm {
++  width: 48px;
++  height: 48px;
++}
++.v17-light-core {
++  position: relative;
++  display: flex;
++  width: 62%;
++  height: 62%;
++  align-items: center;
++  justify-content: center;
++  border-radius: 9999px;
++  color: #2b1a0b;
++  background: radial-gradient(circle at 34% 30%, #fff3c4 0%, #ffd95e 34%, #f2b705 68%, #ff9a2e 100%);
++  box-shadow:
++    0 10px 30px rgba(242, 150, 5, 0.35),
++    inset 0 -6px 14px rgba(255, 136, 27, 0.28);
++  animation: v17-breathe 10s ease-in-out infinite;
++}
++.v17-light-core > svg {
++  margin-left: 4px;
++}
++.v17-light-ring {
++  position: absolute;
++  inset: 8%;
++  border-radius: 9999px;
++  background: radial-gradient(circle, rgba(255, 206, 92, 0.34) 0%, rgba(255, 206, 92, 0.12) 60%, rgba(255, 206, 92, 0) 72%);
++  animation: v17-halo 10s ease-in-out infinite;
++}
++.v17-light-ring-2 {
++  inset: -6%;
++  background: radial-gradient(circle, rgba(255, 220, 140, 0.2) 0%, rgba(255, 220, 140, 0.07) 62%, rgba(255, 220, 140, 0) 72%);
++  animation-delay: 0.6s;
++}
++button.v17-light:focus-visible {
++  outline: 3px solid #2b1a0b;
++  outline-offset: 6px;
++}
++button.v17-light:active .v17-light-core {
++  filter: brightness(0.96);
++}
++@keyframes v17-breathe {
++  0%,
++  100% {
++    transform: scale(0.94);
++  }
++  40% {
++    transform: scale(1.06);
++  }
++}
++@keyframes v17-halo {
++  0%,
++  100% {
++    transform: scale(0.9);
++    opacity: 0.7;
++  }
++  40% {
++    transform: scale(1.1);
++    opacity: 1;
++  }
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17']) .u-ask-fab,
+   :root:is([data-ui-version='15'], [data-ui-version='16'], [data-ui-version='17']) .u-ask-fab-pill,
+diff --git a/src/v17/TonightV17.tsx b/src/v17/TonightV17.tsx
+index 3a57614..5a10ddb 100644
+--- a/src/v17/TonightV17.tsx
++++ b/src/v17/TonightV17.tsx
+@@ -1,24 +1,32 @@
+-import { ArrowUp, ChevronRight, Play } from 'lucide-react'
++import { ArrowUp, ChevronRight, HeartPulse, Moon, Play, Sun, Wind, type LucideIcon } from 'lucide-react'
+ import { useEffect, useState, type FormEvent } from 'react'
+ import { Link, useNavigate } from 'react-router-dom'
+ import { PageMeta } from '../components/PageMeta'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
++import { buildChatStateUrl } from '../v13/chatParams'
+ import { JourneyMomentV15 } from '../v15/JourneyV15'
+-import { KICK_FLIPS, flipName } from '../v15/kickstart'
++import { KICK_FLIPS } from '../v15/kickstart'
+ import { NextMilestoneLine } from '../v15/MilestonePathV15'
+ import { applySampleFromSearch, logEvent } from '../v15/store'
+ import { useCoachAction } from '../v15/useCoachAction'
+ import { useJourneyV15 } from '../v15/useJourneyV15'
+ import { HealthCardV16 } from '../v16/JourneyV16'
++import { LIGHTER_ASK, greeting, lightCaption } from './tonight'
+ 
+ /**
+- * Design v17 (J484): Tonight, the home. One sentence for where you are and one action in thumb reach; before a plan,
+- * the first question. No hero, no sample history, no floating ask: asking is the field above the action.
+- * Findings A1 to A3, A6 and A8 to A11 in docs/design/v17-ux-audit.md. Four type sizes: 13, 16, 20 and 32.
++ * Design v17: Tonight, the home (J484; the look in J485).
++ *
++ * Who it is for: someone lying awake, wound up or low, often in bed, often with one hand, with little energy to read or
++ * choose. So the screen is a calm room with one warm light. The light is the brand's own sun; it breathes slowly
++ * (four seconds in, six out), which gives the eyes somewhere to rest, and it is the one thing to tap. Words are few,
++ * large and kind; nothing counts, ranks or scolds; help is always in the same corner; saying "not tonight" is offered.
++ * docs/design/v17-ux-audit.md, sections 2 and 7.
+  */
+-const GOLD = 'linear-gradient(135deg, #FFE682 0%, #F2B705 55%, #FF881B 100%)'
+ const INK = 'text-[#2B1A0B]'
+ const SOFT = 'text-[#6B5A49]'
++const ICONS: Record<string, LucideIcon> = { sleep: Moon, stress: Wind, worry: HeartPulse, mood: Sun }
++
++const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ 
+ function Ask({ placeholder }: { placeholder: string }) {
+   const navigate = useNavigate()
+@@ -28,19 +36,34 @@ function Ask({ placeholder }: { placeholder: string }) {
+     if (text.trim()) navigate('/chat', { state: { ask: text.trim() } })
+   }
+   return (
+-    <form role="search" aria-label="Ask Aurelia" onSubmit={send} className="flex h-52 items-center gap-8 rounded-full border border-[#E6DCCD] bg-white pl-18 pr-6">
+-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="send" className={`min-w-0 flex-1 bg-transparent text-[16px] leading-[24px] outline-none placeholder:text-[#8C7B69] ${INK}`} />
+-      <button type="submit" aria-label="Send" disabled={!text.trim()} className="u-press flex size-40 shrink-0 items-center justify-center rounded-full bg-[#2B1A0B] text-white disabled:bg-[#EDE6DB] disabled:text-[#8C7B69]">
++    <form role="search" aria-label="Ask Aurelia" onSubmit={send} className="flex h-56 items-center gap-8 rounded-full border border-[#E9DECC] bg-white/80 pl-20 pr-8">
++      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="send" className={`min-w-0 flex-1 bg-transparent text-[17px] leading-[26px] outline-none placeholder:text-[#75644F] ${INK}`} />
++      <button type="submit" aria-label="Send" disabled={!text.trim()} className="u-press flex size-40 shrink-0 items-center justify-center rounded-full bg-[#2B1A0B] text-white disabled:bg-[#EFE7DA] disabled:text-[#8C7B69]">
+         <ArrowUp size={18} aria-hidden="true" />
+       </button>
+     </form>
+   )
+ }
+ 
++/** The light. As a button it is the one action; without `onPress` it is company beside the first question. */
++function Light({ size, label, onPress, icon }: { size: 'lg' | 'sm'; label?: string; onPress?: () => void; icon?: 'play' | 'next' }) {
++  const core = <span className="v17-light-core" aria-hidden="true">{icon === 'play' ? <Play size={30} fill="currentColor" strokeWidth={0} /> : icon === 'next' ? <ChevronRight size={32} /> : null}</span>
++  const rings = <><span className="v17-light-ring v17-light-ring-2" aria-hidden="true" /><span className="v17-light-ring" aria-hidden="true" /></>
++  if (!onPress) return <span className={`v17-light v17-light-${size}`} aria-hidden="true">{rings}{core}</span>
++  return (
++    <button type="button" data-v17-primary={icon === 'play' ? 'play' : 'next'} aria-label={label} onClick={onPress} className={`v17-light v17-light-${size} u-press`}>
++      {rings}
++      {core}
++    </button>
++  )
++}
++
+ export default function TonightV17() {
+   const [, setTick] = useState(0)
+   // A review sample in the address (`?journey=tonight`) loads before the first read.
+   useState(() => applySampleFromSearch(window.location.search))
++  const [hello] = useState(() => greeting(new Date().getHours()))
++  const [still] = useState(reducedMotion)
+   const j = useJourneyV15()
+   const act = useCoachAction(j)
+   const navigate = useNavigate()
+@@ -50,77 +73,88 @@ export default function TonightV17() {
+   }, [j.coach.kind])
+   const n = flip ? Math.min((j.progress?.done ?? 0) + 1, flip.shape.chapters) : 0
+   const play = j.coach.action.to === 'play'
++  const go = () => {
++    logEvent('coach.tap', { c: j.coach.kind, at: 'create' })
++    act(j.coach)
++  }
+ 
+   return (
+-    <div data-v17-tonight={flip ? 'plan' : 'new'} className="flex min-h-[calc(100dvh-var(--staging-bar,0px)-72px)] flex-col bg-[#FBF8F3] px-20 pb-16 pt-16 lg:mx-auto lg:min-h-0 lg:max-w-[560px] lg:rounded-24 lg:px-32 lg:py-32">
++    <div data-v17-tonight={flip ? 'plan' : 'new'} className="v17-room -mt-[30px] flex min-h-[calc(100dvh-var(--staging-bar,0px)-72px)] flex-col px-24 pb-8 pt-[46px] lg:mx-auto lg:mt-24 lg:min-h-[640px] lg:max-w-[520px] lg:rounded-32 lg:px-40 lg:py-32">
+       <PageMeta title="Tonight" />
+       <header className="flex items-center justify-between">
+-        <AureliaLogo iconSize={28} markOnly />
+-        <Link to="/help-now" className={`u-tap text-[13px] leading-[18px] underline underline-offset-4 ${SOFT}`}>Need someone now?</Link>
++        <AureliaLogo iconSize={26} markOnly />
++        <Link to="/help-now" className={`u-tap text-[14px] leading-[20px] underline decoration-[#C9B79F] underline-offset-4 ${SOFT}`}>Need someone now?</Link>
+       </header>
+ 
+       {flip ? (
+         <>
+-          <section aria-labelledby="v17-title" className="mt-40">
+-            <p className={`text-[13px] font-semibold uppercase leading-[18px] tracking-[0.08em] ${SOFT}`}>{flipName(flip)} · Chapter {n} of {flip.shape.chapters}</p>
+-            <h1 id="v17-title" className={`mt-10 text-[32px] font-medium leading-[38px] tracking-[-0.02em] ${INK}`}>{j.coach.title}</h1>
+-            <p className={`mt-12 max-w-[34ch] text-[16px] leading-[24px] ${SOFT}`}>{j.coach.line}</p>
+-            {j.progress && <div className="mt-16"><NextMilestoneLine progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} /></div>}
++          <section aria-labelledby="v17-title" className="mt-32">
++            <p className={`text-[14px] leading-[20px] ${SOFT}`}>{hello}</p>
++            <h1 id="v17-title" className={`mt-8 text-[34px] font-light leading-[41px] tracking-[-0.02em] ${INK}`}>{j.coach.title}</h1>
++            <p className={`mt-12 max-w-[32ch] text-[17px] leading-[26px] ${SOFT}`}>{j.coach.line}</p>
+           </section>
+           <HealthCardV16 />
+-          <div className="mt-auto flex flex-col gap-10 pt-32">
++
++          <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
++            <Light size="lg" icon={play ? 'play' : 'next'} label={play ? `${j.coach.action.label}, chapter ${n} of ${flip.shape.chapters}` : j.coach.action.label} onPress={go} />
++            <p className={`mt-20 text-[20px] font-medium leading-[26px] ${INK}`}>{j.coach.action.label}</p>
++            <p className={`mt-4 text-[14px] leading-[20px] ${SOFT}`}>{play ? `Chapter ${n} of ${flip.shape.chapters}` : 'One step'}</p>
++            {play && <p data-v17-caption="" className={`mt-12 max-w-[26ch] text-[14px] leading-[20px] ${SOFT}`}>{lightCaption(still)}</p>}
++          </div>
++
++          {j.progress && <NextMilestoneLine progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
++          <div className="mt-8">
+             <Ask placeholder="Ask Aurelia anything" />
+-            <button
+-              type="button"
+-              data-v17-primary={j.coach.action.to}
+-              onClick={() => {
+-                logEvent('coach.tap', { c: j.coach.kind, at: 'create' })
+-                act(j.coach)
+-              }}
+-              className="u-press flex h-64 w-full items-center gap-14 rounded-full bg-[#2B1A0B] pl-10 pr-24 text-left text-white"
+-            >
+-              <span className="flex size-44 shrink-0 items-center justify-center rounded-full text-[#2B1A0B]" style={{ background: GOLD }}>
+-                {play ? <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <ChevronRight size={20} aria-hidden="true" />}
+-              </span>
+-              <span className="text-[20px] font-semibold leading-[26px]">{j.coach.action.label}</span>
+-            </button>
+           </div>
++          <nav aria-label="More" className={`mt-4 flex items-center justify-center gap-24 text-[14px] leading-[20px] ${SOFT}`}>
++            {play && (
++              <Link to={buildChatStateUrl({ state: 'empty', from: 'coach', ask: LIGHTER_ASK })} data-v17-lighter="" className="u-tap inline-flex min-h-[44px] items-center">Not up to it tonight?</Link>
++            )}
++            <Link to="/explore" className="u-tap inline-flex min-h-[44px] items-center">Library</Link>
++          </nav>
+         </>
+       ) : (
+         <>
+-          <section aria-labelledby="v17-title" className="mt-40">
+-            <p className={`text-[13px] font-semibold uppercase leading-[18px] tracking-[0.08em] ${SOFT}`}>Start here</p>
+-            <h1 id="v17-title" className={`mt-10 text-[32px] font-medium leading-[38px] tracking-[-0.02em] ${INK}`}>What would you like to change?</h1>
+-            <p className={`mt-12 text-[16px] leading-[24px] ${SOFT}`}>Pick one. One more question, then your first chapter.</p>
+-            <ul className="mt-24 flex flex-col gap-10">
+-              {KICK_FLIPS.map((k) => (
+-                <li key={k.id}>
+-                  <button
+-                    type="button"
+-                    data-v17-goal={k.id}
+-                    onClick={() => {
+-                      logEvent('coach.tap', { c: 'kickstart', at: 'create' })
+-                      navigate('/start', { state: { goal: k.id } })
+-                    }}
+-                    className={`u-press flex min-h-[60px] w-full items-center justify-between gap-12 rounded-16 border border-[#E6DCCD] bg-white px-18 text-left text-[16px] font-medium leading-[24px] ${INK}`}
+-                  >
+-                    {k.choice}
+-                    <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#8C7B69]" />
+-                  </button>
+-                </li>
+-              ))}
++          <section aria-labelledby="v17-title" className="mt-20">
++            <Light size="sm" />
++            <p className={`mt-14 text-[14px] leading-[20px] ${SOFT}`}>{hello}</p>
++            <h1 id="v17-title" className={`mt-8 text-[34px] font-light leading-[41px] tracking-[-0.02em] ${INK}`}>What would you like to change?</h1>
++            <p className={`mt-12 text-[17px] leading-[26px] ${SOFT}`}>Pick the one that is closest. There is no wrong answer.</p>
++            <ul className="mt-20 flex flex-col gap-8">
++              {KICK_FLIPS.map((k) => {
++                const Icon = ICONS[k.id] ?? Sun
++                return (
++                  <li key={k.id}>
++                    <button
++                      type="button"
++                      data-v17-goal={k.id}
++                      aria-label={k.choice}
++                      onClick={() => {
++                        logEvent('coach.tap', { c: 'kickstart', at: 'create' })
++                        navigate('/start', { state: { goal: k.id } })
++                      }}
++                      className="u-press flex min-h-[68px] w-full items-center gap-14 rounded-24 border border-[#EFE4D3] bg-white/80 px-16 text-left"
++                    >
++                      <span className="flex size-40 shrink-0 items-center justify-center rounded-full bg-[#FFF3D6] text-[#8A4B08]" aria-hidden="true"><Icon size={20} strokeWidth={1.6} /></span>
++                      <span className="min-w-0 flex-1">
++                        <span className={`block text-[17px] font-medium leading-[24px] ${INK}`}>{k.choice}</span>
++                        <span className={`block text-[14px] leading-[20px] ${SOFT}`}>Towards {k.good}</span>
++                      </span>
++                      <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#B8A68F]" />
++                    </button>
++                  </li>
++                )
++              })}
+             </ul>
+           </section>
+-          <div className="mt-auto pt-32">
++          <div className="mt-auto pt-16">
+             <Ask placeholder="Or say it in your own words" />
+           </div>
++          <nav aria-label="More" className={`mt-4 flex items-center justify-center gap-24 text-[14px] leading-[20px] ${SOFT}`}>
++            <Link to="/explore" className="u-tap inline-flex min-h-[44px] items-center">Library</Link>
++          </nav>
+         </>
+       )}
+-
+-      <nav aria-label="More" className={`mt-6 flex items-center justify-center gap-24 text-[13px] leading-[18px] ${SOFT}`}>
+-        <Link to="/explore" className="u-tap inline-flex min-h-[44px] items-center">Library</Link>
+-        <Link to="/sessions" className="u-tap inline-flex min-h-[44px] items-center">Made by me</Link>
+-      </nav>
+       <JourneyMomentV15 j={{ ...j, refresh: () => { j.refresh(); setTick((x) => x + 1) } }} />
+     </div>
+   )
+diff --git a/src/v17/tonight.ts b/src/v17/tonight.ts
+new file mode 100644
+index 0000000..cb4f246
+--- /dev/null
++++ b/src/v17/tonight.ts
+@@ -0,0 +1,16 @@
++/**
++ * Design v17 (J485): the words Tonight chooses by the hour. Written for someone who is tired, worried or low:
++ * no praise, no pressure, and being awake at 3am is met, not corrected.
++ */
++export function greeting(hour: number): string {
++  if (hour < 5) return 'Still awake. That is okay.'
++  if (hour < 12) return 'Good morning'
++  if (hour < 18) return 'Good afternoon'
++  return 'Good evening'
++}
++
++/** Under the light: what it is for. With reduced motion the light does not breathe, so the words do not say it does. */
++export const lightCaption = (still: boolean) => (still ? 'Tap the light to begin.' : 'Breathe with the light, or tap it to begin.')
++
++/** Written for the person, sent only when they press send. */
++export const LIGHTER_ASK = 'I am not up to tonight’s chapter. Is there something lighter?'
+diff --git a/src/v17/v17.test.tsx b/src/v17/v17.test.tsx
+index e48769d..4710586 100644
+--- a/src/v17/v17.test.tsx
++++ b/src/v17/v17.test.tsx
+@@ -9,6 +9,7 @@ import { applySample } from '../v15/store'
+ import { lineOn } from '../versions/inherits'
+ import { PRODUCTION_VERSIONS, UI_VERSIONS } from '../versions/versions'
+ import TonightV17 from './TonightV17'
++import { LIGHTER_ASK, greeting, lightCaption } from './tonight'
+ 
+ const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
+ const At = () => { const l = useLocation(); return <p data-testid="at">{l.pathname}:{JSON.stringify(l.state)}</p> }
+@@ -63,6 +64,19 @@ describe('design version 17 (J484)', () => {
+     expect(screen.getByTestId('at').textContent).toBe('/chat:{"ask":"my neck hurts at night"}')
+   })
+ 
++  it('the words fit the hour and the person: awake at 3am is met, not corrected; "not tonight" is offered', () => {
++    expect([3, 8, 14, 21].map(greeting)).toEqual(['Still awake. That is okay.', 'Good morning', 'Good afternoon', 'Good evening'])
++    expect(lightCaption(false)).toMatch(/Breathe with the light/)
++    expect(lightCaption(true)).not.toMatch(/Breathe/)
++    applySample('tonight')
++    show()
++    const lighter = screen.getByRole('link', { name: 'Not up to it tonight?' })
++    expect(decodeURIComponent(lighter.getAttribute('href')!.replace(/\+/g, ' '))).toContain(LIGHTER_ASK)
++    // The light is the one action, named for a screen reader with the chapter.
++    expect(document.querySelector('[data-v17-primary]')?.getAttribute('aria-label')).toMatch(/chapter \d+ of \d+/)
++    for (const w of ['streak', 'great job', 'well done', '!']) expect(document.querySelector('[data-v17-tonight]')!.textContent!.toLowerCase()).not.toContain(w)
++  })
++
+   it('help is always one tap away, and the library is a link, not a tab', () => {
+     show()
+     expect(screen.getByRole('link', { name: 'Need someone now?' }).getAttribute('href')).toBe('/help-now')
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index 8468d56..9494e0c 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -931,7 +931,7 @@ export const UI_VERSIONS: UiVersion[] = [
+         {
+           id: 17,
+           name: 'Version 17',
+-          summary: 'A free redesign after a UX audit: the home is Tonight, with one sentence for where you are and one action in thumb reach; three tabs (Tonight, Journey, Me); the library one link away; no floating buttons.',
++          summary: 'A free redesign after a UX audit, for someone who is tired, worried or low: the home is Tonight, a calm room with one warm light to tap; few, large, kind words; three tabs (Tonight, Journey, Me); help always in the same corner.',
+           previews: [
+             {
+               key: 'v17-tonight',
+@@ -939,7 +939,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v17/before-plan.webp',
+               after: '/versions/v17/plan.webp',
+               caption: 'The audit: 18 actions and 116 words on the first screen, and the plan was one card among eight blocks. Now one sentence and one Play.',
+-              changes: ['Where you are, in one sentence', 'Play at the bottom, in thumb reach', 'No hero, no sample history'],
++              changes: ['One warm light that breathes: tap it to play', 'Where you are, in one sentence', 'Not up to it tonight? is offered'],
+             },
+             {
+               key: 'v17-start',
+@@ -947,7 +947,7 @@ export const UI_VERSIONS: UiVersion[] = [
+               before: '/versions/v17/before-new.webp',
+               after: '/versions/v17/new.webp',
+               caption: 'The first tab was named for a feature (Create). It is now the first question, in the person’s words.',
+-              changes: ['What would you like to change?', 'Four choices, one tap each', 'Or say it in your own words'],
++              changes: ['Four choices with an icon each', 'There is no wrong answer', 'Or say it in your own words'],
+             },
+             {
+               key: 'v17-tabs',
+@@ -959,7 +959,7 @@ export const UI_VERSIONS: UiVersion[] = [
+             },
+           ],
+           changes: [
+-            { group: 'Tonight (the home)', items: ['With a plan: the plan’s name and chapter, one sentence from Aurelia, the next milestone, and one Play at the bottom.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Flat off-white paper, four type sizes, gold only on Play and on progress.'] },
++            { group: 'Tonight (the home)', items: ['With a plan: a greeting for the hour, one sentence from Aurelia, and one warm light to tap. It breathes slowly (four seconds in, six out) and stands still when the phone asks for less motion.', 'Not up to it tonight? opens the chat with a gentler request already written.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Warm paper across the app, light and large type, gold only for the light and for progress. No counts, ranks or praise on the home.'] },
+             { group: 'Navigation', items: ['Three tabs: Tonight, Journey (was Progress) and Me.', 'Discover is the Library, one link from Tonight. No floating ask button.'] },
+             { group: 'Good to know', items: ['A first cut: Journey, Me, the chat, the player and the Library keep their Version 16 screens; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
+           ],
