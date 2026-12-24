@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Interaksi, and a chat that does things (U383, J502)
+
+- `web_app` and `admin_cms`, staging only (`RELEASES.interactions`), design v18 only. Not on `mobile_app`.
+
 ### 2026-12-24 — Personas v3 and brain v5 (U382, J501)
 
 - `web_app` and `admin_cms`: simulation and research files and tests only; the app is unchanged.
