@@ -66,9 +66,11 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
   const flip = journey.flip!
   // Fixed while this screen is open: saving the answer must not turn chapter 3 into chapter 4 under it.
   const [set] = useState(() => {
-    const gentle = twoHard(journey.checkIns) || Number(params.get('min')) === LIGHT_MINUTES
+    // Minutes asked for today (Today's shorter one, or a number said in the chat) win over the plan's.
+    const asked = Math.min(30, Number(params.get('min')) || 0)
+    const gentle = asked >= 5 ? false : twoHard(journey.checkIns) || asked === LIGHT_MINUTES
     const done = journey.progress?.done ?? 0
-    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [] }
+    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : asked >= 5 ? asked : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [] }
   })
   const { chapter, practice, minutes } = set
   // `?land=feel` opens on the check-in, for review (like `?journey=` loads a sample).

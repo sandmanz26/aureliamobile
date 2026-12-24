@@ -107,6 +107,7 @@ const Simulation9dPage = lazy(() => import('./admin/pages/Simulation9dPage').the
 const Simulation9Page = lazy(() => import('./admin/pages/Simulation9Page').then((m) => ({ default: m.Simulation9Page })))
 const Simulation11Page = lazy(() => import('./admin/pages/Simulation11Page').then((m) => ({ default: m.Simulation11Page })))
 const Simulation10Page = lazy(() => import('./admin/pages/Simulation10Page').then((m) => ({ default: m.Simulation10Page })))
+const InteraksiPage = lazy(() => import('./admin/pages/InteraksiPage').then((m) => ({ default: m.InteraksiPage })))
 const SimulationPersonasPage = lazy(() => import('./admin/pages/SimulationPersonasPage').then((m) => ({ default: m.SimulationPersonasPage })))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
 const WellnessSimPage = lazy(() => import('./admin/pages/WellnessSimPage').then((m) => ({ default: m.WellnessSimPage })))
@@ -374,6 +375,7 @@ export default function App() {
             {RELEASES.simulationBoard && RELEASES.sim10 && <Route path="simulation/10" element={<Simulation10Page />} />}
             {RELEASES.simulationBoard && RELEASES.personaSheet && <Route path="simulation/personas" element={<SimulationPersonasPage />} />}
             {/* U344 (J451): app exploration preparation, its own page; same staging-only gate. */}
+            {RELEASES.interactions && <Route path="interaksi" element={<InteraksiPage />} />}
             {RELEASES.simulationBoard && <Route path="app-exploration" element={<AppExplorationPage />} />}
             {RELEASES.causalAiDoc && <Route path="causal-ai" element={<CausalAiPage />} />}
             {RELEASES.checkinPilot && <Route path="pilot" element={<AdminPilotPage />} />}

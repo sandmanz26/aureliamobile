@@ -10,6 +10,10 @@ import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
 import { askPlaceholderFor } from '../v14/askDock'
+import { answerTo, CHIPS, pick, SAMPLE_SESSION, type CardData, type Option } from '../interactions/registry'
+import { keepsChats, readCtx } from '../interactions/state'
+import { useInteractions } from '../interactions/useInteractions'
+import { riskToday } from '../v18/store'
 import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
@@ -102,10 +106,19 @@ const FlipPlanCardV10 = lazy(() => import('../v10/FlipPlanCardV10'))
 // v12 round six: the chat opens on the hour's photograph and three ways in with pictures.
 const ChatWelcomeV12 = lazy(() => import('../v12/ChatWelcomeV12'))
 
+// J502: the cards of the chat's interactions.
+const InThread = lazy(() => import('../interactions/InThread'))
+const Offers = lazy(() => import('../interactions/InThread').then((m) => ({ default: m.Offers })))
+const Returning = lazy(() => import('../interactions/InThread').then((m) => ({ default: m.Returning })))
+
 export function ChatPage() {
   const navigate = useNavigate()
   // v18 (J498): what is typed is read for risk before anything answers it.
   const helpFirst = useHelpFirst()
+  // v18 (J502): the chat does things, from one list (src/interactions/registry.ts).
+  const talk = useInteractions()
+  // On a day when something typed read as risk, people first: no chapter, no offers.
+  const quiet = talk && riskToday()
   const location = useLocation()
   // /chat/:slug is an existing session's conversation; bare /chat is a new one.
   const { slug } = useParams()
@@ -739,7 +752,7 @@ export function ChatPage() {
     const built = sessionSlug ? versions.length > 1 : versions.length > 0
     const made = built ? madeLabel(findSession(draft.slug), sessionNameOf(draft.title)) : null
     const record = chatRecordFrom(messages, made, sessionSlug, built ? draft.slug : sessionSlug)
-    if (record) recordRecentChat(record)
+    if (record && keepsChats()) recordRecentChat(record)
   }, [v13, messages, versions, draft, sessionSlug])
 
   /**
@@ -861,7 +874,9 @@ export function ChatPage() {
    * *that part*: the answer names it, so the change is visibly scoped rather
    * than read as being about the whole session.
    */
-  function answerFor(text: string, current: Message[], answering?: Message['replyTo']): Message {
+  function answerFor(text: string, current: Message[], answering?: Message['replyTo'], option?: Option): Message {
+    const did = talk ? answerTo(text, readCtx(), option?.run) : null
+    if (did) return { id: nextMessageId(), from: 'aurelia', at: Date.now(), text: did.text, interaction: { id: did.id, data: { ...did.data, ...option?.data } } }
     const said = replyTo(text)
     // v4: a first message the rules do not recognise is still a request for a
     // first session. "I've noted that for the next revision" answered a person
@@ -874,7 +889,7 @@ export function ChatPage() {
     // Never both: the deck is a proposal, and the prompts exist precisely
     // because there is nothing to propose yet.
     const hands = !reply.prompts && !proposed && (reply.proposes || current.length <= 3)
-    const scoped = answering?.from === 'aurelia' ? `Just that part — ${lowerFirst(reply.text)}` : reply.text
+    const scoped = answering?.from === 'aurelia' ? `Just that part — ${lowerFirst(reply.text)}` : !talk ? reply.text : current.some((m) => m.build) ? `${reply.text}\n\n${SAMPLE_SESSION}` : SAMPLE_SESSION
     return {
       id: nextMessageId(),
       from: 'aurelia',
@@ -889,10 +904,10 @@ export function ChatPage() {
    * Sends, then walks the message through sending → sent → read and brings back
    * a reply — the rhythm a chat app has, rather than a bubble that just appears.
    */
-  function pushUserMessage(message: Omit<Message, 'id' | 'at' | 'status'>) {
+  function pushUserMessage(message: Omit<Message, 'id' | 'at' | 'status'>, option?: Option) {
     const id = nextMessageId()
-    // The daily check-in waits for this (U245).
-    markMessageSent()
+    // The daily check-in waits for this (U245). Not on v18 (J502): its sheet dropped over the card someone had just asked for.
+    if (!talk) markMessageSent()
     setMessages((current) => [...current, { ...message, id, at: Date.now(), status: 'sending' }])
 
     const setStatus = (status: Status) =>
@@ -919,10 +934,10 @@ export function ChatPage() {
       // Outside the updater below, and that is not a style choice: an updater
       // is expected to be pure and React runs it twice to check, so a build
       // started from inside one records the version twice.
-      const made = reply.changes && stateRef.current === 'ready' ? build(message.text) : undefined
+      const made = reply.changes && stateRef.current === 'ready' && (!talk || (!option && pick(message.text).id === 'session')) ? build(message.text) : undefined
       setMessages((current) => [
         ...current,
-        { ...answerFor(message.text, current, message.replyTo), ...(made ? { build: made } : {}) },
+        { ...answerFor(option?.about ?? message.text, current, message.replyTo, option), ...(made ? { build: made } : {}) },
       ])
     }, 2400)
   }
@@ -931,6 +946,13 @@ export function ChatPage() {
     if (helpFirst(text)) return
     pushUserMessage({ from: 'user', text })
   }
+
+  /** A tap on a card: said out loud in the thread, then done. */
+  function runOption(option: Option) {
+    if (!typing) pushUserMessage({ from: 'user', text: option.label }, option)
+  }
+  const [keepData] = useState(() => (id: number, d: Partial<CardData>) =>
+    setMessages((current) => current.map((m) => (m.id === id && m.interaction ? { ...m, interaction: { ...m.interaction, data: { ...m.interaction.data, ...d } } } : m))))
 
   /** What the composer sends: a typed line, carrying the reply if one is open. */
   function sendTyped(text: string) {
@@ -979,7 +1001,7 @@ export function ChatPage() {
     (basisParts.length > 1 ? `${basisParts.slice(0, -1).join(', ')} and ${basisParts[basisParts.length - 1]}` : basisParts[0]) + '.'
   // v4: none of the chips undoes a choice made in onboarding (J039 F2) — no
   // "Make it longer" for someone who picked 20 minutes.
-  const suggestions = v4 && answers ? suggestionsFor(answers) : SUGGESTIONS
+  const suggestions = talk && !messages.some((m) => m.build) ? CHIPS : v4 && answers ? suggestionsFor(answers) : SUGGESTIONS
   const canApply = sessionState === 'idle' || sessionState === 'updating'
 
   /**
@@ -1045,7 +1067,11 @@ export function ChatPage() {
   )
 
   return (
-    <div data-chat-page="" className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+    <div
+      data-chat-page=""
+      /* v18 (J502): the frame's 30px above pushed the composer off the bottom of the screen. */
+      className={`flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default ${talk ? 'max-lg:-mt-[30px]' : ''}`}
+    >
       <PageMeta title="Aurelia Chat" />
       {summaryOpen && (
         <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />
@@ -1133,12 +1159,14 @@ export function ChatPage() {
             </Suspense>
           )}
           {empty && !v12 && !coachOn && (!proactive || proactive.state === 'dismissed') && <EmptyThread name="Adam" />}
-          {coachOn && (
+          {coachOn && !quiet && (
             <Suspense fallback={null}>
               <CoachOpenerV15 onReply={sendTyped} />
             </Suspense>
           )}
-          {empty && v13 && <ChatDummyMusicStripV13 />}
+          {talk && <Suspense fallback={null}><Returning /></Suspense>}
+          {empty && talk && !quiet && <Suspense fallback={null}><Offers onSay={sendMessage} /></Suspense>}
+          {empty && v13 && !talk && <ChatDummyMusicStripV13 />}
           {empty && proactiveMessage}
 
           {!empty && (
@@ -1188,13 +1216,13 @@ export function ChatPage() {
                 onReply={limited || listening ? undefined : (m) => setReplyTarget(m)}
                 onJumpTo={jumpTo}
                 flash={flashId === message.id}
-                after={v3 && message.build ? buildCard(message.build) : undefined}
+                after={v3 && message.build ? buildCard(message.build) : talk && message.interaction ? <Suspense fallback={null}><InThread message={message} onData={keepData} onRun={runOption} /></Suspense> : undefined}
               />
             )
           })}
 
           {/* v10 (U261): the person's latest words, matched to a plan in plain words. */}
-          {v10 && lastBrief && (
+          {v10 && !talk && lastBrief && (
             <Suspense fallback={null}>
               <FlipPlanCardV10 brief={lastBrief} />
             </Suspense>
@@ -1262,7 +1290,7 @@ export function ChatPage() {
             {/* Not while paused: applying changes starts a build, which is the
                 one thing the limit exists to stop. Leaving it live would make
                 the notice a suggestion rather than a limit. */}
-            {!empty && !limited && applied.length > 0 && showRecommendations && canApply && (
+            {!empty && !limited && applied.length > 0 && showRecommendations && canApply && (!talk || proposed) && !quiet && (
               // The one chip in this row with its own gradient hairline — it's
               // the primary action among suggestions, same brand gradient as
               // the recommendation cards (#FF881B -> #FFE682).
@@ -1285,9 +1313,10 @@ export function ChatPage() {
                 {sessionState === 'updating' ? 'Updating..' : `Apply new changes (${applied.length})`}
               </button>
             )}
-            {empty && !limited && !v12 && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
+            {empty && !limited && !v12 && !talk && <EmptyThreadPrompts prompts={OPENERS} onPrompt={sendMessage} />}
             {!empty &&
               !limited &&
+              !quiet &&
               suggestions.map((suggestion) => (
                 <button
                   key={suggestion}
@@ -1295,7 +1324,7 @@ export function ChatPage() {
                   onClick={() => sendMessage(suggestion)}
                   className="text-style-label flex h-40 shrink-0 items-center gap-6 whitespace-nowrap rounded-12 border border-border-subtle bg-surface-default px-14 text-text-primary"
                 >
-                  <WandSparkles size={13} />
+                  {!talk && <WandSparkles size={13} />}
                   {suggestion}
                 </button>
               ))}
@@ -1320,8 +1349,8 @@ export function ChatPage() {
               text/secondary. A disclaimer set smaller than the smallest thing
               around it reads as fine print somebody hopes you will skip. */}
           <p className="px-20 text-center text-[12px] font-light leading-[19px] text-[#9D9D9D]">
-            {v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
-            {v10 && (
+            {talk ? 'Answered by set rules, which can be wrong.' : v9 ? 'Aurelia can make mistakes.' : 'Aurelia AI can make mistakes. Check important info.'}
+            {(v10 || talk) && (
               <>
                 {' '}
                 <Link to="/help-now" className="u-tap text-text-secondary underline underline-offset-2">

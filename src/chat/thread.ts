@@ -2,6 +2,7 @@ import orb432hz from '../assets/orb-432hz.png'
 import orbIncreaseYellow from '../assets/orb-increase-yellow.png'
 import orbLessMovement from '../assets/orb-less-movement.png'
 import type { Recommendation } from '../components/chat/RecommendationCard'
+import type { CardData, Id } from '../interactions/registry'
 import type { SessionRecord } from '../lib/sessions'
 import { totalMinutes } from '../lib/sessions'
 
@@ -52,6 +53,8 @@ export interface Message {
    * itself.
    */
   build?: { versionId: string; label: string; slug: string }
+  /** J502: the interaction this answer is, with what was done on its card, so it survives leaving the chat. */
+  interaction?: { id: Id; data: CardData }
 }
 
 /** The thread opens mid-conversation, so the first messages are backdated. */

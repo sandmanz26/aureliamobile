@@ -98,6 +98,8 @@ export const RELEASES = {
   uiV17: BUILD.environment !== 'production',
   /** Design v18 (U376, J489): built on v15 after an audit of v15 alone: a living light, motion with meaning, gentle sound made in the browser, and the plan's own moments (the plan reveal, the check-in, the milestone) as interactions. Staging only until asked. */
   uiV18: BUILD.environment !== 'production',
+  /** The chat's interactions and Admin → Interaksi (U383, J502): practices, pages, messages, reminders and more, by rule, in the chat of design v18. Staging only until asked. */
+  interactions: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */
