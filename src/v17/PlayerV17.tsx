@@ -2,6 +2,7 @@ import { MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
+import { PLAYER_KEYS_HINT, usePlayerKeys } from '../desktop/usePlayerKeys'
 import { PageMeta } from '../components/PageMeta'
 import { Scrubber } from '../components/ui/Scrubber'
 import { ShareSheet } from '../components/ui/ShareSheet'
@@ -52,6 +53,8 @@ export function PlayerV17() {
     })
   }, [session, version, named, load, location.pathname, location.search])
   const closeAsk = useCallback(() => setAskOpen(false), [])
+
+  usePlayerKeys({ onSpace: toggle, onEscape: () => leave() })
 
   if (!session) return <Navigate to="/home" replace />
 
@@ -129,6 +132,7 @@ export function PlayerV17() {
               <button type="button" onClick={leave} className="u-press min-h-[44px] px-16 text-[14px] text-[#CDBFAE]">Leave without finishing</button>
             </div>
           )}
+          <p data-desk-keys="" className="hidden">{PLAYER_KEYS_HINT}</p>
         </section>
       </div>
 

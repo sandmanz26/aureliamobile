@@ -117,7 +117,7 @@ export function ProfilePage() {
   const tabSessions = tab === 'sessions' ? person.sessions : person.sessions.filter(isRecreated)
 
   return (
-    <div className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
+    <div data-desk={me ? 'me' : undefined} className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
       <PageMeta title={me ? 'Me' : own ? 'Profile' : person.name} />
       <header className="u-sticky-top flex items-center justify-between">
         <div className="flex min-w-0 items-center gap-12">
