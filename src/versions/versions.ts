@@ -1009,7 +1009,7 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v18/before-today.webp',
               after: '/versions/v18/today.webp',
               caption: 'The audit of Version 15: the plan was one card at the top of a page 1,797px long. Now the page is what Aurelia says, one light to tap, and the plan as a road. 880px, one screen.',
-              changes: ['A light that breathes and answers a tap', 'Breathe first: one slow minute', 'The plan as a road, tonight in view'],
+              changes: ['One tap and it plays', 'The title answers how last time was', 'A shorter one, three minutes, always there'],
             },
             {
               key: 'v18-breathe',
@@ -1033,7 +1033,15 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v18/before-plan.webp',
               after: '/versions/v18/plan.webp',
               caption: 'The same plan. In Version 15 it appeared as a list; here it is put together in front of you: five lights come on, one note each.',
-              changes: ['What it takes, as three plain facts', 'Tap a light to read it', 'Miss a night and nothing is lost'],
+              changes: ['What it takes, as three plain facts', 'Tap a light to read it', 'Your first practice, named'],
+            },
+            {
+              key: 'v18-health',
+              screen: 'One health question',
+              before: '/versions/v18/before-plan.webp',
+              after: '/versions/v18/health.webp',
+              caption: 'New. Version 15 never asked. One question, once, and what they say rules practices out. Not answering means only practices that suit everyone.',
+              changes: ['Asthma or heart: no paced breathing', 'Rather not say is allowed', 'It stays on this phone'],
             },
             {
               key: 'v18-player',
@@ -1041,7 +1049,7 @@ export const UI_VERSIONS: UiVersion[] = [
               before: '/versions/v18/before-player.webp',
               after: '/versions/v18/player.webp',
               caption: 'Listened to lying down, eyes mostly closed. Dusk instead of a photograph, a small clock, and one sun that is Play and Pause.',
-              changes: ['The sun breathes while a chapter plays', 'Finish and say how it felt', 'No large countdown to watch'],
+              changes: ['A guided practice, as long as you chose', 'It ends by itself', 'Close it and carry on later'],
             },
             {
               key: 'v18-feel',
@@ -1077,9 +1085,10 @@ export const UI_VERSIONS: UiVersion[] = [
             },
           ],
           changes: [
-            { group: 'Today (the home)', items: ['What Aurelia says now, and one light to tap. The light breathes (four seconds in, six out), answers a tap with a ring of light, rests when tonight is done and is softer after nights away.', 'Breathe for a minute first: six slow breaths led by the light and a soft tone. Stop at any time.', 'The plan as a road: a dot for each chapter, a light at each milestone, tonight in view.', 'Not up to it tonight? and Need someone now? are always there.'] },
-            { group: 'Start', items: ['The same two questions as a short conversation: your answer lights up, then the next question slides in.', 'Minutes as three suns of growing size.', 'The plan is put together in front of you: five lights come on, one note each. Tap a light to read it.'] },
-            { group: 'Player', items: ['Dusk: warm and dim, no photograph. The sun is Play and Pause and breathes while a chapter plays.', 'New: the chapter lands where it was played. How do you feel now? on one scale the sun answers, then what the chapter did, then Rest well.', 'A hard night is thanked, counted and offered help. Nothing is graded.'] },
+            { group: 'Today (the home)', items: ['What Aurelia says answers how last time was: after two hard nights the next one is three minutes and says so.', 'One tap on the light and the chapter plays. Under it: which practice, how long. A shorter one is always there.', 'A chapter you slept through is asked about once, the next day.', 'The plan as a road: a dot for each chapter, a light at each milestone.'] },
+            { group: 'Start', items: ['Three short questions: what to change, how many minutes, anything to work around. An answer lights up before the next one slides in.', 'The plan is put together in front of you: five lights come on, one note each.'] },
+            { group: 'Player', items: ['A chapter is a guided practice, line by line, exactly as long as the minutes you chose. It ends by itself, fades out and asks how you feel. (Until 24 December it looped a 20-second recording and never ended.)', 'Eight practices from the AI brain, without breath holds, chosen by your plan and your health answer.', 'Pause, close, carry on later. The words can be read aloud by the phone’s own voice.', 'No answer for a while means asleep: the screen goes dark. The chapter counts, answered or not.'] },
+            { group: 'Safety', items: ['What you type on Today, on Journey, in the player and in the chat is read for risk before anything answers. If it sounds like risk: help first, no session, and no chapter that day.', 'Numbers for the country your phone is set to; if that is not known, no country is named.', 'It does not catch everything, so Need someone now? is always in sight. Not yet reviewed by a clinician.'] },
             { group: 'Milestones and Journey', items: ['A milestone is a light coming on: the screen warms, the sun blooms once, five soft notes. No confetti, no score.', 'Journey: your line, and the path as a trail of five lights that draws itself as far as you have come.'] },
             { group: 'Sound and touch', items: ['Every sound is made in the browser from a few sine waves: no files, no licence, no cost, nothing sent anywhere.', 'A sound only answers your own tap. All notes share one scale, so none can clash. One switch turns sound and touch off.'] },
             { group: 'Navigation', items: ['Four tabs named for the person: Today, Library, Journey, Me. The place you are in is a warm pill that slides.'] },

@@ -16,6 +16,9 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J500 | 2026-12-24 | [Backend proposal, simple and in euro](J500-backend-proposal-euro.md) | The product owner | — |
+| J499 | 2026-12-24 | [Coach chat artifact: Send looked dead](J499-coach-chat-send.md) | The product owner | U381 |
+| J498 | 2026-12-24 | [Design v18: a chapter that ends](J498-v18-a-chapter-that-ends.md) | The product owner | U380 |
 | J497 | 2026-12-24 | [Staging still showed the 10th: build limit](J497-staging-rate-limited.md) | The product owner | — |
 | J496 | 2026-12-24 | [Coach chat artifact: the health answer read more strictly](J496-coach-chat-health-answer.md) | Found by the agent | U379 |
 | J495 | 2026-12-24 | [What Aurelia could give back besides text](J495-ai-answer-features.md) | The product owner | — |

@@ -57,8 +57,9 @@ export interface JourneyProgress {
   next: { milestone: Milestone; remaining: string } | null
 }
 
-export function journeyProgress(checkIns: CheckIn[], milestones: Milestone[], now = Date.now()): JourneyProgress {
-  const days = [...new Set(checkIns.map((c) => dayIndex(c.at)))].sort((a, b) => a - b)
+/** `unanswered` (v18, J498): times of chapters played whose check-in was declined or slept through; they count too. */
+export function journeyProgress(checkIns: CheckIn[], milestones: Milestone[], now = Date.now(), unanswered: number[] = []): JourneyProgress {
+  const days = [...new Set([...checkIns.map((c) => c.at), ...unanswered].map((at) => dayIndex(at)))].sort((a, b) => a - b)
   let longest = 0
   let run = 0
   for (let i = 0; i < days.length; i++) {
@@ -68,7 +69,7 @@ export function journeyProgress(checkIns: CheckIn[], milestones: Milestone[], no
   const today = dayIndex(now)
   const last = days.at(-1)
   const currentStreak = last !== undefined && today - last <= 1 ? run : 0
-  const done = checkIns.length
+  const done = checkIns.length + unanswered.length
   const reachedOne = (m: Milestone) => (m.streak ? longest >= m.streak : done >= (m.chapter ?? Infinity))
   const reached = milestones.filter(reachedOne).map((m) => m.id)
   const nextM = milestones.find((m) => !reachedOne(m)) ?? null

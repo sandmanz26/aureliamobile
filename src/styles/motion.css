@@ -589,12 +589,12 @@
   outline-color: #f6efe4;
 }
 /* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
-:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) {
+:root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-onboarding]) {
   background:
     radial-gradient(120% 50% at 50% 0%, rgba(255, 214, 120, 0.22) 0%, rgba(255, 214, 120, 0) 70%),
     linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
 }
-:root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) h1 {
+:root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-onboarding]) h1 {
   font-size: 34px;
   font-weight: 300;
   line-height: 41px;

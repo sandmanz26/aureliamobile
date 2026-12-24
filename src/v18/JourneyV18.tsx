@@ -13,7 +13,7 @@ import { useJourneyV15 } from '../v15/useJourneyV15'
 import { AskV18 } from './AskV18'
 import { play } from './sound'
 import { Words } from './SunV18'
-import { stretch } from './today'
+import { inTheirWords, stretch, v18Milestones } from './today'
 import './v18.css'
 
 /**
@@ -46,7 +46,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
   useEffect(() => {
     logEvent('coach.shown', { c: j.coach.kind, at: 'progress' })
   }, [j.coach.kind])
-  const path = j.flip ? j.milestones : milestonesFor(KICK_FLIPS[0])
+  const path = j.flip ? j.milestones : v18Milestones(milestonesFor(KICK_FLIPS[0]))
   const reached = j.progress?.reached ?? []
   const next = j.progress?.next ?? null
   const nextIndex = next ? path.findIndex((m) => m.id === next.milestone.id) : path.length
@@ -97,7 +97,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
                 <button type="button" data-v18-light={state} aria-pressed={shown === i} aria-label={`${s.name}${state === 'lit' ? ', reached' : state === 'next' ? ', next' : ''}`} onClick={() => (setOpen(i), play(`light${s.n as 1 | 2 | 3 | 4 | 5}`))} className="v18-light" data-s={state}>
                   <span>{state === 'lit' ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : s.n}</span>
                 </button>
-                <span aria-hidden="true" className={`pointer-events-none absolute top-0 w-[120px] -translate-y-1/2 text-[14px] leading-[18px] ${left ? 'right-28 text-right' : 'left-28'} ${state === 'ahead' ? 'text-[#9A8B7A]' : `font-medium ${INK}`}`}>{s.name}</span>
+                <span aria-hidden="true" className={`pointer-events-none absolute top-0 w-[120px] -translate-y-1/2 text-[14px] leading-[18px] ${left ? 'right-28 text-right' : 'left-28'} ${state === 'ahead' ? 'text-[#75644F]' : `font-medium ${INK}`}`}>{s.name}</span>
               </div>
             )
           })}
@@ -105,7 +105,7 @@ export function JourneyHomeV18({ works, first, journeys, sources, onOpen }: { wo
         <div key={shown} aria-live="polite" data-v18-light-card="" className="v18-card v18-in mt-12 rounded-24 px-18 py-14">
           <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">{lit ? `Light ${m.n} · reached` : next?.milestone.id === m.id ? `Light ${m.n} · next` : `Light ${m.n} · still to come`}</p>
           <p className={`mt-4 text-[17px] font-medium leading-[24px] ${INK}`}>{m.name}</p>
-          <p className={`mt-2 text-[15px] leading-[22px] ${SOFT}`}>{lit ? milestoneInsight(m.id, upTo, !!j.record?.example) : next?.milestone.id === m.id ? `${next.remaining.charAt(0).toUpperCase()}${next.remaining.slice(1)}. ${m.line}` : m.line}</p>
+          <p className={`mt-2 text-[15px] leading-[22px] ${SOFT}`}>{lit ? inTheirWords(milestoneInsight(m.id, upTo, !!j.record?.example)) : next?.milestone.id === m.id ? `${next.remaining.charAt(0).toUpperCase()}${next.remaining.slice(1)}. ${m.line}` : m.line}</p>
         </div>
         <button type="button" data-v18-journey-action="" onClick={() => (j.flip ? onOpen('Path') : navigate('/home'))} className={`v18-card u-press mt-12 inline-flex min-h-[48px] items-center gap-8 rounded-full px-20 text-[16px] font-medium ${INK}`}>
           {j.flip ? 'See the whole path' : 'Start on Today'}

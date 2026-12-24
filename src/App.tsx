@@ -127,6 +127,7 @@ const ApiHubPage = lazy(() => import('./admin/pages/ApiHubPage').then((m) => ({ 
 const AkpExplorerPage = lazy(() => import('./admin/pages/brain/AkpExplorerPage').then((m) => ({ default: m.AkpExplorerPage })))
 const KickstartV15 = lazy(() => import('./v15/KickstartV15'))
 // v18 (J489): the same two questions as a short conversation, and a plan that is put together in front of you.
+const HelpV18 = lazy(() => import('./v18/HelpV18'))
 const StartV18 = lazy(() => import('./v18/StartV18'))
 const AkpInsightsPage = lazy(() => import('./admin/pages/brain/AkpInsightsPage').then((m) => ({ default: m.AkpInsightsPage })))
 const BigPicturePage = lazy(() => import('./admin/pages/BigPicturePage').then((m) => ({ default: m.BigPicturePage })))
@@ -824,7 +825,7 @@ export default function App() {
             />
             {/* Help is open: someone locked out of their account still needs it. */}
             {/* U261: "Get help now" (design v10). Open without signing in: help must never sit behind an account. */}
-            {RELEASES.uiV10 && <Route path="/help-now" element={<Suspense fallback={null}><HelpNowPageV10 /></Suspense>} />}
+            {RELEASES.uiV10 && <Route path="/help-now" element={<Suspense fallback={null}><HelpSwitch /></Suspense>} />}
             <Route
               path="/help"
               element={
@@ -980,6 +981,9 @@ export default function App() {
 
 /** Old /guide and /designsystem links land on the same place in /wiki, query and section kept. */
 /** `/start`: v18 has its own; every other version from v15 on keeps v15's. */
+function HelpSwitch() {
+  return useV18() ? <HelpV18 /> : <HelpNowPageV10 />
+}
 function StartSwitch() {
   return useV18() ? <StartV18 /> : <KickstartV15 />
 }

@@ -10,6 +10,8 @@ vi.hoisted(() => {
     Object.defineProperty(window, 'matchMedia', { writable: true, value: () => ({ matches: false, media: '', onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) })
   }
 })
+import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
+import { storeVersion } from '../versions/versions'
 import { KICK_FLIPS } from '../v15/kickstart'
 import { journeyProgress, milestonesFor } from '../v15/milestones'
 import { applySample, sampleCheckIns } from '../v15/store'
@@ -19,11 +21,13 @@ import { JourneyHomeV18 } from './JourneyV18'
 import { BREATH, MAX_PEAK, MIN_ATTACK, SCALE, cueNotes, play, setSound, soundOn, type Cue } from './sound'
 import StartV18 from './StartV18'
 import TodayV18 from './TodayV18'
-import { BREATHS, FEEL_WORDS, afterBreath, afterWords, greeting, restLabel, roadStops, stretch, sunMood, timeOfDay } from './today'
+import { addPlay, markRisk, readHealth, readPlays, writeHealth, writeOpen } from './store'
+import { readJourney } from '../lib/journey'
+import { BREATHS, FEEL_WORDS, afterBreath, afterWords, greeting, restLabel, roadStops, stretch, sunMood, timeOfDay, inTheirWords, v18Coach } from './today'
 
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8')
 const At = () => { const l = useLocation(); return <p data-testid="at">{l.pathname}:{JSON.stringify(l.state)}</p> }
-const show = (el: React.ReactNode, at: string | { pathname: string; state: unknown } = '/home') => render(<MemoryRouter initialEntries={[at]}>{el}<At /></MemoryRouter>)
+const show = (el: React.ReactNode, at: string | { pathname: string; state: unknown } = '/home') => (storeVersion(18), render(<AudioPlayerProvider><MemoryRouter initialEntries={[at]}>{el}<At /></MemoryRouter></AudioPlayerProvider>))
 afterEach(() => {
   vi.useRealTimers()
   localStorage.clear()
@@ -131,8 +135,8 @@ describe('v18 words and shapes', () => {
     // The end of the plan: nothing is "tonight".
     const all = roadStops(flip.shape, ms, { done: flip.shape.chapters, reached: ms.map((m) => m.id), next: null })
     expect(all.some((s) => s.state === 'now')).toBe(false)
-    // Once tonight is played, the next chapter is not called tonight.
-    expect(stops.find((s) => s.state === 'now')!.label).toBe('Tonight')
+    // Once tonight is played, the next chapter is not called today's.
+    expect(stops.find((s) => s.state === 'now')!.label).toBe('Today')
     expect(roadStops(flip.shape, ms, { ...progress, playedToday: true }).find((s) => s.state === 'now')!.label).toBe('Next')
   })
 
@@ -185,7 +189,8 @@ describe('v18 Today', () => {
     expect(document.querySelectorAll('[data-v18-primary]')).toHaveLength(1)
     expect(document.querySelector('[data-v18-road] [data-now]')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Need someone now?' }).getAttribute('href')).toBe('/help-now')
-    expect(screen.getByRole('link', { name: 'Not up to it tonight?' })).toBeTruthy()
+    expect(document.querySelector('[data-v18-tonight]')!.textContent).toMatch(/ · 10 min$/)
+    expect(screen.getByRole('button', { name: 'Shorter · 3 min' })).toBeTruthy()
     const sw = document.querySelector('[data-v18-sound]')!
     expect(sw.getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(sw)
@@ -197,6 +202,7 @@ describe('v18 Today', () => {
   it('a minute of breathing: four seconds in, six out, counted, and it stops when asked', () => {
     vi.useFakeTimers()
     applySample('tonight')
+    writeHealth([])
     show(<TodayV18 />)
     fireEvent.click(document.querySelector('[data-v18-breathe]')!)
     expect(screen.getByText('Breathe in')).toBeTruthy()
@@ -224,6 +230,77 @@ describe('v18 Today', () => {
   })
 })
 
+describe('v18 Today, after the walk (J498)', () => {
+  it('the shorter one starts a chapter instead of a chat', () => {
+    applySample('tonight')
+    show(<TodayV18 />)
+    fireEvent.click(document.querySelector('[data-v18-lighter]')!)
+    expect(screen.getByTestId('at').textContent).toMatch(/^\/play\/night-rain-sleep/)
+  })
+
+  it('two hard nights: said first, three minutes, no shorter one to ask for', () => {
+    applySample('tonight')
+    const j = readJourney()!
+    localStorage.setItem('aurelia.journey', JSON.stringify({ ...j, checkIns: j.checkIns.map((c) => ({ ...c, mood: 1 })) }))
+    show(<TodayV18 />)
+    expect(screen.getByRole('heading', { level: 1 }).getAttribute('aria-label')).toBe('It has been heavy lately')
+    expect(document.querySelector('[data-v18-tonight]')!.textContent).toMatch(/3 min/)
+    expect(document.querySelector('[data-v18-lighter]')).toBeNull()
+  })
+
+  it('a chapter left half-way can be carried on', () => {
+    applySample('tonight')
+    writeOpen({ slug: 'night-rain-sleep', chapter: 3, practice: 'park', minutes: 10, t: 240, at: Date.now() })
+    show(<TodayV18 />)
+    expect(document.querySelector('[data-v18-tonight]')!.textContent).toBe('Put it down · 6 min left')
+    expect(screen.getByText('Carry on')).toBeTruthy()
+  })
+
+  it('a chapter slept through is asked about once, and the answer lands on its own night', () => {
+    applySample('tonight')
+    const at = addPlay(Date.now() - 9 * 3_600_000)
+    show(<TodayV18 />)
+    fireEvent.click(screen.getByRole('button', { name: 'Lighter' }))
+    expect(readPlays()).toEqual([])
+    expect(readJourney()!.checkIns.at(-1)).toMatchObject({ at, mood: 4 })
+    expect(document.querySelector('[data-v18-question]')).toBeNull()
+  })
+
+  it('no paced breathing until they have said nothing rules it out', () => {
+    applySample('tonight')
+    const a = show(<TodayV18 />)
+    expect(document.querySelector('[data-v18-breathe]')).toBeNull()
+    a.unmount()
+    writeHealth(['breathing'])
+    const b = show(<TodayV18 />)
+    expect(document.querySelector('[data-v18-breathe]')).toBeNull()
+    b.unmount()
+    writeHealth([])
+    show(<TodayV18 />)
+    expect(document.querySelector('[data-v18-breathe]')).toBeTruthy()
+  })
+
+  it('a line that sounds like risk opens help and no session; that day no chapter is offered', () => {
+    applySample('tonight')
+    const a = show(<TodayV18 />)
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Everyone would be better off without me' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(screen.getByTestId('at').textContent).toBe('/help-now:{"heard":true}')
+    a.unmount()
+    markRisk()
+    show(<TodayV18 />)
+    expect(document.querySelector('[data-v18-primary="play"]')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Talk to someone' }))
+    expect(screen.getByTestId('at').textContent).toMatch(/^\/help-now/)
+  })
+
+  it('the chat’s own card also puts a person before a chapter that day', () => {
+    const p = journeyProgress(sampleCheckIns('tonight'), milestonesFor(KICK_FLIPS[0]))
+    expect(v18Coach({ kind: 'tonight', eyebrow: 'Chapter 3 tonight', title: 'x', line: 'x', action: { label: 'Play tonight', to: 'play' } }, sampleCheckIns('tonight'), p, true).action).toEqual({ label: 'Talk to someone', to: 'help' })
+    expect(inTheirWords('Your evenings moved from very unpleasant to pleasant.')).toBe('Your evenings moved from heavy to lighter.')
+  })
+})
+
 describe('v18 Start', () => {
   it('an answer lights up before the next question; the plan’s five lights come on one by one; Begin plays chapter 1', () => {
     vi.useFakeTimers()
@@ -236,6 +313,11 @@ describe('v18 Start', () => {
     expect(document.querySelector('[data-v18-start]')!.getAttribute('data-v18-start')).toBe('time')
     expect(document.querySelectorAll('[data-v18-kick-minutes][aria-pressed="true"]')).toHaveLength(0)
     fireEvent.click(document.querySelector('[data-v18-kick-minutes="15"]')!)
+    act(() => void vi.advanceTimersByTime(450))
+    expect(document.querySelector('[data-v18-start]')!.getAttribute('data-v18-start')).toBe('health')
+    fireEvent.click(document.querySelector('[data-v18-health="breathing"]')!)
+    fireEvent.click(screen.getByRole('button', { name: 'Work around this' }))
+    expect(readHealth()).toEqual(['breathing'])
     act(() => void vi.advanceTimersByTime(450))
     const plan = () => document.querySelector('[data-v18-kick-plan]')!
     expect(plan().getAttribute('data-v18-lit')).toBe('0')

@@ -362,9 +362,9 @@ button.v18-sun:focus-visible {
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
-  color: #8a7763;
+  color: #75644f;
 }
 @keyframes v18-pulse {
   0%, 100% { box-shadow: 0 0 0 4px rgba(255, 214, 110, 0.4); }
@@ -521,6 +521,23 @@ button.v18-sun:focus-visible {
 }
 @keyframes v18-fill {
   to { transform: scaleX(var(--to, 0)); }
+}
+
+/* While it plays the pause mark steps back: the light is the thing to rest the eyes on. A tap still pauses. */
+.v18-sun[data-v18-quiet] .v18-sun-core > svg {
+  opacity: 0.28;
+  transition: opacity 1200ms ease 900ms;
+}
+.v18-line-bar:focus-within > span {
+  outline: 2px solid #fff6e6;
+  outline-offset: 5px;
+}
+/* Nobody answered: they are asleep. Almost dark, and nothing moves. */
+.v18-dusk-asleep {
+  background: #120a04;
+}
+.v18-dusk-asleep .v18-sun {
+  opacity: 0.35;
 }
 
 /* ------------------------------------------------------------------ the milestone: a light comes on */

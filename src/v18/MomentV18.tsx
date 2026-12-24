@@ -5,6 +5,7 @@ import type { CheckIn } from '../lib/journey'
 import { ExampleChip } from '../v13/SectionHeaderV13'
 import { milestoneInsight, type JourneyProgress, type Milestone } from '../v15/milestones'
 import { feel } from './sound'
+import { inTheirWords } from './today'
 import { MotesV18, SunV18, Words } from './SunV18'
 
 /**
@@ -44,7 +45,7 @@ export function MomentV18({ milestone, total, progress, checkIns, example, onClo
 
         <div className="v18-in v18-card mt-20 w-full rounded-24 px-18 py-14 text-left" style={{ '--d': 1100 } as React.CSSProperties}>
           <p className="flex items-center gap-8 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#A0611A]">What we noticed {example && <ExampleChip />}</p>
-          <p data-v18-moment-insight="" className="mt-4 text-[16px] leading-[24px] text-[#331B04]">{milestoneInsight(milestone.id, checkIns, false)}</p>
+          <p data-v18-moment-insight="" className="mt-4 text-[16px] leading-[24px] text-[#331B04]">{inTheirWords(milestoneInsight(milestone.id, checkIns, false))}</p>
         </div>
         {next && (
           <p className="v18-in mt-14 text-[15px] leading-[22px] text-[#6B5A49]" style={{ '--d': 1250 } as React.CSSProperties}>

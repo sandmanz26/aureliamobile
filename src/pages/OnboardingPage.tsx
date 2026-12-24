@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { useV17 } from '../v17/useV17'
+import { useV18 } from '../v18/useV18'
 import { useV16 } from '../v16/useV16'
 import type { LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
@@ -100,7 +101,9 @@ export function OnboardingPage() {
   const navigate = useNavigate()
   // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
   const v16 = useV16()
-  const v17 = useV17()
+  // v18 (J498) too: Today asks the question, so Welcome does not ask it first (audit F10).
+  const v18 = useV18()
+  const v17 = useV17() || v18
   const location = useLocation()
   const from = (location.state as { from?: From } | null)?.from
   // A destination worth returning to: anything but Home itself.
@@ -219,7 +222,9 @@ export function OnboardingPage() {
                 <div className="flex flex-col gap-8">
                   <h1 className="text-[28px] font-normal leading-[36px] text-text-primary">Welcome, {firstName}.</h1>
                   <p className="text-[16px] font-light leading-[24px] text-text-secondary">
-                    {v17
+                    {v18
+                      ? 'Three short questions, then your first chapter. Nothing to get right.'
+                      : v17
                       ? 'One question to start, then your first chapter. Nothing to get right.'
                       : v9
                       ? 'Three quick questions.'
@@ -229,11 +234,16 @@ export function OnboardingPage() {
                   </p>
                 </div>
                 <ol data-v9-hide className="flex flex-col gap-16" aria-label="How Aurelia works">
-                  {[
+                  {/* v18 (J498): only what really happens; no session is composed here. */}
+                  {(v18 ? [
+                    { icon: MessageCircle, title: 'Say what you want to change', body: 'Pick one, or use your own words.' },
+                    { icon: Sparkles, title: 'One short practice at a time', body: 'It fits the minutes you have, and ends by itself.' },
+                    { icon: TrendingUp, title: 'Say how it left you', body: 'After hard nights the next one is shorter and gentler.' },
+                  ] : [
                     { icon: MessageCircle, title: 'Tell Aurelia how you feel', body: 'In your own words, or with a tap.' },
                     { icon: Sparkles, title: 'It composes a session for you', body: 'Sound, visuals and voice, built for that moment.' },
                     { icon: TrendingUp, title: 'Every chapter adapts', body: 'Listen, say how it felt, and the next one changes with you.' },
-                  ].map(({ icon: Icon, title, body }, i) => (
+                  ]).map(({ icon: Icon, title, body }, i) => (
                     <li key={title} className="flex items-start gap-14">
                       <span className="relative flex size-44 shrink-0 items-center justify-center rounded-full bg-[#FFF1DB] text-[#331B04]">
                         <Icon size={20} strokeWidth={1.75} />

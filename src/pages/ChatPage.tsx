@@ -10,6 +10,7 @@ import { useV10 } from '../v10/useV10'
 import { useV12 } from '../v12/useV12'
 import { DEFAULT_SENT_DEMO_ASK, feelingLabelFor, parseChatSearch } from '../v13/chatParams'
 import { askPlaceholderFor } from '../v14/askDock'
+import { useHelpFirst } from '../v18/useHelpFirst'
 import { useV14 } from '../v14/useV14'
 import { useV15 } from '../v15/useV15'
 import type { ParsedChatSearch } from '../v13/chatParams'
@@ -103,6 +104,8 @@ const ChatWelcomeV12 = lazy(() => import('../v12/ChatWelcomeV12'))
 
 export function ChatPage() {
   const navigate = useNavigate()
+  // v18 (J498): what is typed is read for risk before anything answers it.
+  const helpFirst = useHelpFirst()
   const location = useLocation()
   // /chat/:slug is an existing session's conversation; bare /chat is a new one.
   const { slug } = useParams()
@@ -628,6 +631,7 @@ export function ChatPage() {
   const pendingAsk = useRef<string | null>(null)
   // Reads the latest answerFor (and what it closes over) without making the
   // effect re-run whenever those change.
+  const helpFirstNow = useEffectEvent((text: string) => helpFirst(text))
   const replyToAsk = useEffectEvent((text: string) => answerFor(text, messages))
   if (ask && !askHandled.current && pendingAsk.current === null) pendingAsk.current = ask
   useEffect(() => {
@@ -636,6 +640,7 @@ export function ChatPage() {
     if (opened && opened.slug !== sessionSlug) return
     askHandled.current = true
     pendingAsk.current = null
+    if (helpFirstNow(text)) return
     setMessages((current) => [
       ...current,
       { id: nextMessageId(), from: 'user', at: Date.now(), status: 'read', text },
@@ -923,11 +928,13 @@ export function ChatPage() {
   }
 
   function sendMessage(text: string) {
+    if (helpFirst(text)) return
     pushUserMessage({ from: 'user', text })
   }
 
   /** What the composer sends: a typed line, carrying the reply if one is open. */
   function sendTyped(text: string) {
+    if (helpFirst(text)) return
     pushUserMessage({
       from: 'user',
       text,
@@ -945,6 +952,7 @@ export function ChatPage() {
   }
 
   function sendVoice(transcript: string, durationMs: number) {
+    if (helpFirst(transcript)) return
     setListening(false)
     pushUserMessage({ from: 'user', text: transcript, voice: { durationMs } })
   }
