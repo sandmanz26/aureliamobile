@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { flipName } from '../v15/kickstart'
 import { useCoachAction } from '../v15/useCoachAction'
 import { useJourneyV15 } from '../v15/useJourneyV15'
+import { riskToday } from '../v18/store'
 import { useWide } from './useWide'
 
 /**
@@ -43,8 +44,9 @@ function Plan() {
           )
         })}
       </ol>
-      {!progress.playedToday && (
-        <button type="button" data-desk-plan-play="" onClick={() => act({ ...j.coach, action: { ...j.coach.action, to: 'play' } })} className="mt-24 flex h-48 w-full items-center justify-center gap-10 rounded-full bg-[#331B04] text-[16px] font-medium text-white">
+      {/* A day that began with something heavy is not a day to push a chapter (J498). */}
+      {!progress.playedToday && !riskToday() && (
+        <button type="button" data-desk-plan-play="" onClick={() => act({ ...j.coach, action: { ...j.coach.action, to: 'play' } })} className="mt-24 flex h-48 w-full items-center justify-center gap-10 rounded-full border border-[#331B04] bg-transparent text-[16px] font-medium text-[#331B04]">
           <Play size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" />
           Play chapter {n}
         </button>

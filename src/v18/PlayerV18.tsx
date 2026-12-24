@@ -1,4 +1,5 @@
 import { BookOpenText, MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
+import { PLAYER_KEYS_HINT, usePlayerKeys } from '../desktop/usePlayerKeys'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
@@ -134,6 +135,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
   useEffect(() => {
     if (light) markSeen(light.id)
   }, [light])
+  usePlayerKeys({ onSpace: stage === 'play' ? toggle : undefined, onEscape: home })
   const words = saved ? afterWords(saved) : { title: 'That is fine', line: 'The chapter counts all the same.' }
 
   return (
@@ -187,6 +189,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) 
                   </>
                 )}
               </div>
+              <p data-desk-keys="" className="hidden">{PLAYER_KEYS_HINT}</p>
             </section>
           </>
         )}
@@ -297,6 +300,7 @@ function RecordingV18() {
     stop()
     navigate(-1)
   }
+  usePlayerKeys({ onSpace: ended ? again : toggle, onEscape: home })
   return (
     <div data-v18-player={ended ? 'ended' : playing ? 'playing' : 'paused'} className={`v18-dusk relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
       <PageMeta title={session.title} description={session.description} />
@@ -332,6 +336,7 @@ function RecordingV18() {
             </>
           )}
         </div>
+        <p data-desk-keys="" className="hidden">{PLAYER_KEYS_HINT}</p>
       </div>
       {shareOpen && <ShareSheet title={session.title} url={window.location.href} onClose={() => setShareOpen(false)} />}
       {askOpen && <Ask chip={contextChip(1, duration)} title={title} chat={`/chat/${session.slug}`} onClose={closeAsk} />}

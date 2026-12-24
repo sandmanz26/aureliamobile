@@ -59,7 +59,7 @@
   :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='journey'], [data-desk='library']) {
     background: var(--desk-paper) !important;
   }
-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='library']) > [data-v13-discover-glow] {
+  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] > :is([data-v13-discover-glow], [data-v13-brand-glow]) {
     display: none;
   }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] .u-sticky-top {
@@ -149,6 +149,11 @@
   :root[data-ui-version='17'] [data-v17-tonight='plan'] > nav {
     grid-row: 7;
   }
+  :root[data-ui-version='18'] [data-v18-today='plan'] > [data-v18-question] {
+    max-width: 520px;
+    margin-top: 28px;
+    grid-row: 4;
+  }
   /* v18: the ask field under the words; the whole road along the bottom, at last wide enough to be seen whole. */
   :root[data-ui-version='18'] [data-v18-today='plan'] > form {
     width: 100%;
@@ -220,8 +225,14 @@
     justify-content: flex-start;
   }
 
+  /* The drifting glow is a circle as wide as the page; on a wide screen it hung below it and made 660px of empty scroll. */
+  :root[data-ui-version='18'] .v18-sky {
+    overflow: clip;
+  }
+
   /* ------------------------------------------------------------ Start: the question, and the answers beside it */
   :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
+    width: calc(100% - 64px);
     max-width: 1000px;
     min-height: 560px;
   }
@@ -273,6 +284,19 @@
     gap: 14px;
   }
 
+  :root[data-ui-version='18'] [data-v18-start] main > div:not([role='group'], [data-v18-kick-plan]):has(> button) {
+    justify-self: stretch;
+  }
+
+  /* ------------------------------------------------------------ help: one quiet card, in the middle, never a wide page */
+  :root[data-ui-version='18'] [data-v18-help] {
+    max-width: 600px;
+    margin: 48px auto;
+    padding: 36px 44px;
+    border: 1px solid var(--desk-line);
+    background: rgba(255, 255, 255, 0.72);
+  }
+
   /* ------------------------------------------------------------ the players: the whole room, controls in its corners */
   :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header {
     position: absolute;
@@ -296,6 +320,22 @@
     margin-top: 40px;
     font-size: 34px;
     line-height: 44px;
+  }
+  /* On a phone the answers sit at the thumb; on a screen this tall they belong with the question. */
+  :root[data-ui-version='18'] [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
+    justify-content: center;
+  }
+  :root[data-ui-version='18'] [data-v18-player] :is([data-v18-feel], [data-v18-after]) > :first-child {
+    margin-bottom: 36px;
+    flex: none;
+  }
+  :root[data-ui-version='18'] [data-v18-player] :is(.v18-line-bar, [data-v18-after] > :first-child > div:last-child) {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  :root[data-ui-version='18'] [data-v18-player] [data-v18-line] {
+    min-height: 132px;
   }
   :root[data-ui-version='17'] .v17-light-xl {
     width: clamp(240px, 32vh, 320px);
@@ -400,15 +440,12 @@
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > div[aria-hidden][style*='height'] {
     height: 4px !important;
   }
-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.search'] {
-    margin-top: 0;
-  }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] .block.aspect-\[362\/244\] {
     aspect-ratio: auto;
     height: clamp(300px, 42vh, 400px);
     border-radius: 24px;
   }
-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] {
+  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.']:not([data-pg-section='discover.search']) {
     margin-top: 56px;
   }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
@@ -477,7 +514,7 @@
     margin-inline: auto;
   }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='session'] > div p {
-    max-width: 68ch;
+    max-width: 54ch;
   }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v13-recreate-bar] > div {
     max-width: 360px;
@@ -486,6 +523,9 @@
   /* ------------------------------------------------------------ chat: a line you can read, and the plan beside it */
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
     max-width: 720px;
+  }
+  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is(.u-message, [data-chat-thread], main) p {
+    max-width: 54ch;
   }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] {
     position: fixed;
@@ -500,7 +540,7 @@
     background: rgba(255, 253, 248, 0.92);
   }
   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] button:hover {
-    filter: brightness(1.12);
+    background-color: #fbf3e3;
   }
 }
 
