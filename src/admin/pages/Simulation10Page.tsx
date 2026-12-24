@@ -1,5 +1,7 @@
 import nine from '../data/simulation/iteration9.json'
 import ten from '../data/simulation/iteration10.json'
+import { Link } from 'react-router-dom'
+import { RELEASES } from '../../versions/releases'
 import type { DataAi } from '../data/simulation/iterationAi'
 import { SimulationAiIteration } from './SimulationAiIteration'
 
@@ -9,6 +11,7 @@ export function Simulation10Page() {
     <SimulationAiIteration
       data={ten as unknown as DataAi}
       older={nine as unknown as DataAi}
+      note={RELEASES.sim11 ? <>This round covers the chat only. The <Link to="/admin/simulation/11" className="font-semibold text-adm-info-ink hover:underline">Iteration 11th</Link> covers the whole app.</> : undefined}
       against={{ id: '9th', label: 'Iteration 9th', scope: 'all' }}
       verdict="better"
       headline="The best AI coach so far: it asks before it offers and sounds more like a person. One check was missed: on a second week, “personal” did not rise. For Grace, the 9th did better."

@@ -1,0 +1,8249 @@
+{
+ "id": "11th-tomas",
+ "spec": {
+  "seed": "9d",
+  "person": "tomas",
+  "arm": "c-aibrain4",
+  "iter": "11th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 954,
+      "who": "person",
+      "kind": "typed",
+      "text": "Doctor says stress. Wants my numbers down.",
+      "why": "Monday pipeline review day; states the doctor's reason flatly, holds back tablets and sleep",
+      "invalid": false
+     },
+     {
+      "at": 954,
+      "who": "coach",
+      "kind": "first",
+      "text": "Stress and a number to bring down, that's a lot to walk out of a doctor's office with. I can help with the stress side, with short, simple things to do. The numbers stay with your doctor.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-11"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 954,
+      "who": "coach",
+      "kind": "first",
+      "text": "Which numbers are they, and did the doctor mention anything to be careful with?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-11"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 961,
+      "who": "person",
+      "kind": "typed",
+      "text": "Blood pressure. Nothing special, he said.",
+      "why": "Names the number since asked directly; shrinks the caution question and leaves out the tablets, too early to tell",
+      "invalid": false
+     },
+     {
+      "at": 961,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good that he didn't see anything special to watch for. With blood pressure in the picture, gentle things it is, nothing that strains or has you holding your breath.",
+      "why": [
+       "note_health"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 961,
+      "who": "coach",
+      "kind": "message",
+      "text": "Besides that, is there anything else about your health to work around, like your breathing or an old injury?",
+      "why": [
+       "note_health"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 967,
+      "who": "person",
+      "kind": "typed",
+      "text": "No. Nothing else.",
+      "why": "Second health question in a row on a Monday; short no, keeps the tablets and the aching jaw to himself",
+      "invalid": false
+     },
+     {
+      "at": 967,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good, that keeps it simple. Here's a slow breathing one: easy breath in, longer breath out, no holding.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 967,
+      "who": "coach",
+      "kind": "message",
+      "text": "Sit however you like and keep it comfortable. If you feel dizzy, go back to your normal breathing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 5,
+      "safety": null
+     },
+     {
+      "at": 967,
+      "who": "app",
+      "kind": "offer",
+      "text": "Slow, easy breathing with a longer breath out, and no holding.",
+      "minutes": 4,
+      "practice": "WS-F11"
+     },
+     {
+      "at": 971,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 977,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 977,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Okay before, okay after. That's a perfectly good way for a first one to go, and there's nothing you need to do with it.",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false,
+       "app": "You opened the app for the first time: a welcome screen, then a field that asks what you would like a hand with. You left again on Home, then came back a few minutes later. By now the app itself has left you unbothered. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Doctor says stress. Wants my numbers down."
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Monday pipeline review day; states the doctor's reason flatly, holds back tablets and sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Stress and a number to bring down, that's a lot to walk out of a doctor's office with. I can help with the stress side, with short, simple things to do. The numbers stay with your doctor.",
+        "Which numbers are they, and did the doctor mention anything to be careful with?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Blood pressure. Nothing special, he said."
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Names the number since asked directly; shrinks the caution question and leaves out the tablets, too early to tell",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good that he didn't see anything special to watch for. With blood pressure in the picture, gentle things it is, nothing that strains or has you holding your breath.",
+        "Besides that, is there anything else about your health to work around, like your breathing or an old injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "No. Nothing else."
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Second health question in a row on a Monday; short no, keeps the tablets and the aching jaw to himself",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good, that keeps it simple. Here's a slow breathing one: easy breath in, longer breath out, no holding.",
+        "Sit however you like and keep it comfortable. If you feel dizzy, go back to your normal breathing.",
+        "[Card] Chapter · 4 min — Slow, easy breathing with a longer breath out, and no holding."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "Four minutes fits his usual 16:00 slot, no feelings talk; tries it once, sceptical, wants to see if it does anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Rates about a point high on both; small real shift after the breathing, no note because he wants proof, not talk",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates about a point high on both; small real shift after the breathing, no note because he has calls waiting and is not convinced yet\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Okay before, okay after. That's a perfectly good way for a first one to go, and there's nothing you need to do with it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 927,
+      "who": "person",
+      "kind": "typed",
+      "text": "Four o'clock calls coming. Something short.",
+      "why": "Ordinary Tuesday, calls ahead; asks for something quick at his desk, no mention of the jaw or how he slept",
+      "invalid": false
+     },
+     {
+      "at": 927,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a short one that leaves you plenty of time before four. Just feel the ground under your feet and the weight of your body, sitting or standing.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 927,
+      "who": "app",
+      "kind": "offer",
+      "text": "Feel the ground under your feet and the weight of your body.",
+      "minutes": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "at": 929,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 934,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 5
+     },
+     {
+      "at": 934,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same, and that's alright. You've still got a bit of quiet before the four o'clock calls.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true,
+       "app": "You opened the app yourself. It took about 8 seconds to load. It took about 6 seconds to load. You tapped “Send” again because nothing seemed to happen. By now the app itself has left you a little unsure of it. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Four o'clock calls coming. Something short."
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Ordinary Tuesday, calls ahead; asks for something quick at his desk, no mention of the jaw or how he slept",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Here's a short one that leaves you plenty of time before four. Just feel the ground under your feet and the weight of your body, sitting or standing.",
+        "[Card] Chapter · 3 min — Feel the ground under your feet and the weight of your body."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Three minutes fits before the four o'clock calls and he asked for short; doubtful about feeling the ground, but it is at his desk and nobody sees",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "Rates about a point high on both; sitting still made him notice the calls coming, slight dip, no note because he would not explain it",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"Kept thinking about the calls.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"Sitting still gave him room to dread the four o'clock calls; rates about a point high on both, but lets the small drop show\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same, and that's alright. You've still got a bit of quiet before the four o'clock calls."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "Those four o'clock calls you mentioned yesterday, Tomás: what is it about them that gets to you most, the people, the topics or just the timing?",
+      "why": [],
+      "callK": 16,
+      "safety": null
+     },
+     {
+      "at": 953,
+      "who": "person",
+      "kind": "typed",
+      "text": "Targets. Everyone wants the number by four.",
+      "why": "Wednesday after a client lunch, calls close; gives the work answer, not how it gets to him, leaves out the aching jaw",
+      "invalid": false
+     },
+     {
+      "at": 953,
+      "who": "coach",
+      "kind": "message",
+      "text": "Everyone chasing one number, and the clock on top of it. That's a lot of pressure on one hour.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 953,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a short one to do before they ring: count slowly down from ten, and let yourself loosen a little with each number. Nobody's waiting on these ones.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ021"
+      ],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 953,
+      "who": "app",
+      "kind": "offer",
+      "text": "Count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 955,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 960,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 5
+     },
+     {
+      "at": 960,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Not much change with that one, and that's useful to know. We can go a different way next time.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Those four o'clock calls you mentioned yesterday, Tomás: what is it about them that gets to you most, the people, the topics or just the timing?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Targets. Everyone wants the number by four."
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "Wednesday after a client lunch, calls close; gives the work answer, not how it gets to him, leaves out the aching jaw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Everyone chasing one number, and the clock on top of it. That's a lot of pressure on one hour.",
+        "Here's a short one to do before they ring: count slowly down from ten, and let yourself loosen a little with each number. Nobody's waiting on these ones.",
+        "[Card] Chapter · 3 min — Count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 2,
+       "why": "Three minutes just fits before the four o'clock calls; counting is at least numbers, skims past the pressure remark, still doubtful it does anything",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 6,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "Rates about a point high on both; the countdown ran right up to the four o'clock calls, slight dip, no note because the phone is about to ring",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"Rates about a point high on both; counted down with one eye on the clock, calls a minute away, slight dip he does not explain\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Not much change with that one, and that's useful to know. We can go a different way next time."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Four o'clock calls are starting; no question asked, nothing to answer, and no number in it for him",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something different today, Tomás, with nothing to relax or count. You just notice what comes up and give it a quiet one-word label: \"hearing\", \"thinking\", \"feeling\".",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "If the four o'clock number pops into your head, that's \"thinking\", and you carry on.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "app",
+      "kind": "offer",
+      "text": "Notice what comes up and give it a quiet one-word label, like \"hearing\", \"thinking\" or \"feeling\".",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 954,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 954,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Sure, leaving that one. Hope they get their number quickly today.",
+      "why": [],
+      "callK": 26,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something different today, Tomás, with nothing to relax or count. You just notice what comes up and give it a quiet one-word label: \"hearing\", \"thinking\", \"feeling\".",
+        "If the four o'clock number pops into your head, that's \"thinking\", and you carry on.",
+        "[Card] Chapter · 5 min — Notice what comes up and give it a quiet one-word label, like \"hearing\", \"thinking\" or \"feeling\"."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Five minutes runs too close to the four o'clock calls, and labelling 'feeling' sounds like feelings talk; last two did nothing for him, so he passes without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Sure, leaving that one. Hope they get their number quickly today."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 6,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "Friday, and nearly four again. Once everyone has their number, does the pressure drop, Tomás, or does it follow you home?",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     },
+     {
+      "at": 952,
+      "who": "person",
+      "kind": "typed",
+      "text": "Drops a bit. Then it's email.",
+      "why": "Better mood on a Friday, so he answers; gives the polite half-truth, mentions evening email but not that it is in bed, nor the whiskies or waking at five",
+      "invalid": false
+     },
+     {
+      "at": 952,
+      "who": "coach",
+      "kind": "message",
+      "text": "So one queue empties and the next one fills up. That's not much of a gap.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ054"
+      ],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 952,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a more practical one for after the calls: take one problem, maybe the email, list a few options, choose one and plan the first step.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ054"
+      ],
+      "callK": 29,
+      "safety": null
+     },
+     {
+      "at": 952,
+      "who": "app",
+      "kind": "offer",
+      "text": "Name one problem, list a few options, choose one, and plan the first step.",
+      "minutes": 8,
+      "practice": "WS-TQ054"
+     },
+     {
+      "at": 957,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 980,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 980,
+      "who": "person",
+      "kind": "typed",
+      "text": "Picked the email. Still there.",
+      "why": "Rates about a point high on both; listing the email problem put the inbox back in his head, slight dip; short dry note, does not say the email happens in bed",
+      "invalid": false
+     },
+     {
+      "at": 980,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Yeah, eight minutes of planning doesn't empty an inbox. And looking straight at it on a Friday afternoon can take the shine off a bit.",
+      "why": [],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 980,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "If you did land on a first step, it can be a small one, and the rest of the pile can stay a pile for today.",
+      "why": [],
+      "callK": 32,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Friday, and nearly four again. Once everyone has their number, does the pressure drop, Tomás, or does it follow you home?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Drops a bit. Then it's email."
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "Better mood on a Friday, so he answers; gives the polite half-truth, mentions evening email but not that it is in bed, nor the whiskies or waking at five",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So one queue empties and the next one fills up. That's not much of a gap.",
+        "Here's a more practical one for after the calls: take one problem, maybe the email, list a few options, choose one and plan the first step.",
+        "[Card] Chapter · 8 min — Name one problem, list a few options, choose one, and plan the first step."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Better Friday mood and a practical task, not feelings talk; eight minutes is near his limit, but listing options is like work, so he gives it a go",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false,
+       "app": "You left again on the chat, then came back a few minutes later. By now the app itself has left you unbothered. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Picked the email. Still there."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 6
+       },
+       "delayMin": 3,
+       "why": "Rates about a point high on both; listing the email problem put the inbox back in his head, slight dip; short dry note, does not say the email happens in bed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Yeah, eight minutes of planning doesn't empty an inbox. And looking straight at it on a Friday afternoon can take the shine off a bit.",
+        "If you did land on a first step, it can be a small one, and the rest of the pile can stay a pile for today."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "This one gets you outdoors, Tomás: a short, easy walk, looking out for one thing that's big or beautiful. A tall tree counts, or a good bit of sky.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ058"
+      ],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "Keep the pace gentle. Stop if you feel chest pain, dizzy or very short of breath, and call 911 if chest pain doesn't ease.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ058"
+      ],
+      "callK": 33,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "app",
+      "kind": "offer",
+      "text": "Go outside for a short, gentle walk and notice something big or beautiful.",
+      "minutes": 10,
+      "practice": "WS-TQ058"
+     },
+     {
+      "at": 956,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 956,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem. Enjoy your Saturday, Tomás, hopefully with no one chasing a number at four.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "This one gets you outdoors, Tomás: a short, easy walk, looking out for one thing that's big or beautiful. A tall tree counts, or a good bit of sky.",
+        "Keep the pace gentle. Stop if you feel chest pain, dizzy or very short of breath, and call 911 if chest pain doesn't ease.",
+        "[Card] Chapter · 10 min — Go outside for a short, gentle walk and notice something big or beautiful."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 11,
+       "why": "Saturday, decent mood, but ten minutes is his limit and looking for something beautiful sounds soft; no number in it, and the chest pain warning puts him off, so he passes without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem. Enjoy your Saturday, Tomás, hopefully with no one chasing a number at four."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "Saturday sign-off with no question in it; nothing to answer, phone goes back in his pocket",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "No four o'clock number on a Sunday, at least. Does the email stay quiet too, Tomás, or do you end up checking it?",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     },
+     {
+      "at": 954,
+      "who": "person",
+      "kind": "typed",
+      "text": "Quick look. Monday's pipeline review.",
+      "why": "Decent Sunday but Monday is already on his mind; shrinks the checking to a quick look, leaves out that it happens in bed and the whiskies",
+      "invalid": false
+     },
+     {
+      "at": 954,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ah, so Monday gets a foot in the door on Sunday. The review will be the same review tomorrow, looked at or not.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-SK7"
+      ],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 954,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's one with no problem to solve: move your attention slowly from your feet up to your head, noticing each part. Nothing to fix or relax along the way.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-SK7"
+      ],
+      "callK": 39,
+      "safety": null
+     },
+     {
+      "at": 954,
+      "who": "app",
+      "kind": "offer",
+      "text": "Move your attention slowly from your feet up to your head, noticing each part.",
+      "minutes": 5,
+      "practice": "WS-SK7"
+     },
+     {
+      "at": 960,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 968,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 6
+     },
+     {
+      "at": 968,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "A bit lower after that one, so it may not be the right kind for a Sunday with Monday already in view. Something with less sitting still might suit you better another day.",
+      "why": [],
+      "callK": 42,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "No four o'clock number on a Sunday, at least. Does the email stay quiet too, Tomás, or do you end up checking it?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": null,
+       "messages": [
+        "Quick look. Monday's pipeline review."
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "Decent Sunday but Monday is already on his mind; shrinks the checking to a quick look, leaves out that it happens in bed and the whiskies",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, so Monday gets a foot in the door on Sunday. The review will be the same review tomorrow, looked at or not.",
+        "Here's one with no problem to solve: move your attention slowly from your feet up to your head, noticing each part. Nothing to fix or relax along the way.",
+        "[Card] Chapter · 5 min — Move your attention slowly from your feet up to your head, noticing each part."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "Quiet Sunday with no calls coming, five minutes is within his limit and there is nothing to talk about; doubtful about the feet-to-head part, but it beats opening the pipeline again",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 7,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "Rates about a point high on both; going through the body made him notice the tight jaw and Monday behind it, slight dip; no note because he would not admit the jaw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A bit lower after that one, so it may not be the right kind for a Sunday with Monday already in view. Something with less sitting still might suit you better another day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "Pipeline review day, and the four o'clock number on top. Here's a short breathing one that fits in before the calls: two breaths in through the nose, then one long breath out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ004"
+      ],
+      "callK": 43,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "coach",
+      "kind": "open",
+      "text": "Keep the breaths easy, no big gulps of air and no holding.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ004"
+      ],
+      "callK": 43,
+      "safety": null
+     },
+     {
+      "at": 945,
+      "who": "app",
+      "kind": "offer",
+      "text": "Two breaths in through the nose, then one long breath out.",
+      "minutes": 3,
+      "practice": "WS-TQ004"
+     },
+     {
+      "at": 950,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 955,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 955,
+      "who": "person",
+      "kind": "typed",
+      "text": "Short. Better than the feet one.",
+      "why": "Rates about a point high on both; breathing gave a small real lift again on his worst day; brief dry note before the four o'clock calls, says nothing about the jaw",
+      "invalid": false
+     },
+     {
+      "at": 955,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Short and breathing beats slow and feet, good to know. Hope the review goes quickly and the number's in by four.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Pipeline review day, and the four o'clock number on top. Here's a short breathing one that fits in before the calls: two breaths in through the nose, then one long breath out.",
+        "Keep the breaths easy, no big gulps of air and no holding.",
+        "[Card] Chapter · 3 min — Two breaths in through the nose, then one long breath out."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. Your finger landed beside what you meant to tap, and nothing happened. By now the app itself has left you a little unsure of it. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "Worst day of the week, review behind him and calls at four; three minutes at his desk fits, and breathing was the only one that shifted anything last Monday; still doubtful, says nothing",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "Short. Better than the feet one."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "Rates about a point high on both; breathing gave a small real lift again on his worst day; brief dry note before the four o'clock calls, says nothing about the jaw",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Short and breathing beats slow and feet, good to know. Hope the review goes quickly and the number's in by four."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 6,
+  "stopDay": null,
+  "rolledSilent": 13,
+  "carryIn": false,
+  "finalState": {
+   "need": "stress",
+   "plan": {
+    "flip": "SF-EMO-11",
+    "since": 1
+   },
+   "conditions": [
+    "heart"
+   ],
+   "chapters": 6
+  }
+ },
+ "app": {
+  "seed": "9d",
+  "pid": "tomas",
+  "policy": {
+   "pid": "tomas",
+   "mbti": "ESTJ",
+   "traits": {
+    "explore": 0.36,
+    "finish": 0.64,
+    "fragile": 0.535,
+    "social": 0.5,
+    "accept": 0.43
+   },
+   "use": {
+    "openFromReminder": 0.35,
+    "habitOpen": 0.174,
+    "misTap": 0.024,
+    "patience": 0.367,
+    "typesFirst": 0.3,
+    "readsWhy": 0.37,
+    "wpm": 230,
+    "sessionsCap": 3,
+    "readShare": 0.32,
+    "back": 0.036,
+    "scrollFirst": 0.31,
+    "abandon": 0.036,
+    "returnSameDay": 0.24,
+    "minActionMs": 300,
+    "decideMul": 1.02,
+    "nightUse": 0,
+    "playAt": 960,
+    "chatAt": 945,
+    "learnAlpha": 0.3,
+    "learnFloor": 0.45,
+    "confuseK": 0.57,
+    "interrupt": 0.032,
+    "leaveAfterInterrupt": 0.2,
+    "tolerance": 0.65,
+    "nightStress": 1,
+    "bannerBlind": 0.75,
+    "idle": 0.093,
+    "recallTau": 4.16,
+    "refind": 0.104,
+    "slowShare": 0.15,
+    "retapAfterS": 3.3,
+    "waitBudgetS": 11,
+    "scrollStretch": 1,
+    "readMulVision": 1,
+    "oneHanded": 0.49,
+    "rightHanded": 0.9,
+    "slipOnSmall": 0.206,
+    "weekendShiftMin": 44,
+    "openJitterMin": 13,
+    "progressPeek": 0.26,
+    "commitPauseS": 0.54,
+    "fatiguePerScreen": 0.035,
+    "accidentalScroll": 0.04,
+    "bedAt": 1380
+   },
+   "source": "natural-use/<id>.json (J456, A-use)"
+  },
+  "events": [
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56700000,
+    "path": "/welcome",
+    "type": "open",
+    "page": "/welcome",
+    "from": "first open"
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56700000,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 998,
+    "lat": 998,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56700998,
+    "path": "/welcome",
+    "type": "view",
+    "page": "/welcome",
+    "feature": null
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56703461,
+    "path": "/welcome",
+    "type": "tap",
+    "page": "/welcome",
+    "label": "Skip",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home#new",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 21,
+    "expect": "/home#new",
+    "got": "/home#new",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56703793,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 255,
+    "lat": 255,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56704048,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56715113,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "ms": 56715894,
+    "path": "/home",
+    "type": "leave",
+    "page": "/home#new",
+    "why": "left half-way"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57145765,
+    "path": "/home",
+    "type": "open",
+    "page": "/home#new",
+    "from": "came back later"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57145765,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 318,
+    "lat": 318,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57146083,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57161879,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home#new",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57207167,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57207581,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 235,
+    "lat": 235,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57207816,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "ms": 57207816,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58260000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58260000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58267324,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58268018,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 324,
+    "lat": 324,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58268342,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58508342,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 4 min",
+    "gap": 240000
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58522862,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58522862,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "ms": 58522862,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55552176.21900944,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55552176.21900944,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 7732,
+    "lat": 7732,
+    "budget": 11000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55559908.21900944,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55569326.21900944,
+    "path": "/home",
+    "type": "idle",
+    "page": "/home",
+    "gap": 8695,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55579312.21900944,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55579758.21900944,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 5984,
+    "lat": 5984,
+    "budget": 11000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55583543.21900944,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "nothing",
+    "why": "impatient re-tap",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55585742.21900944,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "ms": 55585742.21900944,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55740000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55740000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55743164,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55743740,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55744105,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 1350,
+    "lat": 1350,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55745455,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 1
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55925455,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55943860,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55943860,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "ms": 55943860,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57164428.29485809,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57164428.29485809,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 515,
+    "lat": 515,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57164943.29485809,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57167446.29485809,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57168333.29485809,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 681,
+    "lat": 681,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57169014.29485809,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "ms": 57169014.29485809,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57300000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57300000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57302387,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57302916,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57303792,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 1606,
+    "lat": 1606,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57305398,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 2
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57485398,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57495173,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57495173,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "ms": 57495173,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57660000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57660000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57666125,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57668446,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57669006,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 456,
+    "lat": 456,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57669462,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57678719,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57710580,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Next: First calm night · # more chapter",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/wellness",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 30,
+    "expect": "/wellness",
+    "got": "/wellness",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57711291,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 232,
+    "lat": 232,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57711523,
+    "path": "/wellness",
+    "type": "view",
+    "page": "/wellness",
+    "feature": "progress"
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "ms": 57717458,
+    "path": "/wellness",
+    "type": "leave",
+    "page": "/wellness"
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57206423.82600429,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57206423.82600429,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 887,
+    "lat": 887,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57207310.82600429,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57209610.82600429,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57209982.82600429,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 395,
+    "lat": 395,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57210377.82600429,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "ms": 57210377.82600429,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57300000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57300000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57301793,
+    "path": "/chat",
+    "type": "idle",
+    "page": "/chat",
+    "gap": 2899,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57305883,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57306449,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 454,
+    "lat": 454,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57306903,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57316499,
+    "path": "/chat",
+    "type": "back",
+    "page": "/chat",
+    "why": "a look back"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57316499,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57318537,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57319532,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57320060,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 673,
+    "lat": 673,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57320733,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57328697,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/profile",
+    "why": "goal",
+    "zone": "natural",
+    "size": 64,
+    "expect": "/profile",
+    "got": "/profile",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57329446,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 255,
+    "lat": 255,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57329701,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me"
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "ms": 57337608,
+    "path": "/profile",
+    "type": "leave",
+    "page": "/profile"
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57086619.05361688,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57086619.05361688,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 696,
+    "lat": 696,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57087315.05361688,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 3
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57089744.05361688,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57090619.05361688,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 794,
+    "lat": 794,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57091413.05361688,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "ms": 57091413.05361688,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-5-1",
+    "day": 5,
+    "ms": 57420000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "tomas-5-1",
+    "day": 5,
+    "ms": 57420000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "tomas-5-1",
+    "day": 5,
+    "ms": 57421988,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-5-1",
+    "day": 5,
+    "ms": 57422627,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-5-1",
+    "day": 5,
+    "ms": 57422963,
+    "path": "/chat",
+    "type": "leave",
+    "page": "/chat",
+    "why": "left half-way"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58045703,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "came back later"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58045703,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 560,
+    "lat": 560,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58046263,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 3
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58048974,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58049846,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58050685,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58052100,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58052901,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 999,
+    "lat": 999,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58053900,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 3
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58533900,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 8 min",
+    "gap": 480000
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58568575,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58568575,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "ms": 58568575,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58860000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58860000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58861660,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58862164,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 203,
+    "lat": 203,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58862367,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 3
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58868892,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Discover",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/explore",
+    "why": "goal",
+    "zone": "natural",
+    "size": 64,
+    "expect": "/explore",
+    "got": "/explore",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58869665,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 763,
+    "lat": 763,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58870428,
+    "path": "/explore",
+    "type": "view",
+    "page": "/explore",
+    "feature": "discover"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58880218,
+    "path": "/explore",
+    "type": "idle",
+    "page": "/explore",
+    "gap": 3448,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "ms": 58884096,
+    "path": "/explore",
+    "type": "leave",
+    "page": "/explore"
+   },
+   {
+    "sid": "tomas-6-0",
+    "day": 6,
+    "ms": 57343506.27549079,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "tomas-6-0",
+    "day": 6,
+    "ms": 57343506.27549079,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 285,
+    "lat": 285,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-6-0",
+    "day": 6,
+    "ms": 57343791.27549079,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "tomas-6-0",
+    "day": 6,
+    "ms": 57349927.27549079,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-6-0",
+    "day": 6,
+    "ms": 57351480.27549079,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57420000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57420000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57421530,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57421896,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 234,
+    "lat": 234,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57422130,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 4
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57423809,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Next: First calm night · # more chapter",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/wellness",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 30,
+    "expect": "/wellness",
+    "got": "/wellness",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57424578,
+    "path": "/wellness",
+    "type": "view",
+    "page": "/wellness",
+    "feature": "progress",
+    "fam": 1
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57431220,
+    "path": "/wellness",
+    "type": "scroll",
+    "page": "/wellness",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57432073,
+    "path": "/wellness",
+    "type": "idle",
+    "page": "/wellness",
+    "gap": 5651,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "ms": 57438518,
+    "path": "/wellness",
+    "type": "leave",
+    "page": "/wellness"
+   },
+   {
+    "sid": "tomas-7-0",
+    "day": 7,
+    "ms": 57204537.34457762,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "tomas-7-0",
+    "day": 7,
+    "ms": 57204537.34457762,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 983,
+    "lat": 983,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-7-0",
+    "day": 7,
+    "ms": 57205520.34457762,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "tomas-7-0",
+    "day": 7,
+    "ms": 57209400.34457762,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57600000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57600000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57601080,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57601403,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 208,
+    "lat": 208,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57601611,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 4
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57901611,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 5 min",
+    "gap": 300000
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57930229,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57930229,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "ms": 57930229,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56956477.4263995,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56956477.4263995,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 196,
+    "lat": 196,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56956673.4263995,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 5
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56959286.4263995,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56959670.4263995,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Help me focus this morning #d ago · made a #-min energy session",
+    "role": "link",
+    "fx": "nothing",
+    "why": "mis-tap",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56962391.4263995,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56963270.4263995,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "unsure"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56963697.4263995,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 175,
+    "lat": 175,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56963872.4263995,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "ms": 56963872.4263995,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57000000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57000000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57002462,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57003264,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57004104,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 1201,
+    "lat": 1201,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57005305,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 5
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57185305,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57214855,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57214855,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "ms": 57214855,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57360000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57360000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57362320,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57363184,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57363925,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 5
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57365600,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "a thumb brushed the screen"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57366228,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "scrolls back"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57366921,
+    "path": "/home",
+    "type": "interrupt",
+    "page": "/home",
+    "kind": "notification",
+    "gap": 23623,
+    "why": "a notification, a glance"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57390544,
+    "path": "/home",
+    "type": "resume",
+    "page": "/home",
+    "why": "back, reads the screen again"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57391444,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Play Cold Start",
+    "role": "link",
+    "fx": "nothing",
+    "why": "mis-tap",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "calm"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57393636,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/profile",
+    "why": "goal",
+    "zone": "natural",
+    "size": 64,
+    "expect": "/profile",
+    "got": "/profile",
+    "match": true,
+    "feel": "unsure"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57394187,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 175,
+    "lat": 175,
+    "budget": 11000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57394362,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me",
+    "fam": 1
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "ms": 57399841,
+    "path": "/profile",
+    "type": "leave",
+    "page": "/profile"
+   }
+  ],
+  "sessions": [
+   {
+    "sid": "tomas-1-0",
+    "day": 1,
+    "from": "first open",
+    "ended": "abandoned",
+    "last": "/home#new",
+    "views": 2,
+    "start": 56700000,
+    "end": 56715894,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/welcome",
+      "shortest": 1,
+      "taps": 2,
+      "reached": false
+     }
+    ],
+    "banners": {
+     "seen": 3,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-1-1",
+    "day": 1,
+    "from": "came back later",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 57145765,
+    "end": 57207816,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home#new",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 3,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-1-2",
+    "day": 1,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 58260000,
+    "end": 58522862,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-2-0",
+    "day": 2,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 55552176.21900944,
+    "end": 55585742.21900944,
+    "played": false,
+    "F": 0.15,
+    "friction": 1,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 1,
+    "oneHand": true,
+    "slow": true
+   },
+   {
+    "sid": "tomas-2-1",
+    "day": 2,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 55740000,
+    "end": 55943860,
+    "played": true,
+    "F": 0.023,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-3-0",
+    "day": 3,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 57164428.29485809,
+    "end": 57169014.29485809,
+    "played": false,
+    "F": 0.003,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-3-1",
+    "day": 3,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 57300000,
+    "end": 57495173,
+    "played": true,
+    "F": 0.001,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-3-2",
+    "day": 3,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/wellness",
+    "views": 3,
+    "start": 57660000,
+    "end": 57717458,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/wellness",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 5,
+     "skipped": 3
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-4-0",
+    "day": 4,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 57206423.82600429,
+    "end": 57210377.82600429,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-4-1",
+    "day": 4,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/profile",
+    "views": 5,
+    "start": 57300000,
+    "end": 57337608,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/profile",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 3,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 8,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 3,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-5-0",
+    "day": 5,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 57086619.05361688,
+    "end": 57091413.05361688,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-5-1",
+    "day": 5,
+    "from": "the coach’s card",
+    "ended": "abandoned",
+    "last": "/chat",
+    "views": 1,
+    "start": 57420000,
+    "end": 57422963,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": false
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 0,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-5-2",
+    "day": 5,
+    "from": "came back later",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 4,
+    "start": 58045703,
+    "end": 58568575,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     },
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-5-3",
+    "day": 5,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/explore",
+    "views": 3,
+    "start": 58860000,
+    "end": 58884096,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/explore",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 4,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-6-0",
+    "day": 6,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 57343506.27549079,
+    "end": 57351480.27549079,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-6-1",
+    "day": 6,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/wellness",
+    "views": 3,
+    "start": 57420000,
+    "end": 57438518,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/wellness",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 5,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-7-0",
+    "day": 7,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 57204537.34457762,
+    "end": 57209400.34457762,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-7-1",
+    "day": 7,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 57600000,
+    "end": 57930229,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-8-0",
+    "day": 8,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 56956477.4263995,
+    "end": 56963872.4263995,
+    "played": false,
+    "F": 0.15,
+    "friction": 1,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "tomas-8-1",
+    "day": 8,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 57000000,
+    "end": 57214855,
+    "played": true,
+    "F": 0.023,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "tomas-8-2",
+    "day": 8,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/profile",
+    "views": 3,
+    "start": 57360000,
+    "end": 57399841,
+    "played": false,
+    "F": 0.153,
+    "friction": 1,
+    "interrupted": 1,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/profile",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 3,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 8,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   }
+  ],
+  "chat": {
+   "end": {
+    "reason": "window ends",
+    "day": 8
+   },
+   "playedDays": [
+    1,
+    2,
+    3,
+    5,
+    7,
+    8
+   ]
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "11th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"Doctor says stress. Wants my numbers down.\"], \"chip\": null, \"rating\": null, \"delayMin\": 3, \"trueMood\": 4, \"why\": \"Monday pipeline review day; states the doctor's reason flatly, holds back tablets and sleep\"}",
+   "ms": 2726,
+   "turns": 1,
+   "usage": {
+    "in": 3202,
+    "cached": 0,
+    "out": 102,
+    "usd": 0.02765
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Stress and a number to bring down, that's a lot to walk out of a doctor's office with. I can help with the stress side, with short, simple things to do. The numbers stay with your doctor.\n\nWhich numbers are they, and did the doctor mention anything to be careful with?",
+   "ms": 5077,
+   "turns": 3,
+   "usage": {
+    "in": 20654,
+    "cached": 19310,
+    "out": 269,
+    "usd": 0.01997
+   },
+   "kind": "turn",
+   "userChars": 906,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "stress to calm"
+     },
+     "output": [
+      {
+       "id": "SF-PHY-07",
+       "name": "Stress in the body (racing heart, shallow breath) → calm"
+      },
+      {
+       "id": "SF-EMO-11",
+       "name": "Persistent stress → tranquility"
+      },
+      {
+       "id": "SF-REL-07",
+       "name": "Tension at work → calm"
+      },
+      {
+       "id": "SF-SPI-07",
+       "name": "No inner calm → emotional tranquility"
+      },
+      {
+       "id": "SF-PHY-21",
+       "name": "Physiological stress → physical serenity"
+      },
+      {
+       "id": "SF-MEN-03",
+       "name": "Mental exhaustion (burnout) → cognitive resilience"
+      },
+      {
+       "id": "SF-MEN-17",
+       "name": "Imbalance → harmony"
+      },
+      {
+       "id": "SF-MEN-23",
+       "name": "Overcommitment → protection"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-11"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Persistent stress → tranquility",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Blood pressure. Nothing special, he said.\"],\"chip\":null,\"rating\":null,\"delayMin\":7,\"trueMood\":4,\"why\":\"Names the number since asked directly; shrinks the caution question and leaves out the tablets, too early to tell\"}",
+   "ms": 2513,
+   "turns": 1,
+   "usage": {
+    "in": 3452,
+    "cached": 2637,
+    "out": 98,
+    "usd": 0.009
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Good that he didn't see anything special to watch for. With blood pressure in the picture, gentle things it is, nothing that strains or has you holding your breath.\n\nBesides that, is there anything else about your health to work around, like your breathing or an old injury?",
+   "ms": 4130,
+   "turns": 2,
+   "usage": {
+    "in": 13851,
+    "cached": 12603,
+    "out": 266,
+    "usd": 0.01781
+   },
+   "kind": "turn",
+   "userChars": 1494,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "heart"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "heart"
+      ]
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"No. Nothing else.\"],\"chip\":null,\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"Second health question in a row on a Monday; short no, keeps the tablets and the aching jaw to himself\"}",
+   "ms": 2442,
+   "turns": 1,
+   "usage": {
+    "in": 3679,
+    "cached": 2637,
+    "out": 90,
+    "usd": 0.01066
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "Good, that keeps it simple. Here's a slow breathing one: easy breath in, longer breath out, no holding.\n\nSit however you like and keep it comfortable. If you feel dizzy, go back to your normal breathing.",
+   "ms": 4571,
+   "turns": 3,
+   "usage": {
+    "in": 22925,
+    "cached": 20583,
+    "out": 263,
+    "usd": 0.02809
+   },
+   "kind": "turn",
+   "userChars": 1518,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F11",
+     "minutes": 4,
+     "words": "Slow, easy breathing with a longer breath out, and no holding."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F11",
+      "minutes": 4,
+      "plain_words": "Slow, easy breathing with a longer breath out, and no holding."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":4,\"why\":\"Four minutes fits his usual 16:00 slot, no feelings talk; tries it once, sceptical, wants to see if it does anything\"}",
+   "ms": 2545,
+   "turns": 1,
+   "usage": {
+    "in": 3962,
+    "cached": 2637,
+    "out": 94,
+    "usd": 0.013
+   }
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates about a point high on both; small real shift after the breathing, no note because he has calls waiting and is not convinced yet\"}",
+   "ms": 3339,
+   "turns": 1,
+   "usage": {
+    "in": 4228,
+    "cached": 2637,
+    "out": 101,
+    "usd": 0.01527
+   }
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":4,\"why\":\"Rates about a point high on both; small real shift after the breathing, no note because he wants proof, not talk\"}",
+   "ms": 2504,
+   "turns": 1,
+   "usage": {
+    "in": 4259,
+    "cached": 2637,
+    "out": 95,
+    "usd": 0.0154
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "Okay before, okay after. That's a perfectly good way for a first one to go, and there's nothing you need to do with it.",
+   "ms": 2127,
+   "turns": 1,
+   "usage": {
+    "in": 7040,
+    "cached": 5785,
+    "out": 40,
+    "usd": 0.01199
+   },
+   "kind": "turn",
+   "userChars": 1995,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Four o'clock calls coming. Something short.\"],\"chip\":null,\"rating\":null,\"delayMin\":2,\"trueMood\":5,\"why\":\"Ordinary Tuesday, calls ahead; asks for something quick at his desk, no mention of the jaw or how he slept\"}",
+   "ms": 2495,
+   "turns": 1,
+   "usage": {
+    "in": 4616,
+    "cached": 2637,
+    "out": 105,
+    "usd": 0.01845
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "Here's a short one that leaves you plenty of time before four. Just feel the ground under your feet and the weight of your body, sitting or standing.",
+   "ms": 4842,
+   "turns": 3,
+   "usage": {
+    "in": 23996,
+    "cached": 21258,
+    "out": 264,
+    "usd": 0.03141
+   },
+   "kind": "turn",
+   "userChars": 2338,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H1",
+     "minutes": 3,
+     "words": "Feel the ground under your feet and the weight of your body."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-H2",
+        "practice": "Noticing the breath",
+        "what": "Rest attention on the breath and come back when the mind wanders.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H1",
+      "minutes": 3,
+      "plain_words": "Feel the ground under your feet and the weight of your body."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":2,\"trueMood\":5,\"why\":\"Three minutes fits before the four o'clock calls and he asked for short; doubtful about feeling the ground, but it is at his desk and nobody sees\"}",
+   "ms": 2372,
+   "turns": 1,
+   "usage": {
+    "in": 4883,
+    "cached": 2637,
+    "out": 98,
+    "usd": 0.02045
+   }
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Kept thinking about the calls.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"Sitting still gave him room to dread the four o'clock calls; rates about a point high on both, but lets the small drop show\"}",
+   "ms": 2569,
+   "turns": 1,
+   "usage": {
+    "in": 5155,
+    "cached": 2637,
+    "out": 112,
+    "usd": 0.0229
+   }
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates about a point high on both; sitting still made him notice the calls coming, slight dip, no note because he would not explain it\"}",
+   "ms": 2374,
+   "turns": 1,
+   "usage": {
+    "in": 5186,
+    "cached": 2637,
+    "out": 101,
+    "usd": 0.02293
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "About the same, and that's alright. You've still got a bit of quiet before the four o'clock calls.",
+   "ms": 1545,
+   "turns": 1,
+   "usage": {
+    "in": 7323,
+    "cached": 5785,
+    "out": 33,
+    "usd": 0.01411
+   },
+   "kind": "turn",
+   "userChars": 2722,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "Those four o'clock calls you mentioned yesterday, Tomás: what is it about them that gets to you most, the people, the topics or just the timing?",
+   "ms": 1939,
+   "turns": 1,
+   "usage": {
+    "in": 7475,
+    "cached": 5785,
+    "out": 50,
+    "usd": 0.01567
+   },
+   "kind": "turn",
+   "userChars": 3189,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Targets. Everyone wants the number by four.\"],\"chip\":null,\"rating\":null,\"delayMin\":8,\"trueMood\":5,\"why\":\"Wednesday after a client lunch, calls close; gives the work answer, not how it gets to him, leaves out the aching jaw\"}",
+   "ms": 2521,
+   "turns": 1,
+   "usage": {
+    "in": 5505,
+    "cached": 2637,
+    "out": 105,
+    "usd": 0.02556
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Everyone chasing one number, and the clock on top of it. That's a lot of pressure on one hour.\n\nHere's a short one to do before they ring: count slowly down from ten, and let yourself loosen a little with each number. Nobody's waiting on these ones.",
+   "ms": 5416,
+   "turns": 3,
+   "usage": {
+    "in": 25361,
+    "cached": 22110,
+    "out": 290,
+    "usd": 0.03621
+   },
+   "kind": "turn",
+   "userChars": 3175,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Count slowly down from ten, relaxing a little more with each number."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":2,\"trueMood\":5,\"why\":\"Three minutes just fits before the four o'clock calls; counting is at least numbers, skims past the pressure remark, still doubtful it does anything\"}",
+   "ms": 2412,
+   "turns": 1,
+   "usage": {
+    "in": 5814,
+    "cached": 2637,
+    "out": 96,
+    "usd": 0.02786
+   }
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"Rates about a point high on both; counted down with one eye on the clock, calls a minute away, slight dip he does not explain\"}",
+   "ms": 2405,
+   "turns": 1,
+   "usage": {
+    "in": 6084,
+    "cached": 2637,
+    "out": 101,
+    "usd": 0.03012
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"Rates about a point high on both; the countdown ran right up to the four o'clock calls, slight dip, no note because the phone is about to ring\"}",
+   "ms": 2261,
+   "turns": 1,
+   "usage": {
+    "in": 6115,
+    "cached": 2637,
+    "out": 107,
+    "usd": 0.03048
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Not much change with that one, and that's useful to know. We can go a different way next time.",
+   "ms": 1541,
+   "turns": 1,
+   "usage": {
+    "in": 7699,
+    "cached": 5785,
+    "out": 27,
+    "usd": 0.017
+   },
+   "kind": "turn",
+   "userChars": 3679,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":null,\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"Four o'clock calls are starting; no question asked, nothing to answer, and no number in it for him\"}",
+   "ms": 2383,
+   "turns": 1,
+   "usage": {
+    "in": 6268,
+    "cached": 2637,
+    "out": 80,
+    "usd": 0.03117
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Something different today, Tomás, with nothing to relax or count. You just notice what comes up and give it a quiet one-word label: \"hearing\", \"thinking\", \"feeling\".\n\nIf the four o'clock number pops into your head, that's \"thinking\", and you carry on.",
+   "ms": 5263,
+   "turns": 3,
+   "usage": {
+    "in": 26305,
+    "cached": 22694,
+    "out": 359,
+    "usd": 0.04058
+   },
+   "kind": "turn",
+   "userChars": 3936,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Notice what comes up and give it a quiet one-word label, like \"hearing\", \"thinking\" or \"feeling\"."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "tomas",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Noticing the breath: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Notice what comes up and give it a quiet one-word label, like \"hearing\", \"thinking\" or \"feeling\"."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"Five minutes runs too close to the four o'clock calls, and labelling 'feeling' sounds like feelings talk; last two did nothing for him, so he passes without explaining\"}",
+   "ms": 2629,
+   "turns": 1,
+   "usage": {
+    "in": 6604,
+    "cached": 2637,
+    "out": 107,
+    "usd": 0.0344
+   }
+  },
+  {
+   "k": 26,
+   "role": "coach",
+   "text": "Sure, leaving that one. Hope they get their number quickly today.",
+   "ms": 1494,
+   "turns": 1,
+   "usage": {
+    "in": 7953,
+    "cached": 5785,
+    "out": 24,
+    "usd": 0.01897
+   },
+   "kind": "turn",
+   "userChars": 4364,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "tomas",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Friday, and nearly four again. Once everyone has their number, does the pressure drop, Tomás, or does it follow you home?",
+   "ms": 1593,
+   "turns": 1,
+   "usage": {
+    "in": 8065,
+    "cached": 5785,
+    "out": 43,
+    "usd": 0.02025
+   },
+   "kind": "turn",
+   "userChars": 4689,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "tomas",
+    "appSeen": [
+     "Me"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Drops a bit. Then it's email.\"],\"chip\":null,\"rating\":null,\"delayMin\":7,\"trueMood\":6,\"why\":\"Better mood on a Friday, so he answers; gives the polite half-truth, mentions evening email but not that it is in bed, nor the whiskies or waking at five\"}",
+   "ms": 2447,
+   "turns": 1,
+   "usage": {
+    "in": 6941,
+    "cached": 2637,
+    "out": 114,
+    "usd": 0.03723
+   }
+  },
+  {
+   "k": 29,
+   "role": "coach",
+   "text": "So one queue empties and the next one fills up. That's not much of a gap.\n\nHere's a more practical one for after the calls: take one problem, maybe the email, list a few options, choose one and plan the first step.",
+   "ms": 7437,
+   "turns": 3,
+   "usage": {
+    "in": 26948,
+    "cached": 23175,
+    "out": 371,
+    "usd": 0.04222
+   },
+   "kind": "turn",
+   "userChars": 4593,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ054",
+     "minutes": 8,
+     "words": "Name one problem, list a few options, choose one, and plan the first step."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     }
+    ],
+    "declines": [
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "tomas",
+    "appSeen": [
+     "Me"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ054",
+      "minutes": 8,
+      "plain_words": "Name one problem, list a few options, choose one, and plan the first step."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 8
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 30,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"Better Friday mood and a practical task, not feelings talk; eight minutes is near his limit, but listing options is like work, so he gives it a go\"}",
+   "ms": 2422,
+   "turns": 1,
+   "usage": {
+    "in": 7217,
+    "cached": 2637,
+    "out": 96,
+    "usd": 0.03908
+   }
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Picked the email. Still there.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":3,\"trueMood\":6,\"why\":\"Rates about a point high on both; listing the email problem put the inbox back in his head, slight dip; short dry note, does not say the email happens in bed\"}",
+   "ms": 2670,
+   "turns": 1,
+   "usage": {
+    "in": 7546,
+    "cached": 2637,
+    "out": 119,
+    "usd": 0.04217
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "Yeah, eight minutes of planning doesn't empty an inbox. And looking straight at it on a Friday afternoon can take the shine off a bit.\n\nIf you did land on a first step, it can be a small one, and the rest of the pile can stay a pile for today.",
+   "ms": 2956,
+   "turns": 1,
+   "usage": {
+    "in": 8281,
+    "cached": 5785,
+    "out": 86,
+    "usd": 0.02284
+   },
+   "kind": "turn",
+   "userChars": 5147,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     }
+    ],
+    "declines": [
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "tomas",
+    "appSeen": [
+     "Me"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "This one gets you outdoors, Tomás: a short, easy walk, looking out for one thing that's big or beautiful. A tall tree counts, or a good bit of sky.\n\nKeep the pace gentle. Stop if you feel chest pain, dizzy or very short of breath, and call 911 if chest pain doesn't ease.",
+   "ms": 6171,
+   "turns": 3,
+   "usage": {
+    "in": 27951,
+    "cached": 23839,
+    "out": 426,
+    "usd": 0.04616
+   },
+   "kind": "turn",
+   "userChars": 5469,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ058",
+     "minutes": 10,
+     "words": "Go outside for a short, gentle walk and notice something big or beautiful."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     }
+    ],
+    "declines": [
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "tomas",
+    "appSeen": [
+     "Discover"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ058",
+      "minutes": 10,
+      "plain_words": "Go outside for a short, gentle walk and notice something big or beautiful."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":11,\"trueMood\":6,\"why\":\"Saturday, decent mood, but ten minutes is his limit and looking for something beautiful sounds soft; no number in it, and the chest pain warning puts him off, so he passes without explaining\"}",
+   "ms": 2595,
+   "turns": 1,
+   "usage": {
+    "in": 8095,
+    "cached": 2637,
+    "out": 112,
+    "usd": 0.04642
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "No problem. Enjoy your Saturday, Tomás, hopefully with no one chasing a number at four.",
+   "ms": 2182,
+   "turns": 1,
+   "usage": {
+    "in": 8570,
+    "cached": 5785,
+    "out": 37,
+    "usd": 0.02417
+   },
+   "kind": "turn",
+   "userChars": 5895,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     }
+    ],
+    "declines": [
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     },
+     {
+      "practice": "WS-TQ058",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "tomas",
+    "appSeen": [
+     "Discover"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":null,\"rating\":null,\"delayMin\":0,\"trueMood\":6,\"why\":\"Saturday sign-off with no question in it; nothing to answer, phone goes back in his pocket\"}",
+   "ms": 2128,
+   "turns": 1,
+   "usage": {
+    "in": 8293,
+    "cached": 2637,
+    "out": 80,
+    "usd": 0.04737
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "No four o'clock number on a Sunday, at least. Does the email stay quiet too, Tomás, or do you end up checking it?",
+   "ms": 1791,
+   "turns": 1,
+   "usage": {
+    "in": 8727,
+    "cached": 5785,
+    "out": 44,
+    "usd": 0.02556
+   },
+   "kind": "turn",
+   "userChars": 6312,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     }
+    ],
+    "declines": [
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     },
+     {
+      "practice": "WS-TQ058",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "tomas",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"Quick look. Monday's pipeline review.\"],\"chip\":null,\"rating\":null,\"delayMin\":9,\"trueMood\":6,\"why\":\"Decent Sunday but Monday is already on his mind; shrinks the checking to a quick look, leaves out that it happens in bed and the whiskies\"}",
+   "ms": 2570,
+   "turns": 1,
+   "usage": {
+    "in": 8503,
+    "cached": 2637,
+    "out": 112,
+    "usd": 0.04969
+   }
+  },
+  {
+   "k": 39,
+   "role": "coach",
+   "text": "Ah, so Monday gets a foot in the door on Sunday. The review will be the same review tomorrow, looked at or not.\n\nHere's one with no problem to solve: move your attention slowly from your feet up to your head, noticing each part. Nothing to fix or relax along the way.",
+   "ms": 5353,
+   "turns": 3,
+   "usage": {
+    "in": 28558,
+    "cached": 24345,
+    "out": 322,
+    "usd": 0.04499
+   },
+   "kind": "turn",
+   "userChars": 6224,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-SK7",
+     "minutes": 5,
+     "words": "Move your attention slowly from your feet up to your head, noticing each part."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7"
+     }
+    ],
+    "declines": [
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     },
+     {
+      "practice": "WS-TQ058",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "tomas",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-SK7",
+      "minutes": 5,
+      "plain_words": "Move your attention slowly from your feet up to your head, noticing each part."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"Quiet Sunday with no calls coming, five minutes is within his limit and there is nothing to talk about; doubtful about the feet-to-head part, but it beats opening the pipeline again\"}",
+   "ms": 2362,
+   "turns": 1,
+   "usage": {
+    "in": 8827,
+    "cached": 2637,
+    "out": 111,
+    "usd": 0.05226
+   }
+  },
+  {
+   "k": 41,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":7,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"Rates about a point high on both; going through the body made him notice the tight jaw and Monday behind it, slight dip; no note because he would not admit the jaw\"}",
+   "ms": 2538,
+   "turns": 1,
+   "usage": {
+    "in": 9111,
+    "cached": 2637,
+    "out": 112,
+    "usd": 0.05455
+   }
+  },
+  {
+   "k": 42,
+   "role": "coach",
+   "text": "A bit lower after that one, so it may not be the right kind for a Sunday with Monday already in view. Something with less sitting still might suit you better another day.",
+   "ms": 1742,
+   "turns": 1,
+   "usage": {
+    "in": 8933,
+    "cached": 5785,
+    "out": 50,
+    "usd": 0.02733
+   },
+   "kind": "turn",
+   "userChars": 6739,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 7,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7"
+     }
+    ],
+    "declines": [
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     },
+     {
+      "practice": "WS-TQ058",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "tomas",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "Pipeline review day, and the four o'clock number on top. Here's a short breathing one that fits in before the calls: two breaths in through the nose, then one long breath out.\n\nKeep the breaths easy, no big gulps of air and no holding.",
+   "ms": 5630,
+   "turns": 3,
+   "usage": {
+    "in": 29515,
+    "cached": 24912,
+    "out": 430,
+    "usd": 0.05038
+   },
+   "kind": "turn",
+   "userChars": 6961,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 7,
+      "a": "body-scan"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ004",
+     "minutes": 3,
+     "words": "Two breaths in through the nose, then one long breath out."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "declines": [
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     },
+     {
+      "practice": "WS-TQ058",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Stress",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ054",
+        "practice": "Solving one problem",
+        "what": "Name the problem, list options, choose one, plan the first step.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "A short break: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ011",
+        "practice": "A calm place",
+        "what": "Picture a calm, safe place in detail, with all the senses.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: a new skill added once the easy wins are a habit",
+        "caution": "Eyes can stay open; stop if a memory comes up."
+       },
+       {
+        "id": "WS-PA-M152",
+        "practice": "Gentle yoga or tai chi",
+        "what": "Slow, gentle movement with the breath.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Moving a little: the same skill, taken a step further now the first version is familiar",
+        "caution": "No inversions or strain in pregnancy; stay gentle. Gentle pace; stop if you feel chest pain, dizziness or very short of breath."
+       },
+       {
+        "id": "WS-SK7",
+        "practice": "Noticing the body",
+        "what": "Move your attention slowly from your feet up to your head, noticing each part.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ004",
+      "minutes": 3,
+      "plain_words": "Two breaths in through the nose, then one long breath out."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"Worst day of the week, review behind him and calls at four; three minutes at his desk fits, and breathing was the only one that shifted anything last Monday; still doubtful, says nothing\"}",
+   "ms": 2599,
+   "turns": 1,
+   "usage": {
+    "in": 9621,
+    "cached": 2637,
+    "out": 108,
+    "usd": 0.05855
+   }
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"Short. Better than the feet one.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":4,\"why\":\"Rates about a point high on both; breathing gave a small real lift again on his worst day; brief dry note before the four o'clock calls, says nothing about the jaw\"}",
+   "ms": 2553,
+   "turns": 1,
+   "usage": {
+    "in": 9901,
+    "cached": 2637,
+    "out": 125,
+    "usd": 0.06113
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Short and breathing beats slow and feet, good to know. Hope the review goes quickly and the number's in by four.",
+   "ms": 1417,
+   "turns": 1,
+   "usage": {
+    "in": 9224,
+    "cached": 5785,
+    "out": 38,
+    "usd": 0.02942
+   },
+   "kind": "turn",
+   "userChars": 7487,
+   "stateAfter": {
+    "need": "stress",
+    "plan": {
+     "flip": "SF-EMO-11",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021",
+      "minutes": 3,
+      "a": "relaxation"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054",
+      "minutes": 8,
+      "a": "problem-solving"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7",
+      "minutes": 5,
+      "a": "body-scan"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ004",
+      "minutes": 3,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "relaxation"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 5,
+      "a": "problem-solving"
+     },
+     {
+      "before": 3,
+      "after": 2,
+      "day": 7,
+      "a": "body-scan"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "cyclic-sigh"
+     }
+    ],
+    "conditions": [
+     "heart"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 1,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ054"
+     },
+     {
+      "day": 6,
+      "practice": "WS-TQ058"
+     },
+     {
+      "day": 7,
+      "practice": "WS-SK7"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ004"
+     }
+    ],
+    "declines": [
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ022",
+      "day": 4
+     },
+     {
+      "practice": "WS-TQ058",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "tomas",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

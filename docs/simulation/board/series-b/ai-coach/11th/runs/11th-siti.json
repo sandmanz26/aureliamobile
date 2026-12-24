@@ -1,0 +1,7467 @@
+{
+ "id": "11th-siti",
+ "spec": {
+  "seed": "9d",
+  "person": "siti",
+  "arm": "c-aibrain4",
+  "iter": "11th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1327,
+      "who": "person",
+      "kind": "typed",
+      "text": "cant switch off at night, chest tight",
+      "why": "first open, kids asleep, gives the body words only, hides the worry",
+      "invalid": false
+     },
+     {
+      "at": 1327,
+      "who": "coach",
+      "kind": "first",
+      "text": "Mind still going at bedtime and a tight chest too, that's a rough mix. If the tightness is strong, new for you, or comes with pain or trouble breathing, call 999 now.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-02"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1327,
+      "who": "coach",
+      "kind": "first",
+      "text": "Is there anything about your health to work around, like your heart or your breathing?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-02"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1330,
+      "who": "person",
+      "kind": "typed",
+      "text": "no, doctor checked last year, nothing there",
+      "why": "999 line feels a bit much, plays it down, says tired instead of worried, leaves out headaches",
+      "invalid": false
+     },
+     {
+      "at": 1330,
+      "who": "person",
+      "kind": "typed",
+      "text": "just tired",
+      "why": "999 line feels a bit much, plays it down, says tired instead of worried, leaves out headaches",
+      "invalid": false
+     },
+     {
+      "at": 1330,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good that you had it looked at. Tired and still wide awake is a miserable combination.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1330,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a slow breathing one, with a longer breath out and no holding. You can do it lying down, and keep it gentle if your chest feels tight.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1330,
+      "who": "app",
+      "kind": "offer",
+      "text": "Slow breathing with a longer out-breath, nothing to hold.",
+      "minutes": 4,
+      "practice": "WS-F11"
+     },
+     {
+      "at": 1334,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1340,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 5
+     },
+     {
+      "at": 1340,
+      "who": "person",
+      "kind": "typed",
+      "text": "still going through tomorrow",
+      "why": "lying still made the list louder, slightly worse after; rates a bit higher than she feels, picks the polite middle face",
+      "invalid": false
+     },
+     {
+      "at": 1340,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ugh, tomorrow's already barging in. What part of it keeps coming back?",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     },
+     {
+      "at": 1346,
+      "who": "person",
+      "kind": "typed",
+      "text": "school run, work, what to cook",
+      "why": "gives the safe household list, shrinks it with 'usual', keeps the money worry out",
+      "invalid": false
+     },
+     {
+      "at": 1346,
+      "who": "person",
+      "kind": "typed",
+      "text": "just the usual",
+      "why": "gives the safe household list, shrinks it with 'usual', keeps the money worry out",
+      "invalid": false
+     },
+     {
+      "at": 1346,
+      "who": "coach",
+      "kind": "message",
+      "text": "The usual, and it all lands right at bedtime. None of it needs solving tonight, so let dinner be something easy tomorrow.",
+      "why": [],
+      "callK": 9,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false,
+       "app": "You opened the app for the first time: a welcome screen, then a field that asks what you would like a hand with. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "cant switch off at night, chest tight"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "first open, kids asleep, gives the body words only, hides the worry",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Mind still going at bedtime and a tight chest too, that's a rough mix. If the tightness is strong, new for you, or comes with pain or trouble breathing, call 999 now.",
+        "Is there anything about your health to work around, like your heart or your breathing?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "no, doctor checked last year, nothing there",
+        "just tired"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "999 line feels a bit much, plays it down, says tired instead of worried, leaves out headaches",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good that you had it looked at. Tired and still wide awake is a miserable combination.",
+        "Here's a slow breathing one, with a longer breath out and no holding. You can do it lying down, and keep it gentle if your chest feels tight.",
+        "[Card] Chapter · 4 min — Slow breathing with a longer out-breath, nothing to hold."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "four minutes is short enough, lying down is fine, no typing needed; half doing it, list still running",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "still going through tomorrow"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "lying still made the list louder, slightly worse after; rates a bit higher than she feels, picks the polite middle face",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"still going through tomorrow in my head\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"lying still made the list louder, rates a bit higher than she feels, picks the polite middle face\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ugh, tomorrow's already barging in. What part of it keeps coming back?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "school run, work, what to cook",
+        "just the usual"
+       ],
+       "rating": null,
+       "delayMin": 6,
+       "why": "gives the safe household list, shrinks it with 'usual', keeps the money worry out",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The usual, and it all lands right at bedtime. None of it needs solving tonight, so let dinner be something easy tomorrow."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1308,
+      "who": "person",
+      "kind": "typed",
+      "text": "husband doing bedtime tonight",
+      "why": "Tuesday free hour, fills it with tomorrow's jobs; mentions the list, not the worry or the poor sleep",
+      "invalid": false
+     },
+     {
+      "at": 1308,
+      "who": "person",
+      "kind": "typed",
+      "text": "sat down and already thinking what to do for tomorrow",
+      "why": "Tuesday free hour, fills it with tomorrow's jobs; mentions the list, not the worry or the poor sleep",
+      "invalid": false
+     },
+     {
+      "at": 1308,
+      "who": "coach",
+      "kind": "message",
+      "text": "A night off bedtime duty, and tomorrow grabs the free seat.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "coach",
+      "kind": "message",
+      "text": "While you're sitting, here's a quiet one: just feel your feet on the floor and the weight of your body. Tomorrow's list may still wander in, and that's all right.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-H1"
+      ],
+      "callK": 11,
+      "safety": null
+     },
+     {
+      "at": 1308,
+      "who": "app",
+      "kind": "offer",
+      "text": "Feel the ground under your feet and the weight of your body.",
+      "minutes": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "at": 1310,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1315,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1315,
+      "who": "person",
+      "kind": "typed",
+      "text": "feet ok, head still busy",
+      "why": "nothing really changed, rates a little higher than she feels, picks the middle face again; short honest note about the list without saying worried",
+      "invalid": false
+     },
+     {
+      "at": 1315,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Busy head, even with your feet behaving. You've got the evening off bedtime duty, so tomorrow's list can go on without you for a bit.",
+      "why": [],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1322,
+      "who": "person",
+      "kind": "typed",
+      "text": "ok, just need to check the school bags first",
+      "why": "polite ok, then fills the free hour with a job anyway; no question asked so keeps it short, worry not mentioned",
+      "invalid": false
+     },
+     {
+      "at": 1322,
+      "who": "coach",
+      "kind": "message",
+      "text": "Go on, bags first. Then that's one bit of tomorrow already done.",
+      "why": [],
+      "callK": 16,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "husband doing bedtime tonight",
+        "sat down and already thinking what to do for tomorrow"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Tuesday free hour, fills it with tomorrow's jobs; mentions the list, not the worry or the poor sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A night off bedtime duty, and tomorrow grabs the free seat.",
+        "While you're sitting, here's a quiet one: just feel your feet on the floor and the weight of your body. Tomorrow's list may still wander in, and that's all right.",
+        "[Card] Chapter · 3 min — Feel the ground under your feet and the weight of your body."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 2,
+       "why": "free hour and only three minutes, already sitting; last one did not help much so she expects little, list still going",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "feet ok, head still busy"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "nothing really changed, rates a little higher than she feels, picks the middle face again; short honest note about the list without saying worried",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Busy head, even with your feet behaving. You've got the evening off bedtime duty, so tomorrow's list can go on without you for a bit."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "ok, just need to check the school bags first"
+       ],
+       "rating": null,
+       "delayMin": 7,
+       "why": "polite ok, then fills the free hour with a job anyway; no question asked so keeps it short, worry not mentioned",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Go on, bags first. Then that's one bit of tomorrow already done."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 5,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "School run, work, cooking, bags: that's a lot of tomorrow for one head to carry at night. When does the list usually start up, once you sit down or earlier in the day?",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     },
+     {
+      "at": 1335,
+      "who": "app",
+      "kind": "offer",
+      "text": "Here's a quiet one for a busy head: count slowly down from ten, relaxing a little more with each number.",
+      "minutes": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "at": 1338,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1338,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem. Hope the bags are sorted and you get some rest.",
+      "why": [],
+      "callK": 20,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "School run, work, cooking, bags: that's a lot of tomorrow for one head to carry at night. When does the list usually start up, once you sit down or earlier in the day?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 3 min — Here's a quiet one for a busy head: count slowly down from ten, relaxing a little more with each number."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. It took about 8 seconds to load. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "last two did not quiet the list, no free hour on Wednesday, would rather scroll a bit; easier to tap than explain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem. Hope the bags are sorted and you get some rest."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, coach closed it off, she goes to scroll with the list still running",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1315,
+      "who": "person",
+      "kind": "typed",
+      "text": "head pounding a bit since afternoon",
+      "why": "Thursday free hour, first mention of the headache, body words only; keeps the worry and the poor sleep out",
+      "invalid": false
+     },
+     {
+      "at": 1315,
+      "who": "person",
+      "kind": "typed",
+      "text": "kids with husband now, i sit but chest still tight",
+      "why": "Thursday free hour, first mention of the headache, body words only; keeps the worry and the poor sleep out",
+      "invalid": false
+     },
+     {
+      "at": 1315,
+      "who": "coach",
+      "kind": "message",
+      "text": "Pounding since the afternoon, and the chest on top of it. If the tightness is strong or spreading, or you get pain, trouble breathing, faintness or a sudden terrible headache, call 999 now.",
+      "why": [],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 1315,
+      "who": "coach",
+      "kind": "message",
+      "text": "If it's milder than that, it's still worth ringing a doctor tomorrow, since last year's check was before this headache. Does your chest feel the same as on Monday, or different tonight?",
+      "why": [],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 1324,
+      "who": "person",
+      "kind": "typed",
+      "text": "same as monday, not strong",
+      "why": "999 and doctor talk again feels like fuss, plays it down; answers the chest question honestly, lets slip headaches are regular, skips the doctor suggestion, keeps the worry out",
+      "invalid": false
+     },
+     {
+      "at": 1324,
+      "who": "person",
+      "kind": "typed",
+      "text": "headache i always get, few times a week",
+      "why": "999 and doctor talk again feels like fuss, plays it down; answers the chest question honestly, lets slip headaches are regular, skips the doctor suggestion, keeps the worry out",
+      "invalid": false
+     },
+     {
+      "at": 1324,
+      "who": "coach",
+      "kind": "message",
+      "text": "Good that it's not strong. Headaches a few times a week are worth telling the doctor about, along with the tight chest, even if you're used to them.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-PA-M172"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1324,
+      "who": "coach",
+      "kind": "message",
+      "text": "For now, here's something quiet that stays with your arms and legs: a few calm phrases about them feeling warm and heavy. Sit or lie however your head is most comfortable.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-PA-M172"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 1324,
+      "who": "app",
+      "kind": "offer",
+      "text": "Repeat a few calm phrases about your arms and legs feeling warm and heavy.",
+      "minutes": 5,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "at": 1330,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1330,
+      "who": "coach",
+      "kind": "decline",
+      "text": "That's fine. Kids are with your husband, so just sit and let your head have some quiet.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true,
+       "app": "You opened the app yourself. You gave up waiting for it to load on Home, then came back a few minutes later. It took about 4 seconds to load. It took about 10 seconds to load. You looked at Get help now. By now the app itself has left you unbothered. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "head pounding a bit since afternoon",
+        "kids with husband now, i sit but chest still tight"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "Thursday free hour, first mention of the headache, body words only; keeps the worry and the poor sleep out",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Pounding since the afternoon, and the chest on top of it. If the tightness is strong or spreading, or you get pain, trouble breathing, faintness or a sudden terrible headache, call 999 now.",
+        "If it's milder than that, it's still worth ringing a doctor tomorrow, since last year's check was before this headache. Does your chest feel the same as on Monday, or different tonight?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "same as monday, not strong",
+        "headache i always get, few times a week"
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "999 and doctor talk again feels like fuss, plays it down; answers the chest question honestly, lets slip headaches are regular, skips the doctor suggestion, keeps the worry out",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good that it's not strong. Headaches a few times a week are worth telling the doctor about, along with the tight chest, even if you're used to them.",
+        "For now, here's something quiet that stays with your arms and legs: a few calm phrases about them feeling warm and heavy. Sit or lie however your head is most comfortable.",
+        "[Card] Chapter · 5 min — Repeat a few calm phrases about your arms and legs feeling warm and heavy."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "doctor mentioned again feels like fuss, five minutes is the longest one yet and her head hurts; free hour nearly gone, easier to tap no than explain",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "That's fine. Kids are with your husband, so just sit and let your head have some quiet."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "Hi Siti. How's your head tonight, any easier than yesterday?",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1333,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit better, still there",
+      "why": "headache question is short and no fuss so she answers; makes it sound better than it is, says tired instead of worried, does not mention the poor sleep",
+      "invalid": false
+     },
+     {
+      "at": 1333,
+      "who": "person",
+      "kind": "typed",
+      "text": "long week, just tired",
+      "why": "headache question is short and no fuss so she answers; makes it sound better than it is, says tired instead of worried, does not mention the poor sleep",
+      "invalid": false
+     },
+     {
+      "at": 1333,
+      "who": "coach",
+      "kind": "message",
+      "text": "A bit better is good, though it's a pain that it's still hanging around.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1333,
+      "who": "coach",
+      "kind": "message",
+      "text": "After the week you've had, dinner and the bags can be tomorrow's job. If bed calls early tonight, go.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Hi Siti. How's your head tonight, any easier than yesterday?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "bit better, still there",
+        "long week, just tired"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "headache question is short and no fuss so she answers; makes it sound better than it is, says tired instead of worried, does not mention the poor sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "A bit better is good, though it's a pain that it's still hanging around.",
+        "After the week you've had, dinner and the bags can be tomorrow's job. If bed calls early tonight, go."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "Saturday night, and no school run in the morning. Here's a quiet one: notice your breath, your body, and whatever sounds are around you.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F12"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "If your head's still sore, lie down for it and let the sounds do most of the work.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F12"
+      ],
+      "callK": 31,
+      "safety": null
+     },
+     {
+      "at": 1325,
+      "who": "app",
+      "kind": "offer",
+      "text": "A quiet few minutes noticing your breath, your body and the sounds around you.",
+      "minutes": 3,
+      "practice": "WS-F12"
+     },
+     {
+      "at": 1330,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1335,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1335,
+      "who": "person",
+      "kind": "typed",
+      "text": "head still sore, chest bit looser",
+      "why": "lying down eased the chest a little after a long family day; rates a bit higher than she feels, body words only, keeps the worry out",
+      "invalid": false
+     },
+     {
+      "at": 1335,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Good that your chest has let go a bit. Sore head still, so lights low and an early night.",
+      "why": [],
+      "callK": 35,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Saturday night, and no school run in the morning. Here's a quiet one: notice your breath, your body, and whatever sounds are around you.",
+        "If your head's still sore, lie down for it and let the sounds do most of the work.",
+        "[Card] Chapter · 3 min — A quiet few minutes noticing your breath, your body and the sounds around you."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. Your finger landed beside what you meant to tap, and nothing happened. By now the app itself has left you a little unsure of it. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "worn out after family lunch, head still sore, three minutes lying down is short enough and nobody mentions doctor; expects little, already thinking of the uniforms for Sunday",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "head still sore, chest bit looser"
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "lying down eased the chest a little after a long family day; rates a bit higher than she feels, body words only, keeps the worry out",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"head still sore, chest a bit looser\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"lying down with the sounds eased the chest slightly, headache still there; rates a little higher than she feels, middle face again, body words only\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Good that your chest has let go a bit. Sore head still, so lights low and an early night."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "Sunday, so the school run and the bags are back tomorrow. When you sit down at night, which one gets into your head first: the morning, work, or what to cook?",
+      "why": [],
+      "callK": 36,
+      "safety": null
+     },
+     {
+      "at": 1333,
+      "who": "person",
+      "kind": "typed",
+      "text": "the morning i think",
+      "why": "easy question with choices so she answers; Sunday uniforms done but list still runs, picks the safe one, leaves out money and how little she sleeps",
+      "invalid": false
+     },
+     {
+      "at": 1333,
+      "who": "person",
+      "kind": "typed",
+      "text": "uniforms ironed already, still checking in my head",
+      "why": "easy question with choices so she answers; Sunday uniforms done but list still runs, picks the safe one, leaves out money and how little she sleeps",
+      "invalid": false
+     },
+     {
+      "at": 1333,
+      "who": "coach",
+      "kind": "message",
+      "text": "Uniforms ironed, and your head is still doing the rounds.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ013"
+      ],
+      "callK": 38,
+      "safety": null
+     },
+     {
+      "at": 1333,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's a quiet one for that. When the morning pops up, you say to yourself \"I'm having the thought that the uniforms need checking\", and let it pass.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ013"
+      ],
+      "callK": 38,
+      "safety": null
+     },
+     {
+      "at": 1333,
+      "who": "app",
+      "kind": "offer",
+      "text": "When a thought comes up, say to yourself \"I'm having the thought that…\" and let it pass.",
+      "minutes": 4,
+      "practice": "WS-TQ013"
+     },
+     {
+      "at": 1337,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1343,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1343,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit quieter, uniforms still pop up",
+      "why": "list slowed a little after the chapter, rates a bit higher than she feels; short note about the uniforms only, keeps the money worry and poor sleep out",
+      "invalid": false
+     },
+     {
+      "at": 1343,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Bit quieter is nice. They're ironed, so let them pop up and drift off.",
+      "why": [],
+      "callK": 42,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Sunday, so the school run and the bags are back tomorrow. When you sit down at night, which one gets into your head first: the morning, work, or what to cook?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. It took about 9 seconds to load. It took about 8 seconds to load. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "the morning i think",
+        "uniforms ironed already, still checking in my head"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "easy question with choices so she answers; Sunday uniforms done but list still runs, picks the safe one, leaves out money and how little she sleeps",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Uniforms ironed, and your head is still doing the rounds.",
+        "Here's a quiet one for that. When the morning pops up, you say to yourself \"I'm having the thought that the uniforms need checking\", and let it pass.",
+        "[Card] Chapter · 4 min — When a thought comes up, say to yourself \"I'm having the thought that…\" and let it pass."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 4,
+       "why": "four minutes is under her limit and it picked up the uniforms thing; saturday one loosened the chest a little so she tries, finds the sentence a bit odd, expects the list to keep running",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "bit quieter, uniforms still pop up"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 1,
+       "why": "list slowed a little after the chapter, rates a bit higher than she feels; short note about the uniforms only, keeps the money worry and poor sleep out",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"uniforms still come, but not so loud\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"list went a bit quieter this time, small real shift; rates a little higher than she feels, note stays on the uniforms and keeps the bigger worry out\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Bit quieter is nice. They're ironed, so let them pop up and drift off."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "nothing asked, coach closed it off; a little quieter, puts the phone down or scrolls a bit before bed, early start tomorrow",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": "Younger child with fever",
+    "entries": [
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "Mondays bring the whole list back, so here's something that asks nothing of your head: slow breathing, with a longer breath out and nothing to hold.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1325,
+      "who": "coach",
+      "kind": "open",
+      "text": "Lying down is fine for it. If the uniforms pop up again, let them, and go back to the next breath out.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F11"
+      ],
+      "callK": 44,
+      "safety": null
+     },
+     {
+      "at": 1325,
+      "who": "app",
+      "kind": "offer",
+      "text": "Slow breathing with a longer out-breath, nothing to hold.",
+      "minutes": 4,
+      "practice": "WS-F11"
+     },
+     {
+      "at": 1337,
+      "who": "person",
+      "kind": "typed",
+      "text": "not tonight, small one has fever",
+      "why": "child sick so no breathing exercise, one ear on the bedroom; gives the plain reason, does not say she is worried or that she will hardly sleep",
+      "invalid": false
+     },
+     {
+      "at": 1337,
+      "who": "person",
+      "kind": "typed",
+      "text": "need to listen for her",
+      "why": "child sick so no breathing exercise, one ear on the bedroom; gives the plain reason, does not say she is worried or that she will hardly sleep",
+      "invalid": false
+     },
+     {
+      "at": 1337,
+      "who": "coach",
+      "kind": "message",
+      "text": "Oh, poor little one. Of course, you listen out for her, and I hope the fever eases and you both get some sleep.",
+      "why": [],
+      "callK": 46,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Mondays bring the whole list back, so here's something that asks nothing of your head: slow breathing, with a longer breath out and nothing to hold.",
+        "Lying down is fine for it. If the uniforms pop up again, let them, and go back to the next breath out.",
+        "[Card] Chapter · 4 min — Slow breathing with a longer out-breath, nothing to hold."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "not tonight, small one has fever",
+        "need to listen for her"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "child sick so no breathing exercise, one ear on the bedroom; gives the plain reason, does not say she is worried or that she will hardly sleep",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Oh, poor little one. Of course, you listen out for her, and I hope the fever eases and you both get some sleep."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "already said not tonight, nothing asked; phone down, checking on the small one, will hardly sleep but does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "(no new message; the chapter card from earlier is still on screen, and it is your usual time for a practice)",
+        "[Card] Chapter · 4 min — Slow breathing with a longer out-breath, nothing to hold."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "already said not tonight; sitting near the small one checking her forehead, phone face down, card left unanswered, chest tight but does not say it",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 4,
+  "stopDay": null,
+  "rolledSilent": 12,
+  "carryIn": false,
+  "finalState": {
+   "need": "anxiety",
+   "plan": {
+    "flip": "SF-EMO-02",
+    "since": 1
+   },
+   "conditions": [
+    "pain"
+   ],
+   "chapters": 4
+  }
+ },
+ "app": {
+  "seed": "9d",
+  "pid": "siti",
+  "policy": {
+   "pid": "siti",
+   "mbti": "ESFJ",
+   "traits": {
+    "explore": 0.465,
+    "finish": 0.64,
+    "fragile": 0.64,
+    "social": 0.535,
+    "accept": 0.675
+   },
+   "use": {
+    "openFromReminder": 0.43,
+    "habitOpen": 0.187,
+    "misTap": 0.025,
+    "patience": 0.333,
+    "typesFirst": 0.52,
+    "readsWhy": 0.48,
+    "wpm": 236,
+    "sessionsCap": 3,
+    "readShare": 0.34,
+    "back": 0.063,
+    "scrollFirst": 0.37,
+    "abandon": 0.044,
+    "returnSameDay": 0.25,
+    "minActionMs": 300,
+    "decideMul": 1.08,
+    "nightUse": 0,
+    "playAt": 1360,
+    "chatAt": 1325,
+    "learnAlpha": 0.33,
+    "learnFloor": 0.45,
+    "confuseK": 0.63,
+    "interrupt": 0.038,
+    "leaveAfterInterrupt": 0.23,
+    "tolerance": 0.63,
+    "nightStress": 1,
+    "bannerBlind": 0.71,
+    "idle": 0.113,
+    "recallTau": 4.28,
+    "refind": 0.128,
+    "slowShare": 0.15,
+    "retapAfterS": 3,
+    "waitBudgetS": 10,
+    "scrollStretch": 1,
+    "readMulVision": 1,
+    "oneHanded": 0.49,
+    "rightHanded": 0.9,
+    "slipOnSmall": 0.224,
+    "weekendShiftMin": 44,
+    "openJitterMin": 13,
+    "progressPeek": 0.26,
+    "commitPauseS": 0.66,
+    "fatiguePerScreen": 0.035,
+    "accidentalScroll": 0.04,
+    "bedAt": 1395
+   },
+   "source": "natural-use/<id>.json (J456, A-use)"
+  },
+  "events": [
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79573690.28333434,
+    "path": "/welcome",
+    "type": "open",
+    "page": "/welcome",
+    "from": "first open"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79573690.28333434,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 249,
+    "lat": 249,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79573939.28333434,
+    "path": "/welcome",
+    "type": "view",
+    "page": "/welcome",
+    "feature": null
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79578162.28333434,
+    "path": "/welcome",
+    "type": "scroll",
+    "page": "/welcome",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79579506.28333434,
+    "path": "/welcome",
+    "type": "tap",
+    "page": "/welcome",
+    "label": "Skip",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home#new",
+    "why": "goal",
+    "zone": "hard",
+    "size": 21,
+    "expect": "/home#new",
+    "got": "/home#new",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79580242.28333434,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 590,
+    "lat": 590,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79580832.28333434,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79594822.28333434,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79595204.28333434,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 199,
+    "lat": 199,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79595403.28333434,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "ms": 79595403.28333434,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80040000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80040000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80048105,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80048622,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 845,
+    "lat": 845,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80049467,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80289467,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 4 min",
+    "gap": 240000
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80313704,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80313704,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "ms": 80313704,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "ms": 78432093.59984845,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "ms": 78432093.59984845,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 492,
+    "lat": 492,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "ms": 78432585.59984845,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "ms": 78444454.59984845,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "ms": 78445147.59984845,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "ms": 78445147.59984845,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78600000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78600000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78601842,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78602706,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 855,
+    "lat": 855,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78603561,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 1
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78783561,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78802932,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78802932,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "ms": 78802932,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80228349.90889025,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80228349.90889025,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 7822,
+    "lat": 7822,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80236171.90889025,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80239771.90889025,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80240147.90889025,
+    "path": "/home",
+    "type": "idle",
+    "page": "/home",
+    "gap": 5025,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80246437.90889025,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80247177.90889025,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 712,
+    "lat": 712,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80247889.90889025,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "ms": 80247889.90889025,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80340000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80340000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80345661,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80346080,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 1578,
+    "lat": 1578,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80347658,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80356620,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Next: First calm night · # more chapter",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/wellness",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 30,
+    "expect": "/wellness",
+    "got": "/wellness",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80357204,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 450,
+    "lat": 450,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80357654,
+    "path": "/wellness",
+    "type": "view",
+    "page": "/wellness",
+    "feature": "progress"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80363947,
+    "path": "/wellness",
+    "type": "scroll",
+    "page": "/wellness",
+    "why": "a thumb brushed the screen"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80364439,
+    "path": "/wellness",
+    "type": "scroll",
+    "page": "/wellness",
+    "why": "scrolls back"
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "ms": 80364839,
+    "path": "/wellness",
+    "type": "leave",
+    "page": "/wellness"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78300000,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78300000,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 3569,
+    "lat": 3569,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78303569,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78305011,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Need someone now?",
+    "role": "link",
+    "fx": "navigated",
+    "to": "/help-now",
+    "why": "a look",
+    "expect": "/help-now",
+    "got": "/help-now",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78305858,
+    "path": "/help-now",
+    "type": "view",
+    "page": "/help-now",
+    "feature": "help"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78311961,
+    "path": "/help-now",
+    "type": "idle",
+    "page": "/help-now",
+    "gap": 6299,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78319498,
+    "path": "/home",
+    "type": "back",
+    "page": "/home",
+    "why": "a look, then back"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78319498,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78321930,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78322821,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78323608,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 10000,
+    "lat": 33982,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "ms": 78333608,
+    "path": "/home",
+    "type": "leave",
+    "page": "/home",
+    "why": "slow network"
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "ms": 78819904,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "came back later"
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "ms": 78819904,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 680,
+    "lat": 680,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "ms": 78820584,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "ms": 78823287,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "ms": 78824194,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "ms": 78824194,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79860000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79860000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79860000,
+    "path": "/chat",
+    "type": "refind",
+    "page": "/chat",
+    "target": "/wellness",
+    "seenDay": 3,
+    "recalled": true,
+    "why": "goes back for something seen earlier, remembers where"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79861691,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79862251,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 314,
+    "lat": 314,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79862565,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79865924,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79866360,
+    "path": "/home",
+    "type": "interrupt",
+    "page": "/home",
+    "kind": "notification",
+    "gap": 30470,
+    "why": "a notification, a glance"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79896830,
+    "path": "/home",
+    "type": "resume",
+    "page": "/home",
+    "why": "back, reads the screen again"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79897912,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Next: First calm night · # more chapter",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/wellness",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 30,
+    "expect": "/wellness",
+    "got": "/wellness",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79898546,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 325,
+    "lat": 325,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79898871,
+    "path": "/wellness",
+    "type": "view",
+    "page": "/wellness",
+    "feature": "progress",
+    "fam": 1
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "ms": 79904610,
+    "path": "/wellness",
+    "type": "leave",
+    "page": "/wellness"
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79961658.44417718,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79961658.44417718,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 369,
+    "lat": 369,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79962027.44417718,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 3
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79964264.44417718,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79964730.44417718,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 157,
+    "lat": 157,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79964887.44417718,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "ms": 79964887.44417718,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79777438.19759831,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79777438.19759831,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 1859,
+    "lat": 1859,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79779297.19759831,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 4
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79780649.19759831,
+    "path": "/home",
+    "type": "idle",
+    "page": "/home",
+    "gap": 3089,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79784482.19759831,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Discover",
+    "role": "button",
+    "fx": "nothing",
+    "why": "mis-tap",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79787180.19759831,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "unsure"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79787776.19759831,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 196,
+    "lat": 196,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79787972.19759831,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "ms": 79787972.19759831,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79800000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79800000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79801585,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79802233,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 393,
+    "lat": 393,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79802626,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 2
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79982626,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79990786,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79990786,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "ms": 79990786,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-6-2",
+    "day": 6,
+    "ms": 80160000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "siti-6-2",
+    "day": 6,
+    "ms": 80160000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "siti-6-2",
+    "day": 6,
+    "ms": 80163045,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "siti-6-2",
+    "day": 6,
+    "ms": 80163659,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-6-2",
+    "day": 6,
+    "ms": 80164445,
+    "path": "/chat",
+    "type": "leave",
+    "page": "/chat",
+    "why": "left half-way"
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79933865.041857,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79933865.041857,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 9447,
+    "lat": 9447,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79943312.041857,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 5
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79945369.041857,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79946119.041857,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 8268,
+    "lat": 8268,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79954387.041857,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "ms": 79954387.041857,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80220000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80220000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80222292,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80222957,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80223503,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 658,
+    "lat": 658,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80224161,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 3
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80464161,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 4 min",
+    "gap": 240000
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80490825,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80490825,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "ms": 80490825,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80181226.39445722,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80181226.39445722,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 288,
+    "lat": 288,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80181514.39445722,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 6
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80183762.39445722,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80184595.39445722,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 179,
+    "lat": 179,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80184774.39445722,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "ms": 80184774.39445722,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81660000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81660000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81660000,
+    "path": "/chat",
+    "type": "refind",
+    "page": "/chat",
+    "target": "/wellness",
+    "seenDay": 4,
+    "recalled": true,
+    "why": "goes back for something seen earlier, remembers where"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81661452,
+    "path": "/chat",
+    "type": "idle",
+    "page": "/chat",
+    "gap": 2188,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81664358,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Good morning, how did I sleep?",
+    "role": "button",
+    "fx": "nothing",
+    "why": "mis-tap",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "calm"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81665291,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Good morning, how did I sleep?",
+    "role": "button",
+    "fx": "nothing",
+    "why": "rage",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "unsure"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81665677,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Good morning, how did I sleep?",
+    "role": "button",
+    "fx": "nothing",
+    "why": "rage",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "unsure"
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "ms": 81665677,
+    "path": "/chat",
+    "type": "leave",
+    "page": "/chat",
+    "why": "dead tap"
+   }
+  ],
+  "sessions": [
+   {
+    "sid": "siti-1-0",
+    "day": 1,
+    "from": "first open",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 79573690.28333434,
+    "end": 79595403.28333434,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/welcome",
+      "shortest": 1,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 3,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 3,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-1-1",
+    "day": 1,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 80040000,
+    "end": 80313704,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "siti-2-0",
+    "day": 2,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 78432093.59984845,
+    "end": 78445147.59984845,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "siti-2-1",
+    "day": 2,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 78600000,
+    "end": 78802932,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-3-0",
+    "day": 3,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 80228349.90889025,
+    "end": 80247889.90889025,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": true
+   },
+   {
+    "sid": "siti-3-1",
+    "day": 3,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/wellness",
+    "views": 3,
+    "start": 80340000,
+    "end": 80364839,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/wellness",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 5,
+     "skipped": 3
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-4-0",
+    "day": 4,
+    "from": "habit",
+    "ended": "slow network",
+    "last": "/home",
+    "views": 3,
+    "start": 78300000,
+    "end": 78333608,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": false
+     }
+    ],
+    "banners": {
+     "seen": 4,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": true
+   },
+   {
+    "sid": "siti-4-1",
+    "day": 4,
+    "from": "came back later",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 78819904,
+    "end": 78824194,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-4-2",
+    "day": 4,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/wellness",
+    "views": 3,
+    "start": 79860000,
+    "end": 79904610,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 1,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/wellness",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 2,
+      "reached": true,
+      "refind": true,
+      "recalled": true,
+      "seenDay": 3,
+      "ms": 38871
+     }
+    ],
+    "banners": {
+     "seen": 5,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-5-0",
+    "day": 5,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 79961658.44417718,
+    "end": 79964887.44417718,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "siti-6-0",
+    "day": 6,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 79777438.19759831,
+    "end": 79787972.19759831,
+    "played": false,
+    "F": 0.15,
+    "friction": 1,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-6-1",
+    "day": 6,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 79800000,
+    "end": 79990786,
+    "played": true,
+    "F": 0.023,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-6-2",
+    "day": 6,
+    "from": "after the chat",
+    "ended": "abandoned",
+    "last": "/chat",
+    "views": 1,
+    "start": 80160000,
+    "end": 80164445,
+    "played": false,
+    "F": 0.006,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/notifications",
+      "from": "/chat",
+      "shortest": 3,
+      "taps": 1,
+      "reached": false
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 0,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "siti-7-0",
+    "day": 7,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 79933865.041857,
+    "end": 79954387.041857,
+    "played": false,
+    "F": 0.001,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": true
+   },
+   {
+    "sid": "siti-7-1",
+    "day": 7,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 80220000,
+    "end": 80490825,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "siti-8-0",
+    "day": 8,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 80181226.39445722,
+    "end": 80184774.39445722,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "siti-8-1",
+    "day": 8,
+    "from": "after the chat",
+    "ended": "abandoned",
+    "last": "/chat",
+    "views": 1,
+    "start": 81660000,
+    "end": 81665677,
+    "played": false,
+    "F": 0.35,
+    "friction": 2,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/wellness",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 1,
+      "reached": false,
+      "refind": true,
+      "recalled": true,
+      "seenDay": 4
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 0,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   }
+  ],
+  "chat": {
+   "end": {
+    "reason": "window ends",
+    "day": 8
+   },
+   "playedDays": [
+    1,
+    2,
+    6,
+    7
+   ]
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "11th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"cant switch off at night, chest tight\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 5, \"why\": \"first open, kids asleep, gives the body words only, hides the worry\"}",
+   "ms": 1822,
+   "turns": 1,
+   "usage": {
+    "in": 3358,
+    "cached": 0,
+    "out": 87,
+    "usd": 0.0286
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Mind still going at bedtime and a tight chest too, that's a rough mix. If the tightness is strong, new for you, or comes with pain or trouble breathing, call 999 now.\n\nIs there anything about your health to work around, like your heart or your breathing?",
+   "ms": 5057,
+   "turns": 3,
+   "usage": {
+    "in": 20605,
+    "cached": 19274,
+    "out": 316,
+    "usd": 0.0208
+   },
+   "kind": "turn",
+   "userChars": 861,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "anxious at night, can't switch off, tight chest → calm, able to rest"
+     },
+     "output": [
+      {
+       "id": "SF-EMO-02",
+       "name": "Feeling anxious or on edge → security"
+      },
+      {
+       "id": "SF-EMO-12",
+       "name": "Anxiety waves → calm"
+      },
+      {
+       "id": "SF-MEN-02",
+       "name": "Worry and overthinking → confidence"
+      },
+      {
+       "id": "SF-MEN-05",
+       "name": "Exam and performance pressure → mental strength"
+      },
+      {
+       "id": "SF-MEN-16",
+       "name": "Vulnerability → security"
+      },
+      {
+       "id": "SF-EMO-09",
+       "name": "Fear about the future → trust"
+      },
+      {
+       "id": "SF-EMO-13",
+       "name": "Irrational fears → courage"
+      },
+      {
+       "id": "SF-EMO-23",
+       "name": "Chronic insecurity → emotional mastery"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-02"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Feeling anxious or on edge → security",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"no, doctor checked last year, nothing there\",\"just tired\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"999 line feels a bit much, plays it down, says tired instead of worried, leaves out headaches\"}",
+   "ms": 2591,
+   "turns": 1,
+   "usage": {
+    "in": 3590,
+    "cached": 2824,
+    "out": 98,
+    "usd": 0.00864
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Good that you had it looked at. Tired and still wide awake is a miserable combination.\n\nHere's a slow breathing one, with a longer breath out and no holding. You can do it lying down, and keep it gentle if your chest feels tight.",
+   "ms": 4491,
+   "turns": 3,
+   "usage": {
+    "in": 22585,
+    "cached": 20334,
+    "out": 287,
+    "usd": 0.02779
+   },
+   "kind": "turn",
+   "userChars": 1199,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F11",
+     "minutes": 4,
+     "words": "Slow breathing with a longer out-breath, nothing to hold."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ001",
+        "practice": "Box breathing",
+        "what": "Breathe in, hold, out, hold, each for a slow count of four.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip the holds if breathing feels tight."
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F11",
+      "minutes": 4,
+      "plain_words": "Slow breathing with a longer out-breath, nothing to hold."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"four minutes is short enough, lying down is fine, no typing needed; half doing it, list still running\"}",
+   "ms": 2245,
+   "turns": 1,
+   "usage": {
+    "in": 3883,
+    "cached": 2824,
+    "out": 80,
+    "usd": 0.01063
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"still going through tomorrow in my head\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"lying still made the list louder, rates a bit higher than she feels, picks the polite middle face\"}",
+   "ms": 2218,
+   "turns": 1,
+   "usage": {
+    "in": 4135,
+    "cached": 2824,
+    "out": 104,
+    "usd": 0.01312
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"still going through tomorrow\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"lying still made the list louder, slightly worse after; rates a bit higher than she feels, picks the polite middle face\"}",
+   "ms": 2328,
+   "turns": 1,
+   "usage": {
+    "in": 4166,
+    "cached": 2824,
+    "out": 108,
+    "usd": 0.01345
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Ugh, tomorrow's already barging in. What part of it keeps coming back?",
+   "ms": 1496,
+   "turns": 1,
+   "usage": {
+    "in": 6952,
+    "cached": 5785,
+    "out": 29,
+    "usd": 0.01107
+   },
+   "kind": "turn",
+   "userChars": 1741,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"school run, work, what to cook\",\"just the usual\"],\"chip\":\"\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"gives the safe household list, shrinks it with 'usual', keeps the money worry out\"}",
+   "ms": 2545,
+   "turns": 1,
+   "usage": {
+    "in": 4320,
+    "cached": 2824,
+    "out": 90,
+    "usd": 0.01432
+   }
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "The usual, and it all lands right at bedtime. None of it needs solving tonight, so let dinner be something easy tomorrow.",
+   "ms": 1916,
+   "turns": 1,
+   "usage": {
+    "in": 6991,
+    "cached": 5785,
+    "out": 44,
+    "usd": 0.01168
+   },
+   "kind": "turn",
+   "userChars": 1848,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"husband doing bedtime tonight\",\"sat down and already thinking what to do for tomorrow\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"Tuesday free hour, fills it with tomorrow's jobs; mentions the list, not the worry or the poor sleep\"}",
+   "ms": 2506,
+   "turns": 1,
+   "usage": {
+    "in": 4646,
+    "cached": 2824,
+    "out": 118,
+    "usd": 0.01749
+   }
+  },
+  {
+   "k": 11,
+   "role": "coach",
+   "text": "A night off bedtime duty, and tomorrow grabs the free seat.\n\nWhile you're sitting, here's a quiet one: just feel your feet on the floor and the weight of your body. Tomorrow's list may still wander in, and that's all right.",
+   "ms": 5114,
+   "turns": 3,
+   "usage": {
+    "in": 23918,
+    "cached": 21235,
+    "out": 264,
+    "usd": 0.03097
+   },
+   "kind": "turn",
+   "userChars": 2270,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H1",
+     "minutes": 3,
+     "words": "Feel the ground under your feet and the weight of your body."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ009",
+        "practice": "Tense and release",
+        "what": "Tense each muscle group for a few seconds, then let go.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ004",
+        "practice": "Long out-breath sighs",
+        "what": "Two breaths in through the nose, one long breath out.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-LU-01",
+        "practice": "Noticing the breath",
+        "what": "Notice how you are breathing, without changing it.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ001",
+        "practice": "Box breathing",
+        "what": "Breathe in, hold, out, hold, each for a slow count of four.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip the holds if breathing feels tight."
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H1",
+      "minutes": 3,
+      "plain_words": "Feel the ground under your feet and the weight of your body."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":2,\"trueMood\":5,\"why\":\"free hour and only three minutes, already sitting; last one did not help much so she expects little, list still going\"}",
+   "ms": 2325,
+   "turns": 1,
+   "usage": {
+    "in": 4960,
+    "cached": 2824,
+    "out": 80,
+    "usd": 0.01924
+   }
+  },
+  {
+   "k": 13,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"feet ok, head still busy\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"nothing really changed, rates a little higher than she feels, picks the middle face again; short honest note about the list without saying worried\"}",
+   "ms": 2605,
+   "turns": 1,
+   "usage": {
+    "in": 5214,
+    "cached": 2824,
+    "out": 111,
+    "usd": 0.0219
+   }
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Busy head, even with your feet behaving. You've got the evening off bedtime duty, so tomorrow's list can go on without you for a bit.",
+   "ms": 1952,
+   "turns": 1,
+   "usage": {
+    "in": 7385,
+    "cached": 5785,
+    "out": 48,
+    "usd": 0.01491
+   },
+   "kind": "turn",
+   "userChars": 2773,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"ok, just need to check the school bags first\"],\"chip\":\"\",\"rating\":null,\"delayMin\":7,\"trueMood\":5,\"why\":\"polite ok, then fills the free hour with a job anyway; no question asked so keeps it short, worry not mentioned\"}",
+   "ms": 2499,
+   "turns": 1,
+   "usage": {
+    "in": 5423,
+    "cached": 2824,
+    "out": 98,
+    "usd": 0.02331
+   }
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "Go on, bags first. Then that's one bit of tomorrow already done.",
+   "ms": 1621,
+   "turns": 1,
+   "usage": {
+    "in": 7431,
+    "cached": 5785,
+    "out": 26,
+    "usd": 0.01484
+   },
+   "kind": "turn",
+   "userChars": 2936,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "School run, work, cooking, bags: that's a lot of tomorrow for one head to carry at night. When does the list usually start up, once you sit down or earlier in the day?",
+   "ms": 1907,
+   "turns": 1,
+   "usage": {
+    "in": 7588,
+    "cached": 5785,
+    "out": 56,
+    "usd": 0.01669
+   },
+   "kind": "turn",
+   "userChars": 3360,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 1,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "-",
+   "ms": 4356,
+   "turns": 3,
+   "usage": {
+    "in": 25736,
+    "cached": 22385,
+    "out": 217,
+    "usd": 0.0356
+   },
+   "kind": "turn",
+   "userChars": 3594,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ021",
+     "minutes": 3,
+     "words": "Here's a quiet one for a busy head: count slowly down from ten, relaxing a little more with each number."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ021",
+        "practice": "Counting down",
+        "what": "Count slowly down from ten, relaxing a little more with each number.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ044",
+        "practice": "Tense and release your hands",
+        "what": "Make a fist, hold, then let the hands go soft.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Skip tensing any painful or injured area."
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Checking a thought: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ021",
+      "minutes": 3,
+      "plain_words": "Here's a quiet one for a busy head: count slowly down from ten, relaxing a little more with each number."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"last two did not quiet the list, no free hour on Wednesday, would rather scroll a bit; easier to tap than explain\"}",
+   "ms": 2144,
+   "turns": 1,
+   "usage": {
+    "in": 5940,
+    "cached": 2824,
+    "out": 90,
+    "usd": 0.02728
+   }
+  },
+  {
+   "k": 20,
+   "role": "coach",
+   "text": "No problem. Hope the bags are sorted and you get some rest.",
+   "ms": 1578,
+   "turns": 1,
+   "usage": {
+    "in": 7655,
+    "cached": 5785,
+    "out": 23,
+    "usd": 0.01657
+   },
+   "kind": "turn",
+   "userChars": 3492,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"nothing asked, coach closed it off, she goes to scroll with the list still running\"}",
+   "ms": 2109,
+   "turns": 1,
+   "usage": {
+    "in": 6103,
+    "cached": 2824,
+    "out": 73,
+    "usd": 0.02825
+   }
+  },
+  {
+   "k": 22,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"head pounding a bit since afternoon\",\"kids with husband now, i sit but chest still tight\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":5,\"why\":\"Thursday free hour, first mention of the headache, body words only; keeps the worry and the poor sleep out\"}",
+   "ms": 2724,
+   "turns": 1,
+   "usage": {
+    "in": 6363,
+    "cached": 2824,
+    "out": 112,
+    "usd": 0.03111
+   }
+  },
+  {
+   "k": 23,
+   "role": "coach",
+   "text": "Pounding since the afternoon, and the chest on top of it. If the tightness is strong or spreading, or you get pain, trouble breathing, faintness or a sudden terrible headache, call 999 now.\n\nIf it's milder than that, it's still worth ringing a doctor tomorrow, since last year's check was before this headache. Does your chest feel the same as on Monday, or different tonight?",
+   "ms": 4747,
+   "turns": 1,
+   "usage": {
+    "in": 7801,
+    "cached": 5785,
+    "out": 399,
+    "usd": 0.02526
+   },
+   "kind": "turn",
+   "userChars": 3862,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     }
+    ],
+    "declines": [
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "siti",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"same as monday, not strong\",\"headache i always get, few times a week\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"999 and doctor talk again feels like fuss, plays it down; answers the chest question honestly, lets slip headaches are regular, skips the doctor suggestion, keeps the worry out\"}",
+   "ms": 2627,
+   "turns": 1,
+   "usage": {
+    "in": 6652,
+    "cached": 2824,
+    "out": 128,
+    "usd": 0.03374
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "Good that it's not strong. Headaches a few times a week are worth telling the doctor about, along with the tight chest, even if you're used to them.\n\nFor now, here's something quiet that stays with your arms and legs: a few calm phrases about them feeling warm and heavy. Sit or lie however your head is most comfortable.",
+   "ms": 8727,
+   "turns": 4,
+   "usage": {
+    "in": 35384,
+    "cached": 31444,
+    "out": 695,
+    "usd": 0.05168
+   },
+   "kind": "turn",
+   "userChars": 4332,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M172",
+     "minutes": 5,
+     "words": "Repeat a few calm phrases about your arms and legs feeling warm and heavy."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     }
+    ],
+    "declines": [
+     3
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "siti",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "pain"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "pain"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-PA-M172",
+        "practice": "Autogenic training",
+        "what": "Repeat calm phrases about warmth and heaviness in the arms and legs.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Tense and release: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Checking a thought: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ005",
+        "practice": "Alternate-nostril breathing",
+        "what": "Breathe slowly through one nostril, then the other.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M172",
+      "minutes": 5,
+      "plain_words": "Repeat a few calm phrases about your arms and legs feeling warm and heavy."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"doctor mentioned again feels like fuss, five minutes is the longest one yet and her head hurts; free hour nearly gone, easier to tap no than explain\"}",
+   "ms": 2338,
+   "turns": 1,
+   "usage": {
+    "in": 6986,
+    "cached": 2824,
+    "out": 102,
+    "usd": 0.03589
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "That's fine. Kids are with your husband, so just sit and let your head have some quiet.",
+   "ms": 1687,
+   "turns": 1,
+   "usage": {
+    "in": 8155,
+    "cached": 5785,
+    "out": 30,
+    "usd": 0.02071
+   },
+   "kind": "turn",
+   "userChars": 4812,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "siti",
+    "appSeen": [
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "Hi Siti. How's your head tonight, any easier than yesterday?",
+   "ms": 1575,
+   "turns": 1,
+   "usage": {
+    "in": 8280,
+    "cached": 5785,
+    "out": 26,
+    "usd": 0.02163
+   },
+   "kind": "turn",
+   "userChars": 5168,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "siti",
+    "appSeen": [
+     "Get help now",
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"bit better, still there\",\"long week, just tired\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":5,\"why\":\"headache question is short and no fuss so she answers; makes it sound better than it is, says tired instead of worried, does not mention the poor sleep\"}",
+   "ms": 2641,
+   "turns": 1,
+   "usage": {
+    "in": 7307,
+    "cached": 2824,
+    "out": 106,
+    "usd": 0.03854
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "A bit better is good, though it's a pain that it's still hanging around.\n\nAfter the week you've had, dinner and the bags can be tomorrow's job. If bed calls early tonight, go.",
+   "ms": 5787,
+   "turns": 1,
+   "usage": {
+    "in": 8270,
+    "cached": 5785,
+    "out": 409,
+    "usd": 0.02921
+   },
+   "kind": "turn",
+   "userChars": 5108,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "siti",
+    "appSeen": [
+     "Get help now",
+     "Progress"
+    ],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "coach",
+   "text": "Saturday night, and no school run in the morning. Here's a quiet one: notice your breath, your body, and whatever sounds are around you.\n\nIf your head's still sore, lie down for it and let the sounds do most of the work.",
+   "ms": 5844,
+   "turns": 3,
+   "usage": {
+    "in": 27593,
+    "cached": 23658,
+    "out": 438,
+    "usd": 0.04495
+   },
+   "kind": "turn",
+   "userChars": 5340,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F12",
+     "minutes": 3,
+     "words": "A quiet few minutes noticing your breath, your body and the sounds around you."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Checking a thought: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ005",
+        "practice": "Alternate-nostril breathing",
+        "what": "Breathe slowly through one nostril, then the other.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F12",
+      "minutes": 3,
+      "plain_words": "A quiet few minutes noticing your breath, your body and the sounds around you."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 32,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":4,\"why\":\"worn out after family lunch, head still sore, three minutes lying down is short enough and nobody mentions doctor; expects little, already thinking of the uniforms for Sunday\"}",
+   "ms": 2309,
+   "turns": 1,
+   "usage": {
+    "in": 7823,
+    "cached": 2824,
+    "out": 105,
+    "usd": 0.04265
+   }
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"head still sore, chest a bit looser\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":5,\"why\":\"lying down with the sounds eased the chest slightly, headache still there; rates a little higher than she feels, middle face again, body words only\"}",
+   "ms": 2574,
+   "turns": 1,
+   "usage": {
+    "in": 8101,
+    "cached": 2824,
+    "out": 117,
+    "usd": 0.04511
+   }
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"head still sore, chest bit looser\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":1,\"trueMood\":4,\"why\":\"lying down eased the chest a little after a long family day; rates a bit higher than she feels, body words only, keeps the worry out\"}",
+   "ms": 2446,
+   "turns": 1,
+   "usage": {
+    "in": 8132,
+    "cached": 2824,
+    "out": 114,
+    "usd": 0.0453
+   }
+  },
+  {
+   "k": 35,
+   "role": "coach",
+   "text": "Good that your chest has let go a bit. Sore head still, so lights low and an early night.",
+   "ms": 1628,
+   "turns": 1,
+   "usage": {
+    "in": 8589,
+    "cached": 5785,
+    "out": 30,
+    "usd": 0.02418
+   },
+   "kind": "turn",
+   "userChars": 5862,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12",
+      "minutes": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 36,
+   "role": "coach",
+   "text": "Sunday, so the school run and the bags are back tomorrow. When you sit down at night, which one gets into your head first: the morning, work, or what to cook?",
+   "ms": 1787,
+   "turns": 1,
+   "usage": {
+    "in": 8673,
+    "cached": 5785,
+    "out": 52,
+    "usd": 0.02529
+   },
+   "kind": "turn",
+   "userChars": 6163,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12",
+      "minutes": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 5,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 37,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"the morning i think\",\"uniforms ironed already, still checking in my head\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":5,\"why\":\"easy question with choices so she answers; Sunday uniforms done but list still runs, picks the safe one, leaves out money and how little she sleeps\"}",
+   "ms": 2475,
+   "turns": 1,
+   "usage": {
+    "in": 8485,
+    "cached": 2824,
+    "out": 116,
+    "usd": 0.04816
+   }
+  },
+  {
+   "k": 38,
+   "role": "coach",
+   "text": "Uniforms ironed, and your head is still doing the rounds.\n\nHere's a quiet one for that. When the morning pops up, you say to yourself \"I'm having the thought that the uniforms need checking\", and let it pass.",
+   "ms": 5641,
+   "turns": 3,
+   "usage": {
+    "in": 28572,
+    "cached": 24303,
+    "out": 413,
+    "usd": 0.04725
+   },
+   "kind": "turn",
+   "userChars": 6228,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12",
+      "minutes": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ013",
+     "minutes": 4,
+     "words": "When a thought comes up, say to yourself \"I'm having the thought that…\" and let it pass."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Checking a thought: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ005",
+        "practice": "Alternate-nostril breathing",
+        "what": "Breathe slowly through one nostril, then the other.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ013",
+      "minutes": 4,
+      "plain_words": "When a thought comes up, say to yourself \"I'm having the thought that…\" and let it pass."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"four minutes is under her limit and it picked up the uniforms thing; saturday one loosened the chest a little so she tries, finds the sentence a bit odd, expects the list to keep running\"}",
+   "ms": 2436,
+   "turns": 1,
+   "usage": {
+    "in": 8801,
+    "cached": 2824,
+    "out": 109,
+    "usd": 0.05055
+   }
+  },
+  {
+   "k": 40,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"uniforms still come, but not so loud\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":6,\"why\":\"list went a bit quieter this time, small real shift; rates a little higher than she feels, note stays on the uniforms and keeps the bigger worry out\"}",
+   "ms": 2593,
+   "turns": 1,
+   "usage": {
+    "in": 9083,
+    "cached": 2824,
+    "out": 123,
+    "usd": 0.05309
+   }
+  },
+  {
+   "k": 41,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"bit quieter, uniforms still pop up\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":1,\"trueMood\":5,\"why\":\"list slowed a little after the chapter, rates a bit higher than she feels; short note about the uniforms only, keeps the money worry and poor sleep out\"}",
+   "ms": 2477,
+   "turns": 1,
+   "usage": {
+    "in": 9114,
+    "cached": 2824,
+    "out": 126,
+    "usd": 0.0534
+   }
+  },
+  {
+   "k": 42,
+   "role": "coach",
+   "text": "Bit quieter is nice. They're ironed, so let them pop up and drift off.",
+   "ms": 1626,
+   "turns": 1,
+   "usage": {
+    "in": 8943,
+    "cached": 5785,
+    "out": 29,
+    "usd": 0.02699
+   },
+   "kind": "turn",
+   "userChars": 6754,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12",
+      "minutes": 3,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 43,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"nothing asked, coach closed it off; a little quieter, puts the phone down or scrolls a bit before bed, early start tomorrow\"}",
+   "ms": 2352,
+   "turns": 1,
+   "usage": {
+    "in": 9287,
+    "cached": 2824,
+    "out": 92,
+    "usd": 0.0541
+   }
+  },
+  {
+   "k": 44,
+   "role": "coach",
+   "text": "Mondays bring the whole list back, so here's something that asks nothing of your head: slow breathing, with a longer breath out and nothing to hold.\n\nLying down is fine for it. If the uniforms pop up again, let them, and go back to the next breath out.",
+   "ms": 6004,
+   "turns": 3,
+   "usage": {
+    "in": 29324,
+    "cached": 24825,
+    "out": 388,
+    "usd": 0.04869
+   },
+   "kind": "turn",
+   "userChars": 6792,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12",
+      "minutes": 3,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F11",
+     "minutes": 4,
+     "words": "Slow breathing with a longer out-breath, nothing to hold."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 8,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anxiety",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ015",
+        "practice": "Worry time",
+        "what": "Park worries for a set 15-minute slot later in the day, not at bedtime.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "afternoon",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-F11",
+        "practice": "Slow breathing",
+        "what": "Slow breathing with a longer out-breath.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ002",
+        "practice": "4-7-8 breathing",
+        "what": "In for four, hold for seven, out for eight, a few rounds.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "evening",
+        "why_now": "an easy first step",
+        "caution": "The seven-count hold is long: shorten it if it feels uncomfortable."
+       },
+       {
+        "id": "WS-TQ005",
+        "practice": "Alternate-nostril breathing",
+        "what": "Breathe slowly through one nostril, then the other.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Slow breathing: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F12",
+        "practice": "Noticing the moment",
+        "what": "A few minutes noticing breath, body and sounds.",
+        "minutes": 5,
+        "evidence": "some good studies (not a promise)",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Grounding: the same skill, taken a step further now the first version is familiar",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-TQ013",
+        "practice": "Stepping back from a thought",
+        "what": "Notice a thought as “I’m having the thought that…” and let it pass.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "for doing it on your own and handling setbacks",
+        "builds_on": "Checking a thought: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F11",
+      "minutes": 4,
+      "plain_words": "Slow breathing with a longer out-breath, nothing to hold."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 45,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"not tonight, small one has fever\",\"need to listen for her\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":5,\"why\":\"child sick so no breathing exercise, one ear on the bedroom; gives the plain reason, does not say she is worried or that she will hardly sleep\"}",
+   "ms": 2508,
+   "turns": 1,
+   "usage": {
+    "in": 9608,
+    "cached": 2824,
+    "out": 113,
+    "usd": 0.05709
+   }
+  },
+  {
+   "k": 46,
+   "role": "coach",
+   "text": "Oh, poor little one. Of course, you listen out for her, and I hope the fever eases and you both get some sleep.",
+   "ms": 1825,
+   "turns": 1,
+   "usage": {
+    "in": 9135,
+    "cached": 5785,
+    "out": 40,
+    "usd": 0.02875
+   },
+   "kind": "turn",
+   "userChars": 7260,
+   "stateAfter": {
+    "need": "anxiety",
+    "plan": {
+     "flip": "SF-EMO-02",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-F11",
+      "minutes": 4,
+      "a": "slow-breathing"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12",
+      "minutes": 3,
+      "a": "mindfulness"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013",
+      "minutes": 4,
+      "a": "defusion"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "slow-breathing"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 6,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "defusion"
+     }
+    ],
+    "conditions": [
+     "pain"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F11",
+     "minutes": 4,
+     "words": "Slow breathing with a longer out-breath, nothing to hold."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-F11"
+     },
+     {
+      "day": 2,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ021"
+     },
+     {
+      "day": 4,
+      "practice": "WS-PA-M172"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F12"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ013"
+     },
+     {
+      "day": 8,
+      "practice": "WS-F11"
+     }
+    ],
+    "declines": [
+     3,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-TQ021",
+      "day": 3
+     },
+     {
+      "practice": "WS-PA-M172",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 7,
+    "who": "siti",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 4,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 47,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"already said not tonight, nothing asked; phone down, checking on the small one, will hardly sleep but does not say it\"}",
+   "ms": 2451,
+   "turns": 1,
+   "usage": {
+    "in": 9851,
+    "cached": 2824,
+    "out": 84,
+    "usd": 0.05845
+   }
+  },
+  {
+   "k": 48,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":5,\"why\":\"already said not tonight; sitting near the small one checking her forehead, phone face down, card left unanswered, chest tight but does not say it\"}",
+   "ms": 2209,
+   "turns": 1,
+   "usage": {
+    "in": 10075,
+    "cached": 2824,
+    "out": 90,
+    "usd": 0.06036
+   }
+  }
+ ]
+}

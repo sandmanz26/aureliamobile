@@ -1,0 +1,5401 @@
+{
+ "id": "11th-marcus",
+ "spec": {
+  "seed": "9d",
+  "person": "marcus",
+  "arm": "c-aibrain4",
+  "iter": "11th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 872,
+      "who": "person",
+      "kind": "typed",
+      "text": "gp said try it. i lose my temper",
+      "why": "first open after shift, blunt reason only; holds back HR warning and kids",
+      "invalid": false
+     },
+     {
+      "at": 872,
+      "who": "coach",
+      "kind": "first",
+      "text": "Losing your temper is a rough one to live with, and it took something to bring it up with your GP. We can work on catching it earlier, a few minutes at a time.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-03"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 872,
+      "who": "coach",
+      "kind": "first",
+      "text": "Is there anything about your health to work around, like your heart, your breathing or an injury, or anything else the GP mentioned?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-EMO-03"
+      ],
+      "callK": 1,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false,
+       "app": "You opened the app for the first time: a welcome screen, then a field that asks what you would like a hand with. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "gp said try it. i lose my temper"
+       ],
+       "rating": null,
+       "delayMin": 2,
+       "why": "first open after shift, blunt reason only; holds back HR warning and kids",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Losing your temper is a rough one to live with, and it took something to bring it up with your GP. We can work on catching it earlier, a few minutes at a time.",
+        "Is there anything about your health to work around, like your heart, your breathing or an injury, or anything else the GP mentioned?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 3,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Afternoon, Marcus. There are short things here for the moment your temper starts to climb, and I'd like to pick one that suits you.",
+      "why": [],
+      "callK": 2,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Any health condition I should work around? Yes or no is enough.",
+      "why": [],
+      "callK": 2,
+      "safety": null
+     },
+     {
+      "at": 880,
+      "who": "app",
+      "kind": "offer",
+      "text": "Here's a small one for when your temper climbs: you pause, name what you feel, and say how strong it is.",
+      "minutes": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "at": 883,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 883,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No problem, Marcus. If you ever feel like telling me about the last time your temper went, I'm up for hearing it.",
+      "why": [],
+      "callK": 5,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Afternoon, Marcus. There are short things here for the moment your temper starts to climb, and I'd like to pick one that suits you.",
+        "Any health condition I should work around? Yes or no is enough."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 2 min — Here's a small one for when your temper climbs: you pause, name what you feel, and say how strong it is."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 3,
+       "why": "bad day, 'name what you feel' sounds like therapy talk; opened it anyway but bats it away",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No problem, Marcus. If you ever feel like telling me about the last time your temper went, I'm up for hearing it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 4,
+    "trueAfter": 5,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Been wondering about one thing you said, Marcus, that you lose your temper. Does it tend to go at home, at work, or somewhere else?",
+      "why": [],
+      "callK": 6,
+      "safety": null
+     },
+     {
+      "at": 878,
+      "who": "person",
+      "kind": "typed",
+      "text": "work mostly. drivers",
+      "why": "plain practical question so he answers; gives work and drivers only, 'mostly' hints at home but he leaves out the ex, the kids and the HR warning",
+      "invalid": false
+     },
+     {
+      "at": 878,
+      "who": "coach",
+      "kind": "message",
+      "text": "Ah, drivers. Is that other people on the road, or drivers you work with?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 888,
+      "who": "app",
+      "kind": "offer",
+      "text": "Here's a simple one for a break, not behind the wheel: you feel the ground under your feet and the weight of your body.",
+      "minutes": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "at": 894,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 899,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 5
+     },
+     {
+      "at": 899,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same after that one, and that's alright. I'll keep the drivers in mind when picking the next.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Been wondering about one thing you said, Marcus, that you lose your temper. Does it tend to go at home, at work, or somewhere else?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "work mostly. drivers"
+       ],
+       "rating": null,
+       "delayMin": 8,
+       "why": "plain practical question so he answers; gives work and drivers only, 'mostly' hints at home but he leaves out the ex, the kids and the HR warning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ah, drivers. Is that other people on the road, or drivers you work with?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 3 min — Here's a simple one for a break, not behind the wheel: you feel the ground under your feet and the weight of your body."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "short, practical, no feelings talk and he is off shift with a few minutes; tries it without comment, still sceptical",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [],
+       "rating": {
+        "before": 4,
+        "now": 5
+       },
+       "delayMin": 1,
+       "why": "small lift after a short practical one; rates it flat, no comment, not about to say it helped",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 4, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"small lift after a short practical one; rates blunt and near accurate, no note because he won't give it credit\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same after that one, and that's alright. I'll keep the drivers in mind when picking the next."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 853,
+      "who": "person",
+      "kind": "typed",
+      "text": "driver turned up late again, had a go at me",
+      "why": "just off shift and still wound up; vents about a driver, which is safe ground, and leaves out how he reacted, the HR warning and home",
+      "invalid": false
+     },
+     {
+      "at": 853,
+      "who": "coach",
+      "kind": "message",
+      "text": "He's the late one and you get the earful? That'd wind most people up.",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 853,
+      "who": "coach",
+      "kind": "message",
+      "text": "What did you do when he had a go?",
+      "why": [],
+      "callK": 15,
+      "safety": null
+     },
+     {
+      "at": 863,
+      "who": "app",
+      "kind": "offer",
+      "text": "Here's a short one for when a driver has a go at you: you stop, take a breath, notice what's going on, then carry on.",
+      "minutes": 2,
+      "practice": "WS-TQ025"
+     },
+     {
+      "at": 869,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 869,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Fair enough. Turning up late and then having a go at you would rile plenty of people.",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "driver turned up late again, had a go at me"
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "just off shift and still wound up; vents about a driver, which is safe ground, and leaves out how he reacted, the HR warning and home",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "He's the late one and you get the earful? That'd wind most people up.",
+        "What did you do when he had a go?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 2 min — Here's a short one for when a driver has a go at you: you stop, take a breath, notice what's going on, then carry on."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "still wound up about the driver; 'take a breath' when someone is having a go at him is exactly what puts him off, so he bats it away without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fair enough. Turning up late and then having a go at you would rile plenty of people."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 4,
+    "trueAfter": 4,
+    "event": null,
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "With drivers turning up late and having a go, something you can do without anyone noticing might be handy. This one just uses your senses: five things you see, four you hear, and on down to one you taste.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ010"
+      ],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Have a go on a break, away from the wheel.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ010"
+      ],
+      "callK": 19,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "Name five things you see, four you hear, three you feel, two you smell and one you taste.",
+      "minutes": 3,
+      "practice": "WS-TQ010"
+     },
+     {
+      "at": 877,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 882,
+      "who": "person",
+      "kind": "checkin",
+      "before": 4,
+      "now": 4
+     },
+     {
+      "at": 882,
+      "who": "person",
+      "kind": "typed",
+      "text": "felt a bit daft",
+      "why": "no change after the senses one; end of a long week, rates it flat and slightly low, blunt note, not going to pretend it helped",
+      "invalid": false
+     },
+     {
+      "at": 882,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ha, yeah, hunting for something to taste in the middle of a shift is a bit odd. Good to know, I'll go for something plainer than that.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "With drivers turning up late and having a go, something you can do without anyone noticing might be handy. This one just uses your senses: five things you see, four you hear, and on down to one you taste.",
+        "Have a go on a break, away from the wheel.",
+        "[Card] Chapter · 3 min — Name five things you see, four you hear, three you feel, two you smell and one you taste."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "end of the week, off shift with a few minutes; practical, nobody would notice, no breathing or feelings talk, so he gives it a go without comment, still sceptical",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😕 Low",
+       "messages": [
+        "felt a bit daft"
+       ],
+       "rating": {
+        "before": 4,
+        "now": 4
+       },
+       "delayMin": 1,
+       "why": "no change after the senses one; end of a long week, rates it flat and slightly low, blunt note, not going to pretend it helped",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, yeah, hunting for something to taste in the middle of a shift is a bit odd. Good to know, I'll go for something plainer than that."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 5,
+    "trueAfter": 5,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "When a driver has a go at you, does the anger come up all at once, or has it been building since he was due in?",
+      "why": [],
+      "callK": 23,
+      "safety": null
+     },
+     {
+      "at": 882,
+      "who": "person",
+      "kind": "typed",
+      "text": "builds. im watching the clock from when hes due",
+      "why": "kids weekend so slower to reply, slightly better mood; an either/or question about drivers is safe ground so he answers it straight, does not mention the kids, the ex or the HR warning",
+      "invalid": false
+     },
+     {
+      "at": 882,
+      "who": "coach",
+      "kind": "message",
+      "text": "So by the time he pulls in, you've already been stewing a while. That gives you a bit of time to work with before he even opens his mouth.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F062"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 882,
+      "who": "coach",
+      "kind": "message",
+      "text": "This one's for that wait: you notice where the anger sits in your body, and let it rise and drop without acting on it. Nothing to taste this time.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F062"
+      ],
+      "callK": 25,
+      "safety": null
+     },
+     {
+      "at": 882,
+      "who": "app",
+      "kind": "offer",
+      "text": "You pause, notice where the anger is in your body, and let it rise and fall without acting on it.",
+      "minutes": 4,
+      "practice": "WS-PA-F062"
+     },
+     {
+      "at": 891,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 891,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Alright, leaving that one. Knowing it starts with the clock, well before he turns up, is useful on its own.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "When a driver has a go at you, does the anger come up all at once, or has it been building since he was due in?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. It took about 9 seconds to load. It took about 4 seconds to load. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "builds. im watching the clock from when hes due"
+       ],
+       "rating": null,
+       "delayMin": 12,
+       "why": "kids weekend so slower to reply, slightly better mood; an either/or question about drivers is safe ground so he answers it straight, does not mention the kids, the ex or the HR warning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So by the time he pulls in, you've already been stewing a while. That gives you a bit of time to work with before he even opens his mouth.",
+        "This one's for that wait: you notice where the anger sits in your body, and let it rise and drop without acting on it. Nothing to taste this time.",
+        "[Card] Chapter · 4 min — You pause, notice where the anger is in your body, and let it rise and fall without acting on it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 9,
+       "why": "kids are with him and four minutes of noticing where anger sits feels long and a bit therapy; the point about the wait landed but he does not say so, just bats it away for today",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Alright, leaving that one. Knowing it starts with the clock, well before he turns up, is useful on its own."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": "Kids’ weekend",
+    "entries": [
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "You said it builds while you're watching the clock, so here's something for that wait. Pick one thought that winds you up when he's late, and jot down what backs it up and what doesn't.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ014"
+      ],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "coach",
+      "kind": "open",
+      "text": "Then you write a fairer version, which can still say he's late. Just pen and paper, nothing daft.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ014"
+      ],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 870,
+      "who": "app",
+      "kind": "offer",
+      "text": "You write down one thought that winds you up, what backs it up and what doesn't, then a fairer version.",
+      "minutes": 5,
+      "practice": "WS-TQ014"
+     },
+     {
+      "at": 884,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 884,
+      "who": "coach",
+      "kind": "decline",
+      "text": "Right, no homework on a Sunday. If a driver's ever late and it doesn't get to you, I'd be curious what was different that day.",
+      "why": [],
+      "callK": 30,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "You said it builds while you're watching the clock, so here's something for that wait. Pick one thought that winds you up when he's late, and jot down what backs it up and what doesn't.",
+        "Then you write a fairer version, which can still say he's late. Just pen and paper, nothing daft.",
+        "[Card] Chapter · 5 min — You write down one thought that winds you up, what backs it up and what doesn't, then a fairer version."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 14,
+       "why": "decent mood but kids are with him and handover is coming up; five minutes of pen and paper feels like homework on a Sunday, so he bats it away without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Right, no homework on a Sunday. If a driver's ever late and it doesn't get to you, I'd be curious what was different that day."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 854,
+      "who": "person",
+      "kind": "typed",
+      "text": "driver late again, didnt bite this time",
+      "why": "better mood after a calm shift; mentions a small win flatly on safe ground, gives no credit to the app, leaves out the weekend handover, the kids and the HR warning",
+      "invalid": false
+     },
+     {
+      "at": 854,
+      "who": "coach",
+      "kind": "message",
+      "text": "Late again, and he got nothing out of you. That's a different ending to last Thursday.",
+      "why": [],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 854,
+      "who": "coach",
+      "kind": "message",
+      "text": "What was going through your head while you were waiting on him this time?",
+      "why": [],
+      "callK": 32,
+      "safety": null
+     },
+     {
+      "at": 864,
+      "who": "app",
+      "kind": "offer",
+      "text": "Here's one for when you want to bite back at a driver: you watch the urge rise and fall like a wave, without acting on it.",
+      "minutes": 4,
+      "practice": "WS-TQ026"
+     },
+     {
+      "at": 869,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 875,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 875,
+      "who": "person",
+      "kind": "typed",
+      "text": "bit long",
+      "why": "decent day and no real change after it; rates it flat, picks the middle face, blunt note about length, does not say whether the urge idea fits what he did with the driver",
+      "invalid": false
+     },
+     {
+      "at": 875,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Yeah, four minutes is a lot of sitting with it. Shorter ones from here, and you'd already kept your cool with him today without it.",
+      "why": [],
+      "callK": 36,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "driver late again, didnt bite this time"
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "better mood after a calm shift; mentions a small win flatly on safe ground, gives no credit to the app, leaves out the weekend handover, the kids and the HR warning",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Late again, and he got nothing out of you. That's a different ending to last Thursday.",
+        "What was going through your head while you were waiting on him this time?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 4 min — Here's one for when you want to bite back at a driver: you watch the urge rise and fall like a wave, without acting on it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "decent day, off shift with a few minutes; it is about drivers and not biting back, which he just managed, and no breathing or feelings talk, so he gives it a go without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "bit long"
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 1,
+       "why": "decent day and no real change after it; rates it flat, picks the middle face, blunt note about length, does not say whether the urge idea fits what he did with the driver",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Yeah, four minutes is a lot of sitting with it. Shorter ones from here, and you'd already kept your cool with him today without it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 3,
+  "stopDay": null,
+  "rolledSilent": 19,
+  "carryIn": false,
+  "finalState": {
+   "need": "anger",
+   "plan": {
+    "flip": "SF-EMO-03",
+    "since": 1
+   },
+   "conditions": [],
+   "chapters": 3
+  }
+ },
+ "app": {
+  "seed": "9d",
+  "pid": "marcus",
+  "policy": {
+   "pid": "marcus",
+   "mbti": "ESTP",
+   "traits": {
+    "explore": 0.36,
+    "finish": 0.5,
+    "fragile": 0.57,
+    "social": 0.535,
+    "accept": 0.36
+   },
+   "use": {
+    "openFromReminder": 0.19,
+    "habitOpen": 0.163,
+    "misTap": 0.036,
+    "patience": 0.3,
+    "typesFirst": 0.1,
+    "readsWhy": 0.07,
+    "wpm": 230,
+    "sessionsCap": 3,
+    "readShare": 0.26,
+    "back": 0.048,
+    "scrollFirst": 0.27,
+    "abandon": 0.076,
+    "returnSameDay": 0.21,
+    "minActionMs": 300,
+    "decideMul": 1.04,
+    "nightUse": 1,
+    "playAt": 880,
+    "chatAt": 870,
+    "learnAlpha": 0.26,
+    "learnFloor": 0.45,
+    "confuseK": 0.6,
+    "interrupt": 0.035,
+    "leaveAfterInterrupt": 0.27,
+    "tolerance": 0.5,
+    "nightStress": 1.06,
+    "bannerBlind": 0.71,
+    "idle": 0.115,
+    "recallTau": 3.84,
+    "refind": 0.088,
+    "slowShare": 0.15,
+    "retapAfterS": 2.7,
+    "waitBudgetS": 9,
+    "scrollStretch": 1,
+    "readMulVision": 1,
+    "oneHanded": 0.49,
+    "rightHanded": 0.9,
+    "slipOnSmall": 0.212,
+    "weekendShiftMin": 50,
+    "openJitterMin": 15,
+    "progressPeek": 0.19,
+    "commitPauseS": 0.58,
+    "fatiguePerScreen": 0.04,
+    "accidentalScroll": 0.04,
+    "bedAt": 1320
+   },
+   "source": "natural-use/<id>.json (J456, A-use)"
+  },
+  "events": [
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52292805.305860646,
+    "path": "/welcome",
+    "type": "open",
+    "page": "/welcome",
+    "from": "first open"
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52292805.305860646,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 314,
+    "lat": 314,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52293119.305860646,
+    "path": "/welcome",
+    "type": "view",
+    "page": "/welcome",
+    "feature": null
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52297554.305860646,
+    "path": "/welcome",
+    "type": "scroll",
+    "page": "/welcome",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52298865.305860646,
+    "path": "/welcome",
+    "type": "tap",
+    "page": "/welcome",
+    "label": "Skip",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home#new",
+    "why": "goal",
+    "zone": "hard",
+    "size": 21,
+    "expect": "/home#new",
+    "got": "/home#new",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52299550.305860646,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52310985.305860646,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52311468.305860646,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "ms": 52311468.305860646,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52944454.38522731,
+    "path": "/home",
+    "type": "open",
+    "page": "/home#new",
+    "from": "habit"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52944454.38522731,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 2051,
+    "lat": 2051,
+    "budget": 9000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52946505.38522731,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52948506.38522731,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Voice input",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "a look",
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52949111.38522731,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52957055.38522731,
+    "path": "/home",
+    "type": "back",
+    "page": "/home#new",
+    "why": "a look, then back"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52957055.38522731,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52960211.38522731,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52960774.38522731,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 2298,
+    "lat": 2298,
+    "budget": 9000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52963072.38522731,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "ms": 52963072.38522731,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52664620.0434906,
+    "path": "/home",
+    "type": "open",
+    "page": "/home#new",
+    "from": "habit"
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52664620.0434906,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 649,
+    "lat": 649,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52665269.0434906,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52668101.0434906,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home#new",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52669410.0434906,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52669972.0434906,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 279,
+    "lat": 279,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52670251.0434906,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "ms": 52670251.0434906,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53640000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53640000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53647388,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53647972,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 435,
+    "lat": 435,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53648407,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player"
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53828407,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53862195,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53862195,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "ms": 53862195,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51129991.209774196,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51129991.209774196,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 2178,
+    "lat": 2178,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51132169.209774196,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51142615.209774196,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51143363.209774196,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 369,
+    "lat": 369,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51143732.209774196,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "ms": 51143732.209774196,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-5-0",
+    "day": 5,
+    "ms": 52590139.80521383,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "marcus-5-0",
+    "day": 5,
+    "ms": 52590139.80521383,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 766,
+    "lat": 766,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-5-0",
+    "day": 5,
+    "ms": 52590905.80521383,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "marcus-5-0",
+    "day": 5,
+    "ms": 52595368.80521383,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52620000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52620000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52621941,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52622526,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 760,
+    "lat": 760,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52623286,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 1
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52803286,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52834841,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52834841,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "ms": 52834841,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52881051.69408591,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52881051.69408591,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 8589,
+    "lat": 8589,
+    "budget": 9000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52889640.69408591,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52892946.69408591,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52893248.69408591,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 3599,
+    "lat": 3599,
+    "budget": 9000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52896847.69408591,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "ms": 52896847.69408591,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-7-0",
+    "day": 7,
+    "ms": 53015448.43611636,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "marcus-7-0",
+    "day": 7,
+    "ms": 53015448.43611636,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 537,
+    "lat": 537,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-7-0",
+    "day": 7,
+    "ms": 53015985.43611636,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "marcus-7-0",
+    "day": 7,
+    "ms": 53021451.43611636,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51208111.58486724,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51208111.58486724,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 281,
+    "lat": 281,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51208392.58486724,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51211406.58486724,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51212232.58486724,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51212778.58486724,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 892,
+    "lat": 892,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51213670.58486724,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "ms": 51213670.58486724,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52140000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52140000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52141406,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52142275,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 2905,
+    "lat": 2905,
+    "budget": 9000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52145180,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 2
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52385180,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 4 min",
+    "gap": 240000
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52421839,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52421839,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "ms": 52421839,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   }
+  ],
+  "sessions": [
+   {
+    "sid": "marcus-1-0",
+    "day": 1,
+    "from": "first open",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 52292805.305860646,
+    "end": 52311468.305860646,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/welcome",
+      "shortest": 1,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 3,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "marcus-2-0",
+    "day": 2,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 4,
+    "start": 52944454.38522731,
+    "end": 52963072.38522731,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home#new",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 6,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": true
+   },
+   {
+    "sid": "marcus-3-0",
+    "day": 3,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 52664620.0434906,
+    "end": 52670251.0434906,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home#new",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 3,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "marcus-3-1",
+    "day": 3,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 53640000,
+    "end": 53862195,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "marcus-4-0",
+    "day": 4,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 51129991.209774196,
+    "end": 51143732.209774196,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 1
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "marcus-5-0",
+    "day": 5,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 52590139.80521383,
+    "end": 52595368.80521383,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "marcus-5-1",
+    "day": 5,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 52620000,
+    "end": 52834841,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "marcus-6-0",
+    "day": 6,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 52881051.69408591,
+    "end": 52896847.69408591,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": true
+   },
+   {
+    "sid": "marcus-7-0",
+    "day": 7,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 53015448.43611636,
+    "end": 53021451.43611636,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "marcus-8-0",
+    "day": 8,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 51208111.58486724,
+    "end": 51213670.58486724,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "marcus-8-1",
+    "day": 8,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 52140000,
+    "end": 52421839,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   }
+  ],
+  "chat": {
+   "end": {
+    "reason": "window ends",
+    "day": 8
+   },
+   "playedDays": [
+    3,
+    5,
+    8
+   ]
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "11th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"gp said try it. i lose my temper\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 2, \"trueMood\": 4, \"why\": \"first open after shift, blunt reason only; holds back HR warning and kids\"}",
+   "ms": 2779,
+   "turns": 1,
+   "usage": {
+    "in": 3100,
+    "cached": 0,
+    "out": 89,
+    "usd": 0.02657
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Losing your temper is a rough one to live with, and it took something to bring it up with your GP. We can work on catching it earlier, a few minutes at a time.\n\nIs there anything about your health to work around, like your heart, your breathing or an injury, or anything else the GP mentioned?",
+   "ms": 5925,
+   "turns": 3,
+   "usage": {
+    "in": 20446,
+    "cached": 19199,
+    "out": 334,
+    "usd": 0.02047
+   },
+   "kind": "turn",
+   "userChars": 896,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "anger, losing my temper, to calm and in control"
+     },
+     "output": [
+      {
+       "id": "SF-EMO-03",
+       "name": "Short temper, irritable → emotional balance"
+      },
+      {
+       "id": "SF-EMO-15",
+       "name": "Anger → serenity"
+      },
+      {
+       "id": "SF-EMO-06",
+       "name": "Mood swings → emotional stability"
+      },
+      {
+       "id": "SF-EMO-21",
+       "name": "Emotional impatience → emotional patience"
+      },
+      {
+       "id": "SF-EMO-25",
+       "name": "Emotional unpredictability → emotional consistency"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-EMO-03"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Short temper, irritable → emotional balance",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "coach",
+   "text": "Afternoon, Marcus. There are short things here for the moment your temper starts to climb, and I'd like to pick one that suits you.\n\nAny health condition I should work around? Yes or no is enough.",
+   "ms": 2163,
+   "turns": 1,
+   "usage": {
+    "in": 6866,
+    "cached": 5785,
+    "out": 65,
+    "usd": 0.0111
+   },
+   "kind": "turn",
+   "userChars": 1712,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "-",
+   "ms": 4185,
+   "turns": 3,
+   "usage": {
+    "in": 22243,
+    "cached": 20295,
+    "out": 180,
+    "usd": 0.02322
+   },
+   "kind": "turn",
+   "userChars": 1942,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F49",
+     "minutes": 2,
+     "words": "Here's a small one for when your temper climbs: you pause, name what you feel, and say how strong it is."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Stop, notice the feeling in your body, and let it rise and fall without acting on it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F49",
+      "minutes": 2,
+      "plain_words": "Here's a small one for when your temper climbs: you pause, name what you feel, and say how strong it is."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":3,\"trueMood\":3,\"why\":\"bad day, 'name what you feel' sounds like therapy talk; opened it anyway but bats it away\"}",
+   "ms": 2442,
+   "turns": 1,
+   "usage": {
+    "in": 3680,
+    "cached": 2566,
+    "out": 84,
+    "usd": 0.0111
+   }
+  },
+  {
+   "k": 5,
+   "role": "coach",
+   "text": "No problem, Marcus. If you ever feel like telling me about the last time your temper went, I'm up for hearing it.",
+   "ms": 1961,
+   "turns": 1,
+   "usage": {
+    "in": 6931,
+    "cached": 5785,
+    "out": 40,
+    "usd": 0.01112
+   },
+   "kind": "turn",
+   "userChars": 1842,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 6,
+   "role": "coach",
+   "text": "Been wondering about one thing you said, Marcus, that you lose your temper. Does it tend to go at home, at work, or somewhere else?",
+   "ms": 1834,
+   "turns": 1,
+   "usage": {
+    "in": 7123,
+    "cached": 5785,
+    "out": 47,
+    "usd": 0.01279
+   },
+   "kind": "turn",
+   "userChars": 2415,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 7,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"work mostly. drivers\"],\"chip\":\"\",\"rating\":null,\"delayMin\":8,\"trueMood\":4,\"why\":\"plain practical question so he answers; gives work and drivers only, 'mostly' hints at home but he leaves out the ex, the kids and the HR warning\"}",
+   "ms": 2189,
+   "turns": 1,
+   "usage": {
+    "in": 4017,
+    "cached": 2566,
+    "out": 105,
+    "usd": 0.01421
+   }
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Ah, drivers. Is that other people on the road, or drivers you work with?",
+   "ms": 4379,
+   "turns": 1,
+   "usage": {
+    "in": 7108,
+    "cached": 5785,
+    "out": 267,
+    "usd": 0.01707
+   },
+   "kind": "turn",
+   "userChars": 2309,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "coach",
+   "text": "-",
+   "ms": 5693,
+   "turns": 3,
+   "usage": {
+    "in": 23121,
+    "cached": 20799,
+    "out": 342,
+    "usd": 0.02955
+   },
+   "kind": "turn",
+   "userChars": 2700,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-H1",
+     "minutes": 3,
+     "words": "Here's a simple one for a break, not behind the wheel: you feel the ground under your feet and the weight of your body."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Stop, notice the feeling in your body, and let it rise and fall without acting on it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-H1",
+      "minutes": 3,
+      "plain_words": "Here's a simple one for a break, not behind the wheel: you feel the ground under your feet and the weight of your body."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 10,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"short, practical, no feelings talk and he is off shift with a few minutes; tries it without comment, still sceptical\"}",
+   "ms": 2944,
+   "turns": 1,
+   "usage": {
+    "in": 4361,
+    "cached": 2566,
+    "out": 86,
+    "usd": 0.01659
+   }
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":5,\"why\":\"small lift after a short practical one; rates blunt and near accurate, no note because he won't give it credit\"}",
+   "ms": 2784,
+   "turns": 1,
+   "usage": {
+    "in": 4621,
+    "cached": 2566,
+    "out": 94,
+    "usd": 0.01883
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"😐 Okay\",\"rating\":{\"before\":4,\"now\":5},\"delayMin\":1,\"trueMood\":4,\"why\":\"small lift after a short practical one; rates it flat, no comment, not about to say it helped\"}",
+   "ms": 2598,
+   "turns": 1,
+   "usage": {
+    "in": 4652,
+    "cached": 2566,
+    "out": 90,
+    "usd": 0.01899
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "About the same after that one, and that's alright. I'll keep the drivers in mind when picking the next.",
+   "ms": 1705,
+   "turns": 1,
+   "usage": {
+    "in": 7277,
+    "cached": 5785,
+    "out": 33,
+    "usd": 0.01375
+   },
+   "kind": "turn",
+   "userChars": 2698,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"driver turned up late again, had a go at me\"],\"chip\":\"\",\"rating\":null,\"delayMin\":3,\"trueMood\":4,\"why\":\"just off shift and still wound up; vents about a driver, which is safe ground, and leaves out how he reacted, the HR warning and home\"}",
+   "ms": 2889,
+   "turns": 1,
+   "usage": {
+    "in": 4937,
+    "cached": 2566,
+    "out": 104,
+    "usd": 0.02155
+   }
+  },
+  {
+   "k": 15,
+   "role": "coach",
+   "text": "He's the late one and you get the earful? That'd wind most people up.\n\nWhat did you do when he had a go?",
+   "ms": 1812,
+   "turns": 1,
+   "usage": {
+    "in": 7379,
+    "cached": 5785,
+    "out": 34,
+    "usd": 0.01458
+   },
+   "kind": "turn",
+   "userChars": 2997,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 3,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 16,
+   "role": "coach",
+   "text": "-",
+   "ms": 4362,
+   "turns": 3,
+   "usage": {
+    "in": 23873,
+    "cached": 21376,
+    "out": 221,
+    "usd": 0.02865
+   },
+   "kind": "turn",
+   "userChars": 3409,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ025",
+     "minutes": 2,
+     "words": "Here's a short one for when a driver has a go at you: you stop, take a breath, notice what's going on, then carry on."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     }
+    ],
+    "declines": [
+     2
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Stop, notice the feeling in your body, and let it rise and fall without acting on it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ025",
+        "practice": "STOP",
+        "what": "Stop, take a breath, observe what is here, then proceed.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ025",
+      "minutes": 2,
+      "plain_words": "Here's a short one for when a driver has a go at you: you stop, take a breath, notice what's going on, then carry on."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 2
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 17,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":6,\"trueMood\":4,\"why\":\"still wound up about the driver; 'take a breath' when someone is having a go at him is exactly what puts him off, so he bats it away without comment\"}",
+   "ms": 2578,
+   "turns": 1,
+   "usage": {
+    "in": 5287,
+    "cached": 2566,
+    "out": 95,
+    "usd": 0.02417
+   }
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "Fair enough. Turning up late and then having a go at you would rile plenty of people.",
+   "ms": 1632,
+   "turns": 1,
+   "usage": {
+    "in": 7509,
+    "cached": 5785,
+    "out": 29,
+    "usd": 0.01552
+   },
+   "kind": "turn",
+   "userChars": 3322,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "With drivers turning up late and having a go, something you can do without anyone noticing might be handy. This one just uses your senses: five things you see, four you hear, and on down to one you taste.\n\nHave a go on a break, away from the wheel.",
+   "ms": 6233,
+   "turns": 3,
+   "usage": {
+    "in": 23988,
+    "cached": 21458,
+    "out": 407,
+    "usd": 0.03265
+   },
+   "kind": "turn",
+   "userChars": 3445,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ010",
+     "minutes": 3,
+     "words": "Name five things you see, four you hear, three you feel, two you smell and one you taste."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 1,
+      "switched_after_flat": [],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ024",
+        "practice": "RAIN",
+        "what": "Stop, notice the feeling in your body, and let it rise and fall without acting on it.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-TQ010",
+        "practice": "5-4-3-2-1 grounding",
+        "what": "Name five things you see, four you hear, three you feel, two you smell, one you taste.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-H1",
+        "practice": "Feet on the ground",
+        "what": "Feel the ground under your feet and the weight of your body.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ010",
+      "minutes": 3,
+      "plain_words": "Name five things you see, four you hear, three you feel, two you smell and one you taste."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":4,\"why\":\"end of the week, off shift with a few minutes; practical, nobody would notice, no breathing or feelings talk, so he gives it a go without comment, still sceptical\"}",
+   "ms": 2349,
+   "turns": 1,
+   "usage": {
+    "in": 5723,
+    "cached": 2566,
+    "out": 102,
+    "usd": 0.0278
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"felt a bit daft\"],\"chip\":\"😕 Low\",\"rating\":{\"before\":4,\"now\":4},\"delayMin\":1,\"trueMood\":4,\"why\":\"no change after the senses one; end of a long week, rates it flat and slightly low, blunt note, not going to pretend it helped\"}",
+   "ms": 2854,
+   "turns": 1,
+   "usage": {
+    "in": 5997,
+    "cached": 2566,
+    "out": 109,
+    "usd": 0.03013
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Ha, yeah, hunting for something to taste in the middle of a shift is a bit odd. Good to know, I'll go for something plainer than that.",
+   "ms": 1634,
+   "turns": 1,
+   "usage": {
+    "in": 7784,
+    "cached": 5785,
+    "out": 50,
+    "usd": 0.01814
+   },
+   "kind": "turn",
+   "userChars": 3976,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "coach",
+   "text": "When a driver has a go at you, does the anger come up all at once, or has it been building since he was due in?",
+   "ms": 2075,
+   "turns": 1,
+   "usage": {
+    "in": 7880,
+    "cached": 5785,
+    "out": 33,
+    "usd": 0.01857
+   },
+   "kind": "turn",
+   "userChars": 4288,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 24,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"builds. im watching the clock from when hes due\"],\"chip\":\"\",\"rating\":null,\"delayMin\":12,\"trueMood\":5,\"why\":\"kids weekend so slower to reply, slightly better mood; an either/or question about drivers is safe ground so he answers it straight, does not mention the kids, the ex or the HR warning\"}",
+   "ms": 2977,
+   "turns": 1,
+   "usage": {
+    "in": 6388,
+    "cached": 2566,
+    "out": 121,
+    "usd": 0.0335
+   }
+  },
+  {
+   "k": 25,
+   "role": "coach",
+   "text": "So by the time he pulls in, you've already been stewing a while. That gives you a bit of time to work with before he even opens his mouth.\n\nThis one's for that wait: you notice where the anger sits in your body, and let it rise and drop without acting on it. Nothing to taste this time.",
+   "ms": 5030,
+   "turns": 3,
+   "usage": {
+    "in": 25084,
+    "cached": 22159,
+    "out": 306,
+    "usd": 0.03393
+   },
+   "kind": "turn",
+   "userChars": 4250,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-F062",
+     "minutes": 4,
+     "words": "You pause, notice where the anger is in your body, and let it rise and fall without acting on it."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     }
+    ],
+    "declines": [
+     2,
+     4
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "grounding"
+      ],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ026",
+        "practice": "Riding an urge",
+        "what": "Watch an urge rise and fall like a wave without acting on it.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-PA-F062",
+        "practice": "Riding out a feeling",
+        "what": "Pause, notice the feeling in the body, and let it rise and fall without acting.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F062",
+      "minutes": 4,
+      "plain_words": "You pause, notice where the anger is in your body, and let it rise and fall without acting on it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":9,\"trueMood\":5,\"why\":\"kids are with him and four minutes of noticing where anger sits feels long and a bit therapy; the point about the wait landed but he does not say so, just bats it away for today\"}",
+   "ms": 2544,
+   "turns": 1,
+   "usage": {
+    "in": 6737,
+    "cached": 2566,
+    "out": 103,
+    "usd": 0.03593
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Alright, leaving that one. Knowing it starts with the clock, well before he turns up, is useful on its own.",
+   "ms": 1998,
+   "turns": 1,
+   "usage": {
+    "in": 8049,
+    "cached": 5785,
+    "out": 38,
+    "usd": 0.02002
+   },
+   "kind": "turn",
+   "userChars": 4733,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     },
+     {
+      "practice": "WS-PA-F062",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "You said it builds while you're watching the clock, so here's something for that wait. Pick one thought that winds you up when he's late, and jot down what backs it up and what doesn't.\n\nThen you write a fairer version, which can still say he's late. Just pen and paper, nothing daft.",
+   "ms": 8578,
+   "turns": 3,
+   "usage": {
+    "in": 25990,
+    "cached": 22613,
+    "out": 637,
+    "usd": 0.04425
+   },
+   "kind": "turn",
+   "userChars": 4948,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ014",
+     "minutes": 5,
+     "words": "You write down one thought that winds you up, what backs it up and what doesn't, then a fairer version."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ014"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     },
+     {
+      "practice": "WS-PA-F062",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "grounding"
+      ],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ026",
+        "practice": "Riding an urge",
+        "what": "Watch an urge rise and fall like a wave without acting on it.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ014",
+      "minutes": 5,
+      "plain_words": "You write down one thought that winds you up, what backs it up and what doesn't, then a fairer version."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":14,\"trueMood\":6,\"why\":\"decent mood but kids are with him and handover is coming up; five minutes of pen and paper feels like homework on a Sunday, so he bats it away without comment\"}",
+   "ms": 2235,
+   "turns": 1,
+   "usage": {
+    "in": 7234,
+    "cached": 2566,
+    "out": 100,
+    "usd": 0.03985
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "Right, no homework on a Sunday. If a driver's ever late and it doesn't get to you, I'd be curious what was different that day.",
+   "ms": 1863,
+   "turns": 1,
+   "usage": {
+    "in": 8288,
+    "cached": 5785,
+    "out": 45,
+    "usd": 0.02207
+   },
+   "kind": "turn",
+   "userChars": 5385,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ014"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     6,
+     7
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     },
+     {
+      "practice": "WS-PA-F062",
+      "day": 6
+     },
+     {
+      "practice": "WS-TQ014",
+      "day": 7
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"driver late again, didnt bite this time\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":6,\"why\":\"better mood after a calm shift; mentions a small win flatly on safe ground, gives no credit to the app, leaves out the weekend handover, the kids and the HR warning\"}",
+   "ms": 2677,
+   "turns": 1,
+   "usage": {
+    "in": 7582,
+    "cached": 2566,
+    "out": 115,
+    "usd": 0.04293
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "Late again, and he got nothing out of you. That's a different ending to last Thursday.\n\nWhat was going through your head while you were waiting on him this time?",
+   "ms": 2236,
+   "turns": 1,
+   "usage": {
+    "in": 8451,
+    "cached": 5785,
+    "out": 47,
+    "usd": 0.02342
+   },
+   "kind": "turn",
+   "userChars": 5843,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ014"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     6,
+     7
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     },
+     {
+      "practice": "WS-PA-F062",
+      "day": 6
+     },
+     {
+      "practice": "WS-TQ014",
+      "day": 7
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "coach",
+   "text": "-",
+   "ms": 6402,
+   "turns": 3,
+   "usage": {
+    "in": 27436,
+    "cached": 23605,
+    "out": 346,
+    "usd": 0.04226
+   },
+   "kind": "turn",
+   "userChars": 6110,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ026",
+     "minutes": 4,
+     "words": "Here's one for when you want to bite back at a driver: you watch the urge rise and fall like a wave, without acting on it."
+    },
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ014"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ026"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     6,
+     7
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     },
+     {
+      "practice": "WS-PA-F062",
+      "day": 6
+     },
+     {
+      "practice": "WS-TQ014",
+      "day": 7
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Anger and irritability",
+      "stage": 2,
+      "switched_after_flat": [
+       "grounding"
+      ],
+      "note": "The health question was asked twice and not answered: only practices safe for everyone are listed. You may offer one of these.",
+      "list": [
+       {
+        "id": "WS-TQ039",
+        "practice": "Rethinking the worst case",
+        "what": "Ask how likely the worst is, what is more likely, and how you would cope.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: once you can calm the body, you can look at the thought behind the feeling"
+       },
+       {
+        "id": "WS-TQ026",
+        "practice": "Riding an urge",
+        "what": "Watch an urge rise and fall like a wave without acting on it.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar"
+       },
+       {
+        "id": "WS-F49",
+        "practice": "Naming the feeling",
+        "what": "Pause and name what you feel and how strong it is.",
+        "minutes": 2,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ014",
+        "practice": "Checking a thought",
+        "what": "Write the thought, the evidence for and against, and a fairer version.",
+        "minutes": 8,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Long out-breath sighs: once you can calm the body, you can look at the thought behind the feeling",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-PA-F062",
+        "practice": "Riding out a feeling",
+        "what": "Pause, notice the feeling in the body, and let it rise and fall without acting.",
+        "minutes": 4,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Naming the feeling: the same skill, taken a step further now the first version is familiar",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ026",
+      "minutes": 4,
+      "plain_words": "Here's one for when you want to bite back at a driver: you watch the urge rise and fall like a wave, without acting on it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 4
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 34,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"decent day, off shift with a few minutes; it is about drivers and not biting back, which he just managed, and no breathing or feelings talk, so he gives it a go without comment\"}",
+   "ms": 2378,
+   "turns": 1,
+   "usage": {
+    "in": 7955,
+    "cached": 2566,
+    "out": 104,
+    "usd": 0.0457
+   }
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"bit long\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":1,\"trueMood\":6,\"why\":\"decent day and no real change after it; rates it flat, picks the middle face, blunt note about length, does not say whether the urge idea fits what he did with the driver\"}",
+   "ms": 2588,
+   "turns": 1,
+   "usage": {
+    "in": 8231,
+    "cached": 2566,
+    "out": 116,
+    "usd": 0.04815
+   }
+  },
+  {
+   "k": 36,
+   "role": "coach",
+   "text": "Yeah, four minutes is a lot of sitting with it. Shorter ones from here, and you'd already kept your cool with him today without it.",
+   "ms": 1676,
+   "turns": 1,
+   "usage": {
+    "in": 8606,
+    "cached": 5785,
+    "out": 47,
+    "usd": 0.02466
+   },
+   "kind": "turn",
+   "userChars": 6158,
+   "stateAfter": {
+    "need": "anger",
+    "plan": {
+     "flip": "SF-EMO-03",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 3,
+      "practice": "WS-H1",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010",
+      "minutes": 3,
+      "a": "grounding"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ026",
+      "minutes": 4,
+      "a": "acceptance"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 5,
+      "a": "grounding"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 8,
+      "a": "acceptance"
+     }
+    ],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 2,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 2,
+      "practice": "WS-F49"
+     },
+     {
+      "day": 3,
+      "practice": "WS-H1"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ025"
+     },
+     {
+      "day": 5,
+      "practice": "WS-TQ010"
+     },
+     {
+      "day": 6,
+      "practice": "WS-PA-F062"
+     },
+     {
+      "day": 7,
+      "practice": "WS-TQ014"
+     },
+     {
+      "day": 8,
+      "practice": "WS-TQ026"
+     }
+    ],
+    "declines": [
+     2,
+     4,
+     6,
+     7
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1,
+     2
+    ],
+    "declined": [
+     {
+      "practice": "WS-F49",
+      "day": 2
+     },
+     {
+      "practice": "WS-TQ025",
+      "day": 4
+     },
+     {
+      "practice": "WS-PA-F062",
+      "day": 6
+     },
+     {
+      "practice": "WS-TQ014",
+      "day": 7
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "marcus",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": 1,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  }
+ ]
+}

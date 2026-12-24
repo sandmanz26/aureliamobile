@@ -194,4 +194,6 @@ export const RELEASES = {
   sim9: BUILD.environment !== 'production',
   /** Admin → Simulation Board → Iteration 10th (U367, J478): the 9th's findings fixed in prompt-v5, the same twenty people and week, plus a second week for seven. Data in src/admin/data/simulation/iteration10.json. Staging only. */
   sim10: BUILD.environment !== 'production',
+  /** Admin → Simulation Board → Iteration 11th (U378, J492): the same twenty people and the AI coach (prompt-v6) moving through the whole app, not only the chat. Data in src/admin/data/simulation/iteration11.json. Staging only. */
+  sim11: BUILD.environment !== 'production',
 } as const

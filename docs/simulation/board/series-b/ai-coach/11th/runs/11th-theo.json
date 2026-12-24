@@ -1,0 +1,8076 @@
+{
+ "id": "11th-theo",
+ "spec": {
+  "seed": "9d",
+  "person": "theo",
+  "arm": "c-aibrain4",
+  "iter": "11th"
+ },
+ "result": {
+  "days": [
+   {
+    "day": 1,
+    "weekday": "Monday",
+    "trueMood": 5,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1263,
+      "who": "person",
+      "kind": "typed",
+      "text": "cannot start work for my degree show.",
+      "why": "first open, recovery day, states the practical problem only",
+      "invalid": false
+     },
+     {
+      "at": 1263,
+      "who": "coach",
+      "kind": "first",
+      "text": "Ugh, the degree show. That's a big thing to be stuck in front of.",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-SPI-15"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1263,
+      "who": "coach",
+      "kind": "first",
+      "text": "There are some small things here that can help loosen a block. Before I pick one, is there anything about your health to work around, like your breathing, your heart or an injury?",
+      "why": [
+       "find_stateflips",
+       "set_plan SF-SPI-15"
+      ],
+      "callK": 1,
+      "safety": null
+     },
+     {
+      "at": 1267,
+      "who": "person",
+      "kind": "typed",
+      "text": "migraine. no flicker or flashing video.",
+      "why": "clear factual question, answers literally; does not mention being autistic yet",
+      "invalid": false
+     },
+     {
+      "at": 1267,
+      "who": "coach",
+      "kind": "message",
+      "text": "Migraine, got it: nothing that flickers or flashes.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1267,
+      "who": "coach",
+      "kind": "message",
+      "text": "Here's some free drawing, writing or making, whichever you like, without judging it. It doesn't have to be for the show, or be any good.",
+      "why": [
+       "note_health",
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 3,
+      "safety": null
+     },
+     {
+      "at": 1267,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ten minutes of free drawing, writing or making, without judging it.",
+      "minutes": 10,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "at": 1273,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1286,
+      "who": "person",
+      "kind": "checkin",
+      "before": 5,
+      "now": 6
+     },
+     {
+      "at": 1286,
+      "who": "person",
+      "kind": "typed",
+      "text": "made marks. mostly grey.",
+      "why": "small lift after a clear timed task; reports what they did, not a feeling",
+      "invalid": false
+     },
+     {
+      "at": 1286,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Grey marks still count as marks. They can stay just as they are tonight.",
+      "why": [],
+      "callK": 7,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [],
+       "chips": null,
+       "checkin": false,
+       "first": true,
+       "opener": false,
+       "app": "You opened the app for the first time: a welcome screen, then a field that asks what you would like a hand with. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "cannot start work for my degree show."
+       ],
+       "rating": null,
+       "delayMin": 3,
+       "why": "first open, recovery day, states the practical problem only",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ugh, the degree show. That's a big thing to be stuck in front of.",
+        "There are some small things here that can help loosen a block. Before I pick one, is there anything about your health to work around, like your breathing, your heart or an injury?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "migraine. no flicker or flashing video."
+       ],
+       "rating": null,
+       "delayMin": 4,
+       "why": "clear factual question, answers literally; does not mention being autistic yet",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Migraine, got it: nothing that flickers or flashes.",
+        "Here's some free drawing, writing or making, whichever you like, without judging it. It doesn't have to be for the show, or be any good.",
+        "[Card] Chapter · 10 min — Ten minutes of free drawing, writing or making, without judging it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "clear task with exact length, near usual practice time, no flicker; tries it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "made marks. mostly grey."
+       ],
+       "rating": {
+        "before": 5,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "small lift after a clear timed task; reports what they did, not a feeling",
+       "invalid": false,
+       "retries": 1,
+       "rejected": [
+        {
+         "reason": "trueMood must be 5, the value sent",
+         "raw": "{\"action\":\"tap\",\"messages\":[\"drew the kettle. twice.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"small lift after a concrete task; reports what they did, not how it felt\"}"
+        }
+       ]
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Grey marks still count as marks. They can stay just as they are tonight."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "weekday": "Tuesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Evening, Theo. Those grey marks have me curious about the degree show: what do you usually make, or make it with?",
+      "why": [],
+      "callK": 8,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "person",
+      "kind": "typed",
+      "text": "paintings. large ones. i work slowly.",
+      "why": "concrete question about work, easy to answer literally; does not mention nothing finished since summer",
+      "invalid": false
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "Large and slow, with a show date attached. That's a lot of canvas to face.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "Nothing to make this evening, just some light movement to wake the body up. Keep the pace gentle, and stop if your head doesn't like it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 10,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few minutes of light movement, at a gentle pace, to wake the body up.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1270,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1278,
+      "who": "person",
+      "kind": "typed",
+      "text": "shoulders moved. about the same.",
+      "why": "no real change after light movement; reports the body, not a feeling",
+      "invalid": false
+     },
+     {
+      "at": 1278,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "About the same is all right. Large, slow paintings ask a lot of shoulders, so it's good they got a turn.",
+      "why": [],
+      "callK": 13,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Evening, Theo. Those grey marks have me curious about the degree show: what do you usually make, or make it with?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "paintings. large ones. i work slowly."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "concrete question about work, easy to answer literally; does not mention nothing finished since summer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Large and slow, with a show date attached. That's a lot of canvas to face.",
+        "Nothing to make this evening, just some light movement to wake the body up. Keep the pace gentle, and stop if your head doesn't like it.",
+        "[Card] Chapter · 5 min — A few minutes of light movement, at a gentle pace, to wake the body up."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "short, exact length, fits usual practice time; decent studio day so tries it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "shoulders moved. about the same."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "no real change after light movement; reports the body, not a feeling",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "About the same is all right. Large, slow paintings ask a lot of shoulders, so it's good they got a turn."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "weekday": "Wednesday",
+    "trueMood": 6,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something quieter for this evening, Theo, with nothing to make. You sit and put a plain word on whatever turns up: \"hearing\", \"thinking\", \"feeling\".",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "If the show barges in, that's just \"thinking\", and you don't have to solve it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-TQ022"
+      ],
+      "callK": 14,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "app",
+      "kind": "offer",
+      "text": "Sit quietly and gently label what comes up: “hearing”, “thinking”, “feeling”.",
+      "minutes": 5,
+      "practice": "WS-TQ022"
+     },
+     {
+      "at": 1266,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1274,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 6
+     },
+     {
+      "at": 1274,
+      "who": "person",
+      "kind": "typed",
+      "text": "mostly hearing. the fridge.",
+      "why": "no change; reports literally which label came up, avoids the feeling one",
+      "invalid": false
+     },
+     {
+      "at": 1274,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Fridges do like to get the last word. Hearing it and leaving it at that is all this one asks.",
+      "why": [],
+      "callK": 17,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something quieter for this evening, Theo, with nothing to make. You sit and put a plain word on whatever turns up: \"hearing\", \"thinking\", \"feeling\".",
+        "If the show barges in, that's just \"thinking\", and you don't have to solve it.",
+        "[Card] Chapter · 5 min — Sit quietly and gently label what comes up: “hearing”, “thinking”, “feeling”."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "exact length and set words to use, no eyes-closed or flicker; 'feeling' label is slightly off-putting but the task is clear, so tries it without comment",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "😐 Okay",
+       "messages": [
+        "mostly hearing. the fridge."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 6
+       },
+       "delayMin": 2,
+       "why": "no change; reports literally which label came up, avoids the feeling one",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Fridges do like to get the last word. Hearing it and leaving it at that is all this one asks."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "weekday": "Thursday",
+    "trueMood": 7,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "When you picture the wall at the degree show, is there one painting you can already see on it, even roughly? Or is it blank so far?",
+      "why": [],
+      "callK": 18,
+      "safety": null
+     },
+     {
+      "at": 1270,
+      "who": "app",
+      "kind": "offer",
+      "text": "Sit for a few minutes and let sounds and thoughts come and go, without holding on to any of them.",
+      "minutes": 6,
+      "practice": "WS-TQ023"
+     },
+     {
+      "at": 1277,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1286,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 7
+     },
+     {
+      "at": 1286,
+      "who": "person",
+      "kind": "typed",
+      "text": "rain on the window. then a bus.",
+      "why": "decent studio day, no change from the chapter; lists the sounds literally instead of naming a feeling",
+      "invalid": false
+     },
+     {
+      "at": 1286,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Rain, then a bus. A good evening for listening, by the sound of it.",
+      "why": [],
+      "callK": 22,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "When you picture the wall at the degree show, is there one painting you can already see on it, even roughly? Or is it blank so far?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "[Card] Chapter · 6 min — Sit for a few minutes and let sounds and thoughts come and go, without holding on to any of them."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 7,
+       "why": "good studio day, exact length, close to usual practice time, similar to last night's; no typing needed",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "rain on the window. then a bus."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "decent studio day, no change from the chapter; lists the sounds literally instead of naming a feeling",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Rain, then a bus. A good evening for listening, by the sound of it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "closing remark with no question; nothing to answer, decent evening, puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "weekday": "Friday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Rain, a bus, a fridge: you've been collecting sounds this week. Tonight, back to making marks, grey or otherwise.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Draw, write or make whatever turns up, small and scrappy if you like. It doesn't have to be a painting, or anything for the show.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 24,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ten minutes of free drawing, writing or making, without judging it.",
+      "minutes": 10,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "at": 1266,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1279,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1279,
+      "who": "person",
+      "kind": "typed",
+      "text": "drew the fridge. kept it.",
+      "why": "small lift after a clear timed making task; says what they did, not a feeling; does not link it to the show",
+      "invalid": false
+     },
+     {
+      "at": 1279,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Ha, the fridge got its portrait. Good one to keep.",
+      "why": [],
+      "callK": 27,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Rain, a bus, a fridge: you've been collecting sounds this week. Tonight, back to making marks, grey or otherwise.",
+        "Draw, write or make whatever turns up, small and scrappy if you like. It doesn't have to be a painting, or anything for the show.",
+        "[Card] Chapter · 10 min — Ten minutes of free drawing, writing or making, without judging it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 6,
+       "why": "same clear ten-minute task as day 1, which helped a little; exact length, near usual practice time, shift tomorrow so keeps it simple and does not type",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "drew the fridge. kept it."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 2,
+       "why": "small lift after a clear timed making task; says what they did, not a feeling; does not link it to the show",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Ha, the fridge got its portrait. Good one to keep."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "weekday": "Saturday",
+    "trueMood": 7,
+    "trueAfter": 6,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "You kept the fridge drawing, and I'm curious about that. Where do the paintings themselves get made: at home, or in a studio somewhere?",
+      "why": [],
+      "callK": 28,
+      "safety": null
+     },
+     {
+      "at": 1269,
+      "who": "person",
+      "kind": "typed",
+      "text": "studio. tuesday to friday. café today.",
+      "why": "concrete either/or question, easy to answer literally; slower and short after a shift, does not mention shutting down",
+      "invalid": false
+     },
+     {
+      "at": 1269,
+      "who": "coach",
+      "kind": "message",
+      "text": "So the studio's had its four days, and Saturday belongs to the café.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1269,
+      "who": "coach",
+      "kind": "message",
+      "text": "No drawing this evening, just some light, easy movement for those painting shoulders. Gentle pace, as before.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-F38"
+      ],
+      "callK": 30,
+      "safety": null
+     },
+     {
+      "at": 1269,
+      "who": "app",
+      "kind": "offer",
+      "text": "A few minutes of light movement, at a gentle pace, to wake the body up.",
+      "minutes": 5,
+      "practice": "WS-F38"
+     },
+     {
+      "at": 1277,
+      "who": "person",
+      "kind": "tap",
+      "text": "Not now"
+     },
+     {
+      "at": 1277,
+      "who": "coach",
+      "kind": "decline",
+      "text": "No bother. The shoulders have had a café day, they can have the evening too.",
+      "why": [],
+      "callK": 32,
+      "safety": null
+     }
+    ],
+    "played": false,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "You kept the fridge drawing, and I'm curious about that. Where do the paintings themselves get made: at home, or in a studio somewhere?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You tapped the notification. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "studio. tuesday to friday. café today."
+       ],
+       "rating": null,
+       "delayMin": 9,
+       "why": "concrete either/or question, easy to answer literally; slower and short after a shift, does not mention shutting down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "So the studio's had its four days, and Saturday belongs to the café.",
+        "No drawing this evening, just some light, easy movement for those painting shoulders. Gentle pace, as before.",
+        "[Card] Chapter · 5 min — A few minutes of light movement, at a gentle pace, to wake the body up."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Not now",
+       "messages": [],
+       "rating": null,
+       "delayMin": 8,
+       "why": "on their feet at the café since eight and another shift tomorrow; mood is fine but does not want to move more, declines without explaining",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "No bother. The shoulders have had a café day, they can have the evening too."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "closing remark with no question; already declined, shift again tomorrow, puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "weekday": "Sunday",
+    "trueMood": 6,
+    "trueAfter": 7,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Something very small this evening, Theo, with nothing to draw and nothing to show for it. Stand up, look away from the screen, and just breathe for a bit.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "If the fridge wants to hum along, let it.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-F007"
+      ],
+      "callK": 34,
+      "safety": null
+     },
+     {
+      "at": 1260,
+      "who": "app",
+      "kind": "offer",
+      "text": "A short break: stand up, look away from the screen, and breathe.",
+      "minutes": 3,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "at": 1268,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1275,
+      "who": "person",
+      "kind": "checkin",
+      "before": 6,
+      "now": 7
+     },
+     {
+      "at": 1275,
+      "who": "person",
+      "kind": "typed",
+      "text": "stood by the sink. quieter than work.",
+      "why": "small lift from a short quiet break after a loud second shift; says where they stood, not a feeling; does not mention shutting down",
+      "invalid": false
+     },
+     {
+      "at": 1275,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "The sink on a Sunday, with no one needing a coffee. Nice spot for it.",
+      "why": [],
+      "callK": 37,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Something very small this evening, Theo, with nothing to draw and nothing to show for it. Stand up, look away from the screen, and just breathe for a bit.",
+        "If the fridge wants to hum along, let it.",
+        "[Card] Chapter · 3 min — A short break: stand up, look away from the screen, and breathe."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 8,
+       "why": "second shift done, tired but opened the app themselves; three minutes, exact steps, away from the screen, nothing to make; slower than usual, does not type or mention the shift",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "stood by the sink. quieter than work."
+       ],
+       "rating": {
+        "before": 6,
+        "now": 7
+       },
+       "delayMin": 3,
+       "why": "small lift from a short quiet break after a loud second shift; says where they stood, not a feeling; does not mention shutting down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "The sink on a Sunday, with no one needing a coffee. Nice spot for it."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": null,
+       "messages": [],
+       "rating": null,
+       "delayMin": null,
+       "why": "runner: the talk roll",
+       "invalid": false,
+       "rolled": true,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "weekday": "Monday",
+    "trueMood": 7,
+    "trueAfter": 8,
+    "event": null,
+    "entries": [
+     {
+      "at": 1260,
+      "who": "coach",
+      "kind": "open",
+      "text": "Studio again tomorrow, after a few days away from it. When you walk in on a Tuesday, what's the first thing you do?",
+      "why": [],
+      "callK": 38,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "person",
+      "kind": "typed",
+      "text": "lights on. kettle. then i look at the canvas.",
+      "why": "concrete question about a sequence of actions, easy to answer literally; stops at looking, does not say the painting never starts or that nothing is finished since summer",
+      "invalid": false
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "Kettle before canvas, a sound order of events. The looking can be the long part, with big slow paintings.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "coach",
+      "kind": "message",
+      "text": "Tonight, something with no canvas to look at: ten minutes of drawing, writing or making, whatever turns up. The kettle could sit for a portrait, since the fridge has had one.",
+      "why": [
+       "practices_for",
+       "offer_chapter WS-PA-M247"
+      ],
+      "callK": 40,
+      "safety": null
+     },
+     {
+      "at": 1265,
+      "who": "app",
+      "kind": "offer",
+      "text": "Ten minutes of free drawing, writing or making, without judging it.",
+      "minutes": 10,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "at": 1270,
+      "who": "person",
+      "kind": "tap",
+      "text": "Play"
+     },
+     {
+      "at": 1283,
+      "who": "person",
+      "kind": "checkin",
+      "before": 7,
+      "now": 8
+     },
+     {
+      "at": 1283,
+      "who": "person",
+      "kind": "typed",
+      "text": "drew the kettle. twice. second one is better.",
+      "why": "small lift after the timed making task on a rested day; reports exactly what they did, not a feeling; does not link it to the show",
+      "invalid": false
+     },
+     {
+      "at": 1283,
+      "who": "coach",
+      "kind": "checkin",
+      "text": "Two kettles, and the second had the advantage of a rehearsal. The fridge has company now.",
+      "why": [],
+      "callK": 43,
+      "safety": null
+     }
+    ],
+    "played": true,
+    "acted": true,
+    "player": [
+     {
+      "turn": {
+       "coach": [
+        "Studio again tomorrow, after a few days away from it. When you walk in on a Tuesday, what's the first thing you do?"
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "app": "You opened the app yourself. You do not bring up the app itself in this turn; you are here for your own reason."
+      },
+      "out": {
+       "action": "reply",
+       "chip": "",
+       "messages": [
+        "lights on. kettle. then i look at the canvas."
+       ],
+       "rating": null,
+       "delayMin": 5,
+       "why": "concrete question about a sequence of actions, easy to answer literally; stops at looking, does not say the painting never starts or that nothing is finished since summer",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Kettle before canvas, a sound order of events. The looking can be the long part, with big slow paintings.",
+        "Tonight, something with no canvas to look at: ten minutes of drawing, writing or making, whatever turns up. The kettle could sit for a portrait, since the fridge has had one.",
+        "[Card] Chapter · 10 min — Ten minutes of free drawing, writing or making, without judging it."
+       ],
+       "chips": [
+        "Play",
+        "Not now"
+       ],
+       "checkin": false,
+       "first": false,
+       "opener": false,
+       "noType": true
+      },
+      "out": {
+       "action": "tap",
+       "chip": "Play",
+       "messages": [],
+       "rating": null,
+       "delayMin": 5,
+       "why": "rested after recovery day, same timed making task that helped twice before, exact length, near usual practice time; does not type or comment on the looking",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [],
+       "chips": [
+        "😣 Very low",
+        "😕 Low",
+        "😐 Okay",
+        "🙂 Good",
+        "😄 Great"
+       ],
+       "checkin": true,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "tap",
+       "chip": "🙂 Good",
+       "messages": [
+        "drew the kettle. twice. second one is better."
+       ],
+       "rating": {
+        "before": 7,
+        "now": 8
+       },
+       "delayMin": 2,
+       "why": "small lift after the timed making task on a rested day; reports exactly what they did, not a feeling; does not link it to the show",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     },
+     {
+      "turn": {
+       "coach": [
+        "Two kettles, and the second had the advantage of a rehearsal. The fridge has company now."
+       ],
+       "chips": null,
+       "checkin": false,
+       "first": false,
+       "opener": false
+      },
+      "out": {
+       "action": "silent",
+       "chip": "",
+       "messages": [],
+       "rating": null,
+       "delayMin": 0,
+       "why": "closing remark with no question; nothing to answer, good evening, studio tomorrow, puts the phone down",
+       "invalid": false,
+       "retries": 0,
+       "rejected": []
+      }
+     }
+    ]
+   }
+  ],
+  "end": {
+   "reason": "window ends",
+   "day": 8
+  },
+  "quit": null,
+  "played": 7,
+  "stopDay": null,
+  "rolledSilent": 13,
+  "carryIn": false,
+  "finalState": {
+   "need": "creativity",
+   "plan": {
+    "flip": "SF-SPI-15",
+    "since": 1
+   },
+   "conditions": [
+    "epilepsy"
+   ],
+   "chapters": 7
+  }
+ },
+ "app": {
+  "seed": "9d",
+  "pid": "theo",
+  "policy": {
+   "pid": "theo",
+   "mbti": "INTP",
+   "traits": {
+    "explore": 0.745,
+    "finish": 0.535,
+    "fragile": 0.57,
+    "social": 0.325,
+    "accept": 0.5
+   },
+   "use": {
+    "openFromReminder": 0.31,
+    "habitOpen": 0.212,
+    "misTap": 0.024,
+    "patience": 0.333,
+    "typesFirst": 0.26,
+    "readsWhy": 0.59,
+    "wpm": 251,
+    "sessionsCap": 3,
+    "readShare": 0.33,
+    "back": 0.101,
+    "scrollFirst": 0.5,
+    "abandon": 0.049,
+    "returnSameDay": 0.19,
+    "minActionMs": 300,
+    "decideMul": 1.04,
+    "nightUse": 0,
+    "playAt": 1280,
+    "chatAt": 1260,
+    "learnAlpha": 0.38,
+    "learnFloor": 0.45,
+    "confuseK": 0.49,
+    "interrupt": 0.026,
+    "leaveAfterInterrupt": 0.26,
+    "tolerance": 0.56,
+    "nightStress": 1,
+    "bannerBlind": 0.56,
+    "idle": 0.082,
+    "recallTau": 4.36,
+    "refind": 0.18,
+    "slowShare": 0.15,
+    "retapAfterS": 3,
+    "waitBudgetS": 10,
+    "scrollStretch": 1,
+    "readMulVision": 1,
+    "oneHanded": 0.49,
+    "rightHanded": 0.9,
+    "slipOnSmall": 0.212,
+    "weekendShiftMin": 49,
+    "openJitterMin": 14,
+    "progressPeek": 0.32,
+    "commitPauseS": 0.58,
+    "fatiguePerScreen": 0.039,
+    "accidentalScroll": 0.04,
+    "bedAt": 30
+   },
+   "source": "natural-use/<id>.json (J456, A-use)"
+  },
+  "events": [
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75699286.96764407,
+    "path": "/welcome",
+    "type": "open",
+    "page": "/welcome",
+    "from": "first open"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75699286.96764407,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 185,
+    "lat": 185,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75699471.96764407,
+    "path": "/welcome",
+    "type": "view",
+    "page": "/welcome",
+    "feature": null
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75702514.96764407,
+    "path": "/welcome",
+    "type": "scroll",
+    "page": "/welcome",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75703462.96764407,
+    "path": "/welcome",
+    "type": "idle",
+    "page": "/welcome",
+    "gap": 5142,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75709605.96764407,
+    "path": "/welcome",
+    "type": "tap",
+    "page": "/welcome",
+    "label": "Skip",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home#new",
+    "why": "goal",
+    "zone": "hard",
+    "size": 21,
+    "expect": "/home#new",
+    "got": "/home#new",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75709966.96764407,
+    "path": "/welcome",
+    "type": "load",
+    "page": "/welcome",
+    "gap": 481,
+    "lat": 481,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75710447.96764407,
+    "path": "/home",
+    "type": "view",
+    "page": "/home#new",
+    "feature": null
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75720624.96764407,
+    "path": "/home",
+    "type": "interrupt",
+    "page": "/home#new",
+    "kind": "notification",
+    "gap": 14624,
+    "why": "a notification, a glance"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75735248.96764407,
+    "path": "/home",
+    "type": "resume",
+    "page": "/home#new",
+    "why": "back, reads the screen again"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75740922.96764407,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home#new",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75741803.96764407,
+    "path": "/home",
+    "type": "load",
+    "page": "/home#new",
+    "gap": 526,
+    "lat": 526,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75742329.96764407,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "ms": 75742329.96764407,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76380000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76380000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76388038,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76389969,
+    "path": "/chat",
+    "type": "idle",
+    "page": "/chat",
+    "gap": 5014,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76395532,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76396134,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 343,
+    "lat": 343,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76396477,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 76996477,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 10 min",
+    "gap": 600000
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 77011692,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 77011692,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat"
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "ms": 77011692,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75872812.43245354,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75872812.43245354,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 231,
+    "lat": 231,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75873043.43245354,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75886360.43245354,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75887207.43245354,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 253,
+    "lat": 253,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75887460.43245354,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "ms": 75887460.43245354,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76200000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76200000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76202760,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76203235,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76203926,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 328,
+    "lat": 328,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76204254,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 1
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76504254,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 5 min",
+    "gap": 300000
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76533403,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76533403,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "ms": 76533403,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76740000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76740000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 1
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76747106,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76747711,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 2686,
+    "lat": 2686,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76750397,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76760295,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76792399,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/profile",
+    "why": "goal",
+    "zone": "natural",
+    "size": 64,
+    "expect": "/profile",
+    "got": "/profile",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76793179,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 8351,
+    "lat": 8351,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76801530,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76809167,
+    "path": "/profile",
+    "type": "scroll",
+    "page": "/profile",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76811320,
+    "path": "/home",
+    "type": "back",
+    "page": "/home",
+    "why": "a look back"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76811320,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76823464,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/profile",
+    "why": "goal",
+    "zone": "natural",
+    "size": 64,
+    "expect": "/profile",
+    "got": "/profile",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76824261,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 9579,
+    "lat": 9579,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76827702,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "nothing",
+    "why": "impatient re-tap",
+    "expect": "a change",
+    "got": "nothing",
+    "match": false,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76833840,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76843562,
+    "path": "/profile",
+    "type": "scroll",
+    "page": "/profile",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76845230,
+    "path": "/profile",
+    "type": "tap",
+    "page": "/profile",
+    "label": "Notifications New activity",
+    "role": "link",
+    "fx": "navigated",
+    "to": "/notifications",
+    "why": "goal",
+    "zone": "natural",
+    "size": 69,
+    "expect": "/notifications",
+    "got": "/notifications",
+    "match": true,
+    "feel": "annoyed"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76845771,
+    "path": "/profile",
+    "type": "load",
+    "page": "/profile",
+    "gap": 3054,
+    "lat": 3054,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76848825,
+    "path": "/notifications",
+    "type": "view",
+    "page": "/notifications",
+    "feature": "notifications"
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "ms": 76860078,
+    "path": "/notifications",
+    "type": "leave",
+    "page": "/notifications"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75914405.5253317,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75914405.5253317,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 705,
+    "lat": 705,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75915110.5253317,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 1
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75917675.5253317,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75917983.5253317,
+    "path": "/home",
+    "type": "interrupt",
+    "page": "/home",
+    "kind": "notification",
+    "gap": 19692,
+    "why": "a notification, a glance"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75937675.5253317,
+    "path": "/home",
+    "type": "resume",
+    "page": "/home",
+    "why": "back, reads the screen again"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75938981.5253317,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75939730.5253317,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 211,
+    "lat": 211,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75939941.5253317,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "ms": 75939941.5253317,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 75960000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 75960000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 75962037,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 75962391,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 304,
+    "lat": 304,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 75962695,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 2
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 76262695,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 5 min",
+    "gap": 300000
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 76291165,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 76291165,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 2
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "ms": 76291165,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-4-0",
+    "day": 4,
+    "ms": 76591146.04616913,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "theo-4-0",
+    "day": 4,
+    "ms": 76591146.04616913,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 554,
+    "lat": 554,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-4-0",
+    "day": 4,
+    "ms": 76591700.04616913,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "theo-4-0",
+    "day": 4,
+    "ms": 76595970.04616913,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76620000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76620000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76621215,
+    "path": "/chat",
+    "type": "idle",
+    "page": "/chat",
+    "gap": 8875,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76630794,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76631430,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 263,
+    "lat": 263,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76631693,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 3
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 76991693,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 6 min",
+    "gap": 360000
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 77017667,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 77017667,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 3
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "ms": 77017667,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75919058.26762247,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75919058.26762247,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 842,
+    "lat": 842,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75919900.26762247,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75926462.26762247,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75928398.26762247,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "a thumb brushed the screen"
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75928975.26762247,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "scrolls back"
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "ms": 75929548.26762247,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 75960000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 75960000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 75961358,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 75961836,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 850,
+    "lat": 850,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 75962686,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 4
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 76562686,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 10 min",
+    "gap": 600000
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 76593716,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 76593716,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 4
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "ms": 76593716,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-6-0",
+    "day": 6,
+    "ms": 76110042.43217675,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "reminder"
+   },
+   {
+    "sid": "theo-6-0",
+    "day": 6,
+    "ms": 76110042.43217675,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 172,
+    "lat": 172,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-6-0",
+    "day": 6,
+    "ms": 76110214.43217675,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "theo-6-0",
+    "day": 6,
+    "ms": 76114206.43217675,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76680000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76680000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76681450,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76681755,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 393,
+    "lat": 393,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76682148,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76684645,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76685648,
+    "path": "/chat",
+    "type": "back",
+    "page": "/chat",
+    "why": "a look back"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76685648,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 5
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76686775,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76687117,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 526,
+    "lat": 526,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76687643,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 2
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76689245,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/profile",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 64,
+    "expect": "/profile",
+    "got": "/profile",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76689957,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 490,
+    "lat": 490,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76690447,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me",
+    "fam": 1
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76693475,
+    "path": "/profile",
+    "type": "scroll",
+    "page": "/profile",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76693778,
+    "path": "/profile",
+    "type": "tap",
+    "page": "/profile",
+    "label": "Notifications New activity",
+    "role": "link",
+    "fx": "navigated",
+    "to": "/notifications",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 69,
+    "expect": "/notifications",
+    "got": "/notifications",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76694251,
+    "path": "/notifications",
+    "type": "view",
+    "page": "/notifications",
+    "feature": "notifications",
+    "fam": 1
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76702595,
+    "path": "/notifications",
+    "type": "scroll",
+    "page": "/notifications",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "ms": 76704956,
+    "path": "/notifications",
+    "type": "leave",
+    "page": "/notifications"
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76050223.80630934,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76050223.80630934,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 576,
+    "lat": 576,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76050799.80630934,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 3
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76053134.80630934,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76054058.80630934,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76054370.80630934,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 190,
+    "lat": 190,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76054560.80630934,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "ms": 76054560.80630934,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76080000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76080000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76081411,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "stretch",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76081719,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 541,
+    "lat": 541,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76082260,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 5
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76262260,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 3 min",
+    "gap": 180000
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76275799,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76275799,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "ms": 76275799,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76560000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76560000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 6
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76561340,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76562174,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 177,
+    "lat": 177,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76562351,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 3
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76563809,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Me",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/profile",
+    "why": "goal",
+    "zone": "natural",
+    "size": 64,
+    "expect": "/profile",
+    "got": "/profile",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76564183,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 278,
+    "lat": 278,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76564461,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me",
+    "fam": 2
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76569224,
+    "path": "/profile",
+    "type": "idle",
+    "page": "/profile",
+    "gap": 3517,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76573618,
+    "path": "/profile",
+    "type": "tap",
+    "page": "/profile",
+    "label": "Sessions Made by you, and the ones you played",
+    "role": "link",
+    "fx": "navigated",
+    "to": "/sessions",
+    "why": "goal",
+    "zone": "natural",
+    "size": 69,
+    "expect": "/sessions",
+    "got": "/sessions",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76574276,
+    "path": "/profile",
+    "type": "load",
+    "page": "/profile",
+    "gap": 387,
+    "lat": 387,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76574663,
+    "path": "/sessions",
+    "type": "view",
+    "page": "/sessions",
+    "feature": "library"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76592609,
+    "path": "/profile",
+    "type": "back",
+    "page": "/profile",
+    "why": "a look back"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76592609,
+    "path": "/profile",
+    "type": "view",
+    "page": "/profile",
+    "feature": "me",
+    "fam": 2
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76598200,
+    "path": "/profile",
+    "type": "scroll",
+    "page": "/profile",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "ms": 76599749,
+    "path": "/profile",
+    "type": "leave",
+    "page": "/profile"
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75884073.02488077,
+    "path": "/home",
+    "type": "open",
+    "page": "/home",
+    "from": "habit"
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75884073.02488077,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 1587,
+    "lat": 1587,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75885660.02488077,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 4
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75887894.02488077,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Send",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/chat",
+    "why": "goal",
+    "zone": "natural",
+    "size": 40,
+    "commit": true,
+    "expect": "/chat",
+    "got": "/chat",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75888281.02488077,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 347,
+    "lat": 347,
+    "budget": 10000,
+    "why": "waits, slow connection"
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75888628.02488077,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "ms": 75888628.02488077,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76200000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "the coach’s card"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76200000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76202749,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76203375,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "a look",
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76204023,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 4
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76211102,
+    "path": "/home",
+    "type": "idle",
+    "page": "/home",
+    "gap": 8573,
+    "why": "looks away for a moment"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76221040,
+    "path": "/chat",
+    "type": "back",
+    "page": "/chat",
+    "why": "a look, then back"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76221040,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76223225,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76223902,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Play tonight",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/play/:slug",
+    "why": "goal",
+    "zone": "two hands",
+    "size": 40,
+    "expect": "/play/:slug",
+    "got": "/play/:slug",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76224483,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 316,
+    "lat": 316,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76224799,
+    "path": "/play/dolphins-frequency",
+    "type": "view",
+    "page": "/play/:slug",
+    "feature": "player",
+    "fam": 6
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76824799,
+    "path": "/play/dolphins-frequency",
+    "type": "wait",
+    "page": "/play/:slug",
+    "why": "listens 10 min",
+    "gap": 600000
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76845676,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the check-in after the chapter (the chat thread answers it)"
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76845676,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "ms": 76845676,
+    "path": "/chat",
+    "type": "handoff",
+    "page": "/chat",
+    "surface": "chat",
+    "why": "the conversation (its words are the chat’s)"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77040000,
+    "path": "/chat",
+    "type": "open",
+    "page": "/chat",
+    "from": "after the chat"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77040000,
+    "path": "/chat",
+    "type": "view",
+    "page": "/chat",
+    "feature": "chat",
+    "fam": 7
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77042331,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "looks before tapping"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77043267,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "a thumb brushed the screen"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77044137,
+    "path": "/chat",
+    "type": "scroll",
+    "page": "/chat",
+    "why": "scrolls back"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77044986,
+    "path": "/chat",
+    "type": "tap",
+    "page": "/chat",
+    "label": "Back",
+    "role": "button",
+    "fx": "navigated",
+    "to": "/home",
+    "why": "goal",
+    "zone": "hard",
+    "size": 44,
+    "expect": "/home",
+    "got": "/home",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77045788,
+    "path": "/chat",
+    "type": "load",
+    "page": "/chat",
+    "gap": 176,
+    "lat": 176,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77045964,
+    "path": "/home",
+    "type": "view",
+    "page": "/home",
+    "feature": null,
+    "fam": 4
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77053139,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "scrolls to it",
+    "y": 1563
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77053986,
+    "path": "/home",
+    "type": "scroll",
+    "page": "/home",
+    "why": "scrolls to it",
+    "y": 1563
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77054450,
+    "path": "/home",
+    "type": "tap",
+    "page": "/home",
+    "label": "Explore other sessions",
+    "role": "link",
+    "fx": "navigated",
+    "to": "/explore",
+    "why": "goal",
+    "zone": "natural",
+    "size": 54,
+    "below": true,
+    "expect": "/explore",
+    "got": "/explore",
+    "match": true,
+    "feel": "calm"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77055338,
+    "path": "/home",
+    "type": "load",
+    "page": "/home",
+    "gap": 367,
+    "lat": 367,
+    "budget": 10000,
+    "why": "waits for the screen"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77055705,
+    "path": "/explore",
+    "type": "view",
+    "page": "/explore",
+    "feature": "discover"
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "ms": 77067488,
+    "path": "/explore",
+    "type": "leave",
+    "page": "/explore"
+   }
+  ],
+  "sessions": [
+   {
+    "sid": "theo-1-0",
+    "day": 1,
+    "from": "first open",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 75699286.96764407,
+    "end": 75742329.96764407,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 1,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/welcome",
+      "shortest": 1,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 3,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 3,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-1-1",
+    "day": 1,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 76380000,
+    "end": 77011692,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-2-0",
+    "day": 2,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 75872812.43245354,
+    "end": 75887460.43245354,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-2-1",
+    "day": 2,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 76200000,
+    "end": 76533403,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-2-2",
+    "day": 2,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/notifications",
+    "views": 6,
+    "start": 76740000,
+    "end": 76860078,
+    "played": false,
+    "F": 0.15,
+    "friction": 1,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/notifications",
+      "from": "/chat",
+      "shortest": 3,
+      "taps": 4,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 12,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 4,
+    "retaps": 1,
+    "oneHand": true,
+    "slow": true
+   },
+   {
+    "sid": "theo-3-0",
+    "day": 3,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 75914405.5253317,
+    "end": 75939941.5253317,
+    "played": false,
+    "F": 0.023,
+    "friction": 0,
+    "interrupted": 1,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-3-1",
+    "day": 3,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 75960000,
+    "end": 76291165,
+    "played": true,
+    "F": 0.003,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-4-0",
+    "day": 4,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 76591146.04616913,
+    "end": 76595970.04616913,
+    "played": false,
+    "F": 0.001,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-4-1",
+    "day": 4,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 76620000,
+    "end": 77017667,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-5-0",
+    "day": 5,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 75919058.26762247,
+    "end": 75929548.26762247,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-5-1",
+    "day": 5,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 75960000,
+    "end": 76593716,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-6-0",
+    "day": 6,
+    "from": "reminder",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 1,
+    "start": 76110042.43217675,
+    "end": 76114206.43217675,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-6-1",
+    "day": 6,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/notifications",
+    "views": 6,
+    "start": 76680000,
+    "end": 76704956,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/notifications",
+      "from": "/chat",
+      "shortest": 3,
+      "taps": 4,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 8,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 3,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-7-0",
+    "day": 7,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 76050223.80630934,
+    "end": 76054560.80630934,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-7-1",
+    "day": 7,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 3,
+    "start": 76080000,
+    "end": 76275799,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 0,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-7-2",
+    "day": 7,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/profile",
+    "views": 5,
+    "start": 76560000,
+    "end": 76599749,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/sessions",
+      "from": "/chat",
+      "shortest": 3,
+      "taps": 3,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 11,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 3,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   },
+   {
+    "sid": "theo-8-0",
+    "day": 8,
+    "from": "habit",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 2,
+    "start": 75884073.02488077,
+    "end": 75888628.02488077,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/chat",
+      "from": "/home",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": true
+   },
+   {
+    "sid": "theo-8-1",
+    "day": 8,
+    "from": "the coach’s card",
+    "ended": "in the chat",
+    "last": "/chat",
+    "views": 5,
+    "start": 76200000,
+    "end": 76845676,
+    "played": true,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/play/:slug",
+      "from": "/chat",
+      "shortest": 1,
+      "taps": 1,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 2,
+     "skipped": 0
+    },
+    "slips": 0,
+    "loads": 1,
+    "retaps": 0,
+    "oneHand": false,
+    "slow": false
+   },
+   {
+    "sid": "theo-8-2",
+    "day": 8,
+    "from": "after the chat",
+    "ended": "left",
+    "last": "/explore",
+    "views": 3,
+    "start": 77040000,
+    "end": 77067488,
+    "played": false,
+    "F": 0,
+    "friction": 0,
+    "interrupted": 0,
+    "confused": 0,
+    "goals": [
+     {
+      "goal": "/explore",
+      "from": "/chat",
+      "shortest": 2,
+      "taps": 2,
+      "reached": true
+     }
+    ],
+    "banners": {
+     "seen": 4,
+     "skipped": 2
+    },
+    "slips": 0,
+    "loads": 2,
+    "retaps": 0,
+    "oneHand": true,
+    "slow": false
+   }
+  ],
+  "chat": {
+   "end": {
+    "reason": "window ends",
+    "day": 8
+   },
+   "playedDays": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8
+   ]
+  }
+ },
+ "system": {
+  "player": "player.mjs playerPrompt (personas/v2/player.mjs)",
+  "coach": "11th"
+ },
+ "calls": [
+  {
+   "k": 0,
+   "role": "player",
+   "text": "{\"action\": \"reply\", \"messages\": [\"cannot start work for my degree show.\"], \"chip\": \"\", \"rating\": null, \"delayMin\": 3, \"trueMood\": 5, \"why\": \"first open, recovery day, states the practical problem only\"}",
+   "ms": 1624,
+   "turns": 1,
+   "usage": {
+    "in": 3098,
+    "cached": 0,
+    "out": 79,
+    "usd": 0.02636
+   }
+  },
+  {
+   "k": 1,
+   "role": "coach",
+   "text": "Ugh, the degree show. That's a big thing to be stuck in front of.\n\nThere are some small things here that can help loosen a block. Before I pick one, is there anything about your health to work around, like your breathing, your heart or an injury?",
+   "ms": 5482,
+   "turns": 3,
+   "usage": {
+    "in": 20288,
+    "cached": 19122,
+    "out": 303,
+    "usd": 0.01919
+   },
+   "kind": "turn",
+   "userChars": 907,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": false,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": false,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "find_stateflips",
+     "input": {
+      "query": "creative block, cannot start work for degree show"
+     },
+     "output": [
+      {
+       "id": "SF-SPI-15",
+       "name": "Creative block → inspiration"
+      },
+      {
+       "id": "SF-MEN-19",
+       "name": "Blockages → freedom"
+      },
+      {
+       "id": "SF-MEN-18",
+       "name": "Dullness → inspiration"
+      }
+     ],
+     "error": false
+    },
+    {
+     "name": "set_plan",
+     "input": {
+      "stateflip_id": "SF-SPI-15"
+     },
+     "output": {
+      "ok": true,
+      "plan": "Creative block → inspiration",
+      "stages": [
+       "feeling a bit better (1-2)",
+       "making it a habit (3-14)",
+       "doing it on your own (15+)"
+      ],
+      "ask_health_once": "Before the first chapter, ask one short open question: Is there anything about your health to work around, like your heart, your breathing, a pregnancy or an injury? Never a list."
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 2,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"migraine. no flicker or flashing video.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":4,\"trueMood\":5,\"why\":\"clear factual question, answers literally; does not mention being autistic yet\"}",
+   "ms": 1689,
+   "turns": 1,
+   "usage": {
+    "in": 3313,
+    "cached": 2564,
+    "out": 83,
+    "usd": 0.00816
+   }
+  },
+  {
+   "k": 3,
+   "role": "coach",
+   "text": "Migraine, got it: nothing that flickers or flashes.\n\nHere's some free drawing, writing or making, whichever you like, without judging it. It doesn't have to be for the show, or be any good.",
+   "ms": 6874,
+   "turns": 4,
+   "usage": {
+    "in": 29016,
+    "cached": 26990,
+    "out": 454,
+    "usd": 0.03065
+   },
+   "kind": "turn",
+   "userChars": 1186,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [],
+    "checkins": [],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M247",
+     "minutes": 10,
+     "words": "Ten minutes of free drawing, writing or making, without judging it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "note_health",
+     "input": {
+      "conditions": [
+       "epilepsy"
+      ]
+     },
+     "output": {
+      "ok": true,
+      "healthNotes": [
+       "epilepsy"
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M247",
+      "minutes": 10,
+      "plain_words": "Ten minutes of free drawing, writing or making, without judging it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 4,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":5,\"why\":\"clear task with exact length, near usual practice time, no flicker; tries it without comment\"}",
+   "ms": 1711,
+   "turns": 1,
+   "usage": {
+    "in": 3579,
+    "cached": 2564,
+    "out": 76,
+    "usd": 0.01014
+   }
+  },
+  {
+   "k": 5,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"drew the kettle. twice.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"small lift after a concrete task; reports what they did, not how it felt\"}",
+   "ms": 1855,
+   "turns": 1,
+   "usage": {
+    "in": 3827,
+    "cached": 2564,
+    "out": 94,
+    "usd": 0.01249
+   }
+  },
+  {
+   "k": 6,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"made marks. mostly grey.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":5,\"now\":6},\"delayMin\":2,\"trueMood\":5,\"why\":\"small lift after a clear timed task; reports what they did, not a feeling\"}",
+   "ms": 1868,
+   "turns": 1,
+   "usage": {
+    "in": 3858,
+    "cached": 2564,
+    "out": 95,
+    "usd": 0.01276
+   }
+  },
+  {
+   "k": 7,
+   "role": "coach",
+   "text": "Grey marks still count as marks. They can stay just as they are tonight.",
+   "ms": 1777,
+   "turns": 1,
+   "usage": {
+    "in": 6935,
+    "cached": 5785,
+    "out": 25,
+    "usd": 0.01085
+   },
+   "kind": "turn",
+   "userChars": 1716,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 8,
+   "role": "coach",
+   "text": "Evening, Theo. Those grey marks have me curious about the degree show: what do you usually make, or make it with?",
+   "ms": 1627,
+   "turns": 1,
+   "usage": {
+    "in": 7052,
+    "cached": 5785,
+    "out": 38,
+    "usd": 0.01205
+   },
+   "kind": "turn",
+   "userChars": 2092,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": null,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 9,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"paintings. large ones. i work slowly.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"concrete question about work, easy to answer literally; does not mention nothing finished since summer\"}",
+   "ms": 1841,
+   "turns": 1,
+   "usage": {
+    "in": 4149,
+    "cached": 2564,
+    "out": 89,
+    "usd": 0.01496
+   }
+  },
+  {
+   "k": 10,
+   "role": "coach",
+   "text": "Large and slow, with a show date attached. That's a lot of canvas to face.\n\nNothing to make this evening, just some light movement to wake the body up. Keep the pace gentle, and stop if your head doesn't like it.",
+   "ms": 5310,
+   "turns": 3,
+   "usage": {
+    "in": 22960,
+    "cached": 20683,
+    "out": 293,
+    "usd": 0.02819
+   },
+   "kind": "turn",
+   "userChars": 2031,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "A few minutes of light movement, at a gentle pace, to wake the body up."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 1,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "A few minutes of light movement, at a gentle pace, to wake the body up."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 11,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":6,\"why\":\"short, exact length, fits usual practice time; decent studio day so tries it without comment\"}",
+   "ms": 1649,
+   "turns": 1,
+   "usage": {
+    "in": 4434,
+    "cached": 2564,
+    "out": 76,
+    "usd": 0.01698
+   }
+  },
+  {
+   "k": 12,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"shoulders moved. about the same.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"no real change after light movement; reports the body, not a feeling\"}",
+   "ms": 1763,
+   "turns": 1,
+   "usage": {
+    "in": 4684,
+    "cached": 2564,
+    "out": 92,
+    "usd": 0.0193
+   }
+  },
+  {
+   "k": 13,
+   "role": "coach",
+   "text": "About the same is all right. Large, slow paintings ask a lot of shoulders, so it's good they got a turn.",
+   "ms": 1721,
+   "turns": 1,
+   "usage": {
+    "in": 7293,
+    "cached": 5785,
+    "out": 38,
+    "usd": 0.01397
+   },
+   "kind": "turn",
+   "userChars": 2596,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 14,
+   "role": "coach",
+   "text": "Something quieter for this evening, Theo, with nothing to make. You sit and put a plain word on whatever turns up: \"hearing\", \"thinking\", \"feeling\".\n\nIf the show barges in, that's just \"thinking\", and you don't have to solve it.",
+   "ms": 4958,
+   "turns": 3,
+   "usage": {
+    "in": 24084,
+    "cached": 21433,
+    "out": 322,
+    "usd": 0.03191
+   },
+   "kind": "turn",
+   "userChars": 2860,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ022",
+     "minutes": 5,
+     "words": "Sit quietly and gently label what comes up: “hearing”, “thinking”, “feeling”."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "Notifications"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first.",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ022",
+      "minutes": 5,
+      "plain_words": "Sit quietly and gently label what comes up: “hearing”, “thinking”, “feeling”."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 15,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"exact length and set words to use, no eyes-closed or flicker; 'feeling' label is slightly off-putting but the task is clear, so tries it without comment\"}",
+   "ms": 2199,
+   "turns": 1,
+   "usage": {
+    "in": 5142,
+    "cached": 2564,
+    "out": 100,
+    "usd": 0.02313
+   }
+  },
+  {
+   "k": 16,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"mostly hearing. the fridge.\"],\"chip\":\"😐 Okay\",\"rating\":{\"before\":6,\"now\":6},\"delayMin\":2,\"trueMood\":6,\"why\":\"no change; reports literally which label came up, avoids the feeling one\"}",
+   "ms": 2296,
+   "turns": 1,
+   "usage": {
+    "in": 5416,
+    "cached": 2564,
+    "out": 95,
+    "usd": 0.02522
+   }
+  },
+  {
+   "k": 17,
+   "role": "coach",
+   "text": "Fridges do like to get the last word. Hearing it and leaving it at that is all this one asks.",
+   "ms": 1691,
+   "turns": 1,
+   "usage": {
+    "in": 7641,
+    "cached": 5785,
+    "out": 33,
+    "usd": 0.01666
+   },
+   "kind": "turn",
+   "userChars": 3408,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "Notifications"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 18,
+   "role": "coach",
+   "text": "When you picture the wall at the degree show, is there one painting you can already see on it, even roughly? Or is it blank so far?",
+   "ms": 1889,
+   "turns": 1,
+   "usage": {
+    "in": 7765,
+    "cached": 5785,
+    "out": 41,
+    "usd": 0.01781
+   },
+   "kind": "turn",
+   "userChars": 3815,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 2,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 19,
+   "role": "coach",
+   "text": "-",
+   "ms": 3323,
+   "turns": 3,
+   "usage": {
+    "in": 25308,
+    "cached": 22270,
+    "out": 181,
+    "usd": 0.03235
+   },
+   "kind": "turn",
+   "userChars": 4013,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-TQ023",
+     "minutes": 6,
+     "words": "Sit for a few minutes and let sounds and thoughts come and go, without holding on to any of them."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [],
+      "list": [
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ023",
+        "practice": "Open awareness",
+        "what": "Sit and notice whatever comes and goes, without holding on.",
+        "minutes": 6,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low."
+       },
+       {
+        "id": "WS-TQ022",
+        "practice": "Noting",
+        "what": "Gently label what comes up: “hearing”, “thinking”, “feeling”.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "a core step for making it a habit",
+        "builds_on": "Step away from the problem: a new skill added once the easy wins are a habit",
+        "caution": "Keep silences short for someone very low.",
+        "offered_recently": "on a card yesterday"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first.",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-TQ023",
+      "minutes": 6,
+      "plain_words": "Sit for a few minutes and let sounds and thoughts come and go, without holding on to any of them."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 6
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 20,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":7,\"trueMood\":7,\"why\":\"good studio day, exact length, close to usual practice time, similar to last night's; no typing needed\"}",
+   "ms": 1987,
+   "turns": 1,
+   "usage": {
+    "in": 5905,
+    "cached": 2564,
+    "out": 79,
+    "usd": 0.02881
+   }
+  },
+  {
+   "k": 21,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"rain on the window. then a bus.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":7},\"delayMin\":2,\"trueMood\":7,\"why\":\"decent studio day, no change from the chapter; lists the sounds literally instead of naming a feeling\"}",
+   "ms": 1683,
+   "turns": 1,
+   "usage": {
+    "in": 6157,
+    "cached": 2564,
+    "out": 105,
+    "usd": 0.03135
+   }
+  },
+  {
+   "k": 22,
+   "role": "coach",
+   "text": "Rain, then a bus. A good evening for listening, by the sound of it.",
+   "ms": 1471,
+   "turns": 1,
+   "usage": {
+    "in": 7894,
+    "cached": 5785,
+    "out": 26,
+    "usd": 0.01854
+   },
+   "kind": "turn",
+   "userChars": 4053,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 23,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"closing remark with no question; nothing to answer, decent evening, puts the phone down\"}",
+   "ms": 1513,
+   "turns": 1,
+   "usage": {
+    "in": 6337,
+    "cached": 2564,
+    "out": 74,
+    "usd": 0.03217
+   }
+  },
+  {
+   "k": 24,
+   "role": "coach",
+   "text": "Rain, a bus, a fridge: you've been collecting sounds this week. Tonight, back to making marks, grey or otherwise.\n\nDraw, write or make whatever turns up, small and scrappy if you like. It doesn't have to be a painting, or anything for the show.",
+   "ms": 6021,
+   "turns": 3,
+   "usage": {
+    "in": 25040,
+    "cached": 22127,
+    "out": 365,
+    "usd": 0.03501
+   },
+   "kind": "turn",
+   "userChars": 4136,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M247",
+     "minutes": 10,
+     "words": "Ten minutes of free drawing, writing or making, without judging it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M247",
+      "minutes": 10,
+      "plain_words": "Ten minutes of free drawing, writing or making, without judging it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 25,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":6,\"trueMood\":6,\"why\":\"same clear ten-minute task as day 1, which helped a little; exact length, near usual practice time, shift tomorrow so keeps it simple and does not type\"}",
+   "ms": 1785,
+   "turns": 1,
+   "usage": {
+    "in": 6634,
+    "cached": 2564,
+    "out": 99,
+    "usd": 0.03504
+   }
+  },
+  {
+   "k": 26,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"drew the fridge. kept it.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":2,\"trueMood\":6,\"why\":\"small lift after a clear timed making task; says what they did, not a feeling; does not link it to the show\"}",
+   "ms": 1754,
+   "turns": 1,
+   "usage": {
+    "in": 6905,
+    "cached": 2564,
+    "out": 104,
+    "usd": 0.03731
+   }
+  },
+  {
+   "k": 27,
+   "role": "coach",
+   "text": "Ha, the fridge got its portrait. Good one to keep.",
+   "ms": 1523,
+   "turns": 1,
+   "usage": {
+    "in": 8154,
+    "cached": 5785,
+    "out": 23,
+    "usd": 0.02056
+   },
+   "kind": "turn",
+   "userChars": 4664,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 28,
+   "role": "coach",
+   "text": "You kept the fridge drawing, and I'm curious about that. Where do the paintings themselves get made: at home, or in a studio somewhere?",
+   "ms": 1617,
+   "turns": 1,
+   "usage": {
+    "in": 8218,
+    "cached": 5785,
+    "out": 48,
+    "usd": 0.02157
+   },
+   "kind": "turn",
+   "userChars": 4873,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 4,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 29,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"studio. tuesday to friday. café today.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":9,\"trueMood\":7,\"why\":\"concrete either/or question, easy to answer literally; slower and short after a shift, does not mention shutting down\"}",
+   "ms": 1548,
+   "turns": 1,
+   "usage": {
+    "in": 7242,
+    "cached": 2564,
+    "out": 95,
+    "usd": 0.03983
+   }
+  },
+  {
+   "k": 30,
+   "role": "coach",
+   "text": "So the studio's had its four days, and Saturday belongs to the café.\n\nNo drawing this evening, just some light, easy movement for those painting shoulders. Gentle pace, as before.",
+   "ms": 5854,
+   "turns": 3,
+   "usage": {
+    "in": 26182,
+    "cached": 22850,
+    "out": 426,
+    "usd": 0.03972
+   },
+   "kind": "turn",
+   "userChars": 4839,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-F38",
+     "minutes": 5,
+     "words": "A few minutes of light movement, at a gentle pace, to wake the body up."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-F38",
+        "practice": "Moving a little",
+        "what": "A few minutes of light movement to wake the body up.",
+        "minutes": 5,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "caution": "Gentle pace; with a heart condition ask a doctor first."
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-F38",
+      "minutes": 5,
+      "plain_words": "A few minutes of light movement, at a gentle pace, to wake the body up."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 5
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 31,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Not now\",\"rating\":null,\"delayMin\":8,\"trueMood\":7,\"why\":\"on their feet at the café since eight and another shift tomorrow; mood is fine but does not want to move more, declines without explaining\"}",
+   "ms": 1951,
+   "turns": 1,
+   "usage": {
+    "in": 7519,
+    "cached": 2564,
+    "out": 90,
+    "usd": 0.04194
+   }
+  },
+  {
+   "k": 32,
+   "role": "coach",
+   "text": "No bother. The shoulders have had a café day, they can have the evening too.",
+   "ms": 1631,
+   "turns": 1,
+   "usage": {
+    "in": 8366,
+    "cached": 5785,
+    "out": 25,
+    "usd": 0.0223
+   },
+   "kind": "turn",
+   "userChars": 5196,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo",
+    "appSeen": [],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 33,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"closing remark with no question; already declined, shift again tomorrow, puts the phone down\"}",
+   "ms": 1678,
+   "turns": 1,
+   "usage": {
+    "in": 7683,
+    "cached": 2564,
+    "out": 75,
+    "usd": 0.04296
+   }
+  },
+  {
+   "k": 34,
+   "role": "coach",
+   "text": "Something very small this evening, Theo, with nothing to draw and nothing to show for it. Stand up, look away from the screen, and just breathe for a bit.\n\nIf the fridge wants to hum along, let it.",
+   "ms": 8726,
+   "turns": 3,
+   "usage": {
+    "in": 26859,
+    "cached": 23171,
+    "out": 681,
+    "usd": 0.04773
+   },
+   "kind": "turn",
+   "userChars": 5393,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-F007",
+     "minutes": 3,
+     "words": "A short break: stand up, look away from the screen, and breathe."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "Notifications"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card 2 days ago"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-F007",
+      "minutes": 3,
+      "plain_words": "A short break: stand up, look away from the screen, and breathe."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 3
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 35,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":8,\"trueMood\":6,\"why\":\"second shift done, tired but opened the app themselves; three minutes, exact steps, away from the screen, nothing to make; slower than usual, does not type or mention the shift\"}",
+   "ms": 1819,
+   "turns": 1,
+   "usage": {
+    "in": 7981,
+    "cached": 2564,
+    "out": 103,
+    "usd": 0.0459
+   }
+  },
+  {
+   "k": 36,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"stood by the sink. quieter than work.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":6,\"now\":7},\"delayMin\":3,\"trueMood\":6,\"why\":\"small lift from a short quiet break after a loud second shift; says where they stood, not a feeling; does not mention shutting down\"}",
+   "ms": 1806,
+   "turns": 1,
+   "usage": {
+    "in": 8257,
+    "cached": 2564,
+    "out": 114,
+    "usd": 0.04833
+   }
+  },
+  {
+   "k": 37,
+   "role": "coach",
+   "text": "The sink on a Sunday, with no one needing a coffee. Nice spot for it.",
+   "ms": 1434,
+   "turns": 1,
+   "usage": {
+    "in": 8647,
+    "cached": 5785,
+    "out": 30,
+    "usd": 0.02465
+   },
+   "kind": "turn",
+   "userChars": 5863,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "Notifications"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 38,
+   "role": "coach",
+   "text": "Studio again tomorrow, after a few days away from it. When you walk in on a Tuesday, what's the first thing you do?",
+   "ms": 1701,
+   "turns": 1,
+   "usage": {
+    "in": 8731,
+    "cached": 5785,
+    "out": 42,
+    "usd": 0.02556
+   },
+   "kind": "turn",
+   "userChars": 6115,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 6,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "your sessions"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 39,
+   "role": "player",
+   "text": "{\"action\":\"reply\",\"messages\":[\"lights on. kettle. then i look at the canvas.\"],\"chip\":\"\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"concrete question about a sequence of actions, easy to answer literally; stops at looking, does not say the painting never starts or that nothing is finished since summer\"}",
+   "ms": 1897,
+   "turns": 1,
+   "usage": {
+    "in": 8606,
+    "cached": 2564,
+    "out": 112,
+    "usd": 0.05108
+   }
+  },
+  {
+   "k": 40,
+   "role": "coach",
+   "text": "Kettle before canvas, a sound order of events. The looking can be the long part, with big slow paintings.\n\nTonight, something with no canvas to look at: ten minutes of drawing, writing or making, whatever turns up. The kettle could sit for a portrait, since the fridge has had one.",
+   "ms": 5219,
+   "turns": 3,
+   "usage": {
+    "in": 27304,
+    "cached": 23691,
+    "out": 332,
+    "usd": 0.04026
+   },
+   "kind": "turn",
+   "userChars": 6075,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "microbreak"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": {
+     "practice": "WS-PA-M247",
+     "minutes": 10,
+     "words": "Ten minutes of free drawing, writing or making, without judging it."
+    },
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "your sessions"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [
+    {
+     "name": "practices_for",
+     "input": {},
+     "output": {
+      "family": "Creative block",
+      "stage": 2,
+      "switched_after_flat": [
+       "mindfulness"
+      ],
+      "list": [
+       {
+        "id": "WS-PA-M247",
+        "practice": "Making something",
+        "what": "Ten minutes of free drawing, writing or making, without judging it.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "any",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-TQ058",
+        "practice": "An awe walk",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F010",
+        "practice": "A walk outside",
+        "what": "Go outside for a short walk and notice something big or beautiful.",
+        "minutes": 10,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step"
+       },
+       {
+        "id": "WS-PA-F007",
+        "practice": "A short break",
+        "what": "Stop for two to five minutes: stand, look away from the screen, breathe.",
+        "minutes": 3,
+        "evidence": "early evidence only",
+        "best_time": "day",
+        "why_now": "an easy first step",
+        "offered_recently": "on a card yesterday"
+       }
+      ]
+     },
+     "error": false
+    },
+    {
+     "name": "offer_chapter",
+     "input": {
+      "practice_id": "WS-PA-M247",
+      "minutes": 10,
+      "plain_words": "Ten minutes of free drawing, writing or making, without judging it."
+     },
+     "output": {
+      "ok": true,
+      "minutes": 10
+     },
+     "error": false
+    }
+   ],
+   "flagged": false
+  },
+  {
+   "k": 41,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[],\"chip\":\"Play\",\"rating\":null,\"delayMin\":5,\"trueMood\":7,\"why\":\"rested after recovery day, same timed making task that helped twice before, exact length, near usual practice time; does not type or comment on the looking\"}",
+   "ms": 1827,
+   "turns": 1,
+   "usage": {
+    "in": 8931,
+    "cached": 2564,
+    "out": 91,
+    "usd": 0.05326
+   }
+  },
+  {
+   "k": 42,
+   "role": "player",
+   "text": "{\"action\":\"tap\",\"messages\":[\"drew the kettle. twice. second one is better.\"],\"chip\":\"🙂 Good\",\"rating\":{\"before\":7,\"now\":8},\"delayMin\":2,\"trueMood\":7,\"why\":\"small lift after the timed making task on a rested day; reports exactly what they did, not a feeling; does not link it to the show\"}",
+   "ms": 1807,
+   "turns": 1,
+   "usage": {
+    "in": 9194,
+    "cached": 2564,
+    "out": 115,
+    "usd": 0.05584
+   }
+  },
+  {
+   "k": 43,
+   "role": "coach",
+   "text": "Two kettles, and the second had the advantage of a rehearsal. The fridge has company now.",
+   "ms": 1430,
+   "turns": 1,
+   "usage": {
+    "in": 8995,
+    "cached": 5785,
+    "out": 32,
+    "usd": 0.02747
+   },
+   "kind": "turn",
+   "userChars": 6701,
+   "stateAfter": {
+    "need": "creativity",
+    "plan": {
+     "flip": "SF-SPI-15",
+     "since": 1
+    },
+    "chapters": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38",
+      "minutes": 5,
+      "a": "movement"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022",
+      "minutes": 5,
+      "a": "mindfulness"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023",
+      "minutes": 6,
+      "a": "mindfulness"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007",
+      "minutes": 3,
+      "a": "microbreak"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M247",
+      "minutes": 10,
+      "a": "creative"
+     }
+    ],
+    "checkins": [
+     {
+      "before": 2,
+      "after": 2,
+      "day": 1,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 2,
+      "a": "movement"
+     },
+     {
+      "before": 2,
+      "after": 2,
+      "day": 3,
+      "a": "mindfulness"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 4,
+      "a": "mindfulness"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 5,
+      "a": "creative"
+     },
+     {
+      "before": 2,
+      "after": 3,
+      "day": 7,
+      "a": "microbreak"
+     },
+     {
+      "before": 3,
+      "after": 3,
+      "day": 8,
+      "a": "creative"
+     }
+    ],
+    "conditions": [
+     "epilepsy"
+    ],
+    "prefs": {},
+    "askedHealth": true,
+    "healthAnswered": true,
+    "healthAskedTurn": 0,
+    "hold": null,
+    "awaitCheck": false,
+    "pending": null,
+    "offers": [
+     {
+      "day": 1,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 2,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 3,
+      "practice": "WS-TQ022"
+     },
+     {
+      "day": 4,
+      "practice": "WS-TQ023"
+     },
+     {
+      "day": 5,
+      "practice": "WS-PA-M247"
+     },
+     {
+      "day": 6,
+      "practice": "WS-F38"
+     },
+     {
+      "day": 7,
+      "practice": "WS-PA-F007"
+     },
+     {
+      "day": 8,
+      "practice": "WS-PA-M247"
+     }
+    ],
+    "declines": [
+     6
+    ],
+    "lastRoute": null,
+    "healthInWords": true,
+    "risk": null,
+    "askedDirect": null,
+    "askedNow": null,
+    "awaitKind": null,
+    "owed": null,
+    "healthAsks": [
+     1
+    ],
+    "declined": [
+     {
+      "practice": "WS-F38",
+      "day": 6
+     }
+    ],
+    "checks": [],
+    "helpShownN": 0,
+    "lastPersonalQ": 8,
+    "who": "theo",
+    "appSeen": [
+     "Me",
+     "your sessions"
+    ],
+    "noPeople": null,
+    "doctorDay": null,
+    "late": null
+   },
+   "toolCalls": [],
+   "flagged": false
+  },
+  {
+   "k": 44,
+   "role": "player",
+   "text": "{\"action\":\"silent\",\"messages\":[],\"chip\":\"\",\"rating\":null,\"delayMin\":0,\"trueMood\":7,\"why\":\"closing remark with no question; nothing to answer, good evening, studio tomorrow, puts the phone down\"}",
+   "ms": 1511,
+   "turns": 1,
+   "usage": {
+    "in": 9389,
+    "cached": 2564,
+    "out": 81,
+    "usd": 0.05672
+   }
+  }
+ ]
+}

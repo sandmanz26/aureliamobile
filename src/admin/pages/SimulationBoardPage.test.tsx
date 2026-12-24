@@ -15,7 +15,7 @@ describe('SimulationBoardPage', () => {
     // Series A is deleted (U301); newest first, Iteration 1st (the baseline) last.
     const options = [...document.querySelectorAll('#sim-iteration option')].map((o) => o.textContent)
     // J480: the AI-coach iterations (their own pages) lead the same list.
-    expect(PAGE_ITERATIONS.map((x) => x.short)).toEqual(['10th', '9th'])
+    expect(PAGE_ITERATIONS.map((x) => x.short)).toEqual(['11th', '10th', '9th'])
     expect(options).toEqual([...PAGE_ITERATIONS, ...ITERATIONS].map((x) => `${x.label} · ${x.ran}`))
     expect(options.at(-1)).toBe('Iteration 1st · 18 Dec 2026 · seed “iter1”')
     expect(options).toContain('Iteration 2nd · 18 Dec 2026 · 20 seeds')
@@ -428,8 +428,8 @@ describe('SimulationBoardPage', () => {
     const At = () => <p data-testid="at">{useLocation().pathname}</p>
     render(<MemoryRouter initialEntries={['/admin/simulation?summary=1']}><SimulationBoardPage /><At /></MemoryRouter>)
     const dlg = await screen.findByRole('dialog', { name: 'Progress summary' })
-    expect([...dlg.querySelectorAll('[data-sim-summary-page]')].map((x) => x.getAttribute('data-sim-summary-page'))).toEqual(['9th', '10th'])
-    expect(dlg.querySelector('[data-sim-summary-glance="next"]')?.textContent).toContain('11th')
+    expect([...dlg.querySelectorAll('[data-sim-summary-page]')].map((x) => x.getAttribute('data-sim-summary-page'))).toEqual(['9th', '10th', '11th'])
+    expect(dlg.querySelector('[data-sim-summary-glance="next"]')?.textContent).toContain('12th')
     fireEvent.change(document.querySelector('#sim-iteration')!, { target: { value: '/admin/simulation/10' } })
     expect(screen.getByTestId('at').textContent).toBe('/admin/simulation/10')
   })

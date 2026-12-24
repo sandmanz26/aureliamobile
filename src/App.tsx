@@ -105,6 +105,7 @@ const Simulation9bPage = lazy(() => import('./admin/pages/Simulation9bPage').the
 const Simulation9cPage = lazy(() => import('./admin/pages/Simulation9cPage').then((m) => ({ default: m.Simulation9cPage })))
 const Simulation9dPage = lazy(() => import('./admin/pages/Simulation9dPage').then((m) => ({ default: m.Simulation9dPage })))
 const Simulation9Page = lazy(() => import('./admin/pages/Simulation9Page').then((m) => ({ default: m.Simulation9Page })))
+const Simulation11Page = lazy(() => import('./admin/pages/Simulation11Page').then((m) => ({ default: m.Simulation11Page })))
 const Simulation10Page = lazy(() => import('./admin/pages/Simulation10Page').then((m) => ({ default: m.Simulation10Page })))
 const SimulationPersonasPage = lazy(() => import('./admin/pages/SimulationPersonasPage').then((m) => ({ default: m.SimulationPersonasPage })))
 const SimulationBoardPage = lazy(() => import('./admin/pages/SimulationBoardPage').then((m) => ({ default: m.SimulationBoardPage })))
@@ -368,6 +369,7 @@ export default function App() {
             {RELEASES.simulationBoard && RELEASES.sim9d && <Route path="simulation/9d" element={<Simulation9dPage />} />}
             {/* U366, U367 (J477, J478): Iterations 9th and 10th, the AI + brain coach with twenty AI-played people; staging only. */}
             {RELEASES.simulationBoard && RELEASES.sim9 && <Route path="simulation/9" element={<Simulation9Page />} />}
+            {RELEASES.simulationBoard && RELEASES.sim11 && <Route path="simulation/11" element={<Simulation11Page />} />}
             {RELEASES.simulationBoard && RELEASES.sim10 && <Route path="simulation/10" element={<Simulation10Page />} />}
             {RELEASES.simulationBoard && RELEASES.personaSheet && <Route path="simulation/personas" element={<SimulationPersonasPage />} />}
             {/* U344 (J451): app exploration preparation, its own page; same staging-only gate. */}

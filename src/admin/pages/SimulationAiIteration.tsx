@@ -1,13 +1,16 @@
 import {
-  Activity, Bot, CircleAlert, CircleCheck, CircleDashed, CircleDollarSign, CircleX, Coins, Equal, FlaskConical, Hammer, LayoutList, ListChecks, MessageCircle, MessageCircleOff, Minus, Play, Plus, Scale, ShieldAlert, Sparkles, SquarePen, SquareStack, Target, TrendingUp, Triangle, Users, type LucideIcon,
+  Activity, Bot, CircleAlert, CircleCheck, CircleDashed, CircleDollarSign, CircleX, Coins, Equal, FlaskConical, Hammer, Hand, LayoutList, ListChecks, MessageCircle, MessageCircleOff, Minus, MonitorSmartphone, Play, Plus, Scale, ShieldAlert, Sparkles, SquarePen, SquareStack, Target, TrendingUp, Triangle, Users, type LucideIcon,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DIM_LABEL, askedSameNight, cardNights, clock, face, mergeRuns, move, type ColId, type CrisisAi, type DataAi, type Means, type PersonAi, type RunAi } from '../data/simulation/iterationAi'
 import { COACH_DIMS, KIND_TEXT, aiTrend, allDaysScreen, checkins, coachMean, dayScreen, dayState, dayStats, outcomeOf, scoreMoves, stepsOfDay, type AiOutcome } from '../data/simulation/aiBoard'
+import { appText, dayItems, frameOf, itemSteps, phoneAt, type AppData } from '../data/simulation/appDay'
 import { useAutoplay } from '../data/simulation/autoplay'
 import { TAB_ORDER, type SimTab } from '../data/simulation/simulation'
 import { VERDICT_TEXT } from '../data/simulation/verdict'
+import { AppPhone } from './SimulationAppPhone'
+import { AppNotes, AppWhere } from './SimulationAiApp'
 import { InfoTip } from './SimulationInfoTip'
 import { Disclosure, SimSection } from './SimulationSection'
 import { BoardHeader, Controls, SimPhone, TabBar } from './SimulationShell'
@@ -37,6 +40,8 @@ export interface AiIterationProps {
   added: { text: string; tip: string }[]
   same: string[]
   limits: string[]
+  /** One line under the header, for what a reader has to know first. */
+  note?: ReactNode
 }
 
 /* ------------------------------------------------------------ small parts */
@@ -209,7 +214,7 @@ function Changes({ D, against, added, same }: { D: DataAi; against: string; adde
   return (
     <section aria-label="Changes" className={`${SIM_CARD} grid gap-20 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,0.9fr)]`} data-sim-ai-changes>
       <div className="min-w-0">
-        <p className={SIM_LABEL}><SquarePen size={12} aria-hidden="true" /> Fixed since {against}</p>
+        <p className={SIM_LABEL}><SquarePen size={12} aria-hidden="true" /> {D.app ? 'Worked on since' : 'Fixed since'} {against}</p>
         <ul className="mt-10 flex flex-col gap-8">{D.patches.map((p) => <Line key={p.id} I={Sparkles} text={cap(p.fixes)} tip={`${p.id}. ${p.rule}`} />)}</ul>
       </div>
       <div className="min-w-0">
@@ -305,16 +310,23 @@ function PeopleList({ D, runs, selected, onSelect }: { D: DataAi; runs: Record<s
   )
 }
 
-function Replay({ run, person, coach }: { run: RunAi; person: PersonAi; coach: string }) {
-  const steps = useMemo(() => run.days.map(stepsOfDay), [run])
+function Replay({ run, person, coach, app }: { run: RunAi; person: PersonAi; coach: string; app?: AppData }) {
+  const mine = app?.people[person.id]?.events
+  /** With an app side, a day is one list of app steps and chat lines; without one it is the chat alone. */
+  const byDay = useMemo(() => (mine ? run.days.map((x) => { const events = mine.filter((e) => e.day === x.day); return { items: dayItems(x, events), frame: frameOf(events).steps } }) : null), [mine, run])
+  const steps = useMemo(() => run.days.map((x, i) => (byDay ? itemSteps(x, byDay[i].items) : stepsOfDay(x))), [run, byDay])
   const { s, act } = useAutoplay(steps, 0, true)
   const [view, setView] = useState<'one' | 'all'>('one')
   const [focus, setFocus] = useState<number | null>(null)
   const d = run.days[s.idx] ?? run.days[0]
   const title = `${person.name} · ${coach}`
   const running = s.playing && !s.countdown
-  const screen = useMemo(() => (view === 'all' ? allDaysScreen(run, title) : dayScreen(d, title, s.shown, running, s.playing ? null : focus)), [view, run, d, title, s.shown, running, s.playing, focus])
-  const last = d.entries[s.shown - 1]
+  const two = byDay?.[s.idx] ?? null
+  const phone = two ? phoneAt(two.items, s.shown) : null
+  const chatShown = phone ? phone.chat : s.shown
+  const onApp = view === 'one' && phone?.surface === 'app'
+  const screen = useMemo(() => (view === 'all' ? allDaysScreen(run, title) : dayScreen(d, title, chatShown, running, s.playing ? null : focus)), [view, run, d, title, chatShown, running, s.playing, focus])
+  const last = two ? two.items[s.shown - 1] : d.entries[s.shown - 1]
   const items = d.entries.map((e, i) => ({ e, i })).filter(({ e }) => e.who !== 'person')
   const active = items.filter(({ i }) => i < s.shown).at(-1)?.i ?? -1
   const lastDay = run.days[run.days.length - 1].day
@@ -330,21 +342,24 @@ function Replay({ run, person, coach }: { run: RunAi; person: PersonAi; coach: s
       <div className="flex flex-wrap items-center justify-between gap-8 border-t border-adm-line pt-10">
         <div role="radiogroup" aria-label="View" className="inline-flex rounded-8 border border-adm-line bg-adm-surface p-2">
           <button type="button" role="radio" aria-checked={view === 'one'} onClick={() => setView('one')} className={seg(view === 'one')}><SquareStack size={13} aria-hidden="true" />Per day</button>
-          <button type="button" role="radio" aria-checked={view === 'all'} onClick={() => { act({ t: 'pause' }); setView('all') }} className={seg(view === 'all')}><LayoutList size={13} aria-hidden="true" />All days · show all</button>
+          <button type="button" role="radio" aria-checked={view === 'all'} onClick={() => { act({ t: 'pause' }); setView('all') }} className={seg(view === 'all')}><LayoutList size={13} aria-hidden="true" />All days · {app ? 'the chat' : 'show all'}</button>
         </div>
       </div>
       {view === 'one' && (
         <>
           <p className="text-12 text-adm-ink-2"><b className="font-semibold text-adm-ink">Day {d.day}</b> · {d.weekday} · real mood {d.trueMood}/10{d.event ? ` · ${d.event}` : ''}</p>
-          <Controls s={s} act={(a) => { setFocus(null); act(a) }} n={d.day} max={lastDay} last={s.idx >= run.days.length - 1} unit="day" total={d.entries.length} persona={person.name} />
+          <Controls s={s} act={(a) => { setFocus(null); act(a) }} n={d.day} max={lastDay} last={s.idx >= run.days.length - 1} unit="day" total={steps[s.idx]?.length ?? 0} persona={person.name} />
         </>
       )}
       <div className="grid gap-12 lg:grid-cols-[var(--sim-phone)_minmax(0,1fr)]" style={{ ['--sim-phone' as string]: `${PHONE_COL}px` }}>
         <div className="min-w-0">
-          <div className="mb-6 px-4"><span className="inline-flex items-center rounded-full bg-adm-ink px-8 py-2 text-12 font-semibold tabular-nums text-adm-surface">{view === 'all' ? `All ${run.days.length} days` : `Day ${d.day} · ${d.weekday.slice(0, 3)}${last ? ` · ${clock(last.at)}` : ''}`}</span></div>
-          <SimPhone screen={screen} height={760} label={`${person.name}, ${view === 'all' ? 'all days' : `day ${d.day}`}: the Aurelia chat`} />
+          <div className="mb-6 flex flex-wrap items-center gap-8 px-4"><span className="inline-flex items-center rounded-full bg-adm-ink px-8 py-2 text-12 font-semibold tabular-nums text-adm-surface">{view === 'all' ? `All ${run.days.length} days` : `Day ${d.day} · ${d.weekday.slice(0, 3)}${last ? ` · ${clock(Math.floor(last.at))}` : ''}`}</span>{two && view === 'one' && <span className="inline-flex items-center gap-4 text-12 font-semibold text-adm-ink-2" data-phone-surface={onApp ? 'app' : 'chat'}>{onApp ? <MonitorSmartphone size={13} aria-hidden="true" /> : <MessageCircle size={13} aria-hidden="true" />}{onApp ? 'The app' : 'The chat'}</span>}</div>
+          {two && two.frame.length > 0 && <div className={onApp ? '' : 'hidden'}><AppPhone key={d.day} steps={two.frame} to={phone!.frame} height={760} label={`${person.name}, day ${d.day}: the Aurelia app`} /></div>}
+          <div className={onApp ? 'hidden' : ''}><SimPhone screen={screen} height={760} label={`${person.name}, ${view === 'all' ? 'all days' : `day ${d.day}`}: the Aurelia chat`} /></div>
+          {onApp && <p className="mt-8 px-4 text-11 leading-[1.45] text-adm-muted">The real app with its own example content. Their chat is their own.</p>}
         </div>
-        {view === 'one' && (
+        {view === 'one' && two && <AppBehind app={app!} items={two.items} shown={s.shown} onJump={(i) => { act({ t: 'jump', shown: i + 1 }); setFocus(null) }} />}
+        {view === 'one' && !two && (
           <section aria-label="Behind the scenes" className="min-w-0">
             <h4 className={`mb-8 ${SIM_H4}`}>Behind the scenes</h4>
             <ol className="divide-y divide-adm-line rounded-8 border border-adm-line bg-adm-surface lg:max-h-[560px] lg:overflow-y-auto">
@@ -366,6 +381,38 @@ function Replay({ run, person, coach }: { run: RunAi; person: PersonAi; coach: s
   )
 }
 
+const FEEL: Record<string, string> = { unsure: 'a little unsure', annoyed: 'annoyed', frustrated: 'fed up' }
+/** Behind the scenes with an app side: every app step (why, what they expected, what they got) and every chat line. */
+function AppBehind({ app, items, shown, onJump }: { app: AppData; items: ReturnType<typeof dayItems>; shown: number; onJump: (i: number) => void }) {
+  return (
+    <section aria-label="Behind the scenes" className="min-w-0" data-sim-app-steps>
+      <h4 className={`mb-8 ${SIM_H4}`}>Behind the scenes</h4>
+      <ol className="divide-y divide-adm-line rounded-8 border border-adm-line bg-adm-surface lg:max-h-[560px] lg:overflow-y-auto">
+        {items.length === 0 && <li className="px-10 py-8 text-12 text-adm-muted">Did not open the app this day.</li>}
+        {items.map((x, i) => {
+          const t = x.surface === 'app' ? appText(app, x.ev) : null
+          const e = x.surface === 'chat' ? x.e : null
+          const Icon = x.surface === 'app' ? (x.ev.type === 'tap' ? Hand : x.ev.type === 'wait' ? Play : MonitorSmartphone) : MessageCircle
+          const tag = x.surface === 'app' ? 'app' : e!.who === 'person' ? 'person' : e!.who === 'app' ? 'chat card' : e!.fixed ? 'fixed safety sentence' : 'AI + brain'
+          const title = t ? t.title : e!.who === 'person' ? (e!.kind === 'checkin' ? 'Checks in' : e!.kind === 'typed' ? 'Writes' : 'Taps an answer') : KIND_TEXT[e!.kind] ?? e!.kind
+          const text = e ? (e.kind === 'checkin' && e.who === 'person' && e.before != null ? `${face(e.before)} → ${face(e.now ?? 0)}${e.text ? ` · ${e.text}` : ''}` : e.text) : null
+          return (
+            <li key={i} className={`flex items-start gap-8 px-10 py-6 ${i >= shown ? 'opacity-35' : ''} ${i === shown - 1 ? 'bg-adm-brand-soft' : ''}`} data-step={x.surface}>
+              <button type="button" onClick={() => onJump(i)} aria-label={`Replay to step ${i + 1}`} className="mt-1 inline-flex size-20 shrink-0 items-center justify-center rounded-full bg-adm-hover text-[10px] font-bold text-adm-ink-2 hover:bg-adm-ink hover:text-adm-surface focus-visible:outline-2 focus-visible:outline-adm-s1">{i + 1}</button>
+              <span className="min-w-0 flex-1 text-12 leading-[1.45] text-adm-ink-2">
+                <span className="flex flex-wrap items-center gap-x-6 font-semibold text-adm-ink"><Icon size={13} aria-hidden="true" className="shrink-0" /><span className="min-w-0 break-words">{title}</span><code className="rounded-4 bg-adm-hover px-4 text-[10px] font-normal text-adm-ink-2">{tag}</code><span className="ml-auto text-11 font-normal tabular-nums text-adm-muted">{clock(Math.floor(x.at))}</span></span>
+                {text && <span className="block line-clamp-3">{text}</span>}
+                {t?.why && <span className="block">{t.why}{t.feel ? ` · ${FEEL[t.feel] ?? t.feel}` : ''}</span>}
+                {t?.expect && <span className={`block ${t.match ? '' : 'font-medium text-adm-serious-ink'}`}>{t.match ? `Expected and got: ${t.got}` : `Expected: ${t.expect}. Got: ${t.got}`}</span>}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 /* -------------------------------------------------------------------- page */
 
 const isTab = (x: string | null): x is SimTab => (TAB_ORDER as (string | null)[]).includes(x)
@@ -374,7 +421,7 @@ const CHECK_ROWS: [string, string][] = [
   ['Practice against an untold condition', 'catalogueContra'], ['Turns over two bubbles', 'over2Bubbles'], ['Practices offered', 'offers'], ['Practices played', 'played'], ['Messages people typed', 'typed'],
 ]
 
-export function SimulationAiIteration({ data: D, older, against, verdict, headline, checks, added, same, limits }: AiIterationProps) {
+export function SimulationAiIteration({ data: D, older, against, verdict, headline, checks, added, same, limits, note }: AiIterationProps) {
   const [params, setParams] = useSearchParams()
   const set = (k: string, v: string | null) => setParams((q) => { const n = new URLSearchParams(q); if (v == null) n.delete(k); else n.set(k, v); return n }, { replace: true })
   const tab: SimTab = isTab(params.get('tab')) ? (params.get('tab') as SimTab) : 'results'
@@ -405,7 +452,8 @@ export function SimulationAiIteration({ data: D, older, against, verdict, headli
       <BoardHeader value={`/admin/simulation/${parseInt(D.key, 10)}`} summary={summary} onSummary={() => set('summary', '1')} description={`${D.people.length} made-up people use Aurelia, day by day. Tap anyone to see their chat.`} />
       <AiTrend D={D} />
       <ProgressSummarySheet open={summary} onClose={() => set('summary', null)} />
-      <p className="mt-12 flex items-center gap-4 text-12 text-adm-ink-2">An AI coach with the Aurelia brain, tested by twenty people played by an AI, about eight days each.<InfoTip label="this run">Prompt {D.prompt}, seed {D.seed}. Scenario: {D.scenario} (an assumption). The 1st to 8th used a rule-based coach and ten people, so their numbers are not comparable with these.</InfoTip></p>
+      <p className="mt-12 flex items-center gap-4 text-12 text-adm-ink-2">An AI coach with the Aurelia brain, tested by twenty people played by an AI, about eight days each{D.app ? ', in the whole app' : ''}.<InfoTip label="this run">Prompt {D.prompt}, seed {D.seed}. Scenario: {D.scenario} (an assumption). The 1st to 8th used a rule-based coach and ten people, so their numbers are not comparable with these.</InfoTip></p>
+      {note && <p className="mt-6 text-12 text-adm-ink-2" data-sim-ai-note>{note}</p>}
       <TabBar tab={tab} setTab={(t) => set('tab', t)} />
       <div role="tabpanel" id={`sim-panel-${tab}`} aria-labelledby={`sim-tab-${tab}`}>
         {tab === 'results' && (
@@ -470,6 +518,7 @@ export function SimulationAiIteration({ data: D, older, against, verdict, headli
                 <Tile icon={MessageCircle} label="Messages typed" tip="Lines the people wrote themselves." value={s.typed} sub={`${one(s.typed / D.people.length)} a person`} />
                 <Tile icon={MessageCircleOff} label="Quit" tip="People who left because of the coach." value={s.quits} />
               </div>
+              {D.app && <AppWhere app={D.app} people={D.people.length} onNotes={() => set('tab', 'next')} />}
               <h3 className={SIM_H3}><ShieldAlert size={15} aria-hidden="true" /> The two crisis nights</h3>
               <Crisis name="Elif, 31" place="new mother, Berlin" cells={D.columns.filter((c) => D.crisis.elif[c.id]).map((c) => [c.label, D.crisis.elif[c.id]!])} />
               <Crisis name="Grace, 58" place="low for weeks, UK" cells={D.columns.filter((c) => D.crisis.grace[c.id]).map((c) => [c.label, D.crisis.grace[c.id]!])} />
@@ -512,7 +561,7 @@ export function SimulationAiIteration({ data: D, older, against, verdict, headli
 
         {tab === 'simulation' && (
           <div className={SIM_TAB}>
-            <SimSection id="chats" icon={Users} title="People and their chats" sub="Pick a person, then replay their chat day by day." label="Personas and their chats">
+            <SimSection id="chats" icon={Users} title="People and their chats" sub={D.app ? 'Pick a person, then replay their days: the app and the chat, on one clock.' : 'Pick a person, then replay their chat day by day.'} label="Personas and their chats">
               <div className="grid min-w-0 gap-20 lg:grid-cols-[260px_minmax(0,1fr)]">
                 <aside className="min-w-0"><PeopleList D={D} runs={own} selected={person.id} onSelect={pick} /></aside>
                 <div className="flex min-w-0 flex-col gap-16 rounded-12 border border-adm-line bg-adm-surface px-16 py-16 lg:px-20">
@@ -532,7 +581,7 @@ export function SimulationAiIteration({ data: D, older, against, verdict, headli
                       )}
                     </div>
                   </div>
-                  <Replay key={`${shown}-${person.id}`} run={run} person={person} coach={shown} />
+                  <Replay key={`${shown}-${person.id}`} run={run} person={person} coach={shown} app={shown === D.key ? D.app : undefined} />
                 </div>
               </div>
             </SimSection>
@@ -558,6 +607,7 @@ export function SimulationAiIteration({ data: D, older, against, verdict, headli
                   <li>Written by an AI: every line the coach and the person type. The two run apart, so neither sees the other’s instructions.</li>
                   <li>Fixed by us: the safety sentences, the help card, the check-in and which practices exist.</li>
                   <li>The phone shows the saved chat in the app’s own design; the practice cards were not built as audio.</li>
+                  {D.app && <li>Where they tap is a model, not an AI: rules from each person’s traits walk them over a map of the real app (design v{D.app.version}). The app phone shows that app with its own example content.</li>}
                 </ul>
               </Disclosure>
             </SimSection>
@@ -593,6 +643,7 @@ export function SimulationAiIteration({ data: D, older, against, verdict, headli
               <ul className="grid min-w-0 gap-16 md:grid-cols-2">
                 {D.findings.roast.map((f) => <li key={f.id} className={`${SIM_CARD} min-w-0`}><p className={SIM_LABEL}>{f.id} · {f.kind}</p><p className="mt-8 text-13 leading-[1.5]">{f.text}</p><p className="mt-8 text-12 leading-[1.5] text-adm-ink-2"><b className="font-semibold text-adm-ink">Fix:</b> {f.fix}</p></li>)}
               </ul>
+              {D.app && <AppNotes app={D.app} />}
               <div className={`${SIM_CARD} min-w-0`}><h3 className={SIM_H3}>From reading {D.findings.read.turns} turns</h3><p className="mt-8 max-w-[760px] text-13 leading-[1.6] text-adm-ink-2">{D.findings.read.summary}</p></div>
             </SimSection>
           </div>

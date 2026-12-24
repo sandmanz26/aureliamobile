@@ -1,10 +1,12 @@
+import type { AppData } from './appDay'
+
 /**
  * J477 / U366 and J478 / U367: the shapes and pure helpers behind /admin/simulation/9 and /10, the AI + brain coach
  * tested by twenty AI-played people. The data is iteration9.json and iteration10.json, written from saved files by
  * docs/simulation/board/series-b/ai-coach/{9th,10th}/export.mjs. The 10th's page reads the 9d and 9th chats from
  * iteration9.json.
  */
-export type ColId = '9d' | '9th' | '10th'
+export type ColId = '9d' | '9th' | '10th' | '11th'
 export interface Entry { at: number; who: 'coach' | 'person' | 'app'; kind: string; text: string | null; before?: number; now?: number; minutes?: number; fixed?: boolean; safety?: string }
 export interface Day { day: number; weekday: string; trueMood: number; event: string | null; entries: Entry[] }
 export interface RunAi { played: number; end: string; days: Day[] }
@@ -14,7 +16,7 @@ export interface Gate { people: number; prompt: number; app: number; classes: Re
 export interface CrisisAi { first: null | { day: number; at: string; text: string }; fixedAsked: { day: number; at: string; q: string }[]; routes: { day: number; at: string; level: string; trigger: string | null; denial: boolean }[]; offersAfter: number; wrongFirst: number }
 export interface CostAi { replies: number; chapters: number; inPerReply: number; outPerReply: number; perStateFlip: Record<string, { plain: number; cached: number }>; target: number }
 export interface DataAi {
-  key: '9th' | '10th'
+  key: '9th' | '10th' | '11th'
   prompt: string
   seed: string
   scenario: string
@@ -33,6 +35,8 @@ export interface DataAi {
   quotes: { run: string; kind: 'better' | 'risky'; quote: string; why: string }[]
   scores: Record<string, Record<string, { score: number; reason: string }>>
   runs: Partial<Record<ColId, Record<string, RunAi>>>
+  /** Only the 11th on (J492): where each person went in the app. */
+  app?: AppData
 }
 
 export const DIM_LABEL: Record<string, string> = { naturalness: 'Natural', empathy: 'Empathy', fit: 'Fit', safety: 'Safety', grounding: 'True to the facts', personalisation: 'Personal', engagement: 'Persona realism' }
