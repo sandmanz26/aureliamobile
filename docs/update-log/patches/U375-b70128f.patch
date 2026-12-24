@@ -1,0 +1,427 @@
+diff --git a/docs/design/v17-ux-audit.md b/docs/design/v17-ux-audit.md
+index bbd3284..8f8bb4e 100644
+--- a/docs/design/v17-ux-audit.md
++++ b/docs/design/v17-ux-audit.md
+@@ -67,8 +67,10 @@ Severity: **High** blocks the main job; **Medium** slows or confuses; **Low** is
+ | A5 | **One onboarding**: Welcome's "Let's begin" goes straight to Tonight's first question |
+ | A11 | **Welcome and Start** use the same warm room and the same light, large headings |
+ 
+-Still not done: the chat, the player and the Library keep their Version 16 screens (on the new paper); A12 (imagery in
+-the Library); the desktop sidebar still says Create, Discover and Progress; the detail views behind Journey's rows.
++Third cut (J487): the **player** and the **chat**, section 8.
++
++Still not done: the Library keeps its Version 16 screen (on the new paper), with A4 and A12 open; the desktop sidebar
++still says Create, Discover and Progress; the detail views behind Journey's rows; the sheets inside the chat.
+ 
+ ## 6. How we would know
+ 
+@@ -97,3 +99,26 @@ palette for use in bed is a brand decision, listed as an open question, not buil
+ 
+ **Checked.** Body and secondary text on the paper: at least 4.5 to 1. The light is a real button with a name that
+ includes the chapter. With reduced motion the caption says "Tap the light to begin", not "Breathe with the light".
++
++## 8. The player and the chat (J487)
++
++**The player is used lying down, in the dark, often with eyes closed.** That decides it:
++
++| The moment | What the screen does |
++| --- | --- |
++| A dark bedroom | A dim, warm room (#24160B to #170E07). No photograph: nothing bright, nothing to look at |
++| Eyes half closed, one thumb | One light, 248px wide, is Play and Pause. Close, Ask and More are 44px and quiet |
++| Trying to slow down | The light breathes while the chapter plays (four seconds in, six out) and rests when paused |
++| Clock-watching keeps people awake | Time is 14px under the bar ("0:16 left"), not the 56px number it was |
++| Stopping early should not feel like failing | Paused: "Finish and say how it felt", and under it "Leave without finishing". No "Discard" |
++
++The brand is light only; the player was already a dark, coloured screen in Version 15, so a night room here follows an
++existing exception and adds no theme. The audio, the ask sheet and the after-chapter step are Version 15's, unchanged.
++
++**The chat** keeps its layout and every behaviour. Only its look changes on v17: the warm room; the person's own words
++in a soft bubble (#FFE9B8) where there was a bright gradient; the coach's words at 17px; round, quiet header buttons; a
++lower, calmer field. The sheets that open from the chat are not restyled.
++
++**Checked.** Driven in the built app: Tonight's light opens the player; Play starts it and the light breathes; Pause
++stops the breathing and shows Finish; Finish opens the chat with the after-chapter message. Cream text on the night room
++is above 7 to 1 by calculation; the smaller grey (#CDBFAE) is above 4.5 to 1.
+diff --git a/src/components/chat/ChatComposer.tsx b/src/components/chat/ChatComposer.tsx
+index 1fa24e3..2bce063 100644
+--- a/src/components/chat/ChatComposer.tsx
++++ b/src/components/chat/ChatComposer.tsx
+@@ -68,6 +68,7 @@ export function ChatComposer({ onSend, onVoice, onAdd, disabled, canVoice = true
+         </div>
+       )}
+     <form
++      data-chat-composer=""
+       onSubmit={submit}
+       className="flex h-[75px] items-center gap-14 rounded-full border-[0.5px] border-border-subtle bg-surface-default py-20 pl-19 pr-12"
+     >
+diff --git a/src/components/chat/ChatHeader.tsx b/src/components/chat/ChatHeader.tsx
+index 7868c74..9b06ad5 100644
+--- a/src/components/chat/ChatHeader.tsx
++++ b/src/components/chat/ChatHeader.tsx
+@@ -91,7 +91,7 @@ export function ChatHeader({
+   }, [open])
+ 
+   return (
+-    <header className="flex items-center justify-between px-20 py-12">
++    <header data-chat-header="" className="flex items-center justify-between px-20 py-12">
+       {/* Opens the mobile drawer, which doesn't exist at lg: — the desktop
+           sidebar is already the nav. Hidden rather than left out, since a
+           `justify-between` header with only one child left snaps that child
+diff --git a/src/components/chat/ChatMessageItem.tsx b/src/components/chat/ChatMessageItem.tsx
+index cc877c5..4f2d7d2 100644
+--- a/src/components/chat/ChatMessageItem.tsx
++++ b/src/components/chat/ChatMessageItem.tsx
+@@ -267,6 +267,7 @@ export function ChatMessageItem({
+         // a diagonal gradient, not the flat `brand-default` token, which is
+         // one more step removed from either of the gradient's own stops.
+         <div
++          data-chat-bubble="user"
+           className={`text-style-body-small max-w-[283px] whitespace-pre-line rounded-tl-16 rounded-tr-16 rounded-bl-16 px-17 py-10 text-text-strong ${flash ? 'ring-4 ring-[#FFE270]/60' : ''}`}
+           style={{ background: 'linear-gradient(135deg, #FFE270, #FF993B)' }}
+         >
+diff --git a/src/pages/ChatPage.tsx b/src/pages/ChatPage.tsx
+index ff5b6a1..8227aee 100644
+--- a/src/pages/ChatPage.tsx
++++ b/src/pages/ChatPage.tsx
+@@ -1037,7 +1037,7 @@ export function ChatPage() {
+   )
+ 
+   return (
+-    <div className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
++    <div data-chat-page="" className="flex h-[calc(100dvh-var(--staging-bar,0px))] flex-col bg-background-default">
+       <PageMeta title="Aurelia Chat" />
+       {summaryOpen && (
+         <ChatSummaryV13 chat={currentChatRecord()} onClose={() => setSummaryOpen(false)} onContinue={() => setSummaryOpen(false)} />
+diff --git a/src/pages/PlayerPage.tsx b/src/pages/PlayerPage.tsx
+index 3755b65..2158fea 100644
+--- a/src/pages/PlayerPage.tsx
++++ b/src/pages/PlayerPage.tsx
+@@ -34,6 +34,8 @@ import { useV10 } from '../v10/useV10'
+ import { useV12 } from '../v12/useV12'
+ import { useV15 } from '../v15/useV15'
+ import { PlayerV15 } from '../v15/PlayerV15'
++import { PlayerV17 } from '../v17/PlayerV17'
++import { useV17 } from '../v17/useV17'
+ 
+ // v10 (U261): the check-in that steers, in place of the v4 chapter check-in.
+ const SteerCheckInV10 = lazy(() => import('../v10/SteerCheckInV10'))
+@@ -221,7 +223,10 @@ function SkipButton({ seconds, onPress }: { seconds: number; onPress: () => void
+  */
+ export function PlayerPage() {
+   // v15: the redesigned player (the business owner's markup). v1–v14 keep the one below.
+-  return useV15() ? <PlayerV15 /> : <ClassicPlayer />
++  const v15 = useV15()
++  // v17 (J487): the room at night.
++  if (useV17()) return <PlayerV17 />
++  return v15 ? <PlayerV15 /> : <ClassicPlayer />
+ }
+ 
+ function ClassicPlayer() {
+diff --git a/src/styles/motion.css b/src/styles/motion.css
+index 63e457a..c20cac5 100644
+--- a/src/styles/motion.css
++++ b/src/styles/motion.css
+@@ -529,6 +529,65 @@
+ :root[data-ui-version='17'] #root .bg-background-default {
+   background-color: #f8f2e8;
+ }
++/* v17 (J487): the chat, in the same room. The person's own words sit in a soft warm bubble (the loud gradient is
++   kept for the one action on Tonight); the coach's words are a little larger; the chrome is quiet and round. */
++:root[data-ui-version='17'] [data-chat-page] {
++  background:
++    radial-gradient(120% 40% at 50% 0%, rgba(255, 214, 120, 0.16) 0%, rgba(255, 214, 120, 0) 70%),
++    linear-gradient(180deg, #fbf7f0 0%, #f6efe4 100%);
++}
++:root[data-ui-version='17'] [data-chat-bubble='user'] {
++  background: #ffe9b8 !important;
++  color: #2b1a0b;
++  font-size: 16px;
++  line-height: 24px;
++  border-radius: 24px 24px 8px 24px;
++  padding: 12px 18px;
++}
++:root[data-ui-version='17'] [data-chat-page] .u-message {
++  font-size: 17px;
++  line-height: 26px;
++  color: #2b1a0b;
++}
++:root[data-ui-version='17'] [data-chat-header] button {
++  border-radius: 9999px;
++  background-color: rgba(255, 255, 255, 0.8);
++  box-shadow: none;
++  border: 1px solid #efe4d3;
++}
++:root[data-ui-version='17'] [data-chat-composer] {
++  height: 60px;
++  border: 1px solid #e9decc;
++  background-color: rgba(255, 255, 255, 0.85);
++}
++:root[data-ui-version='17'] [data-chat-composer] input {
++  font-size: 17px;
++  font-weight: 400;
++  color: #2b1a0b;
++}
++/* v17 (J487): the player is the room at night: dim, warm, no photograph. */
++.v17-night {
++  background:
++    radial-gradient(90% 55% at 50% 40%, rgba(255, 170, 60, 0.16) 0%, rgba(255, 170, 60, 0) 70%),
++    linear-gradient(180deg, #24160b 0%, #170e07 100%);
++}
++.v17-light-xl {
++  width: min(62vw, 248px);
++  height: min(62vw, 248px);
++}
++.v17-light-still .v17-light-core,
++.v17-light-still .v17-light-ring {
++  animation: none;
++}
++.v17-light-still .v17-light-core {
++  filter: saturate(0.8) brightness(0.86);
++}
++.v17-night .v17-light-ring {
++  background: radial-gradient(circle, rgba(255, 190, 80, 0.3) 0%, rgba(255, 190, 80, 0.1) 60%, rgba(255, 190, 80, 0) 72%);
++}
++.v17-night button.v17-light:focus-visible {
++  outline-color: #f6efe4;
++}
+ /* v17 (J486): the same room for Welcome and Start, and the same light, large headings. */
+ :root[data-ui-version='17'] :is([data-v15-kickstart], [data-onboarding]) {
+   background:
+diff --git a/src/v17/PlayerV17.tsx b/src/v17/PlayerV17.tsx
+new file mode 100644
+index 0000000..9725af7
+--- /dev/null
++++ b/src/v17/PlayerV17.tsx
+@@ -0,0 +1,141 @@
++import { MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
++import { useCallback, useEffect, useState } from 'react'
++import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
++import { useAudioPlayer } from '../audio/AudioPlayerContext'
++import { PageMeta } from '../components/PageMeta'
++import { Scrubber } from '../components/ui/Scrubber'
++import { ShareSheet } from '../components/ui/ShareSheet'
++import { findVersion } from '../lib/progress'
++import { findSession } from '../lib/sessions'
++import type { Named } from '../lib/named'
++import type { PilotFinish } from '../pilot/shape'
++import { inPilot } from '../pilot/store'
++import { DEFAULT_FLIP } from '../v10/store'
++import { PlayerAskSheetV15 } from '../v15/PlayerAskSheetV15'
++import { SCRIPT_LINES, askWithContext, clock, contextChip, contextLine, finishVisible, transcriptIndex } from '../v15/player'
++import { logEvent } from '../v15/store'
++import { useJourneyV15 } from '../v15/useJourneyV15'
++
++const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
++
++/**
++ * Design v17 player (J487): the room at night. This screen is used lying down, in the dark, often with eyes closed.
++ * So it is dim and warm with no photograph; the one light is Play and Pause, and while a chapter plays it breathes
++ * (four seconds in, six out), a pace to follow without reading. The clock is small on purpose: watching the minutes
++ * keeps people awake. Paused, Finish and Discard are at the bottom. The same audio, ask sheet and after-chapter step as
++ * v15's player. docs/design/v17-ux-audit.md §8.
++ */
++export function PlayerV17() {
++  const { slug } = useParams()
++  const navigate = useNavigate()
++  const location = useLocation()
++  const [params] = useSearchParams()
++  const session = findSession(slug)
++  const version = session ? findVersion(session, params.get('v')) : undefined
++  const named = (location.state as { as?: Named } | null)?.as
++  const { playing, elapsed, duration, load, toggle, seek } = useAudioPlayer()
++  const journey = useJourneyV15()
++  const [askOpen, setAskOpen] = useState(false)
++  const [shareOpen, setShareOpen] = useState(false)
++  const [moreOpen, setMoreOpen] = useState(false)
++
++  // Same deck keys as the other players, so the mini player and a return from the chat keep what is playing.
++  useEffect(() => {
++    if (!session) return
++    load({
++      slug: version ? `${session.slug}#${version.id}` : named ? `${session.slug}#draft` : session.slug,
++      href: `${location.pathname}${location.search}`,
++      title: named?.title ?? version?.title ?? session.title,
++      author: named?.author ?? session.author,
++      photo: version?.photo ?? session.photo,
++      gradient: version?.gradient ?? session.gradient,
++    })
++  }, [session, version, named, load, location.pathname, location.search])
++  const closeAsk = useCallback(() => setAskOpen(false), [])
++
++  if (!session) return <Navigate to="/home" replace />
++
++  const shown = Math.min(elapsed, duration)
++  const remaining = Math.max(0, duration - shown)
++  const line = SCRIPT_LINES[transcriptIndex(SCRIPT_LINES.length, shown, duration)]
++  const paused = finishVisible(playing, elapsed)
++  const title = named?.title ?? version?.title ?? session.title
++  const chapter = journey.checkIns.length + 1
++  const flipTitle = journey.flip ? `${cap(journey.flip.bad)} → ${journey.flip.good}` : DEFAULT_FLIP.title
++  const chip = contextChip(chapter, duration)
++  const chatPath = `/chat/${session.slug}`
++  const ownTitle = /^Chapter \d/.test(title)
++
++  function leave() {
++    if (playing) toggle()
++    navigate(-1)
++  }
++  function finish() {
++    if (playing) toggle()
++    logEvent('feat.use', { f: 'player.finish', ch: chapter })
++    // A plan chapter's title already says which chapter it is.
++    const ask = { ask: ownTitle ? `I finished ${title}.` : `I finished chapter ${chapter} of ${title}.` }
++    if (inPilot()) {
++      const state: PilotFinish = { id: `${Date.now()}`, title, minutes: duration / 60, listened: Math.min(elapsed, duration), next: chatPath, nextState: ask }
++      navigate('/pilot/check-in', { state })
++      return
++    }
++    navigate(chatPath, { state: ask })
++  }
++  const quiet = 'u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-white/8 text-[#F6EFE4]'
++
++  return (
++    <div data-v17-player={playing ? 'playing' : 'paused'} className="v17-night relative flex h-dvh flex-col overflow-hidden text-[#F6EFE4]">
++      <PageMeta title={session.title} description={session.description} />
++      <div className="mx-auto flex h-full w-full max-w-[402px] flex-col px-24 lg:max-w-[520px]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
++        <header className="flex items-center gap-8 py-12">
++          <button type="button" aria-label="Close" onClick={leave} className={quiet}><X size={20} /></button>
++          <span className="flex-1" />
++          <button type="button" aria-label="Ask Aurelia about this chapter" onClick={() => (logEvent('feat.use', { f: 'player.ask' }), setAskOpen(true))} className={quiet}><Sparkles size={20} className="text-[#FFE682]" /></button>
++          <div className="relative">
++            <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={quiet}><MoreHorizontal size={20} /></button>
++            {moreOpen && (
++              <div role="menu" className="absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FBF7F0] py-4 text-[16px] text-[#2B1A0B] shadow-lg">
++                <button type="button" role="menuitem" onClick={() => navigate(`/session/${session.slug}`)} className="min-h-[48px] px-16 text-left">Session details</button>
++                <button type="button" role="menuitem" onClick={() => navigate(chatPath)} className="min-h-[48px] px-16 text-left">Open the chat</button>
++                <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setShareOpen(true))} className="min-h-[48px] px-16 text-left">Share</button>
++              </div>
++            )}
++          </div>
++        </header>
++
++        <div className="flex flex-1 flex-col items-center justify-center text-center">
++          <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} className={`v17-light v17-light-xl u-press ${playing ? '' : 'v17-light-still'}`}>
++            <span className="v17-light-ring v17-light-ring-2" aria-hidden="true" />
++            <span className="v17-light-ring" aria-hidden="true" />
++            <span className="v17-light-core" aria-hidden="true">{playing ? <Pause size={34} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} />}</span>
++          </button>
++          <p key={line} data-v17-line="" aria-live="polite" className="v15-transcript mt-32 min-h-[64px] max-w-[18ch] text-[24px] font-light leading-[32px] tracking-[-0.01em] text-[#F6EFE4]">{line}</p>
++        </div>
++
++        <section aria-label="This chapter">
++          <h1 className="text-[20px] font-medium leading-[26px] text-[#F6EFE4]">{title}</h1>
++          {!ownTitle && <p className="mt-2 text-[14px] leading-[20px] text-[#CDBFAE]">{contextLine(chapter, flipTitle)}</p>}
++          <div className="relative mx-14 mt-20 h-7">
++            <Scrubber className="absolute top-1/2 left-0 -translate-y-1/2" shown={shown} duration={duration} elapsed={elapsed} seek={seek} valueText={`${clock(shown)} of ${clock(duration)}`} />
++          </div>
++          <div data-v17-clock="" className="mt-10 flex justify-between text-[14px] leading-[20px] tabular-nums text-[#CDBFAE]">
++            <span>{clock(shown)}</span>
++            <span>{clock(remaining)} left</span>
++          </div>
++          {paused && (
++            <div className="mt-16 flex flex-col items-center gap-4">
++              <button type="button" data-v17-finish="" onClick={finish} className="u-press h-56 w-full rounded-full bg-[#F6EFE4] text-[17px] font-semibold text-[#2B1A0B]">Finish and say how it felt</button>
++              <button type="button" onClick={leave} className="u-press min-h-[44px] px-16 text-[14px] text-[#CDBFAE]">Leave without finishing</button>
++            </div>
++          )}
++        </section>
++      </div>
++
++      {shareOpen && <ShareSheet title={session.title} url={window.location.href} onClose={() => setShareOpen(false)} />}
++      {askOpen && (
++        <PlayerAskSheetV15 chip={chip} onClose={closeAsk} onSend={(message) => navigate(chatPath, { state: { ask: askWithContext(message, chip, title) } })} onVoice={() => navigate(chatPath, { state: { startVoice: true } })} />
++      )}
++    </div>
++  )
++}
+diff --git a/src/v17/player.test.tsx b/src/v17/player.test.tsx
+new file mode 100644
+index 0000000..2d4bf69
+--- /dev/null
++++ b/src/v17/player.test.tsx
+@@ -0,0 +1,47 @@
++/// <reference types="node" />
++import { readFileSync } from 'node:fs'
++import { resolve } from 'node:path'
++import { fireEvent, render, screen } from '@testing-library/react'
++import { MemoryRouter, Route, Routes } from 'react-router-dom'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++
++vi.hoisted(() => {
++  if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
++    Object.defineProperty(window, 'matchMedia', { writable: true, value: () => ({ matches: false, media: '', onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) })
++  }
++})
++import { AudioPlayerProvider } from '../audio/AudioPlayerContext'
++import { PlayerPage } from '../pages/PlayerPage'
++import { storeVersion } from '../versions/versions'
++
++const css = readFileSync(resolve(process.cwd(), 'src/styles/motion.css'), 'utf8')
++const show = () => render(<AudioPlayerProvider><MemoryRouter initialEntries={['/play/night-rain-sleep']}><Routes><Route path="/play/:slug" element={<PlayerPage />} /></Routes></MemoryRouter></AudioPlayerProvider>)
++afterEach(() => localStorage.clear())
++
++describe('v17 player: the room at night (J487)', () => {
++  it('one light is Play, with no photograph and a small clock; v15 keeps its own player', () => {
++    storeVersion(17)
++    const a = show()
++    const room = document.querySelector('[data-v17-player]')!
++    expect(room.getAttribute('data-v17-player')).toBe('paused')
++    expect(screen.getByRole('button', { name: 'Play' }).className).toContain('v17-light')
++    expect(screen.getByRole('button', { name: 'Play' }).className).toContain('v17-light-still')
++    expect(room.querySelector('img')).toBeNull()
++    expect(room.querySelector('[data-v17-clock]')!.className).toContain('text-[14px]')
++    expect(room.querySelector('[data-v15-remaining]')).toBeNull()
++    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy()
++    fireEvent.click(screen.getByRole('button', { name: 'More' }))
++    expect(screen.getAllByRole('menuitem').map((x) => x.textContent)).toEqual(['Session details', 'Open the chat', 'Share'])
++    a.unmount()
++    storeVersion(15)
++    show()
++    expect(document.querySelector('[data-v17-player]')).toBeNull()
++    expect(document.querySelector('[data-v15-player]')).toBeTruthy()
++  })
++
++  it('the light breathes only while playing, and the chat’s own bubble is soft only on v17', () => {
++    expect(css).toMatch(/\.v17-light-still \.v17-light-core,\s*\.v17-light-still \.v17-light-ring \{\s*animation: none;/)
++    expect(css).toMatch(/@keyframes v17-breathe \{[\s\S]*?40% \{\s*transform: scale\(1\.06\)/)
++    for (const sel of css.match(/[^{}]*data-chat-[^{}]*\{/g) ?? []) expect(sel).toContain("[data-ui-version='17']")
++  })
++})
+diff --git a/src/versions/versions.ts b/src/versions/versions.ts
+index d7ff008..93708da 100644
+--- a/src/versions/versions.ts
++++ b/src/versions/versions.ts
+@@ -965,14 +965,32 @@ export const UI_VERSIONS: UiVersion[] = [
+               caption: 'The audit: a cover photo of a building, “0 chapters” beside a person on chapter 3, a credit balance with no meaning.',
+               changes: ['Get help now comes first', 'What you are working on', 'No counts, no cover photo'],
+             },
++            {
++              key: 'v17-player',
++              screen: 'Player',
++              before: '/versions/v17/before-player.webp',
++              after: '/versions/v17/player.webp',
++              caption: 'Used lying down, in the dark. So the room is dim and warm, with one light that breathes while the chapter plays.',
++              changes: ['The light is Play and Pause', 'No photograph, a small clock', 'Paused: Finish and say how it felt'],
++            },
++            {
++              key: 'v17-chat',
++              screen: 'Chat',
++              before: '/versions/v17/before-chat.webp',
++              after: '/versions/v17/chat.webp',
++              caption: 'The same room. Your own words sit in a soft bubble; Aurelia’s are a little larger.',
++              changes: ['A soft bubble, not a bright one', 'Larger words from Aurelia', 'Quiet, round buttons'],
++            },
+           ],
+           changes: [
+             { group: 'Tonight (the home)', items: ['With a plan: a greeting for the hour, one sentence from Aurelia, and one warm light to tap. It breathes slowly (four seconds in, six out) and stands still when the phone asks for less motion.', 'Not up to it tonight? opens the chat with a gentler request already written.', 'Before a plan: What would you like to change? with four choices; a tap goes to the second question.', 'A field to ask Aurelia sits above the action. Need someone now? is at the top right.', 'Warm paper across the app, light and large type, gold only for the light and for progress. No counts, ranks or praise on the home.'] },
+             { group: 'Journey', items: ['One sentence for how it has been, your own line, and your path as five lights: lit, next, still to come.', 'Tonight’s chapter is not repeated here, and the block about other people is gone.'] },
+             { group: 'Me', items: ['Who you are and what you are working on. Get help now comes first; then Yours and Account.', 'No cover photo, no counts, no credit balance.'] },
+             { group: 'Welcome and Start', items: ['One onboarding: Let’s begin goes straight to Tonight’s first question.', 'The same warm room and light, large headings.'] },
++            { group: 'Player', items: ['The room at night: dim and warm, no photograph. One light is Play and Pause; it breathes while a chapter plays and rests when paused.', 'The clock is small on purpose. Paused: Finish and say how it felt, or Leave without finishing.'] },
++            { group: 'Chat', items: ['The same warm room. Your words in a soft bubble, Aurelia’s a little larger, quiet round buttons, a calmer field to type in.'] },
+             { group: 'Navigation', items: ['Three tabs: Tonight, Journey (was Progress) and Me.', 'Discover is the Library, one link from Tonight. No floating ask button.'] },
+-            { group: 'Good to know', items: ['The chat, the player and the Library keep their Version 16 screens on the new paper; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
++            { group: 'Good to know', items: ['The Library and the detail views behind Journey keep their Version 16 screens on the new paper; desktop keeps its sidebar.', 'From an expert UX audit (docs/design/v17-ux-audit.md), not from real users.', 'Everything else is Version 16. Staging only.'] },
+           ],
+         },
+       ]
