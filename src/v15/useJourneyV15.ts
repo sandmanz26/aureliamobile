@@ -5,6 +5,9 @@ import { journeyProgress, milestonesFor, unseenMilestones, type JourneyProgress,
 import type { KickFlip } from './kickstart'
 import { applySampleFromSearch, readV15Journey, type V15Flip } from './store'
 import type { CheckIn } from '../lib/journey'
+import { readPlays, riskToday } from '../v18/store'
+import { v18Coach, v18Milestones } from '../v18/today'
+import { useV18 } from '../v18/useV18'
 
 export interface JourneyV15 {
   flip: KickFlip | null
@@ -24,6 +27,7 @@ export interface JourneyV15 {
  */
 export function useJourneyV15(): JourneyV15 {
   const { search } = useLocation()
+  const v18 = useV18()
   const [tick, setTick] = useState(() => {
     applySampleFromSearch(search)
     return 0
@@ -33,10 +37,11 @@ export function useJourneyV15(): JourneyV15 {
     const j = readV15Journey()
     const flip = j?.flip ?? null
     const checkIns = j?.checkIns ?? []
-    const milestones = flip ? milestonesFor(flip) : []
-    const progress = flip ? journeyProgress(checkIns, milestones) : null
-    const coach = pickCoachMoment({ flip, checkIns, progress })
+    const milestones = flip ? (v18 ? v18Milestones(milestonesFor(flip)) : milestonesFor(flip)) : []
+    const progress = flip ? journeyProgress(checkIns, milestones, undefined, v18 ? readPlays().map((p) => p.at) : []) : null
+    const picked = pickCoachMoment({ flip, checkIns, progress })
+    const coach = v18 ? v18Coach(picked, checkIns, progress, riskToday()) : picked
     const unseen = progress && j ? unseenMilestones(progress.reached, j.record.seen) : []
     return { flip, record: j?.record ?? null, checkIns, milestones, progress, coach, unseen, refresh: () => setTick((t) => t + 1) }
-  }, [tick])
+  }, [tick, v18])
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, MessageCircle, Play } from 'lucide-react'
+import { ArrowRight, MessageCircle, Phone, Play } from 'lucide-react'
 import { useEffect, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import type { CoachMoment } from './coach'
 import { logEvent } from './store'
@@ -24,7 +24,7 @@ export function CoachEyebrow({ children }: { children: ReactNode }) {
   return <p className="text-[12px] font-semibold uppercase leading-[16px] tracking-[0.08em] text-[#A0611A]">{children}</p>
 }
 
-const ICON = { play: Play, chat: MessageCircle, start: ArrowRight, path: ArrowRight } as const
+const ICON = { play: Play, chat: MessageCircle, start: ArrowRight, path: ArrowRight, help: Phone } as const
 
 /**
  * Design v15: Aurelia reaching out, at the top of Create and Progress. One

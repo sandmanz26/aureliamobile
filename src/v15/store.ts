@@ -91,6 +91,8 @@ export function sampleCheckIns(s: Sample, now = Date.now()): CheckIn[] {
 }
 
 export function applySample(s: Sample, now = Date.now()) {
+  // v18's chapters without an answer and its half-played chapter belong to the journey being replaced.
+  for (const k of ['aurelia.v18.plays', 'aurelia.v18.open', 'aurelia.v18.risk']) removeKey(k)
   if (s === 'new') {
     removeKey(V15_KEY)
     removeKey('aurelia.journey')

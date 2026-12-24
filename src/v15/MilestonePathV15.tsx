@@ -2,6 +2,8 @@ import { Check } from 'lucide-react'
 import { ExampleChip } from '../v13/SectionHeaderV13'
 import type { CheckIn } from '../lib/journey'
 import { flipName, type KickFlip } from './kickstart'
+import { inTheirWords } from '../v18/today'
+import { useV18 } from '../v18/useV18'
 import { milestoneInsight, type JourneyProgress, type Milestone } from './milestones'
 
 /**
@@ -11,6 +13,8 @@ import { milestoneInsight, type JourneyProgress, type Milestone } from './milest
  */
 export function MilestonePathV15({ flip, milestones, progress, checkIns, example }: { flip: KickFlip; milestones: Milestone[]; progress: JourneyProgress; checkIns: CheckIn[]; example: boolean }) {
   const nextId = progress.next?.milestone.id
+  const v18 = useV18()
+  const insight = (id: Milestone['id'], upTo: CheckIn[]) => (v18 ? inTheirWords(milestoneInsight(id, upTo, example)) : milestoneInsight(id, upTo, example))
   return (
     <section data-v15-path="" aria-label="Your plan">
       <div className="flex items-start justify-between gap-12">
@@ -48,7 +52,7 @@ export function MilestonePathV15({ flip, milestones, progress, checkIns, example
                   <span className="sr-only">{reached ? ', reached' : next ? ', next' : ''}</span>
                 </p>
                 <p className={`mt-2 text-[13px] leading-[18px] ${reached ? 'text-[#6B5A49]' : 'text-text-secondary'}`}>
-                  {reached ? milestoneInsight(m.id, upTo, example) : next && progress.next ? `${progress.next.remaining} · ${m.line}` : m.line}
+                  {reached ? insight(m.id, upTo) : next && progress.next ? `${progress.next.remaining} · ${m.line}` : m.line}
                 </p>
               </div>
             </li>

@@ -1,205 +1,340 @@
-import { MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
+import { BookOpenText, MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAudioPlayer } from '../audio/AudioPlayerContext'
 import { PageMeta } from '../components/PageMeta'
-import { Scrubber } from '../components/ui/Scrubber'
 import { ShareSheet } from '../components/ui/ShareSheet'
-import { addCheckIn } from '../lib/journey'
 import type { Named } from '../lib/named'
 import { findVersion } from '../lib/progress'
 import { findSession } from '../lib/sessions'
 import type { PilotFinish } from '../pilot/shape'
 import { inPilot } from '../pilot/store'
-import { DEFAULT_FLIP } from '../v10/store'
-import { JourneyMomentV15 } from '../v15/JourneyV15'
+import { flipName } from '../v15/kickstart'
 import { PlayerAskSheetV15 } from '../v15/PlayerAskSheetV15'
-import { SCRIPT_LINES, askWithContext, clock, contextChip, contextLine, finishVisible, transcriptIndex } from '../v15/player'
-import { logEvent } from '../v15/store'
+import { askWithContext, contextChip } from '../v15/player'
+import { logEvent, markSeen } from '../v15/store'
 import { useJourneyV15 } from '../v15/useJourneyV15'
-import { feel, play } from './sound'
+import { LIGHT_MINUTES, leftWords, phaseAt, practiceFor, twoHard } from './practice'
+import { needsHelp } from './safety'
+import { feel } from './sound'
+import { addPlay, answerPlay, clearOpen, dropQuestion, markRisk, readHealth } from './store'
 import { SunV18, Words } from './SunV18'
 import { SoundSwitchV18 } from './TodayV18'
 import { FEEL_WORDS, afterWords, restLabel, stretch } from './today'
+import { canRead, chapterTrack, useChapterClock, useReader } from './useChapter'
 
+const pilotId = () => `${Date.now()}`
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-type Stage = 'play' | 'feel' | 'after'
+type Stage = 'play' | 'feel' | 'after' | 'asleep'
 const CREAM = 'text-[#FFF6E6]'
 const DIM = 'text-[#D9C8B2]'
+/** No answer for this long: they are asleep. The screen goes dark and asks tomorrow. */
+const ASLEEP_MS = 90_000
 
 /**
- * Design v18 player (docs/design/v18-ux-audit.md §4). Dusk: espresso, warm, no photograph, because a chapter is
- * listened to lying down with the eyes mostly closed. The sun is Play and Pause and breathes while the chapter plays.
+ * Design v18 player (docs/design/v18-ux-audit.md §4 and §9). Dusk: espresso, warm, no photograph, because a chapter is
+ * listened to lying down with the eyes mostly closed. The sun is Play and Pause and breathes while it plays.
  *
- * What v15 did not have: the end. v15's Finish dropped the person into the chat with a typed sentence, and the
- * check-in (the one thing the whole plan is read from) happened somewhere in that conversation. Here the chapter
- * lands where it was played: How do you feel now? on one scale the sun answers, then what the chapter did (the
- * stretch to the next light fills), then rest. A plan chapter only; anything else finishes the way v15's did.
+ * A plan chapter is a guided practice on its own clock (`practice.ts`): it starts from the tap that opened it, lasts
+ * the minutes the person chose, ends by itself, asks how they feel and says what it did. Until J498 it looped a
+ * 20-second recording and never ended. Anything else in the library is a recording: it plays once and stops.
  */
 export function PlayerV18() {
   const { slug } = useParams()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [params] = useSearchParams()
-  const session = findSession(slug)
-  const version = session ? findVersion(session, params.get('v')) : undefined
-  const named = (location.state as { as?: Named } | null)?.as
-  const { playing, elapsed, duration, load, toggle, seek } = useAudioPlayer()
   const journey = useJourneyV15()
-  // `?land=feel` opens a plan chapter on its check-in, for review (like `?journey=` loads a sample).
-  const [rawStage, setStage] = useState<Stage>(() => (params.get('land') === 'feel' ? 'feel' : 'play'))
+  const session = findSession(slug)
+  if (!session) return <Navigate to="/home" replace />
+  return journey.flip?.slug === session.slug ? <ChapterV18 journey={journey} /> : <RecordingV18 />
+}
+
+const quiet = `u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-white/10 ${CREAM}`
+
+/** Where you are, as a line that fills; it can be dragged, and it never counts seconds. */
+function Line({ t, total, seek, label }: { t: number; total: number; seek: (s: number) => void; label: string }) {
+  return (
+    <div className="v18-line-bar relative mt-16 flex h-44 items-center">
+      <span className="h-4 w-full overflow-hidden rounded-full bg-white/16" aria-hidden="true"><span className="v18-gold block h-full rounded-full" style={{ width: `${Math.min(100, (t / Math.max(1, total)) * 100)}%` }} /></span>
+      <input type="range" aria-label="Where you are in this chapter" aria-valuetext={label} min={0} max={Math.round(total)} value={Math.round(t)} onChange={(e) => seek(Number(e.target.value))} className="absolute inset-0 w-full cursor-pointer opacity-0" />
+    </div>
+  )
+}
+
+function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> }) {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const { playing, load, toggle, stop, fadeOut } = useAudioPlayer()
+  const flip = journey.flip!
+  // Fixed while this screen is open: saving the answer must not turn chapter 3 into chapter 4 under it.
+  const [set] = useState(() => {
+    const gentle = twoHard(journey.checkIns) || Number(params.get('min')) === LIGHT_MINUTES
+    const done = journey.progress?.done ?? 0
+    return { chapter: Math.min(done + 1, flip.shape.chapters), gentle, practice: practiceFor(flip.id, done, readHealth(), gentle), minutes: gentle ? LIGHT_MINUTES : (journey.record?.minutes ?? 10), reached: journey.progress?.reached ?? [] }
+  })
+  const { chapter, practice, minutes } = set
+  // `?land=feel` opens on the check-in, for review (like `?journey=` loads a sample).
+  const [stage, setStage] = useState<Stage>(() => (params.get('land') === 'feel' ? 'feel' : 'play'))
   const [mood, setMood] = useState(0)
-  const [saved, setSaved] = useState<{ chapter: number; mood: number } | null>(null)
+  const [saved, setSaved] = useState(0)
+  const [playAt, setPlayAt] = useState(0)
+  const [read, setRead] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
-  const [shareOpen, setShareOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [hour] = useState(() => new Date().getHours())
-
-  // Same deck keys as the other players, so the mini player and a return from the chat keep what is playing.
-  useEffect(() => {
-    if (!session) return
-    load({
-      slug: version ? `${session.slug}#${version.id}` : named ? `${session.slug}#draft` : session.slug,
-      href: `${location.pathname}${location.search}`,
-      title: named?.title ?? version?.title ?? session.title,
-      author: named?.author ?? session.author,
-      photo: version?.photo ?? session.photo,
-      gradient: version?.gradient ?? session.gradient,
-    })
-  }, [session, version, named, load, location.pathname, location.search])
   const closeAsk = useCallback(() => setAskOpen(false), [])
 
-  const own = !!session && journey.flip?.slug === session.slug
-  // The stand-in recordings loop (AudioPlayerContext), so there is no "ended" to land on yet: Finish is the way in.
-  const stage: Stage = own ? rawStage : 'play'
+  useEffect(() => {
+    const t = chapterTrack(flip, chapter)
+    if (t) load(t)
+  }, [flip, chapter, load])
 
-  if (!session) return <Navigate to="/home" replace />
-
-  const shown = Math.min(elapsed, duration)
-  const remaining = Math.max(0, duration - shown)
-  const line = SCRIPT_LINES[transcriptIndex(SCRIPT_LINES.length, shown, duration)]
-  const paused = finishVisible(playing, elapsed)
-  const title = named?.title ?? version?.title ?? session.title
-  const chapter = saved?.chapter ?? journey.checkIns.length + 1
-  const flipTitle = journey.flip ? `${cap(journey.flip.bad)} → ${journey.flip.good}` : DEFAULT_FLIP.title
-  const chip = contextChip(chapter, duration)
-  const chatPath = `/chat/${session.slug}`
-  const ownTitle = /^Chapter \d/.test(title)
-  const finishedAsk = ownTitle ? `I finished ${title}.` : `I finished chapter ${chapter} of ${title}.`
-
-  function leave() {
-    if (playing) toggle()
-    navigate(-1)
-  }
-  function finish() {
-    if (playing) toggle()
+  /** The chapter is over, by itself or early. It counts from here, answered or not. */
+  const land = () => {
+    fadeOut(4000)
+    clearOpen()
     logEvent('feat.use', { f: 'player.finish', ch: chapter })
     if (inPilot()) {
-      const state: PilotFinish = { id: `${Date.now()}`, title, minutes: duration / 60, listened: Math.min(elapsed, duration), next: chatPath, nextState: { ask: finishedAsk } }
+      const state: PilotFinish = { id: pilotId(), title: `Chapter ${chapter} · ${flipName(flip)}`, minutes, listened: clock.t, next: '/home', nextState: {} }
       navigate('/pilot/check-in', { state })
       return
     }
-    if (!own) return navigate(chatPath, { state: { ask: finishedAsk } })
-    play('step')
+    setPlayAt(addPlay())
     setStage('feel')
+  }
+  // A faster clock for a review (`?speed=30`); staging only, like every v18 screen.
+  const clock = useChapterClock({ on: stage === 'play', slug: flip.slug, chapter, practice, minutes, playing, speed: Math.min(120, Math.max(1, Number(params.get('speed')) || 1)), onEnd: land })
+  useReader(clock.cue.say, read && playing && stage === 'play')
+  useEffect(() => {
+    if (stage !== 'feel' || mood) return
+    const t = window.setTimeout(() => setStage('asleep'), ASLEEP_MS)
+    return () => window.clearTimeout(t)
+  }, [stage, mood])
+
+  const left = leftWords(clock.total - clock.t)
+  const started = clock.t > 0
+  const home = () => {
+    stop()
+    navigate('/home')
   }
   function save() {
     if (!mood) return
-    addCheckIn(mood)
+    answerPlay(playAt || addPlay(), mood)
     logEvent('feat.use', { f: 'player.checkin', ch: chapter, mood })
-    setSaved({ chapter, mood })
+    setSaved(mood)
     journey.refresh()
     feel('rest', 12)
     setStage('after')
   }
-  const quiet = `u-press flex size-44 shrink-0 items-center justify-center rounded-full bg-white/10 ${CREAM}`
+  function skip() {
+    dropQuestion(playAt || addPlay())
+    journey.refresh()
+    setStage('after')
+  }
+  const next = journey.progress?.next ?? null
+  const light = stage === 'after' ? journey.milestones.filter((m) => journey.progress?.reached.includes(m.id) && !set.reached.includes(m.id)).at(-1) : undefined
+  useEffect(() => {
+    if (light) markSeen(light.id)
+  }, [light])
+  const words = saved ? afterWords(saved) : { title: 'That is fine', line: 'The chapter counts all the same.' }
 
   return (
-    <div data-v18-player={stage === 'play' ? (playing ? 'playing' : 'paused') : stage} className={`v18-dusk relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
-      <PageMeta title={session.title} description={session.description} />
+    <div data-v18-player={stage === 'play' ? (playing ? 'playing' : 'paused') : stage} data-v18-practice={practice.id} className={`v18-dusk ${stage === 'asleep' ? 'v18-dusk-asleep' : ''} relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
+      <PageMeta title={`Chapter ${chapter}`} description={practice.what} />
       <div className="mx-auto flex h-full w-full max-w-[402px] flex-col px-24 lg:max-w-[520px]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
         <header className="flex items-center gap-8 py-12">
-          <button type="button" aria-label="Close" onClick={stage === 'after' ? () => navigate('/home') : leave} className={quiet}><X size={20} /></button>
+          <button type="button" aria-label="Close" onClick={home} className={quiet}><X size={20} /></button>
           <span className="flex-1" />
-          <SoundSwitchV18 dark />
+          {stage === 'play' && canRead() && (
+            <button type="button" data-v18-read={read ? 'on' : 'off'} aria-pressed={read} aria-label={read ? 'Stop reading the words aloud' : 'Read the words aloud'} onClick={() => setRead((r) => !r)} className={`${quiet} ${read ? '!bg-[#FFE682] !text-[#331B04]' : ''}`}><BookOpenText size={19} /></button>
+          )}
           {stage === 'play' && (
-            <>
-              <button type="button" aria-label="Ask Aurelia about this chapter" onClick={() => (logEvent('feat.use', { f: 'player.ask' }), setAskOpen(true))} className={quiet}><Sparkles size={20} className="text-[#FFE682]" /></button>
-              <div className="relative">
-                <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={quiet}><MoreHorizontal size={20} /></button>
-                {moreOpen && (
-                  <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
-                    <button type="button" role="menuitem" onClick={() => navigate(`/session/${session.slug}`)} className="min-h-[48px] px-16 text-left">Session details</button>
-                    <button type="button" role="menuitem" onClick={() => navigate(chatPath)} className="min-h-[48px] px-16 text-left">Open the chat</button>
-                    <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setShareOpen(true))} className="min-h-[48px] px-16 text-left">Share</button>
-                  </div>
-                )}
-              </div>
-            </>
+            <div className="relative">
+              <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((x) => !x)} className={quiet}><MoreHorizontal size={20} /></button>
+              {moreOpen && (
+                <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[220px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
+                  <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setAskOpen(true))} className="flex min-h-[48px] items-center gap-10 px-16 text-left"><Sparkles size={17} aria-hidden="true" className="text-[#C98A00]" />Ask Aurelia</button>
+                  <button type="button" role="menuitem" onClick={() => navigate('/help-now')} className="min-h-[48px] px-16 text-left">Need someone now?</button>
+                </div>
+              )}
+            </div>
           )}
         </header>
 
         {stage === 'play' && (
           <>
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <SunV18 size={236} still={!playing} mood={playing ? 'full' : 'rest'} label={playing ? 'Pause' : 'Play'} onPress={() => (toggle(), undefined)}>
-                {playing ? <Pause size={34} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} style={{ marginLeft: 5 }} />}
+              <p className={`text-[14px] leading-[20px] ${DIM}`}>Chapter {chapter} · {practice.name}</p>
+              <SunV18 size={236} still={!playing} mood={playing ? 'full' : 'rest'} breath={playing && clock.cue.paced ? phaseAt(clock.t) : undefined} label={playing ? 'Pause' : started ? 'Carry on' : 'Play'} onPress={toggle} data-v18-quiet={playing ? '' : undefined}>
+                {playing ? <Pause size={30} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} style={{ marginLeft: 5 }} />}
               </SunV18>
-              <p key={line} data-v18-line="" aria-live="polite" className={`v18-line mt-24 min-h-[64px] max-w-[18ch] text-[24px] font-light leading-[32px] tracking-[-0.01em] ${CREAM}`}>{line}</p>
+              {/* The words stay still; only this follows the breath, so they can never say the opposite. */}
+              <p data-v18-phase="" aria-hidden="true" className={`mt-12 h-20 text-[15px] leading-[20px] ${DIM}`}>{playing && clock.cue.paced ? (phaseAt(clock.t) === 'in' ? 'In' : 'Out') : ''}</p>
+              {started || playing ? (
+                <p key={clock.cue.at} data-v18-line="" aria-live="polite" className={`v18-line mt-8 min-h-[96px] max-w-[20ch] text-balance text-[24px] font-light leading-[32px] tracking-[-0.01em] ${CREAM}`}>{clock.cue.say}</p>
+              ) : (
+                <p className={`mt-8 min-h-[96px] max-w-[28ch] text-[17px] leading-[26px] ${DIM}`}>{practice.what}</p>
+              )}
             </div>
             <section aria-label="This chapter">
-              <h1 className={`text-[20px] font-medium leading-[26px] ${CREAM}`}>{title}</h1>
-              {!ownTitle && <p className={`mt-2 text-[14px] leading-[20px] ${DIM}`}>{contextLine(chapter, flipTitle)}</p>}
-              <div className="relative mx-14 mt-20 h-7">
-                <Scrubber className="absolute top-1/2 left-0 -translate-y-1/2" shown={shown} duration={duration} elapsed={elapsed} seek={seek} valueText={`${clock(shown)} of ${clock(duration)}`} />
+              <h1 className="sr-only">Chapter {chapter}: {practice.name}, {minutes} minutes</h1>
+              <Line t={clock.t} total={clock.total} seek={clock.seek} label={left} />
+              <p data-v18-left="" className={`text-center text-[14px] leading-[20px] ${DIM}`}>{started ? left : `${minutes} min`}</p>
+              {/* Always the same height, so pausing does not move the light. */}
+              <div className="mt-12 flex min-h-[104px] flex-col items-center justify-end gap-4">
+                {!playing && started && (
+                  <>
+                    <button type="button" data-v18-carry-on="" onClick={toggle} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Carry on</button>
+                    <button type="button" data-v18-finish="" onClick={land} className={`u-press min-h-[44px] px-16 text-[15px] ${CREAM}`}>End here</button>
+                  </>
+                )}
               </div>
-              <div className={`mt-10 flex justify-between text-[14px] leading-[20px] tabular-nums ${DIM}`}>
-                <span>{clock(shown)}</span>
-                <span>{clock(remaining)} left</span>
-              </div>
-              {paused && (
-                <div className="v18-in mt-16 flex flex-col items-center gap-4">
-                  <button type="button" data-v18-finish="" onClick={finish} className="u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{own ? 'Finish and say how it felt' : 'Finish'}</button>
-                  <button type="button" onClick={leave} className={`u-press min-h-[44px] px-16 text-[14px] ${DIM}`}>Leave without finishing</button>
-                </div>
-              )}
             </section>
           </>
         )}
 
-        {stage === 'feel' && <FeelV18 mood={mood} onMood={setMood} onSave={save} onSkip={() => navigate('/home')} />}
+        {stage === 'feel' && <FeelV18 mood={mood} onMood={setMood} onSave={save} onSkip={skip} />}
 
-        {stage === 'after' && saved && journey.flip && journey.progress && (
+        {stage === 'asleep' && (
+          <button type="button" data-v18-asleep="" onClick={() => setStage('feel')} className={`flex flex-1 flex-col items-center justify-center gap-24 text-center ${DIM}`}>
+            <SunV18 size={96} mood="rest" still />
+            <span className="text-[17px] leading-[26px]">Sleep well. I will ask another time.</span>
+          </button>
+        )}
+
+        {stage === 'after' && (
           <div data-v18-after="" className="flex flex-1 flex-col text-center">
             <div className="flex flex-1 flex-col items-center justify-center">
               <SunV18 size={148} mood="rest" />
-              <p className={`v18-in mt-16 text-[14px] leading-[20px] ${DIM}`}>Chapter {saved.chapter} is done · you felt {FEEL_WORDS[saved.mood - 1].toLowerCase()}</p>
-              <Words as="h1" text={afterWords(saved.mood).title} className={`mt-8 block text-[30px] font-light leading-[37px] tracking-[-0.02em] ${CREAM}`} />
-              <p className={`v18-in mt-10 max-w-[30ch] text-[16px] leading-[24px] ${DIM}`} style={{ '--d': 420 } as React.CSSProperties}>{afterWords(saved.mood).line}</p>
-              {journey.progress.next && (
-                <div className="v18-in mt-24 w-full rounded-24 bg-white/8 px-18 py-14 text-left" style={{ '--d': 620 } as React.CSSProperties}>
-                  <p className={`text-[14px] leading-[20px] ${DIM}`}>On the way to <span className={`font-medium ${CREAM}`}>{journey.progress.next.milestone.name}</span></p>
-                  <div className="mt-10 h-8 overflow-hidden rounded-full bg-white/12" role="img" aria-label={`${journey.progress.next.remaining} to go`}>
-                    <div className="v18-fill" style={{ '--from': stretch(journey.milestones, journey.progress).from, '--to': stretch(journey.milestones, journey.progress).to } as React.CSSProperties} />
-                  </div>
-                  <p className={`mt-8 text-[14px] leading-[20px] ${DIM}`}>{cap(journey.progress.next.remaining)}.</p>
+              <p className={`v18-in mt-16 text-[14px] leading-[20px] ${DIM}`}>Chapter {chapter} is done{saved ? ` · you felt ${FEEL_WORDS[saved - 1].toLowerCase()}` : ''}</p>
+              <Words as="h1" text={words.title} className={`mt-8 block text-[30px] font-light leading-[37px] tracking-[-0.02em] ${CREAM}`} />
+              <p className={`v18-in mt-10 max-w-[30ch] text-[16px] leading-[24px] ${DIM}`} style={{ '--d': 420 } as React.CSSProperties}>{words.line}</p>
+              {(light || next) && (
+                <div data-v18-light={light?.id} className="v18-in mt-24 w-full rounded-24 bg-white/8 px-18 py-14 text-left" style={{ '--d': 620 } as React.CSSProperties}>
+                  {light && (
+                    <p className="flex items-center gap-10 text-[16px] leading-[24px]"><span className="v18-gem shrink-0" data-s="done" aria-hidden="true">{light.n}</span><span><span className={`font-medium ${CREAM}`}>A light came on: {light.name}.</span> <span className={DIM}>{light.changed}</span></span></p>
+                  )}
+                  {next && !light && journey.progress && (
+                    <>
+                      <p className={`text-[14px] leading-[20px] ${DIM}`}>On the way to <span className={`font-medium ${CREAM}`}>{next.milestone.name}</span></p>
+                      <div className="mt-10 h-8 overflow-hidden rounded-full bg-white/12" role="img" aria-label={`${next.remaining} to go`}>
+                        <div className="v18-fill" style={{ '--from': stretch(journey.milestones, journey.progress).from, '--to': stretch(journey.milestones, journey.progress).to } as React.CSSProperties} />
+                      </div>
+                    </>
+                  )}
+                  {next && <p className={`mt-8 text-[14px] leading-[20px] ${DIM}`}>{light ? `Next: ${next.remaining}` : cap(next.remaining)}.</p>}
                 </div>
               )}
             </div>
-            <button type="button" data-v18-rest="" onClick={() => navigate('/home')} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
-            <div className={`mt-4 flex items-center justify-center gap-20 text-[14px] ${DIM}`}>
-              <button type="button" onClick={() => navigate(chatPath, { state: { ask: `${finishedAsk} I felt ${FEEL_WORDS[saved.mood - 1].toLowerCase()} after.` } })} className="u-press min-h-[44px]">Talk it through</button>
-              {saved.mood <= 2 && <Link to="/help-now" className="u-tap inline-flex min-h-[44px] items-center underline underline-offset-4">Need someone now?</Link>}
-            </div>
-            <JourneyMomentV15 j={journey} />
+            {saved > 0 && saved <= 2 && <Link to="/help-now" className={`mx-auto mb-8 inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-4 ${CREAM}`}>Need someone now?</Link>}
+            <button type="button" data-v18-rest="" onClick={home} className="u-press h-56 w-full shrink-0 rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">{restLabel(hour)}</button>
           </div>
         )}
       </div>
+      {askOpen && <Ask chip={contextChip(chapter, minutes * 60)} title={`Chapter ${chapter}, ${practice.name.toLowerCase()}`} chat={`/chat/${flip.slug}`} onClose={closeAsk} />}
+    </div>
+  )
+}
 
+/** The ask sheet; what is typed is read for risk before it goes anywhere. */
+function Ask({ chip, title, chat, onClose }: { chip: string; title: string; chat: string; onClose: () => void }) {
+  const navigate = useNavigate()
+  const { stop } = useAudioPlayer()
+  return (
+    <PlayerAskSheetV15
+      chip={chip}
+      onClose={onClose}
+      onSend={(message) => {
+        if (needsHelp(message)) {
+          markRisk()
+          stop()
+          return navigate('/help-now', { state: { heard: true } })
+        }
+        navigate(chat, { state: { ask: askWithContext(message, chip, title) } })
+      }}
+      onVoice={() => navigate(chat, { state: { startVoice: true } })}
+    />
+  )
+}
+
+/** Anything else from the library: a recording, played once, with a clear end and two ways on. */
+function RecordingV18() {
+  const { slug } = useParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const session = findSession(slug)!
+  const version = findVersion(session, params.get('v'))
+  const named = (location.state as { as?: Named } | null)?.as
+  const { playing, elapsed, duration, load, toggle, stop, fadeOut, seek } = useAudioPlayer()
+  const [ended, setEnded] = useState(false)
+  const [askOpen, setAskOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const closeAsk = useCallback(() => setAskOpen(false), [])
+  const title = named?.title ?? version?.title ?? session.title
+  const author = named?.author ?? session.author
+  useEffect(() => {
+    load({ slug: version ? `${session.slug}#${version.id}` : named ? `${session.slug}#draft` : session.slug, href: `${location.pathname}${location.search}`, title, author, photo: version?.photo ?? session.photo, gradient: version?.gradient ?? session.gradient })
+  }, [session, version, named, load, location.pathname, location.search, title, author])
+  // The element loops for the other players; here the end is the end.
+  const over = playing && duration > 1 && elapsed >= duration - 0.6
+  const latest = useRef(fadeOut)
+  useEffect(() => {
+    latest.current = fadeOut
+  })
+  useEffect(() => {
+    if (!over) return
+    latest.current(500)
+    // oxlint-disable-next-line react/set-state-in-effect -- the audio element's clock is the external system
+    setEnded(true)
+  }, [over])
+  const shown = ended ? duration : Math.min(elapsed, duration)
+  const again = () => {
+    setEnded(false)
+    seek(0)
+    toggle()
+  }
+  const home = () => {
+    stop()
+    navigate(-1)
+  }
+  return (
+    <div data-v18-player={ended ? 'ended' : playing ? 'playing' : 'paused'} className={`v18-dusk relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
+      <PageMeta title={session.title} description={session.description} />
+      <div className="mx-auto flex h-full w-full max-w-[402px] flex-col px-24 lg:max-w-[520px]" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
+        <header className="flex items-center gap-8 py-12">
+          <button type="button" aria-label="Close" onClick={home} className={quiet}><X size={20} /></button>
+          <span className="flex-1" />
+          <SoundSwitchV18 dark />
+          <div className="relative">
+            <button type="button" aria-label="More" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={quiet}><MoreHorizontal size={20} /></button>
+            {moreOpen && (
+              <div role="menu" className="v18-in absolute right-0 top-52 z-10 flex w-[200px] flex-col overflow-hidden rounded-16 bg-[#FFFDF8] py-4 text-[16px] text-[#331B04] shadow-lg">
+                <button type="button" role="menuitem" onClick={() => navigate(`/session/${session.slug}`)} className="min-h-[48px] px-16 text-left">Session details</button>
+                <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setAskOpen(true))} className="min-h-[48px] px-16 text-left">Ask Aurelia</button>
+                <button type="button" role="menuitem" onClick={() => (setMoreOpen(false), setShareOpen(true))} className="min-h-[48px] px-16 text-left">Share</button>
+              </div>
+            )}
+          </div>
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center text-center">
+          <SunV18 size={236} still={!playing} mood={playing ? 'full' : 'rest'} label={playing ? 'Pause' : ended ? 'Play again' : 'Play'} onPress={ended ? again : toggle}>
+            {playing ? <Pause size={30} fill="currentColor" strokeWidth={0} /> : <Play size={34} fill="currentColor" strokeWidth={0} style={{ marginLeft: 5 }} />}
+          </SunV18>
+          <h1 className={`mt-24 text-[24px] font-light leading-[32px] ${CREAM}`}>{ended ? 'That was it' : title}</h1>
+          <p className={`mt-4 text-[14px] leading-[20px] ${DIM}`}>{ended ? title : author}</p>
+        </div>
+        <Line t={shown} total={duration} seek={(s) => (setEnded(false), seek(s))} label={leftWords(duration - shown)} />
+        <div className="mt-12 flex min-h-[104px] flex-col items-center justify-end gap-4">
+          {ended && (
+            <>
+              <button type="button" data-v18-back="" onClick={home} className="v18-in u-press h-56 w-full rounded-full bg-[#FFF6E6] text-[17px] font-semibold text-[#331B04]">Done</button>
+              <button type="button" onClick={again} className={`u-press min-h-[44px] px-16 text-[15px] ${CREAM}`}>Play again</button>
+            </>
+          )}
+        </div>
+      </div>
       {shareOpen && <ShareSheet title={session.title} url={window.location.href} onClose={() => setShareOpen(false)} />}
-      {askOpen && (
-        <PlayerAskSheetV15 chip={chip} onClose={closeAsk} onSend={(message) => navigate(chatPath, { state: { ask: askWithContext(message, chip, title) } })} onVoice={() => navigate(chatPath, { state: { startVoice: true } })} />
-      )}
+      {askOpen && <Ask chip={contextChip(1, duration)} title={title} chat={`/chat/${session.slug}`} onClose={closeAsk} />}
     </div>
   )
 }

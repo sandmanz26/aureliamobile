@@ -150,9 +150,9 @@ purpose.
 
 - **Sound has not been heard on a real phone.** The rules are tested as numbers; loudness and character on a small
   speaker need a person's ear.
-- **A skipped check-in does not count the chapter.** "Rather not say" is honest, but the plan counts chapters from
+- ~~A skipped check-in does not count the chapter.~~ Fixed in J498 (§9). It was: "Rather not say" is honest, but the plan counts chapters from
   check-ins (version 15's data model), so that chapter is not counted. Needs a decision.
-- **A chapter does not end on its own.** The stand-in recordings loop, so the check-in opens from Finish (shown when paused), as in version 15. When real chapters have an end, the check-in should open by itself.
+- ~~A chapter does not end on its own.~~ Fixed in J498 (§9).
 - **"Talk it through" opens the chat**, and the chat may ask how it felt again. The chat is version 15's.
 - **Today in the "felt the same lately" state** is about 60px taller than one screen (a two-line title).
 - **Dusk is dark.** The brand is light only; a dim player was judged right for a screen used in bed, as in version 17.
@@ -165,3 +165,47 @@ purpose.
 `npm run check` groups, the build, and the built app driven at 402px and 1440px: Today in five coach states (tonight, nights away, felt the same, nights in a row, nothing started), the guided
 minute, Start to Begin, the player to a saved check-in and back to Today, a milestone, Journey. See the request file
 (`docs/requests/J489-design-v18.md`) for what was run and what was not.
+
+## 9 · The second audit (J498, 24 December): a chapter that ends
+
+**What happened.** The product owner opened a chapter on staging and it never ended. This was known when version 18 was
+handed over: §7 said "a chapter does not end on its own" and it was shipped anyway. That was the wrong call. An app whose
+one action has no end is not a weak point to list; it is broken. The first walk had also stopped at a paused player, so
+it never met the problem as a person does.
+
+**What a chapter was:** a 20-second recording on a loop, called "10 min". **What it is now:** a guided practice, line by
+line, exactly as long as the minutes chosen (`src/v18/practice.ts`; eight practices from brain v4, no breath holds).
+
+This time the whole journey was walked in the built app at 402px, over a week with a moved clock: Welcome, Today, Start,
+a chapter to its own end, a heavy answer, the next day, half-way and back, a declined answer, falling asleep, missed
+days, a crisis line in three places, a library recording to its end, offline, reduced motion, reload, back, desktop.
+
+| # | Found | Before | Now |
+| --- | --- | --- | --- |
+| R15 | A chapter never ended | 20 seconds on a loop | Ends on time, fades over four seconds, asks how they feel |
+| R16 | Two taps to play | Play on Today, then Play again in the player | One tap; the chat's Begin too |
+| R17 | "Not up to it tonight?" | Opened a chat that offered nothing lighter | Shorter · 3 min, which plays |
+| R18 | Closing half-way lost the chapter | Start again | Carry on, with the minutes left (12 hours) |
+| R19 | "Rather not say" and falling asleep | The chapter did not count | It counts; the screen goes dark; asked once, the next day |
+| R20 | Two hard nights | "Why tonight matters", as after a good one | Said first, three minutes, someone to talk to |
+| R21 | A crisis line | "I will build your first session around it" | Help first, no session, no chapter that day; the chat's own card too |
+| R22 | Health | Never asked | One question; asthma, heart or pregnancy rule out paced breathing; no answer, only what suits everyone |
+| R23 | Welcome asked what Start asks, and promised "sound, visuals and voice, built for that moment" | Four steps, then two more | Straight to Today; says only what happens |
+| R24 | "First calm night" after "Heavy" | Contradicted them, compared them ("most people never do") | "First chapter. You began." Insights use the words they tapped |
+| R25 | "Tonight" said at nine in the morning | On Today and the road | No time words |
+| R26 | A finished chapter's player floated over Today's ask field | Covered it | Gone; Today is the place to carry on |
+| R27 | The words said "out" while the light breathed in | – (found in this build) | The words stay still; a small In / Out follows the light |
+| R28 | Pausing moved the light | The buttons pushed it up | Their space is always there |
+| R29 | A library recording | Looped for ever too | Plays once: Done, or Play again |
+
+**Still weak**
+- The bed under the words is a 20-second loop. Ten minutes of it has not been listened to by anyone.
+- The words are on screen; with closed eyes the only guide is the phone's own voice, off by default and robotic. A real
+  recorded voice is what this needs.
+- The practices were written from brain v4's steps by us. No teacher or clinician has read them.
+- The safety net is brain v4's screen: it missed 16 of 111 held-out crisis lines. The help page asks nothing back.
+- "Rather not say" to the health question cannot be changed later: there is no setting for it yet.
+- A locked phone: the clock catches up when it wakes, so the end fades late. Not tried on a real phone.
+- Reload signs out and opens the signed-out home; the plan is still there after signing in. Needs the backend.
+- On the player the offline banner covers a header button for a moment. The help page lights the Me tab.
+- **Production has neither the safety net nor the health question.** It needs an explicit request.

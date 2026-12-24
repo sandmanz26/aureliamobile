@@ -36,6 +36,8 @@ interface AudioValue {
   playTrack: (track: Track) => void
   toggle: () => void
   stop: () => void
+  /** Quieten over `ms`, then pause: a sound that ends beside a sleeping person must not cut off (v18, J498). */
+  fadeOut: (ms?: number) => void
   /**
    * Move the playhead. Clamped here rather than at every call site, so a skip
    * button can hand it `elapsed + 15` past the end without checking.
@@ -86,6 +88,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(readMuted)
   const audio = useRef<HTMLAudioElement>(null)
   const raf = useRef<number | null>(null)
+  const fade = useRef<number | undefined>(undefined)
   const activeSrc = track ? (track.audioSrc ?? resolveDummyAudioSrc(track.slug, track.title)) : BED
 
   const load = useCallback((next: Track) => {
@@ -99,9 +102,16 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  /** A fade still running must not pause what starts next. */
+  const endFade = () => {
+    window.clearInterval(fade.current)
+    if (audio.current) audio.current.volume = VOLUME
+  }
+
   const toggle = useCallback(() => {
     const element = audio.current
     if (!element) return
+    endFade()
     if (!element.paused) {
       element.pause()
       setPlaying(false)
@@ -124,6 +134,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     (next: Track) => {
       const element = audio.current
       if (!element) return
+      endFade()
       const isSame = track?.slug === next.slug
       if (isSame && !element.paused) {
         element.pause()
@@ -156,6 +167,7 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   )
 
   const stop = useCallback(() => {
+    endFade()
     const element = audio.current
     if (element) {
       element.pause()
@@ -164,6 +176,23 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     setPlaying(false)
     setElapsed(0)
     setTrack(null)
+  }, [])
+
+  const fadeOut = useCallback((ms = 3000) => {
+    const element = audio.current
+    if (!element || element.paused) return setPlaying(false)
+    window.clearInterval(fade.current)
+    const from = element.volume
+    const started = Date.now()
+    setPlaying(false)
+    fade.current = window.setInterval(() => {
+      const p = Math.min(1, (Date.now() - started) / ms)
+      element.volume = from * (1 - p)
+      if (p < 1) return
+      window.clearInterval(fade.current)
+      element.pause()
+      element.volume = VOLUME
+    }, 60)
   }, [])
 
   const seek = useCallback(
@@ -218,8 +247,8 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
   }, [playing])
 
   const value = useMemo<AudioValue>(
-    () => ({ track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, seek, toggleMuted }),
-    [track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, seek, toggleMuted],
+    () => ({ track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, fadeOut, seek, toggleMuted }),
+    [track, playing, elapsed, duration, muted, load, playTrack, toggle, stop, fadeOut, seek, toggleMuted],
   )
 
   return (
@@ -238,6 +267,9 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
     </AudioPlayerContext.Provider>
   )
 }
+
+/** For a hook that may run where there is no player (null there). */
+export const useAudioPlayerIfAny = () => useContext(AudioPlayerContext)
 
 export function useAudioPlayer() {
   const context = useContext(AudioPlayerContext)

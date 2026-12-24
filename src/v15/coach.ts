@@ -18,7 +18,7 @@ export interface CoachMoment {
   title: string
   line: string
   /** The one thing to do: play tonight's chapter, open a chat with `ask`, start the kickstart, or look at the path. */
-  action: { label: string; to: 'play' | 'chat' | 'start' | 'path' }
+  action: { label: string; to: 'play' | 'chat' | 'start' | 'path' | 'help' }
   /** For `chat`: the request, already written for them (sent only when they press send). */
   ask?: string
 }

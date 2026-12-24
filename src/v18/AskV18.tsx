@@ -1,7 +1,9 @@
 import { ArrowUp } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { needsHelp } from './safety'
 import { play } from './sound'
+import { markRisk } from './store'
 import './v18.css'
 
 /**
@@ -14,6 +16,11 @@ export function AskV18({ placeholder }: { placeholder: string }) {
   const send = (e: FormEvent) => {
     e.preventDefault()
     if (!text.trim()) return
+    // Read for risk before anything answers it: help first, no session (audit J494, F1).
+    if (needsHelp(text)) {
+      markRisk()
+      return navigate('/help-now', { state: { heard: true } })
+    }
     play('step')
     navigate('/chat', { state: { ask: text.trim() } })
   }

@@ -1,9 +1,8 @@
-import { ChevronRight, HeartPulse, Moon, Play, Sun, Volume2, VolumeX, Wind, type LucideIcon } from 'lucide-react'
+import { ChevronRight, HeartPulse, Phone, Moon, Play, Sun, Volume2, VolumeX, Wind, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
-import { buildChatStateUrl } from '../v13/chatParams'
 import { JourneyMomentV15 } from '../v15/JourneyV15'
 import { KICK_FLIPS, flipName } from '../v15/kickstart'
 import { applySampleFromSearch, logEvent } from '../v15/store'
@@ -13,7 +12,11 @@ import { AskV18 } from './AskV18'
 import { RoadV18 } from './RoadV18'
 import { BREATH, feel, hush, play, setSound, useSoundOn } from './sound'
 import { MotesV18, SunV18, Words } from './SunV18'
-import { BREATHS, LIGHTER_ASK, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
+import { useAudioPlayer } from '../audio/AudioPlayerContext'
+import { LIGHT_MINUTES, canPace, leftWords, practiceFor, twoHard, PRACTICES } from './practice'
+import { answerPlay, dropQuestion, openQuestion, readHealth, readOpen, riskToday } from './store'
+import { BREATHS, FEEL_WORDS, afterBreath, breathWord, greeting, sunMood, timeOfDay } from './today'
+import { useBeginChapter } from './useChapter'
 
 /**
  * Design v18: Today, the home for a signed-in person (docs/design/v18-ux-audit.md).
@@ -102,11 +105,43 @@ export default function TodayV18() {
     logEvent('coach.shown', { c: j.coach.kind, at: 'create' })
   }, [j.coach.kind])
   const n = flip ? Math.min((j.progress?.done ?? 0) + 1, flip.shape.chapters) : 0
-  const playTonight = j.coach.action.to === 'play'
+  // The day something they typed read as risk, talking to someone comes first and no chapter is offered (J498).
+  const risk = riskToday()
+  const playTonight = j.coach.action.to === 'play' && !risk
+  const begin = useBeginChapter()
+  const { track, stop } = useAudioPlayer()
+  // Coming back from a chapter (the back button) leaves its sound behind; Today is quiet.
+  const [arrivedWithSound] = useState(() => track?.slug.includes('#ch') ?? false)
+  useEffect(() => {
+    if (arrivedWithSound) stop()
+  }, [arrivedWithSound, stop])
+  const [health] = useState(readHealth)
+  const gentle = !!flip && twoHard(j.checkIns)
+  const minutes = gentle ? LIGHT_MINUTES : (j.record?.minutes ?? 10)
+  const half = flip && playTonight ? readOpen(flip.slug, n) : null
+  const practice = half ? PRACTICES[half.practice] : flip ? practiceFor(flip.id, n - 1, health, gentle) : null
   const go = () => {
-    logEvent('coach.tap', { c: j.coach.kind, at: 'create' })
+    logEvent('coach.tap', { c: risk ? 'risk' : j.coach.kind, at: 'create' })
+    if (risk) return navigate('/help-now')
     feel(playTonight ? 'begin' : 'step', 12)
+    if (playTonight && flip) return begin(flip, n, `coach.${j.coach.kind}`, half?.minutes === LIGHT_MINUTES ? { minutes: LIGHT_MINUTES } : {})
     act(j.coach)
+  }
+  const shorter = () => {
+    if (!flip) return
+    feel('begin', 12)
+    begin(flip, n, 'today.short', { minutes: LIGHT_MINUTES })
+  }
+  const label = half ? 'Carry on' : playTonight ? 'Begin' : j.coach.action.label
+  const [question, setQuestion] = useState(openQuestion)
+  const answer = (mood: number) => {
+    if (!question) return
+    if (mood) {
+      answerPlay(question.at, mood)
+      feel(`feel${mood as 1 | 2 | 3 | 4 | 5}`)
+    } else dropQuestion(question.at)
+    setQuestion(null)
+    j.refresh()
   }
   const breathing = breath.phase !== null
 
@@ -132,24 +167,36 @@ export default function TodayV18() {
               </>
             ) : (
               <>
-                <p className={`v18-in text-[14px] leading-[20px] ${SOFT}`}>{greeting(hour)} · {j.coach.eyebrow}</p>
+                <p className={`v18-in text-[14px] leading-[20px] ${SOFT}`}>{risk ? greeting(hour) : `${greeting(hour)} · ${j.coach.eyebrow}`}</p>
                 <Words as="h1" id="v18-title" text={j.coach.title} className={`mt-8 block text-[32px] font-light leading-[39px] tracking-[-0.02em] ${INK}`} />
                 <p className={`v18-in mt-12 max-w-[34ch] text-[17px] leading-[26px] ${SOFT}`} style={{ '--d': 420 } as React.CSSProperties}>{breathed || j.coach.line}</p>
               </>
             )}
           </section>
 
+          {question && !breathing && !risk && (
+            <section data-v18-question="" aria-label="Your last chapter" className="v18-card v18-in mt-16 rounded-24 px-16 pb-8 pt-14">
+              <p className={`text-[16px] leading-[24px] ${INK}`}>Your last chapter ended quietly. How did it leave you?</p>
+              <div className="mt-10 grid grid-cols-5 gap-4">
+                {FEEL_WORDS.map((w, i) => (
+                  <button key={w} type="button" onClick={() => answer(i + 1)} className={`u-press min-h-[48px] rounded-12 bg-[#FFF3D6] px-2 text-[13px] leading-[16px] ${INK}`}>{w}</button>
+                ))}
+              </div>
+              <button type="button" onClick={() => answer(0)} className={`u-press mx-auto flex min-h-[44px] items-center px-16 text-[14px] ${SOFT}`}>Skip</button>
+            </section>
+          )}
+
           <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
             <SunV18
               size={breathing ? 208 : 184}
-              mood={sunMood(j.coach.kind)}
+              mood={risk ? 'soft' : sunMood(j.coach.kind)}
               breath={breath.phase}
-              orbit={j.coach.kind === 'streak' ? (j.progress?.currentStreak ?? 0) : 0}
+              orbit={!risk && j.coach.kind === 'streak' ? (j.progress?.currentStreak ?? 0) : 0}
               data-v18-primary={playTonight ? 'play' : 'next'}
-              label={breathing ? 'Stop the breathing' : playTonight ? `${j.coach.action.label}, chapter ${n} of ${flip.shape.chapters}` : j.coach.action.label}
+              label={breathing ? 'Stop the breathing' : playTonight ? `${label}, chapter ${n} of ${flip.shape.chapters}, ${practice?.name}` : label}
               onPress={breathing ? () => breath.stop() : go}
             >
-              {!breathing && (playTonight ? <Play size={30} fill="currentColor" strokeWidth={0} style={{ marginLeft: 4 }} /> : <ChevronRight size={32} />)}
+              {!breathing && (playTonight ? <Play size={30} fill="currentColor" strokeWidth={0} style={{ marginLeft: 4 }} /> : risk ? <Phone size={28} /> : <ChevronRight size={32} />)}
             </SunV18>
             {breathing ? (
               <>
@@ -162,10 +209,10 @@ export default function TodayV18() {
               </>
             ) : (
               <>
-                <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{j.coach.action.label}</p>
-                <p className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight ? `Chapter ${n} of ${flip.shape.chapters} · ${j.record?.minutes ?? 10} min` : flipName(flip)}</p>
+                <p className={`mt-16 text-[20px] font-medium leading-[26px] ${INK}`}>{label}</p>
+                <p data-v18-tonight="" className={`mt-2 text-[14px] leading-[20px] ${SOFT}`}>{playTonight && practice ? `${practice.name} · ${half ? leftWords(half.minutes * 60 - half.t).toLowerCase() : `${minutes} min`}` : risk ? 'A real person, now' : flipName(flip)}</p>
                 <div className="mt-12 flex items-center justify-center gap-8">
-                  <button
+                  {canPace(health) && <button
                     type="button"
                     data-v18-breathe=""
                     onClick={() => {
@@ -176,9 +223,9 @@ export default function TodayV18() {
                   >
                     <Wind size={16} aria-hidden="true" className="text-[#C98A00]" />
                     {playTonight ? 'Breathe first · 1 min' : 'Breathe · 1 min'}
-                  </button>
-                  {playTonight && (
-                    <Link to={buildChatStateUrl({ state: 'empty', from: 'coach', ask: LIGHTER_ASK })} data-v18-lighter="" className={`u-tap inline-flex min-h-[44px] items-center whitespace-nowrap px-8 text-[14px] ${SOFT}`}>Not up to it tonight?</Link>
+                  </button>}
+                  {playTonight && !half && minutes > LIGHT_MINUTES && (
+                    <button type="button" data-v18-lighter="" onClick={shorter} className={`u-press inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-10 text-[15px] ${SOFT}`}>Shorter · {LIGHT_MINUTES} min</button>
                   )}
                 </div>
               </>
@@ -187,7 +234,7 @@ export default function TodayV18() {
 
           {!breathing && j.progress && (
             <>
-              <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />
+              {!risk && <RoadV18 shape={flip.shape} milestones={j.milestones} progress={j.progress} onOpen={() => navigate('/wellness', { state: { tab: 'Path' } })} />}
               <AskV18 placeholder="Ask Aurelia anything" />
             </>
           )}

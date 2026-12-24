@@ -12,7 +12,8 @@ import { useAudioPlayer } from '../audio/AudioPlayerContext'
 /** The running session, floating over every screen that does not already show it. */
 export function FloatingPlayer({ pathname }: { pathname: string }) {
   const { track } = useAudioPlayer()
-  const shown = !!track && !pathname.startsWith('/chat')
+  // A v18 plan chapter (`#ch`) has its own place to carry on: Today. It never floats over a page (J498).
+  const shown = !!track && !pathname.startsWith('/chat') && !track.slug.includes('#ch')
   // Bottom bars (New Session, Play, …) move up above the card while it shows.
   useEffect(() => {
     if (!shown) return
