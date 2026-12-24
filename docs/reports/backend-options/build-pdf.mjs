@@ -1,110 +1,75 @@
-// Builds aurelia-backend-options.pdf (A4 landscape). Every number comes from variables.json through model.mjs.
+// Builds aurelia-backend-options.pdf (A4 landscape), in euro. Every number comes from variables.json through model.mjs.
 //   node docs/reports/backend-options/build-pdf.mjs [--png <folder>]
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { M, rows, data } from './model.mjs'
+import { data, o, rows, v } from './model.mjs'
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../../..')
 const b64 = (p) => readFileSync(p).toString('base64')
 const font = b64(resolve(root, 'public/fonts/mulish-variable.woff2')), mark = b64(resolve(root, 'src/assets/aurelia-mark.png'))
-const { low: L, mid: D, high: H } = M
-const usd = (x) => '$' + Math.round(x).toLocaleString('en-US')
-const r2 = (x) => '$' + x.toFixed(2)
-const idr = (x) => { const m = (x * D.v.idr) / 1e6; return `Rp ${m >= 10 ? Math.round(m) : m.toFixed(1)} million` }
-const range = (id) => `${usd(L.o[id])} to ${usd(H.o[id])}`
-const wk = (id) => `${L.o[id]} to ${H.o[id]}`
-const TOTAL = 8
-const FOOT = 'Prices read on 24 December 2026. “Low, middle, high” are three complete cases; the big number is the middle one. Change any input in the workbook.'
-const page = (n, title, lead, body, foot = FOOT) => `<section><header><img src="data:image/png;base64,${mark}" alt=""><h1>${title}</h1><span class="pn">${n} / ${TOTAL}</span></header><p class="lead">${lead}</p><main>${body}</main><footer>${foot}</footer></section>`
+const eur = (x) => '€' + Math.round(x).toLocaleString('en-US')
+const weeks = (x) => `about ${x < 5 ? Math.round(x * 2) / 2 : Math.round(x)}`
+const TOTAL = 6
+const page = (n, title, lead, body, foot = 'Prices read on 24 December 2026 and turned into euro. Every number can be changed in the workbook.') => `<section><header><img src="data:image/png;base64,${mark}" alt=""><h1>${title}</h1><span class="pn">${n} / ${TOTAL}</span></header><p class="lead">${lead}</p><main>${body}</main><footer>${foot}</footer></section>`
+const hire = v.hours * (1 + v.buffer)
 
-/* 1 answer */
-const p1 = page(1, 'How should we build the backend?', 'Option A: hire a backend developer for 200 hours. Option B: our mini backend, built by an AI agent.',
-  `<div class="answer"><b>Our advice: option B, plus ${D.v.review} hours of a real backend developer to check it.</b><span>The agent builds. A person checks security and data before anyone real uses it. Clinical and legal review are needed either way.</span></div>
-  <table class="big"><thead><tr><th></th><th>A · Hire a developer</th><th class="on">B · Mini backend + checker</th></tr></thead><tbody>
-  <tr><th>Price to build it</th><td><b>${usd(D.o.a_one)}</b><small>${range('a_one')}</small></td><td class="on"><b>${usd(D.o.b_one)}</b><small>${range('b_one')}</small></td></tr>
-  <tr><th>Time until real people can use it</th><td><b>${D.o.a_weeks} weeks</b><small>${wk('a_weeks')}</small></td><td class="on"><b>${D.o.b_weeks} weeks</b><small>${wk('b_weeks')}</small></td></tr>
-  <tr><th>Main risk</th><td><b>One person knows it all</b><small>and the money is spent before we learn</small></td><td class="on"><b>AI-written code, not yet online</b><small>so it must be checked by a person</small></td></tr>
-  <tr><th>What we learn before the retreat</th><td><b>Less, later</b><small>a trial only after the build</small></td><td class="on"><b>More, sooner</b><small>a trial about ${D.o.a_weeks - D.o.b_weeks} weeks earlier</small></td></tr></tbody></table>
-  <p class="note"><b>Please read with care:</b> this was written by the AI agent that would do the work in option B. The biggest unknown is the hourly rate. Below about <b>${r2(D.o.breakeven)}</b> an hour, hiring is the cheaper choice.</p>`)
+const p1 = page(1, 'The backend for our user test: hire, or do it ourselves?', `The test: ${v.people} invited people at the retreat, for ${v.days} days.`,
+  `<div class="vs"><div class="card"><h2>A · Hire a developer</h2><b class="huge">${eur(o.a)}</b><span>${weeks(o.aw)} weeks</span></div><div class="card on"><h2>B · Our mini backend</h2><b class="huge">${eur(o.b)}</b><span>${weeks(o.bw)} weeks</span></div></div>
+  <div class="answer gap"><b>Our advice: B for the user test.</b><span>It costs ${eur(o.diff)} less and we learn about ${Math.round(o.aw - o.bw)} weeks sooner. Hire a developer later, when the test shows what to build.</span></div>
+  <table class="big gap"><thead><tr><th></th><th>A · Hire</th><th class="on">B · Mini backend</th></tr></thead><tbody>
+  <tr><th>Price</th><td>${v.hours} hours + buffer + Claude, Higgsfield, Vercel</td><td class="on">Claude, Higgsfield, Vercel</td></tr>
+  <tr><th>Time</th><td>${hire} working hours</td><td class="on">Built with an AI agent, tested by us</td></tr>
+  <tr><th>Risk</th><td>We pay before we learn</td><td class="on">AI-written code, so we test it well</td></tr>
+  <tr><th>What we learn</th><td>The same, later</td><td class="on">The same, sooner</td></tr></tbody></table>`,
+  'B has not been built yet: the rules, database design and tests exist; the server and the AI connection do not. This was written with the AI agent that would build B.')
 
-/* 2 price */
-const seg = (o, parts, max) => `<div class="bar">${parts.map(([id, cls]) => `<i class="${cls}" style="width:${(o[id] / max) * 100}%"></i>`).join('')}</div>`
-const max = D.o.a_total
-const lines = (arr) => arr.map(([k, a, cls]) => `<tr><td><i class="dot ${cls}"></i>${k}</td><td>${usd(a)}</td></tr>`).join('')
-const rates = [[5, 'local company pay'], [15, 'lowest for foreign clients'], [35, 'senior, Indonesia'], [68, 'senior, US']]
-const aAt = (r) => (D.v.hours * r + D.o.a_mgmt) * (1 + D.v.cont), bAt = (r) => (D.o.b_sub + D.o.b_mgmt + D.v.review * r) * (1 + D.v.cont)
-const p2 = page(2, 'Price', `Middle case: option B costs ${usd(D.o.saving)} (${idr(D.o.saving)}) less. The costs that both options share are the same in both bars.`,
-  `<div class="two">${[['A · Hire a developer', [['Developer, 200 hours × $35', D.o.a_build, 'c1'], [`Product owner time, ${D.v.a_po} hours`, D.o.a_mgmt, 'c2'], ['Extra for surprises, 20%', D.o.a_cont, 'c3']], D.o.a_one, D.o.a_total, [['a_build', 'c1'], ['a_mgmt', 'c2'], ['a_cont', 'c3'], ['shared', 'c4'], ['r_shared', 'c5']], ''],
-    ['B · Mini backend + checker', [[`Checker, ${D.v.review} hours × $35`, D.o.b_review, 'c1'], ['AI agent, 2 months', D.o.b_sub, 'c6'], [`Product owner time, ${D.v.b_po} hours`, D.o.b_mgmt, 'c2'], ['Extra for surprises, 20%', D.o.b_cont, 'c3']], D.o.b_one, D.o.b_total, [['b_review', 'c1'], ['b_sub', 'c6'], ['b_mgmt', 'c2'], ['b_cont', 'c3'], ['shared', 'c4'], ['r_shared', 'c5']], 'on']]
-    .map(([t, l, one, tot, parts, on]) => `<div class="card ${on}"><h2>${t}</h2>${seg(D.o, parts, max)}<table class="sum">${lines(l)}<tr class="st"><td>Building it</td><td>${usd(one)}</td></tr>${lines([['Clinical, legal, security test (both)', D.o.shared, 'c4'], ['The retreat, shared recordings (both)', D.o.r_shared, 'c5']])}<tr class="tt"><td>Total to the end of the retreat</td><td>${usd(tot)}<small>${idr(tot)}</small></td></tr></table></div>`).join('')}</div>
-  <h2 class="gap">The hourly rate decides it (building it only)</h2>
-  <table class="rate"><tr><th>Developer, per hour</th>${rates.map(([r, t]) => `<td><b>$${r}</b><small>${t}</small></td>`).join('')}<td class="be"><b>${r2(D.o.breakeven)}</b><small>break-even</small></td></tr>
-  <tr><th>A · Hire</th>${rates.map(([r]) => `<td>${usd(aAt(r))}</td>`).join('')}<td class="be" rowspan="2">below this,<br>hiring is cheaper</td></tr><tr><th>B · Mini backend</th>${rates.map(([r]) => `<td>${usd(bAt(r))}</td>`).join('')}</tr></table>
-  <p class="note">After the retreat, option B is <b>not</b> cheaper to keep: about ${usd(D.o.b_month)} a month against ${usd(D.o.a_month)} for option A, because of the agent subscription.</p>`,
-  'Clinical, legal and security prices are our guesses: no quotes yet. They are the same on both sides, so they do not change the difference. ' + 'Prices of 24 December 2026.')
+const parts = [['build', 'Developer, 200 hours × €10', 'c1'], ['buf', 'Buffer for errors and changes, 25%', 'c4'], ['claude', 'Claude', 'c5'], ['higgs', 'Higgsfield', 'c6'], ['host', 'Vercel and database', 'c3']]
+const bill = (skip) => parts.filter(([k]) => !skip.includes(k)).map(([k, t, c]) => `<tr><td><i class="dot ${c}"></i>${t}</td><td>${eur(o[k])}</td></tr>`).join('')
+const bar = (skip) => `<div class="bar">${parts.filter(([k]) => !skip.includes(k)).map(([k, , c]) => `<i class="${c}" style="width:${(o[k] / o.a) * 100}%"></i>`).join('')}</div>`
+const p2 = page(2, 'Price', 'Claude, Higgsfield and Vercel cost the same in both. The difference is the developer.',
+  `<div class="two"><div class="card"><h2>A · Hire a developer</h2>${bar([])}<table class="sum lg">${bill([])}<tr class="tt"><td>Total</td><td>${eur(o.a)}</td></tr></table></div>
+  <div class="card on"><h2>B · Our mini backend</h2>${bar(['build', 'buf'])}<table class="sum lg">${bill(['build', 'buf'])}<tr class="tt"><td>Total</td><td>${eur(o.b)}</td></tr></table></div></div>
+  <div class="answer gap"><b>Difference: ${eur(o.diff)}</b><span>That is ${v.hours} hours plus a buffer of ${v.hours * v.buffer} hours, at €${v.rate} an hour.</span></div>
+  <p class="note"><b>Why a buffer?</b> No first version is perfect: missed errors, changes after the first test, small extra wishes. With no buffer at all, A is still ${eur(o.build + o.use)}.</p>`,
+  'Not counted in B: our own hours and the AI tool we build with. Prices without tax.')
 
-/* 3 time */
-const W = D.o.a_weeks, x = (w) => `${(w / W) * 100}%`
-const g = (rowsG) => rowsG.map(([t, from, len, cls]) => `<div class="gr"><span>${t}</span><div><i class="${cls}" style="left:${x(from)};width:${x(len)}">${len} ${len === 1 ? 'week' : 'weeks'}</i></div></div>`).join('')
-const v = D.v, aEnd = Math.max(v.hire + v.wa, v.ws), bEnd = Math.max(v.wb, v.ws)
-const p3 = page(3, 'Time', 'The agent builds fast. But accounts, clinical review and legal review need people, and nobody can speed those up.',
-  `<div class="gantt"><div class="gh"><h2>A · Hire a developer</h2><b>${D.o.a_weeks} weeks</b><small>${wk('a_weeks')}</small></div>${g([['Find a developer', 0, v.hire, 'c3'], ['Build, 200 hours', v.hire, v.wa, 'c1'], ['Accounts, clinical, legal', 0, v.ws, 'c4'], ['Security test and fixes', aEnd, v.wt, 'c5'], ['Trial with one person', aEnd + v.wt, v.wr, 'c6']])}</div>
-  <div class="gantt on"><div class="gh"><h2>B · Mini backend + checker</h2><b>${D.o.b_weeks} weeks</b><small>${wk('b_weeks')}</small></div>${g([['Agent builds, person checks', 0, v.wb, 'c1'], ['Accounts, clinical, legal', 0, v.ws, 'c4'], ['Security test and fixes', bEnd, v.wt, 'c5'], ['Trial with one person', bEnd + v.wt, v.wr, 'c6']])}</div>
-  <div class="three"><div class="card"><h2>Start before the retreat</h2><p>A: <b>${D.o.a_weeks} weeks</b> before. B: <b>${D.o.b_weeks} weeks</b> before. To be safe, plan for the high case: ${H.o.a_weeks} and ${H.o.b_weeks}.</p></div>
-  <div class="card"><h2>In option B, waiting is the work</h2><p>Accounts and reviews take ${v.ws} weeks; the build takes ${v.wb}. Starting the reviews today saves more time than any faster build.</p></div>
-  <div class="card"><h2>What exists today</h2><p>The rules, safety checks, database design and tests are written. There is <b>no</b> server, live database or real AI connection yet. A hired developer could start from this too.</p></div></div>`,
-  'Hiring time and review time are guesses. Our plan says 22 to 36 agent hours for the build; it has not been tried yet.')
+const max = Math.ceil(o.aw) + 1, bl = (from, len, c, t) => `<i class="${c}" style="left:${(from / max) * 100}%;width:${(len / max) * 100}%">${t}</i>`
+const aw = v.hours / v.week
+const p3 = page(3, 'Time', 'How long until people can try it?',
+  `<div class="gantt"><div class="gh"><h2>A · Hire a developer</h2><b>${weeks(o.aw)} weeks</b></div><div class="gr"><span>Build, ${v.hours} hours</span><div>${bl(0, aw, 'c1', `${aw} weeks`)}</div></div><div class="gr"><span>Errors and changes</span><div>${bl(aw, o.aw - aw, 'c4', '25%')}</div></div></div>
+  <div class="gantt on"><div class="gh"><h2>B · Our mini backend</h2><b>${weeks(o.bw)} weeks</b></div><div class="gr"><span>Build and test</span><div>${bl(0, v.own, 'c1', `${v.own} weeks`)}</div></div><div class="gr"><span>Errors and changes</span><div>${bl(v.own, o.bw - v.own, 'c4', '')}</div></div></div>
+  <div class="two gap"><div class="card"><h2>A · What the time means</h2><p>${v.week} hours a week, full time. If the developer works half days, it takes twice as long. Finding the developer is not counted.</p></div><div class="card on"><h2>B · What the time means</h2><p>The plan says 22 to 36 hours of agent work. The rest is us trying it and fixing what we find.</p></div></div>
+  <div class="answer gap"><b>Start before the retreat: A ${Math.ceil(o.aw)} weeks, B ${Math.ceil(o.bw)} weeks</b><span>The retreat has no date yet, so we count back from it.</span></div>`,
+  'Both times are estimates. We use the same 25% buffer for both.')
 
-/* 4 risk */
 const lvl = (n) => `<i class="lv l${n}">${['', 'Low', 'Medium', 'High'][n]}</i>`
 const risks = [
-  ['Security and private data', 2, 'Depends on one person’s skill', 'Outside security test', 3, 'Code written by AI; mistakes can look correct', 'Developer checks it, then an outside security test'],
-  ['One point of failure', 3, 'If the developer leaves, the knowledge leaves', 'Written notes, code in our own repository', 2, 'Depends on the agent and on one product owner', 'Notes and tests are in the repository; the checker knows the system'],
-  ['Handing over to a team', 1, 'Normal work for a developer', 'Agree on it in the contract', 2, 'A team may want to rewrite parts', 'Built on the team’s own agreed format'],
-  ['Safety of vulnerable people', 3, 'Same risk. A developer is not a clinician', 'Clinical review, help card, a person on call', 3, 'Same risk. Our crisis check still misses some messages', 'The same three steps. No review, no start'],
-  ['Depending on suppliers', 2, 'Claude, voice and hosting', 'Text-only backup', 2, 'The same, plus the agent itself', 'Text-only backup; the code can be kept without the agent'],
-  ['The plan does not work out', 2, 'Money is spent before we see results', 'Pay per finished part', 2, 'The agent’s build could fail', `Stop early. Then hiring costs ${usd(D.o.a_one)} more, about ${usd(D.o.a_one + D.o.b_one)} in total`]]
-const p4 = page(4, 'Risk', 'Neither option is safe by itself. The most important risk, the safety of the people, is the same in both.',
-  `<table class="risk"><thead><tr><th></th><th colspan="2">A · Hire a developer</th><th colspan="2" class="on">B · Mini backend + checker</th></tr></thead><tbody>${risks.map(([t, a, at, af, b, bt, bf]) => `<tr><th>${t}</th><td>${lvl(a)}</td><td>${at}<small>→ ${af}</small></td><td class="on">${lvl(b)}</td><td class="on">${bt}<small>→ ${bf}</small></td></tr>`).join('')}</tbody></table>
-  <p class="note"><b>Why we add a checker to option B:</b> without one it would cost ${usd(D.o.b_alone)}, not ${usd(D.o.b_one)}. We do not advise that. The extra ${usd(D.o.b_one - D.o.b_alone)} buys a second pair of eyes on private health data.</p>`,
-  'The levels are our judgement before the fix, not a measurement. The arrow shows how to make each risk smaller.')
+  ['Money', 2, 'Most of it is spent before the first test', 1, 'We pay almost only for what people use'],
+  ['Errors', 2, 'Some will be missed; fixing them costs more hours', 3, 'AI-written code can look right and be wrong. We test every step before the retreat'],
+  ['One person', 3, 'If the developer stops, the knowledge goes too', 2, 'We depend on the AI agent, but code and notes stay with us'],
+  ['Changes', 2, 'Each change is new hours and waiting', 1, 'We can change it the same day'],
+  ['After the test', 1, 'A developer can keep building on it', 2, 'A developer may want to rewrite parts']]
+const p4 = page(4, 'Risk', 'Hiring risks more money. Doing it ourselves needs more testing.',
+  `<table class="risk"><thead><tr><th></th><th colspan="2">A · Hire a developer</th><th colspan="2" class="on">B · Our mini backend</th></tr></thead><tbody>${risks.map(([t, a, at, b, bt]) => `<tr><th>${t}</th><td>${lvl(a)}</td><td>${at}</td><td class="on">${lvl(b)}</td><td class="on">${bt}</td></tr>`).join('')}</tbody></table>
+  <div class="card on gap"><h2>The same rule for both</h2><p>This is a user test with invited people. Help for someone in distress must work before anyone uses it.</p></div>`,
+  'Low, medium and high are our judgement, not a measurement.')
 
-/* 5 MVP */
-const maxCheck = D.o.sessions, exp = Math.round(maxCheck * 0.8)
-const p5 = page(5, 'MVP validation', 'What can we learn, and how soon? The retreat can tell us if people use it and feel better after. It cannot prove that it works.',
-  `<div class="two"><div class="card"><h2>A · Hire a developer</h2><ol class="flow"><li><b>Week ${v.hire + v.wa}</b> first working version, with a test AI</li><li><b>Week ${aEnd + v.wt + v.wr}</b> one person has tried it</li><li><b>Then</b> the retreat</li></ol><p>A change after the trial means more paid hours.</p></div>
-  <div class="card on"><h2>B · Mini backend + checker</h2><ol class="flow"><li><b>Week ${v.wb}</b> first working version, with a test AI</li><li><b>Week ${bEnd + v.wt + v.wr}</b> one person has tried it</li><li><b>Then</b> the retreat</li></ol><p>A change costs agent time, so we can fix and try again before the retreat.</p></div></div>
-  <div class="two gap"><div class="card"><h2>What would count as proof at the retreat</h2><table class="proof">
-   <tr><td>They use it</td><td>8 of 10 chapters end with a check-in</td></tr><tr><td>They come back</td><td>15 of 20 people play on 5 days or more</td></tr><tr><td>They feel better after</td><td>more check-ins up than down, not by chance</td></tr><tr><td>They keep going</td><td>8 of 20 still play one week after going home</td></tr><tr><td>It is safe</td><td>every warning sign seen by a person the same day</td></tr><tr><td>We can afford it</td><td>under ${usd(Math.ceil(D.o.r_shared / 20 / 5) * 5)} a person for AI, voice and hosting</td></tr></table></div>
-  <div class="card"><h2>What 20 people in one week cannot prove</h2><ul><li>That Aurelia was the reason. A retreat itself makes people feel better, and there is no comparison group.</li><li>That it lasts. One week is too short to call it a habit.</li><li>That strangers would use it. These are invited people.</li><li>Which practices work best. Our own plan needs 150 check-ins over 14 days; here we expect about ${exp} in 7 days.</li></ul></div></div>`,
-  'The targets are proposals. Agree on them before the retreat, so nobody can move them after. The “feel better” rule is the one in our pilot plan (it needs 60 check-ins).')
+const p5 = page(5, 'MVP validation', 'Both answer the same question: do people use Aurelia, and do they feel better after? B answers it sooner.',
+  `<div class="two"><div class="card"><h2>A · Hire a developer</h2><ol class="flow"><li>${weeks(o.aw)[0].toUpperCase()}${weeks(o.aw).slice(1)} weeks of building</li><li>The retreat</li><li>Changes cost new hours</li></ol></div><div class="card on"><h2>B · Our mini backend</h2><ol class="flow"><li>${weeks(o.bw)[0].toUpperCase()}${weeks(o.bw).slice(1)} weeks of building</li><li>The retreat</li><li>Then decide what a developer should build</li></ol></div></div>
+  <div class="two gap"><div class="card"><h2>It works if…</h2><table class="proof"><tr><td>They use it</td><td>8 of 10 chapters end with a check-in</td></tr><tr><td>They come back</td><td>15 of ${v.people} people play on 5 days or more</td></tr><tr><td>They feel better</td><td>more check-ins go up than down</td></tr><tr><td>They go on</td><td>8 of ${v.people} still play a week later</td></tr></table></div>
+  <div class="card"><h2>What it cannot tell us</h2><ul><li>If it was Aurelia or the retreat itself that helped</li><li>If it lasts longer than a few weeks</li><li>If strangers would use it: these are invited people</li></ul></div></div>`,
+  'The targets are proposals. Agree on them before the retreat.')
 
-/* 6 retreat */
-const rec = (n, t, id, pros, on) => `<div class="card ${on}"><h2>${n} · ${t}</h2><div class="price">${usd(D.o[id])}<small>${idr(D.o[id])} · ${r2(D.o[id] / 20)} a person</small></div><div class="bar"><i class="c1" style="width:${Math.max(3, (D.o[id] / D.o.r_new) * 100)}%"></i></div><small class="rg">${range(id)}</small><ul>${pros.map((q) => `<li>${q}</li>`).join('')}</ul></div>`
-const p6 = page(6, 'The retreat: 20 people, 7 days', 'Record once and share, and the retreat is cheap. Make everything new for each person, and it costs four times as much.',
-  `<div class="three">${rec(1, 'Text only', 'r_text', ['Chat and written chapters', 'No voice', 'Also our backup plan'], '')}${rec(2, 'Shared recordings', 'r_shared', [`${D.o.recs} recordings made before the retreat`, 'Someone listens to each one first', 'The chat is still personal'], 'on')}${rec(3, 'All new, per person', 'r_new', [`${D.o.sessions} different recordings`, 'Nobody can check them all in time', `Needs ${D.o.bl_new} months of credits in one week`], '')}</div>
-  <div class="two gap"><div class="card"><h2>How we counted</h2><table class="sum"><tr><td>Chapters: 20 people × 7 days × ${v.ch} a day</td><td>${D.o.sessions}</td></tr><tr><td>Recordings to make: ${v.goals} plans × 7 days</td><td>${D.o.recs}</td></tr><tr><td>Chat: ${(v.people * v.days * v.replies).toLocaleString('en-US')} replies × $${D.o.reply.toFixed(3)}</td><td>${usd(D.o.chat)}</td></tr><tr><td>Hosting and database, ${v.host_m} months</td><td>${usd(D.o.host)}</td></tr><tr><td>Voice, music, pictures: one Ultra month</td><td>${usd(v.pblock)}</td></tr><tr><td>Writing ${D.o.recs} scripts</td><td>${usd(D.o.recs * v.script)}</td></tr></table></div>
-  <div class="card"><h2>What moves the price</h2><ul><li><b>More people:</b> with shared recordings, 40 people adds only about ${usd(D.o.chat)} for chat.</li><li><b>Two chapters a day:</b> doubles the recordings. Today the coach offers one a day; two needs a new rule.</li><li><b>Talking a lot:</b> 20 replies a day each doubles the chat cost, to about ${usd(D.o.chat * 2)}.</li></ul></div></div>`,
-  'Voice and music prices are live quotes from Higgsfield. Not included: the venue, travel, hosts and staff. Music licence terms still need a check.')
+const used = ['hours', 'rate', 'buffer', 'week', 'own', 'people', 'days', 'ch', 'replies', 'test', 'plans', 'tracks', 'tries', 'fx']
+const show = (r) => (r.unit === '%' ? `${r.value * 100}%` : r.unit === 'EUR' ? `€${r.value}` : r.unit === 'USD' ? `$${r.value}` : r.value.toLocaleString('en-US'))
+const p6 = page(6, `The retreat, and the numbers we used`, `${v.people} people × ${v.days} days × ${v.ch} chapter a day = ${o.sessions} chapters. ${eur(o.perPerson)} a person for AI, voice and hosting.`,
+  `<div class="two"><div class="card on"><h2>Shared recordings <small class="in">in our total</small></h2><div class="price">${eur(o.use)}</div><p>${o.recs} recordings (${v.plans} plans × ${v.days} days), made once and used by everyone. We can listen to each one first.</p></div>
+  <div class="card"><h2>Everything new for each person</h2><div class="price">${eur(o.useNew)}</div><p>${o.sessions} different recordings with new music. Five times the price, and too many to check.</p></div></div>
+  <div class="two gap"><div class="card"><h2>How we counted the ${eur(o.use)}</h2><table class="sum"><tr><td>Claude: ${o.nreplies.toLocaleString('en-US')} replies at the retreat + ${v.test.toLocaleString('en-US')} in testing, €${o.reply.toFixed(3)} each</td><td>${eur(o.claude)}</td></tr><tr><td>Higgsfield: voice, pictures, ${v.tracks} music tracks. One month of Ultra</td><td>${eur(o.higgs)}</td></tr><tr><td>Vercel, one month. Database: free plan</td><td>${eur(o.host)}</td></tr></table></div>
+  <div class="card"><h2>Change these in the workbook</h2><table class="sum tiny">${rows.filter((r) => used.includes(r.id)).map((r) => `<tr><td>${r.label}</td><td>${show(r)}</td></tr>`).join('')}</table></div></div>`,
+  `Sources, ${data.date.split('-').reverse().join('.')}: ecb.europa.eu (exchange rate) · platform.claude.com (Sonnet 5.6) · higgsfield.ai/pricing and live quotes · vercel.com/docs · supabase.com/pricing. Still to check: the music licence.`)
 
-/* 7 ready */
-const p7 = page(7, 'Before the retreat, and if something breaks', 'Real people with real problems will use this. If one item on the left is missing, we do not start.',
-  `<div class="two tall"><div class="card on"><h2>Go only when all of this is true</h2><ul class="tick"><li>The clinical lead approved the crisis steps and help numbers</li><li>A clinician or trained host is on site and knows how to help</li><li>Every guest agreed to how their data is used</li><li>The security test is done, with no serious problem open</li><li>One person tried it from start to finish</li><li>Every recording was listened to</li><li>Delete my data works</li><li>Monthly spending limits are set at every supplier</li></ul></div>
-  <div><div class="card"><h2>If something breaks</h2><table class="proof"><tr><td>The AI stops</td><td>The built-in coach answers from our own rules, without AI</td></tr><tr><td>The internet stops</td><td>Recordings are saved on the phones before the first day</td></tr><tr><td>The whole app stops</td><td>A printed chapter for each day, and a host reads it</td></tr><tr><td>The money limit is reached</td><td>Chat moves to the built-in coach; recordings keep working</td></tr><tr><td>Someone is in danger</td><td>A person, not the app. The app shows help and calls nobody</td></tr></table></div>
-  <div class="card gap"><h2>First steps, whichever option you choose</h2><ol><li>Set the retreat date</li><li>Ask for three quotes: clinical, legal, security</li><li>Open company accounts for the AI and the database</li><li>Get one real hourly rate from a developer</li></ol></div></div></div>`,
-  'Saving recordings on phones and the printed chapters are part of the plan, not built yet.')
-
-/* 8 variables */
-const fmt = (r, x0) => r.unit === '%' ? `${x0 * 100}%` : (r.unit === 'USD' ? '$' : '') + x0.toLocaleString('en-US')
-const col = (gs) => gs.map((gn) => `<tr class="g"><td colspan="5">${gn}</td></tr>` + rows.filter((r) => r.group === gn).map((r) => `<tr><td>${r.label.replace(', option A (hire, brief, review)', ', A').replace(', option B (steer, test, review)', ', B')}</td><td>${fmt(r, r.low)}</td><td><b>${fmt(r, r.mid)}</b></td><td>${fmt(r, r.high)}</td><td><i class="st s-${r.status}">${r.status}</i></td></tr>`).join('')).join('')
-const names = data.groups.map((q) => q.name)
-const th = '<thead><tr><th></th><th>Low</th><th>Middle</th><th>High</th><th></th></tr></thead>'
-const p8 = page(8, 'The numbers we used', 'All of these can be changed in the workbook. The red ones are guesses: a real quote should replace them.',
-  `<div class="vars"><table>${th}${col([names[0], names[1], names[5]])}</table><table>${th}${col([names[2], names[3], names[4]])}</table></div>
-  <p class="src"><b>Read on 24 Dec 2026:</b> lemon.io (developer rates; they sell developers) · claude.com/pricing · platform.claude.com (Sonnet 5.6) · higgsfield.ai/pricing and live quotes · vercel.com/docs · supabase.com/pricing · open.er-api.com (exchange rate) · $15 rate and local company pay (Rp 35,000 to 270,000 an hour): secondtalent.com. <b>Not confirmed:</b> price of extra Higgsfield credits, music licence, all clinical, legal and security prices.</p>`,
-  'checked = read on the supplier’s page or a live quote · measured = from our simulation · estimate = ours, from the plan · guess = no source yet · given = in the request')
-
-const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Aurelia: two ways to build the backend</title><style>
+const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Aurelia: hire a backend developer or do it ourselves</title><style>
 @font-face{font-family:M;src:url(data:font/woff2;base64,${font});font-weight:200 900}
 @page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;font:400 11pt/1.4 M;color:#2b1a0b}
 section{width:297mm;height:210mm;padding:12mm 16mm 8mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;background:#fbf7f0}section:last-child{page-break-after:auto}
@@ -127,7 +92,9 @@ h2{font-size:12.5pt;font-weight:700;margin:0 0 6px}small{display:block;font-size
 .tick{list-style:none;padding:0}.tick li{padding:0 0 9px 28px;position:relative;font-size:12pt}.tick li:before{content:'';position:absolute;left:0;top:2px;width:15px;height:15px;border:2px solid #f2b705;border-radius:4px}
 .vars{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:start}.vars td,.vars th{font-size:8.3pt;line-height:1.25;padding:2.3px 5px;border-bottom:1px solid #f0e6d6}.vars .g td{background:#ffe9b0;font-weight:700}.vars td:nth-child(n+2):nth-child(-n+4),.vars th:nth-child(n+2):nth-child(-n+4){text-align:right;white-space:nowrap}
 i{font-style:normal}i.st{font-weight:700;color:#6b5a49}i.s-guess{color:#b42318}i.s-checked{color:#22632a}.src{font-size:8.8pt;color:#4b3a29;margin-top:4mm}
-</style><body>${p1}${p2}${p3}${p4}${p5}${p6}${p7}${p8}</body></html>`
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:7mm}.vs .card{padding:14px 22px}.huge{font-size:42pt;font-weight:800;line-height:1.05;display:block}.vs span{font-size:14pt;color:#6b5a49}.lg td{font-size:12.5pt}.lg .tt td{font-size:17pt}.in{display:inline;font-weight:400}.tiny{column-count:1}.tiny td{font-size:8.8pt;padding:1.6px 0}.risk th,.risk td{padding:11px 12px!important;font-size:11.5pt!important}
+section:not(:last-child) main{zoom:1.14}
+</style><body>${p1}${p2}${p3}${p4}${p5}${p6}</body></html>`
 const { chromium } = await import('/opt/node22/lib/node_modules/playwright/index.mjs')
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 const pg = await browser.newPage(); await pg.setContent(html); await pg.evaluate(() => document.fonts.ready)

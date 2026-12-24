@@ -1,62 +1,40 @@
 {
  "date": "2026-12-24",
- "note": "The only source of numbers for the PDF and the workbook. low / mid / high are three complete cases. status: checked = read on the supplier's or publisher's page (or a live price quote) on 2026-12-24; measured = from our own simulation; estimate = ours, from the mini backend plan; guess = no source, replace with a real quote.",
+ "note": "The only source of numbers for the PDF and the workbook. Supplier prices are in US dollars because that is how they are billed; the model turns them into euro with `fx`, and only euro is shown.",
  "groups": [
-  {"name": "Building it", "rows": [
-   ["hours", "Hours of the hired developer", "hours", 200, 200, 200, "given", "Given in the request", ""],
-   ["rate", "Backend developer, per hour", "USD", 15, 35, 68, "checked", "Low: bottom of the range foreign clients pay in Indonesia (secondtalent.com). Mid: senior median, Indonesia; high: senior median, US (lemon.io, software in general, not only backend)", "https://lemon.io/rate-calculator/indonesia/"],
-   ["po_rate", "Value of the product owner's hour", "USD", 15, 25, 40, "guess", "Not a bill, but real time. Used for both options", ""],
-   ["a_po", "Product owner hours, option A (hire, brief, review)", "hours", 10, 20, 30, "guess", "Ours", ""],
-   ["b_po", "Product owner hours, option B (steer, test, review)", "hours", 20, 40, 60, "guess", "Ours: twice option A, because the agent needs more checking", ""],
-   ["sub", "AI agent subscription, per month", "USD", 100, 200, 200, "checked", "Max $100, Ultra $200", "https://claude.com/pricing"],
-   ["sub_m", "Months of agent work", "months", 1, 2, 3, "estimate", "Ours", ""],
-   ["review", "Hired reviewer for option B", "hours", 16, 24, 40, "estimate", "A backend developer checks security, data and hosting before real people use it. Same hourly rate as option A", ""],
-   ["cont", "Extra for surprises, both options", "%", 0.1, 0.2, 0.3, "guess", "Ours, same share for both", ""]
+  {"name": "Hiring a developer", "rows": [
+   ["hours", "Hours", "hours", 200, "given", "Given", ""],
+   ["rate", "Rate per hour", "EUR", 10, "given", "Given", ""],
+   ["buffer", "Buffer for errors and changes", "%", 0.25, "ours", "Added to the hours. We use the same buffer on our own time", ""],
+   ["week", "Working hours in a week", "hours", 40, "ours", "Full time", ""]
   ]},
-  {"name": "Needed by both", "rows": [
-   ["clin_h", "Clinical review", "hours", 8, 16, 30, "guess", "Ask the clinical lead", ""],
-   ["clin_rate", "Clinical reviewer, per hour", "USD", 40, 80, 150, "guess", "No quote yet", ""],
-   ["legal", "Legal: consent, privacy, supplier terms", "USD", 300, 1000, 2500, "guess", "No quote yet", ""],
-   ["sec", "Security test by an outsider", "USD", 500, 1500, 4000, "guess", "Required by our own checklist (item 72). No quote yet", ""],
-   ["vercel", "Vercel Pro, one seat, per month", "USD", 20, 20, 20, "checked", "Includes $20 of usage", "https://vercel.com/docs/plans/pro-plan"],
-   ["db", "Supabase Pro database, per month", "USD", 25, 25, 25, "checked", "One small project", "https://supabase.com/pricing"],
-   ["host_m", "Months of hosting to the end of the retreat", "months", 2, 3, 4, "estimate", "Ours", ""]
+  {"name": "Building it ourselves", "rows": [
+   ["own", "Weeks to build and test", "weeks", 2, "ours", "The plan says 22 to 36 hours of agent work, plus checking. Not tried yet", ""]
   ]},
   {"name": "The retreat", "rows": [
-   ["people", "People", "people", 20, 20, 20, "given", "About 20, given in the request", ""],
-   ["days", "Days", "days", 7, 7, 7, "given", "One week, given in the request", ""],
-   ["ch", "Chapters per person per day", "chapters", 1, 1, 2, "estimate", "Today the coach offers one a day. Two needs a rule change", ""],
-   ["replies", "Coach replies per person per day", "replies", 5, 10, 20, "estimate", "Simulated people had about 3. Real people at a retreat may talk much more", ""],
-   ["tin", "Tokens read per reply", "tokens", 7800, 12000, 20000, "measured", "Simulation, iteration 10: 7,800 estimated, about 12,000 counted", ""],
-   ["tout", "Tokens written per reply", "tokens", 60, 200, 500, "measured", "Simulation, iteration 10; high is ours", ""],
-   ["pin", "Claude Sonnet 5.6, per million tokens read", "USD", 2, 2, 2, "checked", "No discount for repeated text counted", "https://platform.claude.com/docs/en/about-claude/pricing"],
-   ["pout", "Claude Sonnet 5.6, per million tokens written", "USD", 10, 10, 10, "checked", "", "https://platform.claude.com/docs/en/about-claude/pricing"]
+   ["people", "People", "people", 20, "given", "Given", ""],
+   ["days", "Days", "days", 7, "given", "Given", ""],
+   ["ch", "Chapters per person per day", "chapters", 1, "ours", "The coach offers one a day today", ""],
+   ["replies", "AI replies per person per day", "replies", 10, "ours", "People in our simulation had about 3", ""],
+   ["test", "AI replies while we test before", "replies", 1000, "ours", "", ""],
+   ["plans", "Different plans", "plans", 4, "ours", "Sleep, stress, worry, low mood", ""]
   ]},
-  {"name": "Voice, music, pictures", "rows": [
-   ["goals", "Different plans at the retreat", "plans", 2, 4, 4, "estimate", "The app has four starting goals", ""],
-   ["chars", "Letters in a 10-minute script", "letters", 4500, 5000, 6500, "estimate", "Slow speech, about 90 words a minute", ""],
-   ["script", "Writing one script", "USD", 0.06, 0.06, 0.1, "estimate", "Mini backend cost sheet", ""],
-   ["cv", "Voice, credits per 1,000 letters", "credits", 4.7, 4.7, 4.7, "checked", "Higgsfield price quote, Eleven v4: 4.37 credits for about 930 letters", ""],
-   ["cm", "New music, 10 minutes", "credits", 87.2, 87.2, 87.2, "checked", "Higgsfield price quote, ElevenLabs Music v2.5", ""],
-   ["ct", "Shared music, one 3-minute track", "credits", 26.16, 26.16, 26.16, "checked", "Higgsfield price quote, same model, played in a loop", ""],
-   ["tracks", "Shared music tracks", "tracks", 6, 10, 15, "estimate", "Ours", ""],
-   ["ci", "One picture", "credits", 0.75, 0.75, 0.75, "checked", "Higgsfield price quote", ""],
-   ["redo", "Tries per file that is kept", "times", 1.2, 1.5, 2, "guess", "Not every result is good", ""],
-   ["block", "Credits in one Ultra month", "credits", 3000, 3000, 3000, "checked", "Higgsfield Ultra 3,000", "https://higgsfield.ai/pricing"],
-   ["pblock", "Price of one Ultra month", "USD", 79, 129, 129, "checked", "First month $79, then $129", "https://higgsfield.ai/pricing"]
-  ]},
-  {"name": "After the retreat", "rows": [
-   ["ma", "Developer care per month, option A", "hours", 4, 8, 16, "guess", "Ours", ""],
-   ["mb", "Reviewer care per month, option B", "hours", 2, 4, 8, "guess", "Ours, on top of the agent subscription", ""],
-   ["idr", "Rupiah for one US dollar", "IDR", 18433, 18433, 18433, "checked", "24 December 2026", "https://open.er-api.com/v6/latest/USD"]
-  ]},
-  {"name": "Calendar, in weeks", "rows": [
-   ["hire", "Find and contract a developer", "weeks", 1, 3, 6, "guess", "Ours", ""],
-   ["wa", "Build, option A (200 hours)", "weeks", 5, 5, 7, "estimate", "40 hours a week; high is about 29 hours a week", ""],
-   ["wb", "Build, option B", "weeks", 1, 2, 4, "estimate", "Our plan says 22 to 36 agent hours, plus review and fixes", ""],
-   ["ws", "Accounts, clinical and legal review", "weeks", 2, 4, 6, "guess", "Runs beside the hiring and the build. Nobody can speed it up", ""],
-   ["wt", "Security test and fixes", "weeks", 1, 1, 2, "guess", "Ours", ""],
-   ["wr", "Trial with one person", "weeks", 1, 2, 4, "estimate", "Our plan asks for 30 chapters (4 weeks) or a written reason to stop earlier", ""]
+  {"name": "Claude, Higgsfield, Vercel", "rows": [
+   ["fx", "US dollars for one euro", "USD", 1.0695, "checked", "European Central Bank, 24 December 2026", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"],
+   ["tin", "Words read per reply (tokens)", "tokens", 12000, "measured", "Simulation, iteration 10", ""],
+   ["tout", "Words written per reply (tokens)", "tokens", 200, "measured", "Simulation, iteration 10", ""],
+   ["pin", "Claude, per million tokens read", "USD", 2, "checked", "Claude Sonnet 5.6", "https://platform.claude.com/docs/en/about-claude/pricing"],
+   ["pout", "Claude, per million tokens written", "USD", 10, "checked", "Claude Sonnet 5.6", "https://platform.claude.com/docs/en/about-claude/pricing"],
+   ["month", "Higgsfield Ultra, one month", "USD", 129, "checked", "The first month can be cheaper", "https://higgsfield.ai/pricing"],
+   ["block", "Credits in that month", "credits", 3000, "checked", "", "https://higgsfield.ai/pricing"],
+   ["voice", "Credits for one 10-minute voice", "credits", 23.5, "checked", "Live price quote, about 5,000 letters", ""],
+   ["pic", "Credits for one picture", "credits", 0.75, "checked", "Live price quote", ""],
+   ["track", "Credits for one shared music track", "credits", 26.16, "checked", "Live price quote, 3 minutes, played in a loop", ""],
+   ["music", "Credits for 10 minutes of new music", "credits", 87.2, "checked", "Live price quote", ""],
+   ["tracks", "Shared music tracks", "tracks", 10, "ours", "", ""],
+   ["tries", "Tries for each file we keep", "times", 1.5, "ours", "Not every result is good", ""],
+   ["vercel", "Vercel Pro, one month", "USD", 20, "checked", "The free plan is for non-commercial use", "https://vercel.com/docs/plans/pro-plan"],
+   ["db", "Database, one month", "USD", 0, "checked", "Supabase free plan is enough for a test; it pauses after a week without use", "https://supabase.com/pricing"]
   ]}
  ]
 }
