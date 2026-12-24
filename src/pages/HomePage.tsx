@@ -34,6 +34,7 @@ import { SignedOutStickyBarV13 } from '../v13/SignedOutStickyBarV13'
 import { SectionHeaderV13 } from '../v13/SectionHeaderV13'
 import { useV13 } from '../v13/useV13'
 import { useV15 } from '../v15/useV15'
+import { useV16 } from '../v16/useV16'
 import { applySampleFromSearch, readV15Journey } from '../v15/store'
 import { ProtoEntryV14 } from '../v14/proto/ProtoEntryV14'
 // v13 (U281): help and Discover close the page; Your numbers moved to Progress.
@@ -42,6 +43,10 @@ const HomeMoreV13 = lazy(() => import('../v13/HomeMoreV13'))
 const RecentChatsV13 = lazy(() => import('../v13/RecentChatsV13'))
 // v15: the kickstart, then Aurelia's coach card and the next milestone, at the top of Create.
 const JourneyCreateV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyCreateV15 })))
+// v16 (J483): what the simulations found: the first question as a list, tonight's chapter in thumb reach, the health taps.
+const StartChoicesV16 = lazy(() => import('../v16/JourneyV16').then((m) => ({ default: m.StartChoicesV16 })))
+const PlayDockV16 = lazy(() => import('../v16/JourneyV16').then((m) => ({ default: m.PlayDockV16 })))
+const HealthCardV16 = lazy(() => import('../v16/JourneyV16').then((m) => ({ default: m.HealthCardV16 })))
 const JourneyStartLinkV15 = lazy(() => import('../v15/JourneyV15').then((m) => ({ default: m.JourneyStartLinkV15 })))
 
 // v10 (U261): a plan for every brief, and one Next for you card. Both load the AI brain, lazily.
@@ -180,6 +185,7 @@ export function HomePage() {
   const v12 = useV12()
   const v13 = useV13()
   const v15 = useV15()
+  const v16 = useV16()
   // v4 (U050): once there is a first session, Home is about the next chapter
   // of it rather than about selling the app to someone already inside it.
   const [journey] = useState(() => readJourney())
@@ -472,6 +478,8 @@ export function HomePage() {
         {member && v15 ? (
           <Suspense fallback={null}>
             <JourneyCreateV15 />
+            {v16 && <HealthCardV16 />}
+            {v16 && <PlayDockV16 />}
           </Suspense>
         ) : (
           member && journey && !v12 && <NextChapterCard journey={journey} />
@@ -583,7 +591,7 @@ export function HomePage() {
           {/* v15: before a plan has begun, the way into one sits under the composer, not above the hero (J426). */}
           {member && v15 && (
             <Suspense fallback={null}>
-              <JourneyStartLinkV15 />
+              {v16 ? <StartChoicesV16 /> : <JourneyStartLinkV15 />}
             </Suspense>
           )}
 
@@ -591,7 +599,7 @@ export function HomePage() {
 
           {/* "How are you feeling?" (U036) — for when the words are the hard
               part. Scrolls sideways on a phone, wraps and centres on desktop. */}
-          <div data-pg-section="create.feelings" className="relative mt-16 text-left lg:text-center">
+          <div data-pg-section="create.feelings" className={`relative mt-16 text-left lg:text-center ${v16 && v15New ? 'hidden' : ''}`}>
             <p data-v9-hide data-pg="create.feelings.caption" className="text-style-caption text-text-secondary">Not sure how to put it? Start from how you feel.</p>
             <div
               role="group"

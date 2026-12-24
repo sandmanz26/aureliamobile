@@ -14,6 +14,7 @@ import { PUBLISHED_SESSIONS, SESSIONS, durationLabel, isPublished, isRecreated, 
 import { useV12 } from '../v12/useV12'
 import { useV13 } from '../v13/useV13'
 import { useUiVersion } from '../versions/useUiVersion'
+import { useV16 } from '../v16/useV16'
 
 // v12 round seven: quiet luxury editorial Library (lazy, staging only).
 const LibraryV12 = lazy(() => import('../v12/LibraryV12'))
@@ -242,6 +243,8 @@ export function SessionsPage() {
   // "All" mixed yours with everyone else's, which is Discover's job, and
   // Explore's Recently played (your history) moves here as Played.
   const library = useUiVersion() >= 4
+  // v16 (J483): “Created” and “Played” read as one word without its object in the app map.
+  const v16 = useV16()
   const v12 = useV12()
   const v13 = useV13()
   const { track, playing } = useAudioPlayer()
@@ -304,8 +307,8 @@ export function SessionsPage() {
           <div className="flex gap-7">
             {library ? (
               <>
-                <ScopeChip active={scope === 'mine'} label="Created" onClick={() => setScope('mine')} />
-                <ScopeChip active={scope === 'played'} label="Played" onClick={() => setScope('played')} />
+                <ScopeChip active={scope === 'mine'} label={v16 ? 'Made by me' : 'Created'} onClick={() => setScope('mine')} />
+                <ScopeChip active={scope === 'played'} label={v16 ? 'Played by me' : 'Played'} onClick={() => setScope('played')} />
               </>
             ) : (
               <>

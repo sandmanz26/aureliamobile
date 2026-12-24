@@ -12,6 +12,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react'
+import { useV16 } from '../v16/useV16'
 import type { LucideIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -96,6 +97,8 @@ export function OnboardingPage() {
   const v10 = useV10()
   const steps = v9 ? STEPS_V9 : STEPS
   const navigate = useNavigate()
+  // v16 (J483): Skip moves to the bottom on phones; at the top it was the hard zone for one thumb (the app run: 27 hard-reach taps, 13 slips).
+  const v16 = useV16()
   const location = useLocation()
   const from = (location.state as { from?: From } | null)?.from
   // A destination worth returning to: anything but Home itself.
@@ -198,7 +201,7 @@ export function OnboardingPage() {
           </div>
           {index > 0 && <span className="sr-only">Step {index} of {steps.length - 1}</span>}
           {step !== 'ready' ? (
-            <button type="button" onClick={skip} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
+            <button type="button" onClick={skip} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 ? 'hidden lg:block' : ''}`}>
               Skip
             </button>
           ) : (
@@ -451,6 +454,11 @@ export function OnboardingPage() {
                 )}
               </div>
             </>
+          )}
+          {v16 && step !== 'ready' && (
+            <button type="button" data-v16-skip="" onClick={skip} className="u-press mx-auto mt-8 flex min-h-[48px] shrink-0 items-center px-24 text-[15px] text-text-secondary lg:hidden">
+              Skip for now
+            </button>
           )}
         </main>
       </div>

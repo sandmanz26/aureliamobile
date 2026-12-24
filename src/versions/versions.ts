@@ -867,6 +867,64 @@ export const UI_VERSIONS: UiVersion[] = [
         },
       ]
     : []),
+  // v16 (U371, J483): v15 + what the simulations found. Staging only (RELEASES.uiV16); not in PRODUCTION_VERSIONS.
+  ...(RELEASES.uiV16
+    ? [
+        {
+          id: 16,
+          name: 'Version 16',
+          summary: 'Version 15 changed by what our simulations found: the first question right on Create, tonight’s chapter within thumb reach, Skip at the bottom, one health question with taps, larger tap targets and plainer labels.',
+          previews: [
+            {
+              key: 'v16-create-new',
+              screen: 'Create, nothing started',
+              before: '/versions/v16/before-create-new.webp',
+              after: '/versions/v16/create-new.webp',
+              caption: 'Simulated people passed over the “New here?” pill as if it were a banner. The first question is now on the page.',
+              changes: ['Four choices as a plain list', 'A tap answers question one', 'The feeling chips step aside'],
+            },
+            {
+              key: 'v16-create-tonight',
+              screen: 'Create, with a plan',
+              before: '/versions/v16/before-create-tonight.webp',
+              after: '/versions/v16/create-tonight.webp',
+              caption: 'Play sat at the top, the hardest place for one thumb (89 hard reaches in the app run). It is now docked at the bottom.',
+              changes: ['Play docked above the tabs', 'Shows the chapter number', 'The card keeps its words'],
+            },
+            {
+              key: 'v16-welcome',
+              screen: 'Welcome',
+              before: '/versions/v16/before-welcome.webp',
+              after: '/versions/v16/welcome.webp',
+              caption: 'Skip was top right: 27 hard reaches and 13 slips. It is now under the main button.',
+              changes: ['Skip for now at the bottom', '48px tall', 'The same on Start (Not now)'],
+            },
+            {
+              key: 'v16-health',
+              screen: 'Create, after chapter 1',
+              before: '/versions/v16/before-health.webp',
+              after: '/versions/v16/health.webp',
+              caption: 'Asked in chat, three of twenty people never answered the health question. Here it is four taps, once.',
+              changes: ['Tap what applies', 'None of these, or Rather not say', 'Kept as the health notes in Settings'],
+            },
+            {
+              key: 'v16-sessions',
+              screen: 'Sessions',
+              before: '/versions/v16/before-sessions.webp',
+              after: '/versions/v16/sessions.webp',
+              caption: 'Small targets and one-word labels made people slip and hesitate.',
+              changes: ['Made by me, Played by me', 'Chips 44px tall', 'Small buttons get a 44px hit area'],
+            },
+          ],
+          changes: [
+            { group: 'Create', items: ['Before a plan: the first question (Sleep better, Feel less stressed, Worry less, Lift a low mood) is a list on the page; a tap goes straight to the second question.', 'With a plan, on a phone: Play is docked above the tabs with the chapter number; it steps aside while you type.', 'After your first chapter: one card asks, with taps, if there is anything to work around. Asked once.'] },
+            { group: 'Start and Welcome', items: ['Skip for now and Not now sit at the bottom on a phone.', 'The plan says what a chapter is: one short session you listen to.'] },
+            { group: 'Everywhere on a phone', items: ['Chips are 44px tall; small round buttons keep their look and get a 44px hit area.', 'Sessions: Made by me and Played by me.'] },
+            { group: 'Good to know', items: ['Every change comes from a simulation finding, listed in docs/design/v16-simulation-insights.md.', 'The findings are from simulated people, not real users.', 'Everything else is Version 15. Staging only.'] },
+          ],
+        },
+      ]
+    : []),
 ]
 
 const KEY = 'aurelia.ui.version'

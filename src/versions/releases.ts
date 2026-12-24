@@ -92,6 +92,8 @@ export const RELEASES = {
   uiV14: BUILD.environment !== 'production',
   /** Design v15: v14 + guided journeys (a kickstart to the first StateFlip, milestones with insights from the check-ins, proactive coaching on Create, Progress and in chat, and journey events in click insights). Staging only until asked. */
   uiV15: BUILD.environment !== 'production',
+  /** Design v16 (U371, J483): v15 + what the simulations found: the first question on Create, tonight's chapter within thumb reach, Skip at the bottom, a health card with taps, larger tap targets and plainer labels. Staging only until asked. */
+  uiV16: BUILD.environment !== 'production',
   /** Admin → AI brain → AKP proposal 2.0 (U179, J238): proposal 1.0 before → 2.0 after, with the business owner's 2–3 Dec feedback (universal naming, knowledge trees, Brand media for marketing, before/after rule). On production since U180 (J239, on request). */
   akpProposal2: true,
   /** Admin → AI brain → AKP proposal 2.1 (U199, J275): the business owner's four questions on 2.0 answered on the page (Wellness third level, 18 drafted Business dimensions, how a session and its prompt are built, our defaults). Staging only until asked. */

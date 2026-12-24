@@ -1,12 +1,13 @@
 import { ArrowLeft, Clock, Flag, MessageCircle, Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
 import { buildChatStateUrl } from '../v13/chatParams'
 import { CoachOrb } from './CoachCardV15'
 import { KICK_FLIPS, MINUTE_CHOICES, flipName, whatItTakes, type KickFlip } from './kickstart'
 import { milestonesFor } from './milestones'
 import { beginFlip, logEvent } from './store'
+import { useV16 } from '../v16/useV16'
 
 type Step = 'goal' | 'time' | 'plan'
 const ORDER: Step[] = ['goal', 'time', 'plan']
@@ -19,8 +20,12 @@ const ORDER: Step[] = ['goal', 'time', 'plan']
  */
 export default function KickstartV15() {
   const navigate = useNavigate()
-  const [step, setStep] = useState<Step>('goal')
-  const [flip, setFlip] = useState<KickFlip | null>(null)
+  // v16: Create asks the first question itself, so a goal can arrive already chosen.
+  const goal = (useLocation().state as { goal?: string } | null)?.goal
+  const chosen = KICK_FLIPS.find((k) => k.id === goal) ?? null
+  const v16 = useV16()
+  const [step, setStep] = useState<Step>(chosen ? 'time' : 'goal')
+  const [flip, setFlip] = useState<KickFlip | null>(chosen)
   const [minutes, setMinutes] = useState<number>(10)
   useEffect(() => logEvent('kick.open'), [])
   const index = ORDER.indexOf(step)
@@ -51,7 +56,9 @@ export default function KickstartV15() {
               <span key={s} className={`h-4 flex-1 rounded-full ${i <= index ? 'bg-[#331B04]' : 'bg-[#331B04]/12'}`} />
             ))}
           </div>
-          <button type="button" onClick={() => navigate('/home')} className="u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary">
+          {/* v16: "Not now" sits at the bottom, in thumb reach (the app run: hard to reach one-handed at the top). */}
+          {v16 ? <span className="w-8 shrink-0 lg:hidden" /> : null}
+          <button type="button" onClick={() => navigate('/home')} className={`u-tap shrink-0 text-[14px] leading-[21px] text-text-secondary ${v16 ? 'hidden lg:block' : ''}`}>
             Not now
           </button>
         </header>
@@ -122,14 +129,19 @@ export default function KickstartV15() {
             </>
           )}
 
-          {step === 'plan' && flip && <Recommendation flip={flip} minutes={minutes} onBegin={begin} onOther={() => setStep('goal')} />}
+          {step === 'plan' && flip && <Recommendation flip={flip} minutes={minutes} onBegin={begin} onOther={() => setStep('goal')} plain={v16} />}
+          {v16 && step !== 'plan' && (
+            <button type="button" data-v16-not-now="" onClick={() => navigate('/home')} className="u-press mx-auto mt-auto flex min-h-[48px] items-center px-24 text-[15px] text-text-secondary lg:hidden">
+              Not now
+            </button>
+          )}
         </main>
       </div>
     </div>
   )
 }
 
-function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void }) {
+function Recommendation({ flip, minutes, onBegin, onOther, plain = false }: { flip: KickFlip; minutes: number; onBegin: () => void; onOther: () => void; plain?: boolean }) {
   const takes = whatItTakes(minutes, flip.shape)
   const path = milestonesFor(flip)
   return (
@@ -146,6 +158,12 @@ function Recommendation({ flip, minutes, onBegin, onOther }: { flip: KickFlip; m
         <p className="flex items-center gap-10 text-[15px] leading-[22px] text-text-primary">
           <Flag size={18} aria-hidden="true" className="shrink-0 text-[#C98A00]" />5 milestones on the way
         </p>
+        {/* v16: the AI-coach runs used “chapter” with people who were never told what it is. */}
+        {plain && (
+          <p data-v16-chapter-means="" className="flex items-center gap-10 text-[15px] leading-[22px] text-text-primary">
+            <Play size={18} aria-hidden="true" className="shrink-0 text-[#C98A00]" />A chapter is one short session you listen to
+          </p>
+        )}
       </div>
 
       <ol aria-label="The milestones" className="mt-14 flex flex-col gap-6 rounded-16 bg-[#FFF7EA] p-14">
