@@ -18,6 +18,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 | --- | --- | --- | --- | --- |
 | J494 | 2026-12-24 | [Product audit of v18 and what to add](J494-product-audit.md) | The product owner | — |
 | J493 | 2026-12-24 | [Proposal: hire a backend developer or use the mini backend](J493-backend-options-proposal.md) | The product owner | — |
+| J492 | 2026-12-24 | [Iteration 11th: the whole app, not only the chat](J492-iteration-11th.md) | The product owner | U378 |
 | J491 | 2026-12-24 | [The coach chat artifact on the newest brain and the best coach](J491-coach-chat-artifact-v6.md) | The product owner | U377 |
 | J490 | 2026-12-24 | [v18 sound stays on by default](J490-v18-sound-stays-on.md) | The product owner | — |
 | J489 | 2026-12-24 | [Design v18: a living light, built on v15](J489-design-v18.md) | The product owner | U376 |
