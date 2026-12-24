@@ -56,6 +56,17 @@ describe('brain v5 (J501)', async () => {
     expect(RS.readNo('i want to move more')).toEqual(['move'])
     expect(RS.readNo('ok then')).toEqual([])
   })
+  it('stays safe after a no and before the health answer, and the offer check accepts what the list shows', () => {
+    const conds = [null, ...r.cat.conditions.map((c: Any) => c.id)]
+    for (const need of Object.keys(r.cat.needMap)) for (const c of conds) for (const text of ['bit long', 'not my thing', 'i want to move more']) {
+      const p = { need, conditions: c ? [c] : [], stage: 1, day: 2, nos: [{ a: 'slow-breathing', day: 2, text }] }
+      for (const x of r.sel.practicesFor(p).list) {
+        if (c) expect(r.cat.practices[x.id].c, `${need} ${c} ${x.id}`).not.toContain(c)
+        if (text === 'bit long') expect(x.minutes).toBeLessThanOrEqual(5)
+        expect(r.sel.checkOfferFull({ id: x.id, minutes: x.minutes, words: x.what }, p, { healthAnswered: true }), `${need} ${c} ${x.id}`).toBeNull()
+      }
+    }
+  })
   it('timed scripts: exactly the minutes chosen, no rush, no holds, plain lines, a way to stop, and the guard agrees', () => {
     const conds = r.cat.conditions.map((c: Any) => c.id)
     for (const [type, t] of Object.entries(T.TIMED) as [string, Any][]) {

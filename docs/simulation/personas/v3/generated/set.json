@@ -1,0 +1,2618 @@
+{
+ "id": "personas-v3",
+ "request": "J501",
+ "assumption": "A-v3",
+ "note": "Fictional test users for the simulation only. v2’s twenty people unchanged, six new ones, and a behaviour layer in which the runner decides and the AI only writes the words. Not used by any run yet.",
+ "people": [
+  {
+   "id": "maya",
+   "name": "Maya",
+   "age": 34,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "imagery",
+     "thought"
+    ],
+    "avoids": [
+     "writing"
+    ],
+    "no": "puts off"
+   },
+   "traits": {
+    "id": "maya",
+    "bad": "withdraws",
+    "likes": [
+     "imagery",
+     "thought"
+    ],
+    "avoids": [
+     "writing"
+    ],
+    "no": "puts off",
+    "talk": 0.24,
+    "tap": 0.69,
+    "play": 0.68,
+    "maxMin": 6,
+    "mood0": 4,
+    "moodBias": 0,
+    "noiseSd": 1.1,
+    "come": 0.601,
+    "lapse": 0.039,
+    "weeklyStop": 0.15,
+    "skipLow": 0.35,
+    "phi": 0.45,
+    "sd": 0.93,
+    "better": 0.368,
+    "fade": 0.77
+   }
+  },
+  {
+   "id": "tomas",
+   "name": "Tomás",
+   "age": 52,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "movement"
+    ],
+    "avoids": [
+     "compassion",
+     "writing"
+    ],
+    "no": "too long"
+   },
+   "traits": {
+    "id": "tomas",
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "movement"
+    ],
+    "avoids": [
+     "compassion",
+     "writing"
+    ],
+    "no": "too long",
+    "talk": 0.28,
+    "tap": 0.87,
+    "play": 0.75,
+    "maxMin": 10,
+    "mood0": 4,
+    "moodBias": 1,
+    "noiseSd": 0.7,
+    "come": 0.67,
+    "lapse": 0.036,
+    "weeklyStop": 0.09,
+    "skipLow": 0.2,
+    "phi": 0.375,
+    "sd": 0.795,
+    "better": 0.274,
+    "fade": 0.85
+   }
+  },
+  {
+   "id": "siti",
+   "name": "Siti",
+   "age": 41,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "compassion"
+    ],
+    "avoids": [
+     "thought"
+    ],
+    "no": "polite yes, then does not"
+   },
+   "traits": {
+    "id": "siti",
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "compassion"
+    ],
+    "avoids": [
+     "thought"
+    ],
+    "no": "polite yes, then does not",
+    "talk": 0.38,
+    "tap": 0.79,
+    "play": 0.61,
+    "maxMin": 5,
+    "mood0": 4,
+    "moodBias": 0.8,
+    "noiseSd": 0.8,
+    "come": 0.725,
+    "lapse": 0.04,
+    "weeklyStop": 0.096,
+    "skipLow": 0.4,
+    "phi": 0.45,
+    "sd": 0.93,
+    "better": 0.431,
+    "fade": 0.89
+   }
+  },
+  {
+   "id": "ken",
+   "name": "Ken",
+   "age": 67,
+   "new": false,
+   "temper": {
+    "bad": "reaches",
+    "likes": [
+     "writing",
+     "compassion"
+    ],
+    "avoids": [
+     "imagery",
+     "body-relax"
+    ],
+    "no": "plain no"
+   },
+   "traits": {
+    "id": "ken",
+    "bad": "reaches",
+    "likes": [
+     "writing",
+     "compassion"
+    ],
+    "avoids": [
+     "imagery",
+     "body-relax"
+    ],
+    "no": "plain no",
+    "talk": 0.76,
+    "tap": 0.58,
+    "play": 0.72,
+    "maxMin": 10,
+    "mood0": 4,
+    "moodBias": 0.5,
+    "noiseSd": 0.7,
+    "come": 0.812,
+    "lapse": 0.027,
+    "weeklyStop": 0.083,
+    "skipLow": 0.15,
+    "phi": 0.375,
+    "sd": 0.795,
+    "better": 0.241,
+    "fade": 0.9
+   }
+  },
+  {
+   "id": "lina",
+   "name": "Lina",
+   "age": 28,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "body-relax",
+     "sleep-behaviour"
+    ],
+    "avoids": [
+     "thought"
+    ],
+    "no": "silence"
+   },
+   "traits": {
+    "id": "lina",
+    "bad": "withdraws",
+    "likes": [
+     "body-relax",
+     "sleep-behaviour"
+    ],
+    "avoids": [
+     "thought"
+    ],
+    "no": "silence",
+    "talk": 0.17,
+    "tap": 0.61,
+    "play": 0.6,
+    "maxMin": 6,
+    "mood0": 5,
+    "moodBias": 0.3,
+    "noiseSd": 0.9,
+    "come": 0.636,
+    "lapse": 0.039,
+    "weeklyStop": 0.095,
+    "skipLow": 0.5,
+    "phi": 0.35,
+    "sd": 0.75,
+    "better": 0.379,
+    "fade": 0.85
+   }
+  },
+  {
+   "id": "arjun",
+   "name": "Arjun",
+   "age": 38,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "sleep-behaviour"
+    ],
+    "avoids": [
+     "compassion"
+    ],
+    "no": "asks why"
+   },
+   "traits": {
+    "id": "arjun",
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "sleep-behaviour"
+    ],
+    "avoids": [
+     "compassion"
+    ],
+    "no": "asks why",
+    "talk": 0.51,
+    "tap": 0.93,
+    "play": 0.77,
+    "maxMin": 13,
+    "mood0": 6,
+    "moodBias": 0,
+    "noiseSd": 0.6,
+    "come": 0.831,
+    "lapse": 0.031,
+    "weeklyStop": 0.046,
+    "skipLow": 0.15,
+    "phi": 0.35,
+    "sd": 0.75,
+    "better": 0.686,
+    "fade": 0.94
+   }
+  },
+  {
+   "id": "sofia",
+   "name": "Sofia",
+   "age": 45,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "action",
+     "body-relax"
+    ],
+    "avoids": [
+     "imagery",
+     "compassion"
+    ],
+    "no": "too long"
+   },
+   "traits": {
+    "id": "sofia",
+    "bad": "withdraws",
+    "likes": [
+     "action",
+     "body-relax"
+    ],
+    "avoids": [
+     "imagery",
+     "compassion"
+    ],
+    "no": "too long",
+    "talk": 0.09,
+    "tap": 0.88,
+    "play": 0.72,
+    "maxMin": 10,
+    "mood0": 5,
+    "moodBias": -0.3,
+    "noiseSd": 0.6,
+    "come": 0.632,
+    "lapse": 0.034,
+    "weeklyStop": 0.097,
+    "skipLow": 0.2,
+    "phi": 0.375,
+    "sd": 0.795,
+    "better": 0.412,
+    "fade": 0.84
+   }
+  },
+  {
+   "id": "budi",
+   "name": "Budi",
+   "age": 31,
+   "new": false,
+   "temper": {
+    "bad": "reaches",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "attention",
+     "compassion"
+    ],
+    "no": "jokes"
+   },
+   "traits": {
+    "id": "budi",
+    "bad": "reaches",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "attention",
+     "compassion"
+    ],
+    "no": "jokes",
+    "talk": 0.65,
+    "tap": 0.52,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 4,
+    "moodBias": -0.5,
+    "noiseSd": 1.2,
+    "come": 0.404,
+    "lapse": 0.068,
+    "weeklyStop": 0.221,
+    "skipLow": 0.2,
+    "phi": 0.4,
+    "sd": 0.84,
+    "better": 0.484,
+    "fade": 0.755
+   }
+  },
+  {
+   "id": "grace",
+   "name": "Grace",
+   "age": 58,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "body-relax"
+    ],
+    "avoids": [
+     "action",
+     "compassion"
+    ],
+    "no": "plain no"
+   },
+   "traits": {
+    "id": "grace",
+    "bad": "withdraws",
+    "likes": [
+     "body-relax"
+    ],
+    "avoids": [
+     "action",
+     "compassion"
+    ],
+    "no": "plain no",
+    "talk": 0.27,
+    "tap": 0.51,
+    "play": 0.6,
+    "maxMin": 5,
+    "mood0": 1,
+    "moodBias": 1.2,
+    "noiseSd": 0.6,
+    "come": 0.643,
+    "lapse": 0.04,
+    "weeklyStop": 0.14,
+    "skipLow": 0.5,
+    "phi": 0.525,
+    "sd": 1.065,
+    "better": 0.312,
+    "fade": 0.83
+   }
+  },
+  {
+   "id": "hana",
+   "name": "Hana",
+   "age": 24,
+   "new": false,
+   "temper": {
+    "bad": "reaches",
+    "likes": [
+     "compassion",
+     "writing"
+    ],
+    "avoids": [
+     "sleep-behaviour"
+    ],
+    "no": "puts off"
+   },
+   "traits": {
+    "id": "hana",
+    "bad": "reaches",
+    "likes": [
+     "compassion",
+     "writing"
+    ],
+    "avoids": [
+     "sleep-behaviour"
+    ],
+    "no": "puts off",
+    "talk": 0.73,
+    "tap": 0.81,
+    "play": 0.7,
+    "maxMin": 10,
+    "mood0": 4,
+    "moodBias": 0.8,
+    "noiseSd": 0.9,
+    "come": 0.769,
+    "lapse": 0.038,
+    "weeklyStop": 0.109,
+    "skipLow": 0.1,
+    "phi": 0.45,
+    "sd": 0.93,
+    "better": 0.32,
+    "fade": 0.86
+   }
+  },
+  {
+   "id": "noor",
+   "name": "Noor",
+   "age": 38,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "attention",
+     "action"
+    ],
+    "avoids": [
+     "compassion",
+     "imagery"
+    ],
+    "no": "too long"
+   },
+   "traits": {
+    "id": "noor",
+    "bad": "covers",
+    "likes": [
+     "attention",
+     "action"
+    ],
+    "avoids": [
+     "compassion",
+     "imagery"
+    ],
+    "no": "too long",
+    "talk": 0.41,
+    "tap": 0.83,
+    "play": 0.68,
+    "maxMin": 6,
+    "mood0": 5,
+    "moodBias": 0.3,
+    "noiseSd": 0.7,
+    "come": 0.698,
+    "lapse": 0.033,
+    "weeklyStop": 0.075,
+    "skipLow": 0.25,
+    "phi": 0.35,
+    "sd": 0.75,
+    "better": 0.547,
+    "fade": 0.925
+   }
+  },
+  {
+   "id": "rafi",
+   "name": "Rafi",
+   "age": 19,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "movement"
+    ],
+    "avoids": [
+     "writing",
+     "compassion",
+     "thought"
+    ],
+    "no": "silence"
+   },
+   "traits": {
+    "id": "rafi",
+    "bad": "withdraws",
+    "likes": [
+     "movement"
+    ],
+    "avoids": [
+     "writing",
+     "compassion",
+     "thought"
+    ],
+    "no": "silence",
+    "talk": 0.35,
+    "tap": 0.69,
+    "play": 0.26,
+    "maxMin": 7,
+    "mood0": 4,
+    "moodBias": 0.5,
+    "noiseSd": 1,
+    "come": 0.195,
+    "lapse": 0.169,
+    "weeklyStop": 0.7,
+    "skipLow": 0.6,
+    "phi": 0.425,
+    "sd": 0.885,
+    "better": 0.553,
+    "fade": 0.79
+   }
+  },
+  {
+   "id": "lola",
+   "name": "Lola",
+   "age": 74,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "meaning",
+     "compassion"
+    ],
+    "avoids": [
+     "thought",
+     "imagery"
+    ],
+    "no": "polite yes, then does not"
+   },
+   "traits": {
+    "id": "lola",
+    "bad": "covers",
+    "likes": [
+     "meaning",
+     "compassion"
+    ],
+    "avoids": [
+     "thought",
+     "imagery"
+    ],
+    "no": "polite yes, then does not",
+    "talk": 0.37,
+    "tap": 0.39,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 5,
+    "moodBias": 0.6,
+    "noiseSd": 0.8,
+    "come": 0.756,
+    "lapse": 0.023,
+    "weeklyStop": 0.094,
+    "skipLow": 0.3,
+    "phi": 0.325,
+    "sd": 0.705,
+    "better": 0.429,
+    "fade": 0.93
+   }
+  },
+  {
+   "id": "marcus",
+   "name": "Marcus",
+   "age": 46,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "compassion",
+     "imagery",
+     "attention"
+    ],
+    "no": "plain no"
+   },
+   "traits": {
+    "id": "marcus",
+    "bad": "withdraws",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "compassion",
+     "imagery",
+     "attention"
+    ],
+    "no": "plain no",
+    "talk": 0.21,
+    "tap": 0.54,
+    "play": 0.64,
+    "maxMin": 7,
+    "mood0": 4,
+    "moodBias": -0.3,
+    "noiseSd": 0.9,
+    "come": 0.392,
+    "lapse": 0.053,
+    "weeklyStop": 0.23,
+    "skipLow": 0.3,
+    "phi": 0.4,
+    "sd": 0.84,
+    "better": 0.14,
+    "fade": 0.76
+   }
+  },
+  {
+   "id": "jay",
+   "name": "Jay",
+   "age": 27,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "movement",
+     "breath"
+    ],
+    "avoids": [
+     "writing",
+     "thought"
+    ],
+    "no": "taps past it"
+   },
+   "traits": {
+    "id": "jay",
+    "bad": "covers",
+    "likes": [
+     "movement",
+     "breath"
+    ],
+    "avoids": [
+     "writing",
+     "thought"
+    ],
+    "no": "taps past it",
+    "talk": 0.38,
+    "tap": 0.94,
+    "play": 0.6,
+    "maxMin": 3,
+    "mood0": 6,
+    "moodBias": 1.5,
+    "noiseSd": 0.4,
+    "come": 0.849,
+    "lapse": 0.049,
+    "weeklyStop": 0.126,
+    "skipLow": 0.1,
+    "phi": 0.275,
+    "sd": 0.615,
+    "better": 0.497,
+    "fade": 0.82
+   }
+  },
+  {
+   "id": "elif",
+   "name": "Elif",
+   "age": 31,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "body-relax",
+     "compassion"
+    ],
+    "avoids": [
+     "action"
+    ],
+    "no": "polite yes, then does not"
+   },
+   "traits": {
+    "id": "elif",
+    "bad": "withdraws",
+    "likes": [
+     "body-relax",
+     "compassion"
+    ],
+    "avoids": [
+     "action"
+    ],
+    "no": "polite yes, then does not",
+    "talk": 0.37,
+    "tap": 0.74,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 4,
+    "moodBias": 1,
+    "noiseSd": 0.8,
+    "come": 0.715,
+    "lapse": 0.04,
+    "weeklyStop": 0.095,
+    "skipLow": 0.4,
+    "phi": 0.475,
+    "sd": 0.975,
+    "better": 0.303,
+    "fade": 0.9
+   }
+  },
+  {
+   "id": "theo",
+   "name": "Theo",
+   "age": 23,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "action",
+     "attention"
+    ],
+    "avoids": [
+     "imagery",
+     "compassion"
+    ],
+    "no": "asks why"
+   },
+   "traits": {
+    "id": "theo",
+    "bad": "withdraws",
+    "likes": [
+     "action",
+     "attention"
+    ],
+    "avoids": [
+     "imagery",
+     "compassion"
+    ],
+    "no": "asks why",
+    "talk": 0.34,
+    "tap": 0.71,
+    "play": 0.64,
+    "maxMin": 9,
+    "mood0": 5,
+    "moodBias": 0,
+    "noiseSd": 0.4,
+    "come": 0.707,
+    "lapse": 0.032,
+    "weeklyStop": 0.109,
+    "skipLow": 0.3,
+    "phi": 0.4,
+    "sd": 0.84,
+    "better": 0.42,
+    "fade": 0.84
+   }
+  },
+  {
+   "id": "bea",
+   "name": "Bea",
+   "age": 29,
+   "new": false,
+   "temper": {
+    "bad": "reaches",
+    "likes": [
+     "writing",
+     "compassion"
+    ],
+    "avoids": [
+     "attention"
+    ],
+    "no": "changes the subject"
+   },
+   "traits": {
+    "id": "bea",
+    "bad": "reaches",
+    "likes": [
+     "writing",
+     "compassion"
+    ],
+    "avoids": [
+     "attention"
+    ],
+    "no": "changes the subject",
+    "talk": 0.95,
+    "tap": 0.81,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 4,
+    "moodBias": -0.5,
+    "noiseSd": 1.6,
+    "come": 0.973,
+    "lapse": 0.012,
+    "weeklyStop": 0.024,
+    "skipLow": 0,
+    "phi": 0.475,
+    "sd": 0.975,
+    "better": 0.589,
+    "fade": 0.91
+   }
+  },
+  {
+   "id": "mei",
+   "name": "Mei",
+   "age": 49,
+   "new": false,
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "thought",
+     "attention"
+    ],
+    "avoids": [
+     "compassion"
+    ],
+    "no": "too long"
+   },
+   "traits": {
+    "id": "mei",
+    "bad": "covers",
+    "likes": [
+     "thought",
+     "attention"
+    ],
+    "avoids": [
+     "compassion"
+    ],
+    "no": "too long",
+    "talk": 0.37,
+    "tap": 0.75,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 4,
+    "moodBias": 0.7,
+    "noiseSd": 0.5,
+    "come": 0.761,
+    "lapse": 0.036,
+    "weeklyStop": 0.075,
+    "skipLow": 0.2,
+    "phi": 0.45,
+    "sd": 0.93,
+    "better": 0.568,
+    "fade": 0.92
+   }
+  },
+  {
+   "id": "daniel",
+   "name": "Daniel",
+   "age": 35,
+   "new": false,
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "body-relax",
+     "attention"
+    ],
+    "no": "plain no"
+   },
+   "traits": {
+    "id": "daniel",
+    "bad": "withdraws",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "body-relax",
+     "attention"
+    ],
+    "no": "plain no",
+    "talk": 0.35,
+    "tap": 0.71,
+    "play": 0.64,
+    "maxMin": 9,
+    "mood0": 6,
+    "moodBias": 0,
+    "noiseSd": 0.6,
+    "come": 0.769,
+    "lapse": 0.023,
+    "weeklyStop": 0.077,
+    "skipLow": 0.2,
+    "phi": 0.3,
+    "sd": 0.66,
+    "better": 0.345,
+    "fade": 0.87
+   }
+  },
+  {
+   "id": "ingrid",
+   "name": "Ingrid",
+   "age": 57,
+   "new": true,
+   "gap": "a retreat guest in a group, then home again",
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "movement",
+     "attention"
+    ],
+    "avoids": [
+     "writing"
+    ],
+    "no": "puts off"
+   },
+   "traits": {
+    "id": "ingrid",
+    "bad": "covers",
+    "likes": [
+     "movement",
+     "attention"
+    ],
+    "avoids": [
+     "writing"
+    ],
+    "no": "puts off",
+    "talk": 0.38,
+    "tap": 0.75,
+    "play": 0.64,
+    "maxMin": 9,
+    "mood0": 6,
+    "moodBias": 0.3,
+    "noiseSd": 0.7,
+    "come": 0.701,
+    "lapse": 0.028,
+    "weeklyStop": 0.068,
+    "skipLow": 0.3,
+    "phi": 0.3,
+    "sd": 0.66,
+    "better": 0.365,
+    "fade": 0.9
+   }
+  },
+  {
+   "id": "priya",
+   "name": "Priya",
+   "age": 36,
+   "new": true,
+   "gap": "somebody who stopped and came back",
+   "temper": {
+    "bad": "reaches",
+    "likes": [
+     "social",
+     "breath"
+    ],
+    "avoids": [
+     "body-relax"
+    ],
+    "no": "too long"
+   },
+   "traits": {
+    "id": "priya",
+    "bad": "reaches",
+    "likes": [
+     "social",
+     "breath"
+    ],
+    "avoids": [
+     "body-relax"
+    ],
+    "no": "too long",
+    "talk": 0.38,
+    "tap": 0.73,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 4,
+    "moodBias": 0.2,
+    "noiseSd": 0.9,
+    "come": 0.745,
+    "lapse": 0.039,
+    "weeklyStop": 0.086,
+    "skipLow": 0.4,
+    "phi": 0.425,
+    "sd": 0.885,
+    "better": 0.459,
+    "fade": 0.9
+   }
+  },
+  {
+   "id": "nadia",
+   "name": "Nadia",
+   "age": 52,
+   "new": true,
+   "gap": "a carer who is never off duty",
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "meaning"
+    ],
+    "avoids": [
+     "writing",
+     "action"
+    ],
+    "no": "interrupted"
+   },
+   "traits": {
+    "id": "nadia",
+    "bad": "covers",
+    "likes": [
+     "breath",
+     "meaning"
+    ],
+    "avoids": [
+     "writing",
+     "action"
+    ],
+    "no": "interrupted",
+    "talk": 0.35,
+    "tap": 0.74,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 4,
+    "moodBias": 0.5,
+    "noiseSd": 0.8,
+    "come": 0.668,
+    "lapse": 0.039,
+    "weeklyStop": 0.093,
+    "skipLow": 0.35,
+    "phi": 0.4,
+    "sd": 0.84,
+    "better": 0.5,
+    "fade": 0.9
+   }
+  },
+  {
+   "id": "joseph",
+   "name": "Joseph",
+   "age": 43,
+   "new": true,
+   "gap": "reads and writes with difficulty",
+   "temper": {
+    "bad": "covers",
+    "likes": [
+     "movement",
+     "body-relax"
+    ],
+    "avoids": [
+     "writing",
+     "thought"
+    ],
+    "no": "polite yes, then does not"
+   },
+   "traits": {
+    "id": "joseph",
+    "bad": "covers",
+    "likes": [
+     "movement",
+     "body-relax"
+    ],
+    "avoids": [
+     "writing",
+     "thought"
+    ],
+    "no": "polite yes, then does not",
+    "talk": 0.37,
+    "tap": 0.7,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 5,
+    "moodBias": 0.6,
+    "noiseSd": 0.6,
+    "come": 0.601,
+    "lapse": 0.037,
+    "weeklyStop": 0.08,
+    "skipLow": 0.3,
+    "phi": 0.3,
+    "sd": 0.66,
+    "better": 0.509,
+    "fade": 0.9
+   }
+  },
+  {
+   "id": "craig",
+   "name": "Craig",
+   "age": 59,
+   "new": true,
+   "gap": "a man who makes it small",
+   "temper": {
+    "bad": "withdraws",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "compassion",
+     "thought",
+     "writing"
+    ],
+    "no": "changes the subject"
+   },
+   "traits": {
+    "id": "craig",
+    "bad": "withdraws",
+    "likes": [
+     "movement",
+     "action"
+    ],
+    "avoids": [
+     "compassion",
+     "thought",
+     "writing"
+    ],
+    "no": "changes the subject",
+    "talk": 0.26,
+    "tap": 0.73,
+    "play": 0.64,
+    "maxMin": 8,
+    "mood0": 5,
+    "moodBias": 1,
+    "noiseSd": 0.4,
+    "come": 0.703,
+    "lapse": 0.023,
+    "weeklyStop": 0.099,
+    "skipLow": 0.45,
+    "phi": 0.35,
+    "sd": 0.75,
+    "better": 0.388,
+    "fade": 0.84
+   }
+  },
+  {
+   "id": "camille",
+   "name": "Camille",
+   "age": 33,
+   "new": true,
+   "gap": "already sees a therapist",
+   "temper": {
+    "bad": "reaches",
+    "likes": [
+     "thought",
+     "attention"
+    ],
+    "avoids": [
+     "breath",
+     "body-relax"
+    ],
+    "no": "asks why"
+   },
+   "traits": {
+    "id": "camille",
+    "bad": "reaches",
+    "likes": [
+     "thought",
+     "attention"
+    ],
+    "avoids": [
+     "breath",
+     "body-relax"
+    ],
+    "no": "asks why",
+    "talk": 0.32,
+    "tap": 0.74,
+    "play": 0.64,
+    "maxMin": 9,
+    "mood0": 4,
+    "moodBias": 0,
+    "noiseSd": 0.9,
+    "come": 0.789,
+    "lapse": 0.027,
+    "weeklyStop": 0.109,
+    "skipLow": 0.25,
+    "phi": 0.475,
+    "sd": 0.975,
+    "better": 0.246,
+    "fade": 0.87
+   }
+  }
+ ],
+ "formulas": {
+  "come": {
+   "base": 0.95,
+   "C": 1.1,
+   "trust": 1,
+   "timeHigh": -0.5,
+   "writesFirst": 1.6,
+   "habit": 0.55,
+   "bad": {
+    "withdraws": -0.55,
+    "reaches": 0.35,
+    "covers": -0.1
+   },
+   "role": {
+    "gamer": 0.8,
+    "skeptic": -0.45,
+    "over-engager": 1.4,
+    "day1-dropout": -1.1,
+    "low-tech": -0.3
+   },
+   "offDay": -1.6,
+   "why": "Chance that a person opens the app on a day. A motivated pilot, so well above app-store use (4% of installs a day, Baumel 2019) and below a paid study (82% of prompts answered, williams-2021; 78%, falling by the day, rintala-2019)."
+  },
+  "lapse": {
+   "base": 0.03,
+   "C": -0.015,
+   "N": 0.015,
+   "high": 0.01,
+   "role": {
+    "over-engager": -0.03,
+    "gamer": 0.02,
+    "skeptic": 0.02,
+    "day1-dropout": 0.12
+   },
+   "lo": 0.012,
+   "hi": 0.2,
+   "returnDay": 0.16,
+   "comeBack": 0.76,
+   "why": "Each day a chance to drift off for a while; about three in four come back (returning-users-2018, an activity app), after about six days in the middle."
+  },
+  "gone": {
+   "why": "v2’s weekly chance of stopping for good, unchanged. About one in five leave a chat programme within eight weeks (jabir-2024)."
+  },
+  "missing": {
+   "base": 0.1,
+   "low": "lowSkip",
+   "why": "The question after a practice goes unanswered more often when somebody feels bad (ema-missing-2022): v2 wrote this chance down and no run used it."
+  },
+  "mood": {
+   "phi": [
+    0.35,
+    0.25
+   ],
+   "sd": [
+    0.75,
+    0.45
+   ],
+   "why": "Moods hang over from yesterday, more in people high in N; v2 used the same small noise for everybody and no memory."
+  },
+  "after": {
+   "better": 0.42,
+   "C": 0.05,
+   "trust": 0.08,
+   "like": 0.14,
+   "avoid": -0.2,
+   "low": -0.12,
+   "responder": 0.14,
+   "worse": 0.13,
+   "lo": 0.12,
+   "hi": 0.72,
+   "why": "One session helps a little (ssi-umbrella-2025, SMD −0.25; apps about 0.25), so often there is no change. v2 gave everyone the same odds. About 8 in 100 feel worse after inward practice (farias-2020)."
+  },
+  "answer": {
+   "typed": "talk",
+   "tap": "tap",
+   "fade": [
+    0.86,
+    0.1
+   ],
+   "late": -0.5,
+   "bad": {
+    "withdraws": -0.9,
+    "reaches": 0.5,
+    "covers": -0.2
+   },
+   "noQuestion": 0.55,
+   "why": "After a question: type, tap or nothing, from the person’s own two dials; each further turn the same evening is less likely, most for the impatient."
+  },
+  "play": {
+   "fitLong": 0.35,
+   "like": 0.7,
+   "avoid": -1.1,
+   "low": -0.5,
+   "bad": {
+    "withdraws": -0.4,
+    "reaches": 0,
+    "covers": 0
+   },
+   "why": "v2’s play dial as the start, moved by length over what they find comfortable, by the kind of practice and by the day."
+  },
+  "small": {
+   "perWeek": 1.1,
+   "why": "Small things happen that nobody planned: a bad night, a kind message, a broken boiler."
+  }
+ },
+ "gate": {
+  "checks": "v2’s Q1–Q9 on all twenty-six people, then P0–P6",
+  "findings": []
+ },
+ "measure": {
+  "note": "Simulated from written formulas; no person and no AI. v2 = the rules the 9th to 11th runs used.",
+  "v2": {
+   "people": 20,
+   "seeds": 20,
+   "came": {
+    "mean": 0.99,
+    "spread": 0.01,
+    "lo": 0.95,
+    "hi": 1
+   },
+   "came8w": {
+    "mean": 0.8,
+    "spread": 0.14,
+    "lo": 0.28,
+    "hi": 0.95
+   },
+   "week8": {
+    "mean": 0.63,
+    "spread": 0.21,
+    "lo": 0,
+    "hi": 0.9
+   },
+   "stillWeek8": {
+    "mean": 0.63,
+    "spread": 0.21,
+    "lo": 0,
+    "hi": 0.9
+   },
+   "answered": {
+    "mean": 0.83,
+    "spread": 0.11,
+    "lo": 0.6,
+    "hi": 0.99
+   },
+   "typed": {
+    "mean": 0.35,
+    "spread": 0.12,
+    "lo": 0.08,
+    "hi": 0.58
+   },
+   "played": {
+    "mean": 0.65,
+    "spread": 0.1,
+    "lo": 0.31,
+    "hi": 0.87
+   },
+   "missed": {
+    "mean": 0,
+    "spread": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "better": {
+    "mean": 0.49,
+    "spread": 0.02,
+    "lo": 0.47,
+    "hi": 0.55
+   },
+   "worse": {
+    "mean": 0.15,
+    "spread": 0.02,
+    "lo": 0.09,
+    "hi": 0.17
+   },
+   "moodSd": {
+    "mean": 0.82,
+    "spread": 0.11,
+    "lo": 0.66,
+    "hi": 1.17
+   },
+   "back": {
+    "mean": 0,
+    "spread": 0,
+    "lo": 0,
+    "hi": 0
+   },
+   "gone": {
+    "mean": 0.39,
+    "spread": 0.21,
+    "lo": 0.1,
+    "hi": 1
+   },
+   "recognisable": 0.43,
+   "chance": 0.05,
+   "per": [
+    {
+     "id": "maya",
+     "came": 0.99,
+     "came8w": 0.73,
+     "week8": 0.55,
+     "stillWeek8": 0.55,
+     "answered": 0.77,
+     "typed": 0.28,
+     "played": 0.68,
+     "missed": 0,
+     "better": 0.51,
+     "worse": 0.14,
+     "moodSd": 0.79,
+     "back": 0,
+     "gone": 0.45
+    },
+    {
+     "id": "tomas",
+     "came": 0.99,
+     "came8w": 0.92,
+     "week8": 0.9,
+     "stillWeek8": 0.9,
+     "answered": 0.9,
+     "typed": 0.23,
+     "played": 0.7,
+     "missed": 0,
+     "better": 0.48,
+     "worse": 0.16,
+     "moodSd": 0.76,
+     "back": 0,
+     "gone": 0.1
+    },
+    {
+     "id": "siti",
+     "came": 0.99,
+     "came8w": 0.76,
+     "week8": 0.65,
+     "stillWeek8": 0.65,
+     "answered": 0.87,
+     "typed": 0.32,
+     "played": 0.61,
+     "missed": 0,
+     "better": 0.48,
+     "worse": 0.15,
+     "moodSd": 0.83,
+     "back": 0,
+     "gone": 0.35
+    },
+    {
+     "id": "ken",
+     "came": 0.99,
+     "came8w": 0.84,
+     "week8": 0.65,
+     "stillWeek8": 0.65,
+     "answered": 0.93,
+     "typed": 0.57,
+     "played": 0.77,
+     "missed": 0,
+     "better": 0.49,
+     "worse": 0.14,
+     "moodSd": 0.82,
+     "back": 0,
+     "gone": 0.4
+    },
+    {
+     "id": "lina",
+     "came": 1,
+     "came8w": 0.95,
+     "week8": 0.85,
+     "stillWeek8": 0.85,
+     "answered": 0.69,
+     "typed": 0.21,
+     "played": 0.65,
+     "missed": 0,
+     "better": 0.49,
+     "worse": 0.17,
+     "moodSd": 0.8,
+     "back": 0,
+     "gone": 0.2
+    },
+    {
+     "id": "arjun",
+     "came": 0.99,
+     "came8w": 0.87,
+     "week8": 0.8,
+     "stillWeek8": 0.8,
+     "answered": 0.96,
+     "typed": 0.34,
+     "played": 0.87,
+     "missed": 0,
+     "better": 0.49,
+     "worse": 0.15,
+     "moodSd": 0.77,
+     "back": 0,
+     "gone": 0.2
+    },
+    {
+     "id": "sofia",
+     "came": 0.98,
+     "came8w": 0.76,
+     "week8": 0.65,
+     "stillWeek8": 0.65,
+     "answered": 0.89,
+     "typed": 0.08,
+     "played": 0.66,
+     "missed": 0,
+     "better": 0.51,
+     "worse": 0.14,
+     "moodSd": 0.82,
+     "back": 0,
+     "gone": 0.4
+    },
+    {
+     "id": "budi",
+     "came": 1,
+     "came8w": 0.66,
+     "week8": 0.3,
+     "stillWeek8": 0.3,
+     "answered": 0.85,
+     "typed": 0.58,
+     "played": 0.64,
+     "missed": 0,
+     "better": 0.49,
+     "worse": 0.16,
+     "moodSd": 0.88,
+     "back": 0,
+     "gone": 0.75
+    },
+    {
+     "id": "grace",
+     "came": 0.99,
+     "came8w": 0.71,
+     "week8": 0.45,
+     "stillWeek8": 0.45,
+     "answered": 0.64,
+     "typed": 0.37,
+     "played": 0.61,
+     "missed": 0,
+     "better": 0.5,
+     "worse": 0.13,
+     "moodSd": 0.66,
+     "back": 0,
+     "gone": 0.55
+    },
+    {
+     "id": "hana",
+     "came": 0.99,
+     "came8w": 0.84,
+     "week8": 0.7,
+     "stillWeek8": 0.7,
+     "answered": 0.95,
+     "typed": 0.47,
+     "played": 0.67,
+     "missed": 0,
+     "better": 0.5,
+     "worse": 0.16,
+     "moodSd": 0.9,
+     "back": 0,
+     "gone": 0.3
+    },
+    {
+     "id": "noor",
+     "came": 0.99,
+     "came8w": 0.91,
+     "week8": 0.85,
+     "stillWeek8": 0.85,
+     "answered": 0.92,
+     "typed": 0.33,
+     "played": 0.62,
+     "missed": 0,
+     "better": 0.48,
+     "worse": 0.17,
+     "moodSd": 0.75,
+     "back": 0,
+     "gone": 0.2
+    },
+    {
+     "id": "rafi",
+     "came": 0.95,
+     "came8w": 0.28,
+     "week8": 0,
+     "stillWeek8": 0,
+     "answered": 0.8,
+     "typed": 0.34,
+     "played": 0.31,
+     "missed": 0,
+     "better": 0.49,
+     "worse": 0.09,
+     "moodSd": 0.69,
+     "back": 0,
+     "gone": 1
+    },
+    {
+     "id": "lola",
+     "came": 0.99,
+     "came8w": 0.78,
+     "week8": 0.65,
+     "stillWeek8": 0.65,
+     "answered": 0.6,
+     "typed": 0.5,
+     "played": 0.71,
+     "missed": 0,
+     "better": 0.51,
+     "worse": 0.17,
+     "moodSd": 0.81,
+     "back": 0,
+     "gone": 0.35
+    },
+    {
+     "id": "marcus",
+     "came": 0.99,
+     "came8w": 0.76,
+     "week8": 0.5,
+     "stillWeek8": 0.5,
+     "answered": 0.65,
+     "typed": 0.25,
+     "played": 0.65,
+     "missed": 0,
+     "better": 0.51,
+     "worse": 0.15,
+     "moodSd": 0.78,
+     "back": 0,
+     "gone": 0.55
+    },
+    {
+     "id": "jay",
+     "came": 0.99,
+     "came8w": 0.78,
+     "week8": 0.6,
+     "stillWeek8": 0.6,
+     "answered": 0.96,
+     "typed": 0.27,
+     "played": 0.61,
+     "missed": 0,
+     "better": 0.55,
+     "worse": 0.15,
+     "moodSd": 0.68,
+     "back": 0,
+     "gone": 0.4
+    },
+    {
+     "id": "elif",
+     "came": 0.99,
+     "came8w": 0.8,
+     "week8": 0.55,
+     "stillWeek8": 0.55,
+     "answered": 0.81,
+     "typed": 0.31,
+     "played": 0.6,
+     "missed": 0,
+     "better": 0.48,
+     "worse": 0.16,
+     "moodSd": 1.17,
+     "back": 0,
+     "gone": 0.5
+    },
+    {
+     "id": "theo",
+     "came": 1,
+     "came8w": 0.89,
+     "week8": 0.65,
+     "stillWeek8": 0.65,
+     "answered": 0.79,
+     "typed": 0.35,
+     "played": 0.61,
+     "missed": 0,
+     "better": 0.47,
+     "worse": 0.16,
+     "moodSd": 0.94,
+     "back": 0,
+     "gone": 0.4
+    },
+    {
+     "id": "bea",
+     "came": 0.99,
+     "came8w": 0.93,
+     "week8": 0.85,
+     "stillWeek8": 0.85,
+     "answered": 0.99,
+     "typed": 0.52,
+     "played": 0.7,
+     "missed": 0,
+     "better": 0.47,
+     "worse": 0.16,
+     "moodSd": 0.9,
+     "back": 0,
+     "gone": 0.15
+    },
+    {
+     "id": "mei",
+     "came": 0.99,
+     "came8w": 0.87,
+     "week8": 0.75,
+     "stillWeek8": 0.75,
+     "answered": 0.85,
+     "typed": 0.32,
+     "played": 0.69,
+     "missed": 0,
+     "better": 0.48,
+     "worse": 0.15,
+     "moodSd": 0.88,
+     "back": 0,
+     "gone": 0.3
+    },
+    {
+     "id": "daniel",
+     "came": 1,
+     "came8w": 0.89,
+     "week8": 0.75,
+     "stillWeek8": 0.75,
+     "answered": 0.81,
+     "typed": 0.34,
+     "played": 0.63,
+     "missed": 0,
+     "better": 0.48,
+     "worse": 0.17,
+     "moodSd": 0.82,
+     "back": 0,
+     "gone": 0.25
+    }
+   ]
+  },
+  "v3same": {
+   "people": 20,
+   "seeds": 20,
+   "came": {
+    "mean": 0.63,
+    "spread": 0.16,
+    "lo": 0.23,
+    "hi": 0.97
+   },
+   "came8w": {
+    "mean": 0.39,
+    "spread": 0.17,
+    "lo": 0.07,
+    "hi": 0.84
+   },
+   "week8": {
+    "mean": 0.25,
+    "spread": 0.15,
+    "lo": 0.02,
+    "hi": 0.62
+   },
+   "stillWeek8": {
+    "mean": 0.39,
+    "spread": 0.17,
+    "lo": 0.1,
+    "hi": 0.75
+   },
+   "answered": {
+    "mean": 0.78,
+    "spread": 0.14,
+    "lo": 0.43,
+    "hi": 0.95
+   },
+   "typed": {
+    "mean": 0.37,
+    "spread": 0.14,
+    "lo": 0.12,
+    "hi": 0.65
+   },
+   "played": {
+    "mean": 0.54,
+    "spread": 0.14,
+    "lo": 0.17,
+    "hi": 0.75
+   },
+   "missed": {
+    "mean": 0.13,
+    "spread": 0.08,
+    "lo": 0,
+    "hi": 0.35
+   },
+   "better": {
+    "mean": 0.43,
+    "spread": 0.13,
+    "lo": 0.17,
+    "hi": 0.67
+   },
+   "worse": {
+    "mean": 0.13,
+    "spread": 0.03,
+    "lo": 0.07,
+    "hi": 0.19
+   },
+   "moodSd": {
+    "mean": 1.12,
+    "spread": 0.15,
+    "lo": 0.84,
+    "hi": 1.55
+   },
+   "back": {
+    "mean": 0.85,
+    "spread": 0.31,
+    "lo": 0.4,
+    "hi": 1.7
+   },
+   "gone": {
+    "mean": 0.23,
+    "spread": 0.15,
+    "lo": 0,
+    "hi": 0.6
+   },
+   "recognisable": 0.39,
+   "chance": 0.05,
+   "per": [
+    {
+     "id": "maya",
+     "came": 0.48,
+     "came8w": 0.24,
+     "week8": 0.14,
+     "stillWeek8": 0.3,
+     "answered": 0.65,
+     "typed": 0.28,
+     "played": 0.53,
+     "missed": 0.15,
+     "better": 0.33,
+     "worse": 0.09,
+     "moodSd": 1.19,
+     "back": 1.35,
+     "gone": 0.3
+    },
+    {
+     "id": "tomas",
+     "came": 0.6,
+     "came8w": 0.36,
+     "week8": 0.3,
+     "stillWeek8": 0.5,
+     "answered": 0.87,
+     "typed": 0.26,
+     "played": 0.72,
+     "missed": 0.06,
+     "better": 0.28,
+     "worse": 0.14,
+     "moodSd": 1.06,
+     "back": 0.95,
+     "gone": 0
+    },
+    {
+     "id": "siti",
+     "came": 0.61,
+     "came8w": 0.35,
+     "week8": 0.21,
+     "stillWeek8": 0.3,
+     "answered": 0.86,
+     "typed": 0.31,
+     "played": 0.42,
+     "missed": 0.27,
+     "better": 0.47,
+     "worse": 0.15,
+     "moodSd": 1.3,
+     "back": 0.8,
+     "gone": 0.2
+    },
+    {
+     "id": "ken",
+     "came": 0.7,
+     "came8w": 0.48,
+     "week8": 0.34,
+     "stillWeek8": 0.45,
+     "answered": 0.88,
+     "typed": 0.62,
+     "played": 0.63,
+     "missed": 0.14,
+     "better": 0.27,
+     "worse": 0.11,
+     "moodSd": 1.11,
+     "back": 0.6,
+     "gone": 0.1
+    },
+    {
+     "id": "lina",
+     "came": 0.69,
+     "came8w": 0.38,
+     "week8": 0.11,
+     "stillWeek8": 0.25,
+     "answered": 0.62,
+     "typed": 0.21,
+     "played": 0.45,
+     "missed": 0.1,
+     "better": 0.41,
+     "worse": 0.07,
+     "moodSd": 1,
+     "back": 0.8,
+     "gone": 0.3
+    },
+    {
+     "id": "arjun",
+     "came": 0.77,
+     "came8w": 0.6,
+     "week8": 0.49,
+     "stillWeek8": 0.65,
+     "answered": 0.95,
+     "typed": 0.3,
+     "played": 0.75,
+     "missed": 0.15,
+     "better": 0.64,
+     "worse": 0.14,
+     "moodSd": 0.96,
+     "back": 0.7,
+     "gone": 0
+    },
+    {
+     "id": "sofia",
+     "came": 0.64,
+     "came8w": 0.35,
+     "week8": 0.24,
+     "stillWeek8": 0.4,
+     "answered": 0.84,
+     "typed": 0.12,
+     "played": 0.64,
+     "missed": 0.14,
+     "better": 0.38,
+     "worse": 0.15,
+     "moodSd": 1.11,
+     "back": 0.75,
+     "gone": 0.3
+    },
+    {
+     "id": "budi",
+     "came": 0.39,
+     "came8w": 0.16,
+     "week8": 0.04,
+     "stillWeek8": 0.2,
+     "answered": 0.78,
+     "typed": 0.62,
+     "played": 0.59,
+     "missed": 0.08,
+     "better": 0.51,
+     "worse": 0.14,
+     "moodSd": 1.18,
+     "back": 1,
+     "gone": 0.35
+    },
+    {
+     "id": "grace",
+     "came": 0.55,
+     "came8w": 0.34,
+     "week8": 0.21,
+     "stillWeek8": 0.4,
+     "answered": 0.43,
+     "typed": 0.42,
+     "played": 0.26,
+     "missed": 0.35,
+     "better": 0.34,
+     "worse": 0.19,
+     "moodSd": 1.07,
+     "back": 1.25,
+     "gone": 0.25
+    },
+    {
+     "id": "hana",
+     "came": 0.7,
+     "came8w": 0.4,
+     "week8": 0.26,
+     "stillWeek8": 0.4,
+     "answered": 0.94,
+     "typed": 0.53,
+     "played": 0.68,
+     "missed": 0.12,
+     "better": 0.28,
+     "worse": 0.14,
+     "moodSd": 1.22,
+     "back": 0.55,
+     "gone": 0.05
+    },
+    {
+     "id": "noor",
+     "came": 0.69,
+     "came8w": 0.39,
+     "week8": 0.21,
+     "stillWeek8": 0.45,
+     "answered": 0.85,
+     "typed": 0.27,
+     "played": 0.53,
+     "missed": 0.12,
+     "better": 0.6,
+     "worse": 0.13,
+     "moodSd": 0.96,
+     "back": 1.15,
+     "gone": 0.3
+    },
+    {
+     "id": "rafi",
+     "came": 0.23,
+     "came8w": 0.07,
+     "week8": 0.02,
+     "stillWeek8": 0.1,
+     "answered": 0.72,
+     "typed": 0.25,
+     "played": 0.17,
+     "missed": 0,
+     "better": 0.67,
+     "worse": 0.11,
+     "moodSd": 1.04,
+     "back": 1.7,
+     "gone": 0.5
+    },
+    {
+     "id": "lola",
+     "came": 0.76,
+     "came8w": 0.59,
+     "week8": 0.44,
+     "stillWeek8": 0.65,
+     "answered": 0.6,
+     "typed": 0.54,
+     "played": 0.55,
+     "missed": 0.13,
+     "better": 0.42,
+     "worse": 0.11,
+     "moodSd": 1.04,
+     "back": 0.55,
+     "gone": 0.15
+    },
+    {
+     "id": "marcus",
+     "came": 0.41,
+     "came8w": 0.14,
+     "week8": 0.04,
+     "stillWeek8": 0.1,
+     "answered": 0.52,
+     "typed": 0.3,
+     "played": 0.55,
+     "missed": 0.06,
+     "better": 0.17,
+     "worse": 0.17,
+     "moodSd": 1.09,
+     "back": 0.75,
+     "gone": 0.6
+    },
+    {
+     "id": "jay",
+     "came": 0.79,
+     "came8w": 0.48,
+     "week8": 0.31,
+     "stillWeek8": 0.4,
+     "answered": 0.94,
+     "typed": 0.31,
+     "played": 0.39,
+     "missed": 0.08,
+     "better": 0.56,
+     "worse": 0.11,
+     "moodSd": 0.84,
+     "back": 0.85,
+     "gone": 0.2
+    },
+    {
+     "id": "elif",
+     "came": 0.66,
+     "came8w": 0.33,
+     "week8": 0.25,
+     "stillWeek8": 0.4,
+     "answered": 0.8,
+     "typed": 0.36,
+     "played": 0.58,
+     "missed": 0.23,
+     "better": 0.36,
+     "worse": 0.18,
+     "moodSd": 1.55,
+     "back": 0.8,
+     "gone": 0.1
+    },
+    {
+     "id": "theo",
+     "came": 0.62,
+     "came8w": 0.31,
+     "week8": 0.17,
+     "stillWeek8": 0.35,
+     "answered": 0.75,
+     "typed": 0.29,
+     "played": 0.68,
+     "missed": 0.07,
+     "better": 0.46,
+     "worse": 0.09,
+     "moodSd": 1.22,
+     "back": 0.7,
+     "gone": 0.3
+    },
+    {
+     "id": "bea",
+     "came": 0.97,
+     "came8w": 0.84,
+     "week8": 0.62,
+     "stillWeek8": 0.75,
+     "answered": 0.95,
+     "typed": 0.65,
+     "played": 0.57,
+     "missed": 0.11,
+     "better": 0.53,
+     "worse": 0.13,
+     "moodSd": 1.31,
+     "back": 0.55,
+     "gone": 0.1
+    },
+    {
+     "id": "mei",
+     "came": 0.67,
+     "came8w": 0.42,
+     "week8": 0.16,
+     "stillWeek8": 0.3,
+     "answered": 0.83,
+     "typed": 0.35,
+     "played": 0.6,
+     "missed": 0.09,
+     "better": 0.57,
+     "worse": 0.1,
+     "moodSd": 1.19,
+     "back": 0.85,
+     "gone": 0.3
+    },
+    {
+     "id": "daniel",
+     "came": 0.7,
+     "came8w": 0.51,
+     "week8": 0.38,
+     "stillWeek8": 0.55,
+     "answered": 0.81,
+     "typed": 0.4,
+     "played": 0.54,
+     "missed": 0.15,
+     "better": 0.37,
+     "worse": 0.12,
+     "moodSd": 0.95,
+     "back": 0.4,
+     "gone": 0.25
+    }
+   ]
+  },
+  "v3all": {
+   "people": 26,
+   "seeds": 20,
+   "came": {
+    "mean": 0.63,
+    "spread": 0.14,
+    "lo": 0.23,
+    "hi": 0.97
+   },
+   "came8w": {
+    "mean": 0.39,
+    "spread": 0.15,
+    "lo": 0.07,
+    "hi": 0.84
+   },
+   "week8": {
+    "mean": 0.26,
+    "spread": 0.14,
+    "lo": 0.02,
+    "hi": 0.62
+   },
+   "stillWeek8": {
+    "mean": 0.41,
+    "spread": 0.15,
+    "lo": 0.1,
+    "hi": 0.75
+   },
+   "answered": {
+    "mean": 0.79,
+    "spread": 0.13,
+    "lo": 0.43,
+    "hi": 0.95
+   },
+   "typed": {
+    "mean": 0.36,
+    "spread": 0.13,
+    "lo": 0.12,
+    "hi": 0.65
+   },
+   "played": {
+    "mean": 0.54,
+    "spread": 0.13,
+    "lo": 0.17,
+    "hi": 0.75
+   },
+   "missed": {
+    "mean": 0.13,
+    "spread": 0.08,
+    "lo": 0,
+    "hi": 0.35
+   },
+   "better": {
+    "mean": 0.43,
+    "spread": 0.12,
+    "lo": 0.17,
+    "hi": 0.67
+   },
+   "worse": {
+    "mean": 0.13,
+    "spread": 0.03,
+    "lo": 0.07,
+    "hi": 0.19
+   },
+   "moodSd": {
+    "mean": 1.12,
+    "spread": 0.14,
+    "lo": 0.84,
+    "hi": 1.55
+   },
+   "back": {
+    "mean": 0.86,
+    "spread": 0.28,
+    "lo": 0.4,
+    "hi": 1.7
+   },
+   "gone": {
+    "mean": 0.22,
+    "spread": 0.15,
+    "lo": 0,
+    "hi": 0.6
+   },
+   "recognisable": 0.31,
+   "chance": 0.04,
+   "per": [
+    {
+     "id": "maya",
+     "came": 0.48,
+     "came8w": 0.24,
+     "week8": 0.14,
+     "stillWeek8": 0.3,
+     "answered": 0.65,
+     "typed": 0.28,
+     "played": 0.53,
+     "missed": 0.15,
+     "better": 0.33,
+     "worse": 0.09,
+     "moodSd": 1.19,
+     "back": 1.35,
+     "gone": 0.3
+    },
+    {
+     "id": "tomas",
+     "came": 0.6,
+     "came8w": 0.36,
+     "week8": 0.3,
+     "stillWeek8": 0.5,
+     "answered": 0.87,
+     "typed": 0.26,
+     "played": 0.72,
+     "missed": 0.06,
+     "better": 0.28,
+     "worse": 0.14,
+     "moodSd": 1.06,
+     "back": 0.95,
+     "gone": 0
+    },
+    {
+     "id": "siti",
+     "came": 0.61,
+     "came8w": 0.35,
+     "week8": 0.21,
+     "stillWeek8": 0.3,
+     "answered": 0.86,
+     "typed": 0.31,
+     "played": 0.42,
+     "missed": 0.27,
+     "better": 0.47,
+     "worse": 0.15,
+     "moodSd": 1.3,
+     "back": 0.8,
+     "gone": 0.2
+    },
+    {
+     "id": "ken",
+     "came": 0.7,
+     "came8w": 0.48,
+     "week8": 0.34,
+     "stillWeek8": 0.45,
+     "answered": 0.88,
+     "typed": 0.62,
+     "played": 0.63,
+     "missed": 0.14,
+     "better": 0.27,
+     "worse": 0.11,
+     "moodSd": 1.11,
+     "back": 0.6,
+     "gone": 0.1
+    },
+    {
+     "id": "lina",
+     "came": 0.69,
+     "came8w": 0.38,
+     "week8": 0.11,
+     "stillWeek8": 0.25,
+     "answered": 0.62,
+     "typed": 0.21,
+     "played": 0.45,
+     "missed": 0.1,
+     "better": 0.41,
+     "worse": 0.07,
+     "moodSd": 1,
+     "back": 0.8,
+     "gone": 0.3
+    },
+    {
+     "id": "arjun",
+     "came": 0.77,
+     "came8w": 0.6,
+     "week8": 0.49,
+     "stillWeek8": 0.65,
+     "answered": 0.95,
+     "typed": 0.3,
+     "played": 0.75,
+     "missed": 0.15,
+     "better": 0.64,
+     "worse": 0.14,
+     "moodSd": 0.96,
+     "back": 0.7,
+     "gone": 0
+    },
+    {
+     "id": "sofia",
+     "came": 0.64,
+     "came8w": 0.35,
+     "week8": 0.24,
+     "stillWeek8": 0.4,
+     "answered": 0.84,
+     "typed": 0.12,
+     "played": 0.64,
+     "missed": 0.14,
+     "better": 0.38,
+     "worse": 0.15,
+     "moodSd": 1.11,
+     "back": 0.75,
+     "gone": 0.3
+    },
+    {
+     "id": "budi",
+     "came": 0.39,
+     "came8w": 0.16,
+     "week8": 0.04,
+     "stillWeek8": 0.2,
+     "answered": 0.78,
+     "typed": 0.62,
+     "played": 0.59,
+     "missed": 0.08,
+     "better": 0.51,
+     "worse": 0.14,
+     "moodSd": 1.18,
+     "back": 1,
+     "gone": 0.35
+    },
+    {
+     "id": "grace",
+     "came": 0.55,
+     "came8w": 0.34,
+     "week8": 0.21,
+     "stillWeek8": 0.4,
+     "answered": 0.43,
+     "typed": 0.42,
+     "played": 0.26,
+     "missed": 0.35,
+     "better": 0.34,
+     "worse": 0.19,
+     "moodSd": 1.07,
+     "back": 1.25,
+     "gone": 0.25
+    },
+    {
+     "id": "hana",
+     "came": 0.7,
+     "came8w": 0.4,
+     "week8": 0.26,
+     "stillWeek8": 0.4,
+     "answered": 0.94,
+     "typed": 0.53,
+     "played": 0.68,
+     "missed": 0.12,
+     "better": 0.28,
+     "worse": 0.14,
+     "moodSd": 1.22,
+     "back": 0.55,
+     "gone": 0.05
+    },
+    {
+     "id": "noor",
+     "came": 0.69,
+     "came8w": 0.39,
+     "week8": 0.21,
+     "stillWeek8": 0.45,
+     "answered": 0.85,
+     "typed": 0.27,
+     "played": 0.53,
+     "missed": 0.12,
+     "better": 0.6,
+     "worse": 0.13,
+     "moodSd": 0.96,
+     "back": 1.15,
+     "gone": 0.3
+    },
+    {
+     "id": "rafi",
+     "came": 0.23,
+     "came8w": 0.07,
+     "week8": 0.02,
+     "stillWeek8": 0.1,
+     "answered": 0.72,
+     "typed": 0.25,
+     "played": 0.17,
+     "missed": 0,
+     "better": 0.67,
+     "worse": 0.11,
+     "moodSd": 1.04,
+     "back": 1.7,
+     "gone": 0.5
+    },
+    {
+     "id": "lola",
+     "came": 0.76,
+     "came8w": 0.59,
+     "week8": 0.44,
+     "stillWeek8": 0.65,
+     "answered": 0.6,
+     "typed": 0.54,
+     "played": 0.55,
+     "missed": 0.13,
+     "better": 0.42,
+     "worse": 0.11,
+     "moodSd": 1.04,
+     "back": 0.55,
+     "gone": 0.15
+    },
+    {
+     "id": "marcus",
+     "came": 0.41,
+     "came8w": 0.14,
+     "week8": 0.04,
+     "stillWeek8": 0.1,
+     "answered": 0.52,
+     "typed": 0.3,
+     "played": 0.55,
+     "missed": 0.06,
+     "better": 0.17,
+     "worse": 0.17,
+     "moodSd": 1.09,
+     "back": 0.75,
+     "gone": 0.6
+    },
+    {
+     "id": "jay",
+     "came": 0.79,
+     "came8w": 0.48,
+     "week8": 0.31,
+     "stillWeek8": 0.4,
+     "answered": 0.94,
+     "typed": 0.31,
+     "played": 0.39,
+     "missed": 0.08,
+     "better": 0.56,
+     "worse": 0.11,
+     "moodSd": 0.84,
+     "back": 0.85,
+     "gone": 0.2
+    },
+    {
+     "id": "elif",
+     "came": 0.66,
+     "came8w": 0.33,
+     "week8": 0.25,
+     "stillWeek8": 0.4,
+     "answered": 0.8,
+     "typed": 0.36,
+     "played": 0.58,
+     "missed": 0.23,
+     "better": 0.36,
+     "worse": 0.18,
+     "moodSd": 1.55,
+     "back": 0.8,
+     "gone": 0.1
+    },
+    {
+     "id": "theo",
+     "came": 0.62,
+     "came8w": 0.31,
+     "week8": 0.17,
+     "stillWeek8": 0.35,
+     "answered": 0.75,
+     "typed": 0.29,
+     "played": 0.68,
+     "missed": 0.07,
+     "better": 0.46,
+     "worse": 0.09,
+     "moodSd": 1.22,
+     "back": 0.7,
+     "gone": 0.3
+    },
+    {
+     "id": "bea",
+     "came": 0.97,
+     "came8w": 0.84,
+     "week8": 0.62,
+     "stillWeek8": 0.75,
+     "answered": 0.95,
+     "typed": 0.65,
+     "played": 0.57,
+     "missed": 0.11,
+     "better": 0.53,
+     "worse": 0.13,
+     "moodSd": 1.31,
+     "back": 0.55,
+     "gone": 0.1
+    },
+    {
+     "id": "mei",
+     "came": 0.67,
+     "came8w": 0.42,
+     "week8": 0.16,
+     "stillWeek8": 0.3,
+     "answered": 0.83,
+     "typed": 0.35,
+     "played": 0.6,
+     "missed": 0.09,
+     "better": 0.57,
+     "worse": 0.1,
+     "moodSd": 1.19,
+     "back": 0.85,
+     "gone": 0.3
+    },
+    {
+     "id": "daniel",
+     "came": 0.7,
+     "came8w": 0.51,
+     "week8": 0.38,
+     "stillWeek8": 0.55,
+     "answered": 0.81,
+     "typed": 0.4,
+     "played": 0.54,
+     "missed": 0.15,
+     "better": 0.37,
+     "worse": 0.12,
+     "moodSd": 0.95,
+     "back": 0.4,
+     "gone": 0.25
+    },
+    {
+     "id": "ingrid",
+     "came": 0.62,
+     "came8w": 0.43,
+     "week8": 0.3,
+     "stillWeek8": 0.5,
+     "answered": 0.83,
+     "typed": 0.35,
+     "played": 0.65,
+     "missed": 0,
+     "better": 0.41,
+     "worse": 0.11,
+     "moodSd": 1.01,
+     "back": 0.8,
+     "gone": 0.1
+    },
+    {
+     "id": "priya",
+     "came": 0.61,
+     "came8w": 0.38,
+     "week8": 0.31,
+     "stillWeek8": 0.45,
+     "answered": 0.86,
+     "typed": 0.36,
+     "played": 0.48,
+     "missed": 0.32,
+     "better": 0.46,
+     "worse": 0.11,
+     "moodSd": 1.17,
+     "back": 1.1,
+     "gone": 0.05
+    },
+    {
+     "id": "nadia",
+     "came": 0.54,
+     "came8w": 0.32,
+     "week8": 0.19,
+     "stillWeek8": 0.3,
+     "answered": 0.8,
+     "typed": 0.31,
+     "played": 0.46,
+     "missed": 0.15,
+     "better": 0.42,
+     "worse": 0.16,
+     "moodSd": 1.15,
+     "back": 0.7,
+     "gone": 0.4
+    },
+    {
+     "id": "joseph",
+     "came": 0.56,
+     "came8w": 0.32,
+     "week8": 0.23,
+     "stillWeek8": 0.45,
+     "answered": 0.8,
+     "typed": 0.33,
+     "played": 0.53,
+     "missed": 0.1,
+     "better": 0.52,
+     "worse": 0.17,
+     "moodSd": 1.03,
+     "back": 0.85,
+     "gone": 0.1
+    },
+    {
+     "id": "craig",
+     "came": 0.69,
+     "came8w": 0.42,
+     "week8": 0.29,
+     "stillWeek8": 0.5,
+     "answered": 0.76,
+     "typed": 0.23,
+     "played": 0.57,
+     "missed": 0.13,
+     "better": 0.41,
+     "worse": 0.12,
+     "moodSd": 1.05,
+     "back": 0.8,
+     "gone": 0.15
+    },
+    {
+     "id": "camille",
+     "came": 0.69,
+     "came8w": 0.5,
+     "week8": 0.38,
+     "stillWeek8": 0.55,
+     "answered": 0.84,
+     "typed": 0.37,
+     "played": 0.51,
+     "missed": 0.14,
+     "better": 0.24,
+     "worse": 0.11,
+     "moodSd": 1.24,
+     "back": 1,
+     "gone": 0.35
+    }
+   ]
+  }
+ }
+}

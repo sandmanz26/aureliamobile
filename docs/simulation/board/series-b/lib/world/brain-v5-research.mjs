@@ -98,6 +98,9 @@ export const LINKS_ADD = [
   ['connection', 'intention', 0.45, 2, 'when and how to contact one person; doing it alone helps little (loneliness-digital-2025)'],
 ]
 
+/** Said without the word: “I wake up hot” is a night sweat, not only bad sleep. Read before brain v4's own need words. */
+export const NEED_WORDS_V5 = [['hormonal', R`\b(wake|woke|waking)( up)? (so |all |very )?(hot|sweat\w*|soaked|drenched)\b|\bsweat(ing|s)? (at|in the|every) night\b`]]
+
 /* ---------------------------------------------------------------- 4 · a plain way to stop, for every practice type (by mechanism) */
 export const STOP = {
   breath: 'Stop if you feel dizzy or short of breath, and breathe as you normally do.',

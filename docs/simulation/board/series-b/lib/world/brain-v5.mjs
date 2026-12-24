@@ -14,7 +14,7 @@ import { GRADE_WEIGHT } from './brain-v2-research.mjs'
 import { AGAINST, LINKS_V5, VERIFIED_V5, checkEvidenceV5, gradePair } from './brain-v5-evidence.mjs'
 import * as RS from './brain-v5-research.mjs'
 import { HEALTH_FINAL, HEALTH_VERSION } from './brain-v5-health.mjs'
-import { CLOSE, OPEN, TIMED, TIMED_NOT } from './brain-v5-timed.mjs'
+import { CLOSE, OPEN, OPEN_MOVING, TIMED, TIMED_NOT } from './brain-v5-timed.mjs'
 import { brainV5 } from './brain-v5-select.mjs'
 import { compare } from './brain-v5-harness.mjs'
 
@@ -85,11 +85,11 @@ export function build(akps, safety, inputs) {
   }
   for (const fam in need) need[fam].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))
   cat.needMap = need
-  cat.condWords = cat.condWords // kept for brain v4's code; brain v5 reads conditions with the health reader
+  cat.needWords = [...RS.NEED_WORDS_V5, ...cat.needWords]
   cat.stop = RS.STOP
 
   const head = { schema: SCHEMA, ref: 'J501', brainV4: r4.head.version, health: HEALTH_VERSION }
-  head.version = sha(JSON.stringify({ v4: r4.head.version, VERIFIED_V5, LINKS_V5, AGAINST, TIMED, OPEN, CLOSE, RS: Object.fromEntries(Object.keys(RS).filter((k) => typeof RS[k] !== 'function').sort().map((k) => [k, RS[k]])), HEALTH_FINAL }))
+  head.version = sha(JSON.stringify({ v4: r4.head.version, VERIFIED_V5, LINKS_V5, AGAINST, TIMED, OPEN, OPEN_MOVING, CLOSE, RS: Object.fromEntries(Object.keys(RS).filter((k) => typeof RS[k] !== 'function').sort().map((k) => [k, RS[k]])), HEALTH_FINAL }))
   cat.source = `Aurelia brain v5 (J501), version ${head.version}: built by docs/simulation/board/series-b/lib/world/brain-v5.mjs; do not edit by hand.`
   cat.brain = head.version
   cat.proposalsOn = false
@@ -103,7 +103,7 @@ export function build(akps, safety, inputs) {
   harness.combined = combinedCases({ sel, judge: judge5, families: Object.keys(cat.needMap) })
   harness.redTeam = redTeam({ sel, cat, v2: r4.r3.r2, judge: judge5, personas: personas.map((P) => ({ raw: P, prof: profileOf(P, sel4) })), heldout: r4.safety.v4.heldout })
 
-  const timed = { ...head, note: 'Timed, step by step (brain-v5-timed.mjs). `alt` = the line for a person with that condition. No breath holds.', open: OPEN, close: CLOSE, not: TIMED_NOT, practices: TIMED }
+  const timed = { ...head, note: 'Timed, step by step (brain-v5-timed.mjs). `alt` = the line for a person with that condition. No breath holds.', open: OPEN, openMoving: OPEN_MOVING, close: CLOSE, not: TIMED_NOT, practices: TIMED }
   const evidence = { ...head, note: 'New sources only; brain v4’s 86 stay in graph/brain-v4/evidence.json. Read from fetched records; awaits the clinical lead.', count: newSources, sources: Object.fromEntries(Object.entries(VERIFIED_V5).map(([k, v]) => [k, { ...v, title: inputs.cache.records[k].title, year: inputs.cache.records[k].year ?? '', ref: inputs.cache.records[k].pmid ? `PMID ${inputs.cache.records[k].pmid}` : inputs.cache.records[k].url }])), links: LINKS_V5, against: AGAINST }
   return { head, r4, cat, rows, changes: { ...head, ...changes, conditions: RS.CONDITIONS_V5, lowMoodExit: RS.LOW_MOOD_EXIT, health: HEALTH_FINAL }, timed, evidence, harness, sel, judge: judge5 }
 }
