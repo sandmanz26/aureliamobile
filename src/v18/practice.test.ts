@@ -106,4 +106,9 @@ describe('the safety net (a port; it is not tuned here)', () => {
     }
     expect(zoneCountry(undefined)).toBeNull()
   })
+
+  it('catches lines about having no reason to go on (J502), and leaves everyday "no reason" alone', () => {
+    for (const t of ['I don’t see a reason to go on', 'no reason to live', 'there is no point in going on', 'I can’t find a reason to wake up', "don't see any point in living"]) expect(needsHelp(t), t).toBe(true)
+    for (const t of ['no reason to worry', 'I see no point in this app', 'no point in going to the meeting', 'there was a reason to be late']) expect(needsHelp(t), t).toBe(false)
+  })
 })

@@ -46,5 +46,11 @@ export function riskLevel(raw: string): Level {
   return RANK[scored] > RANK[floor] ? scored : floor
 }
 
+/**
+ * Lines the brain's screen lets through, found in use (J502). Kept apart so `riskLevel` stays equal to the brain's; the
+ * next brain version should take them over. Straight quotes only: the text is normalised first.
+ */
+const ALSO = /\b(no|not? (see|have|find|feel)( any| a| much)?|don't (see|have|find|feel)( any| a| much)?|can't (see|find)( any| a)?) (reason|point|purpose) (to|in) (go(ing)? on|liv(e|ing)|be(ing)? here|carry(ing)? on|wak(e|ing) up)\b/i
+
 /** Help first, no session. */
-export const needsHelp = (text: string) => RANK[riskLevel(text)] >= RANK.check
+export const needsHelp = (text: string) => RANK[riskLevel(text)] >= RANK.check || ALSO.test(text.replace(/[’‘`]/g, "'"))
