@@ -1,0 +1,1215 @@
+From 823b4c39f7ca39a5646e894315167e73153f85a7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 18:18:56 +0000
+Subject: [PATCH] U384, J503: a desktop layout for design v17 (and the shell of
+ v18)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/desktop/PlanAside.tsx b/src/desktop/PlanAside.tsx
+new file mode 100644
+index 0000000..68ddd13
+--- /dev/null
++++ b/src/desktop/PlanAside.tsx
+@@ -0,0 +1,59 @@
++import { ArrowRight, Check, Play } from 'lucide-react'
++import { createPortal } from 'react-dom'
++import { useNavigate } from 'react-router-dom'
++import { flipName } from '../v15/kickstart'
++import { useCoachAction } from '../v15/useCoachAction'
++import { useJourneyV15 } from '../v15/useJourneyV15'
++import { useWide } from './useWide'
++
++/**
++ * Desktop, v17 and v18 (J503): the plan beside the conversation. On a phone a chat is the whole screen; on a computer
++ * there is room to keep what it is about in sight: where you are, what comes next, and tonight's chapter one click
++ * away. Only from 1280px, only once there is a plan, and nothing in it that is not already on Journey.
++ */
++export function PlanAside() {
++  return useWide(1280) ? <Plan /> : null
++}
++
++function Plan() {
++  const j = useJourneyV15()
++  const act = useCoachAction(j)
++  const navigate = useNavigate()
++  if (!j.flip || !j.progress) return null
++  const { flip, progress } = j
++  const n = Math.min(progress.done + 1, flip.shape.chapters)
++  // Through a portal: the page animates with a transform, which would pin a fixed panel to the page box (CLAUDE.md).
++  return createPortal(
++    <aside data-desk-plan="" aria-label="Your plan">
++      <p className="text-[14px] leading-[20px] text-[#6B5A49]">Your plan</p>
++      <h2 className="mt-4 text-[22px] font-light leading-[29px] text-[#331B04]">{flipName(flip)}</h2>
++      <p className="mt-8 text-[14px] leading-[20px] text-[#6B5A49]">{progress.playedToday ? `Done for today. Next is chapter ${n} of ${flip.shape.chapters}.` : `Tonight is chapter ${n} of ${flip.shape.chapters}.`}</p>
++      <ol className="mt-20 flex flex-col gap-10">
++        {j.milestones.map((m) => {
++          const lit = progress.reached.includes(m.id)
++          const next = progress.next?.milestone.id === m.id
++          return (
++            <li key={m.id} className="flex items-start gap-10">
++              <span aria-hidden="true" className={`flex size-22 shrink-0 items-center justify-center rounded-full border-2 text-[#331B04] ${lit ? 'border-transparent bg-[#F2B705]' : next ? 'border-[#F2B705] bg-white' : 'border-[#E4D8C4] bg-white'}`}>{lit && <Check size={12} strokeWidth={3} />}</span>
++              <span className="min-w-0">
++                <span className={`block text-[15px] leading-[22px] ${lit || next ? 'font-medium text-[#331B04]' : 'text-[#6B5A49]'}`}>{m.name}<span className="sr-only">{lit ? ', reached' : next ? ', next' : ''}</span></span>
++                {next && <span className="block text-[14px] leading-[20px] text-[#6B5A49]">{progress.next!.remaining}</span>}
++              </span>
++            </li>
++          )
++        })}
++      </ol>
++      {!progress.playedToday && (
++        <button type="button" data-desk-plan-play="" onClick={() => act({ ...j.coach, action: { ...j.coach.action, to: 'play' } })} className="mt-24 flex h-48 w-full items-center justify-center gap-10 rounded-full bg-[#331B04] text-[16px] font-medium text-white">
++          <Play size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" />
++          Play chapter {n}
++        </button>
++      )}
++      <button type="button" onClick={() => navigate('/wellness')} className="mt-8 flex h-44 w-full items-center justify-center gap-6 rounded-full text-[15px] text-[#8A4B08]">
++        See your journey
++        <ArrowRight size={15} aria-hidden="true" />
++      </button>
++    </aside>,
++    document.body,
++  )
++}
+diff --git a/src/desktop/usePlayerKeys.test.tsx b/src/desktop/usePlayerKeys.test.tsx
+new file mode 100644
+index 0000000..8628c9b
+--- /dev/null
++++ b/src/desktop/usePlayerKeys.test.tsx
+@@ -0,0 +1,28 @@
++import { fireEvent, render, screen } from '@testing-library/react'
++import { describe, expect, it, vi } from 'vitest'
++import { usePlayerKeys } from './usePlayerKeys'
++
++function Player({ onSpace, onEscape }: { onSpace: () => void; onEscape: () => void }) {
++  usePlayerKeys({ onSpace, onEscape })
++  return <><button type="button">Play</button><input aria-label="Note" /></>
++}
++
++describe('a player answers the keyboard (J503)', () => {
++  it('plays or pauses on Space and leaves on Escape', () => {
++    const onSpace = vi.fn()
++    const onEscape = vi.fn()
++    render(<Player onSpace={onSpace} onEscape={onEscape} />)
++    fireEvent.keyDown(document.body, { key: ' ', code: 'Space' })
++    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' })
++    expect(onSpace).toHaveBeenCalledTimes(1)
++    expect(onEscape).toHaveBeenCalledTimes(1)
++  })
++
++  it('leaves Space to a focused button and to a field, so nothing happens twice', () => {
++    const onSpace = vi.fn()
++    render(<Player onSpace={onSpace} onEscape={vi.fn()} />)
++    fireEvent.keyDown(screen.getByRole('button'), { key: ' ', code: 'Space' })
++    fireEvent.keyDown(screen.getByRole('textbox'), { key: ' ', code: 'Space' })
++    expect(onSpace).not.toHaveBeenCalled()
++  })
++})
+diff --git a/src/desktop/usePlayerKeys.ts b/src/desktop/usePlayerKeys.ts
+new file mode 100644
+index 0000000..6e84922
+--- /dev/null
++++ b/src/desktop/usePlayerKeys.ts
+@@ -0,0 +1,30 @@
++import { useEffect, useRef } from 'react'
++
++/**
++ * Desktop (J503): Space plays and pauses, Esc leaves, as every player on a computer does. Space is left alone while a
++ * control has the focus (it presses that control) or something is being typed, and both rest while a dialog is open.
++ */
++export function usePlayerKeys({ onSpace, onEscape }: { onSpace?: () => void; onEscape?: () => void }) {
++  const ref = useRef({ onSpace, onEscape })
++  useEffect(() => {
++    ref.current = { onSpace, onEscape }
++  })
++  useEffect(() => {
++    const onKey = (e: KeyboardEvent) => {
++      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
++      if (document.querySelector('[role="dialog"], [role="menu"]')) return
++      const t = e.target as HTMLElement | null
++      const control = !!t?.closest?.('button, a, input, textarea, select, [role="slider"], [contenteditable="true"]')
++      if (e.key === ' ' && !control && ref.current.onSpace) {
++        e.preventDefault()
++        ref.current.onSpace()
++      }
++      if (e.key === 'Escape' && !t?.closest?.('input, textarea')) ref.current.onEscape?.()
++    }
++    window.addEventListener('keydown', onKey)
++    return () => window.removeEventListener('keydown', onKey)
++  }, [])
++}
++
++/** Said once, under the player, on a computer only (hidden by class below 1024px). */
++export const PLAYER_KEYS_HINT = 'Space to play or pause · Esc to leave'
+diff --git a/src/desktop/useWide.ts b/src/desktop/useWide.ts
+new file mode 100644
+index 0000000..6991efb
+--- /dev/null
++++ b/src/desktop/useWide.ts
+@@ -0,0 +1,16 @@
++import { useSyncExternalStore } from 'react'
++
++/** Desktop layouts (J503): true from this width up. False where the browser cannot say, so a phone never gets one. */
++export function useWide(min: number): boolean {
++  const query = `(min-width: ${min}px)`
++  const get = () => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches
++  return useSyncExternalStore(
++    (on) => {
++      const m = window.matchMedia?.(query)
++      m?.addEventListener?.('change', on)
++      return () => m?.removeEventListener?.('change', on)
++    },
++    get,
++    () => false,
++  )
++}
+diff --git a/src/index.css b/src/index.css
+index 231f954..e6b4e01 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,6 +1,7 @@
+ @import './styles/tokens.css';
+ @import './styles/motion.css';
+ @import './styles/versions.css';
++@import './styles/desktop.css';
+ @import './admin/admin.css';
+ 
+ /* Self-hosted rather than linked from fonts.googleapis.com: the Google
+diff --git a/src/layouts/AppLayout.tsx b/src/layouts/AppLayout.tsx
+index dc95374..14d1739 100644
+--- a/src/layouts/AppLayout.tsx
++++ b/src/layouts/AppLayout.tsx
+@@ -23,6 +23,7 @@ import { useV14 } from '../v14/useV14'
+ import { AskFabV15 } from '../v15/AskFabV15'
+ import { useV17 } from '../v17/useV17'
+ import { useV18 } from '../v18/useV18'
++import { PlanAside } from '../desktop/PlanAside'
+ import { useV15 } from '../v15/useV15'
+ import { AureliaLogo } from '../components/ui/AureliaLogo'
+ import { readString, writeString } from '../lib/storage'
+@@ -36,6 +37,10 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
+   // One icon size on desktop (U094); the drawer keeps the Figma 24 (and 22 for the sparkle).
+   const ic = compact ? 20 : 24
+   const unread = useHasUnreadNotifications()
++  // v17 and v18 (J503): the desktop sidebar uses the names of their tab bars; the phone's drawer is left as it was.
++  const v17 = useV17()
++  const v18 = useV18()
++  const names = compact && (v17 || v18) ? [v18 ? 'Today' : 'Tonight', 'Library', 'Journey'] : ['Create', 'Discover', 'Progress']
+   const { isEnabled } = useFeatureFlags()
+   const { signedIn } = useAuth()
+   const gate = useSignInGate()
+@@ -116,9 +121,9 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
+              as the mobile tab bar. "Me" is the account item above (Profile is
+              Me now); Library, credits, invite and help live inside it. */
+           <>
+-            <NavItem compact={compact} to="/home" icon={<Sparkles size={compact ? 20 : 22} strokeWidth={1.5} className="shrink-0" />} label="Create" />
+-            <NavItem compact={compact} to="/explore" icon={<NoteIcon size={ic} className="shrink-0" />} label="Discover" disabled={!isEnabled('explore')} />
+-            <NavItem compact={compact} to="/wellness" icon={<ChartMediumIcon size={ic} className="shrink-0" />} label="Progress" disabled={!isEnabled('wellness')} />
++            <NavItem compact={compact} to="/home" icon={<Sparkles size={compact ? 20 : 22} strokeWidth={1.5} className="shrink-0" />} label={names[0]} />
++            <NavItem compact={compact} to="/explore" icon={<NoteIcon size={ic} className="shrink-0" />} label={names[1]} disabled={!isEnabled('explore')} />
++            <NavItem compact={compact} to="/wellness" icon={<ChartMediumIcon size={ic} className="shrink-0" />} label={names[2]} disabled={!isEnabled('wellness')} />
+             {account}
+           </>
+         ) : (
+@@ -247,11 +252,13 @@ function SidebarRail({ onExpand }: { onExpand: () => void }) {
+ 
+   // v18 (J489): the same names as its tab bar.
+   const v18Names = useV18()
++  // v17 (J503): the rail says what its tab bar says; the library is one of its places too.
++  const v17Names = useV17()
+   const items: { to: string; label: string; icon: ReactNode; flag?: string }[] = v4
+     ? [
+-        { to: '/home', label: v18Names ? 'Today' : 'Create', icon: <Sparkles size={ICON} strokeWidth={1.6} /> },
+-        { to: '/explore', label: v18Names ? 'Library' : 'Discover', icon: <NoteIcon size={ICON} />, flag: 'explore' },
+-        { to: '/wellness', label: v18Names ? 'Journey' : 'Progress', icon: <ChartMediumIcon size={ICON} />, flag: 'wellness' },
++        { to: '/home', label: v18Names ? 'Today' : v17Names ? 'Tonight' : 'Create', icon: <Sparkles size={ICON} strokeWidth={1.6} /> },
++        { to: '/explore', label: v18Names || v17Names ? 'Library' : 'Discover', icon: <NoteIcon size={ICON} />, flag: 'explore' },
++        { to: '/wellness', label: v18Names || v17Names ? 'Journey' : 'Progress', icon: <ChartMediumIcon size={ICON} />, flag: 'wellness' },
+       ]
+     : [
+         { to: '/explore', label: 'Explore', icon: <NoteIcon size={ICON} />, flag: 'explore' },
+@@ -396,6 +403,7 @@ export function AppLayout() {
+             figure (`lg:left-[313px]`) to sit beside it rather than under it —
+             changing one without the other leaves a gap or an overlap. */}
+         <aside
++          data-desk-sidebar=""
+           className={`hidden shrink-0 border-r border-border-subtle bg-surface-default transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen ${rail ? 'w-[72px]' : RELEASES.sidebarRail ? 'w-[232px]' : 'w-[260px]'}`}
+         >
+           {rail ? <SidebarRail onExpand={() => setRailMode(false)} /> : <SidebarContent compact={RELEASES.sidebarRail} onCollapse={RELEASES.sidebarRail ? () => setRailMode(true) : undefined} />}
+@@ -447,6 +455,7 @@ export function AppLayout() {
+             <Suspense fallback={<PageSkeleton />}>
+               <Outlet />
+             </Suspense>
++            {(v17 || v18) && signedIn && location.pathname.startsWith('/chat') && <PlanAside />}
+             {v2 && <FloatingPlayer pathname={location.pathname} />}
+             {/* v4 (U051): four tabs below lg. Not in the cockpit; in v13 also
+                 hidden while signed out and on Session Detail (which replaces the
+diff --git a/src/pages/AccountSettingsPage.tsx b/src/pages/AccountSettingsPage.tsx
+index d4c9d33..e1a5162 100644
+--- a/src/pages/AccountSettingsPage.tsx
++++ b/src/pages/AccountSettingsPage.tsx
+@@ -227,7 +227,7 @@ export function AccountSettingsPage() {
+   }
+ 
+   return (
+-    <div className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
++    <div data-desk="settings" className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
+       <PageMeta title="Settings" />
+       <header className="u-sticky-top flex items-center justify-between gap-12">
+         <div className="flex min-w-0 items-center gap-20">
+diff --git a/src/pages/ExplorePage.tsx b/src/pages/ExplorePage.tsx
+index 4b24131..0851e4f 100644
+--- a/src/pages/ExplorePage.tsx
++++ b/src/pages/ExplorePage.tsx
+@@ -243,6 +243,7 @@ export function ExplorePage() {
+   const name = v4 ? 'Discover' : 'Explore'
+   const v12 = useV12()
+   const v13 = useV13()
++  const desk = ui === 17 || ui === 18
+   const identityHints = v13 ? resolveIdentityAkpHints() : null
+ 
+   // U056: the header follows the page down (Eugene: "This header has to
+@@ -307,6 +308,7 @@ export function ExplorePage() {
+ 
+   return (
+     <div
++      data-desk="library"
+       className={
+         v13
+           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+@@ -360,7 +362,10 @@ export function ExplorePage() {
+             >
+               <Menu size={20} />
+             </button>
+-            <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">{name}</h1>
++            <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">
++              {/* v17 and v18: the desktop sidebar says Library, so the page does too. The phone is unchanged. */}
++              {desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
++            </h1>
+           </div>
+           <div className="flex shrink-0 items-center gap-8">
+           <CoinPill points="1,323" className="shadow-sm" />
+diff --git a/src/pages/ProfilePage.tsx b/src/pages/ProfilePage.tsx
+index b6d002e..d8361bd 100644
+--- a/src/pages/ProfilePage.tsx
++++ b/src/pages/ProfilePage.tsx
+@@ -117,7 +117,7 @@ export function ProfilePage() {
+   const tabSessions = tab === 'sessions' ? person.sessions : person.sessions.filter(isRecreated)
+ 
+   return (
+-    <div className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
++    <div data-desk={me ? 'me' : undefined} className="mx-auto max-w-[960px] px-20 py-16 lg:px-24 lg:py-24">
+       <PageMeta title={me ? 'Me' : own ? 'Profile' : person.name} />
+       <header className="u-sticky-top flex items-center justify-between">
+         <div className="flex min-w-0 items-center gap-12">
+diff --git a/src/pages/SessionDetailPage.tsx b/src/pages/SessionDetailPage.tsx
+index 068c1a9..f48ad95 100644
+--- a/src/pages/SessionDetailPage.tsx
++++ b/src/pages/SessionDetailPage.tsx
+@@ -106,6 +106,7 @@ export function SessionDetailPage() {
+ 
+   return (
+     <div
++      data-desk="session"
+       data-above-tabbar-page={v13 ? undefined : ''}
+       className={`min-h-screen bg-background-default ${v13 ? 'pb-[104px]' : 'pb-96'}`}
+     >
+diff --git a/src/pages/SessionsPage.tsx b/src/pages/SessionsPage.tsx
+index 0ef0e48..1c3c6b4 100644
+--- a/src/pages/SessionsPage.tsx
++++ b/src/pages/SessionsPage.tsx
+@@ -278,7 +278,7 @@ export function SessionsPage() {
+   ).filter((s) => !deleted.includes(s.slug))
+ 
+   return (
+-    <div className="pb-40">
++    <div data-desk="sessions" className="pb-40">
+       <PageMeta title={title} description="Browse and manage your Aurelia sessions." />
+       <div className="mx-auto max-w-[960px]">
+         {/* Header: 68 tall on a 20px gutter, 12 top and bottom, 20 between the
+diff --git a/src/pages/WellnessPage.tsx b/src/pages/WellnessPage.tsx
+index d151f5c..f132e1f 100644
+--- a/src/pages/WellnessPage.tsx
++++ b/src/pages/WellnessPage.tsx
+@@ -233,6 +233,7 @@ export function WellnessPage() {
+ 
+   return (
+     <div
++      data-desk="journey"
+       className={
+         v13
+           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+new file mode 100644
+index 0000000..abea564
+--- /dev/null
++++ b/src/styles/desktop.css
+@@ -0,0 +1,512 @@
++/*
++ * Desktop for design v17 and v18 (J503). On a phone these two are one calm column; until now a computer showed that
++ * same column in an empty field. This file gives them a desktop layout and nothing else.
++ *
++ * The rule that keeps the phone safe: EVERY rule here sits inside `@media (min-width: 1024px)` and names version 17 or
++ * 18 (`desktop.test.ts` fails otherwise). It is unlayered, so it wins over the `lg:` utilities in the markup. Room is
++ * used for what helps, never for more content: words stay under about 65 characters a line.
++ */
++@media (min-width: 1024px) {
++  /* ------------------------------------------------------------ the shell */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) {
++    --desk-gutter: clamp(32px, 4vw, 72px);
++    --desk-paper: #fdf9f1;
++    --desk-ink: #331b04;
++    --desk-line: #efe4d3;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) #root .bg-background-default {
++    background-color: var(--desk-paper);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] {
++    border-color: var(--desk-line);
++    background-color: #fffdf8;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] nav a {
++    transition: background-color 160ms ease;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] nav a:hover {
++    background-color: #fbf3e3;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-sidebar] nav a[aria-current='page'] {
++    background: linear-gradient(160deg, #fff6dc 0%, #ffe9b0 100%);
++  }
++  /* A pointer deserves an answer before the click, and a keyboard must always see where it is. */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) .u-page :is(a, button):not(:disabled) {
++    cursor: pointer;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is(a, button, input, [tabindex]):focus-visible {
++    outline: 3px solid var(--desk-ink);
++    outline-offset: 3px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is(.v17-night, .v18-dusk) :is(a, button, input, [tabindex]):focus-visible {
++    outline-color: #fff6e6;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-goal], .v18-choice) {
++    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-goal], .v18-choice:not([aria-pressed='true'])):hover {
++    border-color: #f2c76b;
++    background-color: #fffaee;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) button:is(.v17-light, .v18-sun):hover :is(.v17-light-core, .v18-sun-core) {
++    filter: brightness(1.05);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today], [data-v17-journey], [data-v18-journey], [data-v17-me], [data-desk='me']) a:hover {
++    color: var(--desk-ink);
++  }
++
++  /* One paper for every page, and headers that melt into it instead of standing as a band. */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='journey'], [data-desk='library']) {
++    background: var(--desk-paper) !important;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='library']) > [data-v13-discover-glow] {
++    display: none;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] .u-sticky-top {
++    background-color: rgba(253, 249, 241, 0.94);
++  }
++
++  /* ------------------------------------------------------------ home: words on the left, the light on the right */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) {
++    display: grid;
++    max-width: none;
++    min-height: calc(100dvh - var(--staging-bar, 0px));
++    margin: 0;
++    padding: 28px max(var(--desk-gutter), calc((100% - 1160px) / 2)) 40px;
++    border-radius: 0;
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    column-gap: clamp(40px, 6vw, 96px);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) > header {
++    grid-column: 1 / -1;
++    align-self: start;
++  }
++  /* The mark is already at the top of the sidebar. */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) > header > :first-child {
++    visibility: hidden;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) {
++    grid-template-rows: auto 1fr auto auto auto auto auto auto 1fr auto;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > * {
++    grid-column: 1;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > header {
++    grid-row: 1;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > section[aria-labelledby$='-title'] {
++    grid-row: 3;
++    min-height: 0;
++    margin: 0;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) h1,
++  :root[data-ui-version='18'] [data-v18-today] #v18-title {
++    font-size: clamp(40px, 3.6vw, 52px);
++    line-height: 1.14;
++    text-wrap: balance;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) h1 + p {
++    max-width: 44ch;
++    font-size: 19px;
++    line-height: 30px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='plan'], [data-v18-today='plan']) > div:has(> :is(.v17-light, .v18-sun)) {
++    grid-column: 2;
++    grid-row: 2 / 10;
++    align-self: center;
++    padding: 24px 0;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) form[role='search'] {
++    max-width: 520px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight], [data-v18-today]) :is(.v17-light-lg) {
++    width: 260px;
++    height: 260px;
++  }
++  :root[data-ui-version='18'] [data-v18-today='plan'] .v18-sun[data-v18-primary] {
++    --sun: 280px !important;
++  }
++  /* v17: the milestone line, the ask field and the links follow the words. */
++  :root[data-ui-version='17'] [data-v17-tonight='plan'] > :is([data-v15-next-milestone], div:has(> form), nav) {
++    max-width: 520px;
++    justify-content: flex-start;
++  }
++  :root[data-ui-version='17'] [data-v17-tonight='plan'] > [data-v16-health] {
++    width: 100%;
++    max-width: 520px;
++    margin-top: 28px;
++    grid-row: 4;
++  }
++  :root[data-ui-version='17'] [data-v17-tonight='plan'] > [data-v15-next-milestone] {
++    grid-row: 5;
++    margin-top: 28px;
++  }
++  :root[data-ui-version='17'] [data-v17-tonight='plan'] > div:has(> form) {
++    grid-row: 6;
++    align-self: start;
++    margin-top: 12px;
++  }
++  :root[data-ui-version='17'] [data-v17-tonight='plan'] > nav {
++    grid-row: 7;
++  }
++  /* v18: the ask field under the words; the whole road along the bottom, at last wide enough to be seen whole. */
++  :root[data-ui-version='18'] [data-v18-today='plan'] > form {
++    width: 100%;
++    margin-top: 32px;
++    grid-row: 5;
++  }
++  :root[data-ui-version='18'] [data-v18-today='plan'] > [data-v18-road] {
++    margin: 24px 0 0;
++    grid-column: 1 / -1;
++    grid-row: 10;
++  }
++  :root[data-ui-version='18'] [data-v18-road] > button {
++    padding-inline: 0;
++  }
++  :root[data-ui-version='18'] [data-v18-road] .v18-road {
++    justify-content: space-between;
++    gap: 2px;
++    padding: 18px 8px 34px;
++    -webkit-mask-image: none;
++    mask-image: none;
++  }
++  :root[data-ui-version='18'] .v18-road-label {
++    font-size: 13px;
++    line-height: 18px;
++  }
++
++  /* before a plan: the question on the left, the four answers beside it */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) {
++    grid-template-rows: auto 1fr auto auto auto auto auto auto 1fr;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] {
++    display: contents;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > * {
++    grid-column: 1;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :first-child {
++    grid-row: 3;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > :nth-child(2) {
++    grid-row: 4;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 {
++    grid-row: 5;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > h1 + p {
++    grid-row: 6;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > section[aria-labelledby] > ul {
++    grid-column: 2;
++    grid-row: 2 / 10;
++    align-self: center;
++    gap: 14px;
++    margin: 0;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-goal], [data-v18-goal]) {
++    min-height: 88px;
++    padding-inline: 22px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-tonight='new'], [data-v18-today='new']) > div:has(> form) {
++    grid-column: 1;
++    grid-row: 7;
++    margin: 0;
++    padding-top: 32px;
++  }
++  :root[data-ui-version='17'] [data-v17-tonight='new'] > nav {
++    grid-column: 1;
++    grid-row: 8;
++    justify-content: flex-start;
++  }
++
++  /* ------------------------------------------------------------ Start: the question, and the answers beside it */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
++    max-width: 1000px;
++    min-height: 560px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) header {
++    padding-inline: 32px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main {
++    display: grid;
++    padding: 16px 48px 40px;
++    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
++    grid-template-rows: auto auto auto auto 1fr;
++    column-gap: 56px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > * {
++    grid-column: 1;
++    justify-self: start;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > :is(ul, [role='group']) {
++    width: 100%;
++    margin-top: 52px;
++    grid-column: 2;
++    grid-row: 1 / 6;
++    align-self: start;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v18-not-now], [data-v16-not-now]) {
++    margin: auto 0 0;
++    padding-inline: 0;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) main > :is([data-v15-kick-plan], [data-v18-kick-plan]) {
++    display: grid;
++    width: 100%;
++    grid-column: 1 / -1;
++    grid-row: 1 / 6;
++    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
++    grid-template-rows: auto auto auto auto 1fr;
++    column-gap: 56px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > * {
++    grid-column: 1;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kick-plan], [data-v18-kick-plan]) > :is(ol, section) {
++    grid-column: 2;
++    grid-row: 1 / 6;
++    align-self: center;
++    margin-top: 0;
++    padding: 28px;
++  }
++  :root[data-ui-version='17'] [data-v15-kick-plan] > ol {
++    gap: 14px;
++  }
++
++  /* ------------------------------------------------------------ the players: the whole room, controls in its corners */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header {
++    position: absolute;
++    top: 0;
++    right: 0;
++    left: 0;
++    padding: 20px 28px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) > div:first-of-type {
++    max-width: 720px;
++    padding-top: 64px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header button {
++    transition: background-color 160ms ease;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header button:hover {
++    background-color: rgba(255, 255, 255, 0.2);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-line], [data-v18-line]) {
++    max-width: 26ch;
++    margin-top: 40px;
++    font-size: 34px;
++    line-height: 44px;
++  }
++  :root[data-ui-version='17'] .v17-light-xl {
++    width: clamp(240px, 32vh, 320px);
++    height: clamp(240px, 32vh, 320px);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) :is(section[aria-label='This chapter'], [data-v18-feel] > :not(:first-child), [data-v18-after] > :not(:first-child)) {
++    width: 100%;
++    max-width: 520px;
++    margin-inline: auto;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-keys] {
++    display: block;
++    margin-top: 14px;
++    font-size: 14px;
++    line-height: 20px;
++    text-align: center;
++    color: #cdbfae;
++  }
++  :root[data-ui-version='18'] .v18-feel-stop:hover > span {
++    border-color: #ffe682;
++  }
++
++  /* ------------------------------------------------------------ Journey: how it went, and the path beside it */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='journey'] > header {
++    padding-inline: max(var(--desk-gutter), calc((100% - 1080px) / 2));
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='journey'] > header + div {
++    max-width: none;
++    padding-inline: max(var(--desk-gutter), calc((100% - 1080px) / 2));
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) {
++    display: grid;
++    max-width: none;
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    grid-template-rows: auto auto 1fr;
++    column-gap: clamp(40px, 6vw, 88px);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) > * {
++    grid-column: 1;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) h2 {
++    font-size: 40px;
++    line-height: 48px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) > section + section {
++    margin-top: 0;
++    padding: 28px 32px 32px;
++    border: 1px solid var(--desk-line);
++    border-radius: 32px;
++    background: rgba(255, 255, 255, 0.72);
++    grid-column: 2;
++    grid-row: 1 / 4;
++    align-self: start;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button {
++    min-height: 60px;
++    padding-inline: 12px;
++    border-radius: 12px;
++    transition: background-color 160ms ease;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-journey], [data-v18-journey]) [data-v14-rows] button:hover {
++    background-color: #fbf3e3;
++  }
++
++  /* the five milestones, side by side: a path read from left to right */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path-detail] [data-v15-path] {
++    padding: 32px;
++    border: 1px solid var(--desk-line);
++    border-radius: 32px;
++    background: rgba(255, 255, 255, 0.72);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol {
++    display: grid;
++    margin-top: 32px;
++    grid-template-columns: repeat(5, minmax(0, 1fr));
++    gap: 24px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol > li {
++    flex-direction: column;
++    padding: 0;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol > li > span[aria-hidden].absolute {
++    top: 12px;
++    right: -20px;
++    bottom: auto;
++    left: 32px;
++    width: auto;
++    height: 2px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v15-path] > ol > li p {
++    max-width: 24ch;
++  }
++
++  /* ------------------------------------------------------------ Library: a grid, not a strip that runs off the edge */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > .u-sticky-top {
++    padding-inline: max(var(--desk-gutter), calc((100% - 1160px) / 2));
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > div:last-child {
++    max-width: none;
++    padding-inline: max(var(--desk-gutter), calc((100% - 1160px) / 2));
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > div[aria-hidden][style*='height'] {
++    height: 4px !important;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.search'] {
++    margin-top: 0;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] .block.aspect-\[362\/244\] {
++    aspect-ratio: auto;
++    height: clamp(300px, 42vh, 400px);
++    border-radius: 24px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] {
++    margin-top: 56px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
++    display: grid;
++    margin-inline: 0;
++    padding-inline: 0;
++    overflow: visible;
++    grid-template-columns: repeat(4, minmax(0, 1fr));
++    gap: 20px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto > * {
++    width: 100%;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) {
++    display: flex;
++    flex-wrap: wrap;
++    gap: 8px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section:is([data-pg-section='discover.community'], [data-pg-section='discover.search']) > .overflow-x-auto:not(.u-fade) > * {
++    width: auto;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.creators'] > .overflow-x-auto {
++    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
++  }
++
++  /* Two rows a shelf; "See all" beside the heading holds the rest. */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .u-fade.overflow-x-auto > :nth-child(n + 9) {
++    display: none;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.journeys'] > .overflow-x-auto > * {
++    height: 300px;
++  }
++
++  /* ------------------------------------------------------------ Me, Sessions, Settings, Session details */
++  :root[data-ui-version='17'] [data-v17-me] {
++    display: grid;
++    max-width: 1080px;
++    padding: 40px var(--desk-gutter) 48px;
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    column-gap: 32px;
++    align-items: start;
++  }
++  :root[data-ui-version='17'] [data-v17-me] > :is(header, header + section) {
++    grid-column: 1 / -1;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button) {
++    transition: background-color 160ms ease;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-me], [data-desk='me'] nav) :is(a, button):hover {
++    background-color: #fbf3e3;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='me'], [data-desk='sessions'] > div) {
++    max-width: 1080px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='settings'] {
++    max-width: 720px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='sessions'] [data-tablet='two-col'] {
++    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='sessions'] .sticky.bottom-0 > button {
++    width: 260px;
++    margin-inline: auto;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='session'] > div p {
++    max-width: 68ch;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v13-recreate-bar] > div {
++    max-width: 360px;
++  }
++
++  /* ------------------------------------------------------------ chat: a line you can read, and the plan beside it */
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
++    max-width: 720px;
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] {
++    position: fixed;
++    top: calc(var(--staging-bar, 0px) + 84px);
++    right: 28px;
++    width: 288px;
++    max-height: calc(100dvh - var(--staging-bar, 0px) - 112px);
++    padding: 24px;
++    overflow-y: auto;
++    border: 1px solid var(--desk-line);
++    border-radius: 24px;
++    background: rgba(255, 253, 248, 0.92);
++  }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] button:hover {
++    filter: brightness(1.12);
++  }
++}
++
++/* From 1280px the conversation makes room for the plan beside it. */
++@media (min-width: 1280px) {
++  :root:is([data-ui-version='17'], [data-ui-version='18']) body:has(> [data-desk-plan]) [data-chat-page] > :not([data-chat-header]) {
++    margin-right: 316px;
++  }
++}
+diff --git a/src/styles/desktop.test.ts b/src/styles/desktop.test.ts
+new file mode 100644
+index 0000000..f8a5e61
+--- /dev/null
++++ b/src/styles/desktop.test.ts
+@@ -0,0 +1,62 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++
++const css = readFileSync('src/styles/desktop.css', 'utf8')
++
++/** Every style rule with the at-rules around it. Small on purpose: the file holds plain rules in media queries. */
++function rules(source: string): { at: string[]; selector: string }[] {
++  const text = source.replace(/\/\*[\s\S]*?\*\//g, '')
++  const open: string[] = []
++  const out: { at: string[]; selector: string }[] = []
++  let from = 0
++  for (let i = 0; i < text.length; i++) {
++    if (text[i] === '{') {
++      const head = text.slice(from, i).split(';').pop()!.trim()
++      if (!head.startsWith('@')) out.push({ at: open.filter((x) => x.startsWith('@')), selector: head })
++      open.push(head)
++      from = i + 1
++    } else if (text[i] === '}') {
++      open.pop()
++      from = i + 1
++    }
++  }
++  return out
++}
++
++const wide = (at: string[]) => at.some((x) => Number(/^@media \(min-width: (\d+)px\)$/.exec(x)?.[1] ?? 0) >= 1024)
++const named = /^:root(:is\(\[data-ui-version='17'\], \[data-ui-version='18'\]\)|\[data-ui-version='1[78]'\])/
++
++/** One selector list into its members, without cutting inside `:is(…)`. */
++function members(selector: string): string[] {
++  const out = ['']
++  let depth = 0
++  for (const c of selector) {
++    if (c === '(') depth++
++    if (c === ')') depth--
++    if (c === ',' && depth === 0) out.push('')
++    else out[out.length - 1] += c
++  }
++  return out.map((s) => s.trim())
++}
++
++describe('the desktop layout of v17 and v18 cannot reach a phone (J503)', () => {
++  const all = rules(css)
++
++  it('has rules to check', () => {
++    expect(all.length).toBeGreaterThan(80)
++  })
++
++  it('keeps every rule inside a min-width query of at least 1024px', () => {
++    expect(all.filter((r) => !wide(r.at)).map((r) => r.selector)).toEqual([])
++  })
++
++  it('names version 17 or 18 at the front of every selector', () => {
++    expect(all.flatMap((r) => members(r.selector)).filter((s) => !named.test(s))).toEqual([])
++  })
++
++  it('would catch a rule written outside the query', () => {
++    const [bad] = rules(":root[data-ui-version='17'] .x { color: red; }")
++    expect(wide(bad.at)).toBe(false)
++    expect(wide(rules('@media (min-width: 640px) { .x { color: red } }')[0].at)).toBe(false)
++  })
++})
+diff --git a/src/v17/PlayerV17.tsx b/src/v17/PlayerV17.tsx
+index 9725af7..9a5c6ca 100644
+--- a/src/v17/PlayerV17.tsx
++++ b/src/v17/PlayerV17.tsx
+@@ -2,6 +2,7 @@ import { MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
+ import { useCallback, useEffect, useState } from 'react'
+ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+ import { useAudioPlayer } from '../audio/AudioPlayerContext'
++import { PLAYER_KEYS_HINT, usePlayerKeys } from '../desktop/usePlayerKeys'
+ import { PageMeta } from '../components/PageMeta'
+ import { Scrubber } from '../components/ui/Scrubber'
+ import { ShareSheet } from '../components/ui/ShareSheet'
+@@ -53,6 +54,8 @@ export function PlayerV17() {
+   }, [session, version, named, load, location.pathname, location.search])
+   const closeAsk = useCallback(() => setAskOpen(false), [])
+ 
++  usePlayerKeys({ onSpace: toggle, onEscape: () => leave() })
++
+   if (!session) return <Navigate to="/home" replace />
+ 
+   const shown = Math.min(elapsed, duration)
+@@ -129,6 +132,7 @@ export function PlayerV17() {
+               <button type="button" onClick={leave} className="u-press min-h-[44px] px-16 text-[14px] text-[#CDBFAE]">Leave without finishing</button>
+             </div>
+           )}
++          <p data-desk-keys="" className="hidden">{PLAYER_KEYS_HINT}</p>
+         </section>
+       </div>
+ 
+From b766a772001bb3e213743e0c476634bbd105e0fa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 19:04:26 +0000
+Subject: [PATCH] U384, J503: v18 on a desktop too: player keys, check-in,
+ help, Library grid, the plan beside the chat; audit and proof
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Je1v64McNyB6XEu6gFgM4C
+
+diff --git a/src/desktop/PlanAside.test.tsx b/src/desktop/PlanAside.test.tsx
+new file mode 100644
+index 0000000..50d3e55
+--- /dev/null
++++ b/src/desktop/PlanAside.test.tsx
+@@ -0,0 +1,49 @@
++import { cleanup, render, screen } from '@testing-library/react'
++import { MemoryRouter } from 'react-router-dom'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { applySample } from '../v15/store'
++import { markRisk } from '../v18/store'
++import { PlanAside } from './PlanAside'
++
++const at = (width: number) =>
++  vi.stubGlobal('matchMedia', (q: string) => ({ matches: width >= Number(/(\d+)px/.exec(q)?.[1]), addEventListener() {}, removeEventListener() {} }))
++const show = () => render(<MemoryRouter><PlanAside /></MemoryRouter>)
++
++afterEach(() => {
++  cleanup()
++  localStorage.clear()
++  vi.unstubAllGlobals()
++})
++
++describe('the plan beside the chat (J503)', () => {
++  it('never renders on a phone or a small window', () => {
++    applySample('tonight')
++    for (const w of [402, 768, 1024]) {
++      at(w)
++      show()
++      expect(screen.queryByLabelText('Your plan')).toBeNull()
++    }
++  })
++
++  it('shows where the plan stands and the next chapter on a wide screen', () => {
++    applySample('tonight')
++    at(1440)
++    show()
++    expect(screen.getByLabelText('Your plan')).toBeTruthy()
++    expect(screen.getByRole('button', { name: /Play chapter 3/ })).toBeTruthy()
++  })
++
++  it('shows nothing before there is a plan', () => {
++    at(1440)
++    show()
++    expect(screen.queryByLabelText('Your plan')).toBeNull()
++  })
++
++  it('does not push a chapter on a day that began with something heavy', () => {
++    applySample('tonight')
++    markRisk()
++    at(1440)
++    show()
++    expect(screen.queryByRole('button', { name: /Play chapter/ })).toBeNull()
++  })
++})
+diff --git a/src/desktop/PlanAside.tsx b/src/desktop/PlanAside.tsx
+index 68ddd13..9ba14d8 100644
+--- a/src/desktop/PlanAside.tsx
++++ b/src/desktop/PlanAside.tsx
+@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
+ import { flipName } from '../v15/kickstart'
+ import { useCoachAction } from '../v15/useCoachAction'
+ import { useJourneyV15 } from '../v15/useJourneyV15'
++import { riskToday } from '../v18/store'
+ import { useWide } from './useWide'
+ 
+ /**
+@@ -43,8 +44,9 @@ function Plan() {
+           )
+         })}
+       </ol>
+-      {!progress.playedToday && (
+-        <button type="button" data-desk-plan-play="" onClick={() => act({ ...j.coach, action: { ...j.coach.action, to: 'play' } })} className="mt-24 flex h-48 w-full items-center justify-center gap-10 rounded-full bg-[#331B04] text-[16px] font-medium text-white">
++      {/* A day that began with something heavy is not a day to push a chapter (J498). */}
++      {!progress.playedToday && !riskToday() && (
++        <button type="button" data-desk-plan-play="" onClick={() => act({ ...j.coach, action: { ...j.coach.action, to: 'play' } })} className="mt-24 flex h-48 w-full items-center justify-center gap-10 rounded-full border border-[#331B04] bg-transparent text-[16px] font-medium text-[#331B04]">
+           <Play size={14} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+           Play chapter {n}
+         </button>
+diff --git a/src/styles/desktop.css b/src/styles/desktop.css
+index abea564..5e1abd1 100644
+--- a/src/styles/desktop.css
++++ b/src/styles/desktop.css
+@@ -59,7 +59,7 @@
+   :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='journey'], [data-desk='library']) {
+     background: var(--desk-paper) !important;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-desk='library']) > [data-v13-discover-glow] {
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] > :is([data-v13-discover-glow], [data-v13-brand-glow]) {
+     display: none;
+   }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk] .u-sticky-top {
+@@ -149,6 +149,11 @@
+   :root[data-ui-version='17'] [data-v17-tonight='plan'] > nav {
+     grid-row: 7;
+   }
++  :root[data-ui-version='18'] [data-v18-today='plan'] > [data-v18-question] {
++    max-width: 520px;
++    margin-top: 28px;
++    grid-row: 4;
++  }
+   /* v18: the ask field under the words; the whole road along the bottom, at last wide enough to be seen whole. */
+   :root[data-ui-version='18'] [data-v18-today='plan'] > form {
+     width: 100%;
+@@ -220,8 +225,14 @@
+     justify-content: flex-start;
+   }
+ 
++  /* The drifting glow is a circle as wide as the page; on a wide screen it hung below it and made 660px of empty scroll. */
++  :root[data-ui-version='18'] .v18-sky {
++    overflow: clip;
++  }
++
+   /* ------------------------------------------------------------ Start: the question, and the answers beside it */
+   :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v15-kickstart], [data-v18-start]) > div:not([class*='sky']) {
++    width: calc(100% - 64px);
+     max-width: 1000px;
+     min-height: 560px;
+   }
+@@ -273,6 +284,19 @@
+     gap: 14px;
+   }
+ 
++  :root[data-ui-version='18'] [data-v18-start] main > div:not([role='group'], [data-v18-kick-plan]):has(> button) {
++    justify-self: stretch;
++  }
++
++  /* ------------------------------------------------------------ help: one quiet card, in the middle, never a wide page */
++  :root[data-ui-version='18'] [data-v18-help] {
++    max-width: 600px;
++    margin: 48px auto;
++    padding: 36px 44px;
++    border: 1px solid var(--desk-line);
++    background: rgba(255, 255, 255, 0.72);
++  }
++
+   /* ------------------------------------------------------------ the players: the whole room, controls in its corners */
+   :root:is([data-ui-version='17'], [data-ui-version='18']) :is([data-v17-player], [data-v18-player]) header {
+     position: absolute;
+@@ -297,6 +321,22 @@
+     font-size: 34px;
+     line-height: 44px;
+   }
++  /* On a phone the answers sit at the thumb; on a screen this tall they belong with the question. */
++  :root[data-ui-version='18'] [data-v18-player] :is([data-v18-feel], [data-v18-after]) {
++    justify-content: center;
++  }
++  :root[data-ui-version='18'] [data-v18-player] :is([data-v18-feel], [data-v18-after]) > :first-child {
++    margin-bottom: 36px;
++    flex: none;
++  }
++  :root[data-ui-version='18'] [data-v18-player] :is(.v18-line-bar, [data-v18-after] > :first-child > div:last-child) {
++    width: 100%;
++    max-width: 520px;
++    margin-inline: auto;
++  }
++  :root[data-ui-version='18'] [data-v18-player] [data-v18-line] {
++    min-height: 132px;
++  }
+   :root[data-ui-version='17'] .v17-light-xl {
+     width: clamp(240px, 32vh, 320px);
+     height: clamp(240px, 32vh, 320px);
+@@ -400,15 +440,12 @@
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] > div[aria-hidden][style*='height'] {
+     height: 4px !important;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section='discover.search'] {
+-    margin-top: 0;
+-  }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] .block.aspect-\[362\/244\] {
+     aspect-ratio: auto;
+     height: clamp(300px, 42vh, 400px);
+     border-radius: 24px;
+   }
+-  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] {
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.']:not([data-pg-section='discover.search']) {
+     margin-top: 56px;
+   }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='library'] section[data-pg-section^='discover.'] > .overflow-x-auto {
+@@ -477,7 +514,7 @@
+     margin-inline: auto;
+   }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk='session'] > div p {
+-    max-width: 68ch;
++    max-width: 54ch;
+   }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-v13-recreate-bar] > div {
+     max-width: 360px;
+@@ -487,6 +524,9 @@
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is([class*='lg:max-w-[800px]'], [class*='lg:max-w-[840px]']) {
+     max-width: 720px;
+   }
++  :root:is([data-ui-version='17'], [data-ui-version='18']) [data-chat-page] :is(.u-message, [data-chat-thread], main) p {
++    max-width: 54ch;
++  }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] {
+     position: fixed;
+     top: calc(var(--staging-bar, 0px) + 84px);
+@@ -500,7 +540,7 @@
+     background: rgba(255, 253, 248, 0.92);
+   }
+   :root:is([data-ui-version='17'], [data-ui-version='18']) [data-desk-plan] button:hover {
+-    filter: brightness(1.12);
++    background-color: #fbf3e3;
+   }
+ }
+ 
+diff --git a/src/v18/PlayerV18.tsx b/src/v18/PlayerV18.tsx
+index 62e5093..025abd2 100644
+--- a/src/v18/PlayerV18.tsx
++++ b/src/v18/PlayerV18.tsx
+@@ -1,4 +1,5 @@
+ import { BookOpenText, MoreHorizontal, Pause, Play, Sparkles, X } from 'lucide-react'
++import { PLAYER_KEYS_HINT, usePlayerKeys } from '../desktop/usePlayerKeys'
+ import { useCallback, useEffect, useRef, useState } from 'react'
+ import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+ import { useAudioPlayer } from '../audio/AudioPlayerContext'
+@@ -134,6 +135,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> })
+   useEffect(() => {
+     if (light) markSeen(light.id)
+   }, [light])
++  usePlayerKeys({ onSpace: stage === 'play' ? toggle : undefined, onEscape: home })
+   const words = saved ? afterWords(saved) : { title: 'That is fine', line: 'The chapter counts all the same.' }
+ 
+   return (
+@@ -187,6 +189,7 @@ function ChapterV18({ journey }: { journey: ReturnType<typeof useJourneyV15> })
+                   </>
+                 )}
+               </div>
++              <p data-desk-keys="" className="hidden">{PLAYER_KEYS_HINT}</p>
+             </section>
+           </>
+         )}
+@@ -297,6 +300,7 @@ function RecordingV18() {
+     stop()
+     navigate(-1)
+   }
++  usePlayerKeys({ onSpace: ended ? again : toggle, onEscape: home })
+   return (
+     <div data-v18-player={ended ? 'ended' : playing ? 'playing' : 'paused'} className={`v18-dusk relative flex h-dvh flex-col overflow-hidden ${CREAM}`}>
+       <PageMeta title={session.title} description={session.description} />
+@@ -332,6 +336,7 @@ function RecordingV18() {
+             </>
+           )}
+         </div>
++        <p data-desk-keys="" className="hidden">{PLAYER_KEYS_HINT}</p>
+       </div>
+       {shareOpen && <ShareSheet title={session.title} url={window.location.href} onClose={() => setShareOpen(false)} />}
+       {askOpen && <Ask chip={contextChip(1, duration)} title={title} chat={`/chat/${session.slug}`} onClose={closeAsk} />}
