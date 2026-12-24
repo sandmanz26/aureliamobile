@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J484 | 2026-12-24 | [Design v17: a UX audit, then a free redesign](J484-design-v17-ux-audit.md) | The product owner | U372 |
 | J483 | 2026-12-24 | [Design v16: what the simulations found](J483-design-v16-from-simulation.md) | The product owner | U371 |
 | J482 | 2026-12-23 | [Iterations 9th and 10th in the 8th’s format](J482-iterations-9-10-same-format.md) | The product owner | U370 |
 | J481 | 2026-12-23 | [Iteration pages in the dark theme](J481-iteration-pages-dark-theme.md) | The product owner | U369 |

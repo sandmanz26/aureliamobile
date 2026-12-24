@@ -1,7 +1,8 @@
 # Aurelia — what an AI working here should know
 
-**Covers up to J483** · updated 23 Dec 2026
+**Covers up to J484** · updated 23 Dec 2026
 
+- **J484 / U372 (design v17):** `HomePage` returns `TonightV17` for a signed-in person on v17, before any other hook result is used; the old page is `HomePageBefore17`. `TabBar` has `TABS_17`; library screens light Tonight. A design claim in a version dialog must be in the audit or insights document (tests check). The audit is an expert review with counts from the running app, never called user research.
 - **J483 / U371 (design v16):** the held UI notes from the simulations are now a design version, not changes to older ones. A new version of the v13 line: add it to `LINE` in `src/versions/inherits.ts`, to `releases.ts` and `versions.ts`, and add its id to every `[data-ui-version='15']` selector (a test checks). `isV9Branch` keeps 121–124 in and 13–99 out. Measuring targets: an element box under 44px counts unless a `::after` hit area widens it.
 - **J482 / U370:** every iteration page uses one format, the 8th’s: `SimulationShell.tsx` (header, tabs, phone, controls) plus the same Results sections. A new AI-coach iteration passes data and its pre-written checks to `SimulationAiIteration`; never design a separate page. A missing measure says “not measured”.
 - **J481 / U369:** the admin follows the device’s dark theme; consumer tokens do not. Admin pages use `adm-*` colours only, and every admin check covers light and dark. The Personas page still has light cards on dark: readable, not converted.
