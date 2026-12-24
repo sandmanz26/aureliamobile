@@ -18,6 +18,10 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Design v18: a living light, built on v15 (U376, J489)
+
+- `web_app` and `admin_cms`, staging only (v18, `RELEASES.uiV18`). v1 to v17 and production are unchanged, except that every CSS rule for v15 now also names v18. Not on `mobile_app`; not on `storybook` (the new parts live in `src/v18/`, not in `src/components/`).
+
 ### 2026-12-24 — Design v17 reasons PDF (J488)
 
 - Documents only, on `web_app` and `admin_cms`: `docs/reports/v17-design/`. No app code changed.

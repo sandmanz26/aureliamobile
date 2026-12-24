@@ -16,6 +16,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
+| J489 | 2026-12-24 | [Design v18: a living light, built on v15](J489-design-v18.md) | The product owner | U376 |
 | J488 | 2026-12-24 | [Design v17: screens side by side with reasons (PDF)](J488-v17-design-reasons-pdf.md) | The business owner, through the product owner | none |
 | J487 | 2026-12-24 | [Design v17: the player and the chat](J487-design-v17-player-chat.md) | The product owner | U375 |
 | J486 | 2026-12-24 | [Design v17 on Journey, Me, Welcome and Start](J486-design-v17-other-screens.md) | The product owner | U374 |
