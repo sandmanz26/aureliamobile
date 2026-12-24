@@ -233,6 +233,7 @@ export function WellnessPage() {
 
   return (
     <div
+      data-desk="journey"
       className={
         v13
           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'

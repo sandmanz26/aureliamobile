@@ -106,6 +106,7 @@ export function SessionDetailPage() {
 
   return (
     <div
+      data-desk="session"
       data-above-tabbar-page={v13 ? undefined : ''}
       className={`min-h-screen bg-background-default ${v13 ? 'pb-[104px]' : 'pb-96'}`}
     >

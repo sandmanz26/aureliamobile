@@ -243,6 +243,7 @@ export function ExplorePage() {
   const name = v4 ? 'Discover' : 'Explore'
   const v12 = useV12()
   const v13 = useV13()
+  const desk = ui === 17 || ui === 18
   const identityHints = v13 ? resolveIdentityAkpHints() : null
 
   // U056: the header follows the page down (Eugene: "This header has to
@@ -307,6 +308,7 @@ export function ExplorePage() {
 
   return (
     <div
+      data-desk="library"
       className={
         v13
           ? 'relative -mb-72 -mt-[30px] min-h-dvh overflow-x-clip pb-[112px] pt-[30px] lg:mb-0 lg:mt-0 lg:pb-48 lg:pt-0'
@@ -360,7 +362,10 @@ export function ExplorePage() {
             >
               <Menu size={20} />
             </button>
-            <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">{name}</h1>
+            <h1 data-pg="discover.title" className="text-style-title-large text-text-primary">
+              {/* v17 and v18: the desktop sidebar says Library, so the page does too. The phone is unchanged. */}
+              {desk ? <><span className="lg:hidden">{name}</span><span className="hidden lg:inline">Library</span></> : name}
+            </h1>
           </div>
           <div className="flex shrink-0 items-center gap-8">
           <CoinPill points="1,323" className="shadow-sm" />

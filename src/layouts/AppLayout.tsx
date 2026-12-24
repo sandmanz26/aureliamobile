@@ -23,6 +23,7 @@ import { useV14 } from '../v14/useV14'
 import { AskFabV15 } from '../v15/AskFabV15'
 import { useV17 } from '../v17/useV17'
 import { useV18 } from '../v18/useV18'
+import { PlanAside } from '../desktop/PlanAside'
 import { useV15 } from '../v15/useV15'
 import { AureliaLogo } from '../components/ui/AureliaLogo'
 import { readString, writeString } from '../lib/storage'
@@ -36,6 +37,10 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
   // One icon size on desktop (U094); the drawer keeps the Figma 24 (and 22 for the sparkle).
   const ic = compact ? 20 : 24
   const unread = useHasUnreadNotifications()
+  // v17 and v18 (J503): the desktop sidebar uses the names of their tab bars; the phone's drawer is left as it was.
+  const v17 = useV17()
+  const v18 = useV18()
+  const names = compact && (v17 || v18) ? [v18 ? 'Today' : 'Tonight', 'Library', 'Journey'] : ['Create', 'Discover', 'Progress']
   const { isEnabled } = useFeatureFlags()
   const { signedIn } = useAuth()
   const gate = useSignInGate()
@@ -116,9 +121,9 @@ function SidebarContent({ onNavigate, onCollapse, compact = false }: { onNavigat
              as the mobile tab bar. "Me" is the account item above (Profile is
              Me now); Library, credits, invite and help live inside it. */
           <>
-            <NavItem compact={compact} to="/home" icon={<Sparkles size={compact ? 20 : 22} strokeWidth={1.5} className="shrink-0" />} label="Create" />
-            <NavItem compact={compact} to="/explore" icon={<NoteIcon size={ic} className="shrink-0" />} label="Discover" disabled={!isEnabled('explore')} />
-            <NavItem compact={compact} to="/wellness" icon={<ChartMediumIcon size={ic} className="shrink-0" />} label="Progress" disabled={!isEnabled('wellness')} />
+            <NavItem compact={compact} to="/home" icon={<Sparkles size={compact ? 20 : 22} strokeWidth={1.5} className="shrink-0" />} label={names[0]} />
+            <NavItem compact={compact} to="/explore" icon={<NoteIcon size={ic} className="shrink-0" />} label={names[1]} disabled={!isEnabled('explore')} />
+            <NavItem compact={compact} to="/wellness" icon={<ChartMediumIcon size={ic} className="shrink-0" />} label={names[2]} disabled={!isEnabled('wellness')} />
             {account}
           </>
         ) : (
@@ -247,11 +252,13 @@ function SidebarRail({ onExpand }: { onExpand: () => void }) {
 
   // v18 (J489): the same names as its tab bar.
   const v18Names = useV18()
+  // v17 (J503): the rail says what its tab bar says; the library is one of its places too.
+  const v17Names = useV17()
   const items: { to: string; label: string; icon: ReactNode; flag?: string }[] = v4
     ? [
-        { to: '/home', label: v18Names ? 'Today' : 'Create', icon: <Sparkles size={ICON} strokeWidth={1.6} /> },
-        { to: '/explore', label: v18Names ? 'Library' : 'Discover', icon: <NoteIcon size={ICON} />, flag: 'explore' },
-        { to: '/wellness', label: v18Names ? 'Journey' : 'Progress', icon: <ChartMediumIcon size={ICON} />, flag: 'wellness' },
+        { to: '/home', label: v18Names ? 'Today' : v17Names ? 'Tonight' : 'Create', icon: <Sparkles size={ICON} strokeWidth={1.6} /> },
+        { to: '/explore', label: v18Names || v17Names ? 'Library' : 'Discover', icon: <NoteIcon size={ICON} />, flag: 'explore' },
+        { to: '/wellness', label: v18Names || v17Names ? 'Journey' : 'Progress', icon: <ChartMediumIcon size={ICON} />, flag: 'wellness' },
       ]
     : [
         { to: '/explore', label: 'Explore', icon: <NoteIcon size={ICON} />, flag: 'explore' },
@@ -396,6 +403,7 @@ export function AppLayout() {
             figure (`lg:left-[313px]`) to sit beside it rather than under it —
             changing one without the other leaves a gap or an overlap. */}
         <aside
+          data-desk-sidebar=""
           className={`hidden shrink-0 border-r border-border-subtle bg-surface-default transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen ${rail ? 'w-[72px]' : RELEASES.sidebarRail ? 'w-[232px]' : 'w-[260px]'}`}
         >
           {rail ? <SidebarRail onExpand={() => setRailMode(false)} /> : <SidebarContent compact={RELEASES.sidebarRail} onCollapse={RELEASES.sidebarRail ? () => setRailMode(true) : undefined} />}
@@ -447,6 +455,7 @@ export function AppLayout() {
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />
             </Suspense>
+            {(v17 || v18) && signedIn && location.pathname.startsWith('/chat') && <PlanAside />}
             {v2 && <FloatingPlayer pathname={location.pathname} />}
             {/* v4 (U051): four tabs below lg. Not in the cockpit; in v13 also
                 hidden while signed out and on Session Detail (which replaces the

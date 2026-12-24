@@ -278,7 +278,7 @@ export function SessionsPage() {
   ).filter((s) => !deleted.includes(s.slug))
 
   return (
-    <div className="pb-40">
+    <div data-desk="sessions" className="pb-40">
       <PageMeta title={title} description="Browse and manage your Aurelia sessions." />
       <div className="mx-auto max-w-[960px]">
         {/* Header: 68 tall on a 20px gutter, 12 top and bottom, 20 between the
