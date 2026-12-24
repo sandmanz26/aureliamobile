@@ -26,6 +26,10 @@ every time — that is the whole point of it existing.
 
 - `web_app` and `admin_cms`, staging only (`RELEASES.sim11`). New page `/admin/simulation/11`; the 10th’s page says it covers the chat only and links to it. The consumer app, the 1st to 10th and production are unchanged. Not on `mobile_app` or `storybook`.
 
+### 2026-12-24 — Research: what Aurelia could give back besides text (J495)
+
+- Documents only, on `web_app` and `admin_cms`. No app code; not on `web_prod` or `mobile_app`.
+
 ### 2026-12-24 — Product audit of design v18 (J494)
 
 - Documents only, on `web_app` and `admin_cms`: `docs/reviews/product-audit-2026-12/`. No app code changed on any branch.

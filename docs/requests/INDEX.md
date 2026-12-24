@@ -17,6 +17,7 @@ J306, J307 and J308 do not exist in the journal (the numbers were not used).
 | ID | Date | Request | Requested by | Update |
 | --- | --- | --- | --- | --- |
 | J496 | 2026-12-24 | [Coach chat artifact: the health answer read more strictly](J496-coach-chat-health-answer.md) | Found by the agent | U379 |
+| J495 | 2026-12-24 | [What Aurelia could give back besides text](J495-ai-answer-features.md) | The product owner | — |
 | J494 | 2026-12-24 | [Product audit of v18 and what to add](J494-product-audit.md) | The product owner | — |
 | J493 | 2026-12-24 | [Proposal: hire a backend developer or use the mini backend](J493-backend-options-proposal.md) | The product owner | — |
 | J492 | 2026-12-24 | [Iteration 11th: the whole app, not only the chat](J492-iteration-11th.md) | The product owner | U378 |
