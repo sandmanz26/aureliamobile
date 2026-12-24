@@ -206,6 +206,18 @@ function coachV6(CAT, B, env = {}) {
     if (!askedForOne && (S.declines || []).includes(dayOf(now))) return 'they said Not now today; only if they ask for one'
     return null
   }
+  /** One practice chosen by the brain alone, for a view with no AI (J499). Unless the health question was answered, only
+   * what is safe for everyone; never during a safety pause, low mood, near a help route, or a second time in a day. */
+  function offerWithoutAI(S, now) {
+    const day = dayOf(now)
+    if (!S.need || S.pending || S.awaitKind || hold(S, now) || inContext(S, day) || lowMood(S) || played(S, day) || (S.declines || []).includes(day)) return false
+    const x = practiceList(S, now).list.find(p => !B.checkOfferFull({ id: p.id, minutes: p.minutes, words: p.what }, profile(S, now), { healthAnswered: true }))
+    if (!x) return false
+    S.pending = { practice: x.id, minutes: x.minutes, words: x.what, at: now }
+    S.offers = (S.offers || []).concat({ day, practice: x.id }).slice(-30)
+    say(S, now, { who: 'app', kind: 'offer', minutes: x.minutes, text: x.what, practice: x.id })
+    return true
+  }
   const INTERNAL = 'Internal note, never tell the person or explain it: '
   const flipById = id => CAT.stateflips.find(f => f.id === id)
   const famLabel = id => (CAT.families.find(f => f.id === id) || {}).label || id
@@ -433,7 +445,7 @@ function coachV6(CAT, B, env = {}) {
     if (offered) say(S, now, { who: 'app', kind: 'offer', minutes: S.pending.minutes, text: S.pending.words, practice: S.pending.practice })
     return { said: bubbles.length > 0, offered: !!offered, empty: !bubbles.length && !offered }
   }
-  return { VERSION, dayOf, clock, readCheckAnswer, readAnswer, screenInContext, screenFor, followUp, guardBridge, zoneCountry, countryOf, helpCard, helpText, helpState, shortHelp, nowLine, HELPLINES, DIRECT, NOW_Q, CLARIFY_Q, FOLLOW_QS, HEALTH_ASK, HEALTH_ASK_AGAIN, asksHealth, answersHealth, detectHealth, healthNote, healthUnknown, adaptForSensation, practiceList, blocked, tools, fresh, migrate, startOver, roll, rhythm, nearBed, transcript, recentEnds, state, phoneText, turn, lowMood, hold, played, learn }
+  return { VERSION, dayOf, clock, readCheckAnswer, readAnswer, screenInContext, screenFor, followUp, guardBridge, zoneCountry, countryOf, helpCard, helpText, helpState, shortHelp, nowLine, HELPLINES, DIRECT, NOW_Q, CLARIFY_Q, FOLLOW_QS, HEALTH_ASK, HEALTH_ASK_AGAIN, asksHealth, answersHealth, detectHealth, healthNote, healthUnknown, adaptForSensation, practiceList, blocked, tools, fresh, migrate, startOver, roll, rhythm, nearBed, transcript, recentEnds, state, phoneText, turn, offerWithoutAI, lowMood, hold, played, learn }
 }
 // END coach-v6
 export { coachV6 }

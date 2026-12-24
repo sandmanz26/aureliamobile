@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { ReactNode } from 'react'
 import type { CoverKey } from '../lib/photos'
 import { readString, writeString } from '../lib/storage'
@@ -143,12 +144,14 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
       }
       const nextSrc = next.audioSrc ?? resolveDummyAudioSrc(next.slug, next.title)
       if (!isSame) {
-        setTrack(next)
-        setElapsed(0)
-        if (element.getAttribute('src') !== nextSrc) {
-          element.setAttribute('src', nextSrc)
-          element.load?.()
-        }
+        // React must put the new `src` on the element BEFORE play(): written by hand first, React wrote the same value
+        // again on its next render, the browser took that as a new load and cancelled the play (J498: chapters of the
+        // stress and worry plans opened paused; sleep and low mood kept the same file, so they hid it).
+        flushSync(() => {
+          setTrack(next)
+          setElapsed(0)
+        })
+        if (element.getAttribute('src') !== nextSrc) element.setAttribute('src', nextSrc)
         element.currentTime = 0
       }
       element.volume = VOLUME

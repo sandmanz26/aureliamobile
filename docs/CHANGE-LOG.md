@@ -18,6 +18,14 @@ every time — that is the whole point of it existing.
 
 ## Entries (newest first; the entry format sits between these and the older entries, from 2026-10-07 back)
 
+### 2026-12-24 — Personas v3 and brain v5 (U382, J501)
+
+- `web_app` and `admin_cms`: simulation and research files and tests only; the app is unchanged.
+
+### 2026-12-24 — One tap plays in every plan (U385, J498); coach chat Send (U381, J499)
+
+- `web_app` and `admin_cms`. U385 is in the shared audio player, so it reaches every design version on staging; production is unchanged. U381 is the prototype folder and the artifact.
+
 ### 2026-12-24 — Design v18: a chapter that ends (U380, J498)
 
 - `web_app` and `admin_cms`, staging only (v18). v1 to v17 and production are unchanged. Not on `mobile_app`.

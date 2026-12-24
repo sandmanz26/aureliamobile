@@ -1,0 +1,74 @@
+diff --git a/src/audio/AudioPlayerContext.tsx b/src/audio/AudioPlayerContext.tsx
+index 52a7d98..0dea4b7 100644
+--- a/src/audio/AudioPlayerContext.tsx
++++ b/src/audio/AudioPlayerContext.tsx
+@@ -1,4 +1,5 @@
+ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
++import { flushSync } from 'react-dom'
+ import type { ReactNode } from 'react'
+ import type { CoverKey } from '../lib/photos'
+ import { readString, writeString } from '../lib/storage'
+@@ -143,12 +144,14 @@ export function AudioPlayerProvider({ children }: { children: ReactNode }) {
+       }
+       const nextSrc = next.audioSrc ?? resolveDummyAudioSrc(next.slug, next.title)
+       if (!isSame) {
+-        setTrack(next)
+-        setElapsed(0)
+-        if (element.getAttribute('src') !== nextSrc) {
+-          element.setAttribute('src', nextSrc)
+-          element.load?.()
+-        }
++        // React must put the new `src` on the element BEFORE play(): written by hand first, React wrote the same value
++        // again on its next render, the browser took that as a new load and cancelled the play (J498: chapters of the
++        // stress and worry plans opened paused; sleep and low mood kept the same file, so they hid it).
++        flushSync(() => {
++          setTrack(next)
++          setElapsed(0)
++        })
++        if (element.getAttribute('src') !== nextSrc) element.setAttribute('src', nextSrc)
+         element.currentTime = 0
+       }
+       element.volume = VOLUME
+diff --git a/src/audio/playTrack.test.tsx b/src/audio/playTrack.test.tsx
+new file mode 100644
+index 0000000..a67a382
+--- /dev/null
++++ b/src/audio/playTrack.test.tsx
+@@ -0,0 +1,37 @@
++import { fireEvent, render, screen } from '@testing-library/react'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { AudioPlayerProvider, useAudioPlayer } from './AudioPlayerContext'
++
++const track = (slug: string) => ({ slug, href: '/x', title: slug, author: 'Aurelia', photo: 'avatar' as const, gradient: '' })
++function Deck() {
++  const { playTrack } = useAudioPlayer()
++  return <>{['night-rain-sleep#ch1', 'ocean-breath#ch1', 'deep-grounding#ch1', 'golden-hour#ch1'].map((s) => <button key={s} onClick={() => playTrack(track(s))}>{s}</button>)}</>
++}
++afterEach(() => vi.restoreAllMocks())
++
++describe('playTrack: one tap plays, whichever recording was on the deck before (J498)', () => {
++  it('the file is on the element before play(), and nothing writes it again after', async () => {
++    const log: string[] = []
++    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
++      log.push(`play ${this.getAttribute('src')}`)
++      return Promise.resolve()
++    })
++    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
++    render(<AudioPlayerProvider><Deck /></AudioPlayerProvider>)
++    const element = document.querySelector('audio')!
++    const write = element.setAttribute.bind(element)
++    element.setAttribute = (name: string, value: string) => {
++      if (name === 'src') log.push(`src ${value}`)
++      write(name, value)
++    }
++    for (const b of screen.getAllByRole('button')) {
++      log.length = 0
++      fireEvent.click(b)
++      await Promise.resolve()
++      const played = log.findIndex((l) => l.startsWith('play '))
++      expect(played, b.textContent!).toBeGreaterThanOrEqual(0)
++      expect(log.slice(played + 1).filter((l) => l.startsWith('src ')), b.textContent!).toEqual([])
++      expect(log[played]).toBe(`play ${element.getAttribute('src')}`)
++    }
++  })
++})
